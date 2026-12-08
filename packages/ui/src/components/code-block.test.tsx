@@ -1,3 +1,4 @@
+import * as React from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
@@ -365,5 +366,76 @@ describe("CodeBlock id", () => {
     expect(first.container.querySelector('[role="tab"]')?.id).toBe("sample-1-tab-0");
     expect(second.container.querySelector('[role="tabpanel"]')?.id).toBe("sample-2-panel-0");
     expect(first.container.querySelector('[role="tab"]')?.getAttribute("aria-controls")).toBe("sample-1-panel-0");
+  });
+});
+
+describe("CodeBlock — editable", () => {
+  function Editor({ initial = "fun main() {\n}\n", onRun }: { initial?: string; onRun?: () => void }) {
+    const [code, setCode] = React.useState(initial);
+    return <CodeBlock editable filename="Main.kt" lang="kotlin" code={code} onCodeChange={setCode} onRun={onRun} />;
+  }
+
+  it("lays a textarea over the rows, keeping the final newline's row", () => {
+    const { container } = render(<Editor />);
+    const input = screen.getByRole("textbox", { name: "Main.kt" });
+    expect(input).toHaveValue("fun main() {\n}\n");
+    // The textarea is inside the rows' box, so it shares the gutter's sizes.
+    expect(input.parentElement).toHaveAttribute("data-overlay");
+    expect([...container.querySelectorAll<HTMLElement>(".eld-line")].map((row) => row.dataset.n)).toEqual(["1", "2", "3"]);
+  });
+
+  it("re-renders the rows as the reader types", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Editor initial="" />);
+    await user.type(screen.getByRole("textbox"), "val x = 1");
+    expect(container.querySelector(".eld-line .eld-content")).toHaveTextContent("val x = 1");
+  });
+
+  it("does not parse notation comments", () => {
+    const code = 'println("hi") // [!code ++]';
+    const { container } = render(<CodeBlock editable code={code} lang="kotlin" />);
+    expect(screen.getByRole("textbox")).toHaveValue(code);
+    expect(container.querySelector("[data-decor]")).toBeNull();
+  });
+
+  it("runs on Mod+Enter", async () => {
+    const user = userEvent.setup();
+    const onRun = vi.fn();
+    render(<Editor onRun={onRun} />);
+    await user.click(screen.getByRole("textbox"));
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    await user.keyboard("{Meta>}{Enter}{/Meta}");
+    expect(onRun).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole("textbox")).toHaveValue("fun main() {\n}\n");
+  });
+
+  it("indents on Tab, and lets Tab leave after Escape", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Editor initial="" />
+        <button type="button">after</button>
+      </>,
+    );
+    const input = screen.getByRole("textbox");
+    await user.click(input);
+    await user.tab();
+    expect(input).toHaveValue("    ");
+    expect(input).toHaveFocus();
+    await user.keyboard("{Escape}");
+    await user.tab();
+    expect(screen.getByRole("button", { name: "after" })).toHaveFocus();
+  });
+
+  it("keeps line decorations, such as a diagnostic's error", () => {
+    const { container } = render(
+      <CodeBlock editable code={"a\nb\n"} decorations={[{ line: 2, kind: "error", label: "unresolved name b" }]} />,
+    );
+    expect(container.querySelector('.eld-line[data-n="2"]')).toHaveAttribute("data-decor", expect.stringContaining("error"));
+  });
+
+  it("is read-only without editable", () => {
+    render(<CodeBlock code="x" />);
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 });

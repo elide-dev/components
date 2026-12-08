@@ -181,6 +181,12 @@ export interface CodeLinesProps {
   exitLabel?: (code: number) => string;
   /** Soft-wrap long lines (wrapped text hangs under the content, never the gutter). */
   wrap?: boolean;
+  /**
+   * Content laid over the rows, inside the same box (`CodeBlock`'s editable
+   * textarea): it inherits the gutter's sizes, so its text lines up with the
+   * rows' content.
+   */
+  overlay?: React.ReactNode;
   /** Render token links (disable inside `aria-hidden` screens). Default true. */
   links?: boolean;
   /** Extra element per row (e.g. a copy button on command rows). */
@@ -328,7 +334,7 @@ const RecordingRow = React.memo(CodeRow, (before, after) => {
  * newline so `textContent` reads as the original text.
  */
 export const CodeLines = React.memo(function CodeLines(props: CodeLinesProps) {
-  const { lines, ...rowOptions } = props;
+  const { lines, overlay, ...rowOptions } = props;
   const { lang, variant = "editor", lineNumbers = false, startLine = 1, decorations, wrap = false, folds } = rowOptions;
   const Row = props.positioned ? RecordingRow : CodeRow;
   const last = startLine + lines.length - 1;
@@ -342,6 +348,7 @@ export const CodeLines = React.memo(function CodeLines(props: CodeLinesProps) {
       data-wrap={wrap || undefined}
       data-marks={marks || undefined}
       data-numbers={lineNumbers || undefined}
+      data-overlay={overlay ? true : undefined}
       style={lineNumbers ? ({ "--eld-code-digits": String(last).length } as React.CSSProperties) : undefined}
     >
       {lines.map((line, index) => {
@@ -357,6 +364,7 @@ export const CodeLines = React.memo(function CodeLines(props: CodeLinesProps) {
           </span>
         );
       })}
+      {overlay}
     </code>
   );
 });

@@ -36,6 +36,52 @@
     inline-size: auto;
   }
 
+  /* ---- Editable ---------------------------------------------------------- */
+  /* An editable CodeBlock's textarea lies over the rows, in the same box, so
+   * it inherits the gutter's sizes. Its text is transparent: the caret and
+   * selection sit on the highlighted text under it. */
+  .eld-lines[data-overlay] {
+    position: relative;
+  }
+
+  .eld-code-input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    border: 0;
+    padding-block: 0;
+    padding-inline: calc(var(--eld-marks-size, 0px) + var(--eld-number-size, 0px) + 1rem) 1.25rem;
+    overflow: hidden;
+    resize: none;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--code-syntax-default);
+    font: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    font-variant-ligatures: none;
+    tab-size: 4;
+    white-space: pre;
+    outline: none;
+  }
+
+  .eld-lines[data-wrap] > .eld-code-input {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .eld-code-input::selection {
+    background: color-mix(in oklab, var(--code-prompt) 35%, transparent);
+    color: transparent;
+  }
+
+  .eld-code-body:has(> .eld-lines > .eld-code-input:focus-visible) {
+    outline: 1px solid var(--code-prompt);
+    outline-offset: -2px;
+  }
+
   /* ---- Rows ------------------------------------------------------------- */
   .eld-line {
     --eld-row-bg: transparent;
