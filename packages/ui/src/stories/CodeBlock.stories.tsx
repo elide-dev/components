@@ -1,3 +1,4 @@
+import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { releaseFocus } from "./fixtures/focus";
@@ -230,4 +231,44 @@ export const Captioned: Story = {
       <CodeBlock {...args} />
     </div>
   ),
+};
+
+const kotlinSource = `data class Point(val x: Int, val y: Int)
+
+fun main() {
+    val origin = Point(0, 0)
+    println("Hello from $origin")
+}
+`;
+
+function EditableBlock(args: React.ComponentProps<typeof CodeBlock>) {
+  const [code, setCode] = React.useState(args.code ?? "");
+  const [runs, setRuns] = React.useState(0);
+  return (
+    <div style={{ maxWidth: 640 }}>
+      <CodeBlock {...args} code={code} onCodeChange={setCode} onRun={() => setRuns((n) => n + 1)} />
+      <p data-testid="runs">Runs: {runs}</p>
+    </div>
+  );
+}
+
+// An editable block: a textarea over the highlighted rows. Type to edit, Mod+Enter
+// runs, Tab indents, and Escape then Tab moves on. A diagnostic is a line decoration.
+export const Editable: Story = {
+  args: {
+    editable: true,
+    filename: "Main.kt",
+    lang: "kotlin",
+    code: kotlinSource,
+    decorations: [{ line: 5, kind: "error", label: "unresolved name" }],
+  },
+  render: (args) => <EditableBlock {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("textbox", { name: "Main.kt" });
+    await userEvent.click(input);
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect(canvas.getByTestId("runs")).toHaveTextContent("Runs: 1");
+    releaseFocus();
+  },
 };

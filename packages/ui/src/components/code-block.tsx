@@ -100,6 +100,67 @@ export interface CodeBlockProps {
   /** Window controls; `auto` follows the viewer's OS (see `codeChromeScript`). */
   chrome?: CodeChrome;
   className?: string;
+  /**
+   * Make the code editable: a textarea lies over the highlighted rows, so the
+   * highlighting, gutter and decorations stay while the reader types. Pair it
+   * with `onCodeChange` and pass the new text back as `code`. One file only:
+   * not with `files`, `lines` or `children`; notation comments stay as typed.
+   * Tab indents; Escape, then Tab, moves focus on.
+   */
+  editable?: boolean;
+  /** With `editable`: the text after each edit. */
+  onCodeChange?: (code: string) => void;
+  /** With `editable`: called on Mod+Enter (⌘↵ or Ctrl+Enter), to run the code. */
+  onRun?: () => void;
+}
+
+/** The text one press of Tab inserts in an editable block. */
+const INDENT = "    ";
+
+interface CodeInputProps {
+  code: string;
+  label: string;
+  onCodeChange?: (code: string) => void;
+  onRun?: () => void;
+}
+
+/**
+ * The textarea of an editable block. Its text is transparent and set in the
+ * rows' font and metrics, so the caret and selection sit on the highlighted
+ * text under it.
+ */
+function CodeInput({ code, label, onCodeChange, onRun }: CodeInputProps) {
+  // After Escape, Tab leaves the block instead of indenting (no keyboard trap).
+  const tabLeaves = React.useRef(false);
+  function onKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    const input = event.currentTarget;
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      onRun?.();
+    } else if (event.key === "Escape") {
+      tabLeaves.current = true;
+    } else if (event.key === "Tab" && !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey && !tabLeaves.current) {
+      event.preventDefault();
+      input.setRangeText(INDENT, input.selectionStart, input.selectionEnd, "end");
+      onCodeChange?.(input.value);
+    } else if (event.key !== "Tab" && event.key !== "Shift") {
+      tabLeaves.current = false;
+    }
+  }
+  return (
+    <textarea
+      className="eld-code-input"
+      value={code}
+      aria-label={label}
+      spellCheck={false}
+      autoCapitalize="off"
+      autoComplete="off"
+      autoCorrect="off"
+      wrap="off"
+      onChange={(event) => onCodeChange?.(event.currentTarget.value)}
+      onKeyDown={onKeyDown}
+    />
+  );
 }
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
@@ -158,8 +219,9 @@ interface PreparedFile {
   insights?: CodeInsights;
 }
 
-function prepare(file: CodeFile | (Omit<CodeFile, "name"> & { name?: string }), notations: boolean, extra?: LineDecoration[]): PreparedFile {
-  const source = file.code.replace(/\n$/, "");
+function prepare(file: CodeFile | (Omit<CodeFile, "name"> & { name?: string }), notations: boolean, extra?: LineDecoration[], exact = false): PreparedFile {
+  // An editable block keeps a final newline: its last row is where the caret goes.
+  const source = exact ? file.code : file.code.replace(/\n$/, "");
   const parsed = notations && !file.lines ? parseNotations(source) : { code: source, decorations: [], inline: [] };
   const highlighted = parseLineRanges(file.highlight).map((line): LineDecoration => ({ line, kind: "highlight" }));
   return {
@@ -185,9 +247,11 @@ interface BodyProps {
   annotations?: CodeAnnotation[];
   label: string;
   children?: React.ReactNode;
+  /** The textarea of an editable block, laid over the rows. */
+  editor?: React.ReactNode;
 }
 
-function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLines, annotations, label, children, active = true }: BodyProps) {
+function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLines, annotations, label, children, editor, active = true }: BodyProps) {
   const m = useMessages().codeBlock;
   const lines = useHighlightedLines(file.code, file.lang, file.lines, active && children == null);
   const [expandedFolds, setExpandedFolds] = React.useState<ReadonlySet<string>>(() => new Set());
@@ -270,6 +334,7 @@ function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLin
             annotations={badges}
             activeLine={activeLine}
             wrap={wrapped}
+            overlay={editor}
           />
         )}
       </pre>
@@ -328,16 +393,17 @@ interface FilesInput {
   inline?: InlineDecoration[];
   highlight?: string | number[];
   decorations?: LineDecoration[];
+  exact?: boolean;
 }
 
 /** The block's files (or its single source) with notations parsed and decorations merged. */
-function usePreparedFiles({ files, notations, filename, lang, code, lines, inline, highlight, decorations, insights }: FilesInput): PreparedFile[] {
+function usePreparedFiles({ files, notations, filename, lang, code, lines, inline, highlight, decorations, insights, exact }: FilesInput): PreparedFile[] {
   return React.useMemo(
     () =>
       files?.length
         ? files.map((file) => prepare(file, notations))
-        : [prepare({ name: filename, lang, code, lines, inline, highlight, insights }, notations, decorations)],
-    [files, notations, filename, lang, code, lines, inline, highlight, decorations, insights],
+        : [prepare({ name: filename, lang, code, lines, inline, highlight, insights }, notations, decorations, exact)],
+    [files, notations, filename, lang, code, lines, inline, highlight, decorations, insights, exact],
   );
 }
 
@@ -353,6 +419,7 @@ function CodeBodies({
   bodyProps,
   label,
   children,
+  editor,
 }: {
   files: PreparedFile[];
   multiFile: boolean;
@@ -362,10 +429,11 @@ function CodeBodies({
   bodyProps: BodyDisplay;
   label: string;
   children?: React.ReactNode;
+  editor?: React.ReactNode;
 }) {
   if (!multiFile) {
     return (
-      <CodeBody {...bodyProps} file={files[0]} id={id} lineLinks={linkPrefix} label={label}>
+      <CodeBody {...bodyProps} file={files[0]} id={id} lineLinks={linkPrefix} label={label} editor={editor}>
         {children}
       </CodeBody>
     );
@@ -496,6 +564,9 @@ export function CodeBlock({
   statusBar: statusBarProp,
   chrome = "auto",
   className,
+  editable = false,
+  onCodeChange,
+  onRun,
 }: CodeBlockProps) {
   const m = useMessages();
   const reactId = React.useId();
@@ -503,7 +574,21 @@ export function CodeBlock({
   const [wrapChoice, setWrapped] = React.useState(wrap === true);
   const wrapped = wrap === "toggle" ? wrapChoice : wrap === true;
 
-  const prepared = usePreparedFiles({ files, notations, filename, lang: grammar, code, lines: linesProp, inline, highlight, decorations, insights });
+  // An editable block shows exactly what the reader typed: one file, highlighted live, no notations.
+  const editing = editable && !files?.length && !linesProp && children == null;
+  const prepared = usePreparedFiles({
+    files,
+    notations: notations && !editing,
+    filename,
+    lang: grammar,
+    code,
+    lines: linesProp,
+    inline,
+    highlight,
+    decorations,
+    insights,
+    exact: editing,
+  });
   const [chosen, setActive] = React.useState(0);
   const controlled = activeFile === undefined ? -1 : prepared.findIndex((file) => file.name === activeFile);
   const active = controlled >= 0 ? controlled : Math.min(chosen, prepared.length - 1);
@@ -544,6 +629,7 @@ export function CodeBlock({
         linkPrefix={linkPrefix}
         bodyProps={{ lineNumbers, startLine, wrapped, maxLines, annotations }}
         label={filename ?? m.codeSample.code}
+        editor={editing ? <CodeInput code={code} label={filename ?? m.codeSample.code} onCodeChange={onCodeChange} onRun={onRun} /> : undefined}
       >
         {children}
       </CodeBodies>
