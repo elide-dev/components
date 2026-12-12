@@ -7,7 +7,11 @@ import { Button } from "../components/button";
 const meta = {
   title: "Primitives/Button",
   component: Button,
-  parameters: { layout: "centered" },
+  tags: ["autodocs"],
+  parameters: {
+    docs: { description: { component: "Use a button to perform an action. Pass an anchor to `render` for navigation. Give icon-only buttons an accessible name." } },
+    layout: "centered",
+  },
   argTypes: {
     variant: {
       control: "inline-radio",

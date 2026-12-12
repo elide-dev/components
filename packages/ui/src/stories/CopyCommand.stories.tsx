@@ -5,7 +5,11 @@ import { CopyCommand } from "../components/copy-command";
 const meta = {
   title: "Composites/CopyCommand",
   component: CopyCommand,
-  parameters: { layout: "padded" },
+  tags: ["autodocs"],
+  parameters: {
+    docs: { description: { component: "Show a single command with a separate shell prompt. The copy button omits the prompt. Set `label` for visible feedback." } },
+    layout: "padded",
+  },
 } satisfies Meta<typeof CopyCommand>;
 
 export default meta;

@@ -15,7 +15,7 @@
   <a href="#preact"><img alt="Preact 11" src="https://img.shields.io/badge/-Preact%2011-673AB8.svg?logo=preact&amp;logoColor=white"></a>
   <a href="#web-components"><img alt="Web Components" src="https://img.shields.io/badge/-Web%20Components-324FFF.svg?logo=webcomponents.org&amp;logoColor=white"></a>
   <a href="./docs/integration.md#production-integration"><img alt="Tailwind CSS 4" src="https://img.shields.io/badge/-Tailwind%20CSS%204-087EA4.svg?logo=tailwindcss&amp;logoColor=white"></a>
-  <a href="./apps/storybook/MCP.md"><img alt="Storybook 11" src="https://img.shields.io/badge/-Storybook%2011-FF4785.svg?logo=storybook&amp;logoColor=white"></a>
+  <a href="./apps/storybook/README.md"><img alt="Storybook 11" src="https://img.shields.io/badge/-Storybook%2011-FF4785.svg?logo=storybook&amp;logoColor=white"></a>
 </p>
 
 Elide Components is the design system behind our documentation and marketing
