@@ -7,6 +7,7 @@ import { catalogRefs } from "./refs.ts";
  * viteFinal (v4 has automatic content detection, so no `content` array needed).
  */
 const config: StorybookConfig = {
+  env: (env) => ({ ...env, STORYBOOK_REVISION: process.env.GITHUB_SHA || "main" }),
   refs: catalogRefs(process.env.ELIDE_STORYBOOK_REFS),
   stories: ["../../../packages/ui/src/**/*.stories.@(ts|tsx|mdx)"],
   storySorts: [{
@@ -18,6 +19,8 @@ const config: StorybookConfig = {
   }],
   addons: [
     "@storybook/addon-docs",
+    "storybook-addon-tag-badges",
+    "storybook-addon-source-link",
     "storybook-addon-pseudo-states",
     "@storybook/addon-a11y",
     "@chromatic-com/storybook",

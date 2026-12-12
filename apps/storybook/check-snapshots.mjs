@@ -36,6 +36,11 @@ try {
     }
     await page.emulateMedia({ colorScheme: "light" });
 
+    await page.getByRole("button", { name: "Open source file" }).click();
+    for (const file of ["components/button.tsx", "stories/Button.stories.tsx"]) {
+      await page.locator(`a[href^="https://github.com/elide-dev/components/blob/"][href$="/packages/ui/src/${file}"]`).waitFor();
+    }
+
     await page.goto(base + "/iframe.html?viewMode=docs&id=primitives-button--docs");
     await page.getByRole("heading", { name: "Button", exact: true }).first().waitFor();
     await page.getByRole("button", { name: "Get started" }).first().waitFor();

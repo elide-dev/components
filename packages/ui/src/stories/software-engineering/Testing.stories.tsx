@@ -48,6 +48,7 @@ function TestRun() {
 
 export default {
   title: "Software Engineering/Testing/Test run",
+  tags: ["experimental"],
   component: TestRun,
 } satisfies Meta<typeof TestRun>;
 

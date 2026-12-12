@@ -7,6 +7,7 @@ import type { Preview, Decorator } from "@storybook/react-vite";
 // whole catalog.
 import "./catalog.css";
 import { elideTheme } from "./theme";
+import { sourceLink } from "./sources";
 import { preloadHighlighter } from "../../../packages/ui/src/components/shiki";
 
 /** Global theme toggle in the toolbar. */
@@ -84,6 +85,7 @@ const preview: Preview = {
     return {};
   }],
   parameters: {
+    sourceLink,
     layout: "fullscreen",
     docs: {
       theme: elideTheme(window.matchMedia("(prefers-color-scheme: dark)").matches),
