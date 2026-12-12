@@ -1,3 +1,4 @@
+import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { cueIndexAt, type Playback } from "../lib/playback";
@@ -81,10 +82,11 @@ function sessionLines(command: string | undefined, output: string): TerminalLine
 
 /** Locals and call stack for the current frame (innermost first). */
 function DebugPanel({ frame, messages: m }: { frame: SceneFrame; messages: Messages["codeScene"] }) {
+  const landmarks = useLandmarkMessages().codeScene;
   const locals = Object.entries(frame.locals);
   return (
     <div className="eld-scene-debug" data-code-tone="adaptive">
-      <section aria-label={m.locals}>
+      <section data-eld-landmark="code-locals" aria-label={landmarks.locals}>
         <h3 className="eld-scene-heading">{m.locals}</h3>
         <dl className="eld-scene-locals">
           {locals.map(([name, value]) => (
@@ -95,7 +97,7 @@ function DebugPanel({ frame, messages: m }: { frame: SceneFrame; messages: Messa
           ))}
         </dl>
       </section>
-      <section aria-label={m.callStack}>
+      <section data-eld-landmark="code-call-stack" aria-label={landmarks.callStack}>
         <h3 className="eld-scene-heading">{m.callStack}</h3>
         <ol className="eld-scene-stack">
           {frame.stack.map((entry, depth) => (

@@ -1,3 +1,4 @@
+import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
 import { cn } from "../lib/utils";
 import { useMessages } from "../i18n/context";
@@ -41,6 +42,7 @@ export function TableOfContents({
   ...props
 }: TableOfContentsProps) {
   const m = useMessages();
+  const landmarks = useLandmarkMessages();
   const [spiedId, setSpiedId] = React.useState<string | undefined>(undefined);
 
   React.useEffect(() => {
@@ -89,7 +91,8 @@ export function TableOfContents({
 
   return (
     <nav
-      aria-label={m.tableOfContents.navLabel}
+      data-eld-landmark="table-of-contents"
+      aria-label={landmarks.tableOfContents.navLabel}
       className={cn("flex flex-col gap-[11px]", className)}
       {...props}
     >

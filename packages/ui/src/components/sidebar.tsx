@@ -1,3 +1,4 @@
+import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
 import { Check, ChevronDown, ExternalLink } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -187,10 +188,11 @@ export function Sidebar({
   className,
   ...props
 }: SidebarProps) {
-  const m = useMessages();
+  const landmarks = useLandmarkMessages();
   return (
     <nav
-      aria-label={m.sidebar.navLabel}
+      data-eld-landmark="sidebar"
+      aria-label={landmarks.sidebar.navLabel}
       className={cn("flex w-[264px] flex-col gap-[22px] border-e border-border bg-background p-3.5", className)}
       {...props}
     >

@@ -150,3 +150,36 @@ References: [Base UI direction provider](https://base-ui.com/react/utils/directi
 and [good-css logical properties](https://good-css.com/#logical-properties).
 The relevant good-css practices here are logical layout, intrinsic sizing,
 selectable content and reduced-motion guards, rather than additional animations.
+
+## Stable landmarks
+
+For tracking, select a region by `data-eld-landmark`. The attribute stays
+the same in every locale. Use `event.target.closest("[data-eld-landmark]")`
+for an Element target in a delegated click handler. Mobile navigation lives
+in a portal, so listen on a common ancestor such as the document.
+
+| Component | Attribute value |
+| --- | --- |
+| AppNav | `app-nav` |
+| MobileNav drawer | `mobile-nav` |
+| Breadcrumbs | `breadcrumbs` |
+| SectionTabs | `section-tabs` |
+| Sidebar | `sidebar` |
+| TableOfContents | `table-of-contents` |
+| PageFooterNav | `page-footer-nav` |
+| NavigationMenu | `navigation-menu` |
+| CodeScene debugger regions | `code-locals`, `code-call-stack` |
+
+By default, assistive technology receives translated landmark names. Sites
+that require English built-in names can set the following option.
+
+```tsx
+<I18nProvider locale="ar" messages={ar} translateLandmarks={false}>
+  <YourApp />
+</I18nProvider>
+```
+
+The setting applies only to built-in navigation and region names. Visible
+text, control labels, dialogs and direction stay localized. Explicit aria-label
+props on navigation components still win. Both I18nProvider and MessagesProvider
+inherit this setting. Set it to true to re-enable translation in a subtree.

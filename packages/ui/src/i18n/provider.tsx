@@ -11,11 +11,13 @@ export interface MessagesProviderProps {
   /** BCP 47 language. Does not fetch translations; supply messages for SSR-safe rendering. */
   locale?: string;
   direction?: Direction;
+  /** Inherited. Set false to keep built-in navigation and region names in English. */
+  translateLandmarks?: boolean;
   children: React.ReactNode;
 }
 
 /** No DOM wrapper or document mutation. Set lang/dir on your app root, or use I18nProvider. */
-export function MessagesProvider({ messages, locale, direction, children }: MessagesProviderProps) {
+export function MessagesProvider({ messages, locale, direction, translateLandmarks, children }: MessagesProviderProps) {
   const parentMessages = React.useContext(MessagesContext);
   const parent = useLocale();
   const language = React.useMemo(() => {
@@ -28,7 +30,11 @@ export function MessagesProvider({ messages, locale, direction, children }: Mess
     () => mergeMessages(locale && language !== parent.locale ? en : parentMessages, messages),
     [locale, language, parent.locale, parentMessages, messages],
   );
-  const settings = React.useMemo(() => ({ locale: language, direction: dir }), [language, dir]);
+  const translate = translateLandmarks ?? parent.translateLandmarks ?? true;
+  const settings = React.useMemo(
+    () => ({ locale: language, direction: dir, translateLandmarks: translate }),
+    [language, dir, translate],
+  );
   return (
     <LocaleContext.Provider value={settings}>
       <DirectionProvider direction={dir}>
@@ -42,9 +48,9 @@ export interface I18nProviderProps extends MessagesProviderProps,
   Omit<React.ComponentProps<"div">, "children" | "dir" | "lang"> {}
 
 /** Scoped HTML language/direction plus Base UI keyboard behavior, including portals. */
-export function I18nProvider({ messages, locale, direction, children, ...props }: I18nProviderProps) {
+export function I18nProvider({ messages, locale, direction, translateLandmarks, children, ...props }: I18nProviderProps) {
   return (
-    <MessagesProvider messages={messages} locale={locale} direction={direction}>
+    <MessagesProvider messages={messages} locale={locale} direction={direction} translateLandmarks={translateLandmarks}>
       <LocaleRoot {...props}>{children}</LocaleRoot>
     </MessagesProvider>
   );

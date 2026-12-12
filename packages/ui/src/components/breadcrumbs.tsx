@@ -1,4 +1,4 @@
-import { useMessages } from "../i18n/context";
+import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -18,9 +18,9 @@ export interface BreadcrumbsProps extends React.ComponentProps<"nav"> {
 }
 
 export function Breadcrumbs({ segments, className, ...props }: BreadcrumbsProps) {
-  const m = useMessages();
+  const landmarks = useLandmarkMessages();
   return (
-    <nav aria-label={m.breadcrumbs.navLabel} className={cn("text-sm", className)} {...props}>
+    <nav data-eld-landmark="breadcrumbs" aria-label={landmarks.breadcrumbs.navLabel} className={cn("text-sm", className)} {...props}>
       <ol className="flex items-center gap-1.5">
         {segments.map((segment, i) => {
           const isLast = i === segments.length - 1;
