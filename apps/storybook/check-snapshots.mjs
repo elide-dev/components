@@ -70,6 +70,11 @@ try {
         assert.ok(overlays.length, suffix);
         for (const state of overlays) assert.deepEqual(state, ["1", "0s", 0, true], suffix);
       }
+      await story("docs-codeblock--excerpt", theme);
+      const tokens = async kind => page.locator(`#storybook-root .tk-${kind}`).allTextContents();
+      assert.deepEqual(await tokens("type"), ["number", "string"]);
+      assert.deepEqual(await tokens("function"), ["prepare", "get", "log"]);
+
       await story("primitives-anchoredpopover--interaction", theme);
       assert.equal(await page.locator("[data-slot=anchored-popover-content]").count(), 0);
 
