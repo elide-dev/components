@@ -3,7 +3,8 @@ import { expect, within } from "storybook/test";
 import { TableOfContents } from "../components/table-of-contents";
 
 const meta = {
-  title: "Composites/TableOfContents",
+  title: "Software Engineering/Docs/TableOfContents",
+  id: "composites-tableofcontents",
   component: TableOfContents,
   parameters: { layout: "padded" },
 } satisfies Meta<typeof TableOfContents>;

@@ -7,7 +7,8 @@ import { highlightCode } from "../components/shiki";
 import { twoslashSample } from "./fixtures/twoslash";
 
 const meta = {
-  title: "Docs/CodeBlock",
+  title: "Software Engineering/Docs/CodeBlock",
+  id: "docs-codeblock",
   component: CodeBlock,
   parameters: { layout: "padded" },
 } satisfies Meta<typeof CodeBlock>;

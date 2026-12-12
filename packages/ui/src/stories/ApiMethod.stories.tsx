@@ -4,7 +4,8 @@ import { ApiMethod } from "../components/api-method";
 import { CodeBlock } from "../components/code-block";
 
 const meta = {
-  title: "Composites/ApiMethod",
+  title: "Software Engineering/Docs/ApiMethod",
+  id: "composites-apimethod",
   component: ApiMethod,
   parameters: { layout: "padded" },
 } satisfies Meta<typeof ApiMethod>;

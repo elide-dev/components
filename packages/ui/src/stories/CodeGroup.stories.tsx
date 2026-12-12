@@ -6,7 +6,8 @@ import { CodeGroup } from "../components/code-group";
 import { Terminal } from "../components/terminal";
 
 const meta = {
-  title: "Docs/CodeGroup",
+  title: "Software Engineering/Docs/CodeGroup",
+  id: "docs-codegroup",
   component: CodeGroup,
   parameters: { layout: "padded" },
 } satisfies Meta<typeof CodeGroup>;

@@ -40,7 +40,8 @@ const groups: CommandGroup[] = [
 ];
 
 const meta = {
-  title: "Docs/CommandPalette",
+  title: "Software Engineering/Docs/CommandPalette",
+  id: "docs-commandpalette",
   component: CommandPalette,
   args: { groups },
   parameters: { layout: "fullscreen" },

@@ -6,6 +6,10 @@ without changing the sidebar. The viewport menu includes 320 and 390 px phones,
 a 768 px tablet, and a 1280 px desktop. Measure and Outline help diagnose
 spacing at those sizes.
 
+The sidebar starts with **Software Engineering**, followed by **Composites**
+and **Primitives**. Look under **Foundations** for brand assets and
+internationalization.
+
 ## Inspect a component
 
 - Open [Button Docs](http://localhost:6006/?path=/docs/primitives-button--docs)
@@ -68,16 +72,18 @@ For an agent workflow see [composed documentation](./MCP.md#composed-documentati
 
 ## Software Engineering
 
-These examples use fixed sample data. They are compositions in
-[the story directory](../../packages/ui/src/stories/software-engineering),
-so their APIs can evolve before any runtime exports are added.
+Coverage, Testing, and Benchmarking use fixed sample data in
+[story-only examples](../../packages/ui/src/stories/software-engineering).
+Docs brings together the documentation components from `@elide/ui`, including
+API signatures, interactive code samples, and terminal recordings.
 
 | Category | Example | What to try |
 | --- | --- | --- |
 | Coverage | [Line report](http://localhost:6006/?path=/story/software-engineering-coverage-line-report--by-file) | Compare the weighted total with individual files. Turn off `measured` to distinguish a missing upload from zero coverage. |
 | Testing | [Test run](http://localhost:6006/?path=/story/software-engineering-testing-test-run--mixed-results) | Toggle **Failures only** with the keyboard and inspect the assertion diff. |
 | Benchmarking | [Comparison](http://localhost:6006/?path=/story/software-engineering-benchmarking-comparison--build-phases) | Compare median phase times against one shared scale. Each delta also has a text label. |
+| Docs | [CodeBlock](http://localhost:6006/?path=/story/docs-codeblock--editable) | Edit Main.kt and press **Ctrl+Enter** to run the example. |
 
 Use `Software Engineering/<category>/<component>` as the story title when
-adding another example. For a concrete integration, the line report adapts
-Base UI’s Meter with Elide colors and an accessible value for each file.
+adding another example. When moving a component, set its metadata `id`
+to the original URL prefix so existing links keep working.

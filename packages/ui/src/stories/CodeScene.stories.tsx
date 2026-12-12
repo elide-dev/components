@@ -5,7 +5,8 @@ import { CodeScene } from "../components/code-scene";
 import { coverageScene, hotspotScene, insightHooksScene, polyglotDebugScene } from "./fixtures/scenes";
 
 const meta = {
-  title: "Docs/CodeScene",
+  title: "Software Engineering/Docs/CodeScene",
+  id: "docs-codescene",
   component: CodeScene,
   parameters: { layout: "padded" },
   render: (args) => (

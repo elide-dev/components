@@ -5,7 +5,8 @@ import { ReadingProgress } from "../components/reading-progress";
 import { TableOfContents } from "../components/table-of-contents";
 
 const meta = {
-  title: "Composites/DocumentTools",
+  title: "Software Engineering/Docs/DocumentTools",
+  id: "composites-documenttools",
   component: DeferredContent,
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof DeferredContent>;

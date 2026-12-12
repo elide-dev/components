@@ -9,6 +9,13 @@ import { catalogRefs } from "./refs.ts";
 const config: StorybookConfig = {
   refs: catalogRefs(process.env.ELIDE_STORYBOOK_REFS),
   stories: ["../../../packages/ui/src/**/*.stories.@(ts|tsx|mdx)"],
+  storySorts: [{
+    method: "alphabetical",
+    order: [
+      "Software Engineering", ["Coverage", "Testing", "Benchmarking", "Docs"],
+      "Composites", "Primitives", "Foundations",
+    ],
+  }],
   addons: [
     "@storybook/addon-docs",
     "storybook-addon-pseudo-states",

@@ -11,7 +11,8 @@ import { elideHelpCast } from "./fixtures/help-cast";
 const ESC = "\x1b";
 
 const meta = {
-  title: "Docs/Terminal",
+  title: "Software Engineering/Docs/Terminal",
+  id: "docs-terminal",
   component: Terminal,
   parameters: { layout: "padded" },
   render: (args) => (

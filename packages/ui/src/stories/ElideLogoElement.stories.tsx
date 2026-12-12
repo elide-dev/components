@@ -3,7 +3,8 @@ import { ElideLogo } from '../elements/logo';
 import { ElideLogo as Legacy } from '../components/elide-logo';
 
 const meta = {
-  title: 'Brand/ElideLogoElement',
+  title: 'Foundations/Brand/ElideLogoElement',
+  id: 'brand-elidelogoelement',
   component: ElideLogo,
   args: { form: 'full', variant: 'gradient', height: 40, title: 'Elide' },
 } satisfies Meta<typeof ElideLogo>;

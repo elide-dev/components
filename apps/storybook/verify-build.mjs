@@ -9,7 +9,10 @@ assert.ok(Array.isArray(stats.modules) && stats.modules.length > 0, "TurboSnap n
 const modules = new Set(stats.modules.map(module => posix.normalize(module.name)));
 const stories = Object.values(index.entries).filter(entry => entry.type === "story");
 assert.ok(stories.length > 0, "The built catalog must contain stories");
-for (const group of ["Coverage", "Testing", "Benchmarking"]) {
+const sections = new Set(stories.map(story => story.title.split("/")[0]));
+assert.equal([...sections][0], "Software Engineering");
+assert.ok(!sections.has("Docs"), "Keep Docs under Software Engineering");
+for (const group of ["Coverage", "Testing", "Benchmarking", "Docs"]) {
   const prefix = `Software Engineering/${group}/`;
   assert.ok(stories.some(story => story.title.startsWith(prefix)), `Missing stories under ${prefix}`);
 }

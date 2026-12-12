@@ -4,7 +4,8 @@ import { ElideLogo } from "../components/elide-logo";
 import { AppNav } from "../components/app-nav";
 
 const meta = {
-  title: "Brand/ElideLogo",
+  title: "Foundations/Brand/ElideLogo",
+  id: "brand-elidelogo",
   component: ElideLogo,
   parameters: { layout: "centered" },
   argTypes: {

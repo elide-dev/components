@@ -5,7 +5,8 @@ import { Terminal } from "../components/terminal";
 import { elideRunCast, elideRunSource } from "./fixtures/casts";
 
 const meta = {
-  title: "Docs/CodeSample",
+  title: "Software Engineering/Docs/CodeSample",
+  id: "docs-codesample",
   component: CodeSample,
   parameters: { layout: "padded" },
 } satisfies Meta<typeof CodeSample>;

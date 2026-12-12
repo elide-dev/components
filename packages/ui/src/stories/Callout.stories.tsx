@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Callout } from "../components/callout";
 
 const meta = {
-  title: "Docs/Callout",
+  title: "Software Engineering/Docs/Callout",
+  id: "docs-callout",
   component: Callout,
   parameters: { layout: "centered" },
   argTypes: {

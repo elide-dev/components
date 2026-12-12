@@ -44,7 +44,7 @@ in a simulated debugger.
 
 The examples below assume a workspace app with the imported packages in its dependencies.
 
-Explore [Software Engineering](./apps/storybook/README.md#software-engineering) for coverage reports, test results, and benchmark comparisons.
+Explore [Software Engineering](./apps/storybook/README.md#software-engineering) for coverage reports, test results, benchmark comparisons, and documentation components.
 
 ## React
 

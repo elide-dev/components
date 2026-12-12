@@ -4,7 +4,8 @@ import { FileText } from "lucide-react";
 import { AiActions } from "../components/ai-actions";
 
 const meta = {
-  title: "Composites/AiActions",
+  title: "Software Engineering/Docs/AiActions",
+  id: "composites-aiactions",
   component: AiActions,
   parameters: { layout: "padded" },
 } satisfies Meta<typeof AiActions>;

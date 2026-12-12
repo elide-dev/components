@@ -28,8 +28,9 @@ try {
       }, colorScheme, { timeout: 10000 });
       const logo = page.getByRole("img", { name: "Elide Components" });
       const bounds = await logo.boundingBox();
-      assert.equal(bounds.width, 75);
-      assert.equal(Math.round(bounds.height), 25);
+      assert.equal(bounds.width, 112.5);
+      assert.equal(Math.round(bounds.height), 37);
+      assert.ok(Math.abs(bounds.y - bounds.x) < 2, "Match the wordmark’s top and left insets");
       assert.ok(await logo.evaluate(img => img.closest("a").getBoundingClientRect().height >= 44));
       assert.ok(await canvas.locator("html").evaluate(el => el.classList.contains("dark")));
     }

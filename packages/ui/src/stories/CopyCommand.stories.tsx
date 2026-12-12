@@ -3,7 +3,8 @@ import { expect, userEvent, within } from "storybook/test";
 import { CopyCommand } from "../components/copy-command";
 
 const meta = {
-  title: "Composites/CopyCommand",
+  title: "Software Engineering/Docs/CopyCommand",
+  id: "composites-copycommand",
   component: CopyCommand,
   tags: ["autodocs"],
   parameters: {
