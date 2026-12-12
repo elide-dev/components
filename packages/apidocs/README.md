@@ -496,7 +496,7 @@ The sample app, `apps/apidocs-astro`, serves the Java sample at `/java/2.0/` and
 ```sh
 bun run apidocs:astro:dev            # astro dev on http://127.0.0.1:5190/
 bun run apidocs:astro:build
-bun run apidocs:astro:preview        # wrangler dev on http://127.0.0.1:5190/
+bun run apidocs:astro:preview        # astro preview on http://127.0.0.1:5190/
 bun run --cwd apps/apidocs-astro test   # builds, serves on 5191 (APIDOCS_ASTRO_PORT), and drives it in Chromium
 ```
 

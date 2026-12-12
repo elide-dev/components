@@ -45,7 +45,6 @@ class MemoryStorage {
   }
 }
 
-/** jsdom lacks matchMedia; build a minimal stub returning a fixed match. */
 function stubMatchMedia(matches: boolean) {
   vi.stubGlobal(
     "matchMedia",
@@ -63,9 +62,8 @@ function stubMatchMedia(matches: boolean) {
 }
 
 beforeEach(() => {
-  vi.unstubAllGlobals();
-  // Fresh storage per test; matchMedia stays undefined unless a test stubs it.
   vi.stubGlobal("localStorage", new MemoryStorage());
+  vi.stubGlobal("matchMedia", undefined);
   document.documentElement.className = "";
   delete document.documentElement.dataset.theme;
 });

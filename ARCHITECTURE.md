@@ -120,7 +120,7 @@ Dual model, both backed by the same source:
 
 ## Catalog: Storybook + Chromatic
 
-- Storybook 10 (Vite builder) in `apps/storybook`.
+- Storybook 11 (Vite builder) in `apps/storybook`.
 - Every component ships stories covering its variants **× light/dark**.
 - Addons: a11y (axe), interaction tests (`@storybook/test`).
 - **Chromatic** runs on every PR for visual regression and is the review surface;

@@ -2,7 +2,7 @@ import type { StorybookConfig } from "@storybook/react-vite";
 import "../../../scripts/compiler-api.mjs";
 
 /**
- * Storybook 10 + React + Vite. Tailwind v4 is added through the Vite plugin in
+ * Storybook 11 + React + Vite. Tailwind v4 is added through the Vite plugin in
  * viteFinal (v4 has automatic content detection, so no `content` array needed).
  */
 const config: StorybookConfig = {

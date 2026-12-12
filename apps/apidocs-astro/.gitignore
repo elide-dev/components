@@ -1,5 +1,6 @@
 dist/
 .astro/
 .wrangler/
+.cloudflare/
 src/generated/
 public/guides/

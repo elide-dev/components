@@ -25,8 +25,8 @@ dependent stories. The catalog limits Tailwind scanning to its explicit
 component and story sources. Global UI/token CSS, static brand assets, and brand
 source trigger a full snapshot run via `externals`: CSS is processed outside
 the module graph, assets are copied by `staticDirs`, and brand JavaScript is
-consumed from generated `dist` files. `bun.lock` also triggers a full run because
-the locked Chromatic 18.14.2 dependency tracer does not recognize Bun lockfiles.
+consumed from generated `dist` files. `bun.lock` also triggers a full run to cover
+dependency changes across workspaces.
 Keep these safeguards when adding new generated or externally loaded inputs.
 
 Inspect affected stories locally without uploading snapshots:
@@ -39,7 +39,7 @@ bun run chromatic trace \
   --mode compact packages/ui/src/components/table-of-contents.tsx
 ```
 
-This command identifies the two TOC consumers in the current catalog. A change
+This command identifies the three TOC consumers in the current catalog. A change
 to the root README identifies no story consumers. The trace command examines
 the module graph; the upload command also applies `externals` and baseline
 selection. Shared preview/configuration changes can legitimately retest every
