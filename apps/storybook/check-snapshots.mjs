@@ -26,6 +26,11 @@ try {
         const logo = document.querySelector('img[alt="Elide Components"]');
         return logo?.currentSrc.endsWith(`/brand/svg/elide-full-blend-${scheme}.svg`) && logo.naturalWidth > 0;
       }, colorScheme, { timeout: 10000 });
+      const logo = page.getByRole("img", { name: "Elide Components" });
+      const bounds = await logo.boundingBox();
+      assert.equal(bounds.width, 75);
+      assert.equal(Math.round(bounds.height), 25);
+      assert.ok(await logo.evaluate(img => img.closest("a").getBoundingClientRect().height >= 44));
       assert.ok(await canvas.locator("html").evaluate(el => el.classList.contains("dark")));
     }
     await page.emulateMedia({ colorScheme: "light" });
