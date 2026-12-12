@@ -88,3 +88,11 @@ still exercise real motion in the ordinary preview and Vitest. For interactive
 stories assert the final state in play, including dismissal of outgoing panels.
 The theme demo uses its own temporary preference and returns to the requested
 mode after testing both directions.
+
+## Isolated playground
+
+The build script creates the playground before Storybook copies its assets.
+Changes to this standalone Vite entry or the MSW worker force a publication
+via `externals` because they can bypass the preview module graph. Chromatic
+captures the lightweight initial example. The static Playwright check also
+opens Monaco, checks the sandbox origin, edits TSX and resets the example.

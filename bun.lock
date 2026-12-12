@@ -131,6 +131,7 @@
         "playwright": "^1.66.0",
         "storybook": "^11.0.5",
         "storybook-addon-cascade-disco": "1.0.0",
+        "storybook-addon-code-editor": "7.0.0",
         "storybook-addon-colab": "0.5.0",
         "storybook-addon-pseudo-states": "11.0.5",
         "storybook-addon-source-link": "3.0.0",
@@ -450,6 +451,8 @@
     "@babel/preset-typescript": ["@babel/preset-typescript@7.29.7", "", { "dependencies": { "@babel/helper-plugin-utils": "^7.29.7", "@babel/helper-validator-option": "^7.29.7", "@babel/plugin-syntax-jsx": "^7.29.7", "@babel/plugin-transform-modules-commonjs": "^7.29.7", "@babel/plugin-transform-typescript": "^7.29.7" }, "peerDependencies": { "@babel/core": "^7.0.0-0" } }, "sha512-/Foi8vKY2EVbed/1eZx0gJEEwHAIxogrySI7rULcRIvhZzbvoE/b5qG5Ghc0WKAFKOHA9SD1x7RsFlOYdutIiQ=="],
 
     "@babel/runtime": ["@babel/runtime@7.29.13", "", {}, "sha512-v+oN26xP4YIlQsbQ/CbTH1WG5m/l/DjKKZNy/Kp3f/AFvbgt7Em/D0FeMM3O2hX0YzeN2M16W8lOpyhIkfCBcQ=="],
+
+    "@babel/standalone": ["@babel/standalone@7.29.19", "", {}, "sha512-mcHUQaho+h/EFLv/KqxIgFdO08hRg7OrED6qXSHOpdg0OINKE/0YV4xtQQjssis8wZ2OjV4gOAHSCM4wj9XzZg=="],
 
     "@babel/template": ["@babel/template@7.29.7", "", { "dependencies": { "@babel/code-frame": "^7.29.7", "@babel/parser": "^7.29.7", "@babel/types": "^7.29.7" } }, "sha512-puq+Gf35oI24FeN11LkoUQFqv9uwNeWpxXZi/Ji3rRIoKAzKnxRaZ+Gkj0vKS9ZCiTESfng1N9LyOyXvo+m+Gg=="],
 
@@ -2189,6 +2192,8 @@
 
     "modern-tar": ["modern-tar@0.8.7", "", {}, "sha512-q17gyzLiCw2wf/Rcl5c3EA5ynB2hOHb5+qMpbaILOQBaTiBx9bumfXC5sMk0wQrVoLtlBhW77dJTnLArlczsGg=="],
 
+    "monaco-editor": ["monaco-editor@0.52.2", "", {}, "sha512-GEQWEZmfkOGLdd3XK8ryrfWz3AIP8YymVXiPHEdewrUq7mh0qrKrfHLNCXcbB6sTnMLnOZ3ztSiKcciFUkIJwQ=="],
+
     "mri": ["mri@1.2.0", "", {}, "sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA=="],
 
     "mrmime": ["mrmime@2.0.1", "", {}, "sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ=="],
@@ -2492,6 +2497,8 @@
     "storybook": ["storybook@11.0.5", "", { "dependencies": { "@storybook/global": "^5.0.0", "@storybook/icons": "^2.0.2", "esbuild": "^0.18.0 || ^0.19.0 || ^0.20.0 || ^0.21.0 || ^0.22.0 || ^0.23.0 || ^0.24.0 || ^0.25.0 || ^0.26.0 || ^0.27.0 || ^0.28.0", "oxc-parser": "^0.155.0", "oxc-resolver": "11.21.2" }, "peerDependencies": { "@types/react": "^18.0.0 || ^19.0.0", "prettier": "^2 || ^3" }, "optionalPeers": ["@types/react", "prettier"], "bin": "./dist/bin/dispatcher.js" }, "sha512-Qiz/9POV4OBDEPXPVE7KgRVKThXiqRZPiJ8JNyZgYqoTDb/kaNWB5xfviUUqG3E4UoIXuE+fsAgq5qutDdH0xw=="],
 
     "storybook-addon-cascade-disco": ["storybook-addon-cascade-disco@1.0.0", "", { "peerDependencies": { "storybook": "^10.3.0 || ^11.0.0" } }, "sha512-cpRD4rKtuTBPGmEzLsvSbQT2nYW0UrDzB3klIX3OvjURop+B155uu0T0cT8B81gJ5L82ZcLXKAvwdFGqrC4lhQ=="],
+
+    "storybook-addon-code-editor": ["storybook-addon-code-editor@7.0.0", "", { "dependencies": { "@babel/standalone": "^7.27.0", "monaco-editor": "0.52.2" }, "peerDependencies": { "@types/react": "17.x.x || 18.x.x || 19.x.x", "react": "17.x.x || 18.x.x || 19.x.x", "storybook": "^11.0.0-0" }, "optionalPeers": ["@types/react"] }, "sha512-A0EjCO+HGjTPBYBu43j7ZGXC+qlNNgEpGgaux118ZtagYXMxqFgSdZz5fLVzt9IkoB3cNSq7XahW7YNVeqz4JQ=="],
 
     "storybook-addon-colab": ["storybook-addon-colab@0.5.0", "", { "dependencies": { "@modelcontextprotocol/sdk": "^1.32.2", "zod": "^4.6.7" }, "peerDependencies": { "storybook": "^11.0.0" } }, "sha512-Xq8cZ9Emoq1i9l5pCf6QXEva2666Q5f8hkSFYDTdb45GzmZ6SJjVHZjW3+jxB8vB2zJAmLyhmr3QlNaUgDTtQA=="],
 

@@ -101,6 +101,21 @@ try {
       }
     }
     await story("software-engineering-testing-run-status--retry", "light");
+
+    // The editor is loaded on demand and never runs user code in the manager.
+    await story("software-engineering-docs-playground--live-editor", "dark", false);
+    await page.getByRole("button", { name: "Open live editor" }).click();
+    const live = page.frameLocator('iframe[title="Elide TSX playground"]');
+    await live.getByRole("button", { name: "Run tests" }).click();
+    await live.getByText("Runs · 1").waitFor();
+    assert.equal(await live.locator("body").evaluate(() => self.origin), "null");
+    await live.locator(".monaco-editor textarea").first().focus();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.insertText('import { Button } from "@elide/ui"; export default () => <Button>Publish</Button>');
+    await live.getByRole("button", { name: "Publish" }).waitFor();
+    await page.getByRole("button", { name: "Close and reset" }).click();
+    await page.getByText("Runs · 0", { exact: true }).waitFor();
+
     await story("primitives-anchoredpopover--default", "dark", false);
     const panel = page.locator("[data-slot=anchored-popover-content]");
     assert.notEqual(await panel.evaluate(node => getComputedStyle(node).transitionDuration), "0s");

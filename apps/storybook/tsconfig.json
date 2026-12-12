@@ -13,6 +13,8 @@
   },
   "include": [
     "stories/**/*.tsx",
+    "playground/**/*.tsx",
+    "playground/reactTypes.ts",
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
     "../../packages/ui/src/**/*.ts",
