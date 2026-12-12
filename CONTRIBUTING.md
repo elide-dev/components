@@ -1,0 +1,70 @@
+# Contributing to Elide Components
+
+Start with a [question or bug report](./SUPPORT.md), a small fix, or a story
+that demonstrates a missing state. For a new component, describe the page
+that needs it and why the existing components are hard to compose there.
+Follow the [code of conduct](./CODE_OF_CONDUCT.md) and report
+[vulnerabilities privately](./SECURITY.md).
+
+## Setup
+
+Run these commands from the checkout root with mise active in your shell.
+[`mise.toml`](./mise.toml) pins Node.js and Bun.
+
+```sh
+mise install
+bun install --frozen-lockfile
+bun apps/storybook/node_modules/playwright/cli.js install chromium
+bun run build
+bun run storybook
+```
+
+Open [Storybook](http://localhost:6006) and leave it running while you work.
+Use a second terminal for checks. The [component discovery skill](./.agents/skills/elide-components/SKILL.md)
+and [Storybook MCP](./apps/storybook/MCP.md) can help you find a consumer
+and run a focused interaction test.
+
+## Where to make a change
+
+| Change | Source | How to exercise it |
+| --- | --- | --- |
+| React UI | [Components](./packages/ui/src/components) and [stories](./packages/ui/src/stories) | Add a story for the state and a `play` test for keyboard or pointer behavior. |
+| Colors, type, or artwork | [Tokens](./packages/tokens/README.md) and [brand](./packages/brand/README.md) | Compare light and dark themes across representative components. |
+| Web Components and isolated mounts | [Elements](./packages/elements/README.md) and [islands](./packages/islands/README.md) | Check the [plain browser app](./apps/elements), registration, and cleanup. |
+| Docs and link previews | [API docs](./packages/apidocs/README.md) and [graphics](./packages/graphics/README.md) | Check generated pages, Markdown, and image metadata. |
+| Translated labels | [Locale data](./packages/ui/src/i18n) | Follow the [internationalization guide](./docs/internationalization.md) and verify a right-to-left layout. |
+
+Keep component-specific styles near the component. Use shared tokens for
+colors and spacing. Check [integration guidance](./docs/integration.md) before
+changing framework aliases or refreshing shadcn components.
+
+## Verification
+
+Run checks that cover your change. These commands start at the repository root.
+
+```sh
+bun run lint
+bun run test
+```
+
+For a shorter feedback loop, use `bun run test:elements`, `bun run test:preact`,
+or `bun run --cwd packages/ui test`. After building the static catalog, run
+`node apps/storybook/check-snapshots.mjs` to check capture stability.
+
+For visible changes, compare wide and narrow containers in both themes.
+Use the keyboard to check focus order, dismissal, and focus return. For
+animation changes, check reduced motion and repeat the capture from a fresh
+page load. Explain intentional differences so reviewers can distinguish
+a design change from an unfinished animation. See [visual CI](./apps/storybook/CI.md)
+and [performance checks](./docs/performance-gates.md).
+
+## Sending a change
+
+Describe the problem, implementation, and checks in the pull request.
+Link the issue and include a story or screenshots for a visual change.
+Call out compatibility risks and any checks you could not run.
+Use `bun run changeset` for changes that need a package version bump.
+Documentation-only edits can skip the changeset.
+
+See [governance](./GOVERNANCE.md) for how decisions are made and
+[LICENSE](./LICENSE) for the project’s dual licensing terms.

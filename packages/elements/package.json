@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "Elide native Web Components, built with Lit and shared brand geometry.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0 OR MIT",
   "type": "module",
   "sideEffects": [
     "./dist/define/*.js"

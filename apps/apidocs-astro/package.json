@@ -1,6 +1,7 @@
 {
   "name": "@elide/apidocs-astro",
   "private": true,
+  "license": "Apache-2.0 OR MIT",
   "version": "0.0.0",
   "type": "module",
   "description": "Sample Astro app for @elide/apidocs/astro: the Java and Kotlin sample models in two fake versions, with server islands and the client router.",

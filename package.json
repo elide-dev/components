@@ -1,6 +1,7 @@
 {
   "name": "@elide/components-monorepo",
   "private": true,
+  "license": "Apache-2.0 OR MIT",
   "version": "0.0.0",
   "description": "Elide's shared component catalog and design tokens. Consumed by the docs site (Astro) and the marketing site.",
   "packageManager": "bun@1.4.4",

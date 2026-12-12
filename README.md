@@ -5,8 +5,18 @@
   </picture>
 </h1>
 
-[![CI](https://github.com/elide-dev/components/actions/workflows/on.push.yml/badge.svg?branch=main)](https://github.com/elide-dev/components/actions/workflows/on.push.yml)
-[![Coverage](https://codecov.io/gh/elide-dev/components/graph/badge.svg)](https://codecov.io/gh/elide-dev/components)
+<p align="center">
+  <a href="https://github.com/elide-dev/components/actions/workflows/on.push.yml"><img alt="CI on main" src="https://github.com/elide-dev/components/actions/workflows/on.push.yml/badge.svg?branch=main"></a>
+  <a href="https://app.codecov.io/gh/elide-dev/components/tree/main"><img alt="Codecov coverage of UI components on main" src="https://codecov.io/gh/elide-dev/components/branch/main/graph/badge.svg?precision=2"></a>
+  <a href="#license"><img alt="Apache 2.0 or MIT" src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg"></a>
+</p>
+<p align="center">
+  <a href="#react"><img alt="React 19" src="https://img.shields.io/badge/-React%2019-blue.svg?logo=react&amp;logoColor=white"></a>
+  <a href="#preact"><img alt="Preact 11" src="https://img.shields.io/badge/-Preact%2011-673AB8.svg?logo=preact&amp;logoColor=white"></a>
+  <a href="#web-components"><img alt="Web Components" src="https://img.shields.io/badge/-Web%20Components-324FFF.svg?logo=webcomponents.org&amp;logoColor=white"></a>
+  <a href="./docs/integration.md#production-integration"><img alt="Tailwind CSS 4" src="https://img.shields.io/badge/-Tailwind%20CSS%204-087EA4.svg?logo=tailwindcss&amp;logoColor=white"></a>
+  <a href="./apps/storybook/MCP.md"><img alt="Storybook 11" src="https://img.shields.io/badge/-Storybook%2011-FF4785.svg?logo=storybook&amp;logoColor=white"></a>
+</p>
 
 Elide Components is the design system behind our documentation and marketing
 sites. Build a docs page with navigation, search, and interactive code examples,
@@ -17,7 +27,7 @@ are rendered with the same components you’ll find in Storybook.
 
 ## Quick start
 
-The packages are private Bun workspaces. From a checkout with mise activated,
+The packages are local Bun workspaces marked `private`. With mise activated,
 start the interactive catalog at [localhost:6006](http://localhost:6006).
 
 ```sh
@@ -195,7 +205,7 @@ use the resulting map to set each page’s preview.
 <details>
 <summary>Generate this card</summary>
 
-Follow the [build and Chromium setup](#contributing). Serve
+Follow the [build and Chromium setup](./CONTRIBUTING.md#setup). Serve
 `public/cards` at the supplied URL and pass `theme` to the docs renderer.
 
 ```ts
@@ -217,14 +227,16 @@ const theme = { extends: "elide", socialImages };
 
 ## Contributing
 
-```sh
-bun apps/storybook/node_modules/playwright/cli.js install chromium
-bun run build
-bun run lint
-bun run test
-```
+Start with the [contributor guide](./CONTRIBUTING.md) for setup, focused tests,
+accessibility checks, and visual review. The [Codecov badge](./codecov.yml)
+combines unit and Storybook browser coverage for
+[UI components](./packages/ui/src/components).
 
-For focused checks, run `bun run test:elements` or `bun run test:preact`.
-Record release-worthy changes with `bun run changeset`.
+[Get help](./SUPPORT.md) · [Code of conduct](./CODE_OF_CONDUCT.md) · [Report a vulnerability](./SECURITY.md) · [Governance](./GOVERNANCE.md)
 
 [Architecture](./ARCHITECTURE.md) · [Component inventory](./COMPONENTS.md) · [Integration and benchmarks](./docs/integration.md) · [Visual CI](./apps/storybook/CI.md) · [Performance gates](./docs/performance-gates.md)
+
+## License
+
+Use Elide Components under the [Apache License 2.0](./LICENSE-APACHE) or the
+[MIT License](./LICENSE-MIT), at your option. See [LICENSE](./LICENSE).

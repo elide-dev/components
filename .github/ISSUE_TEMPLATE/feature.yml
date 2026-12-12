@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose a component, integration, or improvement.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to build?
+      description: Describe the user, the task, and where the current components fall short.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would a good result look like?
+      description: A small example, sketch, or proposed API is helpful.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints and alternatives
+      description: Mention frameworks, accessibility needs, or existing integrations that matter for this use case.

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/elide-dev/components/security/advisories/new
+    about: Send sensitive reports directly to the maintainers.
+  - name: Ask a usage question
+    url: https://elide.dev/discord
+    about: Get help from the Elide community on Discord.

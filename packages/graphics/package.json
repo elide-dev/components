@@ -1,6 +1,7 @@
 {
   "name": "@elide/graphics",
   "private": true,
+  "license": "Apache-2.0 OR MIT",
   "version": "0.1.0",
   "type": "module",
   "exports": { ".": "./dist/index.js" },

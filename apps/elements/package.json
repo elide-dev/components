@@ -2,6 +2,7 @@
   "name": "@elide/elements-consumer",
   "version": "0.0.0",
   "private": true,
+  "license": "Apache-2.0 OR MIT",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

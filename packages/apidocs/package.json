@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Static API reference pages (HTML and Markdown) from the apidocs/1 model that Elide's Javadoc doclet and Dokka plugin write. Prerendered with Preact; works from file:// and inside a -javadoc.jar.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0 OR MIT",
   "type": "module",
   "sideEffects": [
     "*.css",
