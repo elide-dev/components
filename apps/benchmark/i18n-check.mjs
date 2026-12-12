@@ -18,6 +18,10 @@ try {
       await noJs.close();
       const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
       const errors = [];
+      const arabicFonts = [];
+      page.on("response", response => {
+        if (response.url().includes("noto-sans-arabic-arabic-") && response.ok()) arabicFonts.push(response.url());
+      });
       page.on("pageerror", error => errors.push(error.message));
       page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
       await page.goto("http://127.0.0.1:4179/i18n.html");
@@ -28,6 +32,27 @@ try {
         await page.getByTestId("locale-select").selectOption(locale);
         await page.waitForFunction(language => document.querySelector('[data-testid="locale-root"]').lang === language, locale);
         assert.equal(await root.getAttribute("dir"), dir);
+        if (locale === "en" || locale === "ar") {
+          // Check which face drew the glyphs, not just the computed family list.
+          const title = root.getByRole("navigation", { name: m.tableOfContents.navLabel }).locator(".font-mono").first();
+          assert.equal(await title.textContent(), m.tableOfContents.title);
+          await title.evaluate(async el => { el.getBoundingClientRect(); await document.fonts.ready; });
+          assert.equal(arabicFonts.length, locale === "ar" ? 1 : 0, "Arabic subset loads only on demand");
+          if (engine === "chromium") {
+            const session = await page.context().newCDPSession(page);
+            await session.send("DOM.enable");
+            await session.send("CSS.enable");
+            const { root: doc } = await session.send("DOM.getDocument");
+            const { nodeId } = await session.send("DOM.querySelector", {
+              nodeId: doc.nodeId, selector: `nav[aria-label="${m.tableOfContents.navLabel}"] .font-mono`,
+            });
+            const { fonts } = await session.send("CSS.getPlatformFontsForNode", { nodeId });
+            const expected = locale === "ar" ? "Noto Sans Arabic" : "JetBrains Mono";
+            assert.ok(fonts.some(font => font.isCustomFont && font.familyName.includes(expected) && font.glyphCount > 0),
+              JSON.stringify(fonts));
+            await session.detach();
+          }
+        }
         assert.ok(await root.getByRole("navigation", { name: m.breadcrumbs.navLabel }).isVisible());
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${engine}/${locale}: page overflow`);
         assert.equal(await root.locator("pre").first().evaluate(el => getComputedStyle(el).direction), "ltr");

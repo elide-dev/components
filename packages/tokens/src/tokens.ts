@@ -141,7 +141,7 @@ export const radius = {
 export const font = {
   sans: '"Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   display: '"Instrument Sans Variable", "Instrument Sans", "Inter Variable", "Inter", sans-serif',
-  mono: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+  mono: '"JetBrains Mono Variable", "JetBrains Mono", "Noto Sans Arabic Variable", "Elide Mono Arabic Local", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
 } as const;
 
 /** CSS timings for immediate press feedback and a gentler release. */
