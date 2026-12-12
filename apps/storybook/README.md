@@ -20,3 +20,48 @@ spacing at those sizes.
 - Use **Accessibility** for automated checks and **Interactions** to replay
   a story’s `play` steps. The [MCP guide](./MCP.md) explains how to run
   focused checks from an agent. See [visual CI](./CI.md) for snapshot review.
+
+## Compose another Storybook
+
+Run a trusted library’s Storybook on port 6007, then start this catalog from
+the repository root with a named [Storybook ref](https://storybook.js.org/docs/sharing/storybook-composition/).
+
+```sh
+ELIDE_STORYBOOK_REFS='{"kit":{"title":"Upstream kit","url":"http://127.0.0.1:6007"}}' bun run storybook
+```
+
+Open [the catalog](http://localhost:6006) and expand **Upstream kit** in the
+sidebar. To try this with two copies of Elide, first run `bun run build-storybook`,
+then serve the result from a separate terminal.
+
+```sh
+cd apps/storybook
+bun run vite preview --outDir storybook-static --host 127.0.0.1 --port 6007 --strictPort
+```
+
+The JSON object accepts multiple entries. Give each a stable lowercase ID
+using letters, digits, and hyphens, starting with a letter. Leave `local` for
+this catalog. For a hosted library, use the HTTPS base URL, including its path
+prefix. The host needs to allow this manager to read its index and embed its
+preview. A URL pointing at a single story will not work.
+
+No additional catalogs are configured by default. Restart after changing the
+variable. For a static deployment set it when running `bun run build-storybook`.
+The build checks each URL and embeds it in public output. Keep credentials,
+private paths, and local development URLs out of published builds. Turbo keys
+the output by this setting.
+
+### From a reference to a local component
+
+1. Inspect the upstream story, its states, and accessibility behavior. The
+   upstream iframe owns its runtime, styles, and globals.
+2. To customize it, add the library to the consuming workspace and import its
+   public API in a local wrapper. Map appearance to [Elide tokens](../../packages/tokens/README.md).
+   For custom elements that accept a registry, use [an island](../../packages/islands/README.md)
+   to keep tags and portals local.
+3. Add a local story with the same example inputs and compare both versions.
+   Local stories participate in Vitest and Chromatic. Composed stories stay
+   with the upstream project. Composition does not install dependencies or
+   copy source code.
+
+For an agent workflow see [composed documentation](./MCP.md#composed-documentation).

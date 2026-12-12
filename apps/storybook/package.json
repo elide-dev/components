@@ -10,7 +10,7 @@
     "build-storybook": "bun run build",
     "chromatic": "cd ../.. && bun run chromatic",
     "lint": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "node check-refs.mjs && vitest run",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

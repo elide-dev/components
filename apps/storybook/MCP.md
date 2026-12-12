@@ -88,3 +88,12 @@ node -p "require('./packages/ui/dist/catalog/Dialog.json').props.open"
 The repository skill in .agents/skills/elide-components combines this index with
 live Storybook discovery. Chrome DevTools MCP is already configured in .mcp.json
 for inspecting the resulting page and investigating performance regressions.
+
+## Composed documentation
+
+When [additional catalogs](./README.md#compose-another-storybook) are configured,
+use `docs-list` with `withStoryIds: true` to discover the available sources.
+Pass the returned `storybookId` and component or story ID to `docs-show` or
+`docs-show-story` to distinguish identically named entries. The local source is
+`local`. A remote catalog needs compatible manifests for documentation discovery.
+If a source requires its own authenticated MCP endpoint, connect to it directly.
