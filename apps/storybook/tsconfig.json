@@ -12,6 +12,7 @@
     "types": ["react", "react-dom", "vite/client"]
   },
   "include": [
+    "stories/**/*.tsx",
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
     "../../packages/ui/src/**/*.ts",

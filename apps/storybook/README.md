@@ -120,3 +120,15 @@ Run `bun run storybook:review` to enable CoLab on the local server. Use
 **Collections** to arrange Elide stories, set viewport sizes and pin feedback
 to elements. See [agent-assisted visual review](./MCP.md#agent-assisted-visual-review)
 for the two MCP endpoints and the local-only review workflow.
+
+## Record interactions and mock APIs
+
+In local development open **Interaction Recorder**, start recording, interact
+with a component and stop. Review the generated `play` steps and selectors,
+then add assertions for the behavior you expect. Run `bun run --cwd apps/storybook test`.
+
+**Software Engineering → Testing → Run status** uses the CSF 3 loader from
+`msw-storybook-addon` only for those examples. Complete, Loading, Unavailable
+and Retry cover success, a pending run, a server error and recovery. Refresh
+the checked-in worker with `bunx msw init public --save` from `apps/storybook`
+when updating MSW.

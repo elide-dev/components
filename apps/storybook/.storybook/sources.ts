@@ -10,6 +10,7 @@ const exceptions: Record<string, string> = {
 };
 
 export function sources(importPath: string) {
+  if (importPath.startsWith("./stories/")) return { story: "apps/storybook/" + importPath.slice(2) };
   const path = importPath.match(/(?:^|\/)(packages\/ui\/src\/stories\/(.+)\.stories\.tsx)$/);
   if (!path) return {};
   const [, story, name] = path;
