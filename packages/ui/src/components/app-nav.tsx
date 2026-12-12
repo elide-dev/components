@@ -1,3 +1,4 @@
+import { useLandmarkMessages } from "../i18n/landmarks";
 import { useLocale } from "../i18n/locale-context";
 import * as React from "react";
 import { ChevronDown, Globe, History, Search, Sparkles, Sun } from "lucide-react";
@@ -66,11 +67,13 @@ export function AppNav({
   ...props
 }: AppNavProps) {
   const m = useMessages();
+  const landmarks = useLandmarkMessages();
   const language = useLocale().locale;
   const currentLocale = locale ?? language.toUpperCase();
   return (
     <nav
-      aria-label={m.appNav.navLabel}
+      data-eld-landmark="app-nav"
+      aria-label={landmarks.appNav.navLabel}
       className={cn(
         "flex h-14 items-center gap-[18px] border-b border-border px-[22px] backdrop-blur-xl [background:var(--nav-background)]",
         className,

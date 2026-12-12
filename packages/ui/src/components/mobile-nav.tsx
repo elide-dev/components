@@ -1,3 +1,4 @@
+import { useLandmarkMessages } from "../i18n/landmarks";
 import { formatMessage, isolateText } from "../i18n/format";
 import { useLocale } from "../i18n/locale-context";
 import * as React from "react";
@@ -61,6 +62,7 @@ export function MobileNav({
   ...props
 }: MobileNavProps) {
   const m = useMessages();
+  const landmarks = useLandmarkMessages();
   const { direction } = useLocale();
   const [internalOpen, setInternalOpen] = React.useState(false);
   const drawerOpen = open ?? internalOpen;
@@ -136,7 +138,7 @@ export function MobileNav({
           </div>
         ) : null}
 
-        <nav aria-label={m.mobileNav.navLabel} className="flex flex-1 flex-col gap-4 overflow-y-auto">
+        <nav data-eld-landmark="mobile-nav" aria-label={landmarks.mobileNav.navLabel} className="flex flex-1 flex-col gap-4 overflow-y-auto">
           {groups.map((group) => (
             <div key={group.label} className="flex flex-col gap-1">
               <div className="px-2.5 font-mono text-[10.5px] font-semibold tracking-normal text-[var(--subtle-foreground)]">

@@ -1,6 +1,6 @@
+import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
 import { cn } from "../lib/utils";
-import { useMessages } from "../i18n/context";
 
 /**
  * SectionTabs — the 46px top-level section bar under the main nav (Start ·
@@ -33,10 +33,11 @@ const dotColor: Record<NonNullable<SectionTabsVersion["status"]>, string> = {
 };
 
 export function SectionTabs({ items, version, onSelect, className, ...props }: SectionTabsProps) {
-  const m = useMessages();
+  const landmarks = useLandmarkMessages();
   return (
     <nav
-      aria-label={m.sectionTabs.navLabel}
+      data-eld-landmark="section-tabs"
+      aria-label={landmarks.sectionTabs.navLabel}
       className={cn(
         "flex h-[46px] items-center gap-1 border-b border-border bg-background px-[22px]",
         className,

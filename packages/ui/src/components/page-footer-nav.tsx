@@ -1,3 +1,4 @@
+import { useLandmarkMessages } from "../i18n/landmarks";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -22,9 +23,11 @@ const cardBase =
 
 export function PageFooterNav({ prev, next, className, ...props }: PageFooterNavProps) {
   const m = useMessages();
+  const landmarks = useLandmarkMessages();
   return (
     <nav
-      aria-label={m.pageFooterNav.navLabel}
+      data-eld-landmark="page-footer-nav"
+      aria-label={landmarks.pageFooterNav.navLabel}
       className={cn("flex items-stretch justify-between gap-4", className)}
       {...props}
     >
