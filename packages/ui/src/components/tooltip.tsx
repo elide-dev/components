@@ -1,3 +1,5 @@
+import * as React from "react";
+import { IslandContext } from "./island-context";
 import { useLocale } from "../i18n/locale-context";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 
@@ -39,7 +41,7 @@ function TooltipContent({
   >) {
   const { locale: language, direction } = useLocale();
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
       <TooltipPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

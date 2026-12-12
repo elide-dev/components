@@ -1,3 +1,4 @@
+import { IslandContext } from "./island-context";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
@@ -167,7 +168,7 @@ export function CommandPalette({
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
+      <DialogPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
         <DialogPrimitive.Backdrop data-slot="command-palette-overlay" data-eld-motion="backdrop" className="fixed inset-0 z-50 bg-black/50 supports-backdrop-filter:backdrop-blur-[2px]" />
         <DialogPrimitive.Popup
           data-slot="command-palette-content" lang={language} dir={direction}

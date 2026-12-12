@@ -1,3 +1,4 @@
+import { IslandContext } from "./island-context";
 import * as React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 
@@ -39,6 +40,7 @@ function readStored(key: string): string | undefined {
  * applies before paint, so readers never see a flash of the wrong variant.
  */
 export function CodeGroup({ children, syncKey, labels: labelsProp, defaultValue, className }: CodeGroupProps) {
+  const island = React.useContext(IslandContext);
   const items = React.Children.toArray(children).filter(React.isValidElement);
   const labels = items.map((child, i) => labelsProp?.[i] ?? childLabel(child, i));
   const labelKey = labels.join("\u0000");
@@ -47,7 +49,7 @@ export function CodeGroup({ children, syncKey, labels: labelsProp, defaultValue,
   useIsomorphicLayoutEffect(() => {
     if (!syncKey) return;
     const options = labelKey.split("\u0000");
-    const stored = readStored(syncKey);
+    const stored = island ? undefined : readStored(syncKey);
     if (stored && options.includes(stored)) setValue(stored);
     const onChange = (event: Event) => {
       const detail = (event as CustomEvent<{ key: string; value: string }>).detail;
@@ -56,23 +58,24 @@ export function CodeGroup({ children, syncKey, labels: labelsProp, defaultValue,
     const onStorage = (event: StorageEvent) => {
       if (event.key === storageKey(syncKey) && event.newValue && options.includes(event.newValue)) setValue(event.newValue);
     };
-    window.addEventListener(EVENT, onChange);
-    window.addEventListener("storage", onStorage);
+    const target = island?.surface ?? window;
+    target.addEventListener(EVENT, onChange);
+    if (!island) window.addEventListener("storage", onStorage);
     return () => {
-      window.removeEventListener(EVENT, onChange);
-      window.removeEventListener("storage", onStorage);
+      target.removeEventListener(EVENT, onChange);
+      if (!island) window.removeEventListener("storage", onStorage);
     };
-  }, [syncKey, labelKey]);
+  }, [syncKey, labelKey, island]);
 
   function select(next: string) {
     setValue(next);
     if (!syncKey) return;
     try {
-      localStorage.setItem(storageKey(syncKey), next);
+      if (!island) localStorage.setItem(storageKey(syncKey), next);
     } catch {
       // Storage may be unavailable (private mode); syncing within the page still works.
     }
-    window.dispatchEvent(new CustomEvent(EVENT, { detail: { key: syncKey, value: next } }));
+    (island?.surface ?? window).dispatchEvent(new CustomEvent(EVENT, { detail: { key: syncKey, value: next } }));
   }
 
   return (

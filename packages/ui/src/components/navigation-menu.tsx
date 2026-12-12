@@ -1,3 +1,5 @@
+import * as React from "react";
+import { IslandContext } from "./island-context";
 import { useLocale } from "../i18n/locale-context";
 import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/navigation-menu"
 
@@ -99,7 +101,7 @@ function NavigationMenuPositioner({
 }: NavigationMenuPrimitive.Positioner.Props) {
   const { locale: language, direction } = useLocale();
   return (
-    <NavigationMenuPrimitive.Portal>
+    <NavigationMenuPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
       <NavigationMenuPrimitive.Positioner lang={language} dir={direction}
         side={side}
         sideOffset={sideOffset}

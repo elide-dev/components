@@ -1,4 +1,5 @@
 "use client"
+import { IslandContext } from "./island-context";
 
 import { useLocale } from "../i18n/locale-context";
 
@@ -13,7 +14,7 @@ function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
 }
 
 function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
-  return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
+  return <MenuPrimitive.Portal container={React.useContext(IslandContext)?.portal} data-slot="dropdown-menu-portal" {...props} />
 }
 
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
@@ -34,7 +35,7 @@ function DropdownMenuContent({
   >) {
   const { locale: language, direction } = useLocale();
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
       <MenuPrimitive.Positioner
         className="isolate z-50 outline-none"
         align={align}

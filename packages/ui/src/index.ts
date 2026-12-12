@@ -128,3 +128,4 @@ export {
 export { DeferredContent, type DeferredContentProps } from "./components/deferred-content";
 export { ReadingProgress, type ReadingProgressProps } from "./components/reading-progress";
 export { AnchoredPopover, type AnchoredPopoverProps } from "./components/anchored-popover";
+export { IslandContext } from "./components/island-context";

@@ -1,3 +1,4 @@
+import { IslandContext } from "./island-context";
 import { useLocale } from "../i18n/locale-context";
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
@@ -26,7 +27,7 @@ function PopoverContent({
   >) {
   const { locale: language, direction } = useLocale();
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
       <PopoverPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

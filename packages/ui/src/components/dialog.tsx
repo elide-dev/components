@@ -1,3 +1,4 @@
+import { IslandContext } from "./island-context";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import * as React from "react"
@@ -16,7 +17,7 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
 }
 
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+  return <DialogPrimitive.Portal container={React.useContext(IslandContext)?.portal} data-slot="dialog-portal" {...props} />
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {

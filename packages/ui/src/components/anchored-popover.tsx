@@ -1,3 +1,4 @@
+import { IslandContext } from "./island-context";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
@@ -117,7 +118,7 @@ export function AnchoredPopover({
   return (
     <DialogPrimitive.Root modal={false} open={isOpen} onOpenChange={changeOpen}>
       <DialogPrimitive.Trigger ref={triggerRef} render={trigger} style={{ anchorName }} />
-      <DialogPrimitive.Portal>
+      <DialogPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
         <DialogPrimitive.Popup
           data-slot="anchored-popover-content" lang={language} dir={direction}
           data-positioning="css"
