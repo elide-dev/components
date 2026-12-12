@@ -125,6 +125,7 @@
         "chromatic": "^18.19.1",
         "playwright": "^1.66.0",
         "storybook": "^11.0.5",
+        "storybook-addon-cascade-disco": "1.0.0",
         "storybook-addon-pseudo-states": "11.0.5",
         "storybook-addon-source-link": "3.0.0",
         "storybook-addon-tag-badges": "4.1.2",
@@ -2308,6 +2309,8 @@
     "stdin-discarder": ["stdin-discarder@0.2.2", "", {}, "sha512-UhDfHmA92YAlNnCfhmq0VeNL5bDbiZGg7sZ2IvPsXubGkiNa9EC+tUTsjBRsYUAz87btI6/1wf4XoVvQ3uRnmQ=="],
 
     "storybook": ["storybook@11.0.5", "", { "dependencies": { "@storybook/global": "^5.0.0", "@storybook/icons": "^2.0.2", "esbuild": "^0.18.0 || ^0.19.0 || ^0.20.0 || ^0.21.0 || ^0.22.0 || ^0.23.0 || ^0.24.0 || ^0.25.0 || ^0.26.0 || ^0.27.0 || ^0.28.0", "oxc-parser": "^0.155.0", "oxc-resolver": "11.21.2" }, "peerDependencies": { "@types/react": "^18.0.0 || ^19.0.0", "prettier": "^2 || ^3" }, "optionalPeers": ["@types/react", "prettier"], "bin": "./dist/bin/dispatcher.js" }, "sha512-Qiz/9POV4OBDEPXPVE7KgRVKThXiqRZPiJ8JNyZgYqoTDb/kaNWB5xfviUUqG3E4UoIXuE+fsAgq5qutDdH0xw=="],
+
+    "storybook-addon-cascade-disco": ["storybook-addon-cascade-disco@1.0.0", "", { "peerDependencies": { "storybook": "^10.3.0 || ^11.0.0" } }, "sha512-cpRD4rKtuTBPGmEzLsvSbQT2nYW0UrDzB3klIX3OvjURop+B155uu0T0cT8B81gJ5L82ZcLXKAvwdFGqrC4lhQ=="],
 
     "storybook-addon-pseudo-states": ["storybook-addon-pseudo-states@11.0.5", "", { "peerDependencies": { "storybook": "^11.0.5" } }, "sha512-KjBATUK2Uvb3OhmroI3KWFe6DUxdWE9PTmHxKpSTmffZY9rXwA6cPG+vMdAm+yeSxs/t516LJgFUKj/O7iqPWA=="],
 

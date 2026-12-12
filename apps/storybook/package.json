@@ -38,6 +38,7 @@
     "chromatic": "^18.19.1",
     "playwright": "^1.66.0",
     "storybook": "^11.0.5",
+    "storybook-addon-cascade-disco": "1.0.0",
     "storybook-addon-pseudo-states": "11.0.5",
     "storybook-addon-source-link": "3.0.0",
     "storybook-addon-tag-badges": "4.1.2",

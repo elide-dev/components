@@ -96,3 +96,11 @@ Use **Open source file** to read a story or its component on GitHub. CI links
 to the revision it built. The local server also offers an editor shortcut.
 For new stories without a matching kebab-case component, use a nested story
 folder for examples or add a mapping in [sources.ts](.storybook/sources.ts).
+
+## Host CSS and Shadow DOM
+
+Open **Foundations → Isolation → Host styles** and use **Cascade Disco** to
+change inherited properties on the preview body. These fixtures keep theme
+tokens but skip the catalog’s font and color wrapper. Try RTL or letter spacing.
+The shadow fixture injects a host rule hiding buttons. The copy action should
+stay visible and its command should read left to right.
