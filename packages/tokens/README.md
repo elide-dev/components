@@ -92,3 +92,11 @@ semantic text/surface pairing against WCAG AA in both themes.
 
 The **code surface is intentionally dark in both themes** (matching the Figma
 Code Block), so `--code-*` and `--eld-syntax-*` do not change with theme.
+
+### Arabic text in monospace labels
+
+Import `@elide/tokens/fonts.css` to self-host the variable fonts. JetBrains Mono
+remains first in the mono stack. Noto Sans Arabic supplies joined Arabic glyphs
+before the browser reaches generic monospace. Its Arabic WOFF2 subset loads on
+demand (about 166 kB). A Unicode-limited local fallback covers the swap interval
+and token-only consumers where a compatible system face is installed.

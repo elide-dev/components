@@ -112,7 +112,7 @@
   /* ---- Primitive · Type (eld/font) ---- */
   --eld-font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --eld-font-display: "Instrument Sans Variable", "Instrument Sans", "Inter Variable", "Inter", sans-serif;
-  --eld-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --eld-font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Noto Sans Arabic Variable", "Elide Mono Arabic Local", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* ---- Primitive · Syntax (eld/syntax) — for the always-dark code surface ---- */
   --eld-syntax-default: #d4d4d4;
@@ -493,4 +493,12 @@
     --nav-background: alpha(from var(--eld-neutral-950) / calc(alpha * 0.62));
     --code-border: alpha(from var(--eld-neutral-50) / calc(alpha * 0.09));
   }
+}
+
+/* Token-only consumers and the swap interval still need a shaping-capable
+   face ahead of Windows' generic monospace fallback. */
+@font-face {
+  font-family: "Elide Mono Arabic Local";
+  src: local("Noto Sans Arabic"), local("Tahoma"), local("Segoe UI"), local("Arial");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC, U+10E60-10E7F, U+10EC0-10EFF, U+1EE00-1EEFF;
 }
