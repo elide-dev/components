@@ -128,3 +128,17 @@ This is the logo vertical slice. CopyCommand, playback, generated custom-element
 manifests, and broader migration remain subsequent work in the
 [architecture](../../docs/web-components-architecture.md). No CPU or memory
 improvement is claimed from this static-logo pilot.
+
+## Copy command
+
+Import `@elide/elements/define/copy-command` or pass a local registry to
+`defineCopyCommand` from `@elide/elements/copy-command`.
+
+```html
+<eld-copy-command command="bun add @elide/ui" label="Copy install command"></eld-copy-command>
+```
+
+Set prompt, label, success and failure to localize the UI. The prompt is excluded
+from clipboard text. On the server renderCopyCommand(command, label) emits readable
+markup with a disabled button until hydration. Follow the logo hydration order.
+The build emits custom-elements.json with public Lit properties and CSS parts.

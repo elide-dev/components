@@ -34,6 +34,22 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
         document.documentElement.hasAttribute('data-theme'), !!customElements.get('eld-logo'),
         !!customElements.get('vendor-widget')];
     }), [[['dark','dark','48','Overlay'], ['light','light','48','Overlay']], 0, 0, false, false, false]);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: {
+        writeText(text) {
+          if (window.copied) throw new Error('denied');
+          window.copied = text;
+        },
+      } });
+      fixture.installCommand();
+    });
+    const copy = page.getByRole('button', { name: 'Copy command' });
+    await copy.press('Enter');
+    await page.getByRole('status').filter({ hasText: 'Copied' }).waitFor();
+    assert.equal(await page.evaluate(() => window.copied), 'bun add @elide/ui');
+    await copy.press('Space');
+    await page.getByRole('status').filter({ hasText: 'Copy failed' }).waitFor();
+    assert.equal(await page.evaluate(() => !!customElements.get('eld-copy-command')), false);
     assert.deepEqual(errors, []);
     console.log(name, 'portable checks passed');
   } finally {

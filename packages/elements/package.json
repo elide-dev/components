@@ -20,14 +20,23 @@
     "./ssr": {
       "types": "./dist/ssr.d.ts",
       "node": "./dist/ssr.js"
-    }
+    },
+    "./copy-command": {
+      "types": "./dist/copy-command.d.ts",
+      "import": "./dist/copy-command.js"
+    },
+    "./define/copy-command": {
+      "types": "./dist/define/copy-command.d.ts",
+      "import": "./dist/define/copy-command.js"
+    },
+    "./custom-elements.json": "./dist/custom-elements.json"
   },
   "files": [
     "dist",
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node manifest.mjs",
     "lint": "tsc -p tsconfig.json --noEmit",
     "test": "node test/ssr.test.mjs"
   },
@@ -43,5 +52,6 @@
     "type": "git",
     "url": "git+https://github.com/elide-dev/components.git",
     "directory": "packages/elements"
-  }
+  },
+  "customElements": "./dist/custom-elements.json"
 }
