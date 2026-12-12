@@ -22,6 +22,7 @@
       "cache": false
     },
     "@elide/storybook#build": {
+      "env": ["ELIDE_STORYBOOK_REFS"],
       "dependsOn": ["^build"],
       "outputs": ["storybook-static/**"],
       "passThroughEnv": ["CODECOV_TOKEN", "GITHUB_*"]
