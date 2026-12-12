@@ -7,6 +7,8 @@
   "storybookBuildDir": "apps/storybook/storybook-static",
   "externals": [
     "bun.lock",
+    "apps/storybook/.storybook/manager*",
+    "apps/storybook/.storybook/theme.ts",
     "packages/brand/assets/**",
     "packages/brand/src/**",
     "packages/ui/src/**/*.css",
