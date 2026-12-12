@@ -21,3 +21,7 @@ enabled on affected stories. For shared style changes, check representative
 consumers even when stories-changed returns no matches. See apps/storybook/MCP.md
 for server startup and tool arguments. For portable elements run
 `bun run test:elements` to exercise production browser fixtures.
+
+For requested UI reviews, run the affected stories first and use review-create
+to assemble the relevant states. For pinned feedback use the local CoLab
+workflow in apps/storybook/MCP.md. Keep review threads out of source control.

@@ -23,6 +23,7 @@
     "test": "turbo run test",
     "test:preact": "turbo run test --filter=@elide/preact",
     "storybook": "bun run --filter @elide/storybook dev",
+    "storybook:review": "ELIDE_STORYBOOK_REVIEW=1 bun run --cwd apps/storybook dev --host 127.0.0.1",
     "build-storybook": "turbo run build --filter=@elide/storybook",
     "chromatic": "chromatic",
     "changeset": "changeset",
