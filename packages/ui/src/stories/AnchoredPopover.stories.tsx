@@ -31,8 +31,15 @@ export const Interaction: Story = {
     const page = within(canvasElement.ownerDocument.body);
     const trigger = canvas.getByRole("button", { name: "Project settings" });
     await userEvent.click(trigger);
-    await waitFor(() => expect(page.getByRole("dialog", { name: "Project settings" })).toBeVisible());
+    const panel = await page.findByRole("dialog", { name: "Project settings" });
+    await waitFor(() => {
+      expect(panel).toBeVisible();
+      expect(getComputedStyle(panel).opacity).toBe("1");
+    });
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(trigger).toHaveFocus());
+    await waitFor(() => {
+      expect(trigger).toHaveFocus();
+      expect(panel).not.toBeInTheDocument();
+    });
   },
 };

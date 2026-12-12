@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { preview } from "vite";
+
+// Exercise the production iframe, including the Chromatic-only preview hooks.
+const browser = await chromium.launch();
+try {
+  const server = await preview({
+    root: import.meta.dirname, configFile: false, preview: { host: "127.0.0.1", port: 0 },
+    build: { outDir: "storybook-static" },
+  });
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const base = "http://127.0.0.1:" + server.httpServer.address().port;
+    async function story(id, theme, snapshot = true) {
+      const query = new URLSearchParams({ id, globals: "theme:" + theme, viewMode: "story" });
+      if (snapshot) query.set("chromatic", "true");
+      await page.goto(base + "/iframe.html?" + query);
+      const result = await page.waitForFunction(() =>
+        window.__STORYBOOK_ADDONS_CHANNEL__?.last("storyFinished")?.[0],
+        undefined, { timeout: 10000 });
+      assert.equal((await result.jsonValue()).status, "success", id);
+      assert.deepEqual(errors, []);
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains("dark")), theme === "dark", id);
+    }
+
+    for (const theme of ["light", "dark"]) {
+      for (const suffix of [
+        "anchoredpopover--default", "anchoredpopover--floating-fallback", "anchoredpopover--viewport-edge",
+        "popover--default", "dialog--default", "dropdownmenu--default", "tooltip--default", "sheet--left",
+      ]) {
+        await story("primitives-" + suffix, theme);
+        const overlays = await page.locator("[data-eld-motion], [data-slot=sheet-content], [data-slot=sheet-overlay]")
+          .evaluateAll(nodes => nodes.map(node => {
+            const style = getComputedStyle(node);
+            return [style.opacity, style.transitionDuration, node.getAnimations().length, node.getBoundingClientRect().width > 0];
+          }));
+        assert.ok(overlays.length, suffix);
+        for (const state of overlays) assert.deepEqual(state, ["1", "0s", 0, true], suffix);
+      }
+      await story("primitives-anchoredpopover--interaction", theme);
+      assert.equal(await page.locator("[data-slot=anchored-popover-content]").count(), 0);
+
+      for (const saved of ["light", "dark"]) {
+        await page.evaluate(value => localStorage.setItem("eld-theme", value), saved);
+        await story("composites-themeprovider--toggle", theme);
+        const button = page.locator("#storybook-root button");
+        assert.equal(await button.textContent(), "Theme: " + theme);
+        assert.equal(await page.evaluate(() => localStorage.getItem("eld-theme")), saved);
+        assert.equal(await button.evaluate(el => getComputedStyle(el, "::before").transitionDuration), "0s");
+      }
+    }
+    await story("primitives-anchoredpopover--default", "dark", false);
+    const panel = page.locator("[data-slot=anchored-popover-content]");
+    assert.notEqual(await panel.evaluate(node => getComputedStyle(node).transitionDuration), "0s");
+    console.log("Light and dark snapshots settled, saved theme preserved, interactive motion enabled.");
+  } finally {
+    await server.close();
+  }
+} finally {
+  await browser.close();
+}

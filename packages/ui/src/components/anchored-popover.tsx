@@ -50,6 +50,7 @@ export function AnchoredPopover({
   onOpenChange, className, side = "bottom", sideOffset = 6,
   positioning = "auto", closeLabel,
 }: AnchoredPopoverProps) {
+  const portal = React.useContext(IslandContext)?.portal;
   const m = useMessages();
   const { locale: language, direction } = useLocale();
   const supported = React.useSyncExternalStore(subscribe, supportsAnchor, serverSupportsAnchor);
@@ -118,7 +119,7 @@ export function AnchoredPopover({
   return (
     <DialogPrimitive.Root modal={false} open={isOpen} onOpenChange={changeOpen}>
       <DialogPrimitive.Trigger ref={triggerRef} render={trigger} style={{ anchorName }} />
-      <DialogPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
+      <DialogPrimitive.Portal container={portal}>
         <DialogPrimitive.Popup
           data-slot="anchored-popover-content" lang={language} dir={direction}
           data-positioning="css"
