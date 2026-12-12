@@ -87,6 +87,35 @@ try {
       assert.equal(await slider.inputValue(), parked, "Playback is paused while offscreen");
       await recordingRoot.scrollIntoViewIfNeeded();
       await recordingRoot.getByRole("button", { name: "Pause", exact: true }).waitFor();
+      // CSS selects the platform chrome. Measure actual children as they can overflow a flex cell.
+      const bars = page.getByTestId("long-titles").locator('[data-slot="code-surface-title"]');
+      assert.equal(await bars.count(), 2);
+      for (const width of [390, 320, 480, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        for (const platform of ["windows", "mac", "linux"]) {
+          await page.evaluate(os => { document.documentElement.dataset.os = os; }, platform);
+          const rects = await bars.evaluateAll(nodes => nodes.map(bar => {
+            const [start, title, end] = bar.children;
+            const bounds = bar.getBoundingClientRect();
+            const label = title.getBoundingClientRect();
+            const boxes = cell => Array.from(cell.children, el => el.getBoundingClientRect()).filter(b => b.width);
+            return {
+              gap: Math.min(...boxes(end).map(b => b.left - label.right), ...boxes(start).map(b => label.left - b.right)),
+              controls: Array.from(bar.querySelectorAll('[class*="eld-chrome-"]')).filter(el => el.getBoundingClientRect().width).length,
+              centered: Math.abs(label.left + label.right - bounds.left - bounds.right) < 2,
+              fits: boxes(end).every(b => b.right <= bounds.right) && label.width > 0,
+              truncated: title.scrollWidth > title.clientWidth,
+            };
+          }));
+          for (const rect of rects) {
+            const detail = JSON.stringify({ engine, platform, width, ...rect });
+            assert.ok(rect.gap > 0 && rect.fits, detail);
+            assert.equal(rect.controls, width < 480 ? 0 : 1, detail);
+            if (width === 1280) assert.ok(rect.centered && !rect.truncated, detail);
+            if (width === 320) assert.ok(rect.truncated, detail);
+          }
+        }
+      }
       assert.deepEqual(errors, [], "No console errors or warnings (including hydration)");
       console.log(`${engine}: SSR, hydration, highlighting, selection and offscreen suspension passed; ${observesLayoutShift ? "zero layout shift observed" : "Layout Shift API unavailable (not certified)"}.`);
     } finally { await browser.close(); }
