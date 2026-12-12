@@ -23,3 +23,13 @@ export function mount(theme) {
   update(32);
   return { island, update };
 }
+
+import { defineCopyCommand } from '@elide/elements/copy-command';
+import { createIsland } from '@elide/islands';
+
+export function installCommand() {
+  const island = createIsland(document.body, { define: [defineCopyCommand] });
+  const command = island.create('eld-copy-command');
+  command.command = 'bun add @elide/ui';
+  island.mount.append(command);
+}

@@ -1,3 +1,4 @@
+import { defineCopyCommand } from './copy-command.js';
 import { html, nothing } from 'lit';
 import { render } from '@lit-labs/ssr';
 import { collectResultSync } from '@lit-labs/ssr/lib/render-result.js';
@@ -29,4 +30,9 @@ export function renderLogo(options: LogoOptions = {}): string {
     asset-base=${options.assetBase ?? '/brand'}
     ?linked=${options.linked} ?decorative=${options.decorative}
   ></eld-logo>`));
+}
+
+export function renderCopyCommand(command: string, label = 'Copy command'): string {
+  defineCopyCommand();
+  return collectResultSync(render(html`<eld-copy-command command=${command} label=${label}></eld-copy-command>`));
 }
