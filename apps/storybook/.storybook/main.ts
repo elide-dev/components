@@ -18,6 +18,9 @@ const config: StorybookConfig = {
   }],
   addons: [
     ...(authoring ? ["@github-ui/storybook-addon-performance-panel/react"] : []),
+    ...(authoring && process.env.ELIDE_STORYBOOK_REVIEW === "1"
+      ? [{ name: "storybook-addon-colab", options: { publishCollections: false } }]
+      : []),
     "@storybook/addon-docs",
     "storybook-addon-tag-badges",
     "storybook-addon-source-link",

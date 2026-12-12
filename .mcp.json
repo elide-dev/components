@@ -4,6 +4,10 @@
       "command": "bunx",
       "args": ["chrome-devtools-mcp@latest"]
     },
+    "storybook-colab": {
+      "type": "http",
+      "url": "http://127.0.0.1:6006/colab/mcp"
+    },
     "storybook": {
       "type": "http",
       "url": "http://localhost:6006/mcp"

@@ -17,3 +17,6 @@ apps/benchmark/.profiles/
 
 # Local logo performance measurements and heap snapshots
 apps/elements/.profiles/
+
+# Local Storybook review threads
+apps/storybook/.storybook/collections/

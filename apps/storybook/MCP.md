@@ -28,7 +28,7 @@ using a different port, update the MCP client's URL to match.
 | `docs-list` | Discover component IDs; set `withStoryIds: true` to include variants. |
 | `docs-show` | Read a component's extracted props and example stories. |
 | `docs-show-story` | Read a specific story's example code. |
-| `get-storybook-story-instructions` | Get conventions for writing stories and interaction tests. |
+| `review-create` | Build a local UI review from a curated set of changed stories. |
 | `stories-find-by-component` | Find consumers through the live module graph. |
 | `stories-changed` | Find stories related to working-tree changes. |
 | `stories-preview` | Generate preview URLs from discovered story IDs. |
@@ -62,10 +62,6 @@ rejects it. Check the component's exported TypeScript API when the manifest is
 incomplete. Avoid relying on the preview manifest's JSON schema as a stable
 published API.
 
-Validation on Storybook 10.6.6: all eight tools responded successfully, the
-manifest included 33 component entries and 68 stories with no extraction
-errors, and the Button interaction story passed through `test-run` with
-accessibility enabled. The Storybook TypeScript project also passed `tsc`.
 
 See the official [MCP overview](https://storybook.js.org/docs/ai/mcp/overview),
 [toolset API](https://storybook.js.org/docs/ai/mcp/api), and
@@ -97,3 +93,25 @@ Pass the returned `storybookId` and component or story ID to `docs-show` or
 `docs-show-story` to distinguish identically named entries. The local source is
 `local`. A remote catalog needs compatible manifests for documentation discovery.
 If a source requires its own authenticated MCP endpoint, connect to it directly.
+
+## Agent-assisted visual review
+
+For a focused review, use Storybook 11’s `stories-changed`, run `test-run` on
+the affected stories with accessibility enabled, then use `review-create`
+to share the local review URL. Include story IDs and a short note on what
+needs human judgment.
+
+For a persistent canvas, start `bun run storybook:review` in place of the
+regular server. The project registers **storybook-colab** at
+`http://127.0.0.1:6006/colab/mcp`. It runs alongside the official `/mcp`
+tools. Keep this mode on loopback. Its endpoint can write review files.
+
+1. Use `find_stories` to locate the relevant Elide states. For example,
+   find the Terminal stories for narrow recordings and window chrome.
+2. Call `create_collection` with a name and a list of stories, each with
+   a `storyId` and optional `viewport` in pixels. Open the returned URL.
+3. Pin feedback to an element. Use `list_threads` and `get_collection`
+   to read the context, then verify fixes in the original story.
+
+Collections and comments stay in the ignored `.storybook/collections/` folder.
+The standard catalog and static builds exclude CoLab and its review threads.

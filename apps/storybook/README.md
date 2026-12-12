@@ -113,3 +113,10 @@ Watch React commits, slow frames, input latency and layout shifts during the
 interaction. Browser support varies by metric. Use these development readings
 to locate work, then confirm timings in a production build. The profiler is
 excluded from static builds, Chromatic and Vitest.
+
+## Review with an agent
+
+Run `bun run storybook:review` to enable CoLab on the local server. Use
+**Collections** to arrange Elide stories, set viewport sizes and pin feedback
+to elements. See [agent-assisted visual review](./MCP.md#agent-assisted-visual-review)
+for the two MCP endpoints and the local-only review workflow.
