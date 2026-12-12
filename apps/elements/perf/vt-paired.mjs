@@ -9,7 +9,7 @@ import { createHash, randomUUID } from 'node:crypto';
 const baseline = process.argv[2] ?? '3262c98';
 const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
 const relative = 'packages/ui/src/lib/vt.ts';
-const source = resolve(root, relative);
+const source = resolve(root, 'packages/code-core/src/vt.ts');
 const temporary = resolve(root, `packages/ui/src/lib/.perf-vt-${randomUUID()}.ts`);
 const directory = await mkdtemp(join(tmpdir(), 'elide-vt-'));
 const before = execFileSync('git', ['show', `${baseline}:${relative}`], { cwd: root });

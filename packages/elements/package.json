@@ -29,7 +29,31 @@
       "types": "./dist/define/copy-command.d.ts",
       "import": "./dist/define/copy-command.js"
     },
-    "./custom-elements.json": "./dist/custom-elements.json"
+    "./custom-elements.json": "./dist/custom-elements.json",
+    "./code-block": {
+      "types": "./dist/code-block.d.ts",
+      "import": "./dist/code-block.js"
+    },
+    "./define/code-block": {
+      "types": "./dist/define/code-block.d.ts",
+      "import": "./dist/define/code-block.js"
+    },
+    "./terminal": {
+      "types": "./dist/terminal.d.ts",
+      "import": "./dist/terminal.js"
+    },
+    "./define/terminal": {
+      "types": "./dist/define/terminal.d.ts",
+      "import": "./dist/define/terminal.js"
+    },
+    "./playback": {
+      "types": "./dist/playback.d.ts",
+      "import": "./dist/playback.js"
+    },
+    "./define/playback": {
+      "types": "./dist/define/playback.d.ts",
+      "import": "./dist/define/playback.js"
+    }
   },
   "files": [
     "dist",
@@ -42,6 +66,7 @@
   },
   "dependencies": {
     "@elide/brand": "workspace:*",
+    "@elide/code-core": "workspace:*",
     "lit": "3.3.3",
     "@lit-labs/ssr": "4.1.0"
   },

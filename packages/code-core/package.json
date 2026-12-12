@@ -1,0 +1,10 @@
+{
+  "name": "@elide/code-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": { "./*": "./dist/*.js" },
+  "scripts": { "build": "tsc", "lint": "tsc --noEmit" },
+  "devDependencies": { "typescript": "^7.0.2" }
+}

@@ -187,11 +187,19 @@
         "vitest": "^5.1.2",
       },
     },
+    "packages/code-core": {
+      "name": "@elide/code-core",
+      "version": "0.1.0",
+      "devDependencies": {
+        "typescript": "^7.0.2",
+      },
+    },
     "packages/elements": {
       "name": "@elide/elements",
       "version": "0.2.0",
       "dependencies": {
         "@elide/brand": "workspace:*",
+        "@elide/code-core": "workspace:*",
         "@lit-labs/ssr": "4.1.0",
         "lit": "3.3.3",
       },
@@ -250,6 +258,7 @@
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@elide/brand": "workspace:*",
+        "@elide/code-core": "workspace:*",
         "@elide/elements": "workspace:*",
         "@elide/tokens": "workspace:*",
         "@lit/react": "1.0.8",
@@ -558,6 +567,8 @@
     "@elide/benchmark": ["@elide/benchmark@workspace:apps/benchmark"],
 
     "@elide/brand": ["@elide/brand@workspace:packages/brand"],
+
+    "@elide/code-core": ["@elide/code-core@workspace:packages/code-core"],
 
     "@elide/elements": ["@elide/elements@workspace:packages/elements"],
 

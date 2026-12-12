@@ -33,3 +33,19 @@ export function installCommand() {
   command.command = 'bun add @elide/ui';
   island.mount.append(command);
 }
+
+import { defineCodeBlock } from '@elide/elements/code-block';
+import { defineTerminal } from '@elide/elements/terminal';
+import { definePlayback } from '@elide/elements/playback';
+
+export function installCode() {
+  const island = createIsland(document.body, { define: [defineCodeBlock, defineTerminal, definePlayback] });
+  const code = island.create('eld-code-block');
+  code.lines = [{ tokens: [{ text: '<script>', style: { className: 'tk-keyword' } }] }];
+  const terminal = island.create('eld-terminal');
+  terminal.source = '\x1b[32mready\x1b[0m';
+  const player = island.create('eld-playback');
+  player.cast = { version: 2, cols: 20, rows: 2, duration: 0.3, markers: [],
+    events: [{ time: 0, kind: 'o', data: 'start' }, { time: 0.3, kind: 'o', data: ' done' }] };
+  island.mount.append(code, terminal, player);
+}
