@@ -1,6 +1,6 @@
 import type { StorybookConfig } from "@storybook/react-vite";
 import "../../../scripts/compiler-api.mjs";
-import { catalogRefs } from "./refs";
+import { catalogRefs } from "./refs.ts";
 
 /**
  * Storybook 11 + React + Vite. Tailwind v4 is added through the Vite plugin in
