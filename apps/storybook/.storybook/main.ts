@@ -21,6 +21,7 @@ const config: StorybookConfig = {
     "@storybook/addon-docs",
     "storybook-addon-tag-badges",
     "storybook-addon-source-link",
+    "storybook-addon-cascade-disco",
     "storybook-addon-pseudo-states",
     "@storybook/addon-a11y",
     "@chromatic-com/storybook",

@@ -41,6 +41,8 @@ const withTheme: Decorator = (Story, context) => {
     root.classList.toggle("dark", theme === "dark");
     return () => root.classList.remove("dark");
   }, [theme, inline]);
+  // Isolation fixtures exercise actual body inheritance, including the addon’s CSS.
+  if (context.parameters.inheritHost) return <Story />;
   return (
     <div
       className={inline && theme === "dark" ? "dark" : undefined}
