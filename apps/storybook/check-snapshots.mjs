@@ -20,6 +20,7 @@ try {
     assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"), "./brand/svg/elide-square-gradient.svg");
     const canvas = page.frameLocator("#storybook-preview-iframe");
     await canvas.getByRole("button", { name: "Get started" }).waitFor();
+    assert.equal(await page.getByRole("tab", { name: /Performance/ }).count(), 0);
     for (const colorScheme of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme });
       await page.waitForFunction(scheme => {

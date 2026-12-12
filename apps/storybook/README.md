@@ -104,3 +104,12 @@ change inherited properties on the preview body. These fixtures keep theme
 tokens but skip the catalog’s font and color wrapper. Try RTL or letter spacing.
 The shadow fixture injects a host rule hiding buttons. The copy action should
 stay visible and its command should read left to right.
+
+## Profile a story
+
+Run `bun run storybook` locally and open **⚡ Performance** in Canvas.
+Try editing **CodeBlock → Editable**, then replay **Terminal → Recording**.
+Watch React commits, slow frames, input latency and layout shifts during the
+interaction. Browser support varies by metric. Use these development readings
+to locate work, then confirm timings in a production build. The profiler is
+excluded from static builds, Chromatic and Vitest.
