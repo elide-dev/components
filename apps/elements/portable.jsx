@@ -49,3 +49,16 @@ export function installCode() {
     events: [{ time: 0, kind: 'o', data: 'start' }, { time: 0.3, kind: 'o', data: ' done' }] };
   island.mount.append(code, terminal, player);
 }
+
+import { defineSelect } from '@elide/elements/select';
+export function installSelect() {
+  const island = createIsland(document.body, { define: [defineSelect] });
+  const form = document.createElement('form');
+  const select = island.create('eld-select');
+  select.setAttribute('name', 'runtime');
+  select.label = 'Runtime';
+  select.required = true;
+  select.append(new Option('Choose', ''), new Option('Bun', 'bun'), new Option('Node.js', 'node'));
+  form.append(select);
+  island.mount.append(form);
+}

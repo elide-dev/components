@@ -1,3 +1,4 @@
+import { SelectElement } from './dist/select.js';
 import { PlaybackElement } from './dist/playback.js';
 import { TerminalElement } from './dist/terminal.js';
 import { CodeBlockElement } from './dist/code-block.js';
@@ -6,6 +7,7 @@ import { ElideLogoElement } from './dist/logo.js';
 import { CopyCommandElement } from './dist/copy-command.js';
 
 const entries = [
+  ['select', 'eld-select', SelectElement, ['control']],
   ['playback', 'eld-playback', PlaybackElement, ['frame', 'body']],
   ['terminal', 'eld-terminal', TerminalElement, ['frame', 'body']],
   ['code-block', 'eld-code-block', CodeBlockElement, ['frame', 'body']],

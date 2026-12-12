@@ -173,3 +173,26 @@ The portable viewer displays text and token styles. It leaves editing, annotatio
 cursor geometry and interactive insights to the full UI. Playback starts on
 explicit input, restarts at the first frame on reconnection and cancels on removal.
 Pass trusted, size-bounded recordings. No remote scripts or cast files are fetched.
+
+## Form-associated select pilot
+
+Import `@elide/elements/define/select` or pass defineSelect to the island.
+Use direct option children for single selection. Supply a localized label even
+when an external label is present, for engines without ShadowRoot.referenceTarget.
+
+```html
+<form>
+  <label for="runtime">Runtime</label>
+  <eld-select id="runtime" label="Runtime" name="runtime" required>
+    <option value="">Choose a runtime</option>
+    <option value="bun">Bun</option>
+    <option value="node">Node.js</option>
+  </eld-select>
+</form>
+```
+
+The value attribute sets the reset value. Change the value property to update
+the current selection. ElementInternals handles form data and required validity.
+This client-side pilot requires form-associated custom elements. For no-JS forms,
+multiple selection and option groups, use HTML select or @elide/ui NativeSelect.
+Base-select styling activates only when the browser supports the picker.
