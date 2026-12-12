@@ -5,6 +5,10 @@ import { NativeSelect } from "../components/native-select";
 const meta = {
   title: "Primitives/NativeSelect",
   component: NativeSelect,
+  tags: ["autodocs"],
+  parameters: {
+    docs: { description: { component: "Use native options for form submission, reset, and mobile pickers. Pair the control with a label and a form field name." } },
+  },
   render: args => (
     <form>
       <label htmlFor="runtime">Runtime</label>{" "}

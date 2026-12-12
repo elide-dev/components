@@ -30,6 +30,20 @@ try {
     }
     await page.emulateMedia({ colorScheme: "light" });
 
+    await page.goto(base + "/iframe.html?viewMode=docs&id=primitives-button--docs");
+    await page.getByRole("heading", { name: "Button", exact: true }).first().waitFor();
+    await page.getByRole("button", { name: "Get started" }).first().waitFor();
+
+    // Simulate the toolbar's hover override, then make sure a fresh capture is neutral.
+    for (const hover of [true, false]) {
+      const globals = hover ? "&globals=pseudo.hover:!true" : "";
+      await page.goto(base + "/iframe.html?viewMode=story&id=primitives-button--primary&chromatic=true" + globals);
+      await page.waitForFunction(expected => {
+        const button = document.querySelector("#storybook-root button");
+        return button && getComputedStyle(button, "::before").opacity === expected;
+      }, hover ? "1" : "0", { timeout: 10000 });
+    }
+
     async function story(id, theme, snapshot = true) {
       const query = new URLSearchParams({ id, globals: "theme:" + theme, viewMode: "story" });
       if (snapshot) query.set("chromatic", "true");

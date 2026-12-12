@@ -6,6 +6,7 @@ import type { Preview, Decorator } from "@storybook/react-vite";
 // Pulls in Tailwind + @elide/tokens (theme.css + fonts). One import themes the
 // whole catalog.
 import "./catalog.css";
+import { elideTheme } from "./theme";
 import { preloadHighlighter } from "../../../packages/ui/src/components/shiki";
 
 /** Global theme toggle in the toolbar. */
@@ -26,23 +27,28 @@ export const globalTypes = {
 
 const withTheme: Decorator = (Story, context) => {
   const theme = context.globals.theme ?? "dark";
+  const inline = context.viewMode === "docs";
   // Drive the theme from <html>, not a wrapper div: Base UI overlays (Tooltip,
   // Popover, Dialog, …) render through a Portal into <body>, so they'd escape a
   // wrapper's `.dark` class and fall back to light tokens. Toggling the class on
   // documentElement themes portaled content too — and mirrors how a consuming app
   // applies the theme.
   React.useLayoutEffect(() => {
+    // Multiple inline examples share a docs page, so theme each one locally.
+    if (inline) return;
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     return () => root.classList.remove("dark");
-  }, [theme]);
+  }, [theme, inline]);
   return (
     <div
+      className={inline && theme === "dark" ? "dark" : undefined}
       style={{
         background: "var(--background)",
         color: "var(--foreground)",
         fontFamily: "var(--eld-font-sans)",
-        minHeight: "100vh",
+        textAlign: inline && context.parameters.layout === "centered" ? "center" : undefined,
+        minHeight: inline ? undefined : "100vh",
         padding: 32,
       }}
     >
@@ -79,6 +85,10 @@ const preview: Preview = {
   }],
   parameters: {
     layout: "fullscreen",
+    docs: {
+      theme: elideTheme(window.matchMedia("(prefers-color-scheme: dark)").matches),
+      canvas: { layout: "fullscreen" },
+    },
     viewport: {
       options: {
         narrow: { name: "Narrow phone", styles: { width: "320px", height: "640px" }, type: "mobile" },

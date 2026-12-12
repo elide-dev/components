@@ -8,6 +8,8 @@ import "../../../scripts/compiler-api.mjs";
 const config: StorybookConfig = {
   stories: ["../../../packages/ui/src/**/*.stories.@(ts|tsx|mdx)"],
   addons: [
+    "@storybook/addon-docs",
+    "storybook-addon-pseudo-states",
     "@storybook/addon-a11y",
     "@chromatic-com/storybook",
     "@storybook/addon-vitest",
