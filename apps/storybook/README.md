@@ -132,3 +132,11 @@ then add assertions for the behavior you expect. Run `bun run --cwd apps/storybo
 and Retry cover success, a pending run, a server error and recovery. Refresh
 the checked-in worker with `bunx msw init public --save` from `apps/storybook`
 when updating MSW.
+
+## Design tokens
+
+Open **Foundations → Design tokens**. Select a swatch to copy a CSS reference
+or a TypeScript expression for `import { tokens } from "@elide/tokens"`.
+Semantic Colors measures rendered text on opaque surfaces in the active theme.
+The ratio covers that pair only. Typography, Shape and Space, and Motion
+show the fonts, radii, Tailwind spacing, button shadows and transitions.
