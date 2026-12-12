@@ -12,7 +12,6 @@ import { preloadHighlighter } from "../../../packages/ui/src/components/shiki";
 export const globalTypes = {
   theme: {
     description: "Color theme",
-    defaultValue: "dark",
     toolbar: {
       title: "Theme",
       icon: "circlehollow",
@@ -53,6 +52,7 @@ const withTheme: Decorator = (Story, context) => {
 };
 
 const preview: Preview = {
+  initialGlobals: { theme: "dark" },
   decorators: [withTheme],
   beforeEach() {
     if (!isChromatic()) return;
@@ -79,6 +79,14 @@ const preview: Preview = {
   }],
   parameters: {
     layout: "fullscreen",
+    viewport: {
+      options: {
+        narrow: { name: "Narrow phone", styles: { width: "320px", height: "640px" }, type: "mobile" },
+        phone: { name: "Phone", styles: { width: "390px", height: "844px" }, type: "mobile" },
+        tablet: { name: "Tablet", styles: { width: "768px", height: "1024px" }, type: "tablet" },
+        desktop: { name: "Desktop", styles: { width: "1280px", height: "800px" }, type: "desktop" },
+      },
+    },
     controls: { matchers: { color: /(background|color)$/i, date: /Date$/ } },
     a11y: { test: "error" },
     // Chromatic snapshots every story in both themes.

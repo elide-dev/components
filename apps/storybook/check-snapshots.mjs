@@ -14,6 +14,22 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     const base = "http://127.0.0.1:" + server.httpServer.address().port;
+    // The manager follows the OS independently of the story's explicit mode.
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto(base + "/?path=/story/primitives-button--primary&globals=theme:dark");
+    assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"), "./brand/svg/elide-square-gradient.svg");
+    const canvas = page.frameLocator("#storybook-preview-iframe");
+    await canvas.getByRole("button", { name: "Get started" }).waitFor();
+    for (const colorScheme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme });
+      await page.waitForFunction(scheme => {
+        const logo = document.querySelector('img[alt="Elide Components"]');
+        return logo?.currentSrc.endsWith(`/brand/svg/elide-full-blend-${scheme}.svg`) && logo.naturalWidth > 0;
+      }, colorScheme, { timeout: 10000 });
+      assert.ok(await canvas.locator("html").evaluate(el => el.classList.contains("dark")));
+    }
+    await page.emulateMedia({ colorScheme: "light" });
+
     async function story(id, theme, snapshot = true) {
       const query = new URLSearchParams({ id, globals: "theme:" + theme, viewMode: "story" });
       if (snapshot) query.set("chromatic", "true");
