@@ -53,6 +53,14 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await copy.press('Space');
     await page.getByRole('status').filter({ hasText: 'Copy failed' }).waitFor();
     assert.equal(await page.evaluate(() => !!customElements.get('eld-copy-command')), false);
+    await page.evaluate(() => fixture.installCode());
+    assert.equal(await page.locator("eld-code-block .tk-keyword").textContent(), "<script>");
+    assert.equal(await page.locator("eld-terminal code").textContent(), "ready");
+    const recording = page.getByRole("region", { name: "Terminal recording" });
+    await recording.getByRole("button", { name: "Play" }).press("Enter");
+    await recording.getByText("start done", { exact: false }).first().waitFor();
+    await recording.getByRole("button", { name: "Restart" }).click();
+    assert.equal((await recording.locator("code").textContent()).trim(), "start");
     assert.deepEqual(errors, []);
     console.log(name, 'portable checks passed');
   } finally {

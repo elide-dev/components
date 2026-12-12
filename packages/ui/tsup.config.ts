@@ -9,6 +9,7 @@ export default defineConfig({
   format: ["esm"],
   target: "es2022",
   splitting: true,
+  noExternal: ["@elide/code-core"],
   treeshake: true,
   dts: true,
   clean: true,

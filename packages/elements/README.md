@@ -142,3 +142,34 @@ Set prompt, label, success and failure to localize the UI. The prompt is exclude
 from clipboard text. On the server renderCopyCommand(command, label) emits readable
 markup with a disabled button until hydration. Follow the logo hydration order.
 The build emits custom-elements.json with public Lit properties and CSS parts.
+
+## Portable code and recordings
+
+```html
+<eld-code-block label="Install">bun add @elide/ui</eld-code-block>
+<eld-terminal label="Build output">Build succeeded</eld-terminal>
+<eld-playback label="Build recording">Static transcript</eld-playback>
+```
+
+Import the corresponding define/code-block, define/terminal and define/playback
+entries or call defineCodeBlock, defineTerminal and definePlayback with a registry.
+Use renderCodeBlock(source, label) for declarative SSR with escaped slot text.
+The CSS uses shared tokens. Localize label, play-label, pause-label and restart-label.
+
+```ts
+// Build time
+import { highlightCode } from '@elide/ui/components/shiki';
+import { parseAsciicast } from '@elide/code-core/asciicast';
+const lines = (await highlightCode(source, 'typescript')).lines;
+const cast = parseAsciicast(recording);
+
+// Client, after upgrade, using the serialized model
+codeBlock.lines = lines;
+terminal.source = ansiText;
+player.cast = cast;
+```
+
+The portable viewer displays text and token styles. It leaves editing, annotations,
+cursor geometry and interactive insights to the full UI. Playback starts on
+explicit input, restarts at the first frame on reconnection and cancels on removal.
+Pass trusted, size-bounded recordings. No remote scripts or cast files are fetched.
