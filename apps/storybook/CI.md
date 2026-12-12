@@ -74,3 +74,17 @@ References: [TurboSnap setup](https://www.chromatic.com/docs/turbosnap/setup/),
 [monorepo paths](https://www.chromatic.com/docs/turbosnap/config-paths/),
 [PR baseline handling](https://www.chromatic.com/docs/github-actions/#recommended-configuration-for-build-events),
 and [Turbo on GitHub Actions](https://turborepo.dev/docs/guides/ci-vendors/github-actions).
+
+## Snapshot motion
+
+After building, run `node apps/storybook/check-snapshots.mjs` with Chromium
+installed. The check runs the static iframe in both themes, waits for Storybook's
+play result and checks the actual portal styles and theme state. To reproduce
+capture mode locally, append `&chromatic=true` to an iframe story URL.
+
+The preview disables transitions before the first Chromatic render, including
+portals and pseudo-elements. It preserves scroll-driven animations. Stories
+still exercise real motion in the ordinary preview and Vitest. For interactive
+stories assert the final state in play, including dismissal of outgoing panels.
+The theme demo uses its own temporary preference and returns to the requested
+mode after testing both directions.

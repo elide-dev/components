@@ -129,3 +129,13 @@ it.each(["defaultOpen", "open"] as const)("retains an initially %s panel during 
   expect(screen.getByRole("dialog", { name: "Hydrated panel" })).toBe(panel);
   expect(screen.getByRole("textbox", { name: "Draft" })).toHaveValue("Saved draft");
 });
+
+it("can switch positioning modes between closed renders", async () => {
+  vi.stubGlobal("CSS", { supports: () => true });
+  const user = userEvent.setup();
+  const props = { trigger: <Button>Switch mode</Button>, title: "Switched panel" };
+  const { rerender } = render(<AnchoredPopover {...props} />);
+  rerender(<AnchoredPopover {...props} positioning="floating" />);
+  await user.click(screen.getByRole("button", { name: "Switch mode" }));
+  expect(screen.getByRole("dialog", { name: "Switched panel" })).toHaveAttribute("data-positioning", "floating");
+});

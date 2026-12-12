@@ -2,3 +2,16 @@
    in the build working directory. The UI stylesheet declares components. */
 @import "@elide/ui/styles.css" source(none);
 @source "../../../packages/ui/src/stories";
+
+/* Capture final styles on the canvas and in body-level portals, including
+   button pseudo-elements. Keep scroll timelines and other animations live. */
+html[data-eld-snapshot],
+html[data-eld-snapshot] *,
+html[data-eld-snapshot] *::before,
+html[data-eld-snapshot] *::after {
+  transition: none !important;
+}
+
+html[data-eld-snapshot] [data-base-ui-portal] :is([data-open], [data-closed]) {
+  animation: none !important;
+}

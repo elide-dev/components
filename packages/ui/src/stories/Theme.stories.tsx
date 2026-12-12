@@ -20,26 +20,37 @@ const meta = {
 
 export default meta;
 
+const storageKey = "storybook:theme-provider";
+
 export const Toggle: StoryObj = {
+  beforeEach({ globals }) {
+    const root = document.documentElement;
+    const previous = root.dataset.theme;
+    const saved = localStorage.getItem(storageKey);
+    localStorage.setItem(storageKey, globals.theme ?? "dark");
+    return () => {
+      if (saved === null) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey, saved);
+      if (previous === undefined) delete root.dataset.theme;
+      else root.dataset.theme = previous;
+    };
+  },
   render: () => (
-    <ThemeProvider>
+    <ThemeProvider storageKey={storageKey}>
       <ThemeToggleDemo />
     </ThemeProvider>
   ),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     const button = within(canvasElement).getByRole("button");
-    // The button text reflects the ThemeProvider's own theme (independent of the
-    // Storybook theme decorator, which also touches <html>). Toggle, then assert
-    // the reported theme changed and that <html> reflects *that* theme — reading
-    // intent from the provider avoids coupling to the decorator's initial value.
-    const initiallyDark = button.textContent?.includes("dark") ?? false;
-    const expected = initiallyDark ? "Theme: light" : "Theme: dark";
-    await userEvent.click(button);
-    // Assert the exact toggled value (deterministic: theme initializes
-    // synchronously, so nothing re-initializes over the click).
-    await waitFor(() => expect(button.textContent).toBe(expected));
-    await waitFor(() =>
-      expect(document.documentElement.classList.contains("dark")).toBe(!initiallyDark),
-    );
+    const initial = globals.theme ?? "dark";
+    // Exercise both directions and leave the snapshot in its requested mode.
+    for (const theme of [initial === "dark" ? "light" : "dark", initial]) {
+      await userEvent.click(button);
+      await waitFor(() => {
+        expect(button.textContent).toBe(`Theme: ${theme}`);
+        expect(document.documentElement.dataset.theme).toBe(theme);
+        expect(document.documentElement.classList.contains("dark")).toBe(theme === "dark");
+      });
+    }
   },
 };

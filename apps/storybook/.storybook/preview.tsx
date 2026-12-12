@@ -1,3 +1,5 @@
+import isChromatic from "chromatic/isChromatic";
+import { waitFor } from "storybook/test";
 import * as React from "react";
 import type { Preview, Decorator } from "@storybook/react-vite";
 
@@ -30,7 +32,7 @@ const withTheme: Decorator = (Story, context) => {
   // wrapper's `.dark` class and fall back to light tokens. Toggling the class on
   // documentElement themes portaled content too — and mirrors how a consuming app
   // applies the theme.
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     return () => root.classList.remove("dark");
@@ -52,6 +54,23 @@ const withTheme: Decorator = (Story, context) => {
 
 const preview: Preview = {
   decorators: [withTheme],
+  beforeEach() {
+    if (!isChromatic()) return;
+    // Set before React mounts. Base UI portals are siblings of the canvas.
+    const root = document.documentElement;
+    root.setAttribute("data-eld-snapshot", "");
+    return () => root.removeAttribute("data-eld-snapshot");
+  },
+  async afterEach() {
+    if (!isChromatic()) return;
+    await document.fonts.ready;
+    // Base UI can still be positioning an overlay or returning focus after play.
+    await waitFor(() => {
+      if (document.querySelector("[data-base-ui-portal] :is([data-starting-style], [data-ending-style])")) {
+        throw new Error("Waiting for the overlay to finish opening or closing");
+      }
+    });
+  },
   // Warm Shiki (as a docs site would) so code blocks highlight before first
   // paint: deterministic snapshots, no flash of plain text.
   loaders: [async () => {
