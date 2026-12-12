@@ -8,7 +8,7 @@ const authoring = process.env.NODE_ENV === "development" && !process.env.VITEST;
 const config: StorybookConfig = {
   env: (env) => ({ ...env, STORYBOOK_REVISION: process.env.GITHUB_SHA || "main" }),
   refs: catalogRefs(process.env.ELIDE_STORYBOOK_REFS),
-  stories: ["../../../packages/ui/src/**/*.stories.@(ts|tsx|mdx)"],
+  stories: ["../stories/**/*.stories.tsx", "../../../packages/ui/src/**/*.stories.@(ts|tsx|mdx)"],
   storySorts: [{
     method: "alphabetical",
     order: [
@@ -17,7 +17,7 @@ const config: StorybookConfig = {
     ],
   }],
   addons: [
-    ...(authoring ? ["@github-ui/storybook-addon-performance-panel/react"] : []),
+    ...(authoring ? ["@github-ui/storybook-addon-performance-panel/react", "storybook-addon-test-codegen"] : []),
     ...(authoring && process.env.ELIDE_STORYBOOK_REVIEW === "1"
       ? [{ name: "storybook-addon-colab", options: { publishCollections: false } }]
       : []),
@@ -41,7 +41,7 @@ const config: StorybookConfig = {
   // ElideLogo's raster modes read from @elide/brand/assets under `assetBase`,
   // which defaults to /brand. Serving it here is what a consuming app does when
   // it copies the package's assets into its public directory.
-  staticDirs: [{ from: "../../../packages/brand/assets", to: "/brand" }],
+  staticDirs: ["../public", { from: "../../../packages/brand/assets", to: "/brand" }],
   core: { disableTelemetry: true },
   async viteFinal(cfg) {
     cfg.resolve = {

@@ -99,6 +99,7 @@ try {
         assert.equal(await button.evaluate(el => getComputedStyle(el, "::before").transitionDuration), "0s");
       }
     }
+    await story("software-engineering-testing-run-status--retry", "light");
     await story("primitives-anchoredpopover--default", "dark", false);
     const panel = page.locator("[data-slot=anchored-popover-content]");
     assert.notEqual(await panel.evaluate(node => getComputedStyle(node).transitionDuration), "0s");
