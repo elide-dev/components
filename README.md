@@ -44,6 +44,8 @@ in a simulated debugger.
 
 The examples below assume a workspace app with the imported packages in its dependencies.
 
+Explore [Software Engineering](./apps/storybook/README.md#software-engineering) for coverage reports, test results, and benchmark comparisons.
+
 ## React
 
 Import [`@elide/ui`](./packages/ui/src/index.ts) and process its stylesheet with
