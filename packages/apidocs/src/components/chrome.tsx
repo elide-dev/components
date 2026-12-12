@@ -214,7 +214,9 @@ export function headData(ctx: PageContext, props: Pick<ShellProps, "title" | "de
   const keywords = [...new Set([...(meta?.keywords ?? []), m.name, ...(m.languages ?? []).map(languageName), ...(site.packages.length ? ["API reference"] : [])])].filter(Boolean);
   // Another page's URL in the graph: absolute under the base URL, else relative to this page, as the breadcrumbs are.
   const pageUrl = (target: string) => (theme.baseUrl ? `${theme.baseUrl}${target}.html` : relative(page, target, ".html"));
-  const image = socialImageUrl(theme, root);
+  const card = theme.socialImages?.[page];
+  const social = card?.url ? card : theme.socialImage;
+  const image = card?.url ?? socialImageUrl(theme, root);
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -227,7 +229,7 @@ export function headData(ctx: PageContext, props: Pick<ShellProps, "title" | "de
         keywords: keywords.join(", "),
         ...(formats.markdown ? { encoding: [{ "@type": "MediaObject", encodingFormat: "text/markdown", contentUrl: formats.markdown, name: "This page as Markdown" }] } : {}),
         ...(m.version ? { version: m.version } : {}),
-        ...(image ? { image: { "@type": "ImageObject", url: image, width: theme.socialImage!.width, height: theme.socialImage!.height, caption: theme.socialImage!.alt } } : {}),
+        ...(image ? { image: { "@type": "ImageObject", url: image, width: social!.width, height: social!.height, caption: social!.alt } } : {}),
         // The overview lists what the site holds: the guides, then the packages.
         ...(page === INDEX && (site.guides.length > 0 || site.packages.length > 0)
           ? {
@@ -287,9 +289,9 @@ export function headData(ctx: PageContext, props: Pick<ShellProps, "title" | "de
     ...(image
       ? [
           { property: "og:image", content: image },
-          { property: "og:image:width", content: String(theme.socialImage!.width) },
-          { property: "og:image:height", content: String(theme.socialImage!.height) },
-          { property: "og:image:alt", content: theme.socialImage!.alt },
+          { property: "og:image:width", content: String(social!.width) },
+          { property: "og:image:height", content: String(social!.height) },
+          { property: "og:image:alt", content: social!.alt },
         ]
       : []),
     { name: "twitter:card", content: image ? "summary_large_image" : "summary" },

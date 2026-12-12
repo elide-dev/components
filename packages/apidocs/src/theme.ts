@@ -121,6 +121,8 @@ export interface Theme {
    * presets have one; null leaves the preset's out.
    */
   socialImage?: SocialImage | null;
+  /** Public card URLs keyed by page path without .html. */
+  socialImages?: Record<string, SocialImage>;
   /**
    * When the pages were built or last changed, as a W3C date (2026-11-21) or date-time: sitemap.xml's lastmod.
    * The renderer never reads the clock; without this, the sitemap has no lastmod.
