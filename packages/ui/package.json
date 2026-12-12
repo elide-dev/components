@@ -18,6 +18,8 @@
       "import": "./dist/components/*.js"
     },
     "./platform.css": "./src/platform.css",
+    "./components.json": "./dist/components.json",
+    "./catalog/*.json": "./dist/catalog/*.json",
     "./code-surface.css": "./src/code-surface.css",
     "./i18n": {
       "types": "./dist/i18n/index.d.ts",
@@ -54,7 +56,7 @@
     "!src/test-setup.ts"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node scripts/catalog.mjs",
     "dev": "tsup --watch",
     "lint": "eslint src && bun run i18n:check",
     "test": "vitest run",
