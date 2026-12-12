@@ -41,7 +41,11 @@ const config: StorybookConfig = {
   // ElideLogo's raster modes read from @elide/brand/assets under `assetBase`,
   // which defaults to /brand. Serving it here is what a consuming app does when
   // it copies the package's assets into its public directory.
-  staticDirs: ["../public", { from: "../../../packages/brand/assets", to: "/brand" }],
+  staticDirs: [
+    "../public",
+    { from: "../../../packages/brand/assets", to: "/brand" },
+    ...(process.env.VITEST ? [] : ["../dist/workshop"]),
+  ],
   core: { disableTelemetry: true },
   async viteFinal(cfg) {
     cfg.resolve = {

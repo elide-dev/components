@@ -140,3 +140,17 @@ or a TypeScript expression for `import { tokens } from "@elide/tokens"`.
 Semantic Colors measures rendered text on opaque surfaces in the active theme.
 The ratio covers that pair only. Typography, Shape and Space, and Motion
 show the fonts, radii, Tailwind spacing, button shadows and transitions.
+
+## Live TSX playground
+
+Open **Software Engineering → Docs → Playground → Live Editor**. Try the
+counter, then select **Open live editor**. Change the Button label or use
+`variant="outline"`. The editor supports React and the Badge, Button, Callout
+and Switch exports of `@elide/ui`. It runs TSX as you type, so use trusted
+examples. Edits live only in the sandboxed frame. Close the editor or switch
+themes to reset it.
+
+The dev and static scripts build the isolated client before Storybook starts.
+Restart the dev server to refresh that bundle after changing its components.
+Monaco, its icons and React declarations are served locally and only loaded
+when the editor opens.

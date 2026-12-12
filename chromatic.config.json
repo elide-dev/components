@@ -9,6 +9,8 @@
     "bun.lock",
     "apps/storybook/.storybook/manager*",
     "apps/storybook/.storybook/theme.ts",
+    "apps/storybook/playground/**",
+    "apps/storybook/public/mockServiceWorker.js",
     "packages/brand/assets/**",
     "packages/brand/src/**",
     "packages/ui/src/**/*.css",
