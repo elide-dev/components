@@ -1,11 +1,15 @@
+import { useEffect } from "react";
+import { resolveTheme, useResolvedTheme } from "./fixtures/theme";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ThemeProvider } from "../components/theme-provider";
 import { useTheme } from "../components/theme-context";
 import { Button } from "../components/button";
 
-function ThemeToggleDemo() {
-  const { theme, toggle } = useTheme();
+function ThemeToggleDemo({ choice }: { choice: unknown }) {
+  const selected = useResolvedTheme(choice);
+  const { theme, toggle, setTheme } = useTheme();
+  useEffect(() => setTheme(selected), [selected, setTheme]);
   return (
     <Button variant="outline" onClick={toggle}>
       Theme: {theme}
@@ -27,7 +31,7 @@ export const Toggle: StoryObj = {
     const root = document.documentElement;
     const previous = root.dataset.theme;
     const saved = localStorage.getItem(storageKey);
-    localStorage.setItem(storageKey, globals.theme ?? "dark");
+    localStorage.setItem(storageKey, resolveTheme(globals.theme));
     return () => {
       if (saved === null) localStorage.removeItem(storageKey);
       else localStorage.setItem(storageKey, saved);
@@ -35,14 +39,14 @@ export const Toggle: StoryObj = {
       else root.dataset.theme = previous;
     };
   },
-  render: () => (
+  render: (_, { globals }) => (
     <ThemeProvider storageKey={storageKey}>
-      <ThemeToggleDemo />
+      <ThemeToggleDemo choice={globals.theme} />
     </ThemeProvider>
   ),
   play: async ({ canvasElement, globals }) => {
     const button = within(canvasElement).getByRole("button");
-    const initial = globals.theme ?? "dark";
+    const initial = resolveTheme(globals.theme);
     // Exercise both directions and leave the snapshot in its requested mode.
     for (const theme of [initial === "dark" ? "light" : "dark", initial]) {
       await userEvent.click(button);

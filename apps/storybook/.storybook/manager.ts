@@ -1,9 +1,8 @@
 import type { TagBadgeParameters } from "storybook-addon-tag-badges/manager-helpers";
 import { addons } from "storybook/manager-api";
+import { GLOBALS_UPDATED } from "storybook/internal/core-events";
+import { resolveTheme, subscribeToScheme } from "../../../packages/ui/src/stories/fixtures/theme";
 import { elideTheme } from "./theme";
-
-// The shell follows the OS. The canvas has its own toolbar and Chromatic modes.
-const scheme = window.matchMedia("(prefers-color-scheme: dark)");
 
 const tagBadges: TagBadgeParameters = [
   {
@@ -18,9 +17,25 @@ const tagBadges: TagBadgeParameters = [
   },
 ];
 
-function applyTheme() {
-  addons.setConfig({ theme: elideTheme(scheme.matches), tagBadges });
-}
+let active = resolveTheme("system");
+addons.setConfig({ theme: elideTheme(active === "dark"), tagBadges });
 
-applyTheme();
-scheme.addEventListener("change", applyTheme);
+addons.register("elide/appearance", api => {
+  const current = () => resolveTheme(api.getUserGlobals()?.theme);
+  const apply = () => {
+    const next = current();
+    if (active === next) return;
+    active = next;
+    addons.setConfig({ theme: elideTheme(next === "dark") });
+  };
+  api.on(GLOBALS_UPDATED, apply);
+  subscribeToScheme(apply);
+
+  void api.setAddonShortcut("elide", {
+    actionName: "toggleTheme",
+    label: "Toggle light/dark theme",
+    defaultShortcut: ["alt", "shift", "T"],
+    showInMenu: true,
+    action: () => api.updateGlobals({ theme: current() === "dark" ? "light" : "dark" }),
+  });
+});

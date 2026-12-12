@@ -11,7 +11,7 @@ export function elideTheme(dark: boolean) {
     base,
     brandTitle: "Elide Components",
     brandImage: `./brand/svg/elide-full-blend-${base}.svg`,
-    brandUrl: "./",
+    brandUrl: "https://components.elide.help",
     brandTarget: "_self",
     fontBase: font.sans,
     fontCode: font.mono,

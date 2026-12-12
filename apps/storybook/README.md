@@ -1,8 +1,12 @@
 # Elide Storybook
 
-[Start the catalog](../../README.md#quick-start). The manager follows your OS
-appearance. Use the **Theme** toolbar to compare light and dark components
-without changing the sidebar. The viewport menu includes 320 and 390 px phones,
+[Start the catalog](../../README.md#quick-start). Open **Settings → Toggle light/dark theme**
+beside the Elide logo or press **Alt+Shift+T**. This switches the sidebar,
+toolbar, panels, Docs and preview together. Use the toolbar’s **Color theme**
+menu to choose **Light**, **Dark** or **System** (the default). Explicit choices
+travel with the Storybook URL. The logo opens [Elide Components](https://components.elide.help).
+
+The viewport menu includes 320 and 390 px phones,
 a 768 px tablet, and a 1280 px desktop. Measure and Outline help diagnose
 spacing at those sizes.
 

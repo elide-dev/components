@@ -15,8 +15,8 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 // packages/ui/vitest.config.ts matches here too. Codecov merges this suite's
 // `ui-browser` flag with `ui-unit`.
 export default defineConfig({
-  // Pre-bundle the coverage meter so the first focused run does not reload mid-test.
-  optimizeDeps: { include: ["chromatic/isChromatic", "@elide/ui > @base-ui/react/meter"] },
+  // Pre-bundle preview dependencies so the first focused run does not reload mid-test.
+  optimizeDeps: { include: ["chromatic/isChromatic", "storybook-addon-source-link/preview", "@elide/ui > @base-ui/react/meter"] },
   resolve: { dedupe: ["react", "react-dom"] },
   plugins: [storybookTest({ configDir: ".storybook" })],
   test: {

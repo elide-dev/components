@@ -6,6 +6,9 @@ import type { Preview, Decorator } from "@storybook/react-vite";
 // Pulls in Tailwind + @elide/tokens (theme.css + fonts). One import themes the
 // whole catalog.
 import "./catalog.css";
+import { GLOBALS_UPDATED } from "storybook/internal/core-events";
+import { parameters as sourceParameters } from "storybook-addon-source-link/preview";
+import { useResolvedTheme } from "../../../packages/ui/src/stories/fixtures/theme";
 import { elideTheme } from "./theme";
 import { sourceLink } from "./sources";
 import { preloadHighlighter } from "../../../packages/ui/src/components/shiki";
@@ -18,6 +21,7 @@ export const globalTypes = {
       title: "Theme",
       icon: "circlehollow",
       items: [
+        { value: "system", title: "System" },
         { value: "light", title: "Light" },
         { value: "dark", title: "Dark" },
       ],
@@ -26,21 +30,22 @@ export const globalTypes = {
   },
 };
 
-const withTheme: Decorator = (Story, context) => {
-  const theme = context.globals.theme ?? "dark";
-  const inline = context.viewMode === "docs";
-  // Drive the theme from <html>, not a wrapper div: Base UI overlays (Tooltip,
-  // Popover, Dialog, …) render through a Portal into <body>, so they'd escape a
-  // wrapper's `.dark` class and fall back to light tokens. Toggling the class on
-  // documentElement themes portaled content too — and mirrors how a consuming app
-  // applies the theme.
+// Portals mount on the body. The Docs container owns its root once, so the
+// individual inline examples don't fight over it when mounting or unmounting.
+function usePageTheme(choice: unknown, inline = false) {
+  const theme = useResolvedTheme(choice);
   React.useLayoutEffect(() => {
-    // Multiple inline examples share a docs page, so theme each one locally.
     if (inline) return;
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     return () => root.classList.remove("dark");
   }, [theme, inline]);
+  return theme;
+}
+
+const withTheme: Decorator = (Story, context) => {
+  const inline = context.viewMode === "docs";
+  const theme = usePageTheme(context.globals.theme, inline);
   // Isolation fixtures exercise actual body inheritance, including the addon’s CSS.
   if (context.parameters.inheritHost) return <Story />;
   return (
@@ -60,8 +65,23 @@ const withTheme: Decorator = (Story, context) => {
   );
 };
 
+// Keep the source-link addon's Docs container and supply its theme live.
+const SourceDocs = sourceParameters.docs.container;
+
+function ThemedDocs({ context, ...props }: React.ComponentProps<typeof SourceDocs>) {
+  const choice = React.useSyncExternalStore(
+    listener => {
+      context.channel.on(GLOBALS_UPDATED, listener);
+      return () => context.channel.off(GLOBALS_UPDATED, listener);
+    },
+    () => context.getStoryContext(context.storyById()).globals.theme,
+  );
+  const theme = usePageTheme(choice);
+  return <SourceDocs {...props} context={context} theme={elideTheme(theme === "dark")} />;
+}
+
 const preview: Preview = {
-  initialGlobals: { theme: "dark" },
+  initialGlobals: { theme: "system" },
   decorators: [withTheme],
   beforeEach() {
     if (!isChromatic()) return;
@@ -90,7 +110,7 @@ const preview: Preview = {
     sourceLink,
     layout: "fullscreen",
     docs: {
-      theme: elideTheme(window.matchMedia("(prefers-color-scheme: dark)").matches),
+      container: ThemedDocs,
       canvas: { layout: "fullscreen" },
     },
     viewport: {
