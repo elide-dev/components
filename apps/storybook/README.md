@@ -65,3 +65,19 @@ the output by this setting.
    copy source code.
 
 For an agent workflow see [composed documentation](./MCP.md#composed-documentation).
+
+## Software Engineering
+
+These examples use fixed sample data. They are compositions in
+[the story directory](../../packages/ui/src/stories/software-engineering),
+so their APIs can evolve before any runtime exports are added.
+
+| Category | Example | What to try |
+| --- | --- | --- |
+| Coverage | [Line report](http://localhost:6006/?path=/story/software-engineering-coverage-line-report--by-file) | Compare the weighted total with individual files. Turn off `measured` to distinguish a missing upload from zero coverage. |
+| Testing | [Test run](http://localhost:6006/?path=/story/software-engineering-testing-test-run--mixed-results) | Toggle **Failures only** with the keyboard and inspect the assertion diff. |
+| Benchmarking | [Comparison](http://localhost:6006/?path=/story/software-engineering-benchmarking-comparison--build-phases) | Compare median phase times against one shared scale. Each delta also has a text label. |
+
+Use `Software Engineering/<category>/<component>` as the story title when
+adding another example. For a concrete integration, the line report adapts
+Base UI’s Meter with Elide colors and an accessible value for each file.

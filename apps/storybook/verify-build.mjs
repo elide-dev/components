@@ -9,6 +9,10 @@ assert.ok(Array.isArray(stats.modules) && stats.modules.length > 0, "TurboSnap n
 const modules = new Set(stats.modules.map(module => posix.normalize(module.name)));
 const stories = Object.values(index.entries).filter(entry => entry.type === "story");
 assert.ok(stories.length > 0, "The built catalog must contain stories");
+for (const group of ["Coverage", "Testing", "Benchmarking"]) {
+  const prefix = `Software Engineering/${group}/`;
+  assert.ok(stories.some(story => story.title.startsWith(prefix)), `Missing stories under ${prefix}`);
+}
 for (const story of stories) {
   assert.ok(modules.has(posix.normalize(story.importPath)), `Missing dependency stats for ${story.id}`);
 }
