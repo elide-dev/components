@@ -2,10 +2,9 @@ import type { StorybookConfig } from "@storybook/react-vite";
 import "../../../scripts/compiler-api.mjs";
 import { catalogRefs } from "./refs.ts";
 
-/**
- * Storybook 11 + React + Vite. Tailwind v4 is added through the Vite plugin in
- * viteFinal (v4 has automatic content detection, so no `content` array needed).
- */
+// Keep profiling and authoring tools out of captures, CI tests and static sites.
+const authoring = process.env.NODE_ENV === "development" && !process.env.VITEST;
+
 const config: StorybookConfig = {
   env: (env) => ({ ...env, STORYBOOK_REVISION: process.env.GITHUB_SHA || "main" }),
   refs: catalogRefs(process.env.ELIDE_STORYBOOK_REFS),
@@ -18,6 +17,7 @@ const config: StorybookConfig = {
     ],
   }],
   addons: [
+    ...(authoring ? ["@github-ui/storybook-addon-performance-panel/react"] : []),
     "@storybook/addon-docs",
     "storybook-addon-tag-badges",
     "storybook-addon-source-link",
