@@ -1086,14 +1086,22 @@
     display: none;
   }
 
-  :is([data-chrome="windows"], :root[data-os="windows"] [data-chrome="auto"]) .eld-chrome-mac,
-  :is([data-chrome="linux"], :root[data-os="linux"] [data-chrome="auto"]) .eld-chrome-mac {
+  :where([data-chrome="windows"], :root[data-os="windows"] [data-chrome="auto"]) .eld-chrome-mac,
+  :where([data-chrome="linux"], :root[data-os="linux"] [data-chrome="auto"]) .eld-chrome-mac {
     display: none;
   }
 
-  :is([data-chrome="windows"], :root[data-os="windows"] [data-chrome="auto"]) .eld-chrome-windows,
-  :is([data-chrome="linux"], :root[data-os="linux"] [data-chrome="auto"]) .eld-chrome-linux {
+  :where([data-chrome="windows"], :root[data-os="windows"] [data-chrome="auto"]) .eld-chrome-windows,
+  :where([data-chrome="linux"], :root[data-os="linux"] [data-chrome="auto"]) .eld-chrome-linux {
     display: flex;
+  }
+
+  /* On narrow surfaces reclaim space for the label before sacrificing actions. */
+  [data-slot="code-surface-title"] { container: eld-title / inline-size; }
+  @container eld-title (max-width: 21rem) {
+    [data-slot="code-surface-title"] :is(.eld-chrome-mac, .eld-chrome-windows, .eld-chrome-linux) {
+      display: none;
+    }
   }
 
   /* ---- CodeScene ---------------------------------------------------- */

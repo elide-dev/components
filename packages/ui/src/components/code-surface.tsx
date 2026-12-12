@@ -82,8 +82,8 @@ export interface CodeSurfaceTitleBarProps {
 }
 
 /**
- * Title bar on a symmetric three-column grid, so the title stays centered
- * whatever the controls' widths. Pinned LTR: window chrome does not mirror in
+ * Equal side tracks keep the title centered when space permits. Each reserves
+ * its controls’ intrinsic width before the title gets space. Pinned LTR: window chrome does not mirror in
  * RTL locales (macOS keeps traffic lights on the left).
  */
 export function CodeSurfaceTitleBar({ title, actions, chrome = "auto", className }: CodeSurfaceTitleBarProps) {
@@ -93,7 +93,7 @@ export function CodeSurfaceTitleBar({ title, actions, chrome = "auto", className
       dir="ltr"
       data-slot="code-surface-title"
       className={cn(
-        "grid min-h-[2.625rem] grid-cols-[minmax(4.5rem,1fr)_minmax(0,auto)_minmax(4.5rem,1fr)] items-center gap-3 border-b px-3.5",
+        "grid min-h-[2.625rem] grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-3 border-b px-3.5",
         className,
       )}
       style={codeSurfaceElevStyle}

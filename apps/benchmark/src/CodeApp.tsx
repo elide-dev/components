@@ -59,6 +59,10 @@ export function CodeApp({ highlighted }: { highlighted?: HighlightedCode }) {
         <h2 id="fidelity-heading">Terminal cell fidelity</h2>
         <Terminal title="Elide help" code="elide help" recording={{ cast: elideHelpCast, poster: 0.5, rows: 30 }} data-testid="code-help" />
       </section>
+      <section data-testid="long-titles" aria-label="Window controls">
+        <CodeBlock filename="Start a Spring Boot application" lang="shell" code="elide run app.ts" wrap="toggle" />
+        <Terminal title="Start a Spring Boot application" lang="shell" code="elide run app.ts" />
+      </section>
     </main>
     <footer>Elide · Interface components · <a href="/">Overview</a></footer>
   </>;
