@@ -14,15 +14,14 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     const base = "http://127.0.0.1:" + server.httpServer.address().port;
-    // The manager follows the OS independently of the story's explicit mode.
+    // Explicit URLs override the OS for the entire catalog.
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto(base + "/?path=/story/primitives-button--primary&globals=theme:dark");
     assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"), "./brand/svg/elide-square-gradient.svg");
     const canvas = page.frameLocator("#storybook-preview-iframe");
     await canvas.getByRole("button", { name: "Get started" }).waitFor();
     assert.equal(await page.getByRole("tab", { name: /Performance/ }).count(), 0);
-    for (const colorScheme of ["light", "dark"]) {
-      await page.emulateMedia({ colorScheme });
+    async function checkTheme(colorScheme) {
       await page.waitForFunction(scheme => {
         const logo = document.querySelector('img[alt="Elide Components"]');
         return logo?.currentSrc.endsWith(`/brand/svg/elide-full-blend-${scheme}.svg`) && logo.naturalWidth > 0;
@@ -33,18 +32,38 @@ try {
       assert.equal(Math.round(bounds.height), 37);
       assert.ok(Math.abs(bounds.y - bounds.x) < 2, "Match the wordmark’s top and left insets");
       assert.ok(await logo.evaluate(img => img.closest("a").getBoundingClientRect().height >= 44));
-      assert.ok(await canvas.locator("html").evaluate(el => el.classList.contains("dark")));
+      assert.equal(await logo.evaluate(img => img.closest("a").href), "https://components.elide.help/");
+      await canvas.locator(colorScheme === "dark" ? "html.dark" : "html:not(.dark)").waitFor();
     }
+    await checkTheme("dark");
+    await page.locator('button[aria-label="Settings"]').click();
+    await page.getByText("Toggle light/dark theme", { exact: true }).click();
+    await page.keyboard.press("Escape");
+    await checkTheme("light");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await checkTheme("light");
+    await page.locator('button[aria-label="Color theme Light"]').click();
+    await page.getByText("System", { exact: true }).click();
+    await checkTheme("dark");
     await page.emulateMedia({ colorScheme: "light" });
+    await checkTheme("light");
 
     await page.getByRole("button", { name: "Open source file" }).click();
     for (const file of ["components/button.tsx", "stories/Button.stories.tsx"]) {
       await page.locator(`a[href^="https://github.com/elide-dev/components/blob/"][href$="/packages/ui/src/${file}"]`).waitFor();
     }
 
-    await page.goto(base + "/iframe.html?viewMode=docs&id=primitives-button--docs");
-    await page.getByRole("heading", { name: "Button", exact: true }).first().waitFor();
-    await page.getByRole("button", { name: "Get started" }).first().waitFor();
+    await page.goto(base + "/?path=/docs/primitives-button--docs");
+    await canvas.getByRole("heading", { name: "Button", exact: true }).first().waitFor();
+    await canvas.getByRole("button", { name: "Get started" }).first().waitFor();
+    await checkTheme("light");
+    const docs = canvas.locator(".sbdocs-wrapper");
+    const background = () => docs.evaluate(el => getComputedStyle(el).backgroundColor);
+    const light = await background();
+    await page.keyboard.press("Alt+Shift+t");
+    await checkTheme("dark");
+    assert.notEqual(await background(), light);
+    assert.deepEqual(errors, []);
 
     // Simulate the toolbar's hover override, then make sure a fresh capture is neutral.
     for (const hover of [true, false]) {

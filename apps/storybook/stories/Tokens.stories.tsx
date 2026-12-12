@@ -1,7 +1,7 @@
+import { useResolvedTheme } from "../../../packages/ui/src/stories/fixtures/theme";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useGlobals } from "storybook/preview-api";
 import { expect, userEvent, within } from "storybook/test";
 import { tokens } from "@elide/tokens";
 import { CopyButton } from "../../../packages/ui/src/components/copy-button";
@@ -133,8 +133,8 @@ function Role({ name, background, theme }: {
 }
 
 export const SemanticColors: Story = {
-  render: function Roles() {
-    const [{ theme }] = useGlobals();
+  render: function Roles(_, { globals }) {
+    const theme = useResolvedTheme(globals.theme);
     return (
       <Sheet title="Text contrast">
         <p className="text-sm text-muted-foreground">Switch the toolbar theme to check each pair. WCAG AA for normal text starts at 4.5:1.</p>

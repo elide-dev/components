@@ -1,3 +1,4 @@
+import { useResolvedTheme } from "../../../packages/ui/src/stories/fixtures/theme";
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
@@ -11,7 +12,7 @@ type Story = StoryObj<typeof meta>;
 
 export const LiveEditor: Story = {
   render: function Workshop(_, { globals }) {
-    const { theme } = globals;
+    const theme = useResolvedTheme(globals.theme);
     const [open, setOpen] = useState(false);
     return (
       <main className="mx-auto grid max-w-4xl gap-4">
