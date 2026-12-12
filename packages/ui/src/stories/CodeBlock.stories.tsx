@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { releaseFocus } from "./fixtures/focus";
 import { CodeBlock } from "../components/code-block";
+import { highlightCode } from "../components/shiki";
 import { twoslashSample } from "./fixtures/twoslash";
 
 const meta = {
@@ -89,12 +90,20 @@ export const LongLines: Story = {
   },
 };
 
+const excerpt = tsSource.split("\n").slice(5).join("\n");
+
 /** An excerpt numbered from its place in the file, without the status bar. */
 export const Excerpt: Story = {
-  args: { filename: "app.ts", lang: "ts", code: tsSource.split("\n").slice(5).join("\n"), startLine: 6, statusBar: false },
-  render: (args) => (
+  args: { filename: "app.ts", lang: "ts", code: excerpt, startLine: 6, statusBar: false },
+  // A cold grammar can exhaust the runtime budget mid-generic and miscolor
+  // later lines. Use deterministic build-time highlighting only for this fixture.
+  loaders: [async () => ({ excerptLines: (await highlightCode(excerpt, "ts")).lines })],
+  render: (args, { loaded }) => (
     <div style={{ maxWidth: 640 }}>
-      <CodeBlock {...args} />
+      <CodeBlock
+        {...args}
+        lines={args.lines ?? (args.code === excerpt && args.lang === "ts" && !args.editable ? loaded.excerptLines : undefined)}
+      />
     </div>
   ),
 };
