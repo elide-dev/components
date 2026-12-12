@@ -61,6 +61,21 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await recording.getByText("start done", { exact: false }).first().waitFor();
     await recording.getByRole("button", { name: "Restart" }).click();
     assert.equal((await recording.locator("code").textContent()).trim(), "start");
+    await page.evaluate(() => fixture.installSelect());
+    const picker = page.getByRole('combobox', { name: 'Runtime' });
+    const form = page.locator('form');
+    const state = () => form.evaluate(f => [f.checkValidity(), new FormData(f).get('runtime')]);
+    await picker.waitFor();
+    assert.deepEqual(await state(), [false, '']);
+    await picker.focus();
+    await picker.press('b');
+    assert.deepEqual(await state(), [true, 'bun']);
+    await picker.selectOption('node');
+    assert.deepEqual(await state(), [true, 'node']);
+    await form.evaluate(f => f.reset());
+    assert.deepEqual(await state(), [false, '']);
+    await page.locator('eld-select').evaluate(async el => { el.disabled = true; await el.updateComplete; });
+    assert.deepEqual(await state(), [true, null]);
     assert.deepEqual(errors, []);
     console.log(name, 'portable checks passed');
   } finally {

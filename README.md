@@ -322,3 +322,17 @@ See [the internationalization guide](./docs/internationalization.md) for tiers,
 SSR, lazy loading, caching, custom dictionaries and translation checks. Preview
 `/i18n.html` in the production benchmark or the Internationalization stories in
 Storybook. New translations still need native-speaker editorial review.
+
+## Portable components and developer tools
+
+- [Islands](packages/islands/README.md) mount Elide and third-party components
+  under separate shadow roots with local registries and optional React bindings.
+- [Elements](packages/elements/README.md) includes a logo, copy command, code,
+  terminal, playback and a single-select pilot. Use `NativeSelect` from
+  `@elide/ui` for HTML forms with native options and progressive picker styling.
+  The existing Base UI Select remains available.
+- [Graphics](packages/graphics/README.md) builds branded social previews for the
+  static and Astro documentation generators.
+- [Catalog discovery](apps/storybook/MCP.md) covers offline component records
+  and the Storybook tools. [API docs](packages/apidocs/README.md) can also
+  expose experimental read-only WebMCP search and page metadata.

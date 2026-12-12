@@ -25,7 +25,7 @@ async function font(id: string, family: string) {
 export function SocialCard({ card, code }: { card: Card; code?: HighlightedCode }) {
   return <main>
     <header><ElideLogo height={50} variant="blend" /><span>{card.kind}</span></header>
-    <section>
+    <section style={{ '--characters': Math.max(1, Array.from(card.title).length) } as React.CSSProperties}>
       <h1 dir="auto">{card.title}</h1>
       {code && <pre className="eld-lines">{code.lines.slice(0, 3).map((line, i) =>
         <div key={i}>{line.tokens.map((token, j) =>
@@ -41,6 +41,11 @@ const css = `
   main { height:630px; position:relative; overflow:hidden; padding:58px 72px;
     display:flex; flex-direction:column; justify-content:space-between;
     background:radial-gradient(ellipse at 103% 4%, color-mix(in srgb,var(--eld-accent-violet) 36%, transparent), transparent 58%) }
+  @supports (background-image:light-dark(linear-gradient(white,black),none)) {
+    main { background-image:light-dark(
+      radial-gradient(ellipse at 103% 4%,color-mix(in srgb,var(--eld-brand-magenta) 17%,transparent),transparent 60%),
+      radial-gradient(ellipse at 103% 4%,color-mix(in srgb,var(--eld-accent-violet) 36%,transparent),transparent 58%)) }
+  }
   main::after { content:""; position:absolute; inset:auto 0 0; height:10px;
     background:linear-gradient(100deg,var(--eld-brand-purple),var(--eld-brand-magenta)) }
   header, footer { display:flex; justify-content:space-between; align-items:center;
@@ -49,6 +54,11 @@ const css = `
   h1 { font:700 84px/1.04 var(--eld-font-display); letter-spacing:-.023em; margin:0;
     overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden }
   section:has(pre) h1 { font-size:68px; -webkit-line-clamp:2 }
+  /* Fit long titles in the available lines, with fixed sizes above as fallback. */
+  @supports (font-size:calc(1px / 1px * 1rem)) {
+    h1 { font-size:clamp(50px,calc((100vw - 144px) / 1px * 5px / var(--characters)),84px) }
+    section:has(pre) h1 { font-size:clamp(42px,calc((100vw - 144px) / 1px * 3.3px / var(--characters)),68px) }
+  }
   pre.eld-lines { font:500 31px/1.38 var(--eld-font-mono); color:var(--code-syntax-default);
     background:var(--code-background); border:1px solid var(--code-border); margin:24px 0 0;
     width:100%; padding:21px 30px; border-radius:18px }

@@ -129,3 +129,4 @@ export { DeferredContent, type DeferredContentProps } from "./components/deferre
 export { ReadingProgress, type ReadingProgressProps } from "./components/reading-progress";
 export { AnchoredPopover, type AnchoredPopoverProps } from "./components/anchored-popover";
 export { IslandContext } from "./components/island-context";
+export { NativeSelect, type NativeSelectProps } from "./components/native-select";

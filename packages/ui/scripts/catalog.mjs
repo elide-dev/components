@@ -10,6 +10,7 @@ const checker = program.getTypeChecker();
 const entry = program.getSourceFile('src/index.ts');
 const exports = checker.getExportsOfModule(checker.getSymbolAtLocation(entry));
 const guidance = {
+  NativeSelect: { element: "eld-select", action: "combobox" },
   Button: { example: '<Button variant="outline">Details</Button>', action: 'button' },
   CopyCommand: { element: 'eld-copy-command', example: '<CopyCommand command="bun add @elide/ui" />', action: 'button' },
   ElideLogo: { element: 'eld-logo', example: '<ElideLogo height={40} />' },

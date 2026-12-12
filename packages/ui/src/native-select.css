@@ -1,0 +1,43 @@
+@layer components {
+  [data-eld-native-select] {
+    max-inline-size: 100%;
+    min-block-size: 2.25rem;
+    padding: .375rem .75rem;
+    background-color: var(--background, Canvas);
+    color: var(--foreground, CanvasText);
+    border: 1px solid var(--input, currentColor);
+    border-radius: var(--radius-md, .5rem);
+    font: inherit;
+  }
+
+  [data-eld-native-select]:focus-visible {
+    outline: 2px solid var(--ring, Highlight);
+    outline-offset: 2px;
+  }
+
+  /* Keep listboxes and multiple selection on the platform path. */
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    [data-eld-native-select]:not([multiple], [size]),
+    [data-eld-native-select]:not([multiple], [size])::picker(select) {
+      appearance: base-select;
+    }
+
+    [data-eld-native-select]:not([multiple], [size])::picker(select) {
+      color: var(--popover-foreground, CanvasText);
+      background: var(--popover, Canvas);
+      border: 1px solid var(--border, currentColor);
+      border-radius: var(--radius-md, .5rem);
+      padding: .25rem;
+    }
+
+    [data-eld-native-select]:not([multiple], [size]) option {
+      padding: .5rem;
+      border-radius: .25rem;
+    }
+
+    [data-eld-native-select]:not([multiple], [size]) option:checked {
+      background: var(--accent, Highlight);
+      color: var(--accent-foreground, HighlightText);
+    }
+  }
+}
