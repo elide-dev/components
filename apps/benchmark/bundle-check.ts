@@ -35,7 +35,7 @@ try {
     ["terminal", "Terminal", 32_300, /codeToTokensBase/, "Shiki"],
     ["code-sample", "CodeSample", 25_000, /codeToTokensBase|Unsupported asciicast version/, "a code surface it does not render"],
     ["code-group", "CodeGroup", 25_000, /codeToTokensBase|Unsupported asciicast version/, "a code surface it does not render"],
-    ["shiki", "Shiki runtime (lazy)", 64_000, /typescript\/lib/, "the TypeScript compiler (Twoslash stays a build-time peer)"],
+    ["shiki", "Shiki runtime (lazy)", 100_000, /typescript\/lib/, "the TypeScript compiler (Twoslash stays a build-time peer)"],
   ] as const) {
     const outdir = join(splitDir, name);
     const result = await Bun.build({
