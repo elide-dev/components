@@ -6,11 +6,13 @@
 import { leaving, loadIndex, navigatorScroll, pageBehaviors, searchBox, siteRoot } from "./behaviors";
 import { hoverCards } from "./cards";
 import { fitGlyphs } from "./glyphs";
+import { installDocsTools } from "./webmcp";
 
 function start() {
   document.documentElement.dataset.js = "";
   pageBehaviors();
   searchBox();
+  installDocsTools(loadIndex, siteRoot());
   hoverCards(loadIndex, siteRoot());
   fitGlyphs();
   navigatorScroll();

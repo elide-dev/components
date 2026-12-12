@@ -121,6 +121,8 @@ export interface Theme {
    * presets have one; null leaves the preset's out.
    */
   socialImage?: SocialImage | null;
+  /** Opt in to experimental read-only tools on supported browsers. */
+  webMcp?: boolean;
   /** Public card URLs keyed by page path without .html. */
   socialImages?: Record<string, SocialImage>;
   /**

@@ -558,3 +558,19 @@ page that shows it, and says how to add one.
 - the Astro helpers (`test/astro.test.ts`): every page and text file of every sample resolves in both URL forms and
   renders as the static renderer does, head metadata equals the static page's apart from the URL form, and hostile
   links and paths never leave the site's base. The sample app's own suite drives the Astro pages in Chromium.
+
+## Experimental WebMCP
+
+Set `webMcp: true` on a documentation theme to advertise two read-only tools
+on browsers with document.modelContext. The default is off. The static page
+owns the registrations for its lifetime. Astro cancels them on each swap.
+
+* `search_docs({ query })` uses the existing lazy index for the current version.
+  Queries are limited to 128 characters and results to eight matches.
+* `get_docs_page({})` returns the page title, version and available Markdown
+  and model links. It does not fetch those documents.
+
+The tools expose public documentation only. They accept no arbitrary URL or
+executable input. A registration conflict rolls back the pair. Search, links
+and Markdown remain available to clients without WebMCP. The Chromium test
+uses the experimental web platform flag to invoke the real browser API.

@@ -15,6 +15,7 @@
 import { filterTree, pageBehaviors, saveNavigatorScroll, setFolded, siteRoot, syncFoldAll } from "../client/behaviors";
 import { hoverCards } from "../client/cards";
 import { fitGlyphs } from "../client/glyphs";
+import { installDocsTools } from "../client/webmcp";
 import { loadIndex } from "./search-index";
 import { pathUnder } from "./versions";
 
@@ -28,6 +29,8 @@ function start() {
   page?.abort();
   page = new AbortController();
   pageBehaviors(page.signal);
+  const root = siteRoot();
+  installDocsTools(() => loadIndex(root), root, page.signal);
   hoverCards(() => loadIndex(siteRoot()), siteRoot(), page.signal);
   fitGlyphs();
   versionMenus(page.signal);
