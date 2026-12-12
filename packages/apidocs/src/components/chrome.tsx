@@ -277,6 +277,7 @@ export function headData(ctx: PageContext, props: Pick<ShellProps, "title" | "de
     // What this page documents, for programs that read pages.
     { name: "apidocs:kind", content: meta?.kind ?? "module" },
     { name: "apidocs:module", content: m.name },
+    ...(theme.webMcp === true ? [{ name: "apidocs:webmcp", content: "enabled" }] : []),
     ...(m.version ? [{ name: "apidocs:version", content: m.version }] : []),
     ...(meta?.id ? [{ name: "apidocs:id", content: meta.id }] : []),
     ...(meta?.package ? [{ name: "apidocs:package", content: meta.package }] : []),
