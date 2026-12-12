@@ -44,6 +44,9 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
       fixture.installCommand();
     });
     const copy = page.getByRole('button', { name: 'Copy command' });
+    const snapshot = await page.locator("eld-copy-command").ariaSnapshot();
+    assert.equal((snapshot.match(/button "Copy command"/g) ?? []).length, 1);
+    assert.ok(snapshot.length < 250, snapshot);
     await copy.press('Enter');
     await page.getByRole('status').filter({ hasText: 'Copied' }).waitFor();
     assert.equal(await page.evaluate(() => window.copied), 'bun add @elide/ui');

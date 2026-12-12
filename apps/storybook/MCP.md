@@ -70,3 +70,21 @@ accessibility enabled. The Storybook TypeScript project also passed `tsc`.
 See the official [MCP overview](https://storybook.js.org/docs/ai/mcp/overview),
 [toolset API](https://storybook.js.org/docs/ai/mcp/api), and
 [manifest documentation](https://storybook.js.org/docs/ai/manifests).
+
+## Offline component discovery
+
+The UI build generates `@elide/ui/components.json` (index version 1) and
+`@elide/ui/catalog/Button.json` etc. Read one record at a time. These records
+cover uppercase public callable exports, including Base UI re-exports. They
+describe the first TypeScript signature, omit inherited optional DOM attributes
+and may shorten long types. Story paths point into the workspace. The declaration
+files remain authoritative for overloads, unions and native attributes.
+
+```sh
+bun run build --filter=@elide/ui
+node -p "require('./packages/ui/dist/catalog/Dialog.json').props.open"
+```
+
+The repository skill in .agents/skills/elide-components combines this index with
+live Storybook discovery. Chrome DevTools MCP is already configured in .mcp.json
+for inspecting the resulting page and investigating performance regressions.
