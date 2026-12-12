@@ -162,6 +162,17 @@ describe("agent readiness", () => {
   const head = (html: string) => html.split("<head>")[1]!.split("</head>")[0]!;
   const graph = (html: string) => JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)![1]!)["@graph"];
 
+  test("per-page cards override OG and JSON-LD together, unsafe URLs fall back", () => {
+    const image = { url: base + "card.png", width: 1200, height: 630, alt: "Java reference" };
+    const pages = render(samples.java, { extends: "elide", baseUrl: base, socialImages: {
+      index: image, "com/example/geo/Shapes": { ...image, url: "javascript:x" },
+    } });
+    const h = head(pages["index.html"] as string);
+    expect(h).toContain(`property="og:image" content="${image.url}"`);
+    expect(graph(h)[0].image.caption).toBe(image.alt);
+    expect(head(pages["com/example/geo/Shapes.html"] as string)).toContain("assets/social/elide.png");
+  });
+
   test("a theme's social image gives og:image, its size and alt text, and the large card; none without one", () => {
     const h = head(elide["com/example/geo/Shapes.html"] as string);
     expect(h).toContain(`<meta property="og:image" content="${base}assets/social/elide.png"/>`);

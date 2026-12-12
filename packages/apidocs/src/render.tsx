@@ -147,6 +147,10 @@ export function safeTheme(theme: Theme): Theme {
     baseUrl: base,
     sourceLink: source,
     socialImage: safeSocialImage(theme.socialImage),
+    socialImages: Object.fromEntries(Object.entries(theme.socialImages ?? {}).flatMap(([key, value]) => {
+      const image = safeSocialImage(value);
+      return image?.url ? [[key, image]] : [];
+    })),
     lastModified: theme.lastModified && W3C_DATE.test(theme.lastModified) ? theme.lastModified : undefined,
   };
 }

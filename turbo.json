@@ -56,6 +56,8 @@
       "cache": false,
       "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"]
     },
+    "@elide/graphics#test": { "dependsOn": ["build"], "cache": false, "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"] },
+    "@elide/graphics#lint": { "dependsOn": ["^build"] },
     "@elide/elements#test": {
       "dependsOn": ["build"],
       "cache": false
