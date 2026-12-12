@@ -40,6 +40,10 @@
         "^build"
       ]
     },
+    "@elide/apidocs-astro#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".cloudflare/output/**"]
+    },
     "@elide/apidocs#build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]

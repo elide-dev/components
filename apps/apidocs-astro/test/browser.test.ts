@@ -1,10 +1,10 @@
 /**
- * The sample app built for Cloudflare and served by wrangler dev, in Chromium: the client router, the persisted
+ * The sample app built for Cloudflare and served by astro preview, in Chromium: the client router, the persisted
  * top bar and navigator, the page behaviors across navigations, server islands, JavaScript off, reduced motion,
  * layout stability, axe, and head metadata against the static renderer.
  *
- * Builds the app and starts wrangler dev on port 5191 (APIDOCS_ASTRO_PORT picks another) unless APIDOCS_ASTRO_URL
- * names a running server. Needs a Playwright 1.65 Chromium (PLAYWRIGHT_BROWSERS_PATH).
+ * Builds the app and starts astro preview on port 5191 (APIDOCS_ASTRO_PORT picks another) unless APIDOCS_ASTRO_URL
+ * names a running server. Needs Playwright Chromium (PLAYWRIGHT_BROWSERS_PATH).
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
@@ -29,14 +29,15 @@ beforeAll(async () => {
   if (!process.env.APIDOCS_ASTRO_URL) {
     const build = spawnSync("bun", ["run", "build"], { cwd: app, encoding: "utf8" });
     if (build.status !== 0) throw new Error(build.stdout + build.stderr);
-    server = spawn("bunx", ["wrangler", "dev", "-c", "dist/server/wrangler.json", "--ip", "127.0.0.1", "--port", String(PORT)], { cwd: app, stdio: "ignore" });
+    server = spawn("bunx", ["astro", "preview", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: app, stdio: "ignore" });
     origin = `http://127.0.0.1:${PORT}`;
     for (let i = 0; ; i++) {
       try {
         if ((await fetch(`${origin}/`)).ok) break;
       } catch {
-        if (i > 120) throw new Error("wrangler dev did not start");
+        // The preview server may still be starting.
       }
+      if (server.exitCode !== null || i > 120) throw new Error("astro preview did not start");
       await new Promise(r => setTimeout(r, 500));
     }
   }

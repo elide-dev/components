@@ -55,10 +55,15 @@ The original high-fidelity mockups these components are extracted from live in
 
 ## Develop
 
+With mise activated in your shell, install the pinned Node.js and Bun versions before building.
+
 ```bash
+mise install
 bun install
+bun apps/storybook/node_modules/playwright/cli.js install chromium  # browser tests
 bun run storybook   # catalog + visual dev
 bun run build       # build all packages (use `bun run build`, not `bun build`)
+bun run test        # run all workspace suites
 bun run changeset   # record a version bump before releasing
 ```
 
