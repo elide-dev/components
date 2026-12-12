@@ -57,6 +57,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@elide/elements": "workspace:*",
+        "@elide/islands": "workspace:*",
         "@elide/tokens": "workspace:*",
         "@elide/ui": "workspace:*",
         "@lit-labs/ssr-client": "1.1.8",
@@ -197,6 +198,23 @@
       "devDependencies": {
         "typescript": "^7.0.2",
       },
+    },
+    "packages/islands": {
+      "name": "@elide/islands",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "typescript": "^7.0.2",
+      },
+      "peerDependencies": {
+        "react": ">=19",
+        "react-dom": ">=19",
+      },
+      "optionalPeers": [
+        "react",
+        "react-dom",
+      ],
     },
     "packages/tokens": {
       "name": "@elide/tokens",
@@ -525,6 +543,8 @@
     "@elide/elements": ["@elide/elements@workspace:packages/elements"],
 
     "@elide/elements-consumer": ["@elide/elements-consumer@workspace:apps/elements"],
+
+    "@elide/islands": ["@elide/islands@workspace:packages/islands"],
 
     "@elide/preact": ["@elide/preact@workspace:apps/preact"],
 

@@ -1,3 +1,4 @@
+import { IslandContext } from "./island-context";
 import { useLocale } from "../i18n/locale-context";
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
@@ -71,7 +72,7 @@ function SelectContent({
   >) {
   const { locale: language, direction } = useLocale();
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
       <SelectPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

@@ -1,3 +1,4 @@
+import { IslandContext } from "./island-context";
 import * as React from "react";
 import { ThemeContext, type Theme, type ThemeContextValue } from "./theme-context";
 
@@ -33,15 +34,17 @@ export function ThemeProvider({
   // Resolve the initial theme synchronously (stored value, else OS preference,
   // else the default) in a lazy initializer rather than a mount effect — an
   // async init effect can run after an early user interaction and clobber it.
-  const [theme, setTheme] = React.useState<Theme>(() => resolveInitialTheme(defaultTheme, storageKey));
+  const island = React.useContext(IslandContext);
+  const [theme, setTheme] = React.useState<Theme>(() => island ? defaultTheme : resolveInitialTheme(defaultTheme, storageKey));
 
   // Reflect the theme onto <html> and persist it.
   React.useEffect(() => {
-    const root = document.documentElement;
+    const root = island?.surface ?? document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     root.dataset.theme = theme;
-    localStorage.setItem(storageKey, theme);
-  }, [theme, storageKey]);
+    if (island) root.style.colorScheme = theme;
+    else localStorage.setItem(storageKey, theme);
+  }, [theme, storageKey, island]);
 
   const value = React.useMemo<ThemeContextValue>(
     () => ({

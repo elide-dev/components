@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { build } from 'vite';
+import { chromium, firefox, webkit } from 'playwright';
+
+const result = await build({
+  configFile: false,
+  define: { 'process.env.NODE_ENV': '"production"' },
+  build: { write: false, lib: { entry: 'portable.jsx', name: 'fixture', formats: ['iife'] } },
+});
+const script = (Array.isArray(result) ? result[0] : result).output[0].code;
+for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
+  const browser = await ({ chromium, firefox, webkit })[name].launch();
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('https://fixture.test/', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }));
+    await page.goto('https://fixture.test/');
+    await page.addScriptTag({ content: script });
+    assert.deepEqual(await page.evaluate(async () => {
+      const pair = ['dark', 'light'].map(theme => fixture.mount(theme));
+      const details = [];
+      for (const { island, update } of pair) {
+        const logo = island.mount.querySelector('eld-logo');
+        update(48);
+        await logo.updateComplete;
+        details.push([island.surface.dataset.theme, island.mount.textContent,
+          logo.shadowRoot.querySelector('svg').getAttribute('height'), island.portal.textContent]);
+        island.dispose();
+        island.dispose();
+      }
+      return [details, document.body.childElementCount, localStorage.length,
+        document.documentElement.hasAttribute('data-theme'), !!customElements.get('eld-logo'),
+        !!customElements.get('vendor-widget')];
+    }), [[['dark','dark','48','Overlay'], ['light','light','48','Overlay']], 0, 0, false, false, false]);
+    assert.deepEqual(errors, []);
+    console.log(name, 'portable checks passed');
+  } finally {
+    await browser.close();
+  }
+}

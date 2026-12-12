@@ -1,0 +1,24 @@
+{
+  "name": "@elide/islands",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.js",
+    "./react": "./dist/react.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=19", "react-dom": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true }, "react-dom": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3", "@types/react-dom": "^19.3.0", "typescript": "^7.0.2"
+  }
+}
