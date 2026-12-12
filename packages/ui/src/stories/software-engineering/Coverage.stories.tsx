@@ -46,6 +46,7 @@ function CoverageReport({ measured }: { measured: boolean }) {
 
 const meta = {
   title: "Software Engineering/Coverage/Line report",
+  tags: ["experimental"],
   component: CoverageReport,
   args: { measured: true },
 } satisfies Meta<typeof CoverageReport>;

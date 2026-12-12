@@ -4,6 +4,7 @@ import { ElideLogo as Legacy } from '../components/elide-logo';
 
 const meta = {
   title: 'Foundations/Brand/ElideLogoElement',
+  tags: ['web-component', 'shadow-dom'],
   id: 'brand-elidelogoelement',
   component: ElideLogo,
   args: { form: 'full', variant: 'gradient', height: 40, title: 'Elide' },

@@ -47,6 +47,7 @@ function Comparison() {
 
 export default {
   title: "Software Engineering/Benchmarking/Comparison",
+  tags: ["experimental"],
   component: Comparison,
 } satisfies Meta<typeof Comparison>;
 

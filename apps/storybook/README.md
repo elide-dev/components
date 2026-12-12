@@ -87,3 +87,12 @@ API signatures, interactive code samples, and terminal recordings.
 Use `Software Engineering/<category>/<component>` as the story title when
 adding another example. When moving a component, set its metadata `id`
 to the original URL prefix so existing links keep working.
+
+## Component metadata
+
+The **Lab** badge marks experimental examples and **WC** marks custom elements.
+Filter by `experimental`, `web-component`, or `shadow-dom` in the tag menu.
+Use **Open source file** to read a story or its component on GitHub. CI links
+to the revision it built. The local server also offers an editor shortcut.
+For new stories without a matching kebab-case component, use a nested story
+folder for examples or add a mapping in [sources.ts](.storybook/sources.ts).
