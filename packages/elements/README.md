@@ -72,7 +72,7 @@ accessible label and `markOnly` to square form, and forwards a ref to
 `ElideLogoElement`. It does not replace `@elide/ui/components/elide-logo`.
 Changing native SVG/image refs or descendant CSS is a consumer migration.
 Existing React HTML event props are attached to the host. Preact uses the same
-`preact/compat` setup documented in the root README.
+`preact/compat` [setup in the integration guide](../../docs/integration.md#preact).
 
 The adapter is for client rendering. Ordinary React SSR emits a host without
 its shadow content. Use the existing React logo for React SSR, or the explicit
@@ -124,10 +124,9 @@ static SVG, React, Lit, and React-adapter consumers. It measures startup, local
 and bulk updates, CSS theme changes, idle activity, sampled allocations, and
 retained memory. Run its timed measurements separately from correctness tests.
 
-This is the logo vertical slice. CopyCommand, playback, generated custom-element
-manifests, and broader migration remain subsequent work in the
-[architecture](../../docs/web-components-architecture.md). No CPU or memory
-improvement is claimed from this static-logo pilot.
+These measurements cover the logo. See the
+[Web Components architecture](../../docs/web-components-architecture.md)
+for the design and evaluation criteria.
 
 ## Copy command
 

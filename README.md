@@ -1,338 +1,230 @@
-# components
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/images/components-dark.png">
+    <img src="./docs/images/components-light.png" width="100%" alt="Elide Components for React, Preact and the web. A TypeScript editor and terminal showing Hello, Elide!">
+  </picture>
+</h1>
 
-[![codecov](https://codecov.io/gh/elide-dev/components/graph/badge.svg)](https://codecov.io/gh/elide-dev/components)
+[![CI](https://github.com/elide-dev/components/actions/workflows/on.push.yml/badge.svg?branch=main)](https://github.com/elide-dev/components/actions/workflows/on.push.yml)
+[![Coverage](https://codecov.io/gh/elide-dev/components/graph/badge.svg)](https://codecov.io/gh/elide-dev/components)
 
-Elide's shared UI. One repository, consumed by many: the docs site (Astro) and
-the marketing site both depend on it, so brand, tokens, and behavior stay in one
-place and move together.
+Elide Components is the design system behind our documentation and marketing
+sites. Build a docs page with navigation, search, and interactive code examples,
+or drop a single copy button into plain HTML. The editor and terminal above
+are rendered with the same components you’ll find in Storybook.
 
-## Packages
+[Quick start](#quick-start) · [React](#react) · [Preact](#preact) · [Web Components](#web-components) · [Shadow DOM](#shadow-dom) · [AI and agents](#ai-and-agents) · [Social cards](#social-cards)
 
-- **[`@elide/tokens`](./packages/tokens)** — framework-agnostic design tokens
-  (CSS variables, Tailwind v4 theme, typed JS object). No framework dependency.
-  Depend on this alone if all you need is the palette/type/radius system.
-- **`@elide/ui`** — the React/Preact component catalog, built on shadcn + Base UI
-  and themed entirely from `@elide/tokens`.
-- **[`@elide/elements`](./packages/elements/README.md)** — opt-in Lit Web Components,
-  starting with the logo, explicit SSR, and a React adapter at `@elide/ui/elements/logo`.
-  Plain browser consumers need no React or Tailwind.
-- **`@elide/icons`** — _(planned)_ Lucide, re-exported for React and as raw SVG.
+## Quick start
 
-Apps (Storybook, and later the Astro docs site) live under `apps/`.
+The packages are private Bun workspaces. From a checkout with mise activated,
+start the interactive catalog at [localhost:6006](http://localhost:6006).
 
-## Using it from another repo
+```sh
+mise install
+bun install --frozen-lockfile
+bun run build --filter=@elide/storybook^...
+bun run storybook
+```
 
-```jsonc
-// package.json in the docs or marketing repo
-{
-  "dependencies": {
-    "@elide/tokens": "^0.1.0",
-    "@elide/ui": "^0.1.0"
-  }
+[Edit a file](http://localhost:6006/?path=/story/docs-codeblock--editable),
+[replay a terminal session](http://localhost:6006/?path=/story/docs-terminal--recording),
+or [step through TypeScript, Kotlin, and Python](http://localhost:6006/?path=/story/docs-codescene--polyglot-debugging)
+in a simulated debugger.
+
+The examples below assume a workspace app with the imported packages in its dependencies.
+
+## React
+
+Import [`@elide/ui`](./packages/ui/src/index.ts) and process its stylesheet with
+Tailwind CSS 4. It includes the design tokens, self-hosted fonts, and component styles.
+
+```tsx
+import { useState } from "react";
+import "@elide/ui/styles.css";
+import { CodeBlock, Terminal } from "@elide/ui";
+
+export function Hello() {
+  const [code, setCode] = useState('console.log("Hello, Elide!");');
+
+  return (
+    <>
+      <CodeBlock
+        filename="hello.ts"
+        lang="ts"
+        code={code}
+        editable
+        onCodeChange={setCode}
+      />
+      <Terminal code={"$ elide run hello.ts\nHello, Elide!"} />
+    </>
+  );
 }
 ```
 
-```css
-/* global stylesheet */
-@import "@elide/tokens/fonts.css"; /* self-hosted variable fonts */
-@import "tailwindcss";
-@import "@elide/tokens/theme.css";
-@import "@elide/ui/platform.css";
-@source "./node_modules/@elide/ui/src/components"; /* relative to this stylesheet */
-@custom-variant dark (&:where(.dark, .dark *));
+The terminal displays a transcript. Its copy button puts only `elide run hello.ts`
+on the clipboard. Edits stay in React state. This example doesn’t run the code.
+
+- **Code and playback.** [CodeBlock](./packages/ui/src/stories/CodeBlock.stories.tsx)
+  supports Shiki highlighting, diffs, annotations, and type hovers.
+  [Terminal](./packages/ui/src/stories/Terminal.stories.tsx) renders ANSI output
+  and plays asciinema recordings. Both have portable counterparts.
+- **Navigation and search.** Pair a [sidebar](./packages/ui/src/stories/Sidebar.stories.tsx)
+  with a [table of contents](./packages/ui/src/stories/TableOfContents.stories.tsx)
+  and a keyboard-driven [command palette](./packages/ui/src/stories/CommandPalette.stories.tsx).
+- **Forms and overlays.** [NativeSelect](./packages/ui/src/stories/NativeSelect.stories.tsx)
+  uses real HTML options and the platform picker.
+  [AnchoredPopover](./packages/ui/src/stories/AnchoredPopover.stories.tsx) uses CSS
+  anchor positioning where available and falls back to floating placement.
+- **Languages and layout.** [Load one of 12 locales](./docs/internationalization.md)
+  with `I18nProvider`. Keyboard navigation and portals follow text direction.
+  Use `data-eld-landmark` to identify regions across translations.
+
+For a custom UI, start with [design tokens](./packages/tokens/README.md) and
+[brand artwork](./packages/brand/README.md). Both work independently of React.
+
+### Preact
+
+Use `preact/compat` in the browser and on the server. The [Preact app](./apps/preact)
+shows the [Vite aliases and SSR setup](./apps/preact/vite.config.mjs) and
+[TypeScript paths](./apps/preact/tsconfig.json). See the
+[integration guide](./docs/integration.md#preact) for other bundlers.
+
+## Web Components
+
+Add a copyable command to a plain HTML page with [`@elide/elements`](./packages/elements/README.md).
+Import just the tag you need in your browser bundle. These Lit elements work
+without React or Tailwind.
+
+```js
+import "@elide/tokens/tokens.css";
+import "@elide/elements/define/copy-command";
 ```
 
-```tsx
-import { Button, Callout } from "@elide/ui";
+```html
+<eld-copy-command command="elide run hello.ts" label="Copy command"></eld-copy-command>
 ```
 
-See **[ARCHITECTURE.md](./ARCHITECTURE.md)** for the layering, framework-support
-matrix (React + Preact), and distribution model, and
-**[COMPONENTS.md](./COMPONENTS.md)** for the component inventory and porting order.
+| Tag | What it brings to a page |
+| --- | --- |
+| [`<eld-logo>`](./packages/elements/README.md#server-rendering) | Theme-aware artwork with a static, zero-JavaScript rendering option via declarative Shadow DOM |
+| [`<eld-copy-command>`](./packages/elements/README.md#copy-command) | A localized copy button that leaves the prompt behind |
+| [`<eld-code-block>`](./packages/elements/README.md#portable-code-and-recordings) | Source text or precomputed Shiki tokens |
+| [`<eld-terminal>` and `<eld-playback>`](./packages/elements/README.md#portable-code-and-recordings) | ANSI output and recordings using the [same playback engine](./packages/code-core) as React |
+| [`<eld-select>`](./packages/elements/README.md#form-associated-select-pilot) | A single-select pilot with form submission, reset, and required validation |
 
-The original high-fidelity mockups these components are extracted from live in
-`Elide Docs.dc.html` (open it for the visual reference).
+### Shadow DOM
 
-## Develop
-
-With mise activated in your shell, install the pinned Node.js and Bun versions before building.
-
-```bash
-mise install
-bun install
-bun apps/storybook/node_modules/playwright/cli.js install chromium  # browser tests
-bun run storybook   # catalog + visual dev
-bun run build       # build all packages (use `bun run build`, not `bun build`)
-bun run test        # run all workspace suites
-bun run changeset   # record a version bump before releasing
-```
-
-The catalog's [Storybook MCP server](./apps/storybook/MCP.md) exposes component
-documentation, story discovery, previews, and focused interaction/a11y tests.
-See [visual CI and caching](./apps/storybook/CI.md) for the Turbo build,
-Chromatic TurboSnap configuration, and local dependency-tracing commands.
-
-## Updating dependencies and shadcn
-
-The shadcn CLI is pinned to **4.23.0** in `@elide/ui`. Components are owned source,
-not a versioned shadcn runtime. Inspect registry changes before applying them:
-
-```sh
-bun --bun run --cwd packages/ui shadcn info
-bun --bun run --cwd packages/ui shadcn add dialog select --dry-run
-bun --bun run --cwd packages/ui shadcn add dialog --diff src/components/dialog.tsx
-```
-
-Our `base-nova` components preserve the upstream Base UI composition while
-customizing tokens, animation and accessibility. Merge relevant upstream changes
-selectively; blanket overwrite or preset application would replace those choices.
-The docs `Sidebar` has a different API from shadcn's application sidebar.
-See the [CLI documentation](https://ui.shadcn.com/docs/cli) and
-[cloud component priorities](./COMPONENTS.md#cloud-component-priorities).
-
-The November 6, 2026 refresh updates Storybook to 10.6.6, Tailwind to 4.3.5,
-Vitest to 5.1.0, Vite to 8.3.6, React's Vite plugin to 6.2.1, Playwright to 1.65.0,
-Lucide to 1.70.0, Chromatic to 18.14.2, globals to 17.14.0, and jsdom to 31.0.0.
-Base UI 1.9.0 and React 19.3.1 were already current. Keep these coupled packages
-aligned across workspaces when updating them.
-
-Workspace TypeScript remains 6.0.3 because tsup's declaration generation uses its
-JavaScript compiler API; TypeScript 7 at the root does not provide that API.
-The newer shadcn `cn` package was checked against 30,753 repository class cases
-without a mismatch, but its full merger measured 11,031 bytes gzip versus 8,783
-for the existing helper. Keep `clsx` + `tailwind-merge` until a library-safe
-migration improves the delivery cost as well as merge performance.
-
-Scoped `glob@13` and `minimatch@10` overrides select 14.0.4 and 11.0.5 together
-to fix their matching/traversal advisories. Their used APIs and repository
-patterns were checked; remove the overrides when upstream consumers upgrade.
-`bun audit` still reports two development-tool findings: the Codecov build
-plugin's Zod 3 dependency ([advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5))
-and shadcn's unpatched deepmerge dependency
-([advisory](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)). Neither is a
-component runtime dependency. Do not force Zod 4 into the plugin's Zod 3 API
-contract or silently replace deepmerge to make the audit count disappear.
-
-## Production integration
-
-The packages ship tree-shakeable ES modules targeting ES2022. Import a leaf
-component when you want an explicit dependency boundary:
-
-```tsx
-import { Button } from "@elide/ui/components/button";
-import { CopyCommand } from "@elide/ui/components/copy-command";
-import "@elide/ui/styles.css";
-```
-
-The stylesheet requires Tailwind CSS 4 in the consuming build. It includes
-self-hosted variable WOFF2 fonts with `font-display: swap` and Unicode subsets;
-unused scripts are not downloaded. Catalog story styles are excluded. For a
-custom Tailwind pipeline, import the tokens/theme and `@elide/ui/platform.css`,
-then scan the component sources you use. Inter remains the body font from the design mandate, Instrument Sans
-is for display text, and JetBrains Mono is for code and labels.
-
-Colors use sRGB gradient fallbacks, OKLCH stops, Oklab interpolation, and
-feature-detected relative colors. The supported browser baseline is Tailwind 4's
-modern browser baseline; these enhancements do not imply legacy-browser support
-or HDR output. Hover surfaces crossfade with opacity, and press/overlay motion
-uses transforms without permanent GPU layer allocation. Reduced motion and
-forced colors are respected. Controls suppress accidental text selection;
-prose, inputs, and code remain selectable.
-
-Use native controls and meaningful accessible names. Icon-only buttons require
-an `aria-label`; dialog titles/descriptions and tab-list labels remain the
-consumer's responsibility. Do not add redundant roles to native links/buttons.
-ES modules work with bundlers; raw browser use needs a dependency resolver or
-import map and precompiled CSS. An import map is application configuration, not
-something this library injects.
-
-## Preact
-
-`@elide/ui` supports Preact 11.2 through `preact/compat`. Its published imports,
-types, and React peer dependencies retain the React API contract; there is no
-separate native Preact build. The maintained [`apps/preact`](./apps/preact)
-consumer checks typechecking, production bundling, SSR/hydration, and representative
-keyboard and overlay focus behavior in Chromium. React remains the primary
-full-catalog test environment.
-
-Keep the React peer packages installed for dependency resolution; the aliases
-replace their runtime code in the application bundles.
-
-Use [`@preact/preset-vite`](https://preactjs.com/guide/v11/getting-started/#aliasing-react-to-preact)
-to configure JSX and runtime aliases. For SSR, bundle dependencies that import
-React so their imports pass through those aliases too:
+Embedding a demo in a page that already has its own component library?
+The `define/` entry points register tags for the whole document. For a local
+registration, give [`@elide/islands`](./packages/islands/README.md) the definition
+function instead. Each island gets a shadow root, a registry, and a portal target.
 
 ```ts
-// vite.config.ts
-import preact from "@preact/preset-vite";
-import { defineConfig } from "vite";
+import { defineCopyCommand } from "@elide/elements/copy-command";
+import { createIsland, supportsScopedRegistry } from "@elide/islands";
 
-export default defineConfig({
-  plugins: [preact()],
-  resolve: { dedupe: ["preact"] },
-  ssr: { noExternal: true },
-});
-```
-
-`noExternal: true` is the simple configuration used by our fixture. Applications
-can narrow it to their React-using dependency graph; leaving a dependency external
-can bypass the bundler aliases and load React on the server. Render the server
-tree with `preact-render-to-string`, then hydrate it with Preact.
-
-For other bundlers, apply these exact aliases in both client and server builds:
-
-| Import | Replacement |
-| --- | --- |
-| `react`, `react-dom` | `preact/compat` |
-| `react-dom/client` | `preact/compat/client` |
-| `react/jsx-runtime` | `preact/jsx-runtime` |
-| `react/jsx-dev-runtime` | `preact/jsx-dev-runtime` |
-
-TypeScript needs matching resolution independently of the bundler. `skipLibCheck`
-accommodates Base UI's React-specific declarations; application code can retain
-strict typechecking:
-
-```jsonc
-// tsconfig.json; paths are relative to this file
-{
-  "compilerOptions": {
-    "jsx": "react-jsx",
-    "jsxImportSource": "preact",
-    "skipLibCheck": true,
-    "paths": {
-      "react": ["./node_modules/preact/compat"],
-      "react-dom": ["./node_modules/preact/compat"],
-      "react-dom/*": ["./node_modules/preact/compat/*"],
-      "react/jsx-runtime": ["./node_modules/preact/jsx-runtime"],
-      "react/jsx-dev-runtime": ["./node_modules/preact/jsx-runtime"]
-    }
+export function mountExample(host: HTMLElement) {
+  if (!supportsScopedRegistry()) {
+    const fallback = document.createTextNode("elide run hello.ts");
+    host.append(fallback);
+    return () => fallback.remove();
   }
+  const island = createIsland(host, { define: [defineCopyCommand] });
+  const command = island.create("eld-copy-command");
+  command.setAttribute("command", "elide run hello.ts");
+  island.mount.append(command);
+  return () => island.dispose();
 }
 ```
 
-The existing CSS setup applies unchanged. Run the maintained consumer locally
-with `bun run test:preact`; it also rejects React runtime modules in the generated
-bundles. Validate the components and framework integration used by your app;
-this smoke suite is not exhaustive catalog or cross-browser coverage.
+Call the returned cleanup function when removing the demo. Third-party elements
+can join the same island if they accept a registry. For React, `createReactIsland`
+owns the root and `IslandContext` keeps Elide overlays inside it. Pass `island.portal`
+to other libraries that accept a portal target. Shadow DOM shares the page’s
+JavaScript environment. Use a sandboxed iframe for untrusted code.
 
-## Progressive platform features
+## AI and agents
 
-The theme sets `color-scheme` so native browser controls match the selected mode.
-Supported browsers use `light-dark()` for paired colors and `alpha()` to adjust
-opacity without converting wide-gamut overrides. Filled button borders use
-`background-clip: border-area`. Each enhancement retains its existing CSS fallback
-and preserves the approved palette.
+### Find a component and test it
 
-`CardGrid` and `StatStrip` wrap to fit their parent, with `columns` setting a maximum.
-Named container queries refine cell spacing; set `--eld-density: compact` on their
-container or an ancestor for tighter spacing where style queries are supported.
-Dialog footers respond to dialog width. The intrinsic grid layout works without
-container queries. Overlays use interruptible opacity/scale transitions,
-`@starting-style`, and discrete transitions where supported; Base UI's lifecycle
-attributes supply the fallback. Reduced motion disables overlay animation.
-
-`AnchoredPopover` opts into CSS anchor positioning with Base UI focus management,
-Escape/outside dismissal, and accessible naming. Unsupported browsers use the
-existing floating positioner; `positioning="floating"` explicitly selects it.
-An already open or focused instance retains its floating renderer during
-hydration to preserve focus and child state.
-Use the existing `Popover` for virtual anchors or custom clipping boundaries.
-
-```tsx
-import { AnchoredPopover, Button, DeferredContent, ReadingProgress } from "@elide/ui";
-
-<>
-  <AnchoredPopover trigger={<Button>Project details</Button>} title="Project details">
-    <p>Details and actions for this project.</p>
-  </AnchoredPopover>
-  <ReadingProgress />
-  <section>
-    {/* Keep headings outside containment; estimate the body's real height. */}
-    <h2 id="configuration">Configuration</h2>
-    <DeferredContent intrinsicBlockSize="42rem">{/* Expensive body */}</DeferredContent>
-  </section>
-</>
-```
-
-`DeferredContent` skips offscreen layout/paint, not React rendering or network
-requests. Avoid wrapping sticky/fixed content or non-portaled overlays. Printing
-restores full rendering. `ReadingProgress` follows the root document scroll
-timeline without JavaScript scroll listeners; it is decorative and hidden for
-reduced motion, printing, or unsupported browsers. Pair it with headings and a
-table of contents for accessible navigation.
-
-## Performance example
-
-`apps/benchmark` is a prerendered production consumer covering buttons, tabs,
-dialogs, switches, cards, accordions, and copy controls. Its initial content is
-available before JavaScript executes. `/platform.html` exercises container
-layouts, native/floating overlays, reduced motion, and long-document rendering.
-`/performance.html` exercises an 80-section document and 250-command palette.
-Its [Chrome DevTools MCP profiling workflow](./apps/benchmark/profiling/README.md)
-records repeatable scrolling and keyboard navigation traces; browser checks
-guard stable text geometry, dynamic document layout, selection, and focus.
-From the repository root:
+An agent can look up a component without starting a server. After the quick
+start build, inspect one record from the repository root.
 
 ```sh
+node -p "require('./packages/ui/dist/catalog/CopyCommand.json')"
+```
+
+The record includes the import, required `command` prop, example, story path,
+and matching HTML tag. Discover names in `@elide/ui/components.json` and read
+`@elide/ui/catalog/<Name>.json` for details. For element properties and CSS parts,
+use `@elide/elements/custom-elements.json`. Check the TypeScript declarations
+for overloads and inherited attributes.
+
+With Storybook running, [`.mcp.json`](./.mcp.json) connects compatible clients to
+[Storybook MCP](./apps/storybook/MCP.md) at `http://localhost:6006/mcp`.
+Try this with the [component discovery skill](./.agents/skills/elide-components/SKILL.md).
+
+> Find the Button interaction story, show me its source, open a preview, and
+> run its interaction and accessibility checks.
+
+### Give readers a page they can take with them
+
+[`AiActions`](./packages/ui/src/stories/AiActions.stories.tsx) adds **Copy as Markdown**
+and optional links to Claude, ChatGPT, or another destination you choose.
+[`@elide/apidocs`](./packages/apidocs/README.md) generates HTML and Markdown
+from the same API model, along with `llms.txt`, `llms-full.txt`, and `api.json`.
+
+For browser agents, opt in with `webMcp: true` on the documentation theme.
+[Experimental WebMCP](./packages/apidocs/README.md#experimental-webmcp) exposes
+two read-only tools on supported browsers. `search_docs` searches the current
+version, and `get_docs_page` returns page metadata and links. Ordinary links
+and Markdown work with the feature off.
+
+## Social cards
+
+[`@elide/graphics`](./packages/graphics/README.md) renders 1200 × 630 Open Graph
+images at build time. React lays out the card, Shiki highlights the example,
+and Playwright captures it in Chromium. The static and Astro API docs renderers
+use the resulting map to set each page’s preview.
+
+<p align="center">
+  <img src="./docs/images/hello-card.png" width="560" alt="Generated Elide social card for Run your first TypeScript file, highlighting elide run hello.ts">
+</p>
+
+<details>
+<summary>Generate this card</summary>
+
+Follow the [build and Chromium setup](#contributing). Serve
+`public/cards` at the supplied URL and pass `theme` to the docs renderer.
+
+```ts
+import { renderCards } from "@elide/graphics";
+
+const socialImages = await renderCards({
+  "guides/hello": {
+    kind: "Code",
+    title: "Run your first TypeScript file",
+    language: "shell",
+    source: "elide run hello.ts",
+  },
+}, "public/cards", new URL("https://example.org/cards/"));
+
+const theme = { extends: "elide", socialImages };
+```
+
+</details>
+
+## Contributing
+
+```sh
+bun apps/storybook/node_modules/playwright/cli.js install chromium
 bun run build
+bun run lint
 bun run test
-bun run --filter @elide/benchmark preview
-# In another terminal, with Chrome installed:
-bun run --filter @elide/benchmark audit
-# Optional local cross-browser sweep (CI runs Chromium):
-bun apps/benchmark/node_modules/playwright/cli.js install firefox webkit
-BROWSERS=chromium,firefox,webkit bun --cwd apps/benchmark platform-check.mjs
-BROWSERS=chromium,firefox,webkit bun --cwd apps/benchmark performance-check.mjs
 ```
 
-The test starts its own preview server and checks mobile layout, both themes,
-keyboard interaction, dialog focus return, selection, reduced motion, and forced
-colors. Leaf imports have a 14 KB gzip budget each (React external), including
-shared class utilities. Platform checks compare enhanced and fallback theme
-colors, test native/floating and nested focus behavior, viewport collision,
-responsive containers, scroll progress, print, and reduced motion. The catalog additionally fails on automated accessibility
-violations. These checks supplement visual and assistive-technology review.
+For focused checks, run `bun run test:elements` or `bun run test:preact`.
+Record release-worthy changes with `bun run changeset`.
 
-Lighthouse 13.6.0 scored **100 performance / 100 accessibility / 100 best
-practices / 100 SEO / 100 agentic browsing** on the index and platform examples in
-mobile simulation on November 6, 2026. These are measured examples, not a guarantee
-for consuming sites or Storybook. Scores depend on hosting, content, device, and
-network conditions. The example includes `robots.txt` and `llms.txt`; it exposes
-no agent service and does not advertise an ARD endpoint. Unknown paths return
-404. Production hosting should compress responses and cache hashed assets with
-`Cache-Control: public, max-age=31536000, immutable`, while allowing HTML to
-revalidate.
-
-## Internationalization
-
-Built-in component labels are available in the docs languages (`en`, `es`, `de`,
-`fr`, `ru`, `uk`, `ar`) plus Simplified/Traditional Chinese, Japanese, Korean and
-Hebrew. Import one data-only locale and pass it to `I18nProvider`; the default
-bundle does not include all translations. RTL support covers logical layout,
-keyboard controls and portals.
-
-```tsx
-import { I18nProvider } from "@elide/ui/i18n";
-import he from "@elide/ui/locales/he";
-
-<I18nProvider locale="he" messages={he}>{app}</I18nProvider>
-```
-
-See [the internationalization guide](./docs/internationalization.md) for tiers,
-SSR, lazy loading, caching, custom dictionaries and translation checks. Preview
-`/i18n.html` in the production benchmark or the Internationalization stories in
-Storybook. New translations still need native-speaker editorial review.
-
-## Portable components and developer tools
-
-- [Islands](packages/islands/README.md) mount Elide and third-party components
-  under separate shadow roots with local registries and optional React bindings.
-- [Elements](packages/elements/README.md) includes a logo, copy command, code,
-  terminal, playback and a single-select pilot. Use `NativeSelect` from
-  `@elide/ui` for HTML forms with native options and progressive picker styling.
-  The existing Base UI Select remains available.
-- [Graphics](packages/graphics/README.md) builds branded social previews for the
-  static and Astro documentation generators.
-- [Catalog discovery](apps/storybook/MCP.md) covers offline component records
-  and the Storybook tools. [API docs](packages/apidocs/README.md) can also
-  expose experimental read-only WebMCP search and page metadata.
+[Architecture](./ARCHITECTURE.md) · [Component inventory](./COMPONENTS.md) · [Integration and benchmarks](./docs/integration.md) · [Visual CI](./apps/storybook/CI.md) · [Performance gates](./docs/performance-gates.md)
