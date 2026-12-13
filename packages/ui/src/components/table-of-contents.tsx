@@ -1,5 +1,6 @@
 import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
+import { createFrameChannel, observeVisibility } from "../lib/timing";
 import { cn } from "../lib/utils";
 import { useMessages } from "../i18n/context";
 
@@ -44,6 +45,7 @@ export function TableOfContents({
   activationOffset = 96,
   activation = "heading",
   className,
+  ref,
   ...props
 }: TableOfContentsProps) {
   const m = useMessages();
@@ -53,6 +55,8 @@ export function TableOfContents({
   const bounded = variant === "tour" || activation === "section";
   const rail = variant === "tour" || variant === "release";
   const initial = React.useRef(true);
+  const nav = React.useRef<HTMLElement>(null);
+  React.useImperativeHandle(ref, () => nav.current!, []);
 
   React.useEffect(() => {
     // Controlled from outside — don't fight the caller with our own spy.
@@ -70,9 +74,7 @@ export function TableOfContents({
       }
     }
 
-    let frame = 0;
-    const update = () => {
-      frame = 0;
+    const measure = () => {
       const atBottom =
         (!rail || window.scrollY > 0) && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
       // At the bottom the last headings may never reach the activation line,
@@ -102,13 +104,25 @@ export function TableOfContents({
           next = item.id;
         }
       }
-      setSpiedId(fragment ?? (bounded ? next : next ?? first));
-    };
-    const schedule = () => {
-      if (frame === 0) frame = requestAnimationFrame(update);
+      return fragment ?? (bounded ? next : next ?? first);
     };
 
-    update();
+    const update = createFrameChannel<string | undefined>(id => setSpiedId(id));
+    const read = createFrameChannel<void>(() => update.push(measure()), "read");
+    const schedule = () => read.push();
+
+    setSpiedId(measure());
+    const stopObserving = observeVisibility(nav.current, {
+      setVisible(visible) {
+        read.setVisible(visible);
+        if (!visible) {
+          // Discard stale geometry and request a fresh measurement on return,
+          // even if layout changed without a scroll or resize event.
+          update.cancel();
+          schedule();
+        }
+      },
+    });
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("hashchange", schedule);
@@ -116,7 +130,9 @@ export function TableOfContents({
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("hashchange", schedule);
-      if (frame !== 0) cancelAnimationFrame(frame);
+      stopObserving();
+      read.cancel();
+      update.cancel();
     };
   }, [items, activeId, activationOffset, bounded, rail]);
 
@@ -124,6 +140,7 @@ export function TableOfContents({
 
   return (
     <nav
+      ref={nav}
       data-eld-landmark="table-of-contents"
       aria-label={landmarks.tableOfContents.navLabel}
       className={cn("flex flex-col gap-[11px]", rail && "gap-0", className)}

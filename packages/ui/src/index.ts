@@ -27,7 +27,11 @@ export type { HighlightedCode, HighlightOptions, TwoslashOptions } from "./compo
 export { parseNotations, parseLineRanges, type ParsedNotations } from "./lib/notations";
 export { tokenizeShell, DEFAULT_SUBCOMMANDS, type ShellTokenKind, type ShellTokenizeOptions } from "./lib/shell-tokens";
 export { usePlayback, prefersReducedMotion, type UsePlaybackOptions } from "./components/use-playback";
-export { createPlayback, cueIndexAt, type Playback, type PlaybackState, type PlaybackOptions } from "./lib/playback";
+export {
+  createFrameChannel, createFrameClock, getFrameClock, observeVisibility, type FrameClock, type FrameSource, type FramePhase,
+  createTaskChannel, createWorkerChannel,
+  createPlayback, cueIndexAt, type Playback, type PlaybackClock, type PlaybackState, type PlaybackOptions,
+} from "./lib/timing";
 export {
   createTerminal, renderAnsi, stripAnsi, ansiColor,
   type VirtualTerminal, type TerminalScreen, type TerminalCursor, type TerminalOptions,

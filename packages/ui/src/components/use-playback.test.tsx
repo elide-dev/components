@@ -70,3 +70,52 @@ describe("usePlayback commit", () => {
     expect(playback.getState().playing).toBe(true);
   });
 });
+
+it("tracks time through a hidden tab without rendering, even if its element becomes visible first", () => {
+  vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+  let hidden = false;
+  const visibility = vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);
+  let intersect!: (value: boolean) => void;
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(callback: IntersectionObserverCallback) {
+      intersect = value => callback([{ isIntersecting: value, intersectionRatio: Number(value) } as IntersectionObserverEntry],
+        {} as IntersectionObserver);
+    }
+    observe() {}
+    disconnect() {}
+  });
+  let player!: Playback;
+  const renders: number[] = [];
+  function Probe() {
+    const viewport = React.useRef<HTMLDivElement>(null);
+    const [state, playback] = usePlayback({ duration: 10, viewport, commit: () => false });
+    React.useEffect(() => { player = playback; renders.push(state.time); }, [playback, state]);
+    return <div ref={viewport} />;
+  }
+  const view = render(<Probe />);
+  try {
+    act(() => player.play());
+    const before = renders.length;
+    act(() => {
+      intersect(false);
+      hidden = true;
+      document.dispatchEvent(new Event("visibilitychange"));
+      intersect(true);
+      vi.advanceTimersByTime(3100);
+    });
+    expect(vi.getTimerCount()).toBe(0);
+    expect(renders).toHaveLength(before);
+    expect(player.getState().time).toBe(3.1);
+    act(() => {
+      hidden = false;
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(renders.slice(before)).toEqual([3.1]);
+    expect(vi.getTimerCount()).toBe(1);
+  } finally {
+    view.unmount();
+    visibility.mockRestore();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  }
+});

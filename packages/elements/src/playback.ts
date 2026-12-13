@@ -1,5 +1,6 @@
 import { html, nothing } from 'lit';
 import { CastRenderer, type Cast } from '@elide/code-core/asciicast';
+import { observeVisibility } from '@elide/code-core/frame-clock';
 import { createPlayback, type Playback } from '@elide/code-core/playback';
 import { CodeBlockElement, defineElement } from './code-block.js';
 
@@ -17,6 +18,7 @@ export class PlaybackElement extends CodeBlockElement {
   declare restartLabel: string;
   private clock?: Playback;
   private playing = false;
+  private stopObserving?: () => void;
 
   constructor() {
     super();
@@ -30,12 +32,16 @@ export class PlaybackElement extends CodeBlockElement {
     this.requestUpdate();
   }
   disconnectedCallback() {
+    this.stopObserving?.();
+    this.stopObserving = undefined;
     this.clock?.dispose();
     this.clock = undefined;
     super.disconnectedCallback();
   }
   protected willUpdate(changes: Map<PropertyKey, unknown>) {
     if (!changes.has('cast') && this.clock) return;
+    this.stopObserving?.();
+    this.stopObserving = undefined;
     this.clock?.dispose();
     this.clock = undefined;
     this.playing = false;
@@ -46,6 +52,7 @@ export class PlaybackElement extends CodeBlockElement {
     const renderer = new CastRenderer(this.cast);
     this.lines = renderer.screen(0).lines;
     this.clock = createPlayback({ duration: this.cast.duration });
+    this.stopObserving = observeVisibility(this, this.clock);
     this.clock.subscribe(state => {
       const lines = renderer.screen(state.time).lines;
       if (this.lines !== lines) this.lines = lines;

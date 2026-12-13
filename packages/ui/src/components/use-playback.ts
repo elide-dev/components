@@ -1,8 +1,14 @@
 import * as React from "react";
-import { createPlayback, type Playback, type PlaybackState } from "../lib/playback";
+import { observeVisibility, createPlayback, type Playback, type PlaybackClock, type PlaybackState } from "../lib/timing";
 
 export interface UsePlaybackOptions {
   duration: number;
+  /** Initial time source. Omit to share the page's clock. */
+  clock?: PlaybackClock;
+  /** Defer drawing while this element is outside the viewport. */
+  viewport?: React.RefObject<Element | null>;
+  /** Reports half-visible status for opt-in autoplay. */
+  onVisibilityChange?: (visible: boolean) => void;
   cues?: readonly number[];
   loop?: boolean;
   speed?: number;
@@ -19,13 +25,14 @@ export interface UsePlaybackOptions {
 
 /**
  * Binds a `Playback` clock to React state. The clock is created once; option
- * changes are pushed into it. Playback pauses while the document is hidden.
+ * changes are pushed into it. Hidden views retain their timeline without rendering.
  */
 export function usePlayback(options: UsePlaybackOptions): [PlaybackState, Playback] {
   // Created once, lazily; later option changes are pushed in by the effects below.
   const [playback] = React.useState(() =>
     createPlayback({
       duration: options.duration,
+      clock: options.clock,
       cues: options.cues,
       loop: options.loop,
       speed: options.speed,
@@ -34,35 +41,35 @@ export function usePlayback(options: UsePlaybackOptions): [PlaybackState, Playba
   );
   const [state, setState] = React.useState(() => playback.getState());
 
+  const visibility = React.useRef(options.onVisibilityChange);
   const commit = React.useRef(options.commit);
   React.useEffect(() => {
     commit.current = options.commit;
-  }, [options.commit]);
+    visibility.current = options.onVisibilityChange;
+  }, [options.commit, options.onVisibilityChange]);
 
   React.useEffect(() => {
     let committed = playback.getState();
     setState(committed);
-    const unsubscribe = playback.subscribe((next) => {
+    const unsubscribe = playback.subscribe((next, resumed) => {
       // (`ended` only changes with `playing`.)
       const timeOnly =
         next.playing &&
         committed.playing &&
         next.speed === committed.speed &&
         next.duration === committed.duration;
-      if (timeOnly && commit.current && !commit.current(committed, next)) return;
+      if (!resumed && timeOnly && commit.current && !commit.current(committed, next)) return;
       committed = next;
       setState(next);
     });
-    const onVisibility = () => {
-      if (document.hidden) playback.pause();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       unsubscribe();
-      document.removeEventListener("visibilitychange", onVisibility);
       playback.pause();
     };
   }, [playback]);
+
+  React.useEffect(() => observeVisibility(options.viewport?.current, playback,
+    visible => visibility.current?.(visible)), [playback, options.viewport]);
 
   React.useEffect(() => playback.setDuration(options.duration), [playback, options.duration]);
   React.useEffect(() => playback.setLoop(options.loop ?? false), [playback, options.loop]);

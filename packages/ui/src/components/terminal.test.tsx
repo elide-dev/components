@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fromComponentJson } from "../contracts";
@@ -16,6 +16,8 @@ const cast = [
 ].join("\n");
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -117,25 +119,103 @@ describe("Terminal — rows, wrapping, links and chrome", () => {
 });
 
 describe("Terminal — recordings", () => {
-  it("parks playback started while offscreen and resumes when the viewport reports it visible", async () => {
-    const observers: { callback: IntersectionObserverCallback; options?: IntersectionObserverInit }[] = [];
+  function viewport() {
+    const observers: { callback: IntersectionObserverCallback; options?: IntersectionObserverInit; disconnect: () => void }[] = [];
     vi.stubGlobal("IntersectionObserver", class {
-      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) { observers.push({ callback, options }); }
-      observe() {} disconnect() {}
+      disconnect = vi.fn();
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        observers.push({ callback, options, disconnect: this.disconnect });
+      }
+      observe() {}
     });
-    const user = userEvent.setup();
+    function report(ratio: number, prefetch = false) {
+      const { callback } = observers.find(entry => !!entry.options?.rootMargin === prefetch)!;
+      const entry = (value: number) => ({ isIntersecting: value > 0, intersectionRatio: value }) as IntersectionObserverEntry;
+      act(() => callback([entry(1 - ratio), entry(ratio)], {} as IntersectionObserver));
+    }
+    return { report, observers };
+  }
+
+  it("skips offscreen frames and jumps straight to the current position on return", () => {
+    vi.useFakeTimers({ toFake: ["performance", "requestAnimationFrame", "cancelAnimationFrame"] });
+    const { report, observers } = viewport();
+    const onTimeUpdate = vi.fn();
+    const onMarker = vi.fn();
     const props = fromComponentJson("Terminal", {
       code: "$ x",
-      recording: { options: { cast: { source: cast }, poster: { frame: "POSTER_FRAME_FIRST" } } },
-    });
-    render(<Terminal {...props} />);
-    const observer = observers.find(entry => !entry.options?.rootMargin)!;
-    const report = (visible: boolean) => act(() => observer.callback([{ isIntersecting: !visible, intersectionRatio: visible ? 0 : 1 }, { isIntersecting: visible, intersectionRatio: visible ? 1 : 0 }] as IntersectionObserverEntry[], {} as IntersectionObserver));
-    report(false);
-    await user.click(screen.getByRole("button", { name: "Play" }));
-    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
-    report(true);
+      recording: { options: {
+        cast: { source: cast }, poster: { frame: "POSTER_FRAME_FIRST" },
+        onTimeUpdate: { name: "time" }, onMarker: { name: "marker" },
+      } },
+    }, { time: onTimeUpdate, marker: onMarker });
+    const { container } = render(<Terminal {...props} />);
+    expect(observers).toHaveLength(1);
+    report(1);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    const slider = screen.getByRole("slider");
+    const probe = vi.spyOn(CastRenderer.prototype, "screen");
+    onTimeUpdate.mockClear();
+    report(0);
+    act(() => { vi.advanceTimersByTime(850); });
+    expect(vi.getTimerCount()).toBe(0);
+    expect(probe).not.toHaveBeenCalled();
+    expect(onTimeUpdate).not.toHaveBeenCalled();
+    expect(slider).toHaveValue("0");
+    report(0.1);
+    expect(onTimeUpdate).toHaveBeenCalledExactlyOnceWith(0.85);
+    expect(onMarker).not.toHaveBeenCalled();
+    expect(slider).toHaveValue("0.85");
+    expect(container.querySelector('pre[aria-hidden="true"]')).toHaveTextContent("Hello from Elide!");
     expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
+    report(0);
+    act(() => { vi.advanceTimersByTime(500); });
+    report(1);
+    expect(slider).toHaveValue("1");
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("keeps a manual pause when an offscreen start crosses the autoplay threshold", () => {
+    vi.useFakeTimers({ toFake: ["performance", "requestAnimationFrame", "cancelAnimationFrame"] });
+    const { report } = viewport();
+    render(<Terminal code="$ x" recording={{ cast, poster: "first", autoplay: "visible" }} />);
+    report(0);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    act(() => { vi.advanceTimersByTime(300); });
+    expect(vi.getTimerCount()).toBe(0);
+    report(0.1);
+    expect(screen.getByRole("slider")).toHaveValue("0.3");
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    report(1);
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("prefetches near the viewport and autoplays only once at half visibility", async () => {
+    const { report, observers } = viewport();
+    const fetch = vi.fn(() => Promise.resolve(new Response(cast)));
+    vi.stubGlobal("fetch", fetch);
+    render(<Terminal code="$ x" recording={{ src: "/demo.cast", autoplay: "visible" }} />);
+    expect(fetch).not.toHaveBeenCalled();
+    report(1, true);
+    await waitFor(() => expect(screen.getByRole("slider")).toBeEnabled());
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(observers.find(entry => entry.options?.rootMargin)?.disconnect).toHaveBeenCalledOnce();
+    report(0.49);
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+    report(0.5);
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    report(0);
+    report(1);
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+  });
+
+  it("does not start a visible recording when reduced motion is requested", () => {
+    const { report } = viewport();
+    render(<Terminal code="$ x" recording={{ cast, autoplay: "visible" }} />);
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    report(1);
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
   });
 
   it("skips height-probing screens with explicit rows while preserving the transcript", () => {

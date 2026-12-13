@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { scaleLinear } from "d3-scale";
 import { Table2 } from "lucide-react";
 import { useLocale } from "../i18n/locale-context";
 import { chartColor, formatChartValue, measured, type ChartProps } from "./chart";
+import { createFrameChannel } from "./timing";
 import { cn } from "./utils";
 
 interface Plot {
@@ -34,12 +35,42 @@ export function ChartFrame({
   const selected = categories.findIndex(c => c.id === (selectedId ?? cursor));
   const index = selected < 0 ? last : selected;
   const active = categories[index];
-  function select(i: number) {
-    const target = categories[i];
-    if (!target || i === index) return;
-    if (selectedId === undefined) setCursor(target.id);
-    onSelect?.(target.id);
-  }
+  const count = categories.length;
+  const band = position === "band";
+  const { x, point, select, move, cancelMove } = useMemo(() => {
+    const x = scaleLinear(band ? [-0.5, count - 0.5] : [0, count - 1], [0, 100]);
+    const point = (input: HTMLInputElement, clientX: number) => {
+      const rect = input.getBoundingClientRect();
+      if (!rect.width) return;
+      const i = Math.round(x.invert(100 * (clientX - rect.left) / rect.width));
+      return Math.max(0, Math.min(count - 1, i));
+    };
+    const commit = (i: number | undefined) => {
+      if (i === undefined || i === index) return;
+      const target = data.categories[i];
+      if (!target) return;
+      if (selectedId === undefined) setCursor(target.id);
+      onSelect?.(target.id);
+    };
+
+    // Measure the latest coordinate once, before any selection callbacks run.
+    const update = createFrameChannel(commit);
+    const read = createFrameChannel<{ input: HTMLInputElement; clientX: number }>(
+      ({ input, clientX }) => update.push(point(input, clientX)), "read",
+    );
+    const cancelMove = () => {
+      read.cancel();
+      update.cancel();
+    };
+    const select = (i: number | undefined) => {
+      // Discrete input wins even when it selects the current category.
+      cancelMove();
+      commit(i);
+    };
+    return { x, point, select, move: read.push, cancelMove };
+  }, [band, count, data, index, selectedId, onSelect]);
+  useLayoutEffect(() => cancelMove, [cancelMove]);
+
   const value = (n: number | null) => formatChartValue(n, unit, locale);
   const total = normalized ? series.reduce((sum, s) => {
     const n = s.values[index];
@@ -48,9 +79,6 @@ export function ChartFrame({
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
   const share = (n: number | null) => measured(n) && measured(total) && total > 0 ? " · " + percent.format(n / total) : "";
   const description = [active?.label, ...series.map(s => s.label + " " + value(s.values[index]) + share(s.values[index]))].join(", ");
-  const count = categories.length;
-  const band = position === "band";
-  const x = scaleLinear(band ? [-0.5, count - 0.5] : [0, count - 1], [0, 100]);
   const low = Math.min(domain[0], measured(reference) ? reference : Infinity);
   const high = Math.max(domain[1], measured(reference) ? reference : -Infinity);
   const pad = low === high ? Math.abs(low) * 0.1 : 0;
@@ -61,12 +89,6 @@ export function ChartFrame({
   const tickFormat = new Set(ticks.map(compact.format)).size === ticks.length
     ? compact : new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 });
   const axis = (n: number) => tickFormat.format(n) + (normalized || unit === "%" ? "%" : "");
-  const point = (input: HTMLInputElement, clientX: number) => {
-    const rect = input.getBoundingClientRect();
-    if (!rect.width) return;
-    const i = Math.round(x.invert(100 * (clientX - rect.left) / rect.width));
-    select(Math.max(0, Math.min(count - 1, i)));
-  };
   const slots = count <= 5 ? categories.map((_, i) => i) : [0, Math.floor((count - 1) / 2), count - 1];
 
   return (
@@ -119,11 +141,12 @@ export function ChartFrame({
               event.preventDefault();
               event.currentTarget.focus({ preventScroll: true });
               event.currentTarget.setPointerCapture(event.pointerId);
-              point(event.currentTarget, event.clientX);
+              select(point(event.currentTarget, event.clientX));
             }}
+            onPointerCancel={cancelMove}
             onPointerMove={event => {
               if (event.pointerType === "mouse" || event.currentTarget.hasPointerCapture(event.pointerId)) {
-                point(event.currentTarget, event.clientX);
+                move({ input: event.currentTarget, clientX: event.clientX });
               }
             }}
             onChange={event => select(event.currentTarget.valueAsNumber)}

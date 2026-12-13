@@ -26,14 +26,13 @@ function usePauseOnBreakpoint(playback: Playback, scene: Scene, cues: readonly n
   React.useEffect(() => {
     if (scene.pauseOnBreakpoint === false) return;
     let last = cueIndexAt(cues, playback.getState().time);
-    let wasPlaying = playback.getState().playing;
     return playback.subscribe((state) => {
       const index = cueIndexAt(cues, state.time);
       const previous = last;
       last = index;
-      const advancing = state.playing || (wasPlaying && state.ended);
-      wasPlaying = state.playing;
-      if (!advancing || index <= previous) return;
+      // Playback may have both started and ended out of view. Manual seeks
+      // clear ended, so they can still skip over breakpoints while paused.
+      if ((!state.playing && !state.ended) || index <= previous) return;
       // A delayed frame can cross several steps. Stop at the first breakpoint,
       // including one skipped by the clock, without reducing the whole scene twice.
       for (let step = previous + 1; step <= index; step++) {
@@ -44,32 +43,6 @@ function usePauseOnBreakpoint(playback: Playback, scene: Scene, cues: readonly n
       }
     });
   }, [playback, scene, cues]);
-}
-
-/** Pause only active playback offscreen; explicit navigation cancels automatic resume. */
-function useViewportPause(ref: React.RefObject<HTMLDivElement | null>, playback: Playback) {
-  const suspended = React.useRef(false);
-  React.useEffect(() => {
-    const root = ref.current;
-    if (!root || typeof IntersectionObserver !== "function") return;
-    const observer = new IntersectionObserver((entries) => {
-      const entry = entries[entries.length - 1];
-      if (!entry) return;
-      if (!entry.isIntersecting && playback.getState().playing) {
-        suspended.current = true;
-        playback.pause();
-      } else if (entry.isIntersecting && suspended.current) {
-        suspended.current = false;
-        playback.play();
-      }
-    });
-    observer.observe(root);
-    return () => {
-      suspended.current = false;
-      observer.disconnect();
-    };
-  }, [playback, ref]);
-  return suspended;
 }
 
 /** The terminal session so far: the command (if any), then everything written. */
@@ -126,14 +99,17 @@ function DebugPanel({ frame, messages: m }: { frame: SceneFrame; messages: Messa
 export function CodeScene({ scene, terminalCommand, initialStep = 0, className }: CodeSceneProps) {
   const m = useMessages().codeScene;
   const { cues, duration } = React.useMemo(() => sceneTimeline(scene), [scene]);
-  const [state, playback] = usePlayback({ duration, cues, time: cues[Math.min(initialStep, cues.length - 1)] ?? 0 });
-  usePauseOnBreakpoint(playback, scene, cues);
   const rootRef = React.useRef<HTMLDivElement>(null);
-  const suspended = useViewportPause(rootRef, playback);
-  function interact(action: () => void) {
-    suspended.current = false;
-    action();
-  }
+  const [state, playback] = usePlayback({
+    duration,
+    cues,
+    viewport: rootRef,
+    time: cues[Math.min(initialStep, cues.length - 1)] ?? 0,
+    // Only cue transitions change the displayed step. The breakpoint listener
+    // still checks every crossed cue, even after a long time out of view.
+    commit: (shown, next) => cueIndexAt(cues, shown.time) !== cueIndexAt(cues, next.time),
+  });
+  usePauseOnBreakpoint(playback, scene, cues);
   const step = Math.max(0, cueIndexAt(cues, state.time));
   const current = React.useMemo(() => sceneStateAt(scene, step), [scene, step]);
   const files = React.useMemo(
@@ -147,8 +123,7 @@ export function CodeScene({ scene, terminalCommand, initialStep = 0, className }
   );
   const coverage = React.useMemo(() => coveragePercent(current.insights[current.activeFile]), [current]);
   const writes = React.useMemo(() => scene.steps.some((entry) => entry.actions.some((action) => action.type === "terminal")), [scene]);
-  // Playback time advances every frame; these surfaces change only at a cue.
-  // Reuse their elements so idle frames do not re-tokenize output or walk code.
+  // Toggling playback alone shouldn't re-tokenize output or walk code.
   const code = React.useMemo(() => <CodeBlock files={files} activeFile={current.activeFile} statusBar={false} />, [files, current.activeFile]);
   const debug = React.useMemo(() => current.frame ? <DebugPanel frame={current.frame} messages={m} /> : null, [current.frame, m]);
   const terminal = React.useMemo(
@@ -169,7 +144,7 @@ export function CodeScene({ scene, terminalCommand, initialStep = 0, className }
     const action = shortcuts[event.key];
     // Only when the walkthrough itself (not a control or the code) has focus.
     if (!action || event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;
-    interact(action);
+    action();
     event.preventDefault();
   }
 
@@ -186,17 +161,17 @@ export function CodeScene({ scene, terminalCommand, initialStep = 0, className }
     >
       {code}
       <div className="eld-scene-controls" data-code-tone="adaptive">
-        <button type="button" className={codeControlClassName} aria-label={m.previous} onClick={() => interact(() => playback.step(-1))} disabled={step === 0}>
+        <button type="button" className={codeControlClassName} aria-label={m.previous} onClick={() => playback.step(-1)} disabled={step === 0}>
           <ChevronLeft aria-hidden />
         </button>
-        <button type="button" className={codeControlClassName} aria-label={state.playing ? m.pause : m.play} onClick={() => interact(() => playback.toggle())} disabled={!scene.steps.length}>
+        <button type="button" className={codeControlClassName} aria-label={state.playing ? m.pause : m.play} onClick={playback.toggle} disabled={!scene.steps.length}>
           {state.playing ? <Pause aria-hidden className="fill-current" /> : <Play aria-hidden className="fill-current" />}
         </button>
         <button
           type="button"
           className={codeControlClassName}
           aria-label={m.next}
-          onClick={() => interact(() => playback.step(1))}
+          onClick={() => playback.step(1)}
           disabled={step >= scene.steps.length - 1}
         >
           <ChevronRight aria-hidden />

@@ -61,6 +61,70 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await recording.getByText("start done", { exact: false }).first().waitFor();
     await recording.getByRole("button", { name: "Restart" }).click();
     assert.equal((await recording.locator("code").textContent()).trim(), "start");
+
+    // An offscreen recording advances with a visible peer. Its next paint
+    // should include all elapsed output without replaying the intermediate frame.
+    const player = page.locator('eld-playback');
+    await player.scrollIntoViewIfNeeded();
+    const paints = await player.evaluate(async player => {
+      const show = visible => new Promise(resolve => {
+        player.style.transform = visible ? '' : 'translateY(200vh)';
+        const observer = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting !== visible) return;
+          observer.disconnect();
+          requestAnimationFrame(resolve);
+        });
+        observer.observe(player);
+      });
+      await show(false);
+      const code = player.shadowRoot.querySelector('code');
+      const output = [];
+      const changes = new MutationObserver(() => output.push(code.textContent.trim()));
+      changes.observe(code, { subtree: true, characterData: true, childList: true });
+      player.shadowRoot.querySelector('button').click();
+      const peer = fixture.createPlayback({ duration: player.cast.duration });
+      await new Promise(resolve => {
+        peer.subscribe(state => { if (state.ended) resolve(); });
+        peer.play();
+      });
+      peer.dispose();
+      const hidden = code.textContent.trim();
+      await show(true);
+      changes.disconnect();
+      return { hidden, output };
+    });
+    assert.deepEqual(paints, { hidden: 'start', output: ['start done'] });
+
+    // UI bundles its clock, while Lit imports code-core separately. They must
+    // still use one native frame and release it only when the last client exits.
+    const frames = await player.evaluate(async player => {
+      player.cast = { ...player.cast, duration: 60 };
+      await player.updateComplete;
+      const request = window.requestAnimationFrame;
+      const cancel = window.cancelAnimationFrame;
+      let requests = 0;
+      let cancellations = 0;
+      window.requestAnimationFrame = callback => { requests++; return request.call(window, callback); };
+      window.cancelAnimationFrame = id => { cancellations++; cancel.call(window, id); };
+
+      const peers = Array.from({ length: 16 }, () => fixture.createPlayback({ duration: 60 }));
+      const start = await new Promise(resolve => fixture.getFrameClock().requestFrame(time => {
+        for (const peer of peers) peer.play();
+        player.shadowRoot.querySelector('button').click();
+        resolve(time);
+      }));
+      const end = await new Promise(resolve => request.call(window, resolve));
+      const synchronized = peers.every(peer => peer.getState().time === (end - start) / 1000);
+      for (const peer of peers) peer.dispose();
+      const beforeDisconnect = cancellations;
+      player.remove();
+      window.requestAnimationFrame = request;
+      window.cancelAnimationFrame = cancel;
+      return { requests, synchronized, beforeDisconnect, cancellations };
+    });
+    // One start frame, one tick and one pending frame cancelled on disconnect.
+    assert.deepEqual(frames, { requests: 3, synchronized: true, beforeDisconnect: 0, cancellations: 1 });
+
     await page.evaluate(() => fixture.installSelect());
     const picker = page.getByRole('combobox', { name: 'Runtime' });
     const form = page.locator('form');

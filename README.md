@@ -95,6 +95,9 @@ on the clipboard. Edits stay in React state. This example doesn’t run the code
 For a custom UI, start with [design tokens](./packages/tokens/README.md) and
 [brand artwork](./packages/brand/README.md). Both work independently of React.
 
+[Shared timing](./docs/timing.md) covers synchronized playback, chart pointer
+input, offscreen rendering and worker computation via `@elide/ui/timing`.
+
 ### Preact
 
 Use `preact/compat` in the browser and on the server. The [Preact app](./apps/preact)

@@ -31,5 +31,5 @@ export default defineConfig({
       this.emitFile({ type: 'asset', fileName: 'bundle-report.json', source: JSON.stringify({ gzip, brotli, chunks: [...seen] }, null, 2) });
     },
   }],
-  build: { target: 'es2022', rollupOptions: { input: ['plain.html', 'react.html', 'hydrate.html'] } },
+  build: { target: 'es2022', rollupOptions: { input: ['plain.html', 'react.html', 'hydrate.html', 'worker.html'] } },
 });
