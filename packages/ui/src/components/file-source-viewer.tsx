@@ -41,30 +41,9 @@ interface LoadedPage extends DirectoryPage {
   failed?: boolean;
 }
 
-/** A new snapshot has its own requests, loaded pages and selection. */
-export function FileSourceViewer(props: FileSourceViewerProps) {
-  return <div className="@container min-w-0"><Snapshot key={JSON.stringify([props.repository, props.revision])} {...props} /></div>;
-}
-
-function Snapshot({ repository, revision, files, directories, loadDirectory, loadSource, labels, className }: FileSourceViewerProps) {
+function useDirectoryPages({ directories, loadDirectory, revision, labels }:
+  Pick<FileSourceViewerProps, "directories" | "loadDirectory" | "revision" | "labels">) {
   const [pages, setPages] = useState(new Map<string, LoadedPage>());
-  const [filter, setFilter] = useState<"all" | "changed" | "gaps">("all");
-  const [path, setPath] = useState<string>();
-  const [source, setSource] = useState<Excerpt | null>();
-  const [open, setOpen] = useState(false);
-  const request = useRef(0);
-  const byPath = new Map(files.map(file => [file.path, file]));
-  for (const page of pages.values()) {
-    for (const file of page.files) byPath.set(file.path, file);
-  }
-  const selected = path === undefined ? undefined : byPath.get(path);
-  const visible = [...byPath.values()].filter(file => filter === "all" ||
-    (filter === "changed" ? file.changed || file.previousPath : file.coverageGap));
-  const items = visible.map(file => {
-    const parts = file.path.split("/");
-    const label = parts.pop()!;
-    return { id: file.path, groups: parts, label };
-  });
   const actions = (directories ?? []).flatMap(directory => {
     const page = pages.get(directory);
     if (!loadDirectory || (page && !page.pending && !page.failed && page.next === undefined)) return [];
@@ -88,6 +67,33 @@ function Snapshot({ repository, revision, files, directories, loadDirectory, loa
     }
   }
 
+  return { pages, actions, more };
+}
+
+/** A new snapshot has its own requests, loaded pages and selection. */
+export function FileSourceViewer(props: FileSourceViewerProps) {
+  return <div className="@container min-w-0"><Snapshot key={JSON.stringify([props.repository, props.revision])} {...props} /></div>;
+}
+
+function Snapshot({ repository, revision, files, directories, loadDirectory, loadSource, labels, className }: FileSourceViewerProps) {
+  const { pages, actions, more } = useDirectoryPages({ directories, loadDirectory, revision, labels });
+  const [filter, setFilter] = useState<"all" | "changed" | "gaps">("all");
+  const [path, setPath] = useState<string>();
+  const [source, setSource] = useState<Excerpt | null>();
+  const [open, setOpen] = useState(false);
+  const request = useRef(0);
+  const byPath = new Map(files.map(file => [file.path, file]));
+  for (const page of pages.values()) {
+    for (const file of page.files) byPath.set(file.path, file);
+  }
+  const selected = path === undefined ? undefined : byPath.get(path);
+  const visible = [...byPath.values()].filter(file => filter === "all" ||
+    (filter === "changed" ? file.changed || file.previousPath : file.coverageGap));
+  const items = visible.map(file => {
+    const parts = file.path.split("/");
+    const label = parts.pop()!;
+    return { id: file.path, groups: parts, label };
+  });
   async function select(id: string) {
     if (id.startsWith("\0")) return more(id.slice(1));
     const file = byPath.get(id);

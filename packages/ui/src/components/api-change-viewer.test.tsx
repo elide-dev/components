@@ -30,3 +30,12 @@ it("never pairs same-name overloads without a confirmed identity", async () => {
   expect(screen.getByText(apiChanges.labels.missing)).toBeVisible();
   expect(screen.queryByRole("link", { name: "find(int)" })).toBeNull();
 });
+
+it("defaults to the first and last available versions when the catalog arrives asynchronously", () => {
+  const { rerender } = render(<ApiChangeViewer {...apiChanges} versions={[]} />);
+  expect(screen.getByRole("status")).toHaveTextContent(apiChanges.labels.missing);
+  rerender(<ApiChangeViewer {...apiChanges} />);
+  expect(screen.getByRole("combobox", { name: "Baseline" })).toHaveValue("v1");
+  expect(screen.getByRole("combobox", { name: "Candidate" })).toHaveValue("v2");
+  expect(screen.getByRole("button", { name: /find\(long\)/ })).toBeVisible();
+});

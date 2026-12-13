@@ -28,8 +28,10 @@ function changes(before?: ApiSymbol, after?: ApiSymbol): Kind[] {
 /** Match only by explicit producer IDs. A changed signature and deprecation can occur together. */
 export function ApiChangeViewer({ versions, labels, selectedId, onSelect, className }: ApiChangeViewerProps) {
   const { benchmarkComparison: m, testGrid } = useMessages();
-  const [baseline, setBaseline] = useState(versions[0]?.id);
-  const [candidate, setCandidate] = useState(versions.at(-1)?.id);
+  const [baselineId, setBaseline] = useState<string>();
+  const [candidateId, setCandidate] = useState<string>();
+  const baseline = baselineId ?? versions[0]?.id ?? "";
+  const candidate = candidateId ?? versions.at(-1)?.id ?? "";
   const [local, setLocal] = useState<string>();
   const [filter, setFilter] = useState<Kind | "all">("all");
   const selected = selectedId === undefined ? local : selectedId;

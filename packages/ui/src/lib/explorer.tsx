@@ -35,26 +35,30 @@ function groupKey(parts: readonly string[]) {
 
 function tree(items: readonly ExplorerItem[], expanded: Set<string>) {
   const groups = new Map<string, Node[]>();
-  groups.set(groupKey([]), []);
+  const roots: Node[] = [];
   for (const item of items) {
     let parent = groupKey([]);
+    let siblings = roots;
     item.groups.forEach((label, index) => {
       const key = groupKey(item.groups.slice(0, index + 1));
-      if (!groups.has(key)) {
-        groups.set(key, []);
-        groups.get(parent)!.push({ key, parent, depth: index, label });
+      let children = groups.get(key);
+      if (!children) {
+        children = [];
+        groups.set(key, children);
+        siblings.push({ key, parent, depth: index, label });
       }
       parent = key;
+      siblings = children;
     });
-    groups.get(parent)!.push({ item, key: item.id, label: item.label, parent, depth: item.groups.length });
+    siblings.push({ item, key: item.id, label: item.label, parent, depth: item.groups.length });
   }
   const rows: Node[] = [];
-  const stack = [...groups.get(groupKey([]))!].reverse();
+  const stack = roots.reverse();
   while (stack.length) {
     const row = stack.pop()!;
     rows.push(row);
     if (!row.item && expanded.has(row.key)) {
-      const children = groups.get(row.key)!;
+      const children = groups.get(row.key) ?? [];
       for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
     }
   }
