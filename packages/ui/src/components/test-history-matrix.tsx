@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import { cn } from "../lib/utils";
@@ -44,7 +44,7 @@ function usePage(length: number, size: number, label: string) {
 export function TestHistoryMatrix({ runs, cases, labels, inspectorLabels, className }: TestHistoryMatrixProps) {
   const { testGrid, benchmarkComparison } = useMessages();
   const { locale } = useLocale();
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+  const percent = useMemo(() => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }), [locale]);
   const [timing, setTiming] = useState(false);
   const [baselineId, setBaseline] = useState<string>();
   const [selection, setSelection] = useState<{ caseId: string; runId: string }>();

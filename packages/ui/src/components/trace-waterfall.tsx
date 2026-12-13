@@ -73,7 +73,9 @@ export function TraceWaterfall({ endMs, spans, logs, labels, selectedId, onSelec
       <div className={cn(layout, "sticky top-0 z-10 items-center bg-card py-1")}>
         <button type="button" className={cn(button, "justify-self-start")} disabled={!target} onClick={() => setZoom(undefined)}>{labels.reset}</button>
         <div dir="ltr" className="flex justify-between gap-1 font-mono text-muted-foreground">
-          {[start, (start + end) / 2, end].map((tick, i) => <span key={i}>{Number(tick.toPrecision(10))}{" ms"}</span>)}
+          <span>{start + " ms"}</span>
+          <span>{Number(((start + end) / 2).toPrecision(10)) + " ms"}</span>
+          <span>{Number(end.toPrecision(10)) + " ms"}</span>
         </div>
       </div>
       <ol className="divide-y divide-border">

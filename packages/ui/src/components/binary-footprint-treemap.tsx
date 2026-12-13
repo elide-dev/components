@@ -68,7 +68,7 @@ function breakdown(entries: readonly FootprintEntry[], prefix: string, metric: M
 export function BinaryFootprintTreemap({ label, previousLabel, entries, labels, selectedPath, onSelect, className }: BinaryFootprintTreemapProps) {
   const { locale } = useLocale();
   const { breadcrumbs } = useMessages();
-  const number = new Intl.NumberFormat(locale);
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const [metric, setMetric] = useState<Metric>("disk");
   const [directory, setDirectory] = useState("");
   const [local, setLocal] = useState<string>();
