@@ -6,11 +6,12 @@ import { startCounter } from "./instructions.mjs";
 import { primitives, steps } from "../src/primitive-names.ts";
 
 const primitiveScenarios = Object.fromEntries(primitives.map(name => [name, { page: "primitives", frames: steps }]));
+// Page drivers include extra settle frames before their end marks.
 const scenarios = {
   ...primitiveScenarios,
-  scroll: { page: "performance", frames: 180, check: r => assert.equal(r.href, "#performance-section-80") },
-  commands: { page: "performance", frames: 89, check: r => assert.equal(r.selected, "Selected: Open deployments 41") },
-  chart: { page: "chart", frames: 119, check: r => {
+  scroll: { page: "performance", frames: 180, renderFrames: 182, check: r => assert.equal(r.href, "#performance-section-80") },
+  commands: { page: "performance", frames: 89, renderFrames: 91, check: r => assert.equal(r.selected, "Selected: Open deployments 41") },
+  chart: { page: "chart", frames: 119, renderFrames: 122, check: r => {
     assert.equal(r.selected, "0");
     assert.equal(r.label, "Run 1");
   } },
@@ -54,6 +55,22 @@ export function renderTimes(events, name) {
   }
   assert.ok(times.length > 0 && times.every(ms => ms >= 0), "Missing or invalid Chromium render slices");
   return times;
+}
+
+// A missing slice would make the fastest trace look artificially cheap.
+// Retry an incomplete trace once. Never retry a failed interaction.
+export async function completeTrace(name, expected, capture) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const events = await capture();
+    try {
+      const times = renderTimes(events, name);
+      assert.equal(times.length, expected, name + " incomplete render trace");
+      return times;
+    } catch (error) {
+      if (attempt || !(error instanceof assert.AssertionError)) throw error;
+      console.warn(name, "retrying incomplete render trace:", error.message);
+    }
+  }
 }
 
 async function snapshot(session) {
@@ -163,18 +180,21 @@ export async function browserMetrics(rounds, primitivesOnly = false) {
         console.log(name, i + 1, sample.cpuMs.toFixed(2), "ms CPU,", sample.instructions, "instructions");
       }
       const renderMs = [];
-      for (let i = 0; i < (primitive ? 2 : 1); i++) {
-        await prepare();
-        // Sample the final unmount before tracing can affect the heap.
-        if (primitive && i === 0) {
+      const renderTotalsMs = [];
+      const traces = primitive ? 5 : 3;
+      for (let i = 0; i < traces; i++) {
+        const times = await completeTrace(name, scenario.renderFrames ?? scenario.frames, async () => {
+          await prepare();
           await session.send("HeapProfiler.collectGarbage");
-          unmounted.push(unmountedCounters(await snapshot(session)));
-        }
-        const events = await trace(page, session, "blink.user_timing,devtools.timeline", run);
-        renderMs.push(...renderTimes(events, name));
+          // Keep exactly one final unmount checkpoint, even on a trace retry.
+          if (primitive && unmounted.length === rounds) unmounted.push(unmountedCounters(await snapshot(session)));
+          return trace(page, session, "blink.user_timing,devtools.timeline", run);
+        });
+        renderMs.push(...times);
+        renderTotalsMs.push(times.reduce((total, ms) => total + ms, 0));
       }
       const elapsedMs = Math.round(performance.now() - started);
-      results[name] = { samples, renderMs, unmounted, elapsedMs };
+      results[name] = { samples, renderMs, renderTotalsMs, unmounted, elapsedMs };
       await page.close();
     }
     return { chromium: browser.version(), viewport, results };

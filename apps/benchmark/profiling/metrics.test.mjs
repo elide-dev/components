@@ -4,9 +4,9 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { primitives } from "../src/primitive-names.ts";
-import { rendererThread, renderTimes, unmountedCounters } from "./browser.mjs";
+import { completeTrace, rendererThread, renderTimes, unmountedCounters } from "./browser.mjs";
 import { summarize } from "./bundles.mjs";
-import { benchmark } from "./codspeed.mjs";
+import { benchmark, browserBenchmarks } from "./codspeed.mjs";
 import { startCounter } from "./instructions.mjs";
 import { summary } from "./report.mjs";
 
@@ -41,6 +41,51 @@ test("use complete renderer slices inside matching trace marks only", () => {
   assert.throws(() => renderTimes(events.filter(e => !e.ph), "chart"));
 });
 
+test("retry partial traces once without retrying interaction failures", async () => {
+  const event = (name, ts, ph) => ({ name, ts, ph, pid: 1, tid: 2 });
+  const events = [
+    event("eld:button:start", 0),
+    event("AnimationFrame::Render", 1, "b"), event("AnimationFrame::Render", 101, "e"),
+    event("AnimationFrame::Render", 110, "b"), event("AnimationFrame::Render", 510, "e"),
+    event("eld:button:end", 520),
+  ];
+  const partial = events.filter(e => e.ts !== 510);
+  let tries = 0;
+  assert.deepEqual(await completeTrace("button", 2, () => ++tries === 1 ? partial : events), [0.1, 0.4]);
+  assert.equal(tries, 2);
+  tries = 0;
+  await assert.rejects(completeTrace("button", 2, () => { tries++; return partial; }), /incomplete/);
+  assert.equal(tries, 2);
+  tries = 0;
+  await assert.rejects(completeTrace("button", 2, () => { tries++; assert.fail("bad state"); }), /bad state/);
+  assert.equal(tries, 1);
+});
+
+test("CodSpeed compares whole interactions in compatible environments", () => {
+  const data = {
+    renderMs: [2, 0.01, 1, 0.02], renderTotalsMs: [2.01, 1.02],
+    samples: [{ intervals: [16, 33] }, { intervals: [17, 16] }],
+  };
+  const report = { version: 2, cpu: "Model A", platform: "linux-x64", rounds: 2,
+    browser: { chromium: "160", results: { button: data } } };
+  const [render, frames] = browserBenchmarks(report);
+  assert.equal(render.stats.min_ns, 1_020_000);
+  assert.equal(render.stats.rounds, 2);
+  assert.equal(frames.stats.min_ns, 33_000_000);
+  assert.equal(frames.stats.max_ns, 49_000_000);
+  assert.equal(frames.stats.rounds, 2);
+  assert.notEqual(render.uri, frames.uri);
+  assert.notEqual(render.uri, benchmark("button", "render phase", [1]).uri);
+  assert.notEqual(render.uri, browserBenchmarks({ ...report, cpu: "Model B" })[0].uri);
+  assert.notEqual(render.uri, browserBenchmarks({ ...report, platform: "darwin-arm64" })[0].uri);
+  assert.throws(() => browserBenchmarks({ ...report, version: 1 }));
+  assert.throws(() => browserBenchmarks({ ...report, rounds: 7 }));
+  report.browser.chromium = "161";
+  assert.notEqual(render.uri, browserBenchmarks(report)[0].uri);
+  data.samples[0].intervals = [];
+  assert.throws(() => browserBenchmarks(report));
+});
+
 test("CodSpeed walltime reports nanoseconds per sample and seconds in total", () => {
   const { stats } = benchmark("chart", "render phase", [2, 1, 3]);
   assert.equal(stats.mean_ns, 2e6);
@@ -63,6 +108,13 @@ test("compare only compatible runs and preserve missing instruction counters", (
   base.browser.results.chart.samples[0].cpuMs = 38;
   assert.match(summary(report), /no matching baseline/);
   assert.match(summary(report, base), /42 \(\+4\) \| n\/a/);
+  const upgraded = structuredClone(report);
+  upgraded.version = 2;
+  upgraded.browser.results.chart.renderTotalsMs = [6, 100, 3];
+  const migrated = summary(upgraded, base);
+  assert.match(migrated, /100 \(\+5\)/);
+  assert.match(migrated, /chart \| 6 \| 1 \| 30/);
+  assert.doesNotMatch(migrated, /42 \(\+4\)/);
   base.cpu = "B";
   const text = summary(report, base);
   assert.match(text, /100 \(\+5\)/);

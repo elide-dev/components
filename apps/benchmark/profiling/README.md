@@ -54,7 +54,7 @@ workload](../src/primitives.tsx) uses a fresh page with reduced motion. A
 round mounts the control and changes state three times, allowing four frames
 per state. The fixture checks each state and unmounts between rounds. CPU and
 heap measurements cover mount through the final active state. Four unreported
-warmup rounds precede seven measured rounds and two separate trace rounds.
+warmup rounds precede seven measured rounds and five separate trace rounds.
 
 | Primitive | Work per round |
 | --- | --- |
@@ -72,19 +72,41 @@ Each subsequent pass navigates afresh and waits for fonts and two frames.
 
 | Signal | Measurement window |
 | --- | --- |
-| Render phase | Two traces per primitive or one per page scenario. Complete Chromium `AnimationFrame::Render` slices on the marked renderer thread between the driver marks. |
+| Render phase | Five traces per primitive and three per page scenario. The start mark precedes mount. Sum complete Chromium `AnimationFrame::Render` slices on the marked renderer thread within each trace. |
 | Frame interval | Time between consecutive animation callbacks in the interaction loop. The summary reports p95 and the fraction over 25 ms. |
 | CPU and tasks | Chromium main-thread `ThreadTime` and `TaskDuration` deltas over the entire driver, including palette open and close. Script, style and layout overlap task time. |
 | Instructions | Linux `perf stat` counts retired user-mode instructions on that renderer thread across the driver and metric reads. A short trace locates its TID before measurement. |
 | Memory | JS heap after forced GC and change from pre-driver GC. The raw report also records DOM node and listener changes. |
 
-The [CodSpeed walltime integration](./codspeed.mjs) publishes the distributions
-of render durations and frame intervals using the Node SDK. The repository must
-be connected to CodSpeed. CPU, instruction counts and browser memory keep their native
-units in GitHub Actions. A Linux runner needs `perf`, hardware counters and
-permission to profile its own children. Missing counters produce `n/a`.
-Use the repository variable `COMPONENT_PERF_RUNNER` for a consistent runner
-with counter access. Check instruction spread before interpreting small changes.
+### Comparing interactions
+
+The [CodSpeed walltime integration](./codspeed.mjs) publishes two sets of
+durations per scenario. Each sample covers an entire interaction loop.
+CodSpeed can compare the fastest sample, so treating individual frames as
+rounds would let a single idle frame determine the result.
+
+- **Render total** sums render phase durations in one trace. Each primitive
+  trace includes all 16 phases from mount through the final state. The page
+  drivers include settling frames. An incomplete trace gets one retry.
+- **Frame span** sums the animation callback intervals in one untraced loop.
+  It includes waits for the next refresh and grows when frames are missed.
+  It excludes any setup and teardown outside the interval loop.
+
+Report version 2 preserves the individual `renderMs` slices and frame intervals
+and adds `renderTotalsMs` per trace. The summary gives the median render total
+and p95 phase and frame times. Version 1 reports still supply size baselines.
+The new CodSpeed series include platform, CPU model and Chromium version.
+A new environment needs a main run before timings can be compared.
+
+The repository must be connected to CodSpeed. CPU, instruction counts and
+browser memory keep their native units in GitHub Actions. Chromium runs on
+`linux-amd64-bench` for main and same-repository PRs. The repository variable
+`COMPONENT_PERF_RUNNER` overrides this label. Fork PRs and manual runs on
+other refs use GitHub-hosted runners.
+
+Instruction counts require Linux `perf`, hardware counters and permission
+to profile the renderer. Missing counters produce `n/a`. Check instruction
+spread before interpreting small changes.
 JIT tiering, garbage collection and coalesced input can change the work per run.
 
 Browser deltas require matching CPU model, platform, Chromium version and round

@@ -25,11 +25,27 @@ export function benchmark(scenario, metric, milliseconds) {
   };
 }
 
+// CodSpeed can compare the fastest sample. Keep a full interaction together
+// so idle frames between updates cannot win by themselves.
+export function browserBenchmarks({ version, browser, cpu, platform, rounds }) {
+  assert.equal(version, 2, "Expected per-interaction measurements");
+  assert.ok(cpu && platform && browser.chromium, "Missing browser environment");
+  const environment = [platform, cpu.trim().replace(/\s+/g, " "), "Chromium " + browser.chromium].join(", ");
+  return Object.entries(browser.results).flatMap(([scenario, { renderTotalsMs, samples }]) => {
+    assert.equal(samples.length, rounds);
+    const frameSpans = samples.map(({ intervals }) => {
+      assert.ok(intervals.length && intervals.every(ms => Number.isFinite(ms) && ms >= 0));
+      return intervals.reduce((total, ms) => total + ms, 0);
+    });
+    return [
+      benchmark(scenario, "render total [" + environment + "]", renderTotalsMs),
+      benchmark(scenario, "frame span [" + environment + "]", frameSpans),
+    ];
+  });
+}
+
 if (import.meta.main) {
   assert.ok(process.env.CODSPEED_PROFILE_FOLDER, "Run under CodSpeed walltime");
-  const { browser: { results } } = JSON.parse(await readFile(new URL("../.profiles/report.json", import.meta.url)));
-  writeWalltimeResults(Object.entries(results).flatMap(([scenario, data]) => [
-    benchmark(scenario, "render phase", data.renderMs),
-    benchmark(scenario, "frame interval", data.samples.flatMap(sample => sample.intervals)),
-  ]));
+  const report = JSON.parse(await readFile(new URL("../.profiles/report.json", import.meta.url)));
+  writeWalltimeResults(browserBenchmarks(report));
 }
