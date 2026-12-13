@@ -148,6 +148,15 @@ const messages: Messages = {
     "regressed": "Погіршення на {percent}",
     "unchanged": "Без змін",
     "unavailable": "Відносна зміна недоступна"
+  },
+  "testGrid": {
+    "all": "Усі",
+    "passed": "Пройдено",
+    "failed": "Не пройдено",
+    "errored": "Помилка",
+    "skipped": "Пропущено",
+    "unreported": "Немає даних",
+    "reveal": "Показати вибране"
   }
 };
 export default messages;

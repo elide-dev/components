@@ -148,6 +148,15 @@ const messages: Messages = {
     "regressed": "{percent} 저하",
     "unchanged": "변경 없음",
     "unavailable": "상대 변화율을 계산할 수 없음"
+  },
+  "testGrid": {
+    "all": "전체",
+    "passed": "통과",
+    "failed": "실패",
+    "errored": "오류",
+    "skipped": "건너뜀",
+    "unreported": "미보고",
+    "reveal": "선택 항목 표시"
   }
 };
 export default messages;

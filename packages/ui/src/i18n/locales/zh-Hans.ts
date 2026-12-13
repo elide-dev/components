@@ -148,6 +148,15 @@ const messages: Messages = {
     "regressed": "退步 {percent}",
     "unchanged": "无变化",
     "unavailable": "无法计算相对变化"
+  },
+  "testGrid": {
+    "all": "全部",
+    "passed": "通过",
+    "failed": "失败",
+    "errored": "错误",
+    "skipped": "跳过",
+    "unreported": "未报告",
+    "reveal": "显示所选项"
   }
 };
 export default messages;
