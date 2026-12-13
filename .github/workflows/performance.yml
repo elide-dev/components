@@ -86,13 +86,16 @@ jobs:
         env:
           # The browser has already run. Profiling the reporter adds no data.
           CODSPEED_PROFILER_ENABLED: "false"
+          TMPDIR: ${{ runner.temp }}
         with:
           mode: walltime
           run: node apps/benchmark/profiling/codspeed.mjs
 
-  # The memory instrument tunes the host kernel. Keep it off shared runners.
+  # Memory profiling tunes the guest kernel. This VM is separate from Chromium.
   ssr-memory:
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ (github.ref == 'refs/heads/main' || github.event.pull_request.head.repo.full_name == github.repository)
+          && 'linux-amd64-ssrbench' || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -112,10 +115,16 @@ jobs:
         run: |
           bun run build --filter=@elide/ui
           bun run --cwd apps/benchmark build:ssr
+      - name: Report V8 allocations per server render
+        run: bun run --cwd apps/benchmark perf:ssr:allocations | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - name: Measure primitive SSR memory with CodSpeed
         uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
         env:
           NODE_ENV: production
+          # GitHub clears this directory after the job, including profiles left by failed uploads.
+          TMPDIR: ${{ runner.temp }}
         with:
           mode: memory
-          run: node apps/benchmark/profiling/ssr.mjs
+          # Avoid variable copying during young-generation GC in the native profile.
+          run: node --minor-ms apps/benchmark/profiling/ssr.mjs
