@@ -157,6 +157,11 @@ const messages: Messages = {
     "skipped": "Пропущены",
     "unreported": "Нет данных",
     "reveal": "Показать выбранное"
+  },
+  "coverageMeter": {
+    "value": "Покрыто строк: {covered} из {total} ({percent})",
+    "missing": "Нет данных о покрытии",
+    "empty": "Нет исполняемых строк"
   }
 };
 export default messages;

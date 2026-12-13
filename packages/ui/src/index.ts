@@ -135,3 +135,4 @@ export { NativeSelect, type NativeSelectProps } from "./components/native-select
 export { Sparkline, type SparklineProps } from "./components/sparkline";
 export { BenchmarkComparison, type BenchmarkComparisonProps, type BenchmarkRow } from "./components/benchmark-comparison";
 export { TestGrid, type TestGridProps, type TestOutcome, type TestResult } from "./components/test-grid";
+export { CoverageMeter, type CoverageMeterProps } from "./components/coverage-meter";

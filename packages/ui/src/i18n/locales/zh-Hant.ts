@@ -157,6 +157,11 @@ const messages: Messages = {
     "skipped": "略過",
     "unreported": "未回報",
     "reveal": "顯示所選項目"
+  },
+  "coverageMeter": {
+    "value": "已覆蓋 {total} 行中的 {covered} 行（{percent}）",
+    "missing": "無覆蓋率資料",
+    "empty": "沒有可執行行"
   }
 };
 export default messages;

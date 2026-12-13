@@ -158,6 +158,11 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "skipped": "Skipped",
     "unreported": "Unreported",
     "reveal": "Reveal selection"
+  },
+  "coverageMeter": {
+    "value": "{covered} of {total} lines covered ({percent})",
+    "missing": "Coverage unavailable",
+    "empty": "No executable lines"
   }
 } as const);
 export default messages;

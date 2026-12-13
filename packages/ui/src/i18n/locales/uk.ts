@@ -157,6 +157,11 @@ const messages: Messages = {
     "skipped": "Пропущено",
     "unreported": "Немає даних",
     "reveal": "Показати вибране"
+  },
+  "coverageMeter": {
+    "value": "Покрито рядків: {covered} з {total} ({percent})",
+    "missing": "Немає даних про покриття",
+    "empty": "Немає виконуваних рядків"
   }
 };
 export default messages;

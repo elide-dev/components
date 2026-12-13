@@ -157,6 +157,11 @@ const messages: Messages = {
     "skipped": "Ignorés",
     "unreported": "Non signalés",
     "reveal": "Afficher la sélection"
+  },
+  "coverageMeter": {
+    "value": "{covered} lignes couvertes sur {total} ({percent})",
+    "missing": "Couverture indisponible",
+    "empty": "Aucune ligne exécutable"
   }
 };
 export default messages;
