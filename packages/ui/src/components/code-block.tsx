@@ -3,7 +3,7 @@ import type { CodeInsights, CodeLine, InlineDecoration, LineDecoration, LineRang
 import { parseLineRanges, parseNotations } from "../lib/notations";
 import { cn, keyed } from "../lib/utils";
 import { formatMessage } from "../i18n/format";
-import { useMessages } from "../i18n/context";
+import { useCodeMessages } from "../i18n/context";
 import { CodeLines, type CodeAnnotationBadge, type CodeFold } from "./code-lines";
 import { CodeSurface, CodeSurfaceTitleBar } from "./code-surface";
 import { CodeSurfaceActions } from "./code-surface-actions";
@@ -252,7 +252,7 @@ interface BodyProps {
 }
 
 function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLines, annotations, label, children, editor, active = true }: BodyProps) {
-  const m = useMessages().codeBlock;
+  const m = useCodeMessages().codeBlock;
   const lines = useHighlightedLines(file.code, file.lang, file.lines, active && children == null);
   const [expandedFolds, setExpandedFolds] = React.useState<ReadonlySet<string>>(() => new Set());
   const [expanded, setExpanded] = React.useState(false);
@@ -522,7 +522,7 @@ function FileTabs({ files, active, id, label, onSelect }: { files: PreparedFile[
 
 /** Status bar: file, encoding, language and line count. */
 function StatusBar({ file }: { file: PreparedFile }) {
-  const m = useMessages().codeBlock;
+  const m = useCodeMessages().codeBlock;
   return (
     <div data-slot="code-block-status" className="flex min-h-[1.875rem] flex-wrap items-center border-t font-mono text-[0.6875rem] font-semibold" style={codeSurfaceElevStyle}>
       {file.name ? (
@@ -568,7 +568,7 @@ export function CodeBlock({
   onCodeChange,
   onRun,
 }: CodeBlockProps) {
-  const m = useMessages();
+  const m = useCodeMessages();
   const reactId = React.useId();
   const { legacyTerminal, lineNumbers, statusBar, grammar } = variantDefaults(variant, lineNumbersProp, statusBarProp, lang);
   const [wrapChoice, setWrapped] = React.useState(wrap === true);

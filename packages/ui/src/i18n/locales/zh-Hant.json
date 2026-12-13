@@ -138,5 +138,13 @@
     "important": "重要",
     "warning": "警告",
     "caution": "小心"
+  },
+  "benchmarkComparison": {
+    "baseline": "基準",
+    "candidate": "候選",
+    "improved": "改善 {percent}",
+    "regressed": "退步 {percent}",
+    "unchanged": "無變化",
+    "unavailable": "無法計算相對變化"
   }
 }

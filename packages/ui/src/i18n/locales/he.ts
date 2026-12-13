@@ -140,6 +140,14 @@ const messages: Messages = {
     "important": "חשוב",
     "warning": "אזהרה",
     "caution": "זהירות"
+  },
+  "benchmarkComparison": {
+    "baseline": "ערך בסיס",
+    "candidate": "מועמד",
+    "improved": "שיפור של {percent}",
+    "regressed": "נסיגה של {percent}",
+    "unchanged": "ללא שינוי",
+    "unavailable": "השינוי היחסי אינו זמין"
   }
 };
 export default messages;

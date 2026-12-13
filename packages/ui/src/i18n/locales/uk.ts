@@ -140,6 +140,14 @@ const messages: Messages = {
     "important": "Важливо",
     "warning": "Попередження",
     "caution": "Обережно"
+  },
+  "benchmarkComparison": {
+    "baseline": "Базове значення",
+    "candidate": "Кандидат",
+    "improved": "Покращення на {percent}",
+    "regressed": "Погіршення на {percent}",
+    "unchanged": "Без змін",
+    "unavailable": "Відносна зміна недоступна"
   }
 };
 export default messages;

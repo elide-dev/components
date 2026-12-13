@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn, keyed } from "../lib/utils";
 import { formatMessage } from "../i18n/format";
-import { useMessages } from "../i18n/context";
+import { useCodeMessages } from "../i18n/context";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 
 export interface CodeSampleProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -29,7 +29,7 @@ function childLabel(child: React.ReactElement, index: number, m: { code: string;
  * set of code surfaces), below, beside, or as tabs.
  */
 export function CodeSample({ layout = "below", labels, children, className, ...props }: CodeSampleProps) {
-  const m = useMessages().codeSample;
+  const m = useCodeMessages().codeSample;
   const items = React.Children.toArray(children).filter(React.isValidElement);
 
   if (layout === "tabs") {

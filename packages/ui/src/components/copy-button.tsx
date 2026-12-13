@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "../lib/utils";
-import { useMessages } from "../i18n/context";
+import { useCodeMessages } from "../i18n/context";
 
 /**
  * CopyButton — copies `value` to the clipboard, flips to a check for 1.5s.
@@ -22,7 +22,7 @@ export function CopyButton({
   copyLabel?: string;
   copiedLabel?: string;
 }) {
-  const m = useMessages();
+  const m = useCodeMessages();
   const [copied, setCopied] = React.useState(false);
   const resetTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const mounted = React.useRef(false);

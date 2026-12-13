@@ -140,6 +140,14 @@ const messages: Messages = {
     "important": "Importante",
     "warning": "Advertencia",
     "caution": "Precaución"
+  },
+  "benchmarkComparison": {
+    "baseline": "Referencia",
+    "candidate": "Candidato",
+    "improved": "Mejora del {percent}",
+    "regressed": "Empeora un {percent}",
+    "unchanged": "Sin cambios",
+    "unavailable": "Variación relativa no disponible"
   }
 };
 export default messages;
