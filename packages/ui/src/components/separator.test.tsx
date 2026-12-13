@@ -46,6 +46,14 @@ describe("Separator", () => {
     expect(handled).toBe(true);
   });
 
+  it("lets forwarded DOM attributes override the plain divider defaults", () => {
+    render(<Separator role="toolbar" aria-orientation="vertical" data-slot="tools" />);
+    const node = screen.getByRole("toolbar");
+    expect(node).toHaveAttribute("data-slot", "tools");
+    expect(node).toHaveAttribute("aria-orientation", "vertical");
+    expect(node).toHaveAttribute("data-orientation", "horizontal");
+  });
+
   it("composes a custom host with orientation and consumer overrides", () => {
     render(<Separator orientation="vertical" className="bg-card" render={<span className="custom" />} />);
     const node = screen.getByRole("separator");

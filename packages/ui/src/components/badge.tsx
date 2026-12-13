@@ -3,7 +3,10 @@ import { type VariantProps } from "class-variance-authority";
 import { variantClasses } from "../lib/utils";
 import { badgeVariants } from "./badge-variants";
 
-const classesFor = variantClasses(badgeVariants);
+// Both stock font sizes supply their own line height. A null size opts out.
+const classesFor = variantClasses(badgeVariants, (classes, _variant, size = "md") =>
+  size === "sm" || size === "md" ? classes.replace(" leading-none ", " ") : classes,
+);
 
 /**
  * Badge — leaf primitive. Includes the API-reference status tones

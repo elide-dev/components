@@ -16,6 +16,16 @@ describe("Badge", () => {
     expect(container.querySelector("span > span.bg-current")).toBeInTheDocument();
   });
 
+  it("matches the full Tailwind merge for every built-in variant and size", () => {
+    const { container, rerender } = render(<Badge />);
+    for (const variant of ["neutral", "primary", "supported", "partial", "missing", undefined, null] as const) {
+      for (const size of ["sm", "md", undefined, null] as const) {
+        rerender(<Badge variant={variant} size={size} />);
+        expect(container.firstElementChild?.className).toBe(cn(badgeVariants({ variant, size })));
+      }
+    }
+  });
+
   it("resolves each size and tone independently of neighboring overrides", () => {
     const { container } = render(
       <>
