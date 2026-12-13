@@ -60,6 +60,11 @@ radii, type. See the package README.
 | `StatStrip` | **done** | `stats: {value,label}[]`, `columns` maximum; container-aware wrapping | API landing metrics |
 | `Sparkline` | **done** | Ordered values, null gaps, accessible label and optional reference | Inline trends |
 | `BenchmarkComparison` | **done** | Paired rows, unit and preferred direction | Benchmark reports |
+| `BenchmarkRace` | **done** | Paired durations or fixed throughput batches, shared playback and static values | Benchmark reports |
+| `PackageCoordinate` | **done** | Verbatim Package URL, native coordinate, resolution and evidence links | Dependency reports |
+| `TestHistoryMatrix` | **done** | Paged cases and runs, duration, flake counts and attempt logs | Test history |
+| `TraceWaterfall` | **done** | Nested intervals, zoom and explicit log IDs | Requests and builds |
+| `BinaryFootprintTreemap` | **done** | Byte-weighted hierarchy, exact rows and per-build deltas | Native images |
 | `TestGrid` | **done** | Outcome filters, packed cells and exact rows by observation ID | Test run triage |
 | `SourceInspector` | **done** | Versioned excerpts, marked ranges and return to a mounted report | Test and coverage inspection |
 | `CoverageTreemap` | **done** | Directory drill-down, weighted tiles and ranked file meters | Line coverage |

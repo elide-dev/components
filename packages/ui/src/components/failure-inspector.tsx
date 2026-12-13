@@ -9,6 +9,7 @@ export interface TestAttempt {
   label: string;
   outcome: TestOutcome;
   log?: string;
+  logLink?: { href: string; label: string };
   expected?: string;
   actual?: string;
 }
@@ -17,6 +18,8 @@ export interface TestObservation {
   /** Immutable run key including build and suite revision. */
   runId: string;
   runLabel: string;
+  /** Original attempt duration, when reported. */
+  durationMs?: number;
   /** Exact original observation. The ID must distinguish case modes. */
   result: TestResult;
   original: Omit<TestAttempt, "outcome">;
@@ -49,6 +52,7 @@ function Evidence({ observation, labels }: {
         <OutcomeBadge outcome={result.outcome} />
         <bdi className="font-semibold text-foreground">{result.label}{result.detail && ` · ${result.detail}`}</bdi>
         <bdi className="font-mono text-xs">{runLabel}</bdi>
+        {observation.durationMs != null && <span>{observation.durationMs + " ms"}</span>}
       </div>
       {observation.sourceHref && (
         <a href={observation.sourceHref} className="font-mono text-xs underline underline-offset-2">
@@ -81,6 +85,7 @@ function Evidence({ observation, labels }: {
           </dl>
         )}
         {attempt.log && <pre dir="ltr" className="max-h-44 overflow-auto rounded-md bg-muted p-3 text-xs leading-5 whitespace-pre-wrap text-foreground" tabIndex={0}>{attempt.log}</pre>}
+        {attempt.logLink && <a className="text-primary-emphasis underline" href={attempt.logLink.href}>{attempt.logLink.label}</a>}
       </div>
     </div>
   );
