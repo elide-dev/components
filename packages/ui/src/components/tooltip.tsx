@@ -3,7 +3,7 @@ import { IslandContext } from "./island-context";
 import { useLocale } from "../i18n/locale-context";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 
-import { cn } from "../lib/utils"
+import { mergeClassName } from "../lib/utils"
 
 function TooltipProvider({
   delay = 0,
@@ -53,7 +53,7 @@ function TooltipContent({
           data-slot="tooltip-content"
           lang={language} dir={direction}
           data-eld-motion="popup"
-          className={cn(
+          className={mergeClassName(
             "z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md border bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md has-data-[slot=kbd]:pe-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm",
             className
           )}

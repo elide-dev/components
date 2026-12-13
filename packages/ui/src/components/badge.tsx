@@ -1,7 +1,9 @@
 import * as React from "react";
 import { type VariantProps } from "class-variance-authority";
-import { cn } from "../lib/utils";
+import { variantClasses } from "../lib/utils";
 import { badgeVariants } from "./badge-variants";
+
+const classesFor = variantClasses(badgeVariants);
 
 /**
  * Badge — leaf primitive. Includes the API-reference status tones
@@ -16,7 +18,7 @@ export interface BadgeProps
 
 export function Badge({ className, variant, size, dot, children, ...props }: BadgeProps) {
   return (
-    <span className={cn(badgeVariants({ variant, size }), className)} {...props}>
+    <span className={classesFor(variant, size, className)} {...props}>
       {dot ? <span className="h-1.5 w-1.5 rounded-full bg-current" /> : null}
       {children}
     </span>
