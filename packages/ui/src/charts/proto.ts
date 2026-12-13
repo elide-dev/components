@@ -1,30 +1,30 @@
 /** Optional wire boundary. Do not re-export from the component entry point. */
 import { create, fromJson, fromJsonString, toJson, ScalarType, type MessageJsonType, type DescMessage, type MessageShape } from "@bufbuild/protobuf";
-import { ChartPropsSchema, ChartValueSchema } from "./gen/elide/components/v1/chart_pb";
+import { ChartPropsSchema, ChartValueSchema } from "../contracts/gen/elide/components/v1/chart_pb";
 import type { ChartProps } from "../lib/chart";
-export * from "./gen/elide/components/v1/chart_pb";
+export * from "../contracts/gen/elide/components/v1/chart_pb";
 
-import { LineChartPropsSchema, AreaChartPropsSchema, SparklinePropsSchema, TrendDetailPropsSchema } from "./gen/elide/components/v1/trend_pb";
+import { LineChartPropsSchema, AreaChartPropsSchema, SparklinePropsSchema, TrendDetailPropsSchema } from "../contracts/gen/elide/components/v1/trend_pb";
 import type { LineChartProps } from "../components/line-chart";
 import type { AreaChartProps } from "../components/area-chart";
 import type { SparklineProps } from "../components/sparkline";
 import type { TrendDetailProps } from "../components/trend-detail";
-export * from "./gen/elide/components/v1/trend_pb";
+export * from "../contracts/gen/elide/components/v1/trend_pb";
 
-import { BarChartPropsSchema, BenchmarkComparisonPropsSchema, ReleaseComparisonPropsSchema } from "./gen/elide/components/v1/bar_pb";
+import { BarChartPropsSchema, BenchmarkComparisonPropsSchema, ReleaseComparisonPropsSchema } from "../contracts/gen/elide/components/v1/bar_pb";
 import type { BarChartProps } from "../components/bar-chart";
 import type { BenchmarkComparisonProps } from "../components/benchmark-comparison";
 import type { ReleaseComparisonProps } from "../components/release-comparison";
-export * from "./gen/elide/components/v1/bar_pb";
+export * from "../contracts/gen/elide/components/v1/bar_pb";
 
-import { PieChartPropsSchema } from "./gen/elide/components/v1/pie_pb";
+import { PieChartPropsSchema } from "../contracts/gen/elide/components/v1/pie_pb";
 import type { PieChartProps } from "../components/pie-chart";
-export * from "./gen/elide/components/v1/pie_pb";
+export * from "../contracts/gen/elide/components/v1/pie_pb";
 
-import { UsageReportPropsSchema } from "./gen/elide/components/v1/usage_pb";
+import { UsageReportPropsSchema } from "../contracts/gen/elide/components/v1/usage_pb";
 import { calendarDay, invalidPeriod } from "../lib/usage-period";
 import type { UsageReportProps } from "../components/usage-report";
-export * from "./gen/elide/components/v1/usage_pb";
+export * from "../contracts/gen/elide/components/v1/usage_pb";
 
 export const chartSchemas = {
   Chart: ChartPropsSchema,

@@ -1,0 +1,356 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/bar.proto";
+import "elide/components/v1/chart.proto";
+import "elide/components/v1/code.proto";
+import "elide/components/v1/common.proto";
+
+// Findings belong to a report. Their IDs survive sorting and filtering.
+enum FindingSeverity {
+  FINDING_SEVERITY_UNSPECIFIED = 0;
+  FINDING_SEVERITY_ERROR = 1;
+  FINDING_SEVERITY_WARNING = 2;
+  FINDING_SEVERITY_NOTE = 3;
+}
+
+enum FindingStatus {
+  FINDING_STATUS_UNSPECIFIED = 0;
+  FINDING_STATUS_NEW = 1;
+  FINDING_STATUS_EXISTING = 2;
+  FINDING_STATUS_RESOLVED = 3;
+}
+
+message FindingLocation {
+  string path = 1;
+  // One-based inclusive source lines. Omit end_line for a single line.
+  uint32 line = 2;
+  optional uint32 end_line = 3;
+  string message = 4;
+}
+
+message FindingLocationList {
+  repeated FindingLocation items = 1;
+}
+
+message AnalysisFinding {
+  string id = 1;
+  FindingSeverity severity = 2;
+  FindingStatus status = 3;
+  string tool = 4;
+  string rule = 5;
+  string path = 6;
+  // One-based inclusive primary location.
+  uint32 line = 7;
+  optional uint32 end_line = 8;
+  string message = 9;
+  FindingLocationList related = 10;
+}
+
+message AnalysisFindingList {
+  repeated AnalysisFinding items = 1;
+}
+
+message AnalysisLabels {
+  string error = 1;
+  string warning = 2;
+  string note = 3;
+  string new = 4;
+  string existing = 5;
+  string resolved = 6;
+  string all = 7;
+  string tool = 8;
+  string severity = 9;
+  string sort = 10;
+  string priority = 11;
+  string file = 12;
+  string rule = 13;
+  string missing = 14;
+  string clean = 15;
+  string partial = 16;
+  string empty = 17;
+  string reveal = 18;
+  string results = 19;
+}
+
+message AnalysisFindingsProps {
+  // Omission represents a missing report (null). An empty list is a clean scan.
+  AnalysisFindingList findings = 1 [(null_if_absent) = true];
+  // Truncated uploads may have an unknown total.
+  optional bool partial = 2;
+  optional uint32 total = 3;
+  AnalysisLabels labels = 4 [(required_prop) = true];
+  NullableString selected_id = 5;
+  // Required host action receiving the selected observation ID.
+  HostBinding on_select = 6 [(required_prop) = true];
+  optional string class_name = 7;
+}
+
+// Maps to the ordered [low, high] tuple in the run's measurement unit.
+message BenchmarkInterval {
+  double low = 1;
+  double high = 2;
+}
+
+message BenchmarkRun {
+  string revision = 1;
+  // Comparable machine and OS identity.
+  string platform = 2;
+  string toolchain = 3;
+  uint32 count = 4;
+  ChartValue value = 5;
+  // Optional measured bounds supplied by the producer.
+  BenchmarkInterval interval = 6;
+  optional string samples_href = 7;
+}
+
+message RegressionLabels {
+  string lower = 1;
+  string higher = 2;
+  string samples = 3;
+  string interval = 4;
+  string reproduce = 5;
+  string missing = 6;
+  string platform = 7;
+  string toolchain = 8;
+  string uncertain = 9;
+  string overlap = 10;
+}
+
+// Both runs use the same workload, statistic, unit and interval definition.
+message BenchmarkRegressionProps {
+  string label = 1;
+  string unit = 2;
+  BetterDirection better = 3;
+  BenchmarkRun baseline = 4 [(required_prop) = true];
+  BenchmarkRun candidate = 5 [(required_prop) = true];
+  string range_href = 6;
+  // Display and copy only. The consumer controls execution.
+  string command = 7;
+  RegressionLabels labels = 8 [(required_prop) = true];
+  optional string class_name = 9;
+}
+
+// Counts are nonnegative integers with covered <= total. A zero total means
+// no executable lines. A missing value means coverage was unavailable.
+message CoverageMeterProps {
+  string label = 1;
+  ChartValue covered = 2;
+  ChartValue total = 3;
+  optional string class_name = 4;
+}
+
+message CoverageFile {
+  // Unique repository-relative path using forward slashes.
+  string path = 1;
+  // Same line counts and presence rules as CoverageMeterProps.
+  ChartValue covered = 2;
+  ChartValue total = 3;
+}
+
+message CoverageTreemapProps {
+  string label = 1;
+  repeated CoverageFile files = 2;
+  // Omit for local selection. An explicit null clears the selection.
+  NullableString selected_path = 3;
+  // Host action receiving a repository-relative file path.
+  HostBinding on_select = 4;
+  optional string class_name = 5;
+}
+
+enum SourceSeverity {
+  SOURCE_SEVERITY_UNSPECIFIED = 0;
+  SOURCE_SEVERITY_WARNING = 1;
+  SOURCE_SEVERITY_ERROR = 2;
+}
+
+message SourceMark {
+  // Unique within the source snapshot, even for marks sharing a range.
+  string id = 1;
+  string label = 2;
+  // Absolute, one-based, inclusive line numbers.
+  uint32 start = 3;
+  uint32 end = 4;
+  optional SourceSeverity severity = 5;
+}
+
+message SourceInspection {
+  // Pinned result summary, independent of the active mark.
+  Slot origin = 1 [(required_prop) = true];
+  string path = 2;
+  // Null means unresolved. Never fall back to the current revision.
+  NullableString revision = 3 [(required_prop) = true];
+  // A null excerpt is unavailable. An empty string is a valid empty file.
+  NullableString code = 4 [(required_prop) = true];
+  optional string lang = 5;
+  // First absolute source line of the excerpt. Defaults to one.
+  optional uint32 start_line = 6;
+  CodeInsights insights = 7;
+  repeated SourceMark marks = 8;
+  string active_id = 9;
+}
+
+message SourceInspectorProps {
+  // Omit to show the originating report (null).
+  SourceInspection inspection = 1 [(null_if_absent) = true];
+  // Required host actions receiving a mark ID and returning to the report.
+  HostBinding on_select = 2 [(required_prop) = true];
+  HostBinding on_back = 3 [(required_prop) = true];
+  optional string back_label = 4;
+  // Stable line-link prefix. Omit for an instance-scoped ID.
+  optional string id = 5;
+  Slot children = 6;
+}
+
+message TestGridProps {
+  // IDs distinguish mode and attempt. Release-only case_id is unused.
+  repeated SuiteResult results = 1;
+  string label = 2;
+  // Omit for local selection. An explicit null clears the selection.
+  NullableString selected_id = 3;
+  optional TestOutcome initial_filter = 4;
+  // Host action receiving the observation ID.
+  HostBinding on_select = 5;
+  optional string class_name = 6;
+}
+
+// The original outcome lives on the exact result, independently of retries.
+message OriginalAttempt {
+  string id = 1;
+  string label = 2;
+  optional string log = 3;
+  optional string expected = 4;
+  optional string actual = 5;
+}
+
+message TestAttempt {
+  string id = 1;
+  string label = 2;
+  TestOutcome outcome = 3;
+  optional string log = 4;
+  optional string expected = 5;
+  optional string actual = 6;
+}
+
+message TestAttemptList {
+  repeated TestAttempt items = 1;
+}
+
+// The failure supplies its own origin. The same absolute line and
+// revision rules as SourceInspection apply to this pinned excerpt.
+message TestSource {
+  string path = 1;
+  NullableString revision = 2 [(required_prop) = true];
+  NullableString code = 3 [(required_prop) = true];
+  optional string lang = 4;
+  optional uint32 start_line = 5;
+  CodeInsights insights = 6;
+  repeated SourceMark marks = 7;
+  string active_id = 8;
+}
+
+message TestObservation {
+  // Immutable key identifying both build and suite revision.
+  string run_id = 1;
+  string run_label = 2;
+  // Distinguish strict and default mode even at the same assertion.
+  SuiteResult result = 3 [(required_prop) = true];
+  OriginalAttempt original = 4 [(required_prop) = true];
+  // Same case and snapshot, chronological, unique IDs across all attempts.
+  TestAttemptList retries = 5;
+  optional string source_href = 6;
+  TestSource source = 7;
+}
+
+message FailureLabels {
+  string back = 1;
+  string expected = 2;
+  string actual = 3;
+  string attempts = 4;
+}
+
+message FailureInspectorProps {
+  // Omit to show the originating grid or comparison (null).
+  TestObservation observation = 1 [(null_if_absent) = true];
+  HostBinding on_back = 2 [(required_prop) = true];
+  FailureLabels labels = 3 [(required_prop) = true];
+  Slot children = 4;
+}
+
+message InstallStep {
+  string label = 1;
+  // Trusted, pre-quoted single line. {{name}} and {{version}} are substituted.
+  string command = 2;
+  // Defaults to the shell prompt. An empty string suppresses it in snippets.
+  optional string prompt = 3;
+}
+
+message InstallRecipe {
+  // Unique package manager name and tab synchronization key.
+  string manager = 1;
+  string prerequisites = 2;
+  repeated InstallStep steps = 3;
+  optional string lockfile = 4;
+  // Reversal is separate from the installation sequence.
+  InstallStep removal = 5;
+}
+
+message InstallInstructionsProps {
+  string name = 1;
+  string version = 2;
+  // Working directory is displayed separately from copied commands.
+  string directory = 3;
+  // Supported managers in display order. The first is the static default.
+  repeated InstallRecipe recipes = 4;
+  optional string sync_key = 5;
+  optional string class_name = 6;
+}
+
+// Stale and missing states are derived using the host's clock.
+enum MetricState {
+  METRIC_STATE_UNSPECIFIED = 0;
+  METRIC_STATE_ACTIVE = 1;
+  METRIC_STATE_IDLE = 2;
+  METRIC_STATE_DELAYED = 3;
+  METRIC_STATE_DISCONNECTED = 4;
+}
+
+message MetricSample {
+  double value = 1;
+  // Observation time in Unix milliseconds.
+  double at = 2;
+}
+
+message MetricLabels {
+  string active = 1;
+  string idle = 2;
+  string delayed = 3;
+  string disconnected = 4;
+  string stale = 5;
+  string missing = 6;
+  string last_known = 7;
+}
+
+// Inline sparkline inputs in the same unit as the readout.
+message MetricTrend {
+  repeated ChartValue values = 1;
+  string label = 2;
+  optional double reference = 3;
+}
+
+message MetricReadoutProps {
+  string label = 1;
+  string unit = 2;
+  // Omit for null when no sample is available.
+  MetricSample sample = 3 [(null_if_absent) = true];
+  optional double limit = 4;
+  // Observation clock in Unix milliseconds, including during replay.
+  double now = 5;
+  // Freshness duration in milliseconds.
+  double stale_after = 6;
+  MetricState state = 7;
+  MetricLabels labels = 8 [(required_prop) = true];
+  MetricTrend trend = 9;
+  optional string class_name = 10;
+}

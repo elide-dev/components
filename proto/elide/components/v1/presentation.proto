@@ -1,0 +1,228 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/common.proto";
+import "elide/components/v1/navigation.proto";
+
+enum LogoForm {
+  LOGO_FORM_UNSPECIFIED = 0;
+  LOGO_FORM_FULL = 1;
+  LOGO_FORM_SQUARE = 2;
+}
+
+enum LogoVariant {
+  LOGO_VARIANT_UNSPECIFIED = 0;
+  LOGO_VARIANT_MONO = 1;
+  LOGO_VARIANT_GRADIENT = 2;
+  LOGO_VARIANT_BLEND = 3;
+}
+
+enum LogoFormat {
+  LOGO_FORMAT_UNSPECIFIED = 0;
+  LOGO_FORMAT_SVG = 1;
+  LOGO_FORMAT_PNG = 2;
+  LOGO_FORMAT_WEBP = 3;
+  LOGO_FORMAT_AVIF = 4;
+}
+
+enum ButtonVariant {
+  BUTTON_VARIANT_UNSPECIFIED = 0;
+  BUTTON_VARIANT_PRIMARY = 1;
+  BUTTON_VARIANT_GRADIENT = 2;
+  BUTTON_VARIANT_OUTLINE = 3;
+  BUTTON_VARIANT_GHOST = 4;
+  BUTTON_VARIANT_CHANGELOG = 5;
+  BUTTON_VARIANT_NULL = 6;
+}
+
+enum ButtonSize {
+  BUTTON_SIZE_UNSPECIFIED = 0;
+  BUTTON_SIZE_SM = 1;
+  BUTTON_SIZE_MD = 2;
+  BUTTON_SIZE_LG = 3;
+  BUTTON_SIZE_ICON = 4;
+  BUTTON_SIZE_ICON_SM = 5;
+  BUTTON_SIZE_NULL = 6;
+}
+
+enum ButtonType {
+  BUTTON_TYPE_UNSPECIFIED = 0;
+  BUTTON_TYPE_BUTTON = 1;
+  BUTTON_TYPE_SUBMIT = 2;
+  BUTTON_TYPE_RESET = 3;
+}
+
+enum BadgeVariant {
+  BADGE_VARIANT_UNSPECIFIED = 0;
+  BADGE_VARIANT_PRIMARY = 1;
+  BADGE_VARIANT_NEUTRAL = 2;
+  BADGE_VARIANT_SUPPORTED = 3;
+  BADGE_VARIANT_PARTIAL = 4;
+  BADGE_VARIANT_MISSING = 5;
+  BADGE_VARIANT_NULL = 6;
+}
+
+enum BadgeSize {
+  BADGE_SIZE_UNSPECIFIED = 0;
+  BADGE_SIZE_SM = 1;
+  BADGE_SIZE_MD = 2;
+  BADGE_SIZE_NULL = 3;
+}
+
+enum CalloutTone {
+  CALLOUT_TONE_UNSPECIFIED = 0;
+  CALLOUT_TONE_NOTE = 1;
+  CALLOUT_TONE_TIP = 2;
+  CALLOUT_TONE_IMPORTANT = 3;
+  CALLOUT_TONE_WARNING = 4;
+  CALLOUT_TONE_CAUTION = 5;
+}
+
+enum Theme {
+  THEME_UNSPECIFIED = 0;
+  THEME_LIGHT = 1;
+  THEME_DARK = 2;
+}
+
+enum TextDirection {
+  TEXT_DIRECTION_UNSPECIFIED = 0;
+  TEXT_DIRECTION_LTR = 1;
+  TEXT_DIRECTION_RTL = 2;
+}
+
+// Variant and size default to the theme. NULL explicitly clears a variant. The host resolves render and on_click.
+message ButtonProps {
+  optional ButtonVariant variant = 1;
+  optional ButtonSize size = 2;
+  optional bool disabled = 3;
+  optional ButtonType type = 4;
+  optional string id = 5;
+  optional string name = 6;
+  FormValue value = 7;
+  HostBinding on_click = 8;
+  HostReference render = 9;
+  optional string class_name = 10;
+  Slot children = 11;
+}
+
+message BadgeProps {
+  optional BadgeVariant variant = 1;
+  optional BadgeSize size = 2;
+  optional bool dot = 3;
+  optional string class_name = 4;
+  Slot children = 5;
+}
+
+message StatusBadgeProps {
+  ApiStatus status = 1;
+  optional string label = 2;
+  optional BadgeSize size = 3;
+  optional string class_name = 4;
+  Slot children = 5;
+}
+
+// Tone defaults to note. Omit title for the localized tone name.
+message CalloutProps {
+  optional CalloutTone tone = 1;
+  Slot title = 2;
+  optional string class_name = 3;
+  Slot children = 4;
+}
+
+// Columns is one, two or three.
+message CardGridProps {
+  optional uint32 columns = 1;
+  optional string class_name = 2;
+  Slot children = 3;
+}
+
+// Omit prompt for the standard shell prompt. An explicit empty string suppresses it.
+message CopyCommandProps {
+  string command = 1;
+  optional string prompt = 2;
+  optional string label = 3;
+  optional string class_name = 4;
+}
+
+message CopyButtonProps {
+  string value = 1;
+  optional string label = 2;
+  optional string copy_label = 3;
+  optional string copied_label = 4;
+  optional string class_name = 5;
+}
+
+// Height in pixels. Use square form in place of the legacy mark_only flag.
+message ElideLogoProps {
+  optional LogoForm form = 1;
+  optional LogoVariant variant = 2;
+  optional LogoFormat format = 3;
+  optional bool linked = 4;
+  optional double height = 5;
+  optional string title = 6;
+  optional bool decorative = 7;
+  optional string asset_base = 8;
+  optional bool mark_only = 9 [deprecated = true];
+  optional string class_name = 10;
+}
+
+// Omit title for decorative marks.
+message AssistantIconProps {
+  optional string title = 1;
+  TextOrNumber width = 2;
+  TextOrNumber height = 3;
+  optional string class_name = 4;
+}
+
+// SVG dimensions in user units or CSS lengths.
+message BrandArtworkProps {
+  TextOrNumber width = 1;
+  TextOrNumber height = 2;
+  optional string class_name = 3;
+}
+
+// Omitted default theme follows the host system.
+message ThemeProviderProps {
+  optional Theme default_theme = 1;
+  optional string storage_key = 2;
+  Slot children = 3 [(required_prop) = true];
+}
+
+message TranslationMap {
+  map<string, string> items = 1;
+}
+message CatalogMap {
+  map<string, TranslationMap> items = 1;
+}
+
+// Overrides are keyed by component and message. Locale is a BCP 47 language tag.
+message MessagesProviderProps {
+  CatalogMap messages = 1;
+  optional string locale = 2;
+  optional TextDirection direction = 3;
+  optional bool translate_landmarks = 4;
+  Slot children = 5 [(required_prop) = true];
+}
+
+message I18nProviderProps {
+  CatalogMap messages = 1;
+  optional string locale = 2;
+  optional TextDirection direction = 3;
+  optional bool translate_landmarks = 4;
+  Slot children = 5 [(required_prop) = true];
+  optional string class_name = 6;
+}
+
+// A number is a size in pixels. Strings are CSS lengths.
+message DeferredContentProps {
+  TextOrNumber intrinsic_block_size = 1;
+  optional string class_name = 2;
+  Slot children = 3;
+}
+
+// Decorative scroll indicator. The host supplies scroll position.
+message ReadingProgressProps {
+  optional string id = 1;
+  optional string class_name = 2;
+}

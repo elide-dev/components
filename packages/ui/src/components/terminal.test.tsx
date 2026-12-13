@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { fromComponentJson } from "../contracts";
 import { CastRenderer } from "../lib/asciicast";
 import { Terminal } from "./terminal";
 
@@ -123,14 +124,18 @@ describe("Terminal — recordings", () => {
       observe() {} disconnect() {}
     });
     const user = userEvent.setup();
-    render(<Terminal code="$ x" recording={{ cast, poster: "first" }} />);
+    const props = fromComponentJson("Terminal", {
+      code: "$ x",
+      recording: { options: { cast: { source: cast }, poster: { frame: "POSTER_FRAME_FIRST" } } },
+    });
+    render(<Terminal {...props} />);
     const observer = observers.find(entry => !entry.options?.rootMargin)!;
     const report = (visible: boolean) => act(() => observer.callback([{ isIntersecting: !visible, intersectionRatio: visible ? 0 : 1 }, { isIntersecting: visible, intersectionRatio: visible ? 1 : 0 }] as IntersectionObserverEntry[], {} as IntersectionObserver));
     report(false);
-    await user.click(screen.getByRole("button", { name: "Play", exact: true }));
-    expect(screen.getByRole("button", { name: "Play", exact: true })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Play" }));
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
     report(true);
-    expect(screen.getByRole("button", { name: "Pause", exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
   });
 
   it("skips height-probing screens with explicit rows while preserving the transcript", () => {

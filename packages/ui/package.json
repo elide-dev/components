@@ -46,6 +46,10 @@
       "types": "./dist/elements/logo.d.ts",
       "import": "./dist/elements/logo.js"
     },
+    "./proto": {
+      "types": "./dist/contracts/index.d.ts",
+      "import": "./dist/contracts/index.js"
+    },
     "./chart-proto": {
       "types": "./dist/charts/proto.d.ts",
       "import": "./dist/charts/proto.js"

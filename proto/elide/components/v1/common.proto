@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "google/protobuf/descriptor.proto";
+
+// Portable metadata for consumers that expand messages into component props.
+// By default a missing message is omitted so the host can supply its default.
+extend google.protobuf.FieldOptions {
+  bool required_prop = 50100;
+  bool null_if_absent = 50101;
+}
+
+// A local callback identified by the host. Never send executable code.
+message HostBinding {
+  string name = 1;
+}
+
+// Render text, a number or a boolean directly, or look up a local node by key.
+// An empty Slot represents explicit null. Omit the message to inherit a default.
+message Slot {
+  oneof content {
+    string text = 1;
+    double number = 2;
+    bool flag = 3;
+    string binding = 4;
+  }
+}
+
+message NullableString {
+  optional string value = 1;
+}
+
+message StringList {
+  repeated string items = 1;
+}
+
+// Named component or data object resolved by the host, e.g. a custom trigger.
+message HostReference {
+  string name = 1;
+}
+
+message TextOrNumber {
+  oneof value {
+    string text = 1;
+    double number = 2;
+  }
+}
+
+// Values accepted by native buttons and select elements.
+message FormValue {
+  oneof value {
+    string text = 1;
+    double number = 2;
+    StringList multiple = 3;
+  }
+}

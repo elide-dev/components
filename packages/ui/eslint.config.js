@@ -9,7 +9,7 @@ import tseslint from "typescript-eslint";
  * pass catches lint-level issues in the TS/TSX only.
  */
 export default tseslint.config(
-  { ignores: ["dist/**", "src/charts/gen/**"] },
+  { ignores: ["dist/**", "src/contracts/gen/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
