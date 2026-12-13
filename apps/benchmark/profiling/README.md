@@ -130,7 +130,7 @@ sequence for sustained growth. Delayed cleanup, caches and JIT activity can
 move the endpoints even with no leak.
 
 **Server rendering.** The [Tinybench suite](./ssr.mjs) renders the initial
-state of each [shared fixture](../src/primitive-fixtures.tsx) 512 times per
+state of each [shared fixture](../src/primitive-fixtures.tsx) 128 times per
 benchmark with production React on Node. Each render builds fresh elements
 and discards the HTML. Closed overlays primarily exercise their triggers.
 Compare the same primitive across commits since the fixture sizes differ.
@@ -154,7 +154,7 @@ The SSR job summary also reports V8 bytes allocated per render. A separate
 Node process uses the default young-generation collector and reads
 [V8's cumulative allocation counter](https://nodejs.org/api/v8.html#v8getheapstatistics)
 before and after each batch. It warms up once, collects garbage before
-each sample, and reports the median and range of five batch averages.
+each sample, and reports the median and range of five batches of 512 renders.
 Fixed seeds, a fixed 32 MiB semi-space and disabled optimizing compilation
 reduce changes in GC and JIT behavior between runs. Use this to cross-check
 a CodSpeed peak change. A stable allocation rate can coexist with a higher
