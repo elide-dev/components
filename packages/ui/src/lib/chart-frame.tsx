@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { scaleLinear } from "d3-scale";
 import { Table2 } from "lucide-react";
 import { useLocale } from "../i18n/locale-context";
-import { chartColor, formatChartValue, measured, type ChartProps } from "./chart";
+import { chartColor, chartSymbols, formatChartValue, measured, type ChartProps } from "./chart";
 import { createFrameChannel } from "./timing";
 import { cn } from "./utils";
 
@@ -19,8 +19,6 @@ interface FrameProps extends ChartProps {
   normalized?: boolean;
   children: (plot: Plot) => ReactNode;
 }
-
-export const chartSymbols = ["rounded-full", "rotate-45", "", "[clip-path:polygon(50%_0,100%_100%,0_100%)]"];
 
 /** Coordinates in percentages keep labels and line weights independent of the host width. */
 export function ChartFrame({
@@ -102,7 +100,7 @@ export function ChartFrame({
           {series.map((s, i) => (
             <div key={s.id} className="min-w-0">
               <dt className="flex items-center gap-2 text-xs text-muted-foreground wrap-anywhere">
-                <span aria-hidden className={cn("size-2.5 shrink-0 forced-color-adjust-none", chartSymbols[i % 4])}
+                <span aria-hidden className={cn("size-2.5 shrink-0 forced-color-adjust-none", chartSymbols[i % chartSymbols.length])}
                   style={{ backgroundColor: chartColor(s.tone, i) }} />
                 {s.label}
               </dt>

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { BarMark } from "../lib/bar-geometry";
-import { type ChartProps, chartColor, formatChartValue, measured } from "../lib/chart";
-import { ChartFrame, chartSymbols } from "../lib/chart-frame";
+import { type ChartProps, chartColor, chartSymbols, formatChartValue, measured } from "../lib/chart";
+import { ChartFrame } from "../lib/chart-frame";
 import { comparisonScale } from "../lib/comparison-scale";
 import { cn } from "../lib/utils";
 

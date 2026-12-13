@@ -36,6 +36,9 @@ export function measured(value: number | null | undefined): value is number {
   return value != null && Number.isFinite(value);
 }
 
+/** Match plotted points to their legend markers independently of color. */
+export const chartSymbols = ["rounded-full", "rotate-45", "", "[clip-path:polygon(50%_0,100%_100%,0_100%)]"];
+
 const seriesRoles = ["primary", "secondary", "tertiary", "quaternary"] as const;
 
 export function seriesTone(index: number) {
