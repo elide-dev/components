@@ -15,15 +15,21 @@ export function mergeClassName(defaults: string, className: ClassValue) {
 }
 
 /**
- * Reuse the last stock variant in runs of similar controls. Cache only one
- * pair and never keep a caller's className or skip its conflict resolution.
+ * Reuse two stock styles so lists and toggles can alternate between them.
+ * Always resolve caller overrides separately and never retain them.
  */
-export function variantClasses<V, S>(variants: (props: { variant: V; size: S }) => string) {
+export function variantClasses<V, S>(
+  variants: (props: { variant: V; size: S }) => string,
+  resolveDefaults: (classes: string, variant: V, size: S) => string,
+) {
   let last: { variant: V; size: S; classes: string } | undefined;
+  let previous: typeof last;
   return (variant: V, size: S, className?: string) => {
     if (className) return cn(variants({ variant, size }), className);
     if (last && last.variant === variant && last.size === size) return last.classes;
-    const classes = cn(variants({ variant, size }));
+    if (previous && previous.variant === variant && previous.size === size) return previous.classes;
+    const classes = resolveDefaults(variants({ variant, size }), variant, size);
+    previous = last;
     last = { variant, size, classes };
     return classes;
   };

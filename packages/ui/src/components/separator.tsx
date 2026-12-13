@@ -30,11 +30,13 @@ function Separator({
 
   // A plain divider only needs the orientation attributes and DOM props.
   // Keep Base UI's event contract for consumers with custom handlers.
-  const defaults = { role: "separator", "aria-orientation": orientation, "data-slot": "separator" }
   return (
     <div
       data-orientation={orientation}
-      {...mergeProps<"div">(defaults, props)}
+      role="separator"
+      aria-orientation={orientation}
+      data-slot="separator"
+      {...mergeProps<"div">(undefined, props)}
       className={classes}
       style={typeof style === "function" ? style({ orientation }) : style}
     />

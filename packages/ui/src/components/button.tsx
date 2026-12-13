@@ -3,7 +3,15 @@ import { type VariantProps } from "class-variance-authority";
 import { mergeClassName, variantClasses } from "../lib/utils";
 import { buttonVariants } from "./button-variants";
 
-const classesFor = variantClasses(buttonVariants);
+// Resolve just the conflicts in the built-in CVA recipes. The exported
+// buttonVariants and the full Tailwind merge for overrides stay unchanged.
+const classesFor = variantClasses(buttonVariants, (classes, variant, size = "md") => {
+  if (variant === "outline" || variant === "changelog") {
+    classes = classes.replace(" border-transparent ", " ").replace(" before:border-transparent ", " ");
+  }
+  if (size === "lg") classes = classes.replace(" gap-2 ", " ");
+  return size === "sm" || size === "md" || size === "lg" ? classes.replace(" leading-none ", " ") : classes;
+});
 
 /**
  * Button — leaf primitive.

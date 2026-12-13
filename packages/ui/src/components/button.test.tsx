@@ -6,14 +6,27 @@ import { Button } from "./button";
 import { buttonVariants } from "./button-variants";
 
 describe("Button", () => {
-  it("keeps default, explicit and null variants separate when reusing classes", () => {
+  it("matches the full Tailwind merge for every built-in variant and size", () => {
     const { rerender } = render(<Button />);
     const button = screen.getByRole("button");
-    for (const variant of ["outline", "primary", undefined, null] as const) {
-      for (const size of ["lg", "icon", undefined, null] as const) {
+    for (const variant of ["primary", "gradient", "outline", "ghost", "changelog", undefined, null] as const) {
+      for (const size of ["sm", "md", "lg", "icon", "icon-sm", undefined, null] as const) {
         rerender(<Button variant={variant} size={size} />);
         expect(button.className).toBe(cn(buttonVariants({ variant, size })));
       }
+    }
+  });
+
+  it("keeps overrides separate while alternating between stock styles", () => {
+    const { rerender } = render(<Button />);
+    const button = screen.getByRole("button");
+    for (const variant of ["outline", "primary", "outline", "primary"] as const) {
+      const stock = buttonVariants({ variant, size: "lg" });
+      const className = "gap-2 border-transparent text-lg";
+      rerender(<Button variant={variant} size="lg" className={className} />);
+      expect(button.className).toBe(cn(stock, className));
+      rerender(<Button variant={variant} size="lg" />);
+      expect(button.className).toBe(cn(stock));
     }
   });
 
