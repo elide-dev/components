@@ -46,6 +46,24 @@ The examples below assume a workspace app with the imported packages in its depe
 
 Explore [Software Engineering](./apps/storybook/README.md#software-engineering) for coverage reports, test results, benchmark comparisons, and documentation components.
 
+## Package previews
+
+Pull requests from this repository and pushes to `main` publish previews of
+`@elide/ui`, `@elide/elements`, `@elide/brand`, `@elide/tokens` and `@elide/code-core`
+through [pkg.pr.new](https://github.com/stackblitz-labs/pkg.pr.new). Use the
+install command in the **Package previews** workflow summary or the PR comment.
+For example, in a React 19 project with Tailwind CSS 4, replace `COMMIT_SHA`
+with the full commit hash.
+
+```sh
+bun add https://pkg.pr.new/elide-dev/components/@elide/ui@COMMIT_SHA
+```
+
+The UI preview pulls in the other four packages from the same commit. These
+public builds are separate from npm releases. The workspaces stay private.
+To enable publishing, install the [pkg.pr.new GitHub App](https://github.com/apps/pkg-pr-new)
+on this repository.
+
 ## React
 
 Import [`@elide/ui`](./packages/ui/src/index.ts) and process its stylesheet with
