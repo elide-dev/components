@@ -1,7 +1,9 @@
 import * as React from "react";
 import { type VariantProps } from "class-variance-authority";
-import { cn } from "../lib/utils";
+import { mergeClassName, variantClasses } from "../lib/utils";
 import { buttonVariants } from "./button-variants";
+
+const classesFor = variantClasses(buttonVariants);
 
 /**
  * Button — leaf primitive.
@@ -25,11 +27,11 @@ export interface ButtonProps
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, render, children, ...props }, ref) => {
-    const classes = cn(buttonVariants({ variant, size }), className);
+    const classes = classesFor(variant, size, className);
     if (render) {
       return React.cloneElement(
         render,
-        { className: cn(classes, render.props.className as string | undefined), ref, ...props },
+        { className: mergeClassName(classes, render.props.className as string | undefined), ref, ...props },
         children,
       );
     }
