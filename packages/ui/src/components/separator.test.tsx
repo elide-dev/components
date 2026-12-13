@@ -47,11 +47,11 @@ describe("Separator", () => {
   });
 
   it("composes a custom host with orientation and consumer overrides", () => {
-    render(<Separator orientation="vertical" className="bg-primary" render={<span className="custom" />} />);
+    render(<Separator orientation="vertical" className="bg-card" render={<span className="custom" />} />);
     const node = screen.getByRole("separator");
     expect(node.tagName).toBe("SPAN");
     expect(node).toHaveAttribute("aria-orientation", "vertical");
-    expect(node).toHaveClass("custom", "bg-primary");
+    expect(node).toHaveClass("custom", "bg-card");
     expect(node).not.toHaveClass("bg-border");
   });
 

@@ -19,10 +19,10 @@ describe("Button", () => {
 
   it("applies slot classes last and keeps per-button overrides out of the next render", () => {
     const ref = createRef<HTMLButtonElement>();
-    const { rerender } = render(<Button ref={ref} className="px-5 text-lg" render={<button className="px-8" />} />);
+    const { rerender } = render(<Button ref={ref} className="px-5 text-lg" render={<button className="px-3" />} />);
     const button = screen.getByRole("button");
     expect(ref.current).toBe(button);
-    expect(button).toHaveClass("px-8", "text-lg");
+    expect(button).toHaveClass("px-3", "text-lg");
     expect(button).not.toHaveClass("px-5");
     rerender(<Button render={<button />} />);
     expect(button.className).toBe(cn(buttonVariants()));

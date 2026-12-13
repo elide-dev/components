@@ -20,14 +20,14 @@ describe("Badge", () => {
     const { container } = render(
       <>
         <Badge variant="supported" size="sm" />
-        <Badge variant="supported" size="sm" className="px-6" />
+        <Badge variant="supported" size="sm" className="px-4" />
         <Badge variant="supported" size="sm" />
         <Badge variant="missing" size="md" />
       </>,
     );
     const small = cn(badgeVariants({ variant: "supported", size: "sm" }));
     expect(Array.from(container.children, node => node.className)).toEqual([
-      small, cn(small, "px-6"), small, cn(badgeVariants({ variant: "missing", size: "md" })),
+      small, cn(small, "px-4"), small, cn(badgeVariants({ variant: "missing", size: "md" })),
     ]);
   });
 
