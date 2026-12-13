@@ -6,6 +6,9 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "perf": "node profiling/report.mjs",
+    "build:ssr": "bun build src/primitive-fixtures.tsx --target=node --packages=external --production --outfile=.profiles/primitive-fixtures.mjs",
+    "perf:ssr": "bun run build:ssr && NODE_ENV=production node profiling/ssr.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "audit": "lighthouse http://127.0.0.1:4173 --chrome-flags='--headless' --output=json --output-path=./lighthouse.json",
     "test": "bun bundle-check.ts && bun check.mjs && bun platform-check.mjs && bun performance-check.mjs && bun i18n-check.mjs && bun code-check.mjs && bun terminal-alignment-check.mjs",
@@ -18,6 +21,10 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@codecov/vite-plugin": "^2.0.1",
+    "@codspeed/core": "6.1.1",
+    "@codspeed/tinybench-plugin": "6.1.1",
+    "tinybench": "6.2.3",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.2.1",
     "vite": "^8.4.2",

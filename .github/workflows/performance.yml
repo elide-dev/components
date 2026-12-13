@@ -1,0 +1,105 @@
+name: Component performance
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    runs-on: ${{ vars.COMPONENT_PERF_RUNNER || vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      id-token: write # CodSpeed OIDC
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+        with:
+          cache-scope: performance
+      - name: Install pinned Chromium
+        run: node apps/benchmark/node_modules/playwright/cli.js install --with-deps chromium --only-shell
+      - name: Find the latest successful main measurement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          baseline="$RUNNER_TEMP/component-baseline"
+          if run=$(gh run list --workflow performance.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty') &&
+             [ -n "$run" ] &&
+             gh run download "$run" --name component-performance --dir "$baseline" &&
+             [ -f "$baseline/report.json" ]; then
+            echo "PERF_BASELINE=$baseline/report.json" >> "$GITHUB_ENV"
+          else
+            echo "::notice::No main performance baseline available"
+          fi
+      - name: Test measurement and reporting
+        run: node --test apps/benchmark/profiling/metrics.test.mjs
+      - name: Build production consumers and measure Chromium
+        timeout-minutes: 5
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        run: |
+          bun run perf
+          cat apps/benchmark/.profiles/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: component-performance
+          path: |
+            apps/benchmark/.profiles/report.json
+            apps/benchmark/.profiles/summary.md
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
+      - name: Publish measured Chromium durations to CodSpeed
+        uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
+        env:
+          # The browser has already run. Profiling the reporter adds no data.
+          CODSPEED_PROFILER_ENABLED: "false"
+        with:
+          mode: walltime
+          run: node apps/benchmark/profiling/codspeed.mjs
+
+  # The memory instrument tunes the host kernel. Keep it off shared runners.
+  ssr-memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write # CodSpeed OIDC
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+        with:
+          cache-scope: performance-memory
+      - name: Build UI and production SSR fixtures
+        run: |
+          bun run build --filter=@elide/ui
+          bun run --cwd apps/benchmark build:ssr
+      - name: Measure primitive SSR memory with CodSpeed
+        uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
+        env:
+          NODE_ENV: production
+        with:
+          mode: memory
+          run: node apps/benchmark/profiling/ssr.mjs

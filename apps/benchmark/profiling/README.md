@@ -1,4 +1,126 @@
-# Rendering profiles
+# Production consumer performance
+
+Run from the repository root with the pinned Node and Bun versions and a frozen install.
+
+```sh
+node apps/benchmark/node_modules/playwright/cli.js install chromium --only-shell
+bun run perf --primitives  # Tier 1 browser cases, per-family JS and public CSS
+bun run perf               # Also run the page scenarios and larger bundles
+bun run build --filter=@elide/ui && bun run --cwd apps/benchmark perf:ssr  # SSR smoke test
+```
+
+The [performance workflow](../../../.github/workflows/performance.yml) runs this on
+PRs, pushes to main and manual dispatch. The browser build and measurement
+step and the parallel SSR memory job each have a five-minute limit. Browser
+setup, artifact transfer and CodSpeed walltime publication run separately.
+The summary records the time spent in the runner after the initial Turbo
+build. The job compares with the most recent successful main push. The first run establishes a baseline. Download
+`component-performance` for the Markdown summary and full `report.json` (90 days).
+To compare locally, point `PERF_BASELINE` at an absolute path to an earlier report.
+Results go to `apps/benchmark/.profiles/`. Set `PERF_ROUNDS=1` for a smoke test.
+Keep seven rounds for comparisons.
+
+## Consumer sizes
+
+Each [shipped Tier 1 family](../src/primitive-names.ts) gets its own minified
+Vite production build from its public `@elide/ui/components/*` entry. This
+includes all exports in the family, such as DialogTrigger and DialogContent
+for Dialog. Each [additional entry](./consumers) also builds in isolation. The JS
+entries retain their named exports and externalize React, React DOM and their
+subpaths. The handbook includes the framework and its own application styles.
+
+| Entry | What ships |
+| --- | --- |
+| core | Badge, Button, Callout, CopyCommand, Separator and Switch |
+| charts | Area, bar, line and pie charts plus Sparkline |
+| docs | CodeBlock, CommandPalette, TableOfContents and Terminal |
+| all | All runtime exports of `@elide/ui`, built for both ES2022 and ESNext |
+| styles | Compiled `@elide/ui/styles.css` including tokens and Tailwind utilities |
+| platform, code-surface | Independent public CSS imports, already included in styles |
+| handbook | [Production hydration entry](../src/performance.tsx) including React and CSS |
+
+ES2022 is the default target. Each JS response is counted once per build.
+Initial JS follows static imports transitively. Async JS is the sum of remaining
+chunks across all possible lazy paths. Compression is per file. CSS is separate
+and non-code assets such as fonts have their own raw `assetBytes` count. These
+profiles overlap, so avoid adding rows across builds. Codecov receives each
+build under a distinct `ui-*` bundle name when CI has `CODECOV_TOKEN`. Local and
+secretless builds exercise the plugin in dry-run mode.
+
+## Chromium workloads
+
+Playwright serves the production build at 1440 × 1000. Each [primitive
+workload](../src/primitives.tsx) uses a fresh page with reduced motion. A
+round mounts the control and changes state three times, allowing four frames
+per state. The fixture checks each state and unmounts between rounds. CPU and
+heap measurements cover mount through the final active state. Four unreported
+warmup rounds precede seven measured rounds and two separate trace rounds.
+
+| Primitive | Work per round |
+| --- | --- |
+| Button, Badge, Separator | Update 32 copies of one primitive. Change variant and disabled state, status and dot, or orientation. |
+| Switch, Accordion, Tabs | Click to change checked state, expansion or selected panel. |
+| NativeSelect | Change the selected value among 24 options. |
+| ScrollArea | Scroll between the beginning and end region of 160 rows. |
+| Select, Tooltip, Popover, AnchoredPopover, DropdownMenu, NavigationMenu, Dialog, Sheet | Open, close and reopen via controlled props. Check the portaled content after each change. |
+
+The full run also covers the existing page scenarios. The scroll driver traverses
+80 sections, command navigation moves through 90 of 250 commands and selects
+the highlighted item, and the line chart receives 120 pointer moves across three
+series. Each workload checks its final UI state. A first pass warms the browser.
+Each subsequent pass navigates afresh and waits for fonts and two frames.
+
+| Signal | Measurement window |
+| --- | --- |
+| Render phase | Two traces per primitive or one per page scenario. Complete Chromium `AnimationFrame::Render` slices on the marked renderer thread between the driver marks. |
+| Frame interval | Time between consecutive animation callbacks in the interaction loop. The summary reports p95 and the fraction over 25 ms. |
+| CPU and tasks | Chromium main-thread `ThreadTime` and `TaskDuration` deltas over the entire driver, including palette open and close. Script, style and layout overlap task time. |
+| Instructions | Linux `perf stat` counts retired user-mode instructions on that renderer thread across the driver and metric reads. A short trace locates its TID before measurement. |
+| Memory | JS heap after forced GC and change from pre-driver GC. The raw report also records DOM node and listener changes. |
+
+The [CodSpeed walltime integration](./codspeed.mjs) publishes the distributions
+of render durations and frame intervals using the Node SDK. The repository must
+be connected to CodSpeed. CPU, instruction counts and browser memory keep their native
+units in GitHub Actions. A Linux runner needs `perf`, hardware counters and
+permission to profile its own children. Missing counters produce `n/a`.
+Use the repository variable `COMPONENT_PERF_RUNNER` for a consistent runner
+with counter access. Check instruction spread before interpreting small changes.
+JIT tiering, garbage collection and coalesced input can change the work per run.
+
+Browser deltas require matching CPU model, platform, Chromium version and round
+count. Bump the report version when changing workloads or metric definitions.
+These results are informational. Render phases and callback intervals exclude
+parts of the display pipeline. Heap changes can include one-time caches.
+For performance decisions follow the [acceptance contract](../../../docs/performance-gates.md)
+and reproduce on a quiet host with the same browser and hardware.
+
+## Memory
+
+**Chromium retention.** The first heap table measures the mounted state. The
+retention table compares an empty React root after warmup with the empty root
+after the last measured round. Each reset removes the component tree, clears
+timing marks and waits two frames. We force GC before reading the JS heap,
+DOM node, event listener and document counters. The JSON field
+`browser.results.<primitive>.unmounted` includes the baseline and every
+subsequent checkpoint, eight entries at the default seven rounds. Check the
+sequence for sustained growth. Delayed cleanup, caches and JIT activity can
+move the endpoints even with no leak.
+
+**Server rendering.** The [Tinybench suite](./ssr.mjs) renders the initial
+state of each [shared fixture](../src/primitive-fixtures.tsx) 32 times per
+benchmark with production React on Node. Each render builds fresh elements
+and discards the HTML. Closed overlays primarily exercise their triggers.
+Compare the same primitive across commits since the fixture sizes differ.
+
+[CodSpeed memory](https://codspeed.io/docs/instruments/memory/index) tracks
+native allocations and peak resident memory in the Node process. V8 can
+reuse allocated pages across many JS objects. Browser interactions, portals
+and teardown are covered by Chromium. CI uses a dedicated GitHub-hosted Linux
+runner because the memory instrument can temporarily change host-wide swap
+and huge page settings. The local `perf:ssr` command exercises all cases
+without enabling kernel instrumentation or uploading data.
+
+## Manual rendering profiles
 
 Use the production `/performance.html` fixture to compare changes through the
 official [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp).
@@ -61,8 +183,7 @@ scroll interactions on representative devices.
 
 `performance-check.mjs` runs with the benchmark's normal test command in CI.
 It asserts stable geometry, scroll-spy behavior after layout changes, filtering,
-selection, and focus. Timing comparisons stay local because noisy millisecond
-thresholds would make CI unreliable.
+selection, and focus. Use the automated measurements above to identify changes to investigate locally.
 
 ## November 6, 2026 measurements
 

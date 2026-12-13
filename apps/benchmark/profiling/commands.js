@@ -1,4 +1,4 @@
-(async function () {
+(async function (verify = false) {
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
   scrollTo(0, 0);
   await frame();
@@ -27,11 +27,13 @@
   performance.mark("eld:commands:end");
   performance.measure("eld:commands", "eld:commands:start", "eld:commands:end");
   input.dispatchEvent(new KeyboardEvent("keydown", {
-    key: "Escape", bubbles: true, cancelable: true,
+    key: verify ? "Enter" : "Escape", bubbles: true, cancelable: true,
   }));
   for (let i = 0; i < 20; i++) await frame();
   return {
     frames: intervals.length,
+    selected: document.querySelector("[data-testid=performance-selection]").textContent,
+    intervals,
     over25ms: intervals.filter(interval => interval > 25).length,
     maxFrameMs: Math.max(...intervals),
   };

@@ -158,6 +158,10 @@ table of contents for accessible navigation.
 
 ## Performance example
 
+Run `bun run perf` to measure standalone production JS and CSS, frame timing,
+CPU, retired instructions where supported, and post-GC heap. See the
+[consumer profiles and CI results](../apps/benchmark/profiling/README.md).
+
 `apps/benchmark` is a prerendered production consumer covering buttons, tabs,
 dialogs, switches, cards, accordions, and copy controls. Its initial content is
 available before JavaScript executes. `/platform.html` exercises container
