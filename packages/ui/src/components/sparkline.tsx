@@ -1,6 +1,7 @@
 import { scaleLinear } from "d3-scale";
-import { line } from "d3-shape";
 import type { ComponentProps } from "react";
+import { areaPath, linePath, valueExtent } from "../lib/line-geometry";
+import { measured } from "../lib/chart";
 import { cn } from "../lib/utils";
 
 export interface SparklineProps extends Omit<ComponentProps<"svg">, "values" | "children"> {
@@ -10,45 +11,48 @@ export interface SparklineProps extends Omit<ComponentProps<"svg">, "values" | "
   label: string;
   /** Optional horizontal guide, included in the value domain. */
   reference?: number;
-}
-
-function measured(value: number | null | undefined): value is number {
-  return value != null && Number.isFinite(value);
+  /** Lines fit the observed range. Filled marks and bars also include zero. */
+  variant?: "line" | "area" | "bar";
 }
 
 /** Static, inline trend. Place the latest value and unit alongside the plot. */
-export function Sparkline({ values, label, reference, className, ...props }: SparklineProps) {
-  let min = measured(reference) ? reference : Infinity;
-  let max = measured(reference) ? reference : -Infinity;
-  const markers: number[] = [];
-  values.forEach((value, i) => {
-    if (!measured(value)) return;
-    min = Math.min(min, value);
-    max = Math.max(max, value);
-    // Mark the current sample and any isolated observations, never a stale endpoint.
-    if (i === values.length - 1 || (!measured(values[i - 1]) && !measured(values[i + 1]))) {
-      markers.push(i);
-    }
-  });
-
+export function Sparkline({ values, label, reference, variant = "line", className, ...props }: SparklineProps) {
+  const [low, high] = valueExtent([values], reference) ?? [0, 1];
   const x = scaleLinear([0, values.length - 1], [3, 117]);
-  const y = scaleLinear([min, max], [29, 3]);
-  const path = line<number | null>()
-    .defined(measured)
-    .x((_, i) => x(i))
-    .y(value => y(value!))(values);
+  const y = scaleLinear(variant === "line" ? [low, high] : [Math.min(0, low), Math.max(0, high)], [29, 3]);
+  const path = variant !== "bar" && linePath(values, x, y);
+  const fill = variant === "area" && areaPath(values, x, y);
+  const slot = 114 / Math.max(1, values.length);
+  const width = Math.min(12, slot * 0.76);
 
   return (
     <svg viewBox="0 0 120 32" width={120} height={32}
-      className={cn("inline-block align-middle text-[var(--primary-emphasis)]", className)}
+      className={cn("inline-block align-middle text-[var(--chart-primary)]", className)}
       {...props} role="img" aria-label={label}>
       <title>{label}</title>
+      {fill && <path d={fill} fill="currentColor" fillOpacity={0.16} />}
+      {variant !== "line" && low < 0 && high > 0 &&
+        <line x1={0} x2={120} y1={y(0)} y2={y(0)} className="stroke-muted-foreground" />}
       {measured(reference) && (
         <line x1={0} x2={120} y1={y(reference)} y2={y(reference)}
           className="stroke-muted-foreground" strokeDasharray="3 3" />
       )}
       {path && <path d={path} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />}
-      {markers.map(i => <circle key={i} cx={x(i)} cy={y(values[i]!)} r={2.5} fill="currentColor" />)}
+      {values.map((value, i) => {
+        if (!measured(value)) return null;
+        if (variant === "bar") {
+          const left = 3 + slot * (i + 0.5) - width / 2;
+          return value === 0
+            ? <line key={i} x1={left} x2={left + width} y1={y(0)} y2={y(0)} stroke="currentColor" />
+            : <rect key={i} x={left} y={Math.min(y(0), y(value))} width={width}
+              height={Math.abs(y(0) - y(value))} rx={0.7} fill="currentColor" />;
+        }
+        // Mark the current sample and any isolated observations, never a stale endpoint.
+        if (i === values.length - 1 || (!measured(values[i - 1]) && !measured(values[i + 1]))) {
+          return <circle key={i} cx={x(i)} cy={y(value)} r={2.5} fill="currentColor" />;
+        }
+        return null;
+      })}
     </svg>
   );
 }

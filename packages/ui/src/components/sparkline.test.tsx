@@ -27,3 +27,16 @@ it("keeps reference and data on the same scale, even with no valid observations"
     expect(container.querySelector("path, circle, line")).toBeNull();
   }
 });
+
+it("fills separate areas down to zero and preserves holes in signed mini bars", () => {
+  const { container, rerender } = render(<Sparkline values={[1, 2, null, 1, 2]} label="Transfer" variant="area" />);
+  const fill = container.querySelector('path[fill="currentColor"]');
+  expect(fill).toHaveAttribute("d", "M3,16L31.5,3L31.5,29L3,29ZM88.5,16L117,3L117,29L88.5,29Z");
+  rerender(<Sparkline values={[-2, null, 0, 2]} label="Delta" variant="bar" />);
+  const bars = container.querySelectorAll("rect");
+  expect(bars).toHaveLength(2);
+  expect(bars[0]).toHaveAttribute("y", "16");
+  expect(bars[1]).toHaveAttribute("y", "3");
+  expect(container.querySelector('line[stroke="currentColor"]')).toHaveAttribute("y1", "16");
+  expect(container.querySelector("path, circle")).toBeNull();
+});

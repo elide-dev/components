@@ -4,7 +4,8 @@ import { Sparkline } from "../components/sparkline";
 import { Report } from "./software-engineering/Report";
 
 const meta = {
-  title: "Software Engineering/Benchmarking/Sparkline",
+  title: "Data visualization/Sparkline",
+  id: "software-engineering-benchmarking-sparkline",
   component: Sparkline,
   args: {
     values: [32, 31, 27, 28, 23, 25, 24, null, 22, 21, 20, 22, 18, 17],
@@ -43,3 +44,25 @@ export const BuildHistory: Story = {
 };
 
 export const SingleZero: Story = { args: { values: [0], reference: undefined, label: "One sample, 0 ms" } };
+
+export const InMetricRows: Story = {
+  render: () => (
+    <Report icon={Activity} title="Edge traffic" subtitle="Last 12 hours · Hourly samples">
+      <dl className="divide-y divide-border">
+        {([
+          ["Latency", "28 ms", "line", [43, 35, 34, 32, 35, 49, 46, 41, null, 32, 29, 28], "Fell from 43 to 28 ms. One hour missing."],
+          ["Transfer", "23 GiB", "area", [8, 7, 11, 17, 28, 41, 53, 48, 30, 32, 24, 23], "Peaked at 53 GiB, ending at 23 GiB."],
+          ["Requests", "6,214", "bar", [970, 843, 2191, 6527, 5052, 4400, 8910, 8230, 7775, 7324, 5811, 6214], "Peaked at 8,910, ending at 6,214."],
+        ] as const).map(([label, reading, variant, values, summary]) => (
+          <div key={variant} className="grid grid-cols-2 items-center gap-x-4 py-3 first:pt-0 last:pb-0">
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="font-mono text-lg font-semibold">{reading}</dd>
+            <dd className="col-start-2 row-span-2 row-start-1">
+              <Sparkline className="ms-auto block h-auto w-40 max-w-full" variant={variant} values={values} label={summary} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Report>
+  ),
+};

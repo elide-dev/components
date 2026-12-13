@@ -4,12 +4,27 @@ import { ChartPropsSchema, ChartValueSchema } from "./gen/elide/components/v1/ch
 import type { ChartProps } from "../lib/chart";
 export * from "./gen/elide/components/v1/chart_pb";
 
+import { LineChartPropsSchema, AreaChartPropsSchema, SparklinePropsSchema, TrendDetailPropsSchema } from "./gen/elide/components/v1/trend_pb";
+import type { LineChartProps } from "../components/line-chart";
+import type { AreaChartProps } from "../components/area-chart";
+import type { SparklineProps } from "../components/sparkline";
+import type { TrendDetailProps } from "../components/trend-detail";
+export * from "./gen/elide/components/v1/trend_pb";
+
 export const chartSchemas = {
   Chart: ChartPropsSchema,
+  LineChart: LineChartPropsSchema,
+  AreaChart: AreaChartPropsSchema,
+  Sparkline: SparklinePropsSchema,
+  TrendDetail: TrendDetailPropsSchema,
 } as const;
 
 interface Props {
   Chart: ChartProps;
+  LineChart: LineChartProps;
+  AreaChart: AreaChartProps;
+  Sparkline: SparklineProps;
+  TrendDetail: TrendDetailProps;
 }
 
 type Name = keyof typeof chartSchemas;
@@ -69,7 +84,7 @@ function convert(schema: DescMessage, input: unknown, path: string, encode: bool
       result[key] = value.map((row, i) => convert(field.message, row, at + "[" + i + "]", encode, bindings));
     } else if (value === undefined && field.proto.proto3Optional) {
       continue;
-    } else if (/^on[A-Z]/.test(key)) {
+    } else if (key === "actions" || /^on[A-Z]/.test(key)) {
       const name = encode ? Object.keys(bindings).find(k => bindings[k] === value) : value;
       if (typeof name !== "string" || !Object.hasOwn(bindings, name) || typeof bindings[name] !== "function") {
         fail(at, "unresolved host binding");
