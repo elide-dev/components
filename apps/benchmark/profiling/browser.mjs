@@ -16,12 +16,15 @@ const scenarios = {
   } },
 };
 
-async function trace(session, categories, run) {
+async function trace(page, session, categories, run) {
   const events = [];
   const collect = ({ value }) => events.push(...value);
   session.on("Tracing.dataCollected", collect);
   await session.send("Tracing.start", { categories, transferMode: "ReportEvents" });
   try {
+    // The renderer can join a trace slightly after Tracing.start resolves.
+    // Keep the synchronization frame outside the measured marks.
+    await page.evaluate(() => new Promise(requestAnimationFrame));
     await run();
   } finally {
     const done = new Promise(resolve => session.once("Tracing.tracingComplete", resolve));
@@ -58,16 +61,16 @@ async function snapshot(session) {
   return Object.fromEntries(metrics.map(m => [m.name, m.value]));
 }
 
-async function rendererThread(page, session) {
-  // Discover the current renderer after navigation. Stop tracing before
-  // measuring CPU, instructions or memory, and keep both GCs outside the window.
-  if (process.platform === "linux") {
-    const events = await trace(session, "blink.user_timing", () =>
+export async function rendererThread(page, session) {
+  // Probe twice at most. Never attach perf to an inferred or stale renderer.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const events = await trace(page, session, "blink.user_timing", () =>
       page.evaluate(() => { performance.mark("eld:renderer"); }));
     const marker = events.find(e => e.name === "eld:renderer");
-    assert.ok(marker?.tid > 0);
-    return marker.tid;
+    if (marker?.tid > 0) return marker.tid;
   }
+  console.warn("Instructions unavailable: Chromium did not emit a renderer marker");
+  return null;
 }
 
 async function measure(session, run, tid) {
@@ -137,18 +140,19 @@ export async function browserMetrics(rounds, primitivesOnly = false) {
         await prepare();
         await run();
       }
-      const thread = primitive ? await rendererThread(page, session) : undefined;
+      const findThread = () => process.platform === "linux" ? rendererThread(page, session) : null;
+      const thread = primitive ? await findThread() : null;
       const samples = [];
       for (let i = 0; i < rounds; i++) {
         await prepare();
-        const sample = await measure(session, run, primitive ? thread : await rendererThread(page, session));
+        const sample = await measure(session, run, primitive ? thread : await findThread());
         samples.push(sample);
         console.log(name, i + 1, sample.cpuMs.toFixed(2), "ms CPU,", sample.instructions, "instructions");
       }
       const renderMs = [];
       for (let i = 0; i < (primitive ? 2 : 1); i++) {
         await prepare();
-        const events = await trace(session, "blink.user_timing,devtools.timeline", run);
+        const events = await trace(page, session, "blink.user_timing,devtools.timeline", run);
         renderMs.push(...renderTimes(events, name));
       }
       const elapsedMs = Math.round(performance.now() - started);

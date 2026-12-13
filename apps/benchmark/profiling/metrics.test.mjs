@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { primitives } from "../src/primitive-names.ts";
-import { renderTimes } from "./browser.mjs";
+import { rendererThread, renderTimes } from "./browser.mjs";
 import { summarize } from "./bundles.mjs";
 import { benchmark } from "./codspeed.mjs";
 import { startCounter } from "./instructions.mjs";
@@ -88,4 +89,20 @@ test("every shipped Tier 1 family has its own benchmark identity", async () => {
   const uris = primitives.map(name => benchmark(name, "render phase", [1]).uri);
   assert.equal(new Set(uris).size, primitives.length);
   assert.ok(uris.every(uri => uri.startsWith("apps/benchmark/src/primitives.tsx::")));
+});
+
+test("retry a missed renderer marker once and never guess a thread ID", async () => {
+  const session = new EventEmitter();
+  let probes = 0;
+  session.send = async method => {
+    if (method !== "Tracing.end") return;
+    if (++probes === 2) session.emit("Tracing.dataCollected", { value: [{ name: "eld:renderer", tid: 42 }] });
+    session.emit("Tracing.tracingComplete");
+  };
+  const page = { evaluate: async () => {} };
+  assert.equal(await rendererThread(page, session), 42);
+  assert.equal(probes, 2);
+  assert.equal(await rendererThread(page, session), null);
+  assert.equal(probes, 4);
+  assert.equal(session.listenerCount("Tracing.dataCollected"), 0);
 });
