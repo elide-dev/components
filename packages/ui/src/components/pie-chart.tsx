@@ -83,7 +83,7 @@ export function PieChart({ label, unit, slices, variant = "pie", selectedId, onS
                   strokeWidth={1.5} strokeLinejoin="round" onClick={() => select(section.data.id)}
                   onPointerLeave={() => setPreview(undefined)}
                   onPointerEnter={e => { if (e.pointerType === "mouse") setPreview(section.data.id); }}>
-                  <title>{section.data.label} · {format(section.data.value)} · {share(section.data)}</title>
+                  <title>{[section.data.label, format(section.data.value), share(section.data)].join(" · ")}</title>
                 </path>
               ))}
               {/* Pin a subpixel share on the selection rail without enlarging its wedge. */}
