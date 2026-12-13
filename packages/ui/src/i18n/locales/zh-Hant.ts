@@ -162,6 +162,9 @@ const messages: Messages = {
     "value": "已覆蓋 {total} 行中的 {covered} 行（{percent}）",
     "missing": "無覆蓋率資料",
     "empty": "沒有可執行行"
+  },
+  "sourceInspector": {
+    "unavailable": "原始碼無法使用"
   }
 };
 export default messages;

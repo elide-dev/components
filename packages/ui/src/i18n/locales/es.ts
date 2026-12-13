@@ -162,6 +162,9 @@ const messages: Messages = {
     "value": "{covered} de {total} líneas cubiertas ({percent})",
     "missing": "Cobertura no disponible",
     "empty": "Sin líneas ejecutables"
+  },
+  "sourceInspector": {
+    "unavailable": "Código no disponible"
   }
 };
 export default messages;

@@ -162,6 +162,9 @@ const messages: Messages = {
     "value": "Покрыто строк: {covered} из {total} ({percent})",
     "missing": "Нет данных о покрытии",
     "empty": "Нет исполняемых строк"
+  },
+  "sourceInspector": {
+    "unavailable": "Исходный код недоступен"
   }
 };
 export default messages;

@@ -101,6 +101,17 @@
   .eld-line[data-coverage="hit"] { --eld-coverage: var(--code-mark-ok); }
   .eld-line[data-coverage="miss"] { --eld-coverage: var(--code-mark-fail); }
   .eld-line[data-coverage="partial"] { --eld-coverage: var(--code-mark-warn); }
+  /* The sticky number gutter covers the row's leading coverage strip. */
+  .eld-line[data-n][data-coverage]::before,
+  .eld-line[data-coverage] > .eld-line-number {
+    box-shadow: inset 3px 0 0 var(--eld-coverage);
+  }
+  /* Keep profile intensity separate from warning and failure colors. */
+  .eld-line[data-coverage][data-heat] { --code-mark-insight: var(--info-emphasis); }
+  .eld-line[data-coverage][data-decor~="highlight"] {
+    --eld-row-bg: color-mix(in oklab, var(--eld-coverage) 11%, transparent);
+    box-shadow: none;
+  }
   .eld-line[data-heat="1"] { --eld-heat-tint: color-mix(in oklab, var(--code-mark-insight) 5%, transparent); }
   .eld-line[data-heat="2"] { --eld-heat-tint: color-mix(in oklab, var(--code-mark-insight) 9%, transparent); }
   .eld-line[data-heat="3"] { --eld-heat-tint: color-mix(in oklab, var(--code-mark-insight) 13%, transparent); }

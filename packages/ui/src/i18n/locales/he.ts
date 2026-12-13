@@ -162,6 +162,9 @@ const messages: Messages = {
     "value": "כיסוי של {covered} מתוך {total} שורות ({percent})",
     "missing": "נתוני הכיסוי אינם זמינים",
     "empty": "אין שורות הניתנות לביצוע"
+  },
+  "sourceInspector": {
+    "unavailable": "המקור אינו זמין"
   }
 };
 export default messages;

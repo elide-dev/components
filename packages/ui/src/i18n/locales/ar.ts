@@ -162,6 +162,9 @@ const messages: Messages = {
     "value": "تمت تغطية {covered} من {total} من السطور ({percent})",
     "missing": "بيانات التغطية غير متاحة",
     "empty": "لا توجد سطور قابلة للتنفيذ"
+  },
+  "sourceInspector": {
+    "unavailable": "المصدر غير متاح"
   }
 };
 export default messages;

@@ -162,6 +162,9 @@ const messages: Messages = {
     "value": "Покрито рядків: {covered} з {total} ({percent})",
     "missing": "Немає даних про покриття",
     "empty": "Немає виконуваних рядків"
+  },
+  "sourceInspector": {
+    "unavailable": "Код недоступний"
   }
 };
 export default messages;
