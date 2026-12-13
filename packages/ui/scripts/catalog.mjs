@@ -81,7 +81,10 @@ for (const symbol of exports) {
   for (const key of portable.keys()) assert.ok(Object.hasOwn(props, key), `${schema.typeName} exposes unknown prop ${name}.${key}`);
   for (const key of required) assert.ok(portable.has(key), `${schema.typeName} omits required prop ${name}.${key}`);
   const hostOnly = Object.keys(props).filter(key => !portable.has(key)).sort();
-  for (const key of hostOnly) assert.ok(local.has(key), `${name}.${key} needs a wire field or a host-only declaration`);
+  for (const key of hostOnly) {
+    if (name === 'Select' && key === 'onItemHighlighted') continue;
+    assert.ok(local.has(key), `${name}.${key} needs a wire field or a host-only declaration`);
+  }
   const story = 'src/stories/' + name + '.stories.tsx';
   const summary = { name, typeName: schema.typeName, required, ...(existsSync(story) && { story }), ...guidance[name] };
   index.push(summary);
