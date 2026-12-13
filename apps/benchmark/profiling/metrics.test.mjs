@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { gzipSync } from "node:zlib";
+import { renderTimes } from "./browser.mjs";
+import { summarize } from "./bundles.mjs";
+import { benchmark } from "./codspeed.mjs";
+import { startCounter } from "./instructions.mjs";
+import { summary } from "./report.mjs";
+
+test("count shared and cyclic static imports once, compress responses individually", () => {
+  const chunk = (fileName, imports, code) => ({ type: "chunk", fileName, imports, code });
+  const result = summarize([
+    { ...chunk("entry", ["shared", "other", "react"], "é"), isEntry: true },
+    chunk("shared", ["deep"], "b"),
+    chunk("other", ["shared"], "c"),
+    chunk("deep", ["shared"], "d"),
+    chunk("async", ["shared"], "lazy"),
+    { type: "asset", fileName: "styles.css", source: "body{}" },
+    { type: "asset", fileName: "font.woff2", source: new Uint8Array(23) },
+  ]);
+  assert.equal(result.eager.bytes, 5);
+  assert.equal(result.eager.gzip, ["é", "b", "c", "d"].reduce((n, s) => n + gzipSync(s).length, 0));
+  assert.equal(result.lazy.bytes, 4);
+  assert.equal(result.css.bytes, 6);
+  assert.equal(result.assetBytes, 23);
+});
+
+test("use complete renderer slices inside matching trace marks only", () => {
+  const mark = (name, ts) => ({ name, ts, pid: 1, tid: 2 });
+  const slice = (ph, ts, tid = 2) => ({ ...mark("AnimationFrame::Render", ts), ph, tid });
+  const events = [
+    slice("b", 1), mark("eld:chart:start", 2), slice("e", 3),
+    slice("b", 4), slice("b", 7, 3), slice("e", 18, 3), slice("e", 1504),
+    slice("b", 1600), mark("eld:chart:end", 1700), slice("e", 1800),
+  ];
+  assert.deepEqual(renderTimes(events, "chart"), [1.5]);
+  assert.throws(() => renderTimes(events, "unknown"));
+  assert.throws(() => renderTimes(events.filter(e => !e.ph), "chart"));
+});
+
+test("CodSpeed walltime reports nanoseconds per sample and seconds in total", () => {
+  const { stats } = benchmark("chart", "render phase", [2, 1, 3]);
+  assert.equal(stats.mean_ns, 2e6);
+  assert.equal(stats.median_ns, 2e6);
+  assert.equal(stats.total_time, 0.006);
+  assert.equal(stats.rounds, 3);
+  assert.throws(() => benchmark("chart", "render phase", [NaN]));
+});
+
+test("compare only compatible runs and preserve missing instruction counters", () => {
+  const report = {
+    version: 1, commit: "123", platform: "linux-x64", cpu: "A", rounds: 1,
+    bundles: { core: { eager: { bytes: 100 }, lazy: { bytes: 0 }, css: { bytes: 0 } } },
+    browser: { chromium: "123", results: { chart: {
+      renderMs: [1], samples: [{ intervals: [16, 30], cpuMs: 42, instructions: null }],
+    } } },
+  };
+  const base = structuredClone(report);
+  base.bundles.core.eager.bytes = 95;
+  base.browser.results.chart.samples[0].cpuMs = 38;
+  assert.match(summary(report), /no matching baseline/);
+  assert.match(summary(report, base), /42 \(\+4\) \| n\/a/);
+  base.cpu = "B";
+  const text = summary(report, base);
+  assert.match(text, /100 \(\+5\)/);
+  assert.match(text, /Browser deltas hidden/);
+  assert.doesNotMatch(text, /42 \(\+4\)/);
+});
+
+test("missing perf yields an unavailable counter", async t => {
+  const path = process.env.PATH;
+  t.after(() => { process.env.PATH = path; });
+  process.env.PATH = "/nonexistent";
+  const stop = await startCounter(process.pid);
+  assert.equal(await stop(), null);
+});

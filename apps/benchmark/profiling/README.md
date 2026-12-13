@@ -1,4 +1,77 @@
-# Rendering profiles
+# Production consumer performance
+
+Run from the repository root with the pinned Node and Bun versions and a frozen install.
+
+```sh
+node apps/benchmark/node_modules/playwright/cli.js install chromium --only-shell
+bun run perf
+```
+
+The [performance workflow](../../../.github/workflows/performance.yml) runs this on
+PRs, pushes to main and manual dispatch. Its job summary compares with the most
+recent successful main push. The first run establishes a baseline. Download
+`component-performance` for the Markdown summary and full `report.json` (90 days).
+To compare locally, point `PERF_BASELINE` at an absolute path to an earlier report.
+Results go to `apps/benchmark/.profiles/`. Set `PERF_ROUNDS=1` for a smoke test.
+Keep seven rounds for comparisons.
+
+## Consumer sizes
+
+Each [entry](./consumers) gets its own minified Vite production build. The JS
+entries retain their named exports and externalize React, React DOM and their
+subpaths. The handbook includes the framework and its own application styles.
+
+| Entry | What ships |
+| --- | --- |
+| core | Badge, Button, Callout, CopyCommand, Separator and Switch |
+| charts | Area, bar, line and pie charts plus Sparkline |
+| docs | CodeBlock, CommandPalette, TableOfContents and Terminal |
+| all | All runtime exports of `@elide/ui`, built for both ES2022 and ESNext |
+| styles | Compiled `@elide/ui/styles.css` including tokens and Tailwind utilities |
+| platform, code-surface | Independent public CSS imports, already included in styles |
+| handbook | [Production hydration entry](../src/performance.tsx) including React and CSS |
+
+ES2022 is the default target. Each JS response is counted once per build.
+Initial JS follows static imports transitively. Async JS is the sum of remaining
+chunks across all possible lazy paths. Compression is per file. CSS is separate
+and non-code assets such as fonts have their own raw `assetBytes` count. These
+profiles overlap, so avoid adding rows across builds. Codecov receives each
+build under a distinct `ui-*` bundle name when CI has `CODECOV_TOKEN`. Local and
+secretless builds exercise the plugin in dry-run mode.
+
+## Chromium workloads
+
+Playwright serves the production build at 1440 × 1000. The scroll driver traverses
+80 sections, command navigation moves through 90 of 250 commands and selects
+the highlighted item, and the line chart receives 120 pointer moves across three
+series. Each workload checks its final UI state. A first pass warms the browser.
+Each subsequent pass navigates afresh and waits for fonts and two frames.
+
+| Signal | Measurement window |
+| --- | --- |
+| Render phase | One separate trace per workload. Complete Chromium `AnimationFrame::Render` slices on the marked renderer thread between the driver marks. |
+| Frame interval | Time between consecutive animation callbacks in the interaction loop. The summary reports p95 and the fraction over 25 ms. |
+| CPU and tasks | Chromium main-thread `ThreadTime` and `TaskDuration` deltas over the entire driver, including palette open and close. Script, style and layout overlap task time. |
+| Instructions | Linux `perf stat` counts retired user-mode instructions on that renderer thread across the driver and metric reads. A short trace locates its TID before measurement. |
+| Memory | JS heap after forced GC and change from pre-driver GC. The raw report also records DOM node and listener changes. |
+
+The [CodSpeed walltime integration](./codspeed.mjs) publishes the distributions
+of render durations and frame intervals using the Node SDK. The repository must
+be connected to CodSpeed. CPU, instruction counts and memory keep their native
+units in GitHub Actions. A Linux runner needs `perf`, hardware counters and
+permission to profile its own children. Missing counters produce `n/a`.
+Use the repository variable `COMPONENT_PERF_RUNNER` for a consistent runner
+with counter access. Check instruction spread before interpreting small changes.
+JIT tiering, garbage collection and coalesced input can change the work per run.
+
+Browser deltas require matching CPU model, platform, Chromium version and round
+count. Bump the report version when changing workloads or metric definitions.
+These results are informational. Render phases and callback intervals exclude
+parts of the display pipeline. Heap changes can include one-time caches.
+For performance decisions follow the [acceptance contract](../../../docs/performance-gates.md)
+and reproduce on a quiet host with the same browser and hardware.
+
+## Manual rendering profiles
 
 Use the production `/performance.html` fixture to compare changes through the
 official [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp).
@@ -61,8 +134,7 @@ scroll interactions on representative devices.
 
 `performance-check.mjs` runs with the benchmark's normal test command in CI.
 It asserts stable geometry, scroll-spy behavior after layout changes, filtering,
-selection, and focus. Timing comparisons stay local because noisy millisecond
-thresholds would make CI unreliable.
+selection, and focus. Use the automated measurements above to identify changes to investigate locally.
 
 ## November 6, 2026 measurements
 

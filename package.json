@@ -11,6 +11,7 @@
   ],
   "scripts": {
     "build": "turbo run build",
+    "perf": "turbo run build --filter=@elide/benchmark && bun run --cwd apps/benchmark perf",
     "dev": "turbo run dev",
     "apidocs:astro:dev": "bun run --cwd apps/apidocs-astro dev",
     "apidocs:astro:build": "bun run --cwd apps/apidocs-astro build",

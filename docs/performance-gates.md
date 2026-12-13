@@ -6,6 +6,9 @@ without sacrificing visual, accessibility, localization, or behavior parity.
 React/Preact remains supported for complex dashboard components; Lit support is
 not a universal requirement. Static markup needs no component runtime.
 
+Use [the production consumer benchmarks](../apps/benchmark/profiling/README.md)
+to establish baselines before optimizing. Their CI results are informational.
+
 ## Measures and gates
 
 | Motivation | Measurement | Acceptance |

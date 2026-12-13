@@ -1,0 +1,33 @@
+// Feed real elapsed durations to the same walltime writer used by CodSpeed's
+// Node integrations. Instructions, CPU and memory have different units.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { calculateQuantiles, msToNs, writeWalltimeResults } from "@codspeed/core";
+
+export function benchmark(scenario, metric, milliseconds) {
+  assert.ok(milliseconds.length > 0 && milliseconds.every(ms => Number.isFinite(ms) && ms >= 0));
+  const sortedTimesNs = milliseconds.map(ms => Math.round(msToNs(ms))).sort((a, b) => a - b);
+  const rounds = sortedTimesNs.length;
+  const sum = sortedTimesNs.reduce((total, ns) => total + ns, 0);
+  const meanNs = sum / rounds;
+  const stdevNs = Math.sqrt(sortedTimesNs.reduce((total, ns) => total + (ns - meanNs) ** 2, 0) / rounds);
+  const name = scenario + " " + metric;
+  return {
+    name, uri: "apps/benchmark/profiling/" + scenario + ".js::" + name,
+    config: { warmup_time_ns: null, min_round_time_ns: null, max_rounds: rounds, max_time_ns: null },
+    stats: {
+      min_ns: sortedTimesNs[0], max_ns: sortedTimesNs.at(-1), mean_ns: meanNs, stdev_ns: stdevNs,
+      ...calculateQuantiles({ meanNs, stdevNs, sortedTimesNs }),
+      rounds, total_time: sum / 1e9, iter_per_round: 1, warmup_iters: 0,
+    },
+  };
+}
+
+if (import.meta.main) {
+  assert.ok(process.env.CODSPEED_PROFILE_FOLDER, "Run under CodSpeed walltime");
+  const { browser: { results } } = JSON.parse(await readFile(new URL("../.profiles/report.json", import.meta.url)));
+  writeWalltimeResults(Object.entries(results).flatMap(([scenario, data]) => [
+    benchmark(scenario, "render phase", data.renderMs),
+    benchmark(scenario, "frame interval", data.samples.flatMap(sample => sample.intervals)),
+  ]));
+}

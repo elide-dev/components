@@ -20,6 +20,8 @@
   performance.measure("eld:scroll", "eld:scroll:start", "eld:scroll:end");
   return {
     frames: intervals.length,
+    href: document.querySelector("[data-testid=performance-toc] [aria-current]")?.getAttribute("href"),
+    intervals,
     over25ms: intervals.filter(interval => interval > 25).length,
     maxFrameMs: Math.max(...intervals),
     active: document.querySelector("[data-testid=performance-toc] [aria-current]")?.textContent,
