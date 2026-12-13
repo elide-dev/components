@@ -162,6 +162,9 @@ const messages: Messages = {
     "value": "{total} 行中 {covered} 行をカバー（{percent}）",
     "missing": "カバレッジ情報なし",
     "empty": "実行可能な行なし"
+  },
+  "sourceInspector": {
+    "unavailable": "ソースを表示できません"
   }
 };
 export default messages;

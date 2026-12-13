@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Badge } from "../../components/badge";
 
 /** Shared story framing. All report data is illustrative. */
 export function Report({ icon: Icon, title, subtitle, children }: {
@@ -11,17 +10,13 @@ export function Report({ icon: Icon, title, subtitle, children }: {
 }) {
   return (
     <section className="mx-auto max-w-2xl overflow-hidden rounded-xl border border-border bg-card shadow-xs">
-      <header className="flex flex-wrap items-center gap-3 border-b border-border p-5">
-        <span className="rounded-lg bg-[var(--primary-soft)] p-2 text-[var(--primary-emphasis)]">
-          <Icon aria-hidden size={20} />
-        </span>
-        <div className="min-w-0 grow">
-          <h1 className="font-display text-xl font-semibold">{title}</h1>
-          <p className="text-sm text-muted-foreground">{subtitle}</p>
-        </div>
-        <Badge>Sample data</Badge>
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-3 sm:px-5">
+        <Icon aria-hidden size={18} className="text-muted-foreground" />
+        <h1 className="font-display text-lg font-semibold tracking-tight">{title}</h1>
+        <span className="ms-auto text-xs text-muted-foreground">Sample data</span>
+        <p className="w-full text-xs text-muted-foreground">{subtitle}</p>
       </header>
-      <div className="grid gap-5 p-5">{children}</div>
+      <div className="grid min-w-0 grid-cols-1 gap-5 p-4 sm:p-5">{children}</div>
     </section>
   );
 }

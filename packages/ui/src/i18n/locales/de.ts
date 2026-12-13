@@ -162,6 +162,9 @@ const messages: Messages = {
     "value": "{covered} von {total} Zeilen abgedeckt ({percent})",
     "missing": "Keine Abdeckungsdaten",
     "empty": "Keine ausführbaren Zeilen"
+  },
+  "sourceInspector": {
+    "unavailable": "Quelltext nicht verfügbar"
   }
 };
 export default messages;

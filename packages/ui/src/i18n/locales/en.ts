@@ -163,6 +163,9 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "value": "{covered} of {total} lines covered ({percent})",
     "missing": "Coverage unavailable",
     "empty": "No executable lines"
+  },
+  "sourceInspector": {
+    "unavailable": "Source unavailable"
   }
 } as const);
 export default messages;
