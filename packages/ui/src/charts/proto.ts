@@ -1,5 +1,5 @@
 /** Optional wire boundary. Do not re-export from the component entry point. */
-import { create, ScalarType, type DescMessage, type MessageShape } from "@bufbuild/protobuf";
+import { create, fromJson, fromJsonString, toJson, ScalarType, type MessageJsonType, type DescMessage, type MessageShape } from "@bufbuild/protobuf";
 import { ChartPropsSchema, ChartValueSchema } from "./gen/elide/components/v1/chart_pb";
 import type { ChartProps } from "../lib/chart";
 export * from "./gen/elide/components/v1/chart_pb";
@@ -21,6 +21,11 @@ import { PieChartPropsSchema } from "./gen/elide/components/v1/pie_pb";
 import type { PieChartProps } from "../components/pie-chart";
 export * from "./gen/elide/components/v1/pie_pb";
 
+import { UsageReportPropsSchema } from "./gen/elide/components/v1/usage_pb";
+import { calendarDay, invalidPeriod } from "../lib/usage-period";
+import type { UsageReportProps } from "../components/usage-report";
+export * from "./gen/elide/components/v1/usage_pb";
+
 export const chartSchemas = {
   Chart: ChartPropsSchema,
   LineChart: LineChartPropsSchema,
@@ -31,6 +36,7 @@ export const chartSchemas = {
   BenchmarkComparison: BenchmarkComparisonPropsSchema,
   ReleaseComparison: ReleaseComparisonPropsSchema,
   PieChart: PieChartPropsSchema,
+  UsageReport: UsageReportPropsSchema,
 } as const;
 
 interface Props {
@@ -43,9 +49,12 @@ interface Props {
   BenchmarkComparison: BenchmarkComparisonProps;
   ReleaseComparison: ReleaseComparisonProps;
   PieChart: PieChartProps;
+  UsageReport: UsageReportProps;
 }
 
 type Name = keyof typeof chartSchemas;
+/** Canonical ProtoJSON for the given chart, generated from the same file as its binary message. */
+export type ChartJson<K extends Name> = MessageJsonType<(typeof chartSchemas)[K]>;
 type Wire<K extends Name> = MessageShape<(typeof chartSchemas)[K]>;
 type Bindings = Record<string, (...args: never[]) => unknown>;
 
@@ -53,15 +62,18 @@ function fail(path: string, reason: string): never {
   throw new TypeError(path + ": " + reason);
 }
 
+function uniqueIds(rows: unknown[], path: string, key: "id" | "caseId") {
+  const seen = new Set<string>();
+  rows.forEach((entry, i) => {
+    const row = entry as { id: string; caseId?: string };
+    const id = row[key] ?? row.id;
+    if (!id || seen.has(id)) fail(path + "[" + i + "]." + key, "missing or duplicate ID");
+    seen.add(id);
+  });
+}
+
 function validateColumns(input: Record<string, unknown>, path: string) {
   const data = input as unknown as ChartProps["data"];
-  for (const key of ["categories", "series"] as const) {
-    const ids = new Set<string>();
-    data[key].forEach(({ id }, i) => {
-      if (!id || ids.has(id)) fail(path + "." + key + "[" + i + "].id", "missing or duplicate ID");
-      ids.add(id);
-    });
-  }
   data.series.forEach(({ values }, i) => {
     if (values.length !== data.categories.length) fail(path + ".series[" + i + "].values", "expected one slot per category");
   });
@@ -82,7 +94,7 @@ function convert(schema: DescMessage, input: unknown, path: string, encode: bool
   for (const field of schema.fields) {
     const key = field.localName;
     const at = path + "." + key;
-    if (key === "chart" && field.fieldKind === "message") {
+    if (field.fieldKind === "message" && field.message === ChartPropsSchema) {
       const nested: Record<string, unknown> = {};
       for (const { localName } of field.message.fields) {
         fields.add(localName);
@@ -99,7 +111,10 @@ function convert(schema: DescMessage, input: unknown, path: string, encode: bool
       result[key] = convert(field.message, value, at, encode, bindings);
     } else if (field.fieldKind === "list" && field.listKind === "message") {
       if (!Array.isArray(value)) fail(at, "expected an array");
-      result[key] = value.map((row, i) => convert(field.message, row, at + "[" + i + "]", encode, bindings));
+      const rows = value.map((row, i) => convert(field.message, row, at + "[" + i + "]", encode, bindings));
+      if (field.message.fields.some(f => f.localName === "id")) uniqueIds(rows, at, "id");
+      if (field.message.name === "SuiteResult") uniqueIds(rows, at, "caseId");
+      result[key] = rows;
     } else if (value === undefined && field.proto.proto3Optional) {
       continue;
     } else if (key === "actions" || /^on[A-Z]/.test(key)) {
@@ -123,6 +138,14 @@ function convert(schema: DescMessage, input: unknown, path: string, encode: bool
     for (const key of Object.keys(source)) if (!fields.has(key)) fail(path + "." + key, "unsupported prop");
   }
   if (schema.name === "ChartData") validateColumns(result, path);
+  if (schema === UsageReportPropsSchema) {
+    const { periods, data } = result as unknown as UsageReportProps;
+    const invalid = invalidPeriod(periods);
+    if (invalid >= 0) fail(path + ".periods[" + invalid + "]", "invalid or overlapping billing period");
+    data.categories.forEach((category, i) => {
+      if (!Number.isFinite(calendarDay(category.id))) fail(path + ".data.categories[" + i + "].id", "expected a UTC day");
+    });
+  }
   return result;
 }
 
@@ -137,4 +160,17 @@ export function expandProps<K extends Name>(name: K, message: Wire<K>, bindings:
   const schema = chartSchemas[name];
   if (message.$typeName !== schema.typeName) fail(name, "wrong message type");
   return convert(schema, message, name, false, bindings) as Props[K];
+}
+
+/** Parse JSON text or a generated ProtoJSON object using the same descriptor as binary input. */
+export function fromChartJson<K extends Name>(name: K, json: ChartJson<NoInfer<K>> | string, bindings: Bindings = {}): Props[K] {
+  const schema = chartSchemas[name];
+  const message = typeof json === "string" ? fromJsonString(schema, json) : fromJson(schema, json);
+  return expandProps(name, message, bindings);
+}
+
+/** Produce a JSON-serializable, schema-typed record without generated message metadata. */
+export function toChartJson<K extends Name>(name: K, props: Props[K], bindings: Bindings = {}): ChartJson<K> {
+  const schema = chartSchemas[name];
+  return toJson<typeof schema, undefined>(schema, contractProps(name, props, bindings));
 }

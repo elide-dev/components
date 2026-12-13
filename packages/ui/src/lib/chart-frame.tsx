@@ -55,10 +55,12 @@ export function ChartFrame({
   const high = Math.max(domain[1], measured(reference) ? reference : -Infinity);
   const pad = low === high ? Math.abs(low) * 0.1 : 0;
   const y = scaleLinear([low - pad, low === 0 && high === 0 ? 1 : high + pad], [100, 0]).nice(4);
-  const tickFormat = new Intl.NumberFormat(locale, { notation: "compact", maximumSignificantDigits: 4 });
   const ticks = y.ticks(4);
+  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumSignificantDigits: 4 });
+  // A narrow domain can round every compact tick to the same number.
+  const tickFormat = new Set(ticks.map(compact.format)).size === ticks.length
+    ? compact : new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 });
   const axis = (n: number) => tickFormat.format(n) + (normalized || unit === "%" ? "%" : "");
-  const compact = new Set(ticks.map(axis)).size === ticks.length;
   const point = (input: HTMLInputElement, clientX: number) => {
     const rect = input.getBoundingClientRect();
     if (!rect.width) return;
@@ -92,12 +94,13 @@ export function ChartFrame({
             <dd className="mt-1 font-mono"><bdi>{formatChartValue(reference, normalized ? "%" : unit, locale)}</bdi></dd>
           </div>}
         </dl>
-        <div dir="ltr" className="relative mt-8 mr-2 mb-11 ml-14 h-48 text-xs text-muted-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-8 has-[:focus-visible]:outline-foreground">
-          <div aria-hidden className="absolute inset-0">
+        <div dir="ltr" className="mt-8 mr-2 mb-11 grid h-[var(--chart-height,12rem)] grid-cols-[minmax(3rem,max-content)_minmax(0,1fr)] grid-rows-1 gap-x-2 text-xs text-muted-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-8 has-[:focus-visible]:outline-foreground">
+          {ticks.map(tick => <span key={tick} aria-hidden
+            className="relative col-start-1 row-start-1 -translate-y-1/2 self-start text-right whitespace-nowrap"
+            style={{ top: y(tick) + "%" }}>{axis(tick)}</span>)}
+          <div aria-hidden className="relative col-start-2 row-start-1">
             {ticks.map(tick => <div key={tick} className={cn("absolute w-full border-t", tick ? "border-border" : "border-muted-foreground/50")}
-              style={{ top: y(tick) + "%" }}>
-              <span className="absolute right-full mr-2 w-14 -translate-y-1/2 truncate text-right">{compact ? axis(tick) : tick.toLocaleString(locale)}</span>
-            </div>)}
+              style={{ top: y(tick) + "%" }} />)}
             {band && <span className="absolute h-full border-t-2 border-foreground bg-foreground/5" style={{ width: 100 / count + "%", left: 100 * index / count + "%" }} />}
             {!band && <span className="absolute h-full border-l border-foreground/50" style={{ left: x(index) + "%" }} />}
             {children({ x, y, index, select })}
@@ -111,7 +114,7 @@ export function ChartFrame({
             ))}
           </div>
           <input type="range" min={0} max={count - 1} value={index} aria-label={label} aria-valuetext={description}
-            className="absolute inset-0 size-full cursor-crosshair touch-pan-y opacity-0"
+            className="relative col-start-2 row-start-1 size-full min-w-0 cursor-crosshair touch-pan-y opacity-0"
             onPointerDown={event => {
               event.preventDefault();
               event.currentTarget.focus({ preventScroll: true });

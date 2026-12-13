@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/chart.proto";
+import "elide/components/v1/pie.proto";
+import "elide/components/v1/trend.proto";
+
+message UsagePeriod {
+  // Inclusive UTC bounds in YYYY-MM-DD. Ordered and non-overlapping, up to 366 days per period.
+  string first = 1;
+  string last = 2;
+  string label = 3;
+  // A gap means unknown allowance, a zero means no allowance.
+  ChartValue limit = 4;
+  // Timestamp of the period snapshot in Unix milliseconds.
+  double as_of = 5;
+}
+
+message UsageLabels {
+  string range = 1;
+  string all = 2;
+  string used = 3;
+  string remaining = 4;
+  string exceeded = 5;
+  string unknown = 6;
+  string incomplete = 7;
+  string daily = 8;
+  string history = 9;
+  string breakdown = 10;
+  ChartLabels chart = 11;
+  TrendLabels trend = 12;
+  PieLabels shares = 13;
+}
+
+// The same day ID drives the breakdown, daily totals, active period and table.
+message UsageReportProps {
+  string label = 1;
+  // Categories use UTC YYYY-MM-DD IDs. Each series is an additive part of usage.
+  ChartData data = 2;
+  repeated UsagePeriod periods = 3;
+  UsageLabels labels = 4;
+  optional string class_name = 5;
+}

@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
@@ -80,4 +81,10 @@ it("previews a share on hover and restores the pinned category on leave", async 
   await user.unhover(uploads);
   expect(screen.getAllByText("75%")).toHaveLength(2);
   expect(onSelect).not.toHaveBeenCalled();
+});
+
+it("includes the exact amount and share in server-rendered SVG titles", () => {
+  const html = renderToStaticMarkup(<PieChart {...props} />);
+  expect(html).toMatch(/<title>Uploads · 2\sGiB · 25%<\/title>/);
+  expect(html).toMatch(/<title>Downloads · 6\sGiB · 75%<\/title>/);
 });

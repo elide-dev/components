@@ -29,6 +29,9 @@ export interface TrendDetailProps {
   reference?: number;
   labels: Record<"run" | "time" | "missing" | "empty" | "stale" | "reference" | "open" | "history", string>;
   defaultExpanded?: boolean;
+  /** Synchronize inspection across charts without activating the run link. */
+  selectedId?: string;
+  onSelect?: (id: string) => void;
   /** Host actions for the previewed run, such as pinning a baseline. */
   actions?: (sample: TrendSample) => ReactNode;
   className?: string;
@@ -38,16 +41,20 @@ const linkStyle = "inline-flex items-center gap-1 font-medium underline decorati
 
 /** Scrubbing changes only the preview. Follow a real run link to commit navigation. */
 export function TrendDetail({
-  label, description, unit, samples, reference, labels, defaultExpanded, actions, className,
+  label, description, unit, samples, reference, labels, defaultExpanded, actions, selectedId, onSelect, className,
 }: TrendDetailProps) {
   const { locale } = useLocale();
   const summary = useRef<HTMLElement>(null);
   const runLink = useRef<HTMLAnchorElement>(null);
   const [cursor, setCursor] = useState<string>();
   const latest = samples.at(-1);
-  const found = samples.findIndex(sample => sample.id === cursor);
+  const found = samples.findIndex(sample => sample.id === (selectedId ?? cursor));
   const index = found < 0 ? samples.length - 1 : found;
   const active = samples[index];
+  function select(id: string) {
+    if (selectedId === undefined) setCursor(id);
+    onSelect?.(id);
+  }
   const values = samples.map(sample => sample.value);
   const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 });
   const date = new Intl.DateTimeFormat(locale, {
@@ -88,7 +95,7 @@ export function TrendDetail({
       }}>
       <summary ref={summary} className="flex cursor-pointer list-none flex-wrap items-center gap-3 rounded-xl px-4 py-3 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 grow font-semibold wrap-anywhere">{label}</span>
-        {latest && <span className="font-mono group-open/trend:hidden">{reading(latest)}</span>}
+        {latest && <span className="font-mono group-open/trend:hidden">{reading(selectedId === undefined ? latest : active)}</span>}
         <Sparkline values={values} label={description} reference={reference}
           className="h-auto w-24 text-[var(--chart-primary)] group-open/trend:hidden" />
         {measured(reference) && <span className="hidden items-center gap-2 text-xs text-muted-foreground group-open/trend:inline-flex">
@@ -141,7 +148,7 @@ export function TrendDetail({
             <input type="range" min={0} max={samples.length - 1} value={index}
               aria-label={label} aria-valuetext={[active.label, timestamp(active), value(active.value), active.stale && labels.stale].filter(Boolean).join(" · ")}
               className="absolute -inset-x-2 -inset-y-2 h-[calc(100%+1rem)] w-[calc(100%+1rem)] cursor-crosshair opacity-0"
-              onChange={event => setCursor(samples[event.currentTarget.valueAsNumber].id)}
+              onChange={event => select(samples[event.currentTarget.valueAsNumber].id)}
               onKeyDown={event => {
                 if (event.key === "Enter" && runLink.current) {
                   event.preventDefault();
@@ -157,7 +164,7 @@ export function TrendDetail({
                   default: return;
                 }
                 event.preventDefault();
-                setCursor(samples[Math.max(0, Math.min(next, samples.length - 1))].id);
+                select(samples[Math.max(0, Math.min(next, samples.length - 1))].id);
               }} />
           </div>
           {actions && <div className="px-4 pb-3">{actions(active)}</div>}
@@ -180,7 +187,9 @@ export function TrendDetail({
                   <tr key={sample.id} aria-current={sample.id === active.id ? "true" : undefined}
                     className="aria-current:bg-muted/50 aria-current:font-medium">
                     <th scope="row" className="py-2 ps-4 text-start font-mono font-medium">
-                      {sample.href ? <a className={linkStyle} href={sample.href}>{sample.label}</a> : sample.label}
+                      {sample.href ? <a className={linkStyle} href={sample.href}>{sample.label}</a> : onSelect ? (
+                        <button type="button" className={linkStyle} onClick={() => select(sample.id)}>{sample.label}</button>
+                      ) : sample.label}
                     </th>
                     <td className="pe-1 text-muted-foreground">{timestamp(sample)}</td>
                     <td className="pe-4 text-end">{reading(sample)}</td>

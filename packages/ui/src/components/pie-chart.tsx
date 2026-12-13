@@ -75,7 +75,7 @@ export function PieChart({ label, unit, slices, variant = "pie", selectedId, onS
       </figcaption>
       <div className={cn("mt-4 grid min-w-0 grid-cols-1 items-center gap-3", drawable && "@xl/pie:grid-cols-[2fr_3fr] @xl/pie:gap-6")}>
         {active ? (
-          <div aria-hidden className="relative mx-auto w-full max-w-60">
+          <div aria-hidden className="relative mx-auto w-full max-w-[var(--pie-size,15rem)]">
             <svg className="block w-full" viewBox="-105 -105 210 210">
               {sectors.map(section => section.value > 0 && (
                 <path key={section.data.id} d={shape(section)!} fill={color(section.data)}
@@ -83,7 +83,7 @@ export function PieChart({ label, unit, slices, variant = "pie", selectedId, onS
                   strokeWidth={1.5} strokeLinejoin="round" onClick={() => select(section.data.id)}
                   onPointerLeave={() => setPreview(undefined)}
                   onPointerEnter={e => { if (e.pointerType === "mouse") setPreview(section.data.id); }}>
-                  <title>{section.data.label} · {format(section.data.value)} · {share(section.data)}</title>
+                  <title>{[section.data.label, format(section.data.value), share(section.data)].join(" · ")}</title>
                 </path>
               ))}
               {/* Pin a subpixel share on the selection rail without enlarging its wedge. */}

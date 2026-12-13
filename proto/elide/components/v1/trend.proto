@@ -71,4 +71,7 @@ message TrendDetailProps {
   // Host binding name for the selected run's renderable actions.
   optional string actions = 8;
   optional string class_name = 9;
+  // Host-controlled sample selection, independent of run activation.
+  optional string selected_id = 10;
+  optional string on_select = 11;
 }
