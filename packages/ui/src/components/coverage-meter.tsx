@@ -1,3 +1,4 @@
+import { coverageColor } from "../lib/coverage-color";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
@@ -34,18 +35,18 @@ export function CoverageMeter({ label, covered, total, className }: CoverageMete
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }).format(fraction);
   const counts = { covered: number.format(covered), total: number.format(total), percent };
   return (
-    <div className={cn("min-w-0", className)} role="meter" aria-label={label}
+    <div className={cn("min-w-0 @md/files:grid @md/files:grid-cols-[minmax(0,1fr)_30%_11rem] @md/files:items-center @md/files:gap-4", className)} role="meter" aria-label={label}
       aria-valuemin={0} aria-valuemax={total} aria-valuenow={covered}
       aria-valuetext={formatMessage(m.value, counts)}>
-      <div className={cn(row, "mb-2")}>
+      <div className={cn(row, "mb-2 @md/files:contents")}>
         {name}
-        <span className="tabular-nums">
+        <span className="text-end tabular-nums @md/files:col-start-3 @md/files:row-start-1">
           <bdi className="me-3 text-muted-foreground">{counts.covered} / {counts.total}</bdi>
-          <strong>{percent}</strong>
+          <strong className="inline-block min-w-14 text-end">{percent}</strong>
         </span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-primary-emphasis" style={{ width: `${100 * fraction}%` }} />
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted @md/files:col-start-2 @md/files:row-start-1">
+        <div className="h-full rounded-full" style={{ backgroundColor: coverageColor(fraction, true), width: `${100 * fraction}%` }} />
       </div>
     </div>
   );
