@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/chart.proto";
+
+message PieSlice {
+  string id = 1;
+  string label = 2;
+  // Nonnegative amount in the chart's unit. Any gap makes the total unknown.
+  ChartValue value = 3;
+  optional ChartTone tone = 4;
+}
+
+enum PieVariant {
+  PIE_VARIANT_UNSPECIFIED = 0;
+  PIE_VARIANT_PIE = 1;
+  PIE_VARIANT_DONUT = 2;
+}
+
+message PieLabels {
+  string empty = 1;
+  string incomplete = 2;
+  string total = 3;
+}
+
+message PieChartProps {
+  string label = 1;
+  string unit = 2;
+  // Mutually exclusive parts of the whole in clockwise order.
+  repeated PieSlice slices = 3;
+  // Defaults to a pie.
+  optional PieVariant variant = 4;
+  // Omit for local selection starting with the largest share.
+  optional string selected_id = 5;
+  // Host binding accepting a slice ID.
+  optional string on_select = 6;
+  PieLabels labels = 7;
+  optional string class_name = 8;
+}
