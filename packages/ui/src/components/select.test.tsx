@@ -103,4 +103,57 @@ describe("Select", () => {
     );
     expect(screen.getByRole("combobox")).toHaveClass("my-trigger");
   });
+
+  it("keeps text labels and checkmarks current when a controlled list changes", () => {
+    const list = (value: string, prefix: string, disabled = false) => (
+      <Select open value={value}>
+        <SelectTrigger><SelectValue /></SelectTrigger>
+        <SelectContent>
+          {[0, 1].map(id => (
+            <SelectItem key={id} value={String(id)} disabled={disabled && id === 0}>
+              {prefix} {id}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+    const { rerender } = render(list("0", "Project"));
+    const first = screen.getByRole("option", { name: "Project 0" });
+    const second = screen.getByRole("option", { name: "Project 1" });
+    expect(first).toHaveAttribute("aria-selected", "true");
+    expect(first.querySelector("svg")).toBeInTheDocument();
+    expect(second.querySelector("svg")).toBeNull();
+
+    rerender(list("1", "Project"));
+    expect(first).toHaveAttribute("aria-selected", "false");
+    expect(first.querySelector("svg")).toBeNull();
+    expect(second.querySelector("svg")).toBeInTheDocument();
+
+    rerender(list("1", "Team", true));
+    expect(first).toHaveAccessibleName("Team 0");
+    expect(first).toHaveAttribute("data-disabled");
+    expect(second).toHaveAccessibleName("Team 1");
+  });
+
+  it("preserves rich option children and selects by keyboard", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Select defaultValue="apple" onValueChange={onValueChange}>
+        <SelectTrigger><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+          <SelectItem value="banana">Fresh <strong>banana</strong></SelectItem>
+        </SelectContent>
+      </Select>
+    );
+    const trigger = screen.getByRole("combobox");
+    trigger.focus();
+    await user.keyboard("{Enter}");
+    const banana = await screen.findByRole("option", { name: "Fresh banana" });
+    expect(banana.querySelector("strong")).toHaveTextContent("banana");
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onValueChange).toHaveBeenCalledWith("banana", expect.anything());
+    expect(trigger).toHaveTextContent("banana");
+  });
 });
