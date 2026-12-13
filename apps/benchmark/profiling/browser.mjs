@@ -73,6 +73,15 @@ export async function rendererThread(page, session) {
   return null;
 }
 
+export function unmountedCounters(metrics) {
+  const counters = {
+    heapBytes: metrics.JSHeapUsedSize, nodes: metrics.Nodes,
+    listeners: metrics.JSEventListeners, documents: metrics.Documents,
+  };
+  assert.ok(Object.values(counters).every(Number.isFinite), "Missing unmounted Chromium counter");
+  return counters;
+}
+
 async function measure(session, run, tid) {
   await session.send("HeapProfiler.collectGarbage");
   const stop = tid ? await startCounter(tid) : undefined;
@@ -95,7 +104,7 @@ async function measure(session, run, tid) {
     nodesDelta: retained.Nodes - before.Nodes, listenersDelta: retained.JSEventListeners - before.JSEventListeners,
   };
   assert.ok(Object.values(sample).every(Number.isFinite), "Missing Chromium performance counter");
-  return { ...sample, instructions, intervals: result.intervals };
+  return { before, sample: { ...sample, instructions, intervals: result.intervals } };
 }
 
 export async function browserMetrics(rounds, primitivesOnly = false) {
@@ -143,20 +152,29 @@ export async function browserMetrics(rounds, primitivesOnly = false) {
       const findThread = () => process.platform === "linux" ? rendererThread(page, session) : null;
       const thread = primitive ? await findThread() : null;
       const samples = [];
+      // Each pre-mount snapshot follows a reset and forced GC. Reuse these
+      // checkpoints so retention covers the same interactions as CPU timing.
+      const unmounted = primitive ? [] : undefined;
       for (let i = 0; i < rounds; i++) {
         await prepare();
-        const sample = await measure(session, run, primitive ? thread : await findThread());
+        const { sample, before } = await measure(session, run, primitive ? thread : await findThread());
+        unmounted?.push(unmountedCounters(before));
         samples.push(sample);
         console.log(name, i + 1, sample.cpuMs.toFixed(2), "ms CPU,", sample.instructions, "instructions");
       }
       const renderMs = [];
       for (let i = 0; i < (primitive ? 2 : 1); i++) {
         await prepare();
+        // Sample the final unmount before tracing can affect the heap.
+        if (primitive && i === 0) {
+          await session.send("HeapProfiler.collectGarbage");
+          unmounted.push(unmountedCounters(await snapshot(session)));
+        }
         const events = await trace(page, session, "blink.user_timing,devtools.timeline", run);
         renderMs.push(...renderTimes(events, name));
       }
       const elapsedMs = Math.round(performance.now() - started);
-      results[name] = { samples, renderMs, elapsedMs };
+      results[name] = { samples, renderMs, unmounted, elapsedMs };
       await page.close();
     }
     return { chromium: browser.version(), viewport, results };

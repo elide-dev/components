@@ -6,14 +6,15 @@ Run from the repository root with the pinned Node and Bun versions and a frozen 
 node apps/benchmark/node_modules/playwright/cli.js install chromium --only-shell
 bun run perf --primitives  # Tier 1 browser cases, per-family JS and public CSS
 bun run perf               # Also run the page scenarios and larger bundles
+bun run build --filter=@elide/ui && bun run --cwd apps/benchmark perf:ssr  # SSR smoke test
 ```
 
 The [performance workflow](../../../.github/workflows/performance.yml) runs this on
-PRs, pushes to main and manual dispatch. The build and measurement step has a
-five-minute limit. Runner setup, artifact transfer and CodSpeed publication run
-separately. The summary records the time spent in the runner after the initial
-Turbo build. The job compares with the most
-recent successful main push. The first run establishes a baseline. Download
+PRs, pushes to main and manual dispatch. The browser build and measurement
+step and the parallel SSR memory job each have a five-minute limit. Browser
+setup, artifact transfer and CodSpeed walltime publication run separately.
+The summary records the time spent in the runner after the initial Turbo
+build. The job compares with the most recent successful main push. The first run establishes a baseline. Download
 `component-performance` for the Markdown summary and full `report.json` (90 days).
 To compare locally, point `PERF_BASELINE` at an absolute path to an earlier report.
 Results go to `apps/benchmark/.profiles/`. Set `PERF_ROUNDS=1` for a smoke test.
@@ -79,7 +80,7 @@ Each subsequent pass navigates afresh and waits for fonts and two frames.
 
 The [CodSpeed walltime integration](./codspeed.mjs) publishes the distributions
 of render durations and frame intervals using the Node SDK. The repository must
-be connected to CodSpeed. CPU, instruction counts and memory keep their native
+be connected to CodSpeed. CPU, instruction counts and browser memory keep their native
 units in GitHub Actions. A Linux runner needs `perf`, hardware counters and
 permission to profile its own children. Missing counters produce `n/a`.
 Use the repository variable `COMPONENT_PERF_RUNNER` for a consistent runner
@@ -92,6 +93,32 @@ These results are informational. Render phases and callback intervals exclude
 parts of the display pipeline. Heap changes can include one-time caches.
 For performance decisions follow the [acceptance contract](../../../docs/performance-gates.md)
 and reproduce on a quiet host with the same browser and hardware.
+
+## Memory
+
+**Chromium retention.** The first heap table measures the mounted state. The
+retention table compares an empty React root after warmup with the empty root
+after the last measured round. Each reset removes the component tree, clears
+timing marks and waits two frames. We force GC before reading the JS heap,
+DOM node, event listener and document counters. The JSON field
+`browser.results.<primitive>.unmounted` includes the baseline and every
+subsequent checkpoint, eight entries at the default seven rounds. Check the
+sequence for sustained growth. Delayed cleanup, caches and JIT activity can
+move the endpoints even with no leak.
+
+**Server rendering.** The [Tinybench suite](./ssr.mjs) renders the initial
+state of each [shared fixture](../src/primitive-fixtures.tsx) 32 times per
+benchmark with production React on Node. Each render builds fresh elements
+and discards the HTML. Closed overlays primarily exercise their triggers.
+Compare the same primitive across commits since the fixture sizes differ.
+
+[CodSpeed memory](https://codspeed.io/docs/instruments/memory/index) tracks
+native allocations and peak resident memory in the Node process. V8 can
+reuse allocated pages across many JS objects. Browser interactions, portals
+and teardown are covered by Chromium. CI uses a dedicated GitHub-hosted Linux
+runner because the memory instrument can temporarily change host-wide swap
+and huge page settings. The local `perf:ssr` command exercises all cases
+without enabling kernel instrumentation or uploading data.
 
 ## Manual rendering profiles
 

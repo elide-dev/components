@@ -43,6 +43,7 @@
       "devDependencies": {
         "@codecov/vite-plugin": "^2.0.1",
         "@codspeed/core": "6.1.1",
+        "@codspeed/tinybench-plugin": "6.1.1",
         "@tailwindcss/vite": "^4.3.5",
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
@@ -50,6 +51,7 @@
         "lighthouse": "^13.8.0",
         "playwright": "^1.66.0",
         "tailwindcss": "^4.3.5",
+        "tinybench": "6.2.3",
         "typescript": "^7.0.2",
         "vite": "^8.4.2",
       },
@@ -607,6 +609,8 @@
     "@codecov/vite-plugin": ["@codecov/vite-plugin@2.0.1", "", { "dependencies": { "@codecov/bundler-plugin-core": "^2.0.1", "unplugin": "^1.10.1" }, "peerDependencies": { "vite": "4.x || 5.x || 6.x" } }, "sha512-w7nGA9SSc0WECzn05yRrw3uN8293I620Kd9x97I0kyyxUjtWxCMmlgmAbS364gJZYvljd0A6iQyAigVV2dOX9A=="],
 
     "@codspeed/core": ["@codspeed/core@6.1.1", "", { "dependencies": { "axios": "^1.21.0", "form-data": "^4.0.6", "node-gyp-build": "^4.6.0", "stack-trace": "1.0.0-pre2" } }, "sha512-Lz9xqyeoHI2T7QoLjcJGFrKzyOJKzJM8/2kNRiCcMsqeLzntFpMXHj1No4efraWmdAG+6+7DZmKodrjh+9H6ng=="],
+
+    "@codspeed/tinybench-plugin": ["@codspeed/tinybench-plugin@6.1.1", "", { "dependencies": { "@codspeed/core": "^6.1.1" }, "peerDependencies": { "tinybench": ">=4.0.1" } }, "sha512-CigpPDyMLQ8eOm2SVn8Z6/52PxcEwTy2stDNiATzeXU5UN+VnIdF573X3gatgCmfSq2T0mTJYSAuqBIdlqYv8w=="],
 
     "@cspotcode/source-map-support": ["@cspotcode/source-map-support@0.8.1", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.9" } }, "sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw=="],
 

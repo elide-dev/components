@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { primitives } from "../src/primitive-names.ts";
-import { rendererThread, renderTimes } from "./browser.mjs";
+import { rendererThread, renderTimes, unmountedCounters } from "./browser.mjs";
 import { summarize } from "./bundles.mjs";
 import { benchmark } from "./codspeed.mjs";
 import { startCounter } from "./instructions.mjs";
@@ -68,6 +68,29 @@ test("compare only compatible runs and preserve missing instruction counters", (
   assert.match(text, /100 \(\+5\)/);
   assert.match(text, /Browser deltas hidden/);
   assert.doesNotMatch(text, /42 \(\+4\)/);
+});
+
+test("retention compares post-GC empty roots and tolerates older reports", () => {
+  const counters = (heap, nodes) => unmountedCounters({
+    JSHeapUsedSize: heap, Nodes: nodes, JSEventListeners: 4, Documents: 1,
+  });
+  assert.throws(() => unmountedCounters({ JSHeapUsedSize: 123 }));
+  const report = {
+    version: 1, commit: "123", platform: "linux-x64", cpu: "A", rounds: 2, bundles: {},
+    browser: { chromium: "123", results: { button: {
+      renderMs: [1], samples: [{ intervals: [16], heapDelta: 800 }, { intervals: [17], heapDelta: 900 }],
+      unmounted: [counters(100, 10), counters(180, 12), counters(130, 9)],
+    } } },
+  };
+  const base = structuredClone(report);
+  base.browser.results.button.unmounted[2] = counters(120, 10);
+  assert.match(summary(report, base), /button \| 30 \(\+10\) \| -1 \(-1\) \| 0 \| 0/);
+  base.rounds = 1;
+  assert.doesNotMatch(summary(report, base), /30 \(\+10\)/);
+  base.rounds = 2;
+  delete base.browser.results.button.unmounted;
+  assert.match(summary(report, base), /button \| 30 \| -1 \| 0 \| 0/);
+  assert.doesNotMatch(summary(base), /retention after unmount/);
 });
 
 test("missing perf yields an unavailable counter", async t => {

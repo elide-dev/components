@@ -69,6 +69,22 @@ export function summary(report, baseline) {
     const prior = old ? metrics(old) : [];
     lines.push("| " + [name, ...metrics(data).map((n, i) => cell(n, prior[i]))].join(" | ") + " |");
   }
+  const primitives = Object.entries(browser.results).filter(([, data]) => data.unmounted);
+  if (primitives.length) {
+    lines.push("", "### Chromium retention after unmount", "",
+      "Post-GC changes from the warmed empty root across " + rounds + " measured " + (rounds === 1 ? "cycle." : "cycles."),
+      "",
+      "| Primitive | Heap change B | DOM nodes | Event listeners | Documents |",
+      "| --- | ---: | ---: | ---: | ---: |");
+    for (const [name, { unmounted }] of primitives) {
+      const previous = comparable ? base.browser.results[name]?.unmounted : undefined;
+      const changes = ["heapBytes", "nodes", "listeners", "documents"].map(key => {
+        const delta = points => points.at(-1)[key] - points[0][key];
+        return cell(delta(unmounted), previous && delta(previous));
+      });
+      lines.push("| " + [name, ...changes].join(" | ") + " |");
+    }
+  }
   if (report.elapsedMs) {
     const seconds = ms => (ms / 1000).toFixed(1) + " s";
     lines.push("", "Bundles " + seconds(report.bundleMs) + " · Chromium " +

@@ -7,7 +7,10 @@ React/Preact remains supported for complex dashboard components; Lit support is
 not a universal requirement. Static markup needs no component runtime.
 
 Use [the production consumer benchmarks](../apps/benchmark/profiling/README.md)
-to establish baselines before optimizing. Their CI results are informational.
+to establish baselines before optimizing. The
+[memory benchmarks](../apps/benchmark/profiling/README.md#memory) track
+Chromium retention across primitive unmounts and Node allocations during
+server rendering separately. Their CI results are informational.
 
 ## Measures and gates
 
