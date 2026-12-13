@@ -157,6 +157,11 @@ const messages: Messages = {
     "skipped": "スキップ",
     "unreported": "未報告",
     "reveal": "選択項目を表示"
+  },
+  "coverageMeter": {
+    "value": "{total} 行中 {covered} 行をカバー（{percent}）",
+    "missing": "カバレッジ情報なし",
+    "empty": "実行可能な行なし"
   }
 };
 export default messages;

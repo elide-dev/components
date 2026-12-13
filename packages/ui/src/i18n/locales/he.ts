@@ -157,6 +157,11 @@ const messages: Messages = {
     "skipped": "דולגו",
     "unreported": "לא דווחו",
     "reveal": "הצגת הבחירה"
+  },
+  "coverageMeter": {
+    "value": "כיסוי של {covered} מתוך {total} שורות ({percent})",
+    "missing": "נתוני הכיסוי אינם זמינים",
+    "empty": "אין שורות הניתנות לביצוע"
   }
 };
 export default messages;

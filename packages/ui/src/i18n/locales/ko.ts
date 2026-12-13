@@ -157,6 +157,11 @@ const messages: Messages = {
     "skipped": "건너뜀",
     "unreported": "미보고",
     "reveal": "선택 항목 표시"
+  },
+  "coverageMeter": {
+    "value": "{total}줄 중 {covered}줄 실행됨({percent})",
+    "missing": "커버리지 데이터 없음",
+    "empty": "실행 가능한 줄 없음"
   }
 };
 export default messages;

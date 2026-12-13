@@ -157,6 +157,11 @@ const messages: Messages = {
     "skipped": "تم التخطي",
     "unreported": "بلا نتيجة",
     "reveal": "إظهار التحديد"
+  },
+  "coverageMeter": {
+    "value": "تمت تغطية {covered} من {total} من السطور ({percent})",
+    "missing": "بيانات التغطية غير متاحة",
+    "empty": "لا توجد سطور قابلة للتنفيذ"
   }
 };
 export default messages;
