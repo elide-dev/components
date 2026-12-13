@@ -162,3 +162,10 @@ export { AreaChart, type AreaChartProps } from "./components/area-chart";
 export { BarChart, type BarChartProps } from "./components/bar-chart";
 export { PieChart, type PieChartProps, type PieSlice } from "./components/pie-chart";
 export { UsageReport, type UsageReportProps, type UsagePeriod } from "./components/usage-report";
+
+// --- API and source navigation ---
+export { ApiSymbolDetails, type ApiSymbol, type ApiSymbolDetailsProps } from "./components/api-symbol-details";
+export { SymbolOutline, type SymbolOutlineProps } from "./components/symbol-outline";
+export { ApiChangeViewer, type ApiChangeViewerProps } from "./components/api-change-viewer";
+export { BuildArtifactBrowser, type ArtifactBuild, type BuildArtifactBrowserProps } from "./components/build-artifact-browser";
+export { FileSourceViewer, type RepositoryFile, type DirectoryPage, type FileSourceViewerProps } from "./components/file-source-viewer";

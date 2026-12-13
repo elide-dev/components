@@ -68,7 +68,7 @@ function glyphFor(kind: string): { letter: string; tone: string } {
 
 export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: AbortSignal) {
   const content = document.querySelector<HTMLElement>("main.content");
-  if (!content || !window.matchMedia("(any-hover: hover)").matches) return;
+  if (!content) return;
   const base = new URL(root, location.href);
   const here = key(new URL(location.href.split("#")[0]!), base);
   let index: Map<string, Entry> | undefined;
@@ -93,10 +93,13 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
   name.className = "card-name";
   const summary = card.appendChild(document.createElement("p"));
   summary.className = "card-summary";
+  const details = card.appendChild(document.createElement("p"));
+  details.className = "card-details";
   document.body.append(card);
   signal?.addEventListener("abort", () => card.remove());
 
   let current: HTMLElement | undefined;
+  let pending: HTMLElement | undefined;
   let showTimer: ReturnType<typeof setTimeout> | undefined;
   let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -112,6 +115,7 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
     return index.get(at) ?? index.get(at.replace(/\.html(?=#|$)/, "")) ?? index.get(at.replace(/(?=#|$)/, ".html"));
   };
   const hide = () => {
+    pending = undefined;
     clearTimeout(showTimer);
     if (!current) return;
     current.style.removeProperty("anchor-name");
@@ -124,7 +128,9 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
     if (!entry) return;
     if (current && current !== link) hide();
     current = link;
-    const [label, entryKind, , owner, text] = entry;
+    const [label, entryKind, , owner, text, context] = entry;
+    details.textContent = context ?? "";
+    details.hidden = !context;
     const mark = glyphFor(entryKind);
     glyph.textContent = mark.letter;
     glyph.dataset.tone = mark.tone;
@@ -156,9 +162,13 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
   const schedule = (link: HTMLElement) => {
     clearTimeout(hideTimer);
     clearTimeout(showTimer);
-    showTimer = setTimeout(() => void ensure().then(() => show(link)), current ? 0 : SHOW_MS);
+    pending = link;
+    showTimer = setTimeout(() => void ensure().then(() => {
+      if (pending === link && !signal?.aborted && link.isConnected) show(link);
+    }), current ? 0 : SHOW_MS);
   };
   const leave = () => {
+    pending = undefined;
     clearTimeout(showTimer);
     clearTimeout(hideTimer);
     hideTimer = setTimeout(hide, HIDE_MS);
@@ -184,7 +194,7 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
   card.addEventListener("pointerenter", () => clearTimeout(hideTimer), { signal });
   card.addEventListener("pointerleave", leave, { signal });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && current) hide();
+    if (event.key === "Escape" && (current || pending)) hide();
   }, { signal });
   // Without anchor positioning the card is placed once, so scrolling closes it.
   if (!anchored) window.addEventListener("scroll", hide, { signal, passive: true });

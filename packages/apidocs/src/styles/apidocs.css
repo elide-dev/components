@@ -1239,6 +1239,7 @@ dialog.keys td:first-child { white-space: nowrap; inline-size: 6rem; }
 .card-kind { display: flex; align-items: center; gap: 6px; margin-block-end: 2px !important; color: var(--apidocs-faint); font-size: var(--apidocs-size-xs); user-select: none; -webkit-user-select: none; }
 .card-kind code { background: none; padding: 0; font-size: var(--apidocs-size-xs); color: inherit; }
 .card-name { font-family: var(--apidocs-font-mono); font-weight: 650; overflow-wrap: anywhere; }
+.card-details { white-space: pre-line; overflow-wrap: anywhere; max-block-size: 35vh; overflow: auto; font-size: var(--apidocs-size-xs); }
 .card-summary { margin-block-start: 3px !important; color: var(--apidocs-muted); text-wrap: pretty; }
 @media (prefers-reduced-motion: no-preference) {
   .card { transition: opacity 120ms ease-out, display 120ms allow-discrete, overlay 120ms allow-discrete; }

@@ -13,8 +13,8 @@ import { deprecatedIndexMarkdown, frontmatter, guideMarkdown, guideTwin, indexAl
 import type { Model } from "./model";
 import { GuidePage } from "./narrative";
 import { IndexPage, NotFoundPage, PackagePage, TypePage } from "./pages";
-import { buildSite, DEPRECATED_PAGE, INDEX, INDEX_ALL_PAGE, indexPages, isThrowable, overviewGuide, PACKAGES_PAGE, packagePage, type Site, TYPES_PAGE, typePage } from "./site";
-import { inlineText, summaryText, typeKindWord } from "./structure";
+import { buildSite, fragment, tokenText, DEPRECATED_PAGE, INDEX, INDEX_ALL_PAGE, indexPages, isThrowable, overviewGuide, PACKAGES_PAGE, packagePage, type Site, TYPES_PAGE, typePage } from "./site";
+import { inlineText, memberOrigins, summaryText, typeKindWord } from "./structure";
 import { type SymbolKey, type SymbolMode, typeSymbolKey, withSym } from "./symbols";
 import { resolveTheme, type Theme, type ThemeLink, themeCss } from "./theme";
 import { safeUrl } from "./url";
@@ -225,7 +225,7 @@ interface ListedPage {
 
 /**
  * The search index, as a script that assigns a global (browsers block fetch on
- * file://). Entries: [label, kind, path from the root, context, summary].
+ * file://). Entries: [label, kind, path from the root, context, summary, optional overload details].
  */
 export function searchIndex(site: Site): string {
   const items: string[][] = [];
@@ -242,7 +242,14 @@ export function searchIndex(site: Site): string {
       for (const member of type.members ?? []) {
         const label = member.kind === "field" || member.kind === "enumConstant" || member.kind === "property"
           ? member.name : `${member.name}(${(member.params ?? []).map(p => p.type.map(t => t.text).join("")).join(", ")})`;
-        items.push([label, member.kind, `${page}.html#${member.anchor.replace(/[<> %"]/g, c => encodeURIComponent(c))}`, type.name, summaryText(member.doc)]);
+        const { name, version, revision } = site.model.module;
+        const details = [
+          [name, version, revision, member.id].filter(Boolean).join(" · "),
+          tokenText(member.signature), ...memberOrigins(member),
+          ...(member.params ?? []).filter(p => p.nullness).map(p => p.name + " · " + p.nullness),
+          member.returns?.nullness && "Returns · " + member.returns.nullness,
+        ].filter(Boolean).join("\n");
+        items.push([label, member.kind, `${page}.html#${fragment(member.anchor)}`, type.name, summaryText(member.doc), details]);
       }
     }
   }

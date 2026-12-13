@@ -17,6 +17,8 @@ export interface Module {
   name: string;
   /** The module's version. */
   version?: string;
+  /** Immutable source revision, when supplied by the producer. */
+  revision?: string;
   /** The named JPMS module the packages belong to; absent for the unnamed module. */
   javaModule?: string;
   /** The source languages, sorted: java, kotlin. */
@@ -146,6 +148,8 @@ export interface Member {
   /** The type of a field, property or enum constant. */
   type?: Tokens;
   nullness?: Nullness;
+  /** Origin of this nullness contract, such as a package annotation. */
+  nullnessSource?: string;
   /** Declared and documented exceptions, merged. */
   throws?: Thrown[];
   /** A compile-time constant's value as a source literal. */
@@ -186,6 +190,8 @@ export interface Param {
   /** A Kotlin default argument as source text. */
   defaultValue?: string;
   nullness?: Nullness;
+  /** Origin of this nullness contract, such as a package annotation. */
+  nullnessSource?: string;
   annotations?: Tokens[];
   doc?: Blocks;
 }
@@ -201,6 +207,8 @@ export interface TypeParam {
 export interface Returns {
   type: Tokens;
   nullness?: Nullness;
+  /** Origin of this nullness contract, such as a package annotation. */
+  nullnessSource?: string;
   doc?: Blocks;
 }
 
@@ -252,6 +260,8 @@ export type TokenKind = "keyword" | "name" | "type" | "typeParam" | "annotation"
 export interface Token {
   kind: TokenKind;
   text: string;
+  /** Producer-supplied annotation label. */
+  annotationLabel?: string;
   /** The target's model id, for a type or annotation. */
   ref?: string;
   /** The target's URL when outside the model. */

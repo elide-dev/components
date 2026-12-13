@@ -1,0 +1,162 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/common.proto";
+import "elide/components/v1/reports.proto";
+
+message SymbolAnnotation {
+  string name = 1;
+  optional string origin = 2;
+}
+
+message SymbolAnnotationList {
+  repeated SymbolAnnotation items = 1;
+}
+
+message CallerList {
+  repeated EvidenceLink items = 1;
+}
+
+message ApiSymbol {
+  // Match across versions only by a producer-confirmed overload identity.
+  string id = 1;
+  string module = 2;
+  string revision = 3;
+  string owner = 4;
+  string kind = 5;
+  string signature = 6;
+  optional string declaration = 7;
+  optional string href = 8;
+  optional string markdown_href = 9;
+  SymbolAnnotationList annotations = 10;
+  StringList contracts = 11;
+  CallerList callers = 12;
+  optional uint32 references = 13;
+  optional bool deprecated = 14;
+}
+
+message ApiSymbolDetailsProps {
+  ApiSymbol symbol = 1 [(required_prop) = true];
+  optional string preview_label = 2;
+  optional string class_name = 3;
+}
+
+message SymbolOutlineLabels {
+  string search = 1;
+  string tree = 2;
+  string results = 3;
+  string reveal = 4;
+  string empty = 5;
+  string missing = 6;
+  string references = 7;
+}
+
+message SymbolOutlineProps {
+  repeated ApiSymbol symbols = 1;
+  SymbolOutlineLabels labels = 2 [(required_prop) = true];
+  NullableString selected_id = 3;
+  HostBinding on_select = 4;
+  optional string class_name = 5;
+}
+
+message ApiVersion {
+  string id = 1;
+  string label = 2;
+  repeated ApiSymbol symbols = 3;
+}
+
+message ApiChangeLabels {
+  string added = 1;
+  string removed = 2;
+  string changed = 3;
+  string deprecated = 4;
+  string missing = 5;
+  string empty = 6;
+}
+
+message ApiChangeViewerProps {
+  repeated ApiVersion versions = 1;
+  ApiChangeLabels labels = 2 [(required_prop) = true];
+  NullableString selected_id = 3;
+  HostBinding on_select = 4;
+  optional string class_name = 5;
+}
+
+message ArtifactClass {
+  string id = 1;
+  string module = 2;
+  string name = 3;
+  optional string artifact_id = 4;
+  optional string href = 5;
+}
+
+message BuildArtifact {
+  string id = 1;
+  EvidenceLink file = 2 [(required_prop) = true];
+  EvidenceLink task = 3;
+}
+
+message ArtifactBuild {
+  string id = 1;
+  EvidenceLink record = 2 [(required_prop) = true];
+  optional bool incomplete = 3;
+  repeated ArtifactClass classes = 4;
+  repeated BuildArtifact artifacts = 5;
+}
+
+message ArtifactBrowserLabels {
+  string search = 1;
+  string tree = 2;
+  string results = 3;
+  string reveal = 4;
+  string empty = 5;
+  string missing = 6;
+  string incomplete = 7;
+  string back = 8;
+}
+
+message BuildArtifactBrowserProps {
+  repeated ArtifactBuild builds = 1;
+  ArtifactBrowserLabels labels = 2 [(required_prop) = true];
+  optional string class_name = 3;
+}
+
+message RepositoryFile {
+  string path = 1;
+  optional string previous_path = 2;
+  optional bool changed = 3;
+  optional bool coverage_gap = 4;
+  optional bool binary = 5;
+  optional string href = 6;
+  // Same version-pinned excerpt and inclusive range semantics as FailureInspector.
+  TestSource source = 7;
+}
+
+message FileSourceLabels {
+  string search = 1;
+  string tree = 2;
+  string results = 3;
+  string reveal = 4;
+  string empty = 5;
+  string missing = 6;
+  string all = 7;
+  string changed = 8;
+  string gaps = 9;
+  string load = 10;
+  string loading = 11;
+  string binary = 12;
+  string open = 13;
+  string back = 14;
+}
+
+message FileSourceViewerProps {
+  string repository = 1;
+  string revision = 2;
+  repeated RepositoryFile files = 3;
+  StringList directories = 4;
+  HostBinding load_directory = 5;
+  HostBinding load_source = 6;
+  FileSourceLabels labels = 7 [(required_prop) = true];
+  optional string class_name = 8;
+}
