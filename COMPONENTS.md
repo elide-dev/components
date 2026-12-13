@@ -64,6 +64,7 @@ radii, type. See the package README.
 | `SourceInspector` | **done** | Versioned excerpts, marked ranges and return to a mounted report | Test and coverage inspection |
 | `CoverageTreemap` | **done** | Directory drill-down, weighted tiles and ranked file meters | Line coverage |
 | `MetricReadout` | **done** | Static observations, freshness thresholds, limits and optional trends | Build and quota metrics |
+| `InstallInstructions` | **done** | Versioned recipes, synchronized manager tabs and copyable steps | Package docs |
 | `CoverageMeter` | **done** | Covered and executable line counts, including empty and missing data | File and aggregate line coverage |
 | `StatusBadge` | **done** | thin wrapper over `Badge` status tones | reference status |
 | `ApiMethod` + `ParamRow` | **done** | `signature`, `status`, params, example slot | node:fs entries |
