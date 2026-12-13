@@ -31,7 +31,9 @@ export const componentSchemas = {
   ApiMethod: navigation.ApiMethodPropsSchema,
   AppNav: navigation.AppNavPropsSchema,
   Badge: presentation.BadgePropsSchema,
+  BenchmarkRace: reports.BenchmarkRacePropsSchema,
   BenchmarkRegression: reports.BenchmarkRegressionPropsSchema,
+  BinaryFootprintTreemap: reports.BinaryFootprintTreemapPropsSchema,
   Breadcrumbs: navigation.BreadcrumbsPropsSchema,
   Button: presentation.ButtonPropsSchema,
   Callout: presentation.CalloutPropsSchema,
@@ -97,6 +99,7 @@ export const componentSchemas = {
   NavigationMenuPositioner: controls.NavigationMenuPositionerPropsSchema,
   NavigationMenuTrigger: controls.NavigationMenuTriggerPropsSchema,
   OpenAIIcon: presentation.AssistantIconPropsSchema,
+  PackageCoordinate: reports.PackageCoordinatePropsSchema,
   PageFooterNav: navigation.PageFooterNavPropsSchema,
   ParamRow: navigation.ParamRowPropsSchema,
   Popover: controls.PopoverPropsSchema,
@@ -144,11 +147,13 @@ export const componentSchemas = {
   TabsTrigger: controls.TabsTriggerPropsSchema,
   Terminal: code.TerminalPropsSchema,
   TestGrid: reports.TestGridPropsSchema,
+  TestHistoryMatrix: reports.TestHistoryMatrixPropsSchema,
   ThemeProvider: presentation.ThemeProviderPropsSchema,
   Tooltip: controls.TooltipPropsSchema,
   TooltipContent: controls.TooltipContentPropsSchema,
   TooltipProvider: controls.TooltipProviderPropsSchema,
   TooltipTrigger: controls.TooltipTriggerPropsSchema,
+  TraceWaterfall: reports.TraceWaterfallPropsSchema,
 } as const;
 
 /** Includes nested records and enums as well as the top-level props. */

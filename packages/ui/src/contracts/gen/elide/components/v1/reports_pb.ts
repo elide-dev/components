@@ -4,13 +4,13 @@
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { BetterDirection, BetterDirectionJson, SuiteResult, SuiteResultJson, TestOutcome, TestOutcomeJson } from "./bar_pb";
+import type { BenchmarkRow, BenchmarkRowJson, BetterDirection, BetterDirectionJson, SuiteResult, SuiteResultJson, TestOutcome, TestOutcomeJson } from "./bar_pb";
 import { file_elide_components_v1_bar } from "./bar_pb";
 import type { ChartValue, ChartValueJson } from "./chart_pb";
 import { file_elide_components_v1_chart } from "./chart_pb";
 import type { CodeInsights, CodeInsightsJson } from "./code_pb";
 import { file_elide_components_v1_code } from "./code_pb";
-import type { HostBinding, HostBindingJson, NullableString, NullableStringJson, Slot, SlotJson } from "./common_pb";
+import type { HostBinding, HostBindingJson, NullableString, NullableStringJson, Slot, SlotJson, StringList, StringListJson } from "./common_pb";
 import { file_elide_components_v1_common } from "./common_pb";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file elide/components/v1/reports.proto.
  */
 export const file_elide_components_v1_reports: GenFile = /*@__PURE__*/
-  fileDesc("CiFlbGlkZS9jb21wb25lbnRzL3YxL3JlcG9ydHMucHJvdG8SE2VsaWRlLmNvbXBvbmVudHMudjEiYgoPRmluZGluZ0xvY2F0aW9uEgwKBHBhdGgYASABKAkSDAoEbGluZRgCIAEoDRIVCghlbmRfbGluZRgDIAEoDUgAiAEBEg8KB21lc3NhZ2UYBCABKAlCCwoJX2VuZF9saW5lIkoKE0ZpbmRpbmdMb2NhdGlvbkxpc3QSMwoFaXRlbXMYASADKAsyJC5lbGlkZS5jb21wb25lbnRzLnYxLkZpbmRpbmdMb2NhdGlvbiKxAgoPQW5hbHlzaXNGaW5kaW5nEgoKAmlkGAEgASgJEjYKCHNldmVyaXR5GAIgASgOMiQuZWxpZGUuY29tcG9uZW50cy52MS5GaW5kaW5nU2V2ZXJpdHkSMgoGc3RhdHVzGAMgASgOMiIuZWxpZGUuY29tcG9uZW50cy52MS5GaW5kaW5nU3RhdHVzEgwKBHRvb2wYBCABKAkSDAoEcnVsZRgFIAEoCRIMCgRwYXRoGAYgASgJEgwKBGxpbmUYByABKA0SFQoIZW5kX2xpbmUYCCABKA1IAIgBARIPCgdtZXNzYWdlGAkgASgJEjkKB3JlbGF0ZWQYCiABKAsyKC5lbGlkZS5jb21wb25lbnRzLnYxLkZpbmRpbmdMb2NhdGlvbkxpc3RCCwoJX2VuZF9saW5lIkoKE0FuYWx5c2lzRmluZGluZ0xpc3QSMwoFaXRlbXMYASADKAsyJC5lbGlkZS5jb21wb25lbnRzLnYxLkFuYWx5c2lzRmluZGluZyK5AgoOQW5hbHlzaXNMYWJlbHMSDQoFZXJyb3IYASABKAkSDwoHd2FybmluZxgCIAEoCRIMCgRub3RlGAMgASgJEgsKA25ldxgEIAEoCRIQCghleGlzdGluZxgFIAEoCRIQCghyZXNvbHZlZBgGIAEoCRILCgNhbGwYByABKAkSDAoEdG9vbBgIIAEoCRIQCghzZXZlcml0eRgJIAEoCRIMCgRzb3J0GAogASgJEhAKCHByaW9yaXR5GAsgASgJEgwKBGZpbGUYDCABKAkSDAoEcnVsZRgNIAEoCRIPCgdtaXNzaW5nGA4gASgJEg0KBWNsZWFuGA8gASgJEg8KB3BhcnRpYWwYECABKAkSDQoFZW1wdHkYESABKAkSDgoGcmV2ZWFsGBIgASgJEg8KB3Jlc3VsdHMYEyABKAki8QIKFUFuYWx5c2lzRmluZGluZ3NQcm9wcxJACghmaW5kaW5ncxgBIAEoCzIoLmVsaWRlLmNvbXBvbmVudHMudjEuQW5hbHlzaXNGaW5kaW5nTGlzdEIEqLsYARIUCgdwYXJ0aWFsGAIgASgISACIAQESEgoFdG90YWwYAyABKA1IAYgBARI5CgZsYWJlbHMYBCABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLkFuYWx5c2lzTGFiZWxzQgSguxgBEjgKC3NlbGVjdGVkX2lkGAUgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZxI5Cglvbl9zZWxlY3QYBiABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nQgSguxgBEhcKCmNsYXNzX25hbWUYByABKAlIAogBAUIKCghfcGFydGlhbEIICgZfdG90YWxCDQoLX2NsYXNzX25hbWUiLgoRQmVuY2htYXJrSW50ZXJ2YWwSCwoDbG93GAEgASgBEgwKBGhpZ2gYAiABKAEi6gEKDEJlbmNobWFya1J1bhIQCghyZXZpc2lvbhgBIAEoCRIQCghwbGF0Zm9ybRgCIAEoCRIRCgl0b29sY2hhaW4YAyABKAkSDQoFY291bnQYBCABKA0SLgoFdmFsdWUYBSABKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLkNoYXJ0VmFsdWUSOAoIaW50ZXJ2YWwYBiABKAsyJi5lbGlkZS5jb21wb25lbnRzLnYxLkJlbmNobWFya0ludGVydmFsEhkKDHNhbXBsZXNfaHJlZhgHIAEoCUgAiAEBQg8KDV9zYW1wbGVzX2hyZWYiwQEKEFJlZ3Jlc3Npb25MYWJlbHMSDQoFbG93ZXIYASABKAkSDgoGaGlnaGVyGAIgASgJEg8KB3NhbXBsZXMYAyABKAkSEAoIaW50ZXJ2YWwYBCABKAkSEQoJcmVwcm9kdWNlGAUgASgJEg8KB21pc3NpbmcYBiABKAkSEAoIcGxhdGZvcm0YByABKAkSEQoJdG9vbGNoYWluGAggASgJEhEKCXVuY2VydGFpbhgJIAEoCRIPCgdvdmVybGFwGAogASgJIu4CChhCZW5jaG1hcmtSZWdyZXNzaW9uUHJvcHMSDQoFbGFiZWwYASABKAkSDAoEdW5pdBgCIAEoCRI0CgZiZXR0ZXIYAyABKA4yJC5lbGlkZS5jb21wb25lbnRzLnYxLkJldHRlckRpcmVjdGlvbhI5CghiYXNlbGluZRgEIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuQmVuY2htYXJrUnVuQgSguxgBEjoKCWNhbmRpZGF0ZRgFIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuQmVuY2htYXJrUnVuQgSguxgBEhIKCnJhbmdlX2hyZWYYBiABKAkSDwoHY29tbWFuZBgHIAEoCRI7CgZsYWJlbHMYCCABKAsyJS5lbGlkZS5jb21wb25lbnRzLnYxLlJlZ3Jlc3Npb25MYWJlbHNCBKC7GAESFwoKY2xhc3NfbmFtZRgJIAEoCUgAiAEBQg0KC19jbGFzc19uYW1lIq0BChJDb3ZlcmFnZU1ldGVyUHJvcHMSDQoFbGFiZWwYASABKAkSMAoHY292ZXJlZBgCIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZRIuCgV0b3RhbBgDIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZRIXCgpjbGFzc19uYW1lGAQgASgJSACIAQFCDQoLX2NsYXNzX25hbWUifgoMQ292ZXJhZ2VGaWxlEgwKBHBhdGgYASABKAkSMAoHY292ZXJlZBgCIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZRIuCgV0b3RhbBgDIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZSLwAQoUQ292ZXJhZ2VUcmVlbWFwUHJvcHMSDQoFbGFiZWwYASABKAkSMAoFZmlsZXMYAiADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkNvdmVyYWdlRmlsZRI6Cg1zZWxlY3RlZF9wYXRoGAMgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZxIzCglvbl9zZWxlY3QYBCABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nEhcKCmNsYXNzX25hbWUYBSABKAlIAIgBAUINCgtfY2xhc3NfbmFtZSKMAQoKU291cmNlTWFyaxIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRINCgVzdGFydBgDIAEoDRILCgNlbmQYBCABKA0SOgoIc2V2ZXJpdHkYBSABKA4yIy5lbGlkZS5jb21wb25lbnRzLnYxLlNvdXJjZVNldmVyaXR5SACIAQFCCwoJX3NldmVyaXR5IoMDChBTb3VyY2VJbnNwZWN0aW9uEi8KBm9yaWdpbhgBIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIEoLsYARIMCgRwYXRoGAIgASgJEjsKCHJldmlzaW9uGAMgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZ0IEoLsYARI3CgRjb2RlGAQgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZ0IEoLsYARIRCgRsYW5nGAUgASgJSACIAQESFwoKc3RhcnRfbGluZRgGIAEoDUgBiAEBEjMKCGluc2lnaHRzGAcgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5Db2RlSW5zaWdodHMSLgoFbWFya3MYCCADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlNvdXJjZU1hcmsSEQoJYWN0aXZlX2lkGAkgASgJQgcKBV9sYW5nQg0KC19zdGFydF9saW5lIrgCChRTb3VyY2VJbnNwZWN0b3JQcm9wcxI/CgppbnNwZWN0aW9uGAEgASgLMiUuZWxpZGUuY29tcG9uZW50cy52MS5Tb3VyY2VJbnNwZWN0aW9uQgSouxgBEjkKCW9uX3NlbGVjdBgCIAEoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuSG9zdEJpbmRpbmdCBKC7GAESNwoHb25fYmFjaxgDIAEoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuSG9zdEJpbmRpbmdCBKC7GAESFwoKYmFja19sYWJlbBgEIAEoCUgAiAEBEg8KAmlkGAUgASgJSAGIAQESKwoIY2hpbGRyZW4YBiABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCDQoLX2JhY2tfbGFiZWxCBQoDX2lkIroCCg1UZXN0R3JpZFByb3BzEjEKB3Jlc3VsdHMYASADKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLlN1aXRlUmVzdWx0Eg0KBWxhYmVsGAIgASgJEjgKC3NlbGVjdGVkX2lkGAMgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZxI9Cg5pbml0aWFsX2ZpbHRlchgEIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuVGVzdE91dGNvbWVIAIgBARIzCglvbl9zZWxlY3QYBSABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nEhcKCmNsYXNzX25hbWUYBiABKAlIAYgBAUIRCg9faW5pdGlhbF9maWx0ZXJCDQoLX2NsYXNzX25hbWUiigEKD09yaWdpbmFsQXR0ZW1wdBIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIQCgNsb2cYAyABKAlIAIgBARIVCghleHBlY3RlZBgEIAEoCUgBiAEBEhMKBmFjdHVhbBgFIAEoCUgCiAEBQgYKBF9sb2dCCwoJX2V4cGVjdGVkQgkKB19hY3R1YWwiuQEKC1Rlc3RBdHRlbXB0EgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEjEKB291dGNvbWUYAyABKA4yIC5lbGlkZS5jb21wb25lbnRzLnYxLlRlc3RPdXRjb21lEhAKA2xvZxgEIAEoCUgAiAEBEhUKCGV4cGVjdGVkGAUgASgJSAGIAQESEwoGYWN0dWFsGAYgASgJSAKIAQFCBgoEX2xvZ0ILCglfZXhwZWN0ZWRCCQoHX2FjdHVhbCJCCg9UZXN0QXR0ZW1wdExpc3QSLwoFaXRlbXMYASADKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLlRlc3RBdHRlbXB0IswCCgpUZXN0U291cmNlEgwKBHBhdGgYASABKAkSOwoIcmV2aXNpb24YAiABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLk51bGxhYmxlU3RyaW5nQgSguxgBEjcKBGNvZGUYAyABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLk51bGxhYmxlU3RyaW5nQgSguxgBEhEKBGxhbmcYBCABKAlIAIgBARIXCgpzdGFydF9saW5lGAUgASgNSAGIAQESMwoIaW5zaWdodHMYBiABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkNvZGVJbnNpZ2h0cxIuCgVtYXJrcxgHIAMoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuU291cmNlTWFyaxIRCglhY3RpdmVfaWQYCCABKAlCBwoFX2xhbmdCDQoLX3N0YXJ0X2xpbmUivAIKD1Rlc3RPYnNlcnZhdGlvbhIOCgZydW5faWQYASABKAkSEQoJcnVuX2xhYmVsGAIgASgJEjYKBnJlc3VsdBgDIAEoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuU3VpdGVSZXN1bHRCBKC7GAESPAoIb3JpZ2luYWwYBCABKAsyJC5lbGlkZS5jb21wb25lbnRzLnYxLk9yaWdpbmFsQXR0ZW1wdEIEoLsYARI1CgdyZXRyaWVzGAUgASgLMiQuZWxpZGUuY29tcG9uZW50cy52MS5UZXN0QXR0ZW1wdExpc3QSGAoLc291cmNlX2hyZWYYBiABKAlIAIgBARIvCgZzb3VyY2UYByABKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlRlc3RTb3VyY2VCDgoMX3NvdXJjZV9ocmVmIlEKDUZhaWx1cmVMYWJlbHMSDAoEYmFjaxgBIAEoCRIQCghleHBlY3RlZBgCIAEoCRIOCgZhY3R1YWwYAyABKAkSEAoIYXR0ZW1wdHMYBCABKAki+AEKFUZhaWx1cmVJbnNwZWN0b3JQcm9wcxI/CgtvYnNlcnZhdGlvbhgBIAEoCzIkLmVsaWRlLmNvbXBvbmVudHMudjEuVGVzdE9ic2VydmF0aW9uQgSouxgBEjcKB29uX2JhY2sYAiABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nQgSguxgBEjgKBmxhYmVscxgDIAEoCzIiLmVsaWRlLmNvbXBvbmVudHMudjEuRmFpbHVyZUxhYmVsc0IEoLsYARIrCghjaGlsZHJlbhgEIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdCJNCgtJbnN0YWxsU3RlcBINCgVsYWJlbBgBIAEoCRIPCgdjb21tYW5kGAIgASgJEhMKBnByb21wdBgDIAEoCUgAiAEBQgkKB19wcm9tcHQivwEKDUluc3RhbGxSZWNpcGUSDwoHbWFuYWdlchgBIAEoCRIVCg1wcmVyZXF1aXNpdGVzGAIgASgJEi8KBXN0ZXBzGAMgAygLMiAuZWxpZGUuY29tcG9uZW50cy52MS5JbnN0YWxsU3RlcBIVCghsb2NrZmlsZRgEIAEoCUgAiAEBEjEKB3JlbW92YWwYBSABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkluc3RhbGxTdGVwQgsKCV9sb2NrZmlsZSLNAQoYSW5zdGFsbEluc3RydWN0aW9uc1Byb3BzEgwKBG5hbWUYASABKAkSDwoHdmVyc2lvbhgCIAEoCRIRCglkaXJlY3RvcnkYAyABKAkSMwoHcmVjaXBlcxgEIAMoCzIiLmVsaWRlLmNvbXBvbmVudHMudjEuSW5zdGFsbFJlY2lwZRIVCghzeW5jX2tleRgFIAEoCUgAiAEBEhcKCmNsYXNzX25hbWUYBiABKAlIAYgBAUILCglfc3luY19rZXlCDQoLX2NsYXNzX25hbWUiKQoMTWV0cmljU2FtcGxlEg0KBXZhbHVlGAEgASgBEgoKAmF0GAIgASgBIocBCgxNZXRyaWNMYWJlbHMSDgoGYWN0aXZlGAEgASgJEgwKBGlkbGUYAiABKAkSDwoHZGVsYXllZBgDIAEoCRIUCgxkaXNjb25uZWN0ZWQYBCABKAkSDQoFc3RhbGUYBSABKAkSDwoHbWlzc2luZxgGIAEoCRISCgpsYXN0X2tub3duGAcgASgJInMKC01ldHJpY1RyZW5kEi8KBnZhbHVlcxgBIAMoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZRINCgVsYWJlbBgCIAEoCRIWCglyZWZlcmVuY2UYAyABKAFIAIgBAUIMCgpfcmVmZXJlbmNlIu0CChJNZXRyaWNSZWFkb3V0UHJvcHMSDQoFbGFiZWwYASABKAkSDAoEdW5pdBgCIAEoCRI3CgZzYW1wbGUYAyABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLk1ldHJpY1NhbXBsZUIEqLsYARISCgVsaW1pdBgEIAEoAUgAiAEBEgsKA25vdxgFIAEoARITCgtzdGFsZV9hZnRlchgGIAEoARIvCgVzdGF0ZRgHIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuTWV0cmljU3RhdGUSNwoGbGFiZWxzGAggASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5NZXRyaWNMYWJlbHNCBKC7GAESLwoFdHJlbmQYCSABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLk1ldHJpY1RyZW5kEhcKCmNsYXNzX25hbWUYCiABKAlIAYgBAUIICgZfbGltaXRCDQoLX2NsYXNzX25hbWUqiAEKD0ZpbmRpbmdTZXZlcml0eRIgChxGSU5ESU5HX1NFVkVSSVRZX1VOU1BFQ0lGSUVEEAASGgoWRklORElOR19TRVZFUklUWV9FUlJPUhABEhwKGEZJTkRJTkdfU0VWRVJJVFlfV0FSTklORxACEhkKFUZJTkRJTkdfU0VWRVJJVFlfTk9URRADKoEBCg1GaW5kaW5nU3RhdHVzEh4KGkZJTkRJTkdfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFgoSRklORElOR19TVEFUVVNfTkVXEAESGwoXRklORElOR19TVEFUVVNfRVhJU1RJTkcQAhIbChdGSU5ESU5HX1NUQVRVU19SRVNPTFZFRBADKmkKDlNvdXJjZVNldmVyaXR5Eh8KG1NPVVJDRV9TRVZFUklUWV9VTlNQRUNJRklFRBAAEhsKF1NPVVJDRV9TRVZFUklUWV9XQVJOSU5HEAESGQoVU09VUkNFX1NFVkVSSVRZX0VSUk9SEAIqlAEKC01ldHJpY1N0YXRlEhwKGE1FVFJJQ19TVEFURV9VTlNQRUNJRklFRBAAEhcKE01FVFJJQ19TVEFURV9BQ1RJVkUQARIVChFNRVRSSUNfU1RBVEVfSURMRRACEhgKFE1FVFJJQ19TVEFURV9ERUxBWUVEEAMSHQoZTUVUUklDX1NUQVRFX0RJU0NPTk5FQ1RFRBAEYgZwcm90bzM", [file_elide_components_v1_bar, file_elide_components_v1_chart, file_elide_components_v1_code, file_elide_components_v1_common]);
+  fileDesc("CiFlbGlkZS9jb21wb25lbnRzL3YxL3JlcG9ydHMucHJvdG8SE2VsaWRlLmNvbXBvbmVudHMudjEiYgoPRmluZGluZ0xvY2F0aW9uEgwKBHBhdGgYASABKAkSDAoEbGluZRgCIAEoDRIVCghlbmRfbGluZRgDIAEoDUgAiAEBEg8KB21lc3NhZ2UYBCABKAlCCwoJX2VuZF9saW5lIkoKE0ZpbmRpbmdMb2NhdGlvbkxpc3QSMwoFaXRlbXMYASADKAsyJC5lbGlkZS5jb21wb25lbnRzLnYxLkZpbmRpbmdMb2NhdGlvbiKxAgoPQW5hbHlzaXNGaW5kaW5nEgoKAmlkGAEgASgJEjYKCHNldmVyaXR5GAIgASgOMiQuZWxpZGUuY29tcG9uZW50cy52MS5GaW5kaW5nU2V2ZXJpdHkSMgoGc3RhdHVzGAMgASgOMiIuZWxpZGUuY29tcG9uZW50cy52MS5GaW5kaW5nU3RhdHVzEgwKBHRvb2wYBCABKAkSDAoEcnVsZRgFIAEoCRIMCgRwYXRoGAYgASgJEgwKBGxpbmUYByABKA0SFQoIZW5kX2xpbmUYCCABKA1IAIgBARIPCgdtZXNzYWdlGAkgASgJEjkKB3JlbGF0ZWQYCiABKAsyKC5lbGlkZS5jb21wb25lbnRzLnYxLkZpbmRpbmdMb2NhdGlvbkxpc3RCCwoJX2VuZF9saW5lIkoKE0FuYWx5c2lzRmluZGluZ0xpc3QSMwoFaXRlbXMYASADKAsyJC5lbGlkZS5jb21wb25lbnRzLnYxLkFuYWx5c2lzRmluZGluZyK5AgoOQW5hbHlzaXNMYWJlbHMSDQoFZXJyb3IYASABKAkSDwoHd2FybmluZxgCIAEoCRIMCgRub3RlGAMgASgJEgsKA25ldxgEIAEoCRIQCghleGlzdGluZxgFIAEoCRIQCghyZXNvbHZlZBgGIAEoCRILCgNhbGwYByABKAkSDAoEdG9vbBgIIAEoCRIQCghzZXZlcml0eRgJIAEoCRIMCgRzb3J0GAogASgJEhAKCHByaW9yaXR5GAsgASgJEgwKBGZpbGUYDCABKAkSDAoEcnVsZRgNIAEoCRIPCgdtaXNzaW5nGA4gASgJEg0KBWNsZWFuGA8gASgJEg8KB3BhcnRpYWwYECABKAkSDQoFZW1wdHkYESABKAkSDgoGcmV2ZWFsGBIgASgJEg8KB3Jlc3VsdHMYEyABKAki8QIKFUFuYWx5c2lzRmluZGluZ3NQcm9wcxJACghmaW5kaW5ncxgBIAEoCzIoLmVsaWRlLmNvbXBvbmVudHMudjEuQW5hbHlzaXNGaW5kaW5nTGlzdEIEqLsYARIUCgdwYXJ0aWFsGAIgASgISACIAQESEgoFdG90YWwYAyABKA1IAYgBARI5CgZsYWJlbHMYBCABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLkFuYWx5c2lzTGFiZWxzQgSguxgBEjgKC3NlbGVjdGVkX2lkGAUgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZxI5Cglvbl9zZWxlY3QYBiABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nQgSguxgBEhcKCmNsYXNzX25hbWUYByABKAlIAogBAUIKCghfcGFydGlhbEIICgZfdG90YWxCDQoLX2NsYXNzX25hbWUiLgoRQmVuY2htYXJrSW50ZXJ2YWwSCwoDbG93GAEgASgBEgwKBGhpZ2gYAiABKAEi6gEKDEJlbmNobWFya1J1bhIQCghyZXZpc2lvbhgBIAEoCRIQCghwbGF0Zm9ybRgCIAEoCRIRCgl0b29sY2hhaW4YAyABKAkSDQoFY291bnQYBCABKA0SLgoFdmFsdWUYBSABKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLkNoYXJ0VmFsdWUSOAoIaW50ZXJ2YWwYBiABKAsyJi5lbGlkZS5jb21wb25lbnRzLnYxLkJlbmNobWFya0ludGVydmFsEhkKDHNhbXBsZXNfaHJlZhgHIAEoCUgAiAEBQg8KDV9zYW1wbGVzX2hyZWYiwQEKEFJlZ3Jlc3Npb25MYWJlbHMSDQoFbG93ZXIYASABKAkSDgoGaGlnaGVyGAIgASgJEg8KB3NhbXBsZXMYAyABKAkSEAoIaW50ZXJ2YWwYBCABKAkSEQoJcmVwcm9kdWNlGAUgASgJEg8KB21pc3NpbmcYBiABKAkSEAoIcGxhdGZvcm0YByABKAkSEQoJdG9vbGNoYWluGAggASgJEhEKCXVuY2VydGFpbhgJIAEoCRIPCgdvdmVybGFwGAogASgJIu4CChhCZW5jaG1hcmtSZWdyZXNzaW9uUHJvcHMSDQoFbGFiZWwYASABKAkSDAoEdW5pdBgCIAEoCRI0CgZiZXR0ZXIYAyABKA4yJC5lbGlkZS5jb21wb25lbnRzLnYxLkJldHRlckRpcmVjdGlvbhI5CghiYXNlbGluZRgEIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuQmVuY2htYXJrUnVuQgSguxgBEjoKCWNhbmRpZGF0ZRgFIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuQmVuY2htYXJrUnVuQgSguxgBEhIKCnJhbmdlX2hyZWYYBiABKAkSDwoHY29tbWFuZBgHIAEoCRI7CgZsYWJlbHMYCCABKAsyJS5lbGlkZS5jb21wb25lbnRzLnYxLlJlZ3Jlc3Npb25MYWJlbHNCBKC7GAESFwoKY2xhc3NfbmFtZRgJIAEoCUgAiAEBQg0KC19jbGFzc19uYW1lIq0BChJDb3ZlcmFnZU1ldGVyUHJvcHMSDQoFbGFiZWwYASABKAkSMAoHY292ZXJlZBgCIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZRIuCgV0b3RhbBgDIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZRIXCgpjbGFzc19uYW1lGAQgASgJSACIAQFCDQoLX2NsYXNzX25hbWUifgoMQ292ZXJhZ2VGaWxlEgwKBHBhdGgYASABKAkSMAoHY292ZXJlZBgCIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZRIuCgV0b3RhbBgDIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZSLwAQoUQ292ZXJhZ2VUcmVlbWFwUHJvcHMSDQoFbGFiZWwYASABKAkSMAoFZmlsZXMYAiADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkNvdmVyYWdlRmlsZRI6Cg1zZWxlY3RlZF9wYXRoGAMgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZxIzCglvbl9zZWxlY3QYBCABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nEhcKCmNsYXNzX25hbWUYBSABKAlIAIgBAUINCgtfY2xhc3NfbmFtZSKMAQoKU291cmNlTWFyaxIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRINCgVzdGFydBgDIAEoDRILCgNlbmQYBCABKA0SOgoIc2V2ZXJpdHkYBSABKA4yIy5lbGlkZS5jb21wb25lbnRzLnYxLlNvdXJjZVNldmVyaXR5SACIAQFCCwoJX3NldmVyaXR5IoMDChBTb3VyY2VJbnNwZWN0aW9uEi8KBm9yaWdpbhgBIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIEoLsYARIMCgRwYXRoGAIgASgJEjsKCHJldmlzaW9uGAMgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZ0IEoLsYARI3CgRjb2RlGAQgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZ0IEoLsYARIRCgRsYW5nGAUgASgJSACIAQESFwoKc3RhcnRfbGluZRgGIAEoDUgBiAEBEjMKCGluc2lnaHRzGAcgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5Db2RlSW5zaWdodHMSLgoFbWFya3MYCCADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlNvdXJjZU1hcmsSEQoJYWN0aXZlX2lkGAkgASgJQgcKBV9sYW5nQg0KC19zdGFydF9saW5lIrgCChRTb3VyY2VJbnNwZWN0b3JQcm9wcxI/CgppbnNwZWN0aW9uGAEgASgLMiUuZWxpZGUuY29tcG9uZW50cy52MS5Tb3VyY2VJbnNwZWN0aW9uQgSouxgBEjkKCW9uX3NlbGVjdBgCIAEoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuSG9zdEJpbmRpbmdCBKC7GAESNwoHb25fYmFjaxgDIAEoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuSG9zdEJpbmRpbmdCBKC7GAESFwoKYmFja19sYWJlbBgEIAEoCUgAiAEBEg8KAmlkGAUgASgJSAGIAQESKwoIY2hpbGRyZW4YBiABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCDQoLX2JhY2tfbGFiZWxCBQoDX2lkIroCCg1UZXN0R3JpZFByb3BzEjEKB3Jlc3VsdHMYASADKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLlN1aXRlUmVzdWx0Eg0KBWxhYmVsGAIgASgJEjgKC3NlbGVjdGVkX2lkGAMgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZxI9Cg5pbml0aWFsX2ZpbHRlchgEIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuVGVzdE91dGNvbWVIAIgBARIzCglvbl9zZWxlY3QYBSABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nEhcKCmNsYXNzX25hbWUYBiABKAlIAYgBAUIRCg9faW5pdGlhbF9maWx0ZXJCDQoLX2NsYXNzX25hbWUivwEKD09yaWdpbmFsQXR0ZW1wdBIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIQCgNsb2cYAyABKAlIAIgBARIVCghleHBlY3RlZBgEIAEoCUgBiAEBEhMKBmFjdHVhbBgFIAEoCUgCiAEBEjMKCGxvZ19saW5rGAYgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5FdmlkZW5jZUxpbmtCBgoEX2xvZ0ILCglfZXhwZWN0ZWRCCQoHX2FjdHVhbCLuAQoLVGVzdEF0dGVtcHQSCgoCaWQYASABKAkSDQoFbGFiZWwYAiABKAkSMQoHb3V0Y29tZRgDIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuVGVzdE91dGNvbWUSEAoDbG9nGAQgASgJSACIAQESFQoIZXhwZWN0ZWQYBSABKAlIAYgBARITCgZhY3R1YWwYBiABKAlIAogBARIzCghsb2dfbGluaxgHIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRXZpZGVuY2VMaW5rQgYKBF9sb2dCCwoJX2V4cGVjdGVkQgkKB19hY3R1YWwiQgoPVGVzdEF0dGVtcHRMaXN0Ei8KBWl0ZW1zGAEgAygLMiAuZWxpZGUuY29tcG9uZW50cy52MS5UZXN0QXR0ZW1wdCLMAgoKVGVzdFNvdXJjZRIMCgRwYXRoGAEgASgJEjsKCHJldmlzaW9uGAIgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZ0IEoLsYARI3CgRjb2RlGAMgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OdWxsYWJsZVN0cmluZ0IEoLsYARIRCgRsYW5nGAQgASgJSACIAQESFwoKc3RhcnRfbGluZRgFIAEoDUgBiAEBEjMKCGluc2lnaHRzGAYgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5Db2RlSW5zaWdodHMSLgoFbWFya3MYByADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlNvdXJjZU1hcmsSEQoJYWN0aXZlX2lkGAggASgJQgcKBV9sYW5nQg0KC19zdGFydF9saW5lIuYCCg9UZXN0T2JzZXJ2YXRpb24SDgoGcnVuX2lkGAEgASgJEhEKCXJ1bl9sYWJlbBgCIAEoCRI2CgZyZXN1bHQYAyABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLlN1aXRlUmVzdWx0QgSguxgBEjwKCG9yaWdpbmFsGAQgASgLMiQuZWxpZGUuY29tcG9uZW50cy52MS5PcmlnaW5hbEF0dGVtcHRCBKC7GAESNQoHcmV0cmllcxgFIAEoCzIkLmVsaWRlLmNvbXBvbmVudHMudjEuVGVzdEF0dGVtcHRMaXN0EhgKC3NvdXJjZV9ocmVmGAYgASgJSACIAQESLwoGc291cmNlGAcgASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5UZXN0U291cmNlEhgKC2R1cmF0aW9uX21zGAggASgBSAGIAQFCDgoMX3NvdXJjZV9ocmVmQg4KDF9kdXJhdGlvbl9tcyJRCg1GYWlsdXJlTGFiZWxzEgwKBGJhY2sYASABKAkSEAoIZXhwZWN0ZWQYAiABKAkSDgoGYWN0dWFsGAMgASgJEhAKCGF0dGVtcHRzGAQgASgJIvgBChVGYWlsdXJlSW5zcGVjdG9yUHJvcHMSPwoLb2JzZXJ2YXRpb24YASABKAsyJC5lbGlkZS5jb21wb25lbnRzLnYxLlRlc3RPYnNlcnZhdGlvbkIEqLsYARI3Cgdvbl9iYWNrGAIgASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5Ib3N0QmluZGluZ0IEoLsYARI4CgZsYWJlbHMYAyABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkZhaWx1cmVMYWJlbHNCBKC7GAESKwoIY2hpbGRyZW4YBCABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3QiTQoLSW5zdGFsbFN0ZXASDQoFbGFiZWwYASABKAkSDwoHY29tbWFuZBgCIAEoCRITCgZwcm9tcHQYAyABKAlIAIgBAUIJCgdfcHJvbXB0Ir8BCg1JbnN0YWxsUmVjaXBlEg8KB21hbmFnZXIYASABKAkSFQoNcHJlcmVxdWlzaXRlcxgCIAEoCRIvCgVzdGVwcxgDIAMoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuSW5zdGFsbFN0ZXASFQoIbG9ja2ZpbGUYBCABKAlIAIgBARIxCgdyZW1vdmFsGAUgASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5JbnN0YWxsU3RlcEILCglfbG9ja2ZpbGUizQEKGEluc3RhbGxJbnN0cnVjdGlvbnNQcm9wcxIMCgRuYW1lGAEgASgJEg8KB3ZlcnNpb24YAiABKAkSEQoJZGlyZWN0b3J5GAMgASgJEjMKB3JlY2lwZXMYBCADKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkluc3RhbGxSZWNpcGUSFQoIc3luY19rZXkYBSABKAlIAIgBARIXCgpjbGFzc19uYW1lGAYgASgJSAGIAQFCCwoJX3N5bmNfa2V5Qg0KC19jbGFzc19uYW1lIikKDE1ldHJpY1NhbXBsZRINCgV2YWx1ZRgBIAEoARIKCgJhdBgCIAEoASKHAQoMTWV0cmljTGFiZWxzEg4KBmFjdGl2ZRgBIAEoCRIMCgRpZGxlGAIgASgJEg8KB2RlbGF5ZWQYAyABKAkSFAoMZGlzY29ubmVjdGVkGAQgASgJEg0KBXN0YWxlGAUgASgJEg8KB21pc3NpbmcYBiABKAkSEgoKbGFzdF9rbm93bhgHIAEoCSJzCgtNZXRyaWNUcmVuZBIvCgZ2YWx1ZXMYASADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLkNoYXJ0VmFsdWUSDQoFbGFiZWwYAiABKAkSFgoJcmVmZXJlbmNlGAMgASgBSACIAQFCDAoKX3JlZmVyZW5jZSLtAgoSTWV0cmljUmVhZG91dFByb3BzEg0KBWxhYmVsGAEgASgJEgwKBHVuaXQYAiABKAkSNwoGc2FtcGxlGAMgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5NZXRyaWNTYW1wbGVCBKi7GAESEgoFbGltaXQYBCABKAFIAIgBARILCgNub3cYBSABKAESEwoLc3RhbGVfYWZ0ZXIYBiABKAESLwoFc3RhdGUYByABKA4yIC5lbGlkZS5jb21wb25lbnRzLnYxLk1ldHJpY1N0YXRlEjcKBmxhYmVscxgIIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuTWV0cmljTGFiZWxzQgSguxgBEi8KBXRyZW5kGAkgASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5NZXRyaWNUcmVuZBIXCgpjbGFzc19uYW1lGAogASgJSAGIAQFCCAoGX2xpbWl0Qg0KC19jbGFzc19uYW1lIuwCChJCZW5jaG1hcmtSYWNlUHJvcHMSNAoDcm93GAEgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5CZW5jaG1hcmtSb3dCBKC7GAESDAoEdW5pdBgCIAEoCRIWCg5iYXNlbGluZV9sYWJlbBgDIAEoCRIXCg9jYW5kaWRhdGVfbGFiZWwYBCABKAkSFwoKYmF0Y2hfc2l6ZRgFIAEoAUgAiAEBEhUKCHNsb3dkb3duGAYgASgBSAGIAQESEAoIZHVyYXRpb24YByABKAESEwoGcG9zdGVyGAggASgBSAKIAQESDgoGbGVnZW5kGAkgASgJEg0KBW5vdGVzGAogASgJEhIKBWVycm9yGAsgASgJSAOIAQESFwoKY2xhc3NfbmFtZRgMIAEoCUgEiAEBQg0KC19iYXRjaF9zaXplQgsKCV9zbG93ZG93bkIJCgdfcG9zdGVyQggKBl9lcnJvckINCgtfY2xhc3NfbmFtZSIrCgxFdmlkZW5jZUxpbmsSDAoEaHJlZhgBIAEoCRINCgVsYWJlbBgCIAEoCSLcAQoXUGFja2FnZUNvb3JkaW5hdGVMYWJlbHMSEAoIcmVnaXN0cnkYASABKAkSEQoJbmFtZXNwYWNlGAIgASgJEg8KB3ZlcnNpb24YAyABKAkSEgoKcXVhbGlmaWVycxgEIAEoCRIPCgdzdWJwYXRoGAUgASgJEhEKCXJlcXVlc3RlZBgGIAEoCRIQCghyZXNvbHZlZBgHIAEoCRIPCgdhbGlhc2VzGAggASgJEhEKCWludGVncml0eRgJIAEoCRIPCgd1bmtub3duGAogASgJEgwKBGNvcHkYCyABKAkisAQKFlBhY2thZ2VDb29yZGluYXRlUHJvcHMSEgoKY29vcmRpbmF0ZRgBIAEoCRIMCgRwdXJsGAIgASgJEhUKCHJlZ2lzdHJ5GAMgASgJSACIAQESFgoJbmFtZXNwYWNlGAQgASgJSAGIAQESFAoHdmVyc2lvbhgFIAEoCUgCiAEBEhcKCnF1YWxpZmllcnMYBiABKAlIA4gBARIUCgdzdWJwYXRoGAcgASgJSASIAQESFgoJcmVxdWVzdGVkGAggASgJSAWIAQESFQoIcmVzb2x2ZWQYCSABKAlIBogBARIwCgdhbGlhc2VzGAogASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5TdHJpbmdMaXN0EhYKCWludGVncml0eRgLIAEoCUgHiAEBEjAKBWxpbmtzGAwgAygLMiEuZWxpZGUuY29tcG9uZW50cy52MS5FdmlkZW5jZUxpbmsSQgoGbGFiZWxzGA0gASgLMiwuZWxpZGUuY29tcG9uZW50cy52MS5QYWNrYWdlQ29vcmRpbmF0ZUxhYmVsc0IEoLsYARIXCgpjbGFzc19uYW1lGA4gASgJSAiIAQFCCwoJX3JlZ2lzdHJ5QgwKCl9uYW1lc3BhY2VCCgoIX3ZlcnNpb25CDQoLX3F1YWxpZmllcnNCCgoIX3N1YnBhdGhCDAoKX3JlcXVlc3RlZEILCglfcmVzb2x2ZWRCDAoKX2ludGVncml0eUINCgtfY2xhc3NfbmFtZSJkCgtIaXN0b3J5Q2FzZRIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRI6CgxvYnNlcnZhdGlvbnMYAyADKAsyJC5lbGlkZS5jb21wb25lbnRzLnYxLlRlc3RPYnNlcnZhdGlvbiInCgpIaXN0b3J5UnVuEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJIo0BCg1IaXN0b3J5TGFiZWxzEg0KBWNhc2VzGAEgASgJEgwKBHJ1bnMYAiABKAkSDwoHb3V0Y29tZRgDIAEoCRIOCgZ0aW1pbmcYBCABKAkSDgoGYWJzZW50GAUgASgJEg8KB2luc3BlY3QYBiABKAkSDQoFZmxha2UYByABKAkSDgoGcG9saWN5GAggASgJIp4CChZUZXN0SGlzdG9yeU1hdHJpeFByb3BzEi0KBHJ1bnMYASADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLkhpc3RvcnlSdW4SLwoFY2FzZXMYAiADKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhpc3RvcnlDYXNlEjgKBmxhYmVscxgDIAEoCzIiLmVsaWRlLmNvbXBvbmVudHMudjEuSGlzdG9yeUxhYmVsc0IEoLsYARJCChBpbnNwZWN0b3JfbGFiZWxzGAQgASgLMiIuZWxpZGUuY29tcG9uZW50cy52MS5GYWlsdXJlTGFiZWxzQgSguxgBEhcKCmNsYXNzX25hbWUYBSABKAlIAIgBAUINCgtfY2xhc3NfbmFtZSKZAQoJVHJhY2VTcGFuEgoKAmlkGAEgASgJEhYKCXBhcmVudF9pZBgCIAEoCUgAiAEBEg0KBWxhYmVsGAMgASgJEhAKCHN0YXJ0X21zGAQgASgBEhgKC2R1cmF0aW9uX21zGAUgASgBSAGIAQESDwoHbG9nX2lkcxgGIAMoCUIMCgpfcGFyZW50X2lkQg4KDF9kdXJhdGlvbl9tcyJDCghUcmFjZUxvZxIKCgJpZBgBIAEoCRIPCgdtZXNzYWdlGAIgASgJEhEKBGhyZWYYAyABKAlIAIgBAUIHCgVfaHJlZiKgAQoLVHJhY2VMYWJlbHMSDQoFc3RhcnQYASABKAkSEAoIZHVyYXRpb24YAiABKAkSEgoKaW5jb21wbGV0ZRgDIAEoCRIMCgRsb2dzGAQgASgJEg8KB21pc3NpbmcYBSABKAkSDAoEem9vbRgGIAEoCRINCgVyZXNldBgHIAEoCRIOCgZleHBhbmQYCCABKAkSEAoIY29sbGFwc2UYCSABKAki0AIKE1RyYWNlV2F0ZXJmYWxsUHJvcHMSDgoGZW5kX21zGAEgASgBEi0KBXNwYW5zGAIgAygLMh4uZWxpZGUuY29tcG9uZW50cy52MS5UcmFjZVNwYW4SKwoEbG9ncxgDIAMoCzIdLmVsaWRlLmNvbXBvbmVudHMudjEuVHJhY2VMb2cSNgoGbGFiZWxzGAQgASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5UcmFjZUxhYmVsc0IEoLsYARI4CgtzZWxlY3RlZF9pZBgFIAEoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuTnVsbGFibGVTdHJpbmcSMwoJb25fc2VsZWN0GAYgASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5Ib3N0QmluZGluZxIXCgpjbGFzc19uYW1lGAcgASgJSACIAQFCDQoLX2NsYXNzX25hbWUifgoORm9vdHByaW50U2l6ZXMSEQoEZGlzaxgBIAEoAUgAiAEBEhcKCmNvbXByZXNzZWQYAiABKAFIAYgBARIYCgt0cmFuc2ZlcnJlZBgDIAEoAUgCiAEBQgcKBV9kaXNrQg0KC19jb21wcmVzc2VkQg4KDF90cmFuc2ZlcnJlZCKLAQoORm9vdHByaW50RW50cnkSDAoEcGF0aBgBIAEoCRI0CgdjdXJyZW50GAIgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5Gb290cHJpbnRTaXplcxI1CghwcmV2aW91cxgDIAEoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuRm9vdHByaW50U2l6ZXMieQoPRm9vdHByaW50TGFiZWxzEgwKBGRpc2sYASABKAkSEgoKY29tcHJlc3NlZBgCIAEoCRITCgt0cmFuc2ZlcnJlZBgDIAEoCRIPCgd1bmtub3duGAQgASgJEg0KBWFkZGVkGAUgASgJEg8KB3JlbW92ZWQYBiABKAki5wIKG0JpbmFyeUZvb3RwcmludFRyZWVtYXBQcm9wcxINCgVsYWJlbBgBIAEoCRIbCg5wcmV2aW91c19sYWJlbBgCIAEoCUgAiAEBEjQKB2VudHJpZXMYAyADKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLkZvb3RwcmludEVudHJ5EjoKBmxhYmVscxgEIAEoCzIkLmVsaWRlLmNvbXBvbmVudHMudjEuRm9vdHByaW50TGFiZWxzQgSguxgBEjoKDXNlbGVjdGVkX3BhdGgYBSABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLk51bGxhYmxlU3RyaW5nEjMKCW9uX3NlbGVjdBgGIAEoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuSG9zdEJpbmRpbmcSFwoKY2xhc3NfbmFtZRgHIAEoCUgBiAEBQhEKD19wcmV2aW91c19sYWJlbEINCgtfY2xhc3NfbmFtZSqIAQoPRmluZGluZ1NldmVyaXR5EiAKHEZJTkRJTkdfU0VWRVJJVFlfVU5TUEVDSUZJRUQQABIaChZGSU5ESU5HX1NFVkVSSVRZX0VSUk9SEAESHAoYRklORElOR19TRVZFUklUWV9XQVJOSU5HEAISGQoVRklORElOR19TRVZFUklUWV9OT1RFEAMqgQEKDUZpbmRpbmdTdGF0dXMSHgoaRklORElOR19TVEFUVVNfVU5TUEVDSUZJRUQQABIWChJGSU5ESU5HX1NUQVRVU19ORVcQARIbChdGSU5ESU5HX1NUQVRVU19FWElTVElORxACEhsKF0ZJTkRJTkdfU1RBVFVTX1JFU09MVkVEEAMqaQoOU291cmNlU2V2ZXJpdHkSHwobU09VUkNFX1NFVkVSSVRZX1VOU1BFQ0lGSUVEEAASGwoXU09VUkNFX1NFVkVSSVRZX1dBUk5JTkcQARIZChVTT1VSQ0VfU0VWRVJJVFlfRVJST1IQAiqUAQoLTWV0cmljU3RhdGUSHAoYTUVUUklDX1NUQVRFX1VOU1BFQ0lGSUVEEAASFwoTTUVUUklDX1NUQVRFX0FDVElWRRABEhUKEU1FVFJJQ19TVEFURV9JRExFEAISGAoUTUVUUklDX1NUQVRFX0RFTEFZRUQQAxIdChlNRVRSSUNfU1RBVEVfRElTQ09OTkVDVEVEEARiBnByb3RvMw", [file_elide_components_v1_bar, file_elide_components_v1_chart, file_elide_components_v1_code, file_elide_components_v1_common]);
 
 /**
  * @generated from message elide.components.v1.FindingLocation
@@ -1529,6 +1529,11 @@ export type OriginalAttempt = Message<"elide.components.v1.OriginalAttempt"> & {
    * @generated from field: optional string actual = 5;
    */
   actual?: string | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.EvidenceLink log_link = 6;
+   */
+  logLink?: EvidenceLink | undefined;
 };
 
 /**
@@ -1561,6 +1566,11 @@ export type OriginalAttemptJson = {
    * @generated from field: optional string actual = 5;
    */
   actual?: string;
+
+  /**
+   * @generated from field: elide.components.v1.EvidenceLink log_link = 6;
+   */
+  logLink?: EvidenceLinkJson;
 };
 
 /**
@@ -1603,6 +1613,11 @@ export type TestAttempt = Message<"elide.components.v1.TestAttempt"> & {
    * @generated from field: optional string actual = 6;
    */
   actual?: string | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.EvidenceLink log_link = 7;
+   */
+  logLink?: EvidenceLink | undefined;
 };
 
 /**
@@ -1638,6 +1653,11 @@ export type TestAttemptJson = {
    * @generated from field: optional string actual = 6;
    */
   actual?: string;
+
+  /**
+   * @generated from field: elide.components.v1.EvidenceLink log_link = 7;
+   */
+  logLink?: EvidenceLinkJson;
 };
 
 /**
@@ -1821,6 +1841,11 @@ export type TestObservation = Message<"elide.components.v1.TestObservation"> & {
    * @generated from field: elide.components.v1.TestSource source = 7;
    */
   source?: TestSource | undefined;
+
+  /**
+   * @generated from field: optional double duration_ms = 8;
+   */
+  durationMs?: number | undefined;
 };
 
 /**
@@ -1867,6 +1892,11 @@ export type TestObservationJson = {
    * @generated from field: elide.components.v1.TestSource source = 7;
    */
   source?: TestSourceJson;
+
+  /**
+   * @generated from field: optional double duration_ms = 8;
+   */
+  durationMs?: number | "NaN" | "Infinity" | "-Infinity";
 };
 
 /**
@@ -2516,6 +2546,1310 @@ export type MetricReadoutPropsJson = {
  */
 export const MetricReadoutPropsSchema: GenMessage<MetricReadoutProps, {jsonType: MetricReadoutPropsJson}> = /*@__PURE__*/
   messageDesc(file_elide_components_v1_reports, 30);
+
+/**
+ * Duration in milliseconds, or work per second when batch_size is present.
+ * Timeline positions are in playback seconds.
+ *
+ * @generated from message elide.components.v1.BenchmarkRaceProps
+ */
+export type BenchmarkRaceProps = Message<"elide.components.v1.BenchmarkRaceProps"> & {
+  /**
+   * @generated from field: elide.components.v1.BenchmarkRow row = 1;
+   */
+  row?: BenchmarkRow | undefined;
+
+  /**
+   * @generated from field: string unit = 2;
+   */
+  unit: string;
+
+  /**
+   * @generated from field: string baseline_label = 3;
+   */
+  baselineLabel: string;
+
+  /**
+   * @generated from field: string candidate_label = 4;
+   */
+  candidateLabel: string;
+
+  /**
+   * @generated from field: optional double batch_size = 5;
+   */
+  batchSize?: number | undefined;
+
+  /**
+   * @generated from field: optional double slowdown = 6;
+   */
+  slowdown?: number | undefined;
+
+  /**
+   * @generated from field: double duration = 7;
+   */
+  duration: number;
+
+  /**
+   * @generated from field: optional double poster = 8;
+   */
+  poster?: number | undefined;
+
+  /**
+   * @generated from field: string legend = 9;
+   */
+  legend: string;
+
+  /**
+   * @generated from field: string notes = 10;
+   */
+  notes: string;
+
+  /**
+   * @generated from field: optional string error = 11;
+   */
+  error?: string | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 12;
+   */
+  className?: string | undefined;
+};
+
+/**
+ * Duration in milliseconds, or work per second when batch_size is present.
+ * Timeline positions are in playback seconds.
+ *
+ * @generated from message elide.components.v1.BenchmarkRaceProps
+ */
+export type BenchmarkRacePropsJson = {
+  /**
+   * @generated from field: elide.components.v1.BenchmarkRow row = 1;
+   */
+  row?: BenchmarkRowJson;
+
+  /**
+   * @generated from field: string unit = 2;
+   */
+  unit?: string;
+
+  /**
+   * @generated from field: string baseline_label = 3;
+   */
+  baselineLabel?: string;
+
+  /**
+   * @generated from field: string candidate_label = 4;
+   */
+  candidateLabel?: string;
+
+  /**
+   * @generated from field: optional double batch_size = 5;
+   */
+  batchSize?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: optional double slowdown = 6;
+   */
+  slowdown?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: double duration = 7;
+   */
+  duration?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: optional double poster = 8;
+   */
+  poster?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: string legend = 9;
+   */
+  legend?: string;
+
+  /**
+   * @generated from field: string notes = 10;
+   */
+  notes?: string;
+
+  /**
+   * @generated from field: optional string error = 11;
+   */
+  error?: string;
+
+  /**
+   * @generated from field: optional string class_name = 12;
+   */
+  className?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.BenchmarkRaceProps.
+ * Use `create(BenchmarkRacePropsSchema)` to create a new message.
+ */
+export const BenchmarkRacePropsSchema: GenMessage<BenchmarkRaceProps, {jsonType: BenchmarkRacePropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 31);
+
+/**
+ * @generated from message elide.components.v1.EvidenceLink
+ */
+export type EvidenceLink = Message<"elide.components.v1.EvidenceLink"> & {
+  /**
+   * @generated from field: string href = 1;
+   */
+  href: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+};
+
+/**
+ * @generated from message elide.components.v1.EvidenceLink
+ */
+export type EvidenceLinkJson = {
+  /**
+   * @generated from field: string href = 1;
+   */
+  href?: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.EvidenceLink.
+ * Use `create(EvidenceLinkSchema)` to create a new message.
+ */
+export const EvidenceLinkSchema: GenMessage<EvidenceLink, {jsonType: EvidenceLinkJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 32);
+
+/**
+ * @generated from message elide.components.v1.PackageCoordinateLabels
+ */
+export type PackageCoordinateLabels = Message<"elide.components.v1.PackageCoordinateLabels"> & {
+  /**
+   * @generated from field: string registry = 1;
+   */
+  registry: string;
+
+  /**
+   * @generated from field: string namespace = 2;
+   */
+  namespace: string;
+
+  /**
+   * @generated from field: string version = 3;
+   */
+  version: string;
+
+  /**
+   * @generated from field: string qualifiers = 4;
+   */
+  qualifiers: string;
+
+  /**
+   * @generated from field: string subpath = 5;
+   */
+  subpath: string;
+
+  /**
+   * @generated from field: string requested = 6;
+   */
+  requested: string;
+
+  /**
+   * @generated from field: string resolved = 7;
+   */
+  resolved: string;
+
+  /**
+   * @generated from field: string aliases = 8;
+   */
+  aliases: string;
+
+  /**
+   * @generated from field: string integrity = 9;
+   */
+  integrity: string;
+
+  /**
+   * @generated from field: string unknown = 10;
+   */
+  unknown: string;
+
+  /**
+   * @generated from field: string copy = 11;
+   */
+  copy: string;
+};
+
+/**
+ * @generated from message elide.components.v1.PackageCoordinateLabels
+ */
+export type PackageCoordinateLabelsJson = {
+  /**
+   * @generated from field: string registry = 1;
+   */
+  registry?: string;
+
+  /**
+   * @generated from field: string namespace = 2;
+   */
+  namespace?: string;
+
+  /**
+   * @generated from field: string version = 3;
+   */
+  version?: string;
+
+  /**
+   * @generated from field: string qualifiers = 4;
+   */
+  qualifiers?: string;
+
+  /**
+   * @generated from field: string subpath = 5;
+   */
+  subpath?: string;
+
+  /**
+   * @generated from field: string requested = 6;
+   */
+  requested?: string;
+
+  /**
+   * @generated from field: string resolved = 7;
+   */
+  resolved?: string;
+
+  /**
+   * @generated from field: string aliases = 8;
+   */
+  aliases?: string;
+
+  /**
+   * @generated from field: string integrity = 9;
+   */
+  integrity?: string;
+
+  /**
+   * @generated from field: string unknown = 10;
+   */
+  unknown?: string;
+
+  /**
+   * @generated from field: string copy = 11;
+   */
+  copy?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.PackageCoordinateLabels.
+ * Use `create(PackageCoordinateLabelsSchema)` to create a new message.
+ */
+export const PackageCoordinateLabelsSchema: GenMessage<PackageCoordinateLabels, {jsonType: PackageCoordinateLabelsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 33);
+
+/**
+ * @generated from message elide.components.v1.PackageCoordinateProps
+ */
+export type PackageCoordinateProps = Message<"elide.components.v1.PackageCoordinateProps"> & {
+  /**
+   * @generated from field: string coordinate = 1;
+   */
+  coordinate: string;
+
+  /**
+   * Exact producer spelling, including percent escapes.
+   *
+   * @generated from field: string purl = 2;
+   */
+  purl: string;
+
+  /**
+   * @generated from field: optional string registry = 3;
+   */
+  registry?: string | undefined;
+
+  /**
+   * @generated from field: optional string namespace = 4;
+   */
+  namespace?: string | undefined;
+
+  /**
+   * @generated from field: optional string version = 5;
+   */
+  version?: string | undefined;
+
+  /**
+   * @generated from field: optional string qualifiers = 6;
+   */
+  qualifiers?: string | undefined;
+
+  /**
+   * @generated from field: optional string subpath = 7;
+   */
+  subpath?: string | undefined;
+
+  /**
+   * @generated from field: optional string requested = 8;
+   */
+  requested?: string | undefined;
+
+  /**
+   * @generated from field: optional string resolved = 9;
+   */
+  resolved?: string | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.StringList aliases = 10;
+   */
+  aliases?: StringList | undefined;
+
+  /**
+   * @generated from field: optional string integrity = 11;
+   */
+  integrity?: string | undefined;
+
+  /**
+   * @generated from field: repeated elide.components.v1.EvidenceLink links = 12;
+   */
+  links: EvidenceLink[];
+
+  /**
+   * @generated from field: elide.components.v1.PackageCoordinateLabels labels = 13;
+   */
+  labels?: PackageCoordinateLabels | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 14;
+   */
+  className?: string | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.PackageCoordinateProps
+ */
+export type PackageCoordinatePropsJson = {
+  /**
+   * @generated from field: string coordinate = 1;
+   */
+  coordinate?: string;
+
+  /**
+   * Exact producer spelling, including percent escapes.
+   *
+   * @generated from field: string purl = 2;
+   */
+  purl?: string;
+
+  /**
+   * @generated from field: optional string registry = 3;
+   */
+  registry?: string;
+
+  /**
+   * @generated from field: optional string namespace = 4;
+   */
+  namespace?: string;
+
+  /**
+   * @generated from field: optional string version = 5;
+   */
+  version?: string;
+
+  /**
+   * @generated from field: optional string qualifiers = 6;
+   */
+  qualifiers?: string;
+
+  /**
+   * @generated from field: optional string subpath = 7;
+   */
+  subpath?: string;
+
+  /**
+   * @generated from field: optional string requested = 8;
+   */
+  requested?: string;
+
+  /**
+   * @generated from field: optional string resolved = 9;
+   */
+  resolved?: string;
+
+  /**
+   * @generated from field: elide.components.v1.StringList aliases = 10;
+   */
+  aliases?: StringListJson;
+
+  /**
+   * @generated from field: optional string integrity = 11;
+   */
+  integrity?: string;
+
+  /**
+   * @generated from field: repeated elide.components.v1.EvidenceLink links = 12;
+   */
+  links?: EvidenceLinkJson[];
+
+  /**
+   * @generated from field: elide.components.v1.PackageCoordinateLabels labels = 13;
+   */
+  labels?: PackageCoordinateLabelsJson;
+
+  /**
+   * @generated from field: optional string class_name = 14;
+   */
+  className?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.PackageCoordinateProps.
+ * Use `create(PackageCoordinatePropsSchema)` to create a new message.
+ */
+export const PackageCoordinatePropsSchema: GenMessage<PackageCoordinateProps, {jsonType: PackageCoordinatePropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 34);
+
+/**
+ * @generated from message elide.components.v1.HistoryCase
+ */
+export type HistoryCase = Message<"elide.components.v1.HistoryCase"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * @generated from field: repeated elide.components.v1.TestObservation observations = 3;
+   */
+  observations: TestObservation[];
+};
+
+/**
+ * @generated from message elide.components.v1.HistoryCase
+ */
+export type HistoryCaseJson = {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label?: string;
+
+  /**
+   * @generated from field: repeated elide.components.v1.TestObservation observations = 3;
+   */
+  observations?: TestObservationJson[];
+};
+
+/**
+ * Describes the message elide.components.v1.HistoryCase.
+ * Use `create(HistoryCaseSchema)` to create a new message.
+ */
+export const HistoryCaseSchema: GenMessage<HistoryCase, {jsonType: HistoryCaseJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 35);
+
+/**
+ * @generated from message elide.components.v1.HistoryRun
+ */
+export type HistoryRun = Message<"elide.components.v1.HistoryRun"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+};
+
+/**
+ * @generated from message elide.components.v1.HistoryRun
+ */
+export type HistoryRunJson = {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.HistoryRun.
+ * Use `create(HistoryRunSchema)` to create a new message.
+ */
+export const HistoryRunSchema: GenMessage<HistoryRun, {jsonType: HistoryRunJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 36);
+
+/**
+ * @generated from message elide.components.v1.HistoryLabels
+ */
+export type HistoryLabels = Message<"elide.components.v1.HistoryLabels"> & {
+  /**
+   * @generated from field: string cases = 1;
+   */
+  cases: string;
+
+  /**
+   * @generated from field: string runs = 2;
+   */
+  runs: string;
+
+  /**
+   * @generated from field: string outcome = 3;
+   */
+  outcome: string;
+
+  /**
+   * @generated from field: string timing = 4;
+   */
+  timing: string;
+
+  /**
+   * @generated from field: string absent = 5;
+   */
+  absent: string;
+
+  /**
+   * @generated from field: string inspect = 6;
+   */
+  inspect: string;
+
+  /**
+   * @generated from field: string flake = 7;
+   */
+  flake: string;
+
+  /**
+   * @generated from field: string policy = 8;
+   */
+  policy: string;
+};
+
+/**
+ * @generated from message elide.components.v1.HistoryLabels
+ */
+export type HistoryLabelsJson = {
+  /**
+   * @generated from field: string cases = 1;
+   */
+  cases?: string;
+
+  /**
+   * @generated from field: string runs = 2;
+   */
+  runs?: string;
+
+  /**
+   * @generated from field: string outcome = 3;
+   */
+  outcome?: string;
+
+  /**
+   * @generated from field: string timing = 4;
+   */
+  timing?: string;
+
+  /**
+   * @generated from field: string absent = 5;
+   */
+  absent?: string;
+
+  /**
+   * @generated from field: string inspect = 6;
+   */
+  inspect?: string;
+
+  /**
+   * @generated from field: string flake = 7;
+   */
+  flake?: string;
+
+  /**
+   * @generated from field: string policy = 8;
+   */
+  policy?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.HistoryLabels.
+ * Use `create(HistoryLabelsSchema)` to create a new message.
+ */
+export const HistoryLabelsSchema: GenMessage<HistoryLabels, {jsonType: HistoryLabelsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 37);
+
+/**
+ * @generated from message elide.components.v1.TestHistoryMatrixProps
+ */
+export type TestHistoryMatrixProps = Message<"elide.components.v1.TestHistoryMatrixProps"> & {
+  /**
+   * @generated from field: repeated elide.components.v1.HistoryRun runs = 1;
+   */
+  runs: HistoryRun[];
+
+  /**
+   * @generated from field: repeated elide.components.v1.HistoryCase cases = 2;
+   */
+  cases: HistoryCase[];
+
+  /**
+   * @generated from field: elide.components.v1.HistoryLabels labels = 3;
+   */
+  labels?: HistoryLabels | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.FailureLabels inspector_labels = 4;
+   */
+  inspectorLabels?: FailureLabels | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 5;
+   */
+  className?: string | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.TestHistoryMatrixProps
+ */
+export type TestHistoryMatrixPropsJson = {
+  /**
+   * @generated from field: repeated elide.components.v1.HistoryRun runs = 1;
+   */
+  runs?: HistoryRunJson[];
+
+  /**
+   * @generated from field: repeated elide.components.v1.HistoryCase cases = 2;
+   */
+  cases?: HistoryCaseJson[];
+
+  /**
+   * @generated from field: elide.components.v1.HistoryLabels labels = 3;
+   */
+  labels?: HistoryLabelsJson;
+
+  /**
+   * @generated from field: elide.components.v1.FailureLabels inspector_labels = 4;
+   */
+  inspectorLabels?: FailureLabelsJson;
+
+  /**
+   * @generated from field: optional string class_name = 5;
+   */
+  className?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.TestHistoryMatrixProps.
+ * Use `create(TestHistoryMatrixPropsSchema)` to create a new message.
+ */
+export const TestHistoryMatrixPropsSchema: GenMessage<TestHistoryMatrixProps, {jsonType: TestHistoryMatrixPropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 38);
+
+/**
+ * @generated from message elide.components.v1.TraceSpan
+ */
+export type TraceSpan = Message<"elide.components.v1.TraceSpan"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: optional string parent_id = 2;
+   */
+  parentId?: string | undefined;
+
+  /**
+   * @generated from field: string label = 3;
+   */
+  label: string;
+
+  /**
+   * @generated from field: double start_ms = 4;
+   */
+  startMs: number;
+
+  /**
+   * Unfinished if absent. Zero is an event.
+   *
+   * @generated from field: optional double duration_ms = 5;
+   */
+  durationMs?: number | undefined;
+
+  /**
+   * @generated from field: repeated string log_ids = 6;
+   */
+  logIds: string[];
+};
+
+/**
+ * @generated from message elide.components.v1.TraceSpan
+ */
+export type TraceSpanJson = {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: optional string parent_id = 2;
+   */
+  parentId?: string;
+
+  /**
+   * @generated from field: string label = 3;
+   */
+  label?: string;
+
+  /**
+   * @generated from field: double start_ms = 4;
+   */
+  startMs?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * Unfinished if absent. Zero is an event.
+   *
+   * @generated from field: optional double duration_ms = 5;
+   */
+  durationMs?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: repeated string log_ids = 6;
+   */
+  logIds?: string[];
+};
+
+/**
+ * Describes the message elide.components.v1.TraceSpan.
+ * Use `create(TraceSpanSchema)` to create a new message.
+ */
+export const TraceSpanSchema: GenMessage<TraceSpan, {jsonType: TraceSpanJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 39);
+
+/**
+ * @generated from message elide.components.v1.TraceLog
+ */
+export type TraceLog = Message<"elide.components.v1.TraceLog"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string message = 2;
+   */
+  message: string;
+
+  /**
+   * @generated from field: optional string href = 3;
+   */
+  href?: string | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.TraceLog
+ */
+export type TraceLogJson = {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: string message = 2;
+   */
+  message?: string;
+
+  /**
+   * @generated from field: optional string href = 3;
+   */
+  href?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.TraceLog.
+ * Use `create(TraceLogSchema)` to create a new message.
+ */
+export const TraceLogSchema: GenMessage<TraceLog, {jsonType: TraceLogJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 40);
+
+/**
+ * @generated from message elide.components.v1.TraceLabels
+ */
+export type TraceLabels = Message<"elide.components.v1.TraceLabels"> & {
+  /**
+   * @generated from field: string start = 1;
+   */
+  start: string;
+
+  /**
+   * @generated from field: string duration = 2;
+   */
+  duration: string;
+
+  /**
+   * @generated from field: string incomplete = 3;
+   */
+  incomplete: string;
+
+  /**
+   * @generated from field: string logs = 4;
+   */
+  logs: string;
+
+  /**
+   * @generated from field: string missing = 5;
+   */
+  missing: string;
+
+  /**
+   * @generated from field: string zoom = 6;
+   */
+  zoom: string;
+
+  /**
+   * @generated from field: string reset = 7;
+   */
+  reset: string;
+
+  /**
+   * @generated from field: string expand = 8;
+   */
+  expand: string;
+
+  /**
+   * @generated from field: string collapse = 9;
+   */
+  collapse: string;
+};
+
+/**
+ * @generated from message elide.components.v1.TraceLabels
+ */
+export type TraceLabelsJson = {
+  /**
+   * @generated from field: string start = 1;
+   */
+  start?: string;
+
+  /**
+   * @generated from field: string duration = 2;
+   */
+  duration?: string;
+
+  /**
+   * @generated from field: string incomplete = 3;
+   */
+  incomplete?: string;
+
+  /**
+   * @generated from field: string logs = 4;
+   */
+  logs?: string;
+
+  /**
+   * @generated from field: string missing = 5;
+   */
+  missing?: string;
+
+  /**
+   * @generated from field: string zoom = 6;
+   */
+  zoom?: string;
+
+  /**
+   * @generated from field: string reset = 7;
+   */
+  reset?: string;
+
+  /**
+   * @generated from field: string expand = 8;
+   */
+  expand?: string;
+
+  /**
+   * @generated from field: string collapse = 9;
+   */
+  collapse?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.TraceLabels.
+ * Use `create(TraceLabelsSchema)` to create a new message.
+ */
+export const TraceLabelsSchema: GenMessage<TraceLabels, {jsonType: TraceLabelsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 41);
+
+/**
+ * @generated from message elide.components.v1.TraceWaterfallProps
+ */
+export type TraceWaterfallProps = Message<"elide.components.v1.TraceWaterfallProps"> & {
+  /**
+   * @generated from field: double end_ms = 1;
+   */
+  endMs: number;
+
+  /**
+   * @generated from field: repeated elide.components.v1.TraceSpan spans = 2;
+   */
+  spans: TraceSpan[];
+
+  /**
+   * @generated from field: repeated elide.components.v1.TraceLog logs = 3;
+   */
+  logs: TraceLog[];
+
+  /**
+   * @generated from field: elide.components.v1.TraceLabels labels = 4;
+   */
+  labels?: TraceLabels | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.NullableString selected_id = 5;
+   */
+  selectedId?: NullableString | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.HostBinding on_select = 6;
+   */
+  onSelect?: HostBinding | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 7;
+   */
+  className?: string | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.TraceWaterfallProps
+ */
+export type TraceWaterfallPropsJson = {
+  /**
+   * @generated from field: double end_ms = 1;
+   */
+  endMs?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: repeated elide.components.v1.TraceSpan spans = 2;
+   */
+  spans?: TraceSpanJson[];
+
+  /**
+   * @generated from field: repeated elide.components.v1.TraceLog logs = 3;
+   */
+  logs?: TraceLogJson[];
+
+  /**
+   * @generated from field: elide.components.v1.TraceLabels labels = 4;
+   */
+  labels?: TraceLabelsJson;
+
+  /**
+   * @generated from field: elide.components.v1.NullableString selected_id = 5;
+   */
+  selectedId?: NullableStringJson;
+
+  /**
+   * @generated from field: elide.components.v1.HostBinding on_select = 6;
+   */
+  onSelect?: HostBindingJson;
+
+  /**
+   * @generated from field: optional string class_name = 7;
+   */
+  className?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.TraceWaterfallProps.
+ * Use `create(TraceWaterfallPropsSchema)` to create a new message.
+ */
+export const TraceWaterfallPropsSchema: GenMessage<TraceWaterfallProps, {jsonType: TraceWaterfallPropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 42);
+
+/**
+ * Nonnegative safe integer byte counts. Omit unavailable measurements.
+ *
+ * @generated from message elide.components.v1.FootprintSizes
+ */
+export type FootprintSizes = Message<"elide.components.v1.FootprintSizes"> & {
+  /**
+   * @generated from field: optional double disk = 1;
+   */
+  disk?: number | undefined;
+
+  /**
+   * @generated from field: optional double compressed = 2;
+   */
+  compressed?: number | undefined;
+
+  /**
+   * @generated from field: optional double transferred = 3;
+   */
+  transferred?: number | undefined;
+};
+
+/**
+ * Nonnegative safe integer byte counts. Omit unavailable measurements.
+ *
+ * @generated from message elide.components.v1.FootprintSizes
+ */
+export type FootprintSizesJson = {
+  /**
+   * @generated from field: optional double disk = 1;
+   */
+  disk?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: optional double compressed = 2;
+   */
+  compressed?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: optional double transferred = 3;
+   */
+  transferred?: number | "NaN" | "Infinity" | "-Infinity";
+};
+
+/**
+ * Describes the message elide.components.v1.FootprintSizes.
+ * Use `create(FootprintSizesSchema)` to create a new message.
+ */
+export const FootprintSizesSchema: GenMessage<FootprintSizes, {jsonType: FootprintSizesJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 43);
+
+/**
+ * @generated from message elide.components.v1.FootprintEntry
+ */
+export type FootprintEntry = Message<"elide.components.v1.FootprintEntry"> & {
+  /**
+   * @generated from field: string path = 1;
+   */
+  path: string;
+
+  /**
+   * An absent build means the leaf did not exist in that build.
+   *
+   * @generated from field: elide.components.v1.FootprintSizes current = 2;
+   */
+  current?: FootprintSizes | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.FootprintSizes previous = 3;
+   */
+  previous?: FootprintSizes | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.FootprintEntry
+ */
+export type FootprintEntryJson = {
+  /**
+   * @generated from field: string path = 1;
+   */
+  path?: string;
+
+  /**
+   * An absent build means the leaf did not exist in that build.
+   *
+   * @generated from field: elide.components.v1.FootprintSizes current = 2;
+   */
+  current?: FootprintSizesJson;
+
+  /**
+   * @generated from field: elide.components.v1.FootprintSizes previous = 3;
+   */
+  previous?: FootprintSizesJson;
+};
+
+/**
+ * Describes the message elide.components.v1.FootprintEntry.
+ * Use `create(FootprintEntrySchema)` to create a new message.
+ */
+export const FootprintEntrySchema: GenMessage<FootprintEntry, {jsonType: FootprintEntryJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 44);
+
+/**
+ * @generated from message elide.components.v1.FootprintLabels
+ */
+export type FootprintLabels = Message<"elide.components.v1.FootprintLabels"> & {
+  /**
+   * @generated from field: string disk = 1;
+   */
+  disk: string;
+
+  /**
+   * @generated from field: string compressed = 2;
+   */
+  compressed: string;
+
+  /**
+   * @generated from field: string transferred = 3;
+   */
+  transferred: string;
+
+  /**
+   * @generated from field: string unknown = 4;
+   */
+  unknown: string;
+
+  /**
+   * @generated from field: string added = 5;
+   */
+  added: string;
+
+  /**
+   * @generated from field: string removed = 6;
+   */
+  removed: string;
+};
+
+/**
+ * @generated from message elide.components.v1.FootprintLabels
+ */
+export type FootprintLabelsJson = {
+  /**
+   * @generated from field: string disk = 1;
+   */
+  disk?: string;
+
+  /**
+   * @generated from field: string compressed = 2;
+   */
+  compressed?: string;
+
+  /**
+   * @generated from field: string transferred = 3;
+   */
+  transferred?: string;
+
+  /**
+   * @generated from field: string unknown = 4;
+   */
+  unknown?: string;
+
+  /**
+   * @generated from field: string added = 5;
+   */
+  added?: string;
+
+  /**
+   * @generated from field: string removed = 6;
+   */
+  removed?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.FootprintLabels.
+ * Use `create(FootprintLabelsSchema)` to create a new message.
+ */
+export const FootprintLabelsSchema: GenMessage<FootprintLabels, {jsonType: FootprintLabelsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 45);
+
+/**
+ * @generated from message elide.components.v1.BinaryFootprintTreemapProps
+ */
+export type BinaryFootprintTreemapProps = Message<"elide.components.v1.BinaryFootprintTreemapProps"> & {
+  /**
+   * @generated from field: string label = 1;
+   */
+  label: string;
+
+  /**
+   * @generated from field: optional string previous_label = 2;
+   */
+  previousLabel?: string | undefined;
+
+  /**
+   * @generated from field: repeated elide.components.v1.FootprintEntry entries = 3;
+   */
+  entries: FootprintEntry[];
+
+  /**
+   * @generated from field: elide.components.v1.FootprintLabels labels = 4;
+   */
+  labels?: FootprintLabels | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.NullableString selected_path = 5;
+   */
+  selectedPath?: NullableString | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.HostBinding on_select = 6;
+   */
+  onSelect?: HostBinding | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 7;
+   */
+  className?: string | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.BinaryFootprintTreemapProps
+ */
+export type BinaryFootprintTreemapPropsJson = {
+  /**
+   * @generated from field: string label = 1;
+   */
+  label?: string;
+
+  /**
+   * @generated from field: optional string previous_label = 2;
+   */
+  previousLabel?: string;
+
+  /**
+   * @generated from field: repeated elide.components.v1.FootprintEntry entries = 3;
+   */
+  entries?: FootprintEntryJson[];
+
+  /**
+   * @generated from field: elide.components.v1.FootprintLabels labels = 4;
+   */
+  labels?: FootprintLabelsJson;
+
+  /**
+   * @generated from field: elide.components.v1.NullableString selected_path = 5;
+   */
+  selectedPath?: NullableStringJson;
+
+  /**
+   * @generated from field: elide.components.v1.HostBinding on_select = 6;
+   */
+  onSelect?: HostBindingJson;
+
+  /**
+   * @generated from field: optional string class_name = 7;
+   */
+  className?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.BinaryFootprintTreemapProps.
+ * Use `create(BinaryFootprintTreemapPropsSchema)` to create a new message.
+ */
+export const BinaryFootprintTreemapPropsSchema: GenMessage<BinaryFootprintTreemapProps, {jsonType: BinaryFootprintTreemapPropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_reports, 46);
 
 /**
  * Findings belong to a report. Their IDs survive sorting and filtering.

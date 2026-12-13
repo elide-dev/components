@@ -222,6 +222,7 @@ message OriginalAttempt {
   optional string log = 3;
   optional string expected = 4;
   optional string actual = 5;
+  EvidenceLink log_link = 6;
 }
 
 message TestAttempt {
@@ -231,6 +232,7 @@ message TestAttempt {
   optional string log = 4;
   optional string expected = 5;
   optional string actual = 6;
+  EvidenceLink log_link = 7;
 }
 
 message TestAttemptList {
@@ -261,6 +263,7 @@ message TestObservation {
   TestAttemptList retries = 5;
   optional string source_href = 6;
   TestSource source = 7;
+  optional double duration_ms = 8;
 }
 
 message FailureLabels {
@@ -353,4 +356,159 @@ message MetricReadoutProps {
   MetricLabels labels = 8 [(required_prop) = true];
   MetricTrend trend = 9;
   optional string class_name = 10;
+}
+
+// Duration in milliseconds, or work per second when batch_size is present.
+// Timeline positions are in playback seconds.
+message BenchmarkRaceProps {
+  BenchmarkRow row = 1 [(required_prop) = true];
+  string unit = 2;
+  string baseline_label = 3;
+  string candidate_label = 4;
+  optional double batch_size = 5;
+  optional double slowdown = 6;
+  double duration = 7;
+  optional double poster = 8;
+  string legend = 9;
+  string notes = 10;
+  optional string error = 11;
+  optional string class_name = 12;
+}
+
+message EvidenceLink {
+  string href = 1;
+  string label = 2;
+}
+
+message PackageCoordinateLabels {
+  string registry = 1;
+  string namespace = 2;
+  string version = 3;
+  string qualifiers = 4;
+  string subpath = 5;
+  string requested = 6;
+  string resolved = 7;
+  string aliases = 8;
+  string integrity = 9;
+  string unknown = 10;
+  string copy = 11;
+}
+
+message PackageCoordinateProps {
+  string coordinate = 1;
+  // Exact producer spelling, including percent escapes.
+  string purl = 2;
+  optional string registry = 3;
+  optional string namespace = 4;
+  optional string version = 5;
+  optional string qualifiers = 6;
+  optional string subpath = 7;
+  optional string requested = 8;
+  optional string resolved = 9;
+  StringList aliases = 10;
+  optional string integrity = 11;
+  repeated EvidenceLink links = 12;
+  PackageCoordinateLabels labels = 13 [(required_prop) = true];
+  optional string class_name = 14;
+}
+
+message HistoryCase {
+  string id = 1;
+  string label = 2;
+  repeated TestObservation observations = 3;
+}
+
+message HistoryRun {
+  string id = 1;
+  string label = 2;
+}
+
+message HistoryLabels {
+  string cases = 1;
+  string runs = 2;
+  string outcome = 3;
+  string timing = 4;
+  string absent = 5;
+  string inspect = 6;
+  string flake = 7;
+  string policy = 8;
+}
+
+message TestHistoryMatrixProps {
+  repeated HistoryRun runs = 1;
+  repeated HistoryCase cases = 2;
+  HistoryLabels labels = 3 [(required_prop) = true];
+  FailureLabels inspector_labels = 4 [(required_prop) = true];
+  optional string class_name = 5;
+}
+
+message TraceSpan {
+  string id = 1;
+  optional string parent_id = 2;
+  string label = 3;
+  double start_ms = 4;
+  // Unfinished if absent. Zero is an event.
+  optional double duration_ms = 5;
+  repeated string log_ids = 6;
+}
+
+message TraceLog {
+  string id = 1;
+  string message = 2;
+  optional string href = 3;
+}
+
+message TraceLabels {
+  string start = 1;
+  string duration = 2;
+  string incomplete = 3;
+  string logs = 4;
+  string missing = 5;
+  string zoom = 6;
+  string reset = 7;
+  string expand = 8;
+  string collapse = 9;
+}
+
+message TraceWaterfallProps {
+  double end_ms = 1;
+  repeated TraceSpan spans = 2;
+  repeated TraceLog logs = 3;
+  TraceLabels labels = 4 [(required_prop) = true];
+  NullableString selected_id = 5;
+  HostBinding on_select = 6;
+  optional string class_name = 7;
+}
+
+// Nonnegative safe integer byte counts. Omit unavailable measurements.
+message FootprintSizes {
+  optional double disk = 1;
+  optional double compressed = 2;
+  optional double transferred = 3;
+}
+
+message FootprintEntry {
+  string path = 1;
+  // An absent build means the leaf did not exist in that build.
+  FootprintSizes current = 2;
+  FootprintSizes previous = 3;
+}
+
+message FootprintLabels {
+  string disk = 1;
+  string compressed = 2;
+  string transferred = 3;
+  string unknown = 4;
+  string added = 5;
+  string removed = 6;
+}
+
+message BinaryFootprintTreemapProps {
+  string label = 1;
+  optional string previous_label = 2;
+  repeated FootprintEntry entries = 3;
+  FootprintLabels labels = 4 [(required_prop) = true];
+  NullableString selected_path = 5;
+  HostBinding on_select = 6;
+  optional string class_name = 7;
 }
