@@ -15,7 +15,10 @@ concurrency:
 
 jobs:
   measure:
-    runs-on: ${{ vars.COMPONENT_PERF_RUNNER || vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
+    # Keep fork PRs and non-main manual dispatches off the organization's runner.
+    runs-on: >-
+      ${{ (github.ref == 'refs/heads/main' || github.event.pull_request.head.repo.full_name == github.repository)
+          && (vars.COMPONENT_PERF_RUNNER || 'linux-amd64-bench') || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -34,6 +37,19 @@ jobs:
           cache-scope: performance
       - name: Install pinned Chromium
         run: node apps/benchmark/node_modules/playwright/cli.js install --with-deps chromium --only-shell
+      - name: Prepare self-hosted benchmark tools
+        if: runner.environment == 'self-hosted'
+        run: |
+          # Playwright refreshed Ubuntu's package index in the previous step.
+          if ! command -v gh >/dev/null; then
+            sudo apt-get install -y --no-install-recommends gh
+          fi
+          if ! perf --version >/dev/null 2>&1; then
+            sudo apt-get install -y --no-install-recommends "linux-tools-$(uname -r)" ||
+              echo "::warning::No matching perf package for this kernel"
+          fi
+          perf stat -e instructions:u -- true ||
+            echo "::notice::Hardware instruction counting unavailable on this runner"
       - name: Find the latest successful main measurement
         env:
           GH_TOKEN: ${{ github.token }}
