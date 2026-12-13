@@ -5,3 +5,4 @@ plugins:
     out: packages/ui/src/charts/gen
     opt:
       - target=ts
+      - json_types=true

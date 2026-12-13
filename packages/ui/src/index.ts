@@ -152,3 +152,4 @@ export { LineChart, type LineChartProps } from "./components/line-chart";
 export { AreaChart, type AreaChartProps } from "./components/area-chart";
 export { BarChart, type BarChartProps } from "./components/bar-chart";
 export { PieChart, type PieChartProps, type PieSlice } from "./components/pie-chart";
+export { UsageReport, type UsageReportProps, type UsagePeriod } from "./components/usage-report";

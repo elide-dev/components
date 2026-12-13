@@ -1,6 +1,7 @@
+import fixture from "../stories/fixtures/cache-usage.json";
 import { fromBinary, fromJson, toBinary, toJson } from "@bufbuild/protobuf";
 import { expect, it, vi } from "vitest";
-import { chartSchemas, contractProps, expandProps } from "./proto";
+import { chartSchemas, contractProps, expandProps, fromChartJson, toChartJson, type BarChartPropsJson, type UsageReportPropsJson } from "./proto";
 import type { ChartProps } from "../lib/chart";
 
 const props: ChartProps = {
@@ -84,4 +85,32 @@ it("retains incomplete totals and the selected donut slice across both formats",
   const bytes = toBinary(schema, contractProps("PieChart", input));
   const wire = fromJson(schema, toJson(schema, fromBinary(schema, bytes)));
   expect(expandProps("PieChart", wire)).toStrictEqual(input);
+});
+
+it("uses the same generated records for typed JSON, JSON text and binary", () => {
+  const input: UsageReportPropsJson = fixture;
+  const decoded = fromChartJson("UsageReport", input);
+  expect(decoded.labels.chart).toStrictEqual(fixture.labels.chart);
+  expect(toChartJson("UsageReport", decoded)).toStrictEqual(input);
+  expect(fromChartJson("UsageReport", JSON.stringify(input))).toStrictEqual(decoded);
+  const message = contractProps("UsageReport", decoded);
+  const schema = chartSchemas.UsageReport;
+  expect(expandProps("UsageReport", fromBinary(schema, toBinary(schema, message)))).toStrictEqual(decoded);
+  const bars: BarChartPropsJson = toChartJson("BarChart", { ...props, mode: "stacked" });
+  expect(bars.mode).toBe("BAR_MODE_STACKED");
+  expect(bars.chart?.data?.series?.[0].values).toEqual([{ value: 0 }, {}]);
+  expect(fromChartJson("BarChart", bars)).toStrictEqual({ ...props, mode: "stacked" });
+});
+
+it("rejects unknown JSON fields, enum typos and ambiguous selections", () => {
+  expect(() => fromChartJson("BarChart", '{"bars":42}')).toThrow(/bars/);
+  expect(() => fromChartJson("BarChart", '{"mode":"stackd"}')).toThrow(/stackd/);
+  const slice = { id: "same", label: "Group", value: { value: 0 } };
+  expect(() => fromChartJson("PieChart", { slices: [slice, slice] })).toThrow("PieChart.slices[1].id");
+});
+
+it("rejects invalid UTC keys and overlapping billing windows before rendering", () => {
+  const day = fixture.periods[0];
+  expect(() => fromChartJson("UsageReport", { ...fixture, periods: [day, day] })).toThrow("periods[1]");
+  expect(() => fromChartJson("UsageReport", { ...fixture, periods: [{ ...day, first: "2026-02-30" }] })).toThrow("periods[0]");
 });

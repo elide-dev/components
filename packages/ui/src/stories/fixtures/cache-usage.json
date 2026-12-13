@@ -1,0 +1,214 @@
+{
+  "label": "Build cache",
+  "data": {
+    "unit": "GiB",
+    "categories": [
+      {
+        "id": "2026-10-05",
+        "label": "Oct 5"
+      },
+      {
+        "id": "2026-10-06",
+        "label": "Oct 6"
+      },
+      {
+        "id": "2026-10-07",
+        "label": "Oct 7"
+      },
+      {
+        "id": "2026-10-08",
+        "label": "Oct 8"
+      },
+      {
+        "id": "2026-10-09",
+        "label": "Oct 9"
+      },
+      {
+        "id": "2026-10-10",
+        "label": "Oct 10"
+      },
+      {
+        "id": "2026-10-11",
+        "label": "Oct 11"
+      },
+      {
+        "id": "2026-10-12",
+        "label": "Oct 12"
+      },
+      {
+        "id": "2026-10-13",
+        "label": "Oct 13"
+      },
+      {
+        "id": "2026-10-14",
+        "label": "Oct 14"
+      },
+      {
+        "id": "2026-10-15",
+        "label": "Oct 15"
+      },
+      {
+        "id": "2026-10-16",
+        "label": "Oct 16"
+      },
+      {
+        "id": "2026-10-17",
+        "label": "Oct 17"
+      },
+      {
+        "id": "2026-10-18",
+        "label": "Oct 18"
+      }
+    ],
+    "series": [
+      {
+        "id": "download",
+        "label": "Downloaded",
+        "values": [
+          {
+            "value": 92
+          },
+          {
+            "value": 122
+          },
+          {
+            "value": 136
+          },
+          {
+            "value": 98
+          },
+          {
+            "value": 143
+          },
+          {
+            "value": 101
+          },
+          {
+            "value": 90
+          },
+          {
+            "value": 54
+          },
+          {
+            "value": 73
+          },
+          {
+            "value": 89
+          },
+          {
+            "value": 105
+          },
+          {
+            "value": 91
+          },
+          {
+            "value": 44
+          },
+          {
+            "value": 82
+          }
+        ]
+      },
+      {
+        "id": "upload",
+        "label": "Uploaded",
+        "values": [
+          {
+            "value": 37
+          },
+          {
+            "value": 52
+          },
+          {
+            "value": 59
+          },
+          {
+            "value": 47
+          },
+          {
+            "value": 65
+          },
+          {
+            "value": 40
+          },
+          {
+            "value": 33
+          },
+          {
+            "value": 20
+          },
+          {
+            "value": 28
+          },
+          {
+            "value": 45
+          },
+          {
+            "value": 35
+          },
+          {
+            "value": 26
+          },
+          {
+            "value": 21
+          },
+          {
+            "value": 34
+          }
+        ]
+      }
+    ]
+  },
+  "periods": [
+    {
+      "first": "2026-10-05",
+      "last": "2026-10-11",
+      "label": "Oct 5 – 11",
+      "limit": {
+        "value": 1000
+      },
+      "asOf": 1791763200000
+    },
+    {
+      "first": "2026-10-12",
+      "last": "2026-10-18",
+      "label": "Oct 12 – 18",
+      "limit": {
+        "value": 1000
+      },
+      "asOf": 1792368000000
+    }
+  ],
+  "labels": {
+    "range": "Billing window",
+    "all": "Both weeks",
+    "used": "Used",
+    "remaining": "Remaining",
+    "exceeded": "Over allowance by",
+    "unknown": "Allowance unknown",
+    "incomplete": "Incomplete usage",
+    "daily": "Daily transfers",
+    "history": "Combined traffic",
+    "breakdown": "Transfer mix",
+    "chart": {
+      "empty": "No transfers recorded",
+      "table": "Daily breakdown",
+      "reference": "Target"
+    },
+    "trend": {
+      "run": "Date",
+      "time": "UTC day start",
+      "missing": "Missing",
+      "empty": "No readings",
+      "stale": "Stale",
+      "reference": "Limit",
+      "open": "Open",
+      "history": "Daily totals"
+    },
+    "shares": {
+      "empty": "No traffic",
+      "incomplete": "Incomplete day",
+      "total": "Total"
+    }
+  }
+}

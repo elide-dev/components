@@ -38,8 +38,12 @@ export function measured(value: number | null | undefined): value is number {
 
 const seriesRoles = ["primary", "secondary", "tertiary", "quaternary"] as const;
 
+export function seriesTone(index: number) {
+  return seriesRoles[index % seriesRoles.length];
+}
+
 export function chartColor(tone: ChartTone | undefined, index: number) {
-  return "var(--chart-" + (tone ?? seriesRoles[index % seriesRoles.length]) + ")";
+  return "var(--chart-" + (tone ?? seriesTone(index)) + ")";
 }
 
 /** Keep precision in readouts and tables. Compact notation is reserved for axes. */
