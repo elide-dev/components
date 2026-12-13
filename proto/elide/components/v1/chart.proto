@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+// An absent number represents a gap. The slot itself remains in the series.
+message ChartValue {
+  optional double value = 1;
+}
+
+// Palette roles are independent of the resolved colors of a theme.
+enum ChartTone {
+  CHART_TONE_UNSPECIFIED = 0;
+  CHART_TONE_PRIMARY = 1;
+  CHART_TONE_SECONDARY = 2;
+  CHART_TONE_TERTIARY = 3;
+  CHART_TONE_QUATERNARY = 4;
+  CHART_TONE_NEUTRAL = 5;
+  CHART_TONE_POSITIVE = 6;
+  CHART_TONE_NEGATIVE = 7;
+}
+
+message ChartCategory {
+  // Stable key independent of label, sort order and active locale.
+  string id = 1;
+  string label = 2;
+}
+
+message ChartSeries {
+  string id = 1;
+  string label = 2;
+  // Omit for the default categorical sequence. Set for consistent cross-view identity.
+  optional ChartTone tone = 3;
+  // One slot per category in display order. Values are finite and expressed in ChartData.unit.
+  repeated ChartValue values = 4;
+}
+
+message ChartData {
+  repeated ChartCategory categories = 1;
+  repeated ChartSeries series = 2;
+  // Shared display unit, e.g. "ms", "GiB" or "%" (0–100).
+  string unit = 3;
+}
+
+message ChartLabels {
+  string empty = 1;
+  string table = 2;
+  string reference = 3;
+}
+
+// Portable plot inputs. Layout, locale and user preferences are supplied by the host.
+message ChartProps {
+  ChartData data = 1;
+  string label = 2;
+  ChartLabels labels = 3;
+  // Omission enables local selection starting with the last observation.
+  optional string selected_id = 4;
+  // Host binding name for a callback receiving a category ID.
+  optional string on_select = 5;
+  // In axis units. Normalized areas use percentage points.
+  optional double reference = 6;
+  optional string class_name = 7;
+}

@@ -45,6 +45,10 @@
     "./elements/logo": {
       "types": "./dist/elements/logo.d.ts",
       "import": "./dist/elements/logo.js"
+    },
+    "./chart-proto": {
+      "types": "./dist/charts/proto.d.ts",
+      "import": "./dist/charts/proto.js"
     }
   },
   "files": [
@@ -69,7 +73,8 @@
     "react": ">=19.2.8",
     "react-dom": ">=19.2.8",
     "tailwindcss": "^4.0.0",
-    "twoslash": ">=0.3.0"
+    "twoslash": ">=0.3.0",
+    "@bufbuild/protobuf": "^2.17.0"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -89,6 +94,9 @@
     "@lit/react": "1.0.8"
   },
   "devDependencies": {
+    "@bufbuild/buf": "1.64.0",
+    "@bufbuild/protobuf": "2.17.0",
+    "@bufbuild/protoc-gen-es": "2.17.0",
     "@eslint/js": "^10.0.1",
     "@storybook/react-vite": "^11.0.5",
     "@testing-library/jest-dom": "^8.0.0",
@@ -99,6 +107,7 @@
     "@types/d3-shape": "^3.1.8",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@typescript/typescript6": "^6.0.2",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
@@ -113,14 +122,16 @@
     "twoslash": "0.3.9",
     "typescript": "^7.0.2",
     "typescript-eslint": "^8.75.0",
-    "vitest": "^5.1.2",
-    "@typescript/typescript6": "^6.0.2"
+    "vitest": "^5.1.2"
   },
   "peerDependenciesMeta": {
     "tailwindcss": {
       "optional": true
     },
     "twoslash": {
+      "optional": true
+    },
+    "@bufbuild/protobuf": {
       "optional": true
     }
   },

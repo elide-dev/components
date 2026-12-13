@@ -168,3 +168,13 @@ test("--code-prompt matches the SGR prompt color baked into casts", () => {
   expect(purple[300]).toBe("#c4b5fd");
   expect([0xc4, 0xb5, 0xfd]).toEqual([196, 181, 253]);
 });
+
+for (const theme of ["light", "dark"] as const) {
+  test(theme + " chart strokes contrast with dashboard surfaces", () => {
+    for (const role of ["primary", "secondary", "tertiary", "quaternary", "neutral", "positive", "negative"]) {
+      for (const surface of ["--card", "--background"]) {
+        expect(contrast(theme, "--chart-" + role, surface)).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+}

@@ -26,5 +26,9 @@ jobs:
         uses: ./.github/actions/setup-workspace
         with:
           cache-scope: lint
+      - name: "Verify Protobuf contracts and generated bindings"
+        run: bun run proto:check
+        env:
+          BUF_BASELINE: ${{ vars.BUF_BASELINE }}
       - name: "Lint: ESLint via Turbo"
         run: bunx turbo run lint
