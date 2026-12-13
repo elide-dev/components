@@ -1,7 +1,7 @@
 /** Search ranking, shared by the client bundle and its tests. */
 
-/** A search index entry: [label, kind, path from the site root, context, summary]. */
-export type Entry = [label: string, kind: string, path: string, context: string, summary: string];
+/** A search index entry: [label, kind, path from the site root, context, summary, optional overload details]. */
+export type Entry = [label: string, kind: string, path: string, context: string, summary: string, details?: string];
 
 // Guides lead: someone who types a topic wants the page that explains it. Sections rank with members.
 const KIND_RANK: Record<string, number> = { guide: 0, section: 3, package: 0, method: 3, function: 3, field: 4, property: 4, constructor: 5, enumConstant: 4, annotationElement: 4 };

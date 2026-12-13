@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>runtime-kit · Storybook sample report</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; }
+  body { max-width: 48rem; margin: auto; padding: 1rem; overflow-wrap: anywhere; }
+  pre { white-space: pre-wrap; }
+  :target { outline: 2px solid currentColor; outline-offset: .25rem; scroll-margin: 1rem; }
+</style>
+<main>
+  <h1>runtime-kit</h1>
+  <p>Sample declarations, producers and source ranges for the Storybook navigation examples.</p>
+  <h2>PlanCatalog · 1.0</h2>
+  <pre id="1.0-find(java.lang.String)">@HotPath
+public @Nullable BuildPlan find(String name)</pre>
+  <pre id="1.0-find(int)">public BuildPlan find(int id)</pre>
+  <p id="1.0-resolve()">Planner.resolve() calls PlanCatalog.find(String).</p>
+  <h2>PlanCatalog · 1.1</h2>
+  <pre id="1.1-find(int)">public BuildPlan find(int id)</pre>
+  <h2>PlanCatalog · 2.0</h2>
+  <pre id="2.0-find(java.lang.String)">@Deprecated
+@HotPath
+public @Nullable BuildPlan find(String name)</pre>
+  <pre id="2.0-find(long)">public BuildPlan find(long id)</pre>
+  <pre id="2.0-names()">public Set&lt;String&gt; names()</pre>
+  <h2 id="build-413">Build 413</h2>
+  <p id="build-413-catalog">example.runtime.PlanCatalog.class</p>
+  <p id="build-413-jar">:runtime:jar produced jar-build-413.</p>
+  <p id="build-413-artifact-2">runtime-kit.jar · jar-build-413</p>
+  <h2 id="build-414">Build 414 · partial report</h2>
+  <p id="build-414-catalog">example.runtime.PlanCatalog.class</p>
+  <p id="build-414-jar">:runtime:jar produced jar-build-414.</p>
+  <p id="build-414-artifact-2">runtime-kit.jar · jar-build-414</p>
+  <h2>abc123 · src/catalog.ts</h2>
+  <pre>export function find(name: string) {
+<span id="abc123-L2-L3">  const plan = plans.get(name);
+  return plan ?? null;</span>
+}</pre>
+</main>
+</html>

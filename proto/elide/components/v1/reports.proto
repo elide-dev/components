@@ -201,6 +201,7 @@ message SourceInspectorProps {
   // Stable line-link prefix. Omit for an instance-scoped ID.
   optional string id = 5;
   Slot children = 6;
+  optional bool split = 7;
 }
 
 message TestGridProps {

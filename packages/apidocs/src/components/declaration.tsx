@@ -11,7 +11,7 @@ import { sourceUrl } from "../theme";
 import { safeUrl } from "../url";
 import { Badge, Blocks, Cell, Inlines, Signature, TokenList } from "./doc";
 import { Callout } from "./callout";
-import { summaryText } from "../structure";
+import { memberOrigins, summaryText } from "../structure";
 
 export { Callout };
 
@@ -164,6 +164,8 @@ const SHOWN_MODIFIERS = new Set(["static", "abstract", "default", "suspend", "in
 export function MemberDetail({ member, summary, overload }: { member: Member; summary?: ComponentChildren; overload?: boolean }) {
   const ctx = usePage();
   const doc = member.doc;
+  const origins = memberOrigins(member);
+  const { name, revision } = ctx.site.model.module;
   const field = member.kind === "field" || member.kind === "property";
   const statics = (member.modifiers ?? []).filter(m => SHOWN_MODIFIERS.has(m));
   const open = ctx.theme.memberDetails === "expanded";
@@ -207,6 +209,12 @@ export function MemberDetail({ member, summary, overload }: { member: Member; su
         </span>
       </header>
       <Signature tokens={member.signature} annotations={member.annotations} />
+      {(origins.length > 0 || revision) && (
+        <div class="inherited-from">
+          <code>{[name, revision, member.id].filter(Boolean).join(" · ")}</code>
+          {origins.map(origin => <div key={origin}>{origin}</div>)}
+        </div>
+      )}
       <DeprecationBanner deprecation={member.deprecated} />
       {doc?.body && doc.body.length > 0
         ? <div class="prose"><Blocks nodes={doc.body} offset={2} /></div>

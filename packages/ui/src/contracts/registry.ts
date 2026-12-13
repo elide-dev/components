@@ -3,6 +3,7 @@ import { file_elide_components_v1_common } from "./gen/elide/components/v1/commo
 import { chartSchemas } from "../charts/proto";
 import * as navigation from "./gen/elide/components/v1/navigation_pb";
 import * as reports from "./gen/elide/components/v1/reports_pb";
+import * as explorer from "./gen/elide/components/v1/explorer_pb";
 import * as code from "./gen/elide/components/v1/code_pb";
 import * as controls from "./gen/elide/components/v1/controls_pb";
 import * as presentation from "./gen/elide/components/v1/presentation_pb";
@@ -28,13 +29,16 @@ export const componentSchemas = {
   AiActions: navigation.AiActionsPropsSchema,
   AnalysisFindings: reports.AnalysisFindingsPropsSchema,
   AnchoredPopover: controls.AnchoredPopoverPropsSchema,
+  ApiChangeViewer: explorer.ApiChangeViewerPropsSchema,
   ApiMethod: navigation.ApiMethodPropsSchema,
+  ApiSymbolDetails: explorer.ApiSymbolDetailsPropsSchema,
   AppNav: navigation.AppNavPropsSchema,
   Badge: presentation.BadgePropsSchema,
   BenchmarkRace: reports.BenchmarkRacePropsSchema,
   BenchmarkRegression: reports.BenchmarkRegressionPropsSchema,
   BinaryFootprintTreemap: reports.BinaryFootprintTreemapPropsSchema,
   Breadcrumbs: navigation.BreadcrumbsPropsSchema,
+  BuildArtifactBrowser: explorer.BuildArtifactBrowserPropsSchema,
   Button: presentation.ButtonPropsSchema,
   Callout: presentation.CalloutPropsSchema,
   CardGrid: presentation.CardGridPropsSchema,
@@ -83,6 +87,7 @@ export const componentSchemas = {
   ElideWordmark: presentation.BrandArtworkPropsSchema,
   FailureInspector: reports.FailureInspectorPropsSchema,
   FeatureCard: navigation.FeatureCardPropsSchema,
+  FileSourceViewer: explorer.FileSourceViewerPropsSchema,
   I18nProvider: presentation.I18nProviderPropsSchema,
   InstallInstructions: reports.InstallInstructionsPropsSchema,
   MarkdownIcon: presentation.AssistantIconPropsSchema,
@@ -140,6 +145,7 @@ export const componentSchemas = {
   StatusBadge: presentation.StatusBadgePropsSchema,
   SupportMatrix: navigation.SupportMatrixPropsSchema,
   Switch: controls.SwitchPropsSchema,
+  SymbolOutline: explorer.SymbolOutlinePropsSchema,
   TableOfContents: navigation.TableOfContentsPropsSchema,
   Tabs: controls.TabsPropsSchema,
   TabsContent: controls.TabsContentPropsSchema,

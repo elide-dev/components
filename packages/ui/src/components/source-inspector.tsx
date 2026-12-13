@@ -35,6 +35,8 @@ export interface SourceInspectorProps {
   onSelect: (markId: string) => void;
   onBack: () => void;
   backLabel?: string;
+  /** Keep the originating report beside the excerpt when its container has room. */
+  split?: boolean;
   /** Unique prefix for stable line links. Defaults to an instance-scoped ID. */
   id?: string;
   children?: ReactNode;
@@ -98,7 +100,7 @@ function Excerpt({ source, id, onSelect }: {
 }
 
 /** Keep report state mounted while the host controls version, origin and active mark. */
-export function SourceInspector({ inspection, onSelect, onBack, backLabel, id, children }: SourceInspectorProps) {
+export function SourceInspector({ inspection, onSelect, onBack, backLabel, split, id, children }: SourceInspectorProps) {
   const m = useMessages();
   const instance = useId();
   const back = useRef<HTMLButtonElement>(null);
@@ -120,8 +122,8 @@ export function SourceInspector({ inspection, onSelect, onBack, backLabel, id, c
   }, [open]);
 
   return (
-    <div className="min-w-0">
-      <div ref={report} hidden={open} tabIndex={-1} onClickCapture={event => {
+    <div className={cn("min-w-0", split && open && "@xl:grid @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @xl:gap-4")}>
+      <div ref={report} hidden={open && !split} className={split && open ? "hidden @xl:block" : undefined} tabIndex={-1} onClickCapture={event => {
         const target = (event.target as Element).closest<HTMLElement>("button,a,[tabindex]") ?? event.currentTarget;
         position.current = { target, x: window.scrollX, y: window.scrollY };
       }}>

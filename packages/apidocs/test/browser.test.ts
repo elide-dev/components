@@ -401,3 +401,24 @@ describe("accessibility", () => {
     }
   }
 });
+
+test("an offline overload link previews its exact signature, keeps focus on Escape and works on touch", async () => {
+  const target = "area(com.example.geo.Circle)";
+  const { page } = await open("guides/concepts.html", { hasTouch: true, viewport: { width: 375, height: 760 } });
+  try {
+    const link = page.locator(`main a[href$="#${target}"]`).first();
+    const original = page.url();
+    await page.keyboard.press("Tab");
+    await link.focus();
+    await page.waitForSelector("#apidocs-card:popover-open");
+    expect(await page.locator(".card-details").innerText()).toContain("Shapes#" + target);
+    await page.keyboard.press("Escape");
+    expect(await link.evaluate(el => document.activeElement === el)).toBe(true);
+    expect(page.url()).toBe(original);
+    await link.tap();
+    await page.waitForSelector(`details[open] [id="${target}"]`);
+    expect(page.url().endsWith("Shapes.html#" + target)).toBe(true);
+  } finally {
+    await page.context().close();
+  }
+});

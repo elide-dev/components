@@ -10,7 +10,7 @@ import { type GuideEntry, guideCrumbs, guideNav, INDEX, isThrowable, overviewGui
 import { type SymbolKey, type SymbolMode, typeSymbolKey, withSym } from "./symbols";
 import { NOTE_LABEL, sortedNotes } from "./components/declaration";
 import { markdownDestination, safeUrl } from "./url";
-import { ADMONITION_LABEL, inlineText, memberGroups, memberTitle, summaryText, typeGroups, typeKindWord } from "./structure";
+import { ADMONITION_LABEL, inlineText, memberGroups, memberOrigins, memberTitle, summaryText, typeGroups, typeKindWord } from "./structure";
 
 interface Md {
   site: Site;
@@ -258,9 +258,13 @@ export function typeMarkdown(site: Site, type: Type, symbols: SymbolMode = "utf"
 function memberMarkdown(md: Md, member: Member): string {
   const title = memberTitle(member);
   const facts: string[] = [];
+  const origins = memberOrigins(member);
+  const { name, revision } = md.site.model.module;
+  if (origins.length || revision) facts.push(codeSpan([name, revision, member.id].filter(Boolean).join(" · ")), ...origins.map(codeSpan));
   if (member.since) facts.push(`Since ${esc(member.since)}.`);
   if (member.implicit) facts.push("Declared by the compiler.");
   const parts = [
+    `<a id="${member.anchor.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}"></a>`,
     `### ${esc(title)}`,
     signature(md, member.signature, member.annotations),
     facts.join(" "),

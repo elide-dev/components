@@ -1,6 +1,7 @@
 export * from "./gen/elide/components/v1/common_pb";
 export * from "./gen/elide/components/v1/navigation_pb";
 export * from "./gen/elide/components/v1/reports_pb";
+export * from "./gen/elide/components/v1/explorer_pb";
 export * from "./gen/elide/components/v1/code_pb";
 export * from "./gen/elide/components/v1/controls_pb";
 export * from "./gen/elide/components/v1/presentation_pb";

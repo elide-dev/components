@@ -65,6 +65,11 @@ radii, type. See the package README.
 | `TestHistoryMatrix` | **done** | Paged cases and runs, duration, flake counts and attempt logs | Test history |
 | `TraceWaterfall` | **done** | Nested intervals, zoom and explicit log IDs | Requests and builds |
 | `BinaryFootprintTreemap` | **done** | Byte-weighted hierarchy, exact rows and per-build deltas | Native images |
+| `ApiSymbolDetails` | **done** | Exact overload, annotation origins, contracts and relative links | API reference |
+| `SymbolOutline` | **done** | Ranked search, tree reveal and callers | Module navigation |
+| `ApiChangeViewer` | **done** | Version pairs and signature changes by stable ID | API comparison |
+| `BuildArtifactBrowser` | **done** | Build-scoped classes, artifact IDs and producer links | Build reports |
+| `FileSourceViewer` | **done** | Paged directories, filters and revision-pinned excerpts | Source navigation |
 | `TestGrid` | **done** | Outcome filters, packed cells and exact rows by observation ID | Test run triage |
 | `SourceInspector` | **done** | Versioned excerpts, marked ranges and return to a mounted report | Test and coverage inspection |
 | `CoverageTreemap` | **done** | Directory drill-down, weighted tiles and ranked file meters | Line coverage |

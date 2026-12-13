@@ -301,3 +301,19 @@ export function guideAnchors(body: Block[] | undefined, reserved: Iterable<strin
   visit(body, true);
   return { anchors, sections };
 }
+
+/** Only the producer can say where an inferred contract came from. */
+export function memberOrigins(member: Member): string[] {
+  const origins = new Set<string>();
+  for (const token of [...(member.annotations ?? []).flat(), ...member.signature]) {
+    if (token.kind === "annotation" && token.ref) {
+      origins.add([token.text, token.ref, token.annotationLabel].filter(Boolean).join(" · "));
+    }
+  }
+  if (member.nullnessSource) origins.add(member.nullnessSource);
+  for (const param of member.params ?? []) {
+    if (param.nullnessSource) origins.add(param.name + " · " + param.nullnessSource);
+  }
+  if (member.returns?.nullnessSource) origins.add("Returns · " + member.returns.nullnessSource);
+  return [...origins];
+}

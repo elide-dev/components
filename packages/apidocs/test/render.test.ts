@@ -580,3 +580,27 @@ describe("parts", () => {
     expect(sanitize('<sup onclick="x()">2</sup><script>alert(1)</script><a href="javascript:x">y</a>')).toBe("<sup>2</sup><a>y</a>");
   });
 });
+
+test("per-overload origins and links survive static HTML, Markdown and the offline card index", () => {
+  const model = structuredClone(samples.java);
+  model.module.revision = "ace123";
+  const shapes = model.packages!.flatMap(pkg => pkg.types ?? []).find(type => type.name === "Shapes")!;
+  const circle = shapes.members!.find(member => member.anchor === "area(com.example.geo.Circle)")!;
+  circle.params![0]!.nullnessSource = "@NullMarked on package com.example.geo";
+  circle.annotations = [[{ kind: "annotation", text: "@Measured", ref: "sample.Measured", annotationLabel: "measured operation" }]];
+  expect(validate(model)).toEqual([]);
+  const site = render(model);
+  for (const ext of ["html", "md"]) {
+    const page = site["com/example/geo/Shapes." + ext] as string;
+    expect(page).toContain('id="area(com.example.geo.Circle)"');
+    expect(page).toContain("ace123 · com.example.geo.Shapes#area(com.example.geo.Circle)");
+    expect(page).toContain("sample.Measured · measured operation");
+    expect(page).toContain("@NullMarked on package com.example.geo");
+    const guide = site["guides/concepts." + ext] as string;
+    expect(guide).toContain("../com/example/geo/Shapes." + ext + "#area");
+  }
+  const entries = JSON.parse((site["assets/search-index.js"] as string).split("=").slice(1).join("=").trim().slice(0, -1)) as string[][];
+  const detail = (type: string) => entries.find(entry => entry[2]?.endsWith("#area(com.example.geo." + type + ")"))![5]!;
+  expect(detail("Circle")).toContain("sample.Measured");
+  expect(detail("Polygon")).not.toContain("sample.Measured");
+});

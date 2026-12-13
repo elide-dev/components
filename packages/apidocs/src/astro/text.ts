@@ -71,7 +71,8 @@ export function searchEntries(model: Model): Entry[] {
   return (JSON.parse(json) as Entry[]).map(entry => {
     const at = entry[2].indexOf("#");
     const file = at < 0 ? entry[2] : entry[2].slice(0, at);
-    return [entry[0], entry[1], fileUrl(file) + (at < 0 ? "" : entry[2].slice(at)), entry[3], entry[4]] as Entry;
+    entry[2] = fileUrl(file) + (at < 0 ? "" : entry[2].slice(at));
+    return entry;
   });
 }
 
