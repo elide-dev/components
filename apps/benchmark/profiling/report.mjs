@@ -8,21 +8,23 @@ import { bundles } from "./bundles.mjs";
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const percentile = (values, p) => values.toSorted((a, b) => a - b)[Math.ceil(values.length * p) - 1];
 
-function metrics({ renderMs, samples }) {
+function median(values) {
+  if (!values?.length || !values.every(Number.isFinite)) return null;
+  const sorted = values.toSorted((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function metrics({ renderMs, renderTotalsMs, samples }) {
   const intervals = samples.flatMap(sample => sample.intervals);
-  const median = key => {
-    const values = samples.map(s => s[key]).sort((a, b) => a - b);
-    if (!values.every(Number.isFinite)) return null;
-    const mid = Math.floor(values.length / 2);
-    return values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
-  };
-  const instructions = median("instructions");
+  const typical = key => median(samples.map(s => s[key]));
+  const instructions = typical("instructions");
   const counts = samples.map(s => s.instructions);
   const spread = instructions ? 100 * (Math.max(...counts) - Math.min(...counts)) / instructions : null;
   return [
-    percentile(renderMs, 0.95), percentile(intervals, 0.95),
+    median(renderTotalsMs), percentile(renderMs, 0.95), percentile(intervals, 0.95),
     intervals.filter(ms => ms > 25).length / intervals.length * 100,
-    median("cpuMs"), instructions, spread, median("heapBytes"), median("heapDelta"),
+    typical("cpuMs"), instructions, spread, typical("heapBytes"), typical("heapDelta"),
   ];
 }
 
@@ -36,8 +38,10 @@ function cell(value, base) {
 
 export function summary(report, baseline) {
   const { browser, commit, dirty, cpu, platform, rounds } = report;
-  const base = baseline?.version === report.version ? baseline : undefined;
-  const comparable = base && cpu === base.cpu && platform === base.platform &&
+  // Version 2 changes the render window, but keeps the version 1 bundle format.
+  const base = baseline?.version === report.version || (report.version === 2 && baseline?.version === 1)
+    ? baseline : undefined;
+  const comparable = base && base.version === report.version && cpu === base.cpu && platform === base.platform &&
     browser.chromium === base.browser.chromium && rounds === base.rounds;
   const lines = [
     "## Component performance",
@@ -59,11 +63,12 @@ export function summary(report, baseline) {
     }
   }
   lines.push("", "### Chromium " + browser.chromium + " · " + platform + " · " + cpu, "",
-    "Render and frame intervals are p95. CPU, instructions and post-GC JS heap are medians of " + rounds + " runs.",
-    "Instruction spread is the range as a percentage of the median." + (base && !comparable ? " Browser deltas hidden because environments differ." : ""),
+    "Render total is the median sum of complete render phases per trace. Phase and frame times are p95.",
+    "CPU, instructions and post-GC JS heap are medians of " + rounds + " runs.",
+    "Instruction spread is the range as a percentage of the median." + (base && !comparable ? " Browser deltas hidden because environments or measurement versions differ." : ""),
     "",
-    "| Scenario | Render ms | Frame ms | Frames >25 ms (%) | CPU ms | Instructions | Spread (%) | Heap B | Heap change B |",
-    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+    "| Scenario | Render total ms | Phase ms | Frame ms | Frames >25 ms (%) | CPU ms | Instructions | Spread (%) | Heap B | Heap change B |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
   for (const [name, data] of Object.entries(browser.results)) {
     const old = comparable && base.browser.results[name];
     const prior = old ? metrics(old) : [];
@@ -100,7 +105,7 @@ if (import.meta.main) {
   assert.ok(Number.isSafeInteger(rounds) && rounds > 0, "PERF_ROUNDS must be a positive integer");
   const baseline = process.env.PERF_BASELINE ? JSON.parse(await readFile(process.env.PERF_BASELINE)) : null;
   const report = {
-    version: 1, commit: git("rev-parse", "HEAD"), dirty: Boolean(git("status", "--porcelain")),
+    version: 2, commit: git("rev-parse", "HEAD"), dirty: Boolean(git("status", "--porcelain")),
     date: new Date().toISOString(), cpu: cpus()[0].model, platform: process.platform + "-" + process.arch,
     node: process.version, rounds,
     bundles: await bundles(primitivesOnly),

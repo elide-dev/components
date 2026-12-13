@@ -78,8 +78,9 @@ const workloads: Record<Primitive, Workload> = {
 async function run(name: Primitive) {
   const workload = workloads[name];
   const intervals = [];
-  let last = await frame();
+  // Mark before the callback so the first complete render includes mount.
   performance.mark("eld:" + name + ":start");
+  let last = await frame();
   for (let step = 0; step < steps; step++) {
     // Four frames per state give portals, focus and layout effects time to settle.
     const active = Math.floor(step / 4) % 2 === 1;
