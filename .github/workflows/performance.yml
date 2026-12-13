@@ -15,7 +15,10 @@ concurrency:
 
 jobs:
   measure:
-    runs-on: ${{ vars.COMPONENT_PERF_RUNNER || vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
+    # Keep fork PRs and non-main manual dispatches off the organization's runner.
+    runs-on: >-
+      ${{ (github.ref == 'refs/heads/main' || github.event.pull_request.head.repo.full_name == github.repository)
+          && (vars.COMPONENT_PERF_RUNNER || 'linux-amd64-bench') || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
       contents: read
