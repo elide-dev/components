@@ -36,6 +36,16 @@ jobs:
           node scripts/stage-previews.mjs "$RUNNER_TEMP/previews"
           bun run pkg-pr-new publish "$RUNNER_TEMP/previews"/* \
             --bun --no-compact --previewVersion --commentWithSha --packageManager=bun,npm
+      - name: List install commands
+        env:
+          PREVIEW_URLS: ${{ steps.publish.outputs.urls }}
+        run: |
+          read -ra urls <<< "$PREVIEW_URLS"
+          {
+            echo '### Install a package preview'
+            echo
+            printf '    bun add %s\n\n' "${urls[@]}"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Check the published UI in a clean consumer
         env:
           PREVIEW_SHA: ${{ steps.publish.outputs.sha }}

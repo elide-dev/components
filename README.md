@@ -51,7 +51,7 @@ Explore [Software Engineering](./apps/storybook/README.md#software-engineering) 
 Pull requests from this repository and pushes to `main` publish previews of
 `@elide/ui`, `@elide/elements`, `@elide/brand`, `@elide/tokens` and `@elide/code-core`
 through [pkg.pr.new](https://github.com/stackblitz-labs/pkg.pr.new). Use the
-install command in the PR comment or the **Package previews** workflow log.
+install command in the **Package previews** workflow summary or the PR comment.
 For example, in a React 19 project with Tailwind CSS 4, replace `COMMIT_SHA`
 with the full commit hash.
 
