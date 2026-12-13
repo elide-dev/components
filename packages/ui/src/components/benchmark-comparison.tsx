@@ -1,4 +1,4 @@
-import { scaleLinear } from "d3-scale";
+import { comparisonScale } from "../lib/comparison-scale";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
@@ -34,7 +34,7 @@ export function BenchmarkComparison({
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumSignificantDigits: 3 });
   const max = rows.reduce((high, { baseline, candidate }) =>
     Math.max(high, measured(baseline) ? baseline : 0, measured(candidate) ? candidate : 0), 0);
-  const width = scaleLinear([0, max || 1], [0, 100]);
+  const width = comparisonScale(max);
 
   function change({ baseline, candidate }: BenchmarkRow) {
     if (!measured(baseline) || !measured(candidate) || baseline === 0) return m.unavailable;
@@ -67,7 +67,7 @@ export function BenchmarkComparison({
                 </bdi>
                 <div aria-hidden className="col-span-full row-start-2 rounded-sm bg-muted @sm:col-span-1 @sm:col-start-2 @sm:row-start-1">
                   <div className={cn("h-2.5 rounded-sm", base ? "bg-muted-foreground" : "bg-[var(--primary-emphasis)]")}
-                    style={{ width: measured(value) ? `${width(value)}%` : "0%" }} />
+                    style={{ width: width(value) }} />
                 </div>
                 <bdi className="col-start-3 text-end font-mono wrap-anywhere">
                   {measured(value) ? `${number.format(value)} ${unit}` : "—"}
