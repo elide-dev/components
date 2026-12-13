@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/chart.proto";
+
+// Ordered, equally spaced categories. Omitted readings break the line.
+message LineChartProps {
+  ChartProps chart = 1;
+}
+
+enum AreaMode {
+  AREA_MODE_UNSPECIFIED = 0;
+  AREA_MODE_OVERLAY = 1;
+  AREA_MODE_STACKED = 2;
+  AREA_MODE_NORMALIZED = 3;
+}
+
+message AreaChartProps {
+  ChartProps chart = 1;
+  // Defaults to overlay. Stacks require complete, nonnegative columns.
+  optional AreaMode mode = 2;
+}
+
+enum SparklineVariant {
+  SPARKLINE_VARIANT_UNSPECIFIED = 0;
+  SPARKLINE_VARIANT_LINE = 1;
+  SPARKLINE_VARIANT_AREA = 2;
+  SPARKLINE_VARIANT_BAR = 3;
+}
+
+// SVG attributes, refs and event handlers stay on the host.
+message SparklineProps {
+  repeated ChartValue values = 1;
+  string label = 2;
+  optional double reference = 3;
+  // Defaults to a line.
+  optional SparklineVariant variant = 4;
+  optional string class_name = 5;
+}
+
+message TrendSample {
+  string id = 1;
+  string label = 2;
+  // Observation time in Unix milliseconds.
+  double at = 3;
+  ChartValue value = 4;
+  optional string href = 5;
+  optional bool stale = 6;
+}
+
+message TrendLabels {
+  string run = 1;
+  string time = 2;
+  string missing = 3;
+  string empty = 4;
+  string stale = 5;
+  string reference = 6;
+  string open = 7;
+  string history = 8;
+}
+
+message TrendDetailProps {
+  string label = 1;
+  string description = 2;
+  string unit = 3;
+  repeated TrendSample samples = 4;
+  optional double reference = 5;
+  TrendLabels labels = 6;
+  optional bool default_expanded = 7;
+  // Host binding name for the selected run's renderable actions.
+  optional string actions = 8;
+  optional string class_name = 9;
+}

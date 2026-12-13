@@ -148,3 +148,5 @@ export { InstallInstructions, type InstallInstructionsProps, type InstallRecipe,
 
 // --- Data visualization ---
 export { chartColor, formatChartValue, type ChartTone, type ChartSeries, type ChartCategory, type ChartData, type ChartProps } from "./lib/chart";
+export { LineChart, type LineChartProps } from "./components/line-chart";
+export { AreaChart, type AreaChartProps } from "./components/area-chart";

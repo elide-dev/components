@@ -1,8 +1,9 @@
 import { scaleLinear } from "d3-scale";
-import { line } from "d3-shape";
 import { ArrowUpRight, ChevronDown, Clock3, Table2 } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { useLocale } from "../i18n/locale-context";
+import { linePath, valueExtent } from "../lib/line-geometry";
+import { measured } from "../lib/chart";
 import { cn } from "../lib/utils";
 import { Sparkline } from "./sparkline";
 
@@ -31,10 +32,6 @@ export interface TrendDetailProps {
   /** Host actions for the previewed run, such as pinning a baseline. */
   actions?: (sample: TrendSample) => ReactNode;
   className?: string;
-}
-
-function measured(value: number | null | undefined): value is number {
-  return value != null && Number.isFinite(value);
 }
 
 const linkStyle = "inline-flex items-center gap-1 font-medium underline decoration-muted-foreground/60 underline-offset-4 hover:decoration-current";
@@ -71,18 +68,12 @@ export function TrendDetail({
   );
 
   // Percentage coordinates keep the plot responsive while text and markers retain their size.
-  let low = measured(reference) ? reference : Infinity;
-  let high = measured(reference) ? reference : -Infinity;
-  for (const n of values) {
-    if (!measured(n)) continue;
-    low = Math.min(low, n);
-    high = Math.max(high, n);
-  }
-  const hasDomain = low <= high;
+  const domain = valueExtent([values], reference);
+  const [low, high] = domain ?? [0, 1];
   const pad = low === high ? Math.abs(low) * 0.1 || 1 : 0;
   const x = scaleLinear([0, samples.length - 1], [0, 100]);
-  const y = scaleLinear(hasDomain ? [low - pad, high + pad] : [0, 1], [100, 0]).nice(4);
-  const path = line<number | null>().defined(measured).x((_, i) => x(i)).y(n => y(n!))(values);
+  const y = scaleLinear([low - pad, high + pad], [100, 0]).nice(4);
+  const path = linePath(values, x, y);
 
   return (
     <details open={defaultExpanded} className={cn("group/trend min-w-0 rounded-xl border border-border bg-card text-sm tabular-nums", className)}
@@ -99,7 +90,7 @@ export function TrendDetail({
         <span className="min-w-0 grow font-semibold wrap-anywhere">{label}</span>
         {latest && <span className="font-mono group-open/trend:hidden">{reading(latest)}</span>}
         <Sparkline values={values} label={description} reference={reference}
-          className="h-auto w-24 text-info-emphasis group-open/trend:hidden" />
+          className="h-auto w-24 text-[var(--chart-primary)] group-open/trend:hidden" />
         {measured(reference) && <span className="hidden items-center gap-2 text-xs text-muted-foreground group-open/trend:inline-flex">
           <span aria-hidden className="w-5 border-t border-dashed border-muted-foreground" />{labels.reference} <bdi>{value(reference)}</bdi>
         </span>}
@@ -121,21 +112,21 @@ export function TrendDetail({
           </div>
           <div dir="ltr" className="relative mt-6 me-7 mb-10 ms-14 h-40 rounded-sm text-xs text-muted-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-8 has-[:focus-visible]:outline-foreground">
             <div aria-hidden>
-              {hasDomain && y.ticks(4).map(tick => (
+              {domain && y.ticks(4).map(tick => (
                 <div key={tick} className="absolute w-full border-t border-border" style={{ top: `${y(tick)}%` }}>
                   <span className="absolute end-full me-3 w-10 -translate-y-1/2 truncate text-end">{number.format(tick)}</span>
                 </div>
               ))}
               {measured(reference) && <div className="absolute w-full border-t border-dashed border-muted-foreground"
                 style={{ top: `${y(reference)}%` }} />}
-              <svg className="absolute inset-0 size-full overflow-visible text-info-emphasis" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <svg className="absolute inset-0 size-full overflow-visible text-[var(--chart-primary)]" viewBox="0 0 100 100" preserveAspectRatio="none">
                 {path && <path d={path} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" fill="none" />}
               </svg>
               <div className="absolute h-full border-s border-foreground" style={{ left: `${x(index)}%` }} />
               {samples.map((sample, i) => measured(sample.value) ? (
                 <span key={sample.id}
                   className={cn("absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-card",
-                    sample.stale ? "border-warning-emphasis" : "border-info-emphasis",
+                    sample.stale ? "border-warning-emphasis" : "border-[var(--chart-primary)]",
                     index === i && "size-2.5 ring-2 ring-foreground ring-offset-2 ring-offset-card")}
                   style={{ left: `${x(i)}%`, top: `${y(sample.value)}%` }} />
               ) : (
