@@ -3,8 +3,11 @@ import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { preview } from "vite";
 import { startCounter } from "./instructions.mjs";
+import { primitives, steps } from "../src/primitive-names.ts";
 
+const primitiveScenarios = Object.fromEntries(primitives.map(name => [name, { page: "primitives", frames: steps }]));
 const scenarios = {
+  ...primitiveScenarios,
   scroll: { page: "performance", frames: 180, check: r => assert.equal(r.href, "#performance-section-80") },
   commands: { page: "performance", frames: 89, check: r => assert.equal(r.selected, "Selected: Open deployments 41") },
   chart: { page: "chart", frames: 119, check: r => {
@@ -55,17 +58,19 @@ async function snapshot(session) {
   return Object.fromEntries(metrics.map(m => [m.name, m.value]));
 }
 
-async function measure(page, session, run) {
+async function rendererThread(page, session) {
   // Discover the current renderer after navigation. Stop tracing before
   // measuring CPU, instructions or memory, and keep both GCs outside the window.
-  let tid;
   if (process.platform === "linux") {
     const events = await trace(session, "blink.user_timing", () =>
       page.evaluate(() => { performance.mark("eld:renderer"); }));
     const marker = events.find(e => e.name === "eld:renderer");
     assert.ok(marker?.tid > 0);
-    tid = marker.tid;
+    return marker.tid;
   }
+}
+
+async function measure(session, run, tid) {
   await session.send("HeapProfiler.collectGarbage");
   const stop = tid ? await startCounter(tid) : undefined;
   let before, instructions, after, result;
@@ -90,46 +95,64 @@ async function measure(page, session, run) {
   return { ...sample, instructions, intervals: result.intervals };
 }
 
-export async function browserMetrics(rounds) {
+export async function browserMetrics(rounds, primitivesOnly = false) {
   const server = await preview({ configFile: false, preview: { host: "127.0.0.1", port: 0 } });
   const viewport = { width: 1440, height: 1000 };
   const results = {};
   let browser;
   try {
     browser = await chromium.launch();
-    for (const [name, scenario] of Object.entries(scenarios)) {
-      const page = await browser.newPage({ viewport, locale: "en-US" });
+    for (const [name, scenario] of Object.entries(primitivesOnly ? primitiveScenarios : scenarios)) {
+      const started = performance.now();
+      const primitive = scenario.page === "primitives";
+      const page = await browser.newPage({ viewport, locale: "en-US", reducedMotion: primitive ? "reduce" : "no-preference" });
       const errors = [];
       page.on("pageerror", error => errors.push(error.message));
       const session = await page.context().newCDPSession(page);
       await session.send("Performance.enable");
-      const driver = await readFile(new URL(name + ".js", import.meta.url), "utf8");
+      const url = server.resolvedUrls.local[0] + scenario.page + ".html";
+      const driver = primitive ? null : await readFile(new URL(name + ".js", import.meta.url), "utf8");
+      // Primitive rounds start with an empty React root in the same renderer.
+      // Full-page drivers still navigate to reset hydration and document state.
+      if (primitive) await page.goto(url);
       const prepare = async () => {
-        await page.goto(server.resolvedUrls.local[0] + scenario.page + ".html");
+        if (primitive) return page.evaluate(() => window.primitive.reset());
+        await page.goto(url);
         await page.evaluate(async () => {
           await document.fonts.ready;
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         });
       };
       const run = async () => {
-        const result = await page.evaluate(driver.trim() + "(true)");
-        scenario.check(result);
+        const result = primitive
+          ? await page.evaluate(key => window.primitive.run(key), name)
+          : await page.evaluate(driver.trim() + "(true)");
+        scenario.check?.(result);
         assert.equal(result.intervals.length, scenario.frames);
         assert.deepEqual(errors, []);
         return result;
       };
-      await prepare();
-      await run(); // Discard the first pass.
+      // Short primitive loops need a few passes for React and V8 to warm up.
+      for (let i = 0; i < (primitive ? 4 : 1); i++) {
+        await prepare();
+        await run();
+      }
+      const thread = primitive ? await rendererThread(page, session) : undefined;
       const samples = [];
       for (let i = 0; i < rounds; i++) {
         await prepare();
-        const sample = await measure(page, session, run);
+        const sample = await measure(session, run, primitive ? thread : await rendererThread(page, session));
         samples.push(sample);
         console.log(name, i + 1, sample.cpuMs.toFixed(2), "ms CPU,", sample.instructions, "instructions");
       }
-      await prepare();
-      const events = await trace(session, "blink.user_timing,devtools.timeline", run);
-      results[name] = { samples, renderMs: renderTimes(events, name) };
+      const renderMs = [];
+      for (let i = 0; i < (primitive ? 2 : 1); i++) {
+        await prepare();
+        const events = await trace(session, "blink.user_timing,devtools.timeline", run);
+        renderMs.push(...renderTimes(events, name));
+      }
+      const elapsedMs = Math.round(performance.now() - started);
+      results[name] = { samples, renderMs, elapsedMs };
       await page.close();
     }
     return { chromium: browser.version(), viewport, results };

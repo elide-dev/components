@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
+import { primitives } from "../src/primitive-names.ts";
 import { renderTimes } from "./browser.mjs";
 import { summarize } from "./bundles.mjs";
 import { benchmark } from "./codspeed.mjs";
@@ -73,4 +75,17 @@ test("missing perf yields an unavailable counter", async t => {
   process.env.PATH = "/nonexistent";
   const stop = await startCounter(process.pid);
   assert.equal(await stop(), null);
+});
+
+test("every shipped Tier 1 family has its own benchmark identity", async () => {
+  const inventory = await readFile(new URL("../../../COMPONENTS.md", import.meta.url), "utf8");
+  const tier = inventory.split("## Tier 1 ")[1].split("## Tier 2 ")[0];
+  const names = tier.split("\n").filter(line => line.includes("**done**"))
+    .flatMap(line => [...line.split("|")[1].matchAll(/`(\w+)`/g)].map(match => match[1]))
+    .filter(name => name !== "Drawer"); // Alias for Sheet in the inventory.
+  const expected = names.map(name => name.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase());
+  assert.deepEqual(primitives.toSorted(), expected.toSorted());
+  const uris = primitives.map(name => benchmark(name, "render phase", [1]).uri);
+  assert.equal(new Set(uris).size, primitives.length);
+  assert.ok(uris.every(uri => uri.startsWith("apps/benchmark/src/primitives.tsx::")));
 });

@@ -26,6 +26,7 @@ export default defineConfig({
   plugins: [react(), tailwind(), {
     name: "prerender-example",
     transformIndexHtml: async (html, ctx) => {
+      if (ctx.path.endsWith("primitives.html")) return html;
       const page = Object.entries(pages).find(([path]) => ctx.path.endsWith(path))?.[1] ?? App;
       // Code samples are highlighted here, at build time, and handed to the client as data.
       const props = page === CodeApp ? { highlighted: await highlightCode(codeSource, "ts") } : {};
@@ -40,6 +41,6 @@ export default defineConfig({
   }],
   build: {
     target: "es2022", cssCodeSplit: true,
-    rolldownOptions: { input: ["index.html", ...Object.keys(pages)] },
+    rolldownOptions: { input: ["index.html", "primitives.html", ...Object.keys(pages)] },
   },
 });

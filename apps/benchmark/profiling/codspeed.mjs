@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { calculateQuantiles, msToNs, writeWalltimeResults } from "@codspeed/core";
+import { primitives } from "../src/primitive-names.ts";
 
 export function benchmark(scenario, metric, milliseconds) {
   assert.ok(milliseconds.length > 0 && milliseconds.every(ms => Number.isFinite(ms) && ms >= 0));
@@ -12,8 +13,9 @@ export function benchmark(scenario, metric, milliseconds) {
   const meanNs = sum / rounds;
   const stdevNs = Math.sqrt(sortedTimesNs.reduce((total, ns) => total + (ns - meanNs) ** 2, 0) / rounds);
   const name = scenario + " " + metric;
+  const source = primitives.includes(scenario) ? "src/primitives.tsx" : "profiling/" + scenario + ".js";
   return {
-    name, uri: "apps/benchmark/profiling/" + scenario + ".js::" + name,
+    name, uri: "apps/benchmark/" + source + "::" + name,
     config: { warmup_time_ns: null, min_round_time_ns: null, max_rounds: rounds, max_time_ns: null },
     stats: {
       min_ns: sortedTimesNs[0], max_ns: sortedTimesNs.at(-1), mean_ns: meanNs, stdev_ns: stdevNs,

@@ -4,11 +4,15 @@ Run from the repository root with the pinned Node and Bun versions and a frozen 
 
 ```sh
 node apps/benchmark/node_modules/playwright/cli.js install chromium --only-shell
-bun run perf
+bun run perf --primitives  # Tier 1 browser cases, per-family JS and public CSS
+bun run perf               # Also run the page scenarios and larger bundles
 ```
 
 The [performance workflow](../../../.github/workflows/performance.yml) runs this on
-PRs, pushes to main and manual dispatch. Its job summary compares with the most
+PRs, pushes to main and manual dispatch. The build and measurement step has a
+five-minute limit. Runner setup, artifact transfer and CodSpeed publication run
+separately. The summary records the time spent in the runner after the initial
+Turbo build. The job compares with the most
 recent successful main push. The first run establishes a baseline. Download
 `component-performance` for the Markdown summary and full `report.json` (90 days).
 To compare locally, point `PERF_BASELINE` at an absolute path to an earlier report.
@@ -17,7 +21,10 @@ Keep seven rounds for comparisons.
 
 ## Consumer sizes
 
-Each [entry](./consumers) gets its own minified Vite production build. The JS
+Each [shipped Tier 1 family](../src/primitive-names.ts) gets its own minified
+Vite production build from its public `@elide/ui/components/*` entry. This
+includes all exports in the family, such as DialogTrigger and DialogContent
+for Dialog. Each [additional entry](./consumers) also builds in isolation. The JS
 entries retain their named exports and externalize React, React DOM and their
 subpaths. The handbook includes the framework and its own application styles.
 
@@ -41,7 +48,22 @@ secretless builds exercise the plugin in dry-run mode.
 
 ## Chromium workloads
 
-Playwright serves the production build at 1440 × 1000. The scroll driver traverses
+Playwright serves the production build at 1440 × 1000. Each [primitive
+workload](../src/primitives.tsx) uses a fresh page with reduced motion. A
+round mounts the control and changes state three times, allowing four frames
+per state. The fixture checks each state and unmounts between rounds. CPU and
+heap measurements cover mount through the final active state. Four unreported
+warmup rounds precede seven measured rounds and two separate trace rounds.
+
+| Primitive | Work per round |
+| --- | --- |
+| Button, Badge, Separator | Update 32 copies of one primitive. Change variant and disabled state, status and dot, or orientation. |
+| Switch, Accordion, Tabs | Click to change checked state, expansion or selected panel. |
+| NativeSelect | Change the selected value among 24 options. |
+| ScrollArea | Scroll between the beginning and end region of 160 rows. |
+| Select, Tooltip, Popover, AnchoredPopover, DropdownMenu, NavigationMenu, Dialog, Sheet | Open, close and reopen via controlled props. Check the portaled content after each change. |
+
+The full run also covers the existing page scenarios. The scroll driver traverses
 80 sections, command navigation moves through 90 of 250 commands and selects
 the highlighted item, and the line chart receives 120 pointer moves across three
 series. Each workload checks its final UI state. A first pass warms the browser.
@@ -49,7 +71,7 @@ Each subsequent pass navigates afresh and waits for fonts and two frames.
 
 | Signal | Measurement window |
 | --- | --- |
-| Render phase | One separate trace per workload. Complete Chromium `AnimationFrame::Render` slices on the marked renderer thread between the driver marks. |
+| Render phase | Two traces per primitive or one per page scenario. Complete Chromium `AnimationFrame::Render` slices on the marked renderer thread between the driver marks. |
 | Frame interval | Time between consecutive animation callbacks in the interaction loop. The summary reports p95 and the fraction over 25 ms. |
 | CPU and tasks | Chromium main-thread `ThreadTime` and `TaskDuration` deltas over the entire driver, including palette open and close. Script, style and layout overlap task time. |
 | Instructions | Linux `perf stat` counts retired user-mode instructions on that renderer thread across the driver and metric reads. A short trace locates its TID before measurement. |

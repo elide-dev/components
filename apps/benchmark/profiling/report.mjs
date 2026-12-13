@@ -69,17 +69,28 @@ export function summary(report, baseline) {
     const prior = old ? metrics(old) : [];
     lines.push("| " + [name, ...metrics(data).map((n, i) => cell(n, prior[i]))].join(" | ") + " |");
   }
+  if (report.elapsedMs) {
+    const seconds = ms => (ms / 1000).toFixed(1) + " s";
+    lines.push("", "Bundles " + seconds(report.bundleMs) + " · Chromium " +
+      seconds(report.elapsedMs - report.bundleMs) + " · Total " + seconds(report.elapsedMs));
+  }
   return lines.join("\n") + "\n";
 }
 
 if (import.meta.main) {
+  const primitivesOnly = process.argv.includes("--primitives");
+  const started = performance.now();
   const rounds = Number(process.env.PERF_ROUNDS ?? 7);
   assert.ok(Number.isSafeInteger(rounds) && rounds > 0, "PERF_ROUNDS must be a positive integer");
   const baseline = process.env.PERF_BASELINE ? JSON.parse(await readFile(process.env.PERF_BASELINE)) : null;
   const report = {
     version: 1, commit: git("rev-parse", "HEAD"), dirty: Boolean(git("status", "--porcelain")),
     date: new Date().toISOString(), cpu: cpus()[0].model, platform: process.platform + "-" + process.arch,
-    node: process.version, rounds, bundles: await bundles(), browser: await browserMetrics(rounds),
+    node: process.version, rounds,
+    bundles: await bundles(primitivesOnly),
+    bundleMs: Math.round(performance.now() - started),
+    browser: await browserMetrics(rounds, primitivesOnly),
+    elapsedMs: Math.round(performance.now() - started),
   };
   await mkdir(".profiles", { recursive: true });
   await writeFile(".profiles/report.json", JSON.stringify(report, null, 2) + "\n");

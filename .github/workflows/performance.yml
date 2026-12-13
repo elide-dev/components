@@ -50,6 +50,7 @@ jobs:
       - name: Test measurement and reporting
         run: node --test apps/benchmark/profiling/metrics.test.mjs
       - name: Build production consumers and measure Chromium
+        timeout-minutes: 5
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         run: |

@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import { build } from "vite";
 import tailwind from "@tailwindcss/vite";
 import { codecovVitePlugin } from "@codecov/vite-plugin";
+import { primitives } from "../src/primitive-names.ts";
 
 function sizes(files) {
   const total = { bytes: 0, gzip: 0, brotli: 0 };
@@ -39,15 +41,21 @@ export function summarize(output) {
   };
 }
 
-export async function bundles() {
+export async function bundles(primitivesOnly = false) {
   const root = resolve(import.meta.dirname, "consumers");
   const outDir = await mkdtemp(join(tmpdir(), "elide-consumers-"));
   const results = {};
   try {
     for (const [entry, target = "es2022"] of [
+      ...primitives.map(name => [name]),
       ["core.js"], ["charts.js"], ["docs.js"], ["all.js"], ["all.js", "esnext"],
       ["styles.css"], ["platform.css"], ["code-surface.css"], ["../../src/performance.tsx"],
     ]) {
+      if (primitivesOnly && !primitives.includes(entry) && !entry.endsWith(".css")) continue;
+      // Keep each public primitive family isolated, including its subcomponents.
+      const input = primitives.includes(entry)
+        ? fileURLToPath(import.meta.resolve("@elide/ui/components/" + entry))
+        : resolve(root, entry);
       const app = entry.endsWith(".tsx");
       const css = entry.endsWith(".css");
       const name = (app ? "handbook" : entry.split(".")[0]) + "-" + target;
@@ -63,7 +71,7 @@ export async function bundles() {
         build: {
           target, outDir, emptyOutDir: true, assetsInlineLimit: 0, minify: true,
           rolldownOptions: {
-            input: resolve(root, entry),
+            input,
             preserveEntrySignatures: "strict",
             external: app ? [] : [/^react(?:-dom)?(?:\/|$)/],
           },
@@ -75,7 +83,6 @@ export async function bundles() {
       if (!css) assert.ok(result.eager.bytes, name + " has no JavaScript");
       if (css || app) assert.ok(result.css.bytes, name + " has no CSS");
       results[name] = result;
-
     }
     return results;
   } finally {
