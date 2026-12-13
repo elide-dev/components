@@ -50,7 +50,7 @@ radii, type. See the package README.
 | `AppNav` | **done** | brand · `NavLinks` · `SearchTrigger` · `ThemeToggle` · `LocaleSwitcher` · `ChangelogButton` · `InstallButton` | top nav (all pages) |
 | `SectionTabs` | **done** | `items`, `active` | Start·Runtime·Toolchain·API·Resources |
 | `Sidebar` | **done** | `SectionSwitcher`, `NavGroup`, `NavItem` (active, external, comingSoon), progress | left nav |
-| `TableOfContents` | **done** | `items`, active-on-scroll; mono variant for API methods | right rail "On this page" |
+| `TableOfContents` | **done** | Heading and section tracking, dated release and compact tour variants | Docs, changelogs and product tours |
 | `DeferredContent` | **done** | `intrinsicBlockSize`; opt-in offscreen layout/paint containment | long document bodies |
 | `ReadingProgress` | **done** | decorative root scroll-timeline indicator; reduced-motion and print aware | long documents |
 | `AiActions` | **done** | Copy as Markdown · View as text · Open in ChatGPT/Claude | right rail panel |

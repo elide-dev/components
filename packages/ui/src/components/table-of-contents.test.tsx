@@ -152,3 +152,71 @@ describe("TableOfContents — scroll-spy", () => {
     expect(current()).toEqual(["Overview"]);
   });
 });
+
+describe("release and tour navigation", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    history.replaceState(null, "", location.pathname);
+  });
+
+  it("uses half-open bounds, clears gaps and leaves the tour at its end", () => {
+    let y = 0;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const top = [100, 300, 600][items.findIndex(item => item.id === this.id)] - y;
+      return { top, bottom: top + 200 } as DOMRect;
+    });
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { cb(0); return 0; });
+    const { container } = render(<>
+      {items.map(item => <section id={item.id} key={item.id} />)}
+      <TableOfContents variant="tour" items={items} activationOffset={50} />
+    </>);
+    for (const [scroll, expected] of [[0, null], [50, "#overview"], [250, "#installation"],
+      [450, null], [550, "#advanced"], [750, null]] as const) {
+      y = scroll;
+      fireEvent.scroll(window);
+      const active = container.querySelectorAll('[aria-current="location"]');
+      expect(Array.from(active, a => a.getAttribute("href"))).toEqual(expected ? [expected] : []);
+    }
+  });
+
+  it("renders a dated real link and permits an explicitly empty controlled selection", () => {
+    const item = { ...items[0], date: { label: "May 1", dateTime: "2026-05-01" } };
+    render(<TableOfContents variant="release" activeId={null} items={[item]} />);
+    const anchor = screen.getByRole("link");
+    expect(anchor).toHaveAttribute("href", "#overview");
+    expect(anchor.querySelector("time")).toHaveAttribute("datetime", "2026-05-01");
+    expect(anchor).not.toHaveAttribute("aria-current");
+  });
+
+  it("follows the requested release when all sections fit on screen", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const top = 32 + items.findIndex(item => item.id === this.id) * 160;
+      return { top, bottom: top + 150 } as DOMRect;
+    });
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: window.innerHeight });
+    const body = items.map(item => <section key={item.id} id={item.id} />);
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { cb(0); return 0; });
+    render(<>{body}<TableOfContents variant="release" items={items} /></>);
+    expect(screen.getByRole("link", { current: "location" })).toHaveTextContent("Overview");
+    history.replaceState(null, "", "#installation");
+    fireEvent(window, new HashChangeEvent("hashchange"));
+    expect(screen.getByRole("link", { current: "location" })).toHaveTextContent("Installation");
+  });
+
+  it("reveals an initial deep link once when the target mounts late", () => {
+    history.replaceState(null, "", "#installation");
+    const reveal = vi.fn();
+    const target = document.createElement("section");
+    target.id = "installation";
+    target.scrollIntoView = reveal;
+    document.body.append(target);
+    try {
+      const { rerender } = render(<TableOfContents items={items} variant="tour" />);
+      rerender(<TableOfContents items={[...items]} variant="tour" />);
+      expect(reveal).toHaveBeenCalledTimes(1);
+    } finally {
+      target.remove();
+    }
+  });
+});

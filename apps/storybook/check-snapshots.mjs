@@ -13,6 +13,10 @@ try {
     const page = await browser.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
+    // A play assertion can be logged even when the capture SDK reports success.
+    page.on("console", message => {
+      if (message.type() === "error" && message.text().includes("AssertionError")) errors.push(message.text());
+    });
     const base = "http://127.0.0.1:" + server.httpServer.address().port;
     // Explicit URLs override the OS for the entire catalog.
     await page.emulateMedia({ colorScheme: "light" });
@@ -101,6 +105,8 @@ try {
         assert.ok(overlays.length, suffix);
         for (const state of overlays) assert.deepEqual(state, ["1", "0s", 0, true], suffix);
       }
+      await story("composites-tableofcontents--release-timeline", theme);
+      assert.equal(await page.locator("nav a[aria-current=location]").count(), 1);
       await story("foundations-design-tokens--semantic-colors", theme);
       await story("docs-codeblock--excerpt", theme);
       const tokens = async kind => page.locator(`#storybook-root .tk-${kind}`).allTextContents();
