@@ -37,6 +37,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
+    "pkg-pr-new": "0.0.95",
     "turbo": "^2.11.14",
     "typescript": "^7.0.2",
     "@typescript/typescript6": "^6.0.2"

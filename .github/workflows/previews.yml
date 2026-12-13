@@ -1,0 +1,57 @@
+name: Package previews
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: previews-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+        with:
+          cache-scope: previews
+      - name: Build UI and its workspace dependencies
+        run: bun run build --filter=@elide/ui
+      - name: Publish linked previews to pkg.pr.new
+        id: publish
+        run: |
+          node scripts/stage-previews.mjs "$RUNNER_TEMP/previews"
+          bun run pkg-pr-new publish "$RUNNER_TEMP/previews"/* \
+            --bun --no-compact --previewVersion --commentWithSha --packageManager=bun,npm
+      - name: Check the published UI in a clean consumer
+        env:
+          PREVIEW_SHA: ${{ steps.publish.outputs.sha }}
+        run: |
+          cd "$(mktemp -d)"
+          echo '{"private":true}' > package.json
+          bun add --ignore-scripts "https://pkg.pr.new/$GITHUB_REPOSITORY/@elide/ui@$PREVIEW_SHA" react@19 react-dom@19 tailwindcss@4
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { createElement } from "react";
+          import { renderToStaticMarkup } from "react-dom/server";
+          import { Button } from "@elide/ui";
+          import { createRequire } from "node:module";
+          assert.match(renderToStaticMarkup(createElement(Button, {}, "Preview")), />Preview<\/button>/);
+          const { resolve } = createRequire(import.meta.resolve("@elide/ui"));
+          resolve("@elide/ui/styles.css");
+          resolve("@elide/tokens/theme.css");
+          resolve("@elide/elements/custom-elements.json");
+          JS

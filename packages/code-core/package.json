@@ -5,6 +5,7 @@
   "license": "Apache-2.0 OR MIT",
   "type": "module",
   "sideEffects": false,
+  "files": ["dist"],
   "exports": { "./*": "./dist/*.js" },
   "scripts": { "build": "tsc", "lint": "tsc --noEmit" },
   "devDependencies": { "typescript": "^7.0.2" }
