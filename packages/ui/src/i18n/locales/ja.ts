@@ -148,6 +148,15 @@ const messages: Messages = {
     "regressed": "{percent} 悪化",
     "unchanged": "変化なし",
     "unavailable": "相対変化を算出できません"
+  },
+  "testGrid": {
+    "all": "すべて",
+    "passed": "成功",
+    "failed": "失敗",
+    "errored": "エラー",
+    "skipped": "スキップ",
+    "unreported": "未報告",
+    "reveal": "選択項目を表示"
   }
 };
 export default messages;

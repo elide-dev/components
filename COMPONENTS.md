@@ -60,6 +60,7 @@ radii, type. See the package README.
 | `StatStrip` | **done** | `stats: {value,label}[]`, `columns` maximum; container-aware wrapping | API landing metrics |
 | `Sparkline` | **done** | Ordered values, null gaps, accessible label and optional reference | Inline trends |
 | `BenchmarkComparison` | **done** | Paired rows, unit and preferred direction | Benchmark reports |
+| `TestGrid` | **done** | Outcome filters, packed cells and exact rows by observation ID | Test run triage |
 | `StatusBadge` | **done** | thin wrapper over `Badge` status tones | reference status |
 | `ApiMethod` + `ParamRow` | **done** | `signature`, `status`, params, example slot | node:fs entries |
 | `SupportMatrix` / `DataTable` | **done** | columns, status cells (✓/✗) | method support table |

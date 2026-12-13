@@ -149,6 +149,15 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "regressed": "Regressed by {percent}",
     "unchanged": "Unchanged",
     "unavailable": "Relative change unavailable"
+  },
+  "testGrid": {
+    "all": "All",
+    "passed": "Passed",
+    "failed": "Failed",
+    "errored": "Error",
+    "skipped": "Skipped",
+    "unreported": "Unreported",
+    "reveal": "Reveal selection"
   }
 } as const);
 export default messages;

@@ -148,6 +148,15 @@ const messages: Messages = {
     "regressed": "נסיגה של {percent}",
     "unchanged": "ללא שינוי",
     "unavailable": "השינוי היחסי אינו זמין"
+  },
+  "testGrid": {
+    "all": "הכול",
+    "passed": "עברו",
+    "failed": "נכשלו",
+    "errored": "שגיאה",
+    "skipped": "דולגו",
+    "unreported": "לא דווחו",
+    "reveal": "הצגת הבחירה"
   }
 };
 export default messages;

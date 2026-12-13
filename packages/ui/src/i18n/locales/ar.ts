@@ -148,6 +148,15 @@ const messages: Messages = {
     "regressed": "تراجع بنسبة {percent}",
     "unchanged": "دون تغيير",
     "unavailable": "التغيّر النسبي غير متاح"
+  },
+  "testGrid": {
+    "all": "الكل",
+    "passed": "نجح",
+    "failed": "فشل",
+    "errored": "خطأ",
+    "skipped": "تم التخطي",
+    "unreported": "بلا نتيجة",
+    "reveal": "إظهار التحديد"
   }
 };
 export default messages;

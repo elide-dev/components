@@ -148,6 +148,15 @@ const messages: Messages = {
     "regressed": "Um {percent} verschlechtert",
     "unchanged": "Unverändert",
     "unavailable": "Relative Änderung nicht verfügbar"
+  },
+  "testGrid": {
+    "all": "Alle",
+    "passed": "Bestanden",
+    "failed": "Fehlgeschlagen",
+    "errored": "Fehler",
+    "skipped": "Übersprungen",
+    "unreported": "Nicht gemeldet",
+    "reveal": "Auswahl anzeigen"
   }
 };
 export default messages;
