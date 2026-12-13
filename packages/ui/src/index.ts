@@ -136,6 +136,7 @@ export { Sparkline, type SparklineProps } from "./components/sparkline";
 export { BenchmarkComparison, type BenchmarkComparisonProps, type BenchmarkRow } from "./components/benchmark-comparison";
 export { TrendDetail, type TrendDetailProps, type TrendSample } from "./components/trend-detail";
 export { BenchmarkRegression, type BenchmarkRegressionProps, type BenchmarkRun } from "./components/benchmark-regression";
+export { AnalysisFindings, type AnalysisFindingsProps, type AnalysisFinding } from "./components/analysis-findings";
 export { TestGrid, type TestGridProps, type TestOutcome, type TestResult } from "./components/test-grid";
 export { CoverageMeter, type CoverageMeterProps } from "./components/coverage-meter";
 export { SourceInspector, type SourceInspectorProps, type SourceInspection, type SourceMark } from "./components/source-inspector";
