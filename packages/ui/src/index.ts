@@ -137,3 +137,4 @@ export { BenchmarkComparison, type BenchmarkComparisonProps, type BenchmarkRow }
 export { TestGrid, type TestGridProps, type TestOutcome, type TestResult } from "./components/test-grid";
 export { CoverageMeter, type CoverageMeterProps } from "./components/coverage-meter";
 export { SourceInspector, type SourceInspectorProps, type SourceInspection, type SourceMark } from "./components/source-inspector";
+export { CoverageTreemap, type CoverageTreemapProps, type CoverageFile } from "./components/coverage-treemap";

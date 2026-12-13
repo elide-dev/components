@@ -5,12 +5,9 @@ import { CodeBlock } from "../components/code-block";
 import { CoverageMeter } from "../components/coverage-meter";
 import { StatStrip } from "../components/stat-strip";
 import { Report } from "./software-engineering/Report";
+import { compilerFiles } from "./fixtures/coverage";
 
-const files = [
-  { label: "parser.ts", covered: 96, total: 100 },
-  { label: "resolve.ts", covered: 63, total: 75 },
-  { label: "cache.ts", covered: 25, total: 25 },
-];
+const files = compilerFiles.map(({ path, ...counts }) => ({ label: path, ...counts }));
 
 const meta = {
   title: "Software Engineering/Coverage/Line report",
@@ -29,7 +26,7 @@ export const ByFile: Story = {
     return (
       <Report icon={ChartNoAxesColumn} title="Line coverage" subtitle="Compiler · Unit tests">
         <StatStrip stats={[
-          { label: "Coverage", value: `${100 * covered / total}%`, emphasis: true },
+          { label: "Coverage", value: `${100 * covered / total}%` },
           { label: "Covered lines", value: covered },
           { label: "Missed lines", value: total - covered },
         ]} />
