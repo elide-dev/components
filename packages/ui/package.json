@@ -46,6 +46,10 @@
       "types": "./dist/elements/logo.d.ts",
       "import": "./dist/elements/logo.js"
     },
+    "./timing": {
+      "types": "./dist/lib/timing.d.ts",
+      "import": "./dist/lib/timing.js"
+    },
     "./proto": {
       "types": "./dist/contracts/index.d.ts",
       "import": "./dist/contracts/index.js"

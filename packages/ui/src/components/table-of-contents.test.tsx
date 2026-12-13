@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { render, screen, act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -54,12 +55,9 @@ describe("TableOfContents", () => {
 describe("TableOfContents — scroll-spy", () => {
   // jsdom has no layout: give each section a settable viewport top.
   const tops: Record<string, number> = {};
-  let frames: FrameRequestCallback[] = [];
 
   beforeEach(() => {
-    frames = [];
-    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
-    vi.stubGlobal("cancelAnimationFrame", () => {});
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
       this: HTMLElement,
     ) {
@@ -73,6 +71,7 @@ describe("TableOfContents — scroll-spy", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -82,8 +81,8 @@ describe("TableOfContents — scroll-spy", () => {
       // Two scroll events in one frame schedule a single update.
       fireEvent.scroll(window);
       fireEvent.scroll(window);
-      expect(frames).toHaveLength(1);
-      frames.splice(0).forEach((cb) => cb(0));
+      expect(vi.getTimerCount()).toBe(1);
+      vi.advanceTimersToNextFrame();
     });
   }
 
@@ -137,6 +136,67 @@ describe("TableOfContents — scroll-spy", () => {
     expect(current()).toEqual(["Advanced usage"]);
   });
 
+  it("defers measurements offscreen and refreshes once when the navigation returns", () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    let notify!: IntersectionObserverCallback;
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback: IntersectionObserverCallback) { notify = callback; }
+      observe = observe;
+      disconnect = disconnect;
+    });
+    const report = (isIntersecting: boolean) => act(() => {
+      notify([{ isIntersecting, intersectionRatio: isIntersecting ? 1 : 0 } as IntersectionObserverEntry], {} as IntersectionObserver);
+    });
+    const ref = createRef<HTMLElement>();
+    Object.assign(tops, { overview: 300, installation: 900, advanced: 1500 });
+    const { unmount } = render(<>
+      {items.map(item => <section key={item.id} id={item.id} />)}
+      <TableOfContents items={items} ref={ref} />
+    </>);
+    expect(ref.current).toBe(screen.getByRole("navigation"));
+    expect(observe).toHaveBeenCalledExactlyOnceWith(ref.current);
+    expect(current()).toEqual(["Overview"]);
+    const measure = vi.mocked(HTMLElement.prototype.getBoundingClientRect);
+    measure.mockClear();
+    fireEvent.scroll(window);
+    report(false);
+    Object.assign(tops, { overview: -400, installation: 0, advanced: 500 });
+    fireEvent.scroll(window);
+    fireEvent.resize(window);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(measure).not.toHaveBeenCalled();
+    expect(current()).toEqual(["Overview"]);
+    report(true);
+    expect(vi.getTimerCount()).toBe(1);
+    act(() => { vi.advanceTimersToNextFrame(); });
+    expect(measure).toHaveBeenCalledTimes(items.length);
+    expect(current()).toEqual(["Installation"]);
+    report(false);
+    Object.assign(tops, { overview: -800, installation: -400, advanced: 30 });
+    report(true);
+    act(() => { vi.advanceTimersToNextFrame(); });
+    expect(current()).toEqual(["Advanced usage"]);
+    expect(vi.getTimerCount()).toBe(0);
+    unmount();
+    expect(disconnect).toHaveBeenCalledOnce();
+    expect(ref.current).toBeNull();
+  });
+
+  it("drops pending measurements on control changes and unmount", () => {
+    const { rerender, unmount } = render(<TableOfContents items={items} />);
+    fireEvent.scroll(window);
+    expect(vi.getTimerCount()).toBe(1);
+    rerender(<TableOfContents items={items} activeId="installation" />);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(current()).toEqual(["Installation"]);
+    rerender(<TableOfContents items={items} />);
+    fireEvent.resize(window);
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("does not scroll-spy when activeId is controlled", () => {
     Object.assign(tops, { overview: -100 });
     render(
@@ -148,15 +208,19 @@ describe("TableOfContents — scroll-spy", () => {
     );
     Object.assign(tops, { overview: -500, installation: -100 });
     fireEvent.scroll(window);
-    expect(frames).toHaveLength(0);
+    expect(vi.getTimerCount()).toBe(0);
     expect(current()).toEqual(["Overview"]);
   });
 });
 
 describe("release and tour navigation", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
-    vi.unstubAllGlobals();
+    vi.useRealTimers();
     history.replaceState(null, "", location.pathname);
   });
 
@@ -166,7 +230,6 @@ describe("release and tour navigation", () => {
       const top = [100, 300, 600][items.findIndex(item => item.id === this.id)] - y;
       return { top, bottom: top + 200 } as DOMRect;
     });
-    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { cb(0); return 0; });
     const { container } = render(<>
       {items.map(item => <section id={item.id} key={item.id} />)}
       <TableOfContents variant="tour" items={items} activationOffset={50} />
@@ -175,6 +238,7 @@ describe("release and tour navigation", () => {
       [450, null], [550, "#advanced"], [750, null]] as const) {
       y = scroll;
       fireEvent.scroll(window);
+      act(() => { vi.advanceTimersToNextFrame(); });
       const active = container.querySelectorAll('[aria-current="location"]');
       expect(Array.from(active, a => a.getAttribute("href"))).toEqual(expected ? [expected] : []);
     }
@@ -196,11 +260,11 @@ describe("release and tour navigation", () => {
     });
     Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: window.innerHeight });
     const body = items.map(item => <section key={item.id} id={item.id} />);
-    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { cb(0); return 0; });
     render(<>{body}<TableOfContents variant="release" items={items} /></>);
     expect(screen.getByRole("link", { current: "location" })).toHaveTextContent("Overview");
     history.replaceState(null, "", "#installation");
     fireEvent(window, new HashChangeEvent("hashchange"));
+    act(() => { vi.advanceTimersToNextFrame(); });
     expect(screen.getByRole("link", { current: "location" })).toHaveTextContent("Installation");
   });
 

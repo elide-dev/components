@@ -204,10 +204,11 @@ only after profiling identifies a hot path. Such an island has exclusive DOM
 ownership, explicit cleanup, and tests for selection, focus, and hydration.
 Do not build a second renderer or adopt a signals dependency speculatively.
 
-Use animation-frame scheduling only for active visual work, batching reads before
-writes. Skip unchanged output. Pause work while disconnected or the document is
-hidden; offscreen autoplay also suspends according to the component's documented
-policy. Offscreen paint containment alone does not stop JavaScript work. Use CSS
+Use the [shared frame clock](./timing.md) for active visual work. Read geometry
+before updating state and writing to the DOM. Skip unchanged output. Stop
+drawing offscreen or in a hidden tab. Playing timelines keep their time anchor
+and draw the current position once on return. Dispose on disconnect.
+Offscreen paint containment alone does not stop JavaScript work. Use CSS
 or the Web Animations API for decorative motion, respecting reduced motion.
 
 Connection-scoped controllers own external listeners, observers, requests, and

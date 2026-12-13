@@ -37,6 +37,7 @@ export function installCommand() {
 import { defineCodeBlock } from '@elide/elements/code-block';
 import { defineTerminal } from '@elide/elements/terminal';
 import { definePlayback } from '@elide/elements/playback';
+export { createPlayback, getFrameClock } from '@elide/ui/timing';
 
 export function installCode() {
   const island = createIsland(document.body, { define: [defineCodeBlock, defineTerminal, definePlayback] });
@@ -46,7 +47,8 @@ export function installCode() {
   terminal.source = '\x1b[32mready\x1b[0m';
   const player = island.create('eld-playback');
   player.cast = { version: 2, cols: 20, rows: 2, duration: 0.3, markers: [],
-    events: [{ time: 0, kind: 'o', data: 'start' }, { time: 0.3, kind: 'o', data: ' done' }] };
+    events: [{ time: 0, kind: 'o', data: 'start' }, { time: 0.15, kind: 'o', data: ' do' },
+      { time: 0.3, kind: 'o', data: 'ne' }] };
   island.mount.append(code, terminal, player);
 }
 

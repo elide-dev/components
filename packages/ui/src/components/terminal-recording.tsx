@@ -88,35 +88,23 @@ function measure(cast: Cast, explicitRows?: number): { rows: number; transcript:
   return { rows: Math.min(rows, cast.rows), transcript };
 }
 
-/** Where the player is relative to the viewport (prefetch margin, half-visible, onscreen). */
-function useViewport(ref: React.RefObject<HTMLDivElement | null>) {
-  const [state, setState] = React.useState({ near: false, visible: false, onscreen: true });
+/** Remote casts load on demand or once the player approaches the viewport. */
+function useRecordingRequest(ref: React.RefObject<HTMLDivElement | null>, remote: boolean) {
+  const [requested, setRequested] = React.useState(false);
   React.useEffect(() => {
+    if (!remote || requested) return;
     const element = ref.current;
     if (!element || typeof IntersectionObserver !== "function") {
-      setState({ near: true, visible: true, onscreen: true });
+      setRequested(true);
       return;
     }
-    const prefetch = new IntersectionObserver((entries) => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        setState(previous => previous.near ? previous : { ...previous, near: true });
-        prefetch.disconnect();
-      }
+    const prefetch = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) setRequested(true);
     }, { rootMargin: "200px 0px" });
-    const observer = new IntersectionObserver((entries) => {
-      const entry = entries[entries.length - 1];
-      if (!entry) return;
-      const visible = entry.intersectionRatio >= 0.5;
-      const onscreen = entry.isIntersecting;
-      setState(previous => previous.visible === visible && previous.onscreen === onscreen
-        ? previous : { ...previous, visible, onscreen });
-    }, { threshold: [0, 0.5] });
     prefetch.observe(element);
-    observer.observe(element);
-    return () => { prefetch.disconnect(); observer.disconnect(); };
-
-  }, [ref]);
-  return state;
+    return () => prefetch.disconnect();
+  }, [ref, remote, requested]);
+  return [requested, setRequested] as const;
 }
 
 type Remote = { status: "idle" } | { src: string; status: "loading" | "error" } | { src: string; status: "ready"; cast: Cast };
@@ -180,10 +168,10 @@ function usePlaybackCallbacks(playback: Playback, markers: readonly CastMarker[]
   React.useEffect(() => {
     const cues = markers.map((marker) => marker.time);
     let last = cueIndexAt(cues, playback.getState().time);
-    return playback.subscribe((state) => {
+    return playback.subscribe((state, resumed) => {
       callbacks.current.onTimeUpdate?.(state.time);
       const index = cueIndexAt(cues, state.time);
-      if (index !== last && index >= 0 && state.playing) callbacks.current.onMarker?.(markers[index]);
+      if (!resumed && index !== last && index >= 0 && state.playing) callbacks.current.onMarker?.(markers[index]);
       last = index;
     });
   }, [playback, markers]);
@@ -364,7 +352,7 @@ function PosterPlayButton({ onClick }: { onClick: () => void }) {
 /**
  * Plays an asciicast inside a `Terminal` through the lite VT. Renders a poster
  * frame on the server, fetches remote recordings lazily, scales the terminal
- * grid to its container (no measurement), and pauses while offscreen.
+ * grid to its container, and skips frame work while offscreen.
  */
 export function TerminalRecording({ source, script, prompt, fallback }: TerminalRecordingProps) {
   const m = useCodeMessages().terminal;
@@ -373,9 +361,8 @@ export function TerminalRecording({ source, script, prompt, fallback }: Terminal
   const { poster, autoplay = false, loop = false, controls = true } = options;
 
   const rootRef = React.useRef<HTMLDivElement>(null);
-  const viewport = useViewport(rootRef);
-  const [requested, setRequested] = React.useState(false);
-  const { cast, failed, loading } = useCast(options, script, prompt, viewport.near || requested);
+  const [requested, setRequested] = useRecordingRequest(rootRef, !!options.src);
+  const { cast, failed, loading } = useCast(options, script, prompt, requested);
   const renderer = React.useMemo(() => cast && new CastRenderer(cast), [cast]);
   const measured = React.useMemo(() => cast && measure(cast, options.rows), [cast, options.rows]);
   const posterTime = posterTimeFor(cast, poster);
@@ -393,11 +380,19 @@ export function TerminalRecording({ source, script, prompt, fallback }: Terminal
       return due;
     };
   }, [renderer]);
-  const [state, playback] = usePlayback({ duration: cast?.duration ?? 0, cues, loop, speed: options.speed, time: posterTime, commit });
+  // The cast and the visibility report can arrive in either order. Keep the
+  // one-shot autoplay trigger out of render state when scrolling past a player.
+  const auto = React.useRef<{ visible: boolean; done: boolean; start?: () => void }>({ visible: false, done: false });
+  const [state, playback] = usePlayback({
+    duration: cast?.duration ?? 0, cues, loop, speed: options.speed, time: posterTime, commit,
+    viewport: rootRef,
+    onVisibilityChange(visible) {
+      auto.current.visible = visible;
+      if (visible) auto.current.start?.();
+    },
+  });
   usePlaybackCallbacks(playback, markers, options);
   const pendingPlay = React.useRef(false);
-  const autoplayed = React.useRef(false);
-  const pausedOffscreen = React.useRef(false);
   /** The reader has used the player (hides the poster's play overlay). */
   const [interacted, setInteracted] = React.useState(false);
 
@@ -412,26 +407,22 @@ export function TerminalRecording({ source, script, prompt, fallback }: Terminal
   }, [cast, playback, posterTime]);
 
   React.useEffect(() => {
-    if (!cast || autoplayed.current || !autoplay) return;
-    if (autoplay === "visible" && !viewport.visible) return;
-    autoplayed.current = true;
-    if (!prefersReducedMotion()) playback.play();
-  }, [cast, autoplay, viewport.visible, playback]);
-
-  // Spend no frames on a player nobody can see; resume where it left off.
-  React.useEffect(() => {
-    if (!viewport.onscreen && playback.getState().playing) {
-      pausedOffscreen.current = true;
-      playback.pause();
-    } else if (viewport.onscreen && pausedOffscreen.current) {
-      pausedOffscreen.current = false;
-      playback.play();
+    const trigger = auto.current;
+    if (!cast || !autoplay || trigger.done || interacted) return;
+    const start = () => {
+      trigger.start = undefined;
+      trigger.done = true;
+      if (!prefersReducedMotion()) playback.play();
+    };
+    if (autoplay === "visible" && !trigger.visible) {
+      trigger.start = start;
+      return () => { trigger.start = undefined; };
     }
-  }, [viewport.onscreen, playback, state.playing]);
+    start();
+  }, [cast, autoplay, playback, interacted]);
 
   function toggle() {
     setInteracted(true);
-    pausedOffscreen.current = false;
     if (!cast) {
       pendingPlay.current = true;
       setRequested(true);

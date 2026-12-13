@@ -24,6 +24,14 @@ try {
       const page = await browser.newPage({ viewport: { width: 900, height: 900 } });
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
+      await page.goto(`${base}/worker.html`);
+      const trend = page.getByRole('img', { name: 'Hourly requests across both regions' });
+      await trend.waitFor();
+      assert.equal(page.workers().length, 1);
+      assert.equal(await page.locator('figcaption').textContent(), 'Hourly requests across both regions · 0, missing, 5');
+      assert.equal(await trend.locator('line').count(), 1, 'A measured zero has a baseline mark');
+      assert.equal(await trend.locator('rect').count(), 1, 'Only the complete nonzero total has a bar');
+
       await page.goto(`${base}/hydrate.html`);
       await page.waitForFunction(() => typeof window.upgradeLogo === 'function');
       const hydrated = await page.evaluate(async () => {

@@ -1,6 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { TableOfContents } from "./table-of-contents";
 import { LineChart, type LineChartProps } from "./line-chart";
 
 const props: LineChartProps = {
@@ -48,4 +49,85 @@ it("uses stable controlled selections and supports an empty series", async () =>
   rerender(<LineChart {...props} data={{ ...props.data, series: [] }} />);
   expect(screen.getByRole("status")).toHaveTextContent("No samples");
   expect(screen.queryByRole("slider")).toBeNull();
+});
+
+describe("chart pointer scheduling", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  function pointer() {
+    const slider = screen.getByRole("slider");
+    const measure = vi.spyOn(slider, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 40));
+    const move = (clientX: number) => fireEvent.pointerMove(slider, { pointerType: "mouse", clientX });
+    return { slider, measure, move };
+  }
+
+  it("shares one frame with scroll navigation and measures both before selecting the latest point", () => {
+    const select = vi.fn();
+    render(<>
+      <LineChart {...props} onSelect={select} />
+      <h2 id="runs">Runs</h2>
+      <TableOfContents items={[{ id: "runs", label: "Runs" }]} />
+    </>);
+    const { slider, measure, move } = pointer();
+    const heading = vi.spyOn(screen.getByRole("heading"), "getBoundingClientRect");
+    for (let x = 0; x <= 50; x++) move(x);
+    fireEvent.scroll(window);
+    fireEvent.resize(window);
+    expect(vi.getTimerCount()).toBe(1);
+    expect(measure).not.toHaveBeenCalled();
+    expect(select).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersToNextFrame(); });
+    expect(measure).toHaveBeenCalledOnce();
+    expect(heading).toHaveBeenCalledOnce();
+    expect(heading).toHaveBeenCalledBefore(select);
+    expect(select).toHaveBeenCalledExactlyOnceWith("c");
+    expect(slider).toHaveValue("2");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("lets immediate input supersede queued hover work", () => {
+    const select = vi.fn();
+    render(<LineChart {...props} onSelect={select} />);
+    const { slider, measure, move } = pointer();
+    move(25);
+    fireEvent.keyDown(slider, { key: "Home" });
+    expect(slider).toHaveValue("0");
+    move(25);
+    fireEvent.change(slider, { target: { value: "3" } });
+    expect(slider).toHaveValue("3");
+    move(25);
+    slider.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(slider, { pointerType: "mouse", clientX: 50, pointerId: 1 });
+    expect(slider).toHaveValue("2");
+    move(25);
+    fireEvent.click(screen.getByRole("button", { name: "Run e", hidden: true }));
+    expect(slider).toHaveValue("4");
+    expect(select.mock.calls).toEqual([["a"], ["d"], ["c"], ["e"]]);
+    expect(measure).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("discards moves when a gesture is cancelled, data changes or the chart unmounts", () => {
+    const select = vi.fn();
+    const { rerender, unmount } = render(<LineChart {...props} onSelect={select} />);
+    const { slider, measure, move } = pointer();
+    move(25);
+    fireEvent.pointerCancel(slider);
+    expect(vi.getTimerCount()).toBe(0);
+    move(25);
+    rerender(<LineChart {...props} data={{ ...props.data, categories: [...props.data.categories].reverse() }} onSelect={select} />);
+    expect(vi.getTimerCount()).toBe(0);
+    move(25);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+    expect(measure).not.toHaveBeenCalled();
+    expect(select).not.toHaveBeenCalled();
+  });
 });

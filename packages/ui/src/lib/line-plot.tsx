@@ -1,5 +1,4 @@
-import { chartColor, measured, type ChartSeries } from "./chart";
-import { chartSymbols } from "./chart-frame";
+import { chartColor, chartSymbols, measured, type ChartSeries } from "./chart";
 import { cn } from "./utils";
 import { areaPath, linePath } from "./line-geometry";
 

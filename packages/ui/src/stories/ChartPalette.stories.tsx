@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fromJson } from "@bufbuild/protobuf";
 import { chartSchemas, expandProps } from "../charts/proto";
-import { chartColor, type ChartTone } from "../lib/chart";
-import { ChartFrame, chartSymbols } from "../lib/chart-frame";
+import { chartColor, chartSymbols, type ChartTone } from "../lib/chart";
+import { ChartFrame } from "../lib/chart-frame";
 import { coverageScale } from "../lib/coverage-color";
 
 // Re-render the same ProtoJSON payload under each palette. Color never enters the message.

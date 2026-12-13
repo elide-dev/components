@@ -1,5 +1,7 @@
+import { getFrameClock } from "./frame-clock.js";
+
 /**
- * Playback clock shared by terminal recordings and (later) code scenes.
+ * Playback timeline shared by terminal recordings and code scenes.
  *
  * Framework-neutral: time advances on injected frame callbacks, so tests drive
  * it deterministically and React binds it through `usePlayback`. Time is in
@@ -36,7 +38,10 @@ export interface PlaybackOptions {
 
 export interface Playback {
   getState(): PlaybackState;
-  subscribe(listener: (state: PlaybackState) => void): () => void;
+  /** The second argument marks the first snapshot after returning to view. */
+  subscribe(listener: (state: PlaybackState, resumed: boolean) => void): () => void;
+  /** Suspend notifications and frame requests while the logical timeline advances. */
+  setVisible(visible: boolean): void;
   play(): void;
   pause(): void;
   toggle(): void;
@@ -56,25 +61,17 @@ const EPSILON = 1e-3;
 
 /** Index of the last cue at or before `time`, or -1 when before the first. */
 export function cueIndexAt(cues: readonly number[], time: number): number {
-  let index = -1;
-  for (let i = 0; i < cues.length; i++) {
-    if (cues[i] <= time + EPSILON) index = i;
-    else break;
+  let low = 0;
+  let high = cues.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (cues[mid] <= time + EPSILON) low = mid + 1;
+    else high = mid;
   }
-  return index;
+  return low - 1;
 }
 
-export function defaultClock(): PlaybackClock {
-  const hasFrames = typeof requestAnimationFrame === "function";
-  return {
-    now: () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
-    requestFrame: (callback) => (hasFrames ? requestAnimationFrame(callback) : setTimeout(callback, 16)),
-    cancelFrame: (handle) => {
-      if (hasFrames) cancelAnimationFrame(handle as number);
-      else clearTimeout(handle as ReturnType<typeof setTimeout>);
-    },
-  };
-}
+export const defaultClock = getFrameClock;
 
 export function createPlayback(options: PlaybackOptions): Playback {
   const clock = options.clock ?? defaultClock();
@@ -88,7 +85,9 @@ export function createPlayback(options: PlaybackOptions): Playback {
     ended: false,
   };
   state.time = clamp(options.time ?? 0);
-  const listeners = new Set<(state: PlaybackState) => void>();
+  const listeners = new Set<(state: PlaybackState, resumed: boolean) => void>();
+  let visible = true;
+  let dirty = false;
   let frame: unknown;
   /** Wall-clock anchor: at `anchorNow` ms the position was `anchorTime` s. */
   let anchorNow = 0;
@@ -98,13 +97,18 @@ export function createPlayback(options: PlaybackOptions): Playback {
     return Math.min(Math.max(0, time), state.duration);
   }
 
-  function emit(next: Partial<PlaybackState>) {
-    state = { ...state, ...next };
-    for (const listener of listeners) listener(state);
+  function notify(resumed = false) {
+    dirty = !visible;
+    if (visible) for (const listener of listeners) listener(state, resumed);
   }
 
-  function reanchor() {
-    anchorNow = clock.now();
+  function emit(next: Partial<PlaybackState>) {
+    state = { ...state, ...next };
+    notify();
+  }
+
+  function reanchor(now = clock.now()) {
+    anchorNow = now;
     anchorTime = state.time;
   }
 
@@ -113,56 +117,79 @@ export function createPlayback(options: PlaybackOptions): Playback {
     frame = undefined;
   }
 
+  // Sample from an absolute anchor, never by counting frames. No timers or
+  // intermediate state changes are needed even after many loops out of view.
+  function sample(now = clock.now()): PlaybackState {
+    if (!state.playing) return state;
+    // A frame timestamp can predate a play or seek in the same frame.
+    const elapsed = Math.max(0, now - anchorNow);
+    const time = anchorTime + elapsed / 1000 * state.speed;
+    if (time < state.duration) return { ...state, time };
+    if (loop && state.duration > 0) return { ...state, time: time % state.duration };
+    return { ...state, time: state.duration, playing: false, ended: true };
+  }
+
+  function schedule() {
+    // Subscribers can pause, dispose, or restart synchronously.
+    if (visible && state.playing && frame === undefined) frame = clock.requestFrame(tick);
+  }
+
   function tick() {
     frame = undefined;
-    if (!state.playing) return;
-    let time = anchorTime + ((clock.now() - anchorNow) / 1000) * state.speed;
-    if (time >= state.duration) {
-      if (loop && state.duration > 0) {
-        time %= state.duration;
-        anchorNow = clock.now();
-        anchorTime = time;
-      } else {
-        emit({ time: state.duration, playing: false, ended: true });
-        return;
-      }
-    }
-    emit({ time });
-    // Subscribers can pause/dispose synchronously at a breakpoint.
-    if (state.playing && frame === undefined) frame = clock.requestFrame(tick);
+    if (!visible || !state.playing) return;
+    state = sample();
+    notify();
+    schedule();
   }
 
   const playback: Playback = {
-    getState: () => state,
+    getState: () => visible ? state : sample(),
+    setVisible(next) {
+      if (visible === next) return;
+      visible = next;
+      if (!next) return stopFrames();
+      if (state.playing || dirty) {
+        // The first browser frame may predate the visibility notification.
+        // Move the anchor to this exact sample so it cannot draw backwards.
+        const now = clock.now();
+        state = sample(now);
+        reanchor(now);
+        notify(true);
+        schedule();
+      }
+    },
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
     play() {
+      if (!visible) state = sample();
       if (state.playing) return;
       const time = state.ended || state.time >= state.duration ? 0 : state.time;
-      emit({ time, playing: true, ended: false });
+      state = { ...state, time, playing: true, ended: false };
       reanchor();
-      stopFrames();
-      frame = clock.requestFrame(tick);
+      notify();
+      schedule();
     },
     pause() {
       if (!state.playing) return;
       stopFrames();
+      if (!visible) state = sample();
       emit({ playing: false });
     },
     toggle() {
-      if (state.playing) playback.pause();
+      if (playback.getState().playing) playback.pause();
       else playback.play();
     },
     seek(time) {
       // play() restarts from 0 whenever the position is at the end, so a seek
       // never needs to preserve `ended`.
-      emit({ time: clamp(time), ended: false });
+      state = { ...state, time: clamp(time), ended: false };
       reanchor();
+      notify();
     },
     seekBy(delta) {
-      playback.seek(state.time + delta);
+      playback.seek(playback.getState().time + delta);
     },
     step(direction) {
       playback.pause();
@@ -185,13 +212,16 @@ export function createPlayback(options: PlaybackOptions): Playback {
     },
     setSpeed(speed) {
       if (!(speed > 0) || speed === state.speed) return;
-      reanchor();
+      const now = clock.now();
+      state = sample(now);
+      reanchor(now);
+      if (!state.playing) stopFrames();
       emit({ speed });
     },
     setDuration(duration) {
       const next = Math.max(0, duration);
       if (next === state.duration) return;
-      state = { ...state, duration: next };
+      state = { ...playback.getState(), duration: next };
       emit({ time: clamp(state.time) });
       reanchor();
     },
@@ -199,6 +229,17 @@ export function createPlayback(options: PlaybackOptions): Playback {
       cues = [...next].sort((a, b) => a - b);
     },
     setLoop(next) {
+      if (loop === next) return;
+      // Retain the current phase when looping is switched off after many laps.
+      if (state.playing) {
+        const now = clock.now();
+        state = sample(now);
+        reanchor(now);
+        if (!state.playing) {
+          stopFrames();
+          notify();
+        }
+      }
       loop = next;
     },
     dispose() {

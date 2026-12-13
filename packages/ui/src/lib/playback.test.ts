@@ -147,3 +147,71 @@ describe("createPlayback", () => {
     expect(playback.getState()).toMatchObject({ time: 5, duration: 5 });
   });
 });
+
+describe("offscreen time", () => {
+  it("samples absolute time across many hidden loops and retains phase when looping stops", () => {
+    const harness = manualClock();
+    const player = createPlayback({ clock: harness.clock, duration: 3, loop: true });
+    player.play();
+    harness.advance(250);
+    const draws: number[] = [];
+    player.subscribe(state => draws.push(state.time));
+    player.setVisible(false);
+    expect(harness.scheduled).toBe(false);
+    harness.advance(31000);
+    expect(player.getState().time).toBeCloseTo(1.25);
+    player.setSpeed(2);
+    harness.advance(3000);
+    player.setLoop(false);
+    harness.advance(250);
+    expect(harness.scheduled).toBe(false);
+    expect(draws).toEqual([]);
+    player.setVisible(true);
+    expect(draws).toEqual([1.75]);
+    harness.advance(1000);
+    expect(player.getState()).toMatchObject({ time: 3, playing: false, ended: true });
+    expect(harness.scheduled).toBe(false);
+  });
+
+  it("freezes a manual pause at the logical position and draws it once on return", () => {
+    const harness = manualClock();
+    const player = createPlayback({ clock: harness.clock, duration: 10 });
+    const draws: number[] = [];
+    player.subscribe(state => draws.push(state.time));
+    player.setVisible(false);
+    player.play();
+    harness.advance(2300);
+    player.seekBy(1);
+    harness.advance(200);
+    player.pause();
+    harness.advance(10000);
+    expect(draws).toEqual([]);
+    player.setVisible(true);
+    player.setVisible(true);
+    expect(draws).toEqual([3.5]);
+    expect(harness.scheduled).toBe(false);
+  });
+
+  it("presents the end exactly once after the last frame passes offscreen", () => {
+    const harness = manualClock();
+    const player = createPlayback({ duration: 1, clock: harness.clock });
+    player.play();
+    const draws: number[] = [];
+    player.subscribe(state => draws.push(state.time));
+    player.setVisible(false);
+    harness.advance(3000);
+    player.setLoop(true);
+    expect(player.getState().ended).toBe(true);
+    player.setVisible(true);
+    expect(draws).toEqual([1]);
+    expect(harness.scheduled).toBe(false);
+  });
+
+  it("remains idle when a subscriber pauses synchronously on play", () => {
+    const harness = manualClock();
+    const player = createPlayback({ duration: 1, clock: harness.clock });
+    player.subscribe(state => { if (state.playing) player.pause(); });
+    player.play();
+    expect(harness.scheduled).toBe(false);
+  });
+});

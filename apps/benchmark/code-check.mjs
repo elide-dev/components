@@ -74,19 +74,42 @@ try {
       assert.ok(!/❯|~\/app|●/.test(selected), `Selection excludes prompt and status: ${selected}`);
       assert.match(selected, /elide install --frozen-lockfile 2>&1 \| tee install\.log/);
 
-      // Offscreen recordings stop spending frames; returning resumes.
+      // The timeline advances offscreen. The DOM stays still until a single
+      // current sample is presented, with no catch-up animation.
       await page.setViewportSize({ width: 1280, height: 500 });
       await recordingRoot.getByRole("button", { name: "Restart", exact: true }).click();
       await recordingRoot.getByRole("button", { name: "Pause", exact: true }).waitFor();
-      await page.evaluate(() => document.body.style.setProperty("padding-block-end", "300vh"));
-      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-      const slider = recordingRoot.getByRole("slider");
-      await recordingRoot.getByRole("button", { name: "Play", exact: true }).waitFor();
-      const parked = await slider.inputValue();
-      await page.waitForTimeout(400);
-      assert.equal(await slider.inputValue(), parked, "Playback is paused while offscreen");
-      await recordingRoot.scrollIntoViewIfNeeded();
-      await recordingRoot.getByRole("button", { name: "Pause", exact: true }).waitFor();
+      const parked = await recordingRoot.locator('[data-slot="terminal-recording"]').evaluate(async player => {
+        document.body.style.setProperty("padding-block-end", "300vh");
+        await new Promise(resolve => {
+          const observer = new IntersectionObserver(entries => {
+            if (entries.at(-1).isIntersecting) return;
+            observer.disconnect();
+            requestAnimationFrame(resolve);
+          });
+          observer.observe(player);
+          scrollTo(0, document.documentElement.scrollHeight);
+        });
+        const slider = player.querySelector("input[type=range]");
+        const before = slider.valueAsNumber;
+        let writes = 0;
+        const monitor = new MutationObserver(records => { writes += records.length; });
+        monitor.observe(player, { subtree: true, attributes: true, characterData: true, childList: true });
+        await new Promise(resolve => setTimeout(resolve, 400));
+        monitor.disconnect();
+        const after = slider.valueAsNumber;
+        const start = performance.now();
+        player.scrollIntoView({ block: "center", behavior: "instant" });
+        while (slider.valueAsNumber === before && performance.now() - start < 2000) {
+          await new Promise(requestAnimationFrame);
+        }
+        return { before, after, writes, first: slider.valueAsNumber, duration: Number(slider.max) };
+      });
+      assert.equal(parked.writes, 0, "An offscreen recording must not write to the DOM");
+      assert.equal(parked.before, parked.after, "The offscreen scrubber must stay still");
+      assert.ok(parked.first >= Math.min(parked.before + 0.35, parked.duration),
+        `First visible sample must include time spent offscreen: ${JSON.stringify(parked)}`);
+
       // CSS selects the platform chrome. Measure actual children as they can overflow a flex cell.
       const bars = page.getByTestId("long-titles").locator('[data-slot="code-surface-title"]');
       assert.equal(await bars.count(), 2);
