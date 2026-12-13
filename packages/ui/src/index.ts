@@ -139,3 +139,4 @@ export { CoverageMeter, type CoverageMeterProps } from "./components/coverage-me
 export { SourceInspector, type SourceInspectorProps, type SourceInspection, type SourceMark } from "./components/source-inspector";
 export { CoverageTreemap, type CoverageTreemapProps, type CoverageFile } from "./components/coverage-treemap";
 export { MetricReadout, type MetricReadoutProps, type MetricState } from "./components/metric-readout";
+export { InstallInstructions, type InstallInstructionsProps, type InstallRecipe, type InstallStep } from "./components/install-instructions";
