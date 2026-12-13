@@ -130,3 +130,6 @@ export { ReadingProgress, type ReadingProgressProps } from "./components/reading
 export { AnchoredPopover, type AnchoredPopoverProps } from "./components/anchored-popover";
 export { IslandContext } from "./components/island-context";
 export { NativeSelect, type NativeSelectProps } from "./components/native-select";
+
+// --- Software engineering reports ---
+export { Sparkline, type SparklineProps } from "./components/sparkline";
