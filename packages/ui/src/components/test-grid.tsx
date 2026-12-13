@@ -13,6 +13,8 @@ export interface TestResult {
   outcome: TestOutcome;
   /** Optional formatted context, such as duration or shard. */
   detail?: string;
+  /** Group adjacent rows under this label, repeating it at page boundaries. */
+  group?: string;
 }
 
 export interface TestGridProps {
@@ -20,6 +22,8 @@ export interface TestGridProps {
   label: string;
   /** Omit for local selection. Pass null to clear a controlled selection. */
   selectedId?: string | null;
+  /** Start on a specific outcome when the report contains it. */
+  initialFilter?: TestOutcome;
   onSelect?: (id: string) => void;
   className?: string;
 }
@@ -31,15 +35,20 @@ const marks = {
   skipped: ["–", "bg-muted text-muted-foreground"],
   unreported: ["?", "border border-dashed border-border text-muted-foreground"],
 };
+export function OutcomeBadge({ outcome }: { outcome: TestOutcome }) {
+  const { testGrid } = useMessages();
+  return <span className={cn("rounded px-2 py-1 text-xs font-medium", marks[outcome][1])}>{testGrid[outcome]}</span>;
+}
+
 const pageSize = 64;
-const control = "cursor-pointer rounded-md border border-border px-2.5 py-1.5 hover:bg-muted aria-pressed:border-primary-emphasis aria-pressed:inset-ring aria-pressed:inset-ring-primary-emphasis disabled:cursor-default disabled:opacity-50";
+const control = "cursor-pointer rounded-md border border-border px-2.5 py-1.5 hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-muted disabled:cursor-default disabled:opacity-50";
 
 /** One ordered page drives both the packed overview and the exact list. */
-export function TestGrid({ results, label, selectedId, onSelect, className }: TestGridProps) {
+export function TestGrid({ results, label, selectedId, initialFilter, onSelect, className }: TestGridProps) {
   const { testGrid: m, pageFooterNav } = useMessages();
   const { locale } = useLocale();
   const number = new Intl.NumberFormat(locale);
-  const [filter, setFilter] = useState<TestOutcome | "all">("all");
+  const [filter, setFilter] = useState<TestOutcome | "all">(() => initialFilter && results.some(row => row.outcome === initialFilter) ? initialFilter : "all");
   const [page, setPage] = useState(0);
   const [localId, setLocalId] = useState<string | null>(null);
   const [cursor, setCursor] = useState<string>();
@@ -82,7 +91,7 @@ export function TestGrid({ results, label, selectedId, onSelect, className }: Te
       {hiddenIndex >= 0 && (
         <button type="button" className={cn(control, "justify-self-start wrap-anywhere")}
           onClick={() => { setFilter("all"); setPage(Math.floor(hiddenIndex / pageSize)); setCursor(selected!); }}>
-          {m.reveal} · <bdi>{results[hiddenIndex].label}</bdi>
+          {m.reveal} · <bdi>{[results[hiddenIndex].label, results[hiddenIndex].detail].filter(Boolean).join(" · ")}</bdi>
         </button>
       )}
       {last > 0 && (
@@ -96,8 +105,8 @@ export function TestGrid({ results, label, selectedId, onSelect, className }: Te
       )}
       {visible.length > 0 && (
         <div role="toolbar" aria-label={label} className="flex flex-wrap gap-1">
-          {visible.map(({ id, label, outcome }, index) => (
-            <button type="button" key={id} aria-label={`${label} · ${m[outcome]}`} title={`${label} · ${m[outcome]}`}
+          {visible.map(({ id, label, outcome, detail }, index) => (
+            <button type="button" key={id} aria-label={[label, detail, m[outcome]].filter(Boolean).join(" · ")} title={[label, detail, m[outcome]].filter(Boolean).join(" · ")}
               aria-pressed={id === selected} tabIndex={id === active.id ? 0 : -1}
               className={cn("size-6 cursor-pointer rounded-sm font-bold hover:outline aria-pressed:ring-2 aria-pressed:ring-foreground", marks[outcome][1])}
               onClick={() => select(id)}
@@ -123,13 +132,18 @@ export function TestGrid({ results, label, selectedId, onSelect, className }: Te
         </div>
       )}
       <ul aria-label={label} className="divide-y divide-border">
-        {visible.map(({ id, label, outcome, detail }) => (
+        {visible.map(({ id, label, outcome, detail, group }, index) => (
           <li key={id}>
+            {group && group !== visible[index - 1]?.group && (
+              <div className="rounded-sm bg-muted px-3 py-2.5 text-start text-sm font-semibold wrap-anywhere">
+                {group}
+              </div>
+            )}
             <button type="button" aria-pressed={id === selected} onClick={() => select(id)}
-              className="flex w-full cursor-pointer flex-wrap items-center gap-2 rounded-sm p-2 text-start hover:inset-ring hover:inset-ring-border aria-pressed:inset-ring-2 aria-pressed:inset-ring-primary-emphasis">
-              <span className={cn("rounded-sm px-2 py-1 font-medium", marks[outcome][1])}>{m[outcome]}</span>
-              <bdi className="min-w-0 flex-1 basis-32 text-sm wrap-anywhere">{label}</bdi>
-              {detail && <bdi className="font-mono wrap-anywhere text-muted-foreground">{detail}</bdi>}
+              className="flex w-full cursor-pointer flex-wrap items-center gap-2 rounded-sm p-2 text-start hover:inset-ring hover:inset-ring-border aria-pressed:inset-ring aria-pressed:inset-ring-foreground">
+              <OutcomeBadge outcome={outcome} />
+              <bdi className={cn("min-w-0 flex-1 basis-32 wrap-anywhere", group ? "font-mono text-xs" : "text-sm")}>{label}</bdi>
+              {detail && <bdi className="ms-auto font-mono wrap-anywhere text-muted-foreground">{detail}</bdi>}
             </button>
           </li>
         ))}
