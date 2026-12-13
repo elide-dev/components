@@ -196,6 +196,15 @@
   --button-shadow-hover: 0 1px 0 #2e106533;
 
   /* Status text/icons (--*-emphasis) and tinted surfaces (--*-soft) */
+  /* Compare series by identity. Reserve outcome hues for known direction. */
+  --chart-primary: #1564b4;
+  --chart-secondary: #ae510c;
+  --chart-tertiary: #087d77;
+  --chart-quaternary: #8653ac;
+  --chart-neutral: #667282;
+  --chart-positive: #12804d;
+  --chart-negative: #c13938;
+
   --info-emphasis: var(--eld-info-deep);
   --info-soft: color-mix(in oklab, var(--eld-info) 12%, transparent);
   --success-emphasis: var(--eld-success-deep);
@@ -302,6 +311,15 @@
 
   --button-shadow: 0 1px 0 #00000066;
   --button-shadow-hover: 0 1px 0 #0000008c;
+
+  /* Compare series by identity. Reserve outcome hues for known direction. */
+  --chart-primary: #70baff;
+  --chart-secondary: #ffa566;
+  --chart-tertiary: #4bd7c3;
+  --chart-quaternary: #cca3fc;
+  --chart-neutral: #a4afbd;
+  --chart-positive: #51d598;
+  --chart-negative: #ff8176;
 
   --info-emphasis: var(--eld-info-strong);
   --info-soft: color-mix(in oklab, var(--eld-info-strong) 14%, transparent);
@@ -501,4 +519,26 @@
   font-family: "Elide Mono Arabic Local";
   src: local("Noto Sans Arabic"), local("Tahoma"), local("Segoe UI"), local("Arial");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC, U+10E60-10E7F, U+10EC0-10EFF, U+1EE00-1EEFF;
+}
+
+
+/* Apply to a chart or its containing region. Preserve series identity and
+   distinguish outcomes by luminance as well as hue. */
+[data-chart-palette="accessible"] {
+  --chart-positive: light-dark(#07558d, #8fd8ff);
+  --chart-negative: light-dark(#bf5800, #ff9940);
+  --chart-tertiary: light-dark(#494f59, #d3d8df);
+  --chart-quaternary: light-dark(#af487c, #f19ac6);
+}
+
+@media (forced-colors: active) {
+  :root, .dark, [data-chart-palette] {
+    --chart-primary: CanvasText;
+    --chart-secondary: LinkText;
+    --chart-tertiary: GrayText;
+    --chart-quaternary: ButtonText;
+    --chart-neutral: CanvasText;
+    --chart-negative: CanvasText;
+    --chart-positive: LinkText;
+  }
 }

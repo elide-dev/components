@@ -30,7 +30,9 @@
     "release": "turbo run build --filter=@elide/brand --filter=@elide/tokens --filter=@elide/elements --filter=@elide/ui && bun scripts/publish.ts && changeset tag",
     "doctor": "npx react-doctor@latest",
     "release:dry": "turbo run build --filter=@elide/brand --filter=@elide/tokens --filter=@elide/elements --filter=@elide/ui && bun scripts/publish.ts --dry-run",
-    "test:elements": "turbo run test --filter=@elide/elements --filter=@elide/elements-consumer"
+    "test:elements": "turbo run test --filter=@elide/elements --filter=@elide/elements-consumer",
+    "proto:generate": "packages/ui/node_modules/.bin/buf generate",
+    "proto:check": "bash scripts/check-proto.sh"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",

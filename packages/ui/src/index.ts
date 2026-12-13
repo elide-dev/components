@@ -145,3 +145,6 @@ export { SourceInspector, type SourceInspectorProps, type SourceInspection, type
 export { CoverageTreemap, type CoverageTreemapProps, type CoverageFile } from "./components/coverage-treemap";
 export { MetricReadout, type MetricReadoutProps, type MetricState } from "./components/metric-readout";
 export { InstallInstructions, type InstallInstructionsProps, type InstallRecipe, type InstallStep } from "./components/install-instructions";
+
+// --- Data visualization ---
+export { chartColor, formatChartValue, type ChartTone, type ChartSeries, type ChartCategory, type ChartData, type ChartProps } from "./lib/chart";

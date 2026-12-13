@@ -26,6 +26,7 @@
  * are generated. Declaring the sources explicitly always scans them, regardless
  * of where this stylesheet is imported from. */
 @source "./components";
+@source "./lib";
 
 
 @layer base {

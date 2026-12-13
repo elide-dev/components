@@ -16,7 +16,7 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 // `ui-browser` flag with `ui-unit`.
 export default defineConfig({
   // Pre-bundle preview dependencies so the first focused run does not reload mid-test.
-  optimizeDeps: { include: ["chromatic/isChromatic", "storybook-addon-source-link/preview"] },
+  optimizeDeps: { include: ["chromatic/isChromatic", "storybook-addon-source-link/preview", "@bufbuild/protobuf", "@bufbuild/protobuf/codegenv2"] },
   resolve: { dedupe: ["react", "react-dom"] },
   plugins: [storybookTest({ configDir: ".storybook" })],
   test: {
