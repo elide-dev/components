@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/chart.proto";
+
+enum BarOrientation {
+  BAR_ORIENTATION_UNSPECIFIED = 0;
+  BAR_ORIENTATION_VERTICAL = 1;
+  BAR_ORIENTATION_HORIZONTAL = 2;
+}
+
+enum BarMode {
+  BAR_MODE_UNSPECIFIED = 0;
+  BAR_MODE_GROUPED = 1;
+  BAR_MODE_STACKED = 2;
+  BAR_MODE_DIVERGING = 3;
+}
+
+// Grouped vertical bars by default. A diverging stack has symmetric bounds.
+message BarChartProps {
+  ChartProps chart = 1;
+  optional BarOrientation orientation = 2;
+  optional BarMode mode = 3;
+}
+
+enum BetterDirection {
+  BETTER_DIRECTION_UNSPECIFIED = 0;
+  BETTER_DIRECTION_LOWER = 1;
+  BETTER_DIRECTION_HIGHER = 2;
+}
+
+message BenchmarkRow {
+  string label = 1;
+  ChartValue baseline = 2;
+  ChartValue candidate = 3;
+}
+
+// Both measurements have the same unit and zero baseline.
+message BenchmarkComparisonProps {
+  repeated BenchmarkRow rows = 1;
+  string unit = 2;
+  BetterDirection better = 3;
+  optional string baseline_label = 4;
+  optional string candidate_label = 5;
+  optional string class_name = 6;
+}
+
+enum TestOutcome {
+  TEST_OUTCOME_UNSPECIFIED = 0;
+  TEST_OUTCOME_PASSED = 1;
+  TEST_OUTCOME_FAILED = 2;
+  TEST_OUTCOME_ERRORED = 3;
+  TEST_OUTCOME_SKIPPED = 4;
+  TEST_OUTCOME_UNREPORTED = 5;
+}
+
+message SuiteResult {
+  string id = 1;
+  string label = 2;
+  TestOutcome outcome = 3;
+  optional string detail = 4;
+  optional string group = 5;
+  // Confirmed cross-release identity including mode. Defaults to id.
+  optional string case_id = 6;
+}
+
+message SuiteRelease {
+  string id = 1;
+  string label = 2;
+  repeated SuiteResult results = 3;
+  // Excluded cases are absent from results. A missing count differs from zero.
+  ChartValue excluded = 4;
+  // Fraction meeting expectations, independent of the measured pass rate.
+  optional double compliance = 5;
+}
+
+message ReleaseLabels {
+  string new = 1;
+  string fixed = 2;
+  string persistent = 3;
+  string unreported = 4;
+  string other = 5;
+  string rate = 6;
+  string policy = 7;
+  string points = 8;
+  string excluded = 9;
+  string compliance = 10;
+  string empty = 11;
+  string unavailable = 12;
+}
+
+message ReleaseComparisonProps {
+  repeated SuiteRelease releases = 1;
+  string baseline_id = 2;
+  string candidate_id = 3;
+  // Host binding accepting a side and release ID.
+  string on_change = 4;
+  // Host binding accepting a release ID and result ID.
+  string on_open = 5;
+  ReleaseLabels labels = 6;
+  optional string class_name = 7;
+}

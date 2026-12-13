@@ -53,3 +53,22 @@ it("round-trips all trend surfaces including explicit false and missing slots", 
   const saved = contractProps("TrendDetail", input, bindings);
   expect(expandProps("TrendDetail", fromBinary(chartSchemas.TrendDetail, toBinary(chartSchemas.TrendDetail, saved)), bindings)).toStrictEqual(input);
 });
+
+it("keeps balance, direction and exact case identities across bar surfaces", () => {
+  const bar = { ...props, mode: "diverging" as const, orientation: "horizontal" as const };
+  const json = toJson(chartSchemas.BarChart, contractProps("BarChart", bar));
+  expect(expandProps("BarChart", fromJson(chartSchemas.BarChart, json))).toStrictEqual(bar);
+  const pair = { unit: "ms", better: "lower" as const, rows: [{ label: "Cold", baseline: 0, candidate: null }] };
+  expect(expandProps("BenchmarkComparison", contractProps("BenchmarkComparison", pair))).toStrictEqual(pair);
+  const bindings = { change: vi.fn(), open: vi.fn() };
+  const input = {
+    baselineId: "a", candidateId: "b", onChange: bindings.change, onOpen: bindings.open,
+    releases: [{ id: "a", label: "Old", excluded: null, results: [] },
+      { id: "b", label: "New", excluded: 0, results: [{ id: "x", label: "x", outcome: "errored" as const, caseId: "x/strict" }] }],
+    labels: { new: "New", fixed: "Fixed", persistent: "Still", unreported: "Absent", other: "Other", rate: "Rate",
+      policy: "All", points: "pp", excluded: "Excluded", compliance: "Expected", empty: "Empty", unavailable: "Missing" },
+  };
+  const schema = chartSchemas.ReleaseComparison;
+  const bytes = toBinary(schema, contractProps("ReleaseComparison", input, bindings));
+  expect(expandProps("ReleaseComparison", fromBinary(schema, bytes), bindings)).toStrictEqual(input);
+});
