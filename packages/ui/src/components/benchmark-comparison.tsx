@@ -1,3 +1,5 @@
+import { BarMark } from "../lib/bar-geometry";
+import { chartColor } from "../lib/chart";
 import { comparisonScale } from "../lib/comparison-scale";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
@@ -65,9 +67,8 @@ export function BenchmarkComparison({
                 <bdi className="max-w-28 wrap-anywhere text-muted-foreground">
                   {base ? baselineLabel ?? m.baseline : candidateLabel ?? m.candidate}
                 </bdi>
-                <div aria-hidden className="col-span-full row-start-2 rounded-sm bg-muted @sm:col-span-1 @sm:col-start-2 @sm:row-start-1">
-                  <div className={cn("h-2.5 rounded-sm", base ? "bg-muted-foreground" : "bg-[var(--primary-emphasis)]")}
-                    style={{ width: width(value) }} />
+                <div aria-hidden className="relative col-span-full row-start-2 h-2.5 rounded-sm bg-muted @sm:col-span-1 @sm:col-start-2 @sm:row-start-1">
+                  <BarMark as="div" end={width(value)} color={chartColor(base ? "neutral" : "primary", 0)} />
                 </div>
                 <bdi className="col-start-3 text-end font-mono wrap-anywhere">
                   {measured(value) ? `${number.format(value)} ${unit}` : "—"}

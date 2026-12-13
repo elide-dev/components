@@ -11,12 +11,21 @@ import type { SparklineProps } from "../components/sparkline";
 import type { TrendDetailProps } from "../components/trend-detail";
 export * from "./gen/elide/components/v1/trend_pb";
 
+import { BarChartPropsSchema, BenchmarkComparisonPropsSchema, ReleaseComparisonPropsSchema } from "./gen/elide/components/v1/bar_pb";
+import type { BarChartProps } from "../components/bar-chart";
+import type { BenchmarkComparisonProps } from "../components/benchmark-comparison";
+import type { ReleaseComparisonProps } from "../components/release-comparison";
+export * from "./gen/elide/components/v1/bar_pb";
+
 export const chartSchemas = {
   Chart: ChartPropsSchema,
   LineChart: LineChartPropsSchema,
   AreaChart: AreaChartPropsSchema,
   Sparkline: SparklinePropsSchema,
   TrendDetail: TrendDetailPropsSchema,
+  BarChart: BarChartPropsSchema,
+  BenchmarkComparison: BenchmarkComparisonPropsSchema,
+  ReleaseComparison: ReleaseComparisonPropsSchema,
 } as const;
 
 interface Props {
@@ -25,6 +34,9 @@ interface Props {
   AreaChart: AreaChartProps;
   Sparkline: SparklineProps;
   TrendDetail: TrendDetailProps;
+  BarChart: BarChartProps;
+  BenchmarkComparison: BenchmarkComparisonProps;
+  ReleaseComparison: ReleaseComparisonProps;
 }
 
 type Name = keyof typeof chartSchemas;

@@ -2,6 +2,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
+import { BarMark } from "../lib/bar-geometry";
+import { chartColor } from "../lib/chart";
 import { comparisonScale } from "../lib/comparison-scale";
 import { cn } from "../lib/utils";
 import { NativeSelect } from "./native-select";
@@ -152,9 +154,8 @@ export function ReleaseComparison({
                 {count.format(rows[group].length)}
               </strong>
             </span>
-            <span aria-hidden className="flex h-2 overflow-hidden rounded-sm bg-muted">
-              <span className={group === "new" ? "ms-auto bg-danger-emphasis" : "bg-success-emphasis"}
-                style={{ width: width(rows[group].length) }} />
+            <span aria-hidden className={cn("relative h-2 overflow-hidden rounded-sm bg-muted", group === "new" && "-scale-x-100")}>
+              <BarMark end={width(rows[group].length)} color={chartColor(group === "new" ? "negative" : "positive", 0)} />
             </span>
           </button>
         ))}
