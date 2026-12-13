@@ -1,0 +1,32 @@
+// Compile against the package exports after tsup. The source tsconfig skips
+// checking declarations and resolves @elide/ui directly to src/index.ts.
+import { fromBinary, toBinary } from "@bufbuild/protobuf";
+import type { ButtonProps } from "@elide/ui";
+import type { ChartJson } from "@elide/ui/chart-proto";
+import {
+  componentSchemas, contractProps, expandProps, fromComponentJson, toComponentJson,
+  type ComponentJson, type ComponentMessage, type ButtonPropsJson,
+} from "@elide/ui/proto";
+
+const json = {
+  variant: "BUTTON_VARIANT_OUTLINE", disabled: false, children: { text: "Details" },
+} satisfies ComponentJson<"Button">;
+const props: ButtonProps = fromComponentJson("Button", json);
+const message: ComponentMessage<"Button"> = contractProps("Button", props);
+const bytes = toBinary(componentSchemas.Button, message);
+const saved: ButtonPropsJson = toComponentJson("Button",
+  expandProps("Button", fromBinary(componentSchemas.Button, bytes)));
+fromComponentJson("Button", saved);
+
+const trend: ChartJson<"Sparkline"> = toComponentJson("Sparkline", { label: "Time", values: [0, null, 5] });
+fromComponentJson("Sparkline", trend);
+contractProps("eld-logo", { form: "square", height: 28 });
+
+// @ts-expect-error Only generated enum names are valid in ProtoJSON.
+fromComponentJson("Button", { variant: "outline" });
+// @ts-expect-error Component and message types must match.
+expandProps("Callout", message);
+// @ts-expect-error CopyCommand requires a command.
+contractProps("CopyCommand", {});
+// @ts-expect-error DOM methods are outside the element property contract.
+contractProps("eld-logo", { focus: () => {} });

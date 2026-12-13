@@ -11,7 +11,7 @@ export type { HostBindings } from "./codec";
 
 import { create, fromJson, fromJsonString, toJson, type DescMessage, type MessageJsonType, type MessageShape } from "@bufbuild/protobuf";
 import type { ComponentProps } from "react";
-import type * as UI from "../index";
+import type * as UI from "@elide/ui";
 import * as charts from "../charts/proto";
 import { componentSchemas } from "./registry";
 import { convert, type HostBindings } from "./codec";
