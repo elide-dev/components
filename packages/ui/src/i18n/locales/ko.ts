@@ -140,6 +140,14 @@ const messages: Messages = {
     "important": "중요",
     "warning": "경고",
     "caution": "주의"
+  },
+  "benchmarkComparison": {
+    "baseline": "기준",
+    "candidate": "후보",
+    "improved": "{percent} 개선",
+    "regressed": "{percent} 저하",
+    "unchanged": "변경 없음",
+    "unavailable": "상대 변화율을 계산할 수 없음"
   }
 };
 export default messages;

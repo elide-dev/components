@@ -1,5 +1,51 @@
 // Generated from en.json. Run bun run i18n:generate; do not edit.
-const messages = {
+export const codeMessages = {
+  "codeBlock": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "terminal": "Terminal",
+    "text": "text",
+    "lines": "Lines: {count}",
+    "wrap": "Wrap lines",
+    "added": "Added",
+    "removed": "Removed",
+    "breakpoint": "Breakpoint",
+    "currentLine": "Current line",
+    "warning": "Warning",
+    "error": "Error",
+    "showMore": "Show {count} more lines",
+    "showLess": "Show fewer lines",
+    "line": "Line {n}",
+    "note": "Note {n}",
+    "folded": "{count} lines hidden",
+    "files": "Files",
+    "covered": "Covered",
+    "notCovered": "Not covered",
+    "partiallyCovered": "Partially covered",
+    "samples": "{percent} of samples"
+  },
+  "codeSample": {
+    "code": "Code",
+    "output": "Output",
+    "panel": "Panel {n}"
+  },
+  "terminal": {
+    "copyCommands": "Copy commands",
+    "recording": "Terminal recording",
+    "play": "Play",
+    "pause": "Pause",
+    "restart": "Restart",
+    "speed": "Playback speed: {speed}",
+    "seek": "Playback position",
+    "position": "{elapsed} of {total}",
+    "loading": "Loading recording…",
+    "unavailable": "Recording unavailable",
+    "copyCommand": "Copy command",
+    "exitCode": "Exit code {code}",
+    "jumpTo": "Jump to {label}"
+  }
+} as const;
+const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
   "appNav": {
     "navLabel": "Main navigation",
     "docsBadge": "DOCS",
@@ -29,50 +75,6 @@ const messages = {
   "tableOfContents": {
     "title": "On this page",
     "navLabel": "Table of contents"
-  },
-  "codeBlock": {
-    "copy": "Copy",
-    "copied": "Copied",
-    "terminal": "Terminal",
-    "text": "text",
-    "lines": "Lines: {count}",
-    "wrap": "Wrap lines",
-    "added": "Added",
-    "removed": "Removed",
-    "breakpoint": "Breakpoint",
-    "currentLine": "Current line",
-    "warning": "Warning",
-    "error": "Error",
-    "showMore": "Show {count} more lines",
-    "showLess": "Show fewer lines",
-    "line": "Line {n}",
-    "note": "Note {n}",
-    "folded": "{count} lines hidden",
-    "files": "Files",
-    "covered": "Covered",
-    "notCovered": "Not covered",
-    "partiallyCovered": "Partially covered",
-    "samples": "{percent} of samples"
-  },
-  "terminal": {
-    "copyCommands": "Copy commands",
-    "recording": "Terminal recording",
-    "play": "Play",
-    "pause": "Pause",
-    "restart": "Restart",
-    "speed": "Playback speed: {speed}",
-    "seek": "Playback position",
-    "position": "{elapsed} of {total}",
-    "loading": "Loading recording…",
-    "unavailable": "Recording unavailable",
-    "copyCommand": "Copy command",
-    "exitCode": "Exit code {code}",
-    "jumpTo": "Jump to {label}"
-  },
-  "codeSample": {
-    "code": "Code",
-    "output": "Output",
-    "panel": "Panel {n}"
   },
   "codeScene": {
     "label": "Code walkthrough",
@@ -139,6 +141,14 @@ const messages = {
     "important": "Important",
     "warning": "Warning",
     "caution": "Caution"
+  },
+  "benchmarkComparison": {
+    "baseline": "Baseline",
+    "candidate": "Candidate",
+    "improved": "Improved by {percent}",
+    "regressed": "Regressed by {percent}",
+    "unchanged": "Unchanged",
+    "unavailable": "Relative change unavailable"
   }
-} as const;
+} as const);
 export default messages;

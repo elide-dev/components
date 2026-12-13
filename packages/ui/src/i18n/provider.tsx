@@ -1,7 +1,7 @@
 import * as React from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { en, mergeMessages, type PartialMessages } from "./messages";
-import { MessagesContext } from "./context";
+import { MessagesContext, useMessages } from "./context";
 import { LocaleContext, useLocale } from "./locale-context";
 import { localeInfo, resolveLocale, type Direction } from "./locales";
 
@@ -18,7 +18,7 @@ export interface MessagesProviderProps {
 
 /** No DOM wrapper or document mutation. Set lang/dir on your app root, or use I18nProvider. */
 export function MessagesProvider({ messages, locale, direction, translateLandmarks, children }: MessagesProviderProps) {
-  const parentMessages = React.useContext(MessagesContext);
+  const parentMessages = useMessages();
   const parent = useLocale();
   const language = React.useMemo(() => {
     if (!locale) return parent.locale;

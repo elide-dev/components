@@ -138,5 +138,13 @@
     "important": "Important",
     "warning": "Warning",
     "caution": "Caution"
+  },
+  "benchmarkComparison": {
+    "baseline": "Baseline",
+    "candidate": "Candidate",
+    "improved": "Improved by {percent}",
+    "regressed": "Regressed by {percent}",
+    "unchanged": "Unchanged",
+    "unavailable": "Relative change unavailable"
   }
 }

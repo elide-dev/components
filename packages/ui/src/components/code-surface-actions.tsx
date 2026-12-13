@@ -1,6 +1,6 @@
 import * as React from "react";
 import { WrapText } from "lucide-react";
-import { useMessages } from "../i18n/context";
+import { useCodeMessages } from "../i18n/context";
 import { CodeSurfaceBadge } from "./code-surface";
 import { codeControlClassName } from "./code-surface-styles";
 import { CopyButton } from "./copy-button";
@@ -21,7 +21,7 @@ export interface CodeSurfaceActionsProps {
 
 /** Title-bar controls shared by code surfaces: badge, extras, wrap toggle, copy. */
 export function CodeSurfaceActions({ lang, children, wrapped, onWrapChange, copyValue, copyLabel }: CodeSurfaceActionsProps) {
-  const m = useMessages();
+  const m = useCodeMessages();
   return (
     <>
       {lang ? <CodeSurfaceBadge>{lang}</CodeSurfaceBadge> : null}

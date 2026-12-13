@@ -15,7 +15,7 @@ import { resolveRecording } from "../lib/recording-source";
 import type { TerminalLine } from "../lib/terminal-transcript";
 import { cn } from "../lib/utils";
 import { formatMessage } from "../i18n/format";
-import { useMessages } from "../i18n/context";
+import { useCodeMessages } from "../i18n/context";
 import { useLocale } from "../i18n/locale-context";
 import type { Messages } from "../i18n/messages";
 import { CodeLines } from "./code-lines";
@@ -367,7 +367,7 @@ function PosterPlayButton({ onClick }: { onClick: () => void }) {
  * grid to its container (no measurement), and pauses while offscreen.
  */
 export function TerminalRecording({ source, script, prompt, fallback }: TerminalRecordingProps) {
-  const m = useMessages().terminal;
+  const m = useCodeMessages().terminal;
   const { locale } = useLocale();
   const options = resolveRecording<TerminalRecordingOptions>(source);
   const { poster, autoplay = false, loop = false, controls = true } = options;

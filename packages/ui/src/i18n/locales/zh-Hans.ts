@@ -140,6 +140,14 @@ const messages: Messages = {
     "important": "重要",
     "warning": "警告",
     "caution": "小心"
+  },
+  "benchmarkComparison": {
+    "baseline": "基准",
+    "candidate": "候选",
+    "improved": "改善 {percent}",
+    "regressed": "退步 {percent}",
+    "unchanged": "无变化",
+    "unavailable": "无法计算相对变化"
   }
 };
 export default messages;

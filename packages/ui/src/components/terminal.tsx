@@ -11,7 +11,7 @@ import {
 import { cn } from "../lib/utils";
 import { renderAnsi } from "../lib/vt";
 import { formatMessage } from "../i18n/format";
-import { useMessages } from "../i18n/context";
+import { useCodeMessages } from "../i18n/context";
 import { CodeLines } from "./code-lines";
 import { CodeSurface, CodeSurfaceTitleBar } from "./code-surface";
 import { CodeSurfaceActions } from "./code-surface-actions";
@@ -238,7 +238,7 @@ export function Terminal({
   className,
   ...props
 }: TerminalProps) {
-  const m = useMessages();
+  const m = useCodeMessages();
   const chrome = resolveChrome(chromeProp, windowControls);
   const prompt = promptParts(promptProp);
   const { symbol, cwd } = prompt;

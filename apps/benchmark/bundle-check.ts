@@ -56,6 +56,9 @@ try {
     const statics = [...source.matchAll(/(?:^|[;}])\s*import\s*(?:[^"';]*from\s*)?"(\.\/chunk-[\w-]+\.js)"/g)].map(match => readFileSync(join(outdir, match[1]), "utf8"));
     const eager = [source, ...statics].join("\n");
     const gzipBytes = gzipSync(eager).byteLength;
+    if ((name === "terminal" || name === "code-block") && eager.includes("benchmarkComparison")) {
+      throw new Error(`${exported} unexpectedly bundles report messages`);
+    }
     if (gzipBytes > budget) throw new Error(`${exported} exceeds its ${budget / 1000} KB gzip budget: ${gzipBytes}`);
     if (forbidden.test(eager)) throw new Error(`${exported} unexpectedly bundles ${label}`);
     console.log(`${exported}: ${gzipBytes} bytes gzip eager (React external); excludes ${label}.`);
