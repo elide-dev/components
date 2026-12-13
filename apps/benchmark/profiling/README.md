@@ -99,10 +99,14 @@ The new CodSpeed series include platform, CPU model and Chromium version.
 A new environment needs a main run before timings can be compared.
 
 The repository must be connected to CodSpeed. CPU, instruction counts and
-browser memory keep their native units in GitHub Actions. A Linux runner needs `perf`, hardware counters and
-permission to profile its own children. Missing counters produce `n/a`.
-Use the repository variable `COMPONENT_PERF_RUNNER` for a consistent runner
-with counter access. Check instruction spread before interpreting small changes.
+browser memory keep their native units in GitHub Actions. Chromium runs on
+`linux-amd64-bench` for main and same-repository PRs. The repository variable
+`COMPONENT_PERF_RUNNER` overrides this label. Fork PRs and manual runs on
+other refs use GitHub-hosted runners.
+
+Instruction counts require Linux `perf`, hardware counters and permission
+to profile the renderer. Missing counters produce `n/a`. Check instruction
+spread before interpreting small changes.
 JIT tiering, garbage collection and coalesced input can change the work per run.
 
 Browser deltas require matching CPU model, platform, Chromium version and round
