@@ -86,6 +86,7 @@ jobs:
         env:
           # The browser has already run. Profiling the reporter adds no data.
           CODSPEED_PROFILER_ENABLED: "false"
+          TMPDIR: ${{ runner.temp }}
         with:
           mode: walltime
           run: node apps/benchmark/profiling/codspeed.mjs
@@ -121,6 +122,8 @@ jobs:
         uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
         env:
           NODE_ENV: production
+          # GitHub clears this directory after the job, including profiles left by failed uploads.
+          TMPDIR: ${{ runner.temp }}
         with:
           mode: memory
           # Avoid variable copying during young-generation GC in the native profile.
