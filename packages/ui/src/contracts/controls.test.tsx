@@ -30,6 +30,18 @@ it("distinguishes omitted, cleared and numeric tab selections, including a null 
   roundTrip("TabsContent", { value: 0, keepMounted: true, children: "Build log" });
 });
 
+it("restores a shared array selection by identity across separately decoded tabs", () => {
+  const route = ["docs", 3];
+  const bindings = { route };
+  for (const name of ["Tabs", "TabsTrigger", "TabsContent"] as const) {
+    const json = toComponentJson(name, { value: route }, bindings);
+    expect(json.value).toEqual({ binding: "route" });
+    expect(fromComponentJson(name, json, bindings).value).toBe(route);
+    expect(roundTrip(name, { value: route }, bindings).value).toBe(route);
+  }
+  expect(roundTrip("Select", { multiple: true, value: route }).value).not.toBe(route);
+});
+
 it("preserves empty and mixed accordion selections and locally bound actions", () => {
   const bindings = { change: vi.fn(), click: vi.fn(), open: vi.fn(), item: { id: "cache" } };
   roundTrip("Accordion", { value: [], multiple: false, hiddenUntilFound: true });

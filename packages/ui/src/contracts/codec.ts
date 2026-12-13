@@ -59,7 +59,8 @@ function variant(schema: DescMessage, input: unknown, path: string, encode: bool
     } else if (schema.name === "SelectOptions") {
       key = Object.values(bindings).includes(input) ? "binding" : Array.isArray(input) ? "options" : "labels";
     } else if (schema.name === "ControlValue" && Array.isArray(input)) {
-      key = "list";
+      // An array can also be a single selection key compared by reference.
+      key = Object.values(bindings).includes(input) ? "binding" : "list";
     } else {
       key = typeof input === "string" ? "text" : typeof input === "number" ? "number" : typeof input === "boolean" ? "flag" : "binding";
     }
