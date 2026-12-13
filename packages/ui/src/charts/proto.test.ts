@@ -72,3 +72,16 @@ it("keeps balance, direction and exact case identities across bar surfaces", () 
   const bytes = toBinary(schema, contractProps("ReleaseComparison", input, bindings));
   expect(expandProps("ReleaseComparison", fromBinary(schema, bytes), bindings)).toStrictEqual(input);
 });
+
+it("retains incomplete totals and the selected donut slice across both formats", () => {
+  const input = {
+    label: "Reads", unit: "GETs", variant: "donut" as const, selectedId: "hit",
+    labels: { empty: "No reads", incomplete: "Partial", total: "All" },
+    slices: [{ id: "hit", label: "Hit", tone: "primary" as const, value: 0 },
+      { id: "miss", label: "Miss", value: null }],
+  };
+  const schema = chartSchemas.PieChart;
+  const bytes = toBinary(schema, contractProps("PieChart", input));
+  const wire = fromJson(schema, toJson(schema, fromBinary(schema, bytes)));
+  expect(expandProps("PieChart", wire)).toStrictEqual(input);
+});

@@ -17,6 +17,10 @@ import type { BenchmarkComparisonProps } from "../components/benchmark-compariso
 import type { ReleaseComparisonProps } from "../components/release-comparison";
 export * from "./gen/elide/components/v1/bar_pb";
 
+import { PieChartPropsSchema } from "./gen/elide/components/v1/pie_pb";
+import type { PieChartProps } from "../components/pie-chart";
+export * from "./gen/elide/components/v1/pie_pb";
+
 export const chartSchemas = {
   Chart: ChartPropsSchema,
   LineChart: LineChartPropsSchema,
@@ -26,6 +30,7 @@ export const chartSchemas = {
   BarChart: BarChartPropsSchema,
   BenchmarkComparison: BenchmarkComparisonPropsSchema,
   ReleaseComparison: ReleaseComparisonPropsSchema,
+  PieChart: PieChartPropsSchema,
 } as const;
 
 interface Props {
@@ -37,6 +42,7 @@ interface Props {
   BarChart: BarChartProps;
   BenchmarkComparison: BenchmarkComparisonProps;
   ReleaseComparison: ReleaseComparisonProps;
+  PieChart: PieChartProps;
 }
 
 type Name = keyof typeof chartSchemas;
