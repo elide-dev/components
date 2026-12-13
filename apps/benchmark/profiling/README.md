@@ -7,6 +7,7 @@ node apps/benchmark/node_modules/playwright/cli.js install chromium --only-shell
 bun run perf --primitives  # Tier 1 browser cases, per-family JS and public CSS
 bun run perf               # Also run the page scenarios and larger bundles
 bun run build --filter=@elide/ui && bun run --cwd apps/benchmark perf:ssr  # SSR smoke test
+bun run --cwd apps/benchmark perf:ssr:allocations  # After building the SSR fixtures
 ```
 
 The [performance workflow](../../../.github/workflows/performance.yml) runs this on
@@ -99,10 +100,10 @@ The new CodSpeed series include platform, CPU model and Chromium version.
 A new environment needs a main run before timings can be compared.
 
 The repository must be connected to CodSpeed. CPU, instruction counts and
-browser memory keep their native units in GitHub Actions. Chromium runs on
-`linux-amd64-bench` for main and same-repository PRs. The repository variable
-`COMPONENT_PERF_RUNNER` overrides this label. Fork PRs and manual runs on
-other refs use GitHub-hosted runners.
+browser memory keep their native units in GitHub Actions. On main and
+same-repository PRs, `COMPONENT_PERF_RUNNER` selects the Chromium runner
+(currently `linux-amd64-hwbench`, with `linux-amd64-bench` as the workflow
+fallback). Fork PRs and manual runs on other refs use GitHub-hosted runners.
 
 Instruction counts require Linux `perf`, hardware counters and permission
 to profile the renderer. Missing counters produce `n/a`. Check instruction
@@ -129,18 +130,47 @@ sequence for sustained growth. Delayed cleanup, caches and JIT activity can
 move the endpoints even with no leak.
 
 **Server rendering.** The [Tinybench suite](./ssr.mjs) renders the initial
-state of each [shared fixture](../src/primitive-fixtures.tsx) 32 times per
+state of each [shared fixture](../src/primitive-fixtures.tsx) 512 times per
 benchmark with production React on Node. Each render builds fresh elements
 and discards the HTML. Closed overlays primarily exercise their triggers.
 Compare the same primitive across commits since the fixture sizes differ.
+Longer batches reduce the effect of occasional allocator activity. Each
+series includes the batch size, OS, architecture, CPU model and Node version.
+The first main run establishes a fresh baseline for each environment.
 
 [CodSpeed memory](https://codspeed.io/docs/instruments/memory/index) tracks
 native allocations and peak resident memory in the Node process. V8 can
 reuse allocated pages across many JS objects. Browser interactions, portals
-and teardown are covered by Chromium. CI uses a dedicated GitHub-hosted Linux
-runner because the memory instrument can temporarily change host-wide swap
-and huge page settings. The local `perf:ssr` command exercises all cases
-without enabling kernel instrumentation or uploading data.
+and teardown are covered by Chromium.
+
+The CodSpeed process and local `perf:ssr` smoke test use V8's `--minor-ms`
+flag. It selects mark-sweep for the young generation to avoid variable
+native allocations from copying live objects during scavenges. Treat the
+numbers as comparisons under this collector. Production servers can have
+different peaks. Recheck the flag and repeatability on Node upgrades.
+The smoke test runs without kernel instrumentation or uploads.
+
+The SSR job summary also reports V8 bytes allocated per render. A separate
+Node process uses the default young-generation collector and reads
+[V8's cumulative allocation counter](https://nodejs.org/api/v8.html#v8getheapstatistics)
+before and after each batch. It warms up once, collects garbage before
+each sample, and reports the median and range of five batch averages.
+Fixed seeds, a fixed 32 MiB semi-space and disabled optimizing compilation
+reduce changes in GC and JIT behavior between runs. Use this to cross-check
+a CodSpeed peak change. A stable allocation rate can coexist with a higher
+peak if objects stay live longer.
+
+On main and same-repository PRs the SSR job uses `linux-amd64-ssrbench`.
+This VM has its own kernel and a separate set of physical cores from the
+Chromium VM. The memory instrument temporarily changes swap and huge page
+settings inside the guest. Fork PRs and manual runs on other refs use
+GitHub-hosted runners.
+
+When investigating an alert, check the hardware and batch size first. Repeat
+the same commit on the same runner to estimate run-to-run variation. Compare
+the range divided by the median for each primitive separately. A concurrent
+job on the same physical cores can change render times even if retired
+instruction counts barely move.
 
 ## Manual rendering profiles
 
