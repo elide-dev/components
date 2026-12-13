@@ -1,0 +1,743 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/common.proto";
+
+enum Orientation {
+  ORIENTATION_UNSPECIFIED = 0;
+  ORIENTATION_HORIZONTAL = 1;
+  ORIENTATION_VERTICAL = 2;
+}
+
+enum Align {
+  ALIGN_UNSPECIFIED = 0;
+  ALIGN_START = 1;
+  ALIGN_CENTER = 2;
+  ALIGN_END = 3;
+}
+
+enum Placement {
+  PLACEMENT_UNSPECIFIED = 0;
+  PLACEMENT_TOP = 1;
+  PLACEMENT_BOTTOM = 2;
+  PLACEMENT_LEFT = 3;
+  PLACEMENT_RIGHT = 4;
+  PLACEMENT_INLINE_START = 5;
+  PLACEMENT_INLINE_END = 6;
+}
+
+enum SheetSide {
+  SHEET_SIDE_UNSPECIFIED = 0;
+  SHEET_SIDE_TOP = 1;
+  SHEET_SIDE_BOTTOM = 2;
+  SHEET_SIDE_LEFT = 3;
+  SHEET_SIDE_RIGHT = 4;
+  SHEET_SIDE_START = 5;
+  SHEET_SIDE_END = 6;
+}
+
+enum PopoverSide {
+  POPOVER_SIDE_UNSPECIFIED = 0;
+  POPOVER_SIDE_TOP = 1;
+  POPOVER_SIDE_BOTTOM = 2;
+}
+
+enum PopoverPositioning {
+  POPOVER_POSITIONING_UNSPECIFIED = 0;
+  POPOVER_POSITIONING_AUTO = 1;
+  POPOVER_POSITIONING_FLOATING = 2;
+}
+
+enum PositionMethod {
+  POSITION_METHOD_UNSPECIFIED = 0;
+  POSITION_METHOD_ABSOLUTE = 1;
+  POSITION_METHOD_FIXED = 2;
+}
+
+enum ControlSize {
+  CONTROL_SIZE_UNSPECIFIED = 0;
+  CONTROL_SIZE_SM = 1;
+  CONTROL_SIZE_DEFAULT = 2;
+}
+
+enum TabsVariant {
+  TABS_VARIANT_UNSPECIFIED = 0;
+  TABS_VARIANT_LINE = 1;
+  TABS_VARIANT_DEFAULT = 2;
+  TABS_VARIANT_NULL = 3;
+}
+
+enum MenuVariant {
+  MENU_VARIANT_UNSPECIFIED = 0;
+  MENU_VARIANT_DEFAULT = 1;
+  MENU_VARIANT_DESTRUCTIVE = 2;
+}
+
+enum CursorAxis {
+  CURSOR_AXIS_UNSPECIFIED = 0;
+  CURSOR_AXIS_NONE = 1;
+  CURSOR_AXIS_BOTH = 2;
+  CURSOR_AXIS_X = 3;
+  CURSOR_AXIS_Y = 4;
+}
+
+enum ModalBehavior {
+  MODAL_BEHAVIOR_UNSPECIFIED = 0;
+  MODAL_BEHAVIOR_ON = 1;
+  MODAL_BEHAVIOR_OFF = 2;
+  MODAL_BEHAVIOR_TRAP_FOCUS = 3;
+}
+
+// Closed set of values for selections. An empty value is an explicit null.
+// Complex local objects are resolved by binding name, never serialized as JSON blobs.
+message ControlValue {
+  oneof content {
+    string text = 1;
+    double number = 2;
+    bool flag = 3;
+    string binding = 4;
+    ControlValueList list = 5;
+  }
+}
+message ControlValueList {
+  repeated ControlValue items = 1;
+}
+
+message SelectOption {
+  Slot label = 1 [(required_prop) = true];
+  ControlValue value = 2 [(required_prop) = true];
+}
+message SelectOptionList {
+  repeated SelectOption items = 1;
+}
+message SelectOptionMap {
+  map<string, Slot> items = 1;
+}
+message SelectOptions {
+  oneof content {
+    SelectOptionList options = 1;
+    SelectOptionMap labels = 2;
+    string binding = 3;
+  }
+}
+
+// Shared by visual containers whose only content is supplied by the host.
+message ContentProps {
+  optional string class_name = 1;
+  Slot children = 2;
+}
+
+// Named render replacements are optional. DOM props, style and refs remain on the host.
+message ContentPartProps {
+  optional string class_name = 1;
+  Slot children = 2;
+  HostReference render = 3;
+}
+
+// Defaults to horizontal.
+message SeparatorProps {
+  optional Orientation orientation = 1;
+  optional string class_name = 2;
+  HostReference render = 3;
+}
+
+// Numeric threshold in pixels. Per-edge policies are host-local.
+message ScrollEdges {
+  optional double x_start = 1;
+  optional double x_end = 2;
+  optional double y_start = 3;
+  optional double y_end = 4;
+}
+
+message ScrollThreshold {
+  oneof value {
+    double pixels = 1;
+    ScrollEdges edges = 2;
+  }
+}
+
+message ScrollAreaProps {
+  ScrollThreshold overflow_edge_threshold = 1;
+  optional string class_name = 2;
+  Slot children = 3;
+  HostReference render = 4;
+}
+
+message ScrollBarProps {
+  optional Orientation orientation = 1;
+  optional bool keep_mounted = 2;
+  optional string class_name = 3;
+  Slot children = 4;
+  HostReference render = 5;
+}
+
+message NativeSelectProps {
+  optional string name = 1;
+  optional string id = 2;
+  optional string form = 3;
+  optional bool disabled = 4;
+  optional bool multiple = 5;
+  optional bool required = 6;
+  optional uint32 size = 7;
+  FormValue value = 8;
+  FormValue default_value = 9;
+  HostBinding on_change = 10;
+  optional string class_name = 11;
+  Slot children = 12;
+}
+
+// Omit checked for local state. Explicit false is controlled.
+message SwitchProps {
+  optional string id = 1;
+  optional string name = 2;
+  optional string form = 3;
+  optional string value = 4;
+  optional string unchecked_value = 5;
+  optional bool checked = 6;
+  optional bool default_checked = 7;
+  optional bool read_only = 8;
+  optional bool required = 9;
+  optional bool disabled = 10;
+  optional bool native_button = 11;
+  optional ControlSize size = 12;
+  HostBinding on_checked_change = 13;
+  optional string class_name = 14;
+  HostReference render = 15;
+}
+
+message TabsProps {
+  ControlValue value = 1;
+  ControlValue default_value = 2;
+  optional Orientation orientation = 3;
+  HostBinding on_value_change = 4;
+  optional string class_name = 5;
+  Slot children = 6;
+  HostReference render = 7;
+}
+
+message TabsListProps {
+  optional bool activate_on_focus = 1;
+  optional bool loop_focus = 2;
+  optional TabsVariant variant = 3;
+  optional string class_name = 4;
+  Slot children = 5;
+  HostReference render = 6;
+}
+
+message TabsContentProps {
+  ControlValue value = 1 [(required_prop) = true];
+  optional bool keep_mounted = 2;
+  optional string class_name = 3;
+  Slot children = 4;
+  HostReference render = 5;
+}
+
+message TabsTriggerProps {
+  ControlValue value = 1 [(required_prop) = true];
+  optional bool disabled = 2;
+  optional bool native_button = 3;
+  optional string class_name = 4;
+  Slot children = 5;
+  HostReference render = 6;
+}
+
+message AccordionProps {
+  ControlValueList value = 1;
+  ControlValueList default_value = 2;
+  optional bool disabled = 3;
+  optional bool multiple = 4;
+  optional bool hidden_until_found = 5;
+  optional bool keep_mounted = 6;
+  optional bool loop_focus = 7;
+  optional Orientation orientation = 8;
+  HostBinding on_value_change = 9;
+  optional string class_name = 10;
+  Slot children = 11;
+  HostReference render = 12;
+}
+
+message AccordionItemProps {
+  ControlValue value = 1;
+  optional bool disabled = 2;
+  HostBinding on_open_change = 3;
+  optional string class_name = 4;
+  Slot children = 5;
+  HostReference render = 6;
+}
+
+message AccordionContentProps {
+  optional bool hidden_until_found = 1;
+  optional bool keep_mounted = 2;
+  optional string class_name = 3;
+  Slot children = 4;
+  HostReference render = 5;
+}
+
+// The host supplies the click handler.
+message ActionPartProps {
+  optional bool native_button = 1;
+  HostBinding on_click = 2;
+  optional string class_name = 3;
+  Slot children = 4;
+  HostReference render = 5;
+}
+
+// Selections can be scalar, multiple or bound to named domain objects.
+message SelectProps {
+  optional string name = 1;
+  optional string id = 2;
+  optional string form = 3;
+  optional string auto_complete = 4;
+  optional bool required = 5;
+  optional bool read_only = 6;
+  optional bool disabled = 7;
+  optional bool multiple = 8;
+  optional bool highlight_item_on_hover = 9;
+  optional bool default_open = 10;
+  optional bool open = 11;
+  optional bool modal = 12;
+  SelectOptions items = 13;
+  ControlValue value = 14;
+  ControlValue default_value = 15;
+  HostBinding on_open_change = 16;
+  HostBinding on_open_change_complete = 17;
+  HostBinding on_value_change = 18;
+  HostBinding item_to_string_label = 19;
+  HostBinding item_to_string_value = 20;
+  HostBinding is_item_equal_to_value = 21;
+  Slot children = 22;
+}
+
+message SelectContentProps {
+  optional Placement side = 1;
+  optional double side_offset = 2;
+  optional Align align = 3;
+  optional double align_offset = 4;
+  optional bool align_item_with_trigger = 5;
+  optional bool final_focus = 6;
+  optional string class_name = 7;
+  Slot children = 8;
+  HostReference render = 9;
+}
+
+message SelectItemProps {
+  ControlValue value = 1;
+  optional bool disabled = 2;
+  optional string label = 3;
+  optional bool native_button = 4;
+  optional string class_name = 5;
+  Slot children = 6;
+  HostReference render = 7;
+}
+
+// Shared by both directions.
+message SelectScrollProps {
+  optional bool keep_mounted = 1;
+  optional string class_name = 2;
+  Slot children = 3;
+  HostReference render = 4;
+}
+
+message SelectTriggerProps {
+  optional bool disabled = 1;
+  optional bool native_button = 2;
+  optional ControlSize size = 3;
+  optional string class_name = 4;
+  Slot children = 5;
+  HostReference render = 6;
+}
+
+message SelectValueProps {
+  Slot placeholder = 1;
+  optional string class_name = 2;
+  Slot children = 3;
+  HostReference render = 4;
+}
+
+// Omit open for local state. Modal behavior accepts true, false or trap-focus.
+message DialogProps {
+  optional bool open = 1;
+  optional bool default_open = 2;
+  HostBinding on_open_change = 3;
+  HostBinding on_open_change_complete = 4;
+  NullableString trigger_id = 5;
+  NullableString default_trigger_id = 6;
+  Slot children = 7;
+  optional ModalBehavior modal = 8;
+  optional bool disable_pointer_dismissal = 9;
+}
+
+// The target handle remains on the host.
+message DialogTriggerProps {
+  optional string id = 1;
+  optional bool native_button = 2;
+  ControlValue payload = 3;
+  optional string class_name = 4;
+  Slot children = 5;
+  HostReference render = 6;
+}
+
+message DialogContentProps {
+  optional bool initial_focus = 1;
+  optional bool final_focus = 2;
+  optional bool show_close_button = 3;
+  optional string class_name = 4;
+  Slot children = 5;
+  HostReference render = 6;
+}
+
+message SheetContentProps {
+  optional bool initial_focus = 1;
+  optional bool final_focus = 2;
+  optional bool show_close_button = 3;
+  optional SheetSide side = 4;
+  optional string class_name = 5;
+  Slot children = 6;
+  HostReference render = 7;
+}
+
+message DialogFooterProps {
+  optional bool show_close_button = 1;
+  optional string class_name = 2;
+  Slot children = 3;
+}
+
+message DialogOverlayProps {
+  optional bool force_render = 1;
+  optional string class_name = 2;
+  Slot children = 3;
+  HostReference render = 4;
+}
+
+// The mount container stays on the host.
+message OverlayPortalProps {
+  optional bool keep_mounted = 1;
+  Slot children = 2;
+  optional string class_name = 3;
+  HostReference render = 4;
+}
+
+message PopoverProps {
+  optional bool open = 1;
+  optional bool default_open = 2;
+  HostBinding on_open_change = 3;
+  HostBinding on_open_change_complete = 4;
+  NullableString trigger_id = 5;
+  NullableString default_trigger_id = 6;
+  Slot children = 7;
+  optional ModalBehavior modal = 8;
+}
+
+message PopoverTriggerProps {
+  optional bool native_button = 1;
+  optional string id = 2;
+  ControlValue payload = 3;
+  optional bool open_on_hover = 4;
+  optional double delay = 5;
+  optional double close_delay = 6;
+  optional string class_name = 7;
+  Slot children = 8;
+  HostReference render = 9;
+}
+
+// Offsets are in pixels. Focus targets and placement callbacks stay local.
+message PopoverContentProps {
+  optional Align align = 1;
+  optional double align_offset = 2;
+  optional Placement side = 3;
+  optional double side_offset = 4;
+  optional bool initial_focus = 5;
+  optional bool final_focus = 6;
+  optional string class_name = 7;
+  Slot children = 8;
+  HostReference render = 9;
+}
+
+message AnchoredPopoverProps {
+  HostReference trigger = 1 [(required_prop) = true];
+  Slot title = 2 [(required_prop) = true];
+  Slot description = 3;
+  Slot children = 4;
+  optional bool open = 5;
+  optional bool default_open = 6;
+  HostBinding on_open_change = 7;
+  optional string class_name = 8;
+  optional PopoverSide side = 9;
+  optional double side_offset = 10;
+  optional PopoverPositioning positioning = 11;
+  optional string close_label = 12;
+}
+
+message TooltipProps {
+  optional bool open = 1;
+  optional bool default_open = 2;
+  HostBinding on_open_change = 3;
+  HostBinding on_open_change_complete = 4;
+  NullableString trigger_id = 5;
+  NullableString default_trigger_id = 6;
+  Slot children = 7;
+  optional bool disable_hoverable_popup = 8;
+  optional CursorAxis track_cursor_axis = 9;
+  optional bool disabled = 10;
+}
+
+message TooltipTriggerProps {
+  optional double delay = 1;
+  optional double close_delay = 2;
+  optional bool disabled = 3;
+  optional bool close_on_click = 4;
+  ControlValue payload = 5;
+  optional string class_name = 6;
+  Slot children = 7;
+  HostReference render = 8;
+}
+
+message TooltipContentProps {
+  optional Align align = 1;
+  optional double align_offset = 2;
+  optional Placement side = 3;
+  optional double side_offset = 4;
+  optional string class_name = 5;
+  Slot children = 6;
+  HostReference render = 7;
+}
+
+// Delays and timeout are milliseconds.
+message TooltipProviderProps {
+  optional double delay = 1;
+  optional double close_delay = 2;
+  optional double timeout = 3;
+  Slot children = 4;
+}
+
+message DropdownMenuProps {
+  optional bool open = 1;
+  optional bool default_open = 2;
+  HostBinding on_open_change = 3;
+  HostBinding on_open_change_complete = 4;
+  NullableString trigger_id = 5;
+  NullableString default_trigger_id = 6;
+  Slot children = 7;
+  optional bool loop_focus = 8;
+  optional bool highlight_item_on_hover = 9;
+  HostBinding on_item_highlighted = 10;
+  optional Orientation orientation = 11;
+  optional bool disabled = 12;
+  optional bool close_parent_on_esc = 13;
+  optional bool modal = 14;
+}
+
+message DropdownMenuSubProps {
+  optional bool open = 1;
+  optional bool default_open = 2;
+  HostBinding on_open_change = 3;
+  HostBinding on_open_change_complete = 4;
+  Slot children = 5;
+  optional bool loop_focus = 6;
+  optional bool highlight_item_on_hover = 7;
+  HostBinding on_item_highlighted = 8;
+  optional Orientation orientation = 9;
+  optional bool disabled = 10;
+  optional bool close_parent_on_esc = 11;
+}
+
+message DropdownMenuTriggerProps {
+  optional double delay = 1;
+  optional double close_delay = 2;
+  optional bool disabled = 3;
+  optional bool open_on_hover = 4;
+  ControlValue payload = 5;
+  optional bool native_button = 6;
+  optional string class_name = 7;
+  Slot children = 8;
+  HostReference render = 9;
+}
+
+message DropdownMenuSubTriggerProps {
+  optional double delay = 1;
+  optional double close_delay = 2;
+  optional bool disabled = 3;
+  optional bool open_on_hover = 4;
+  optional string id = 5;
+  optional string label = 6;
+  optional bool native_button = 7;
+  optional bool inset = 8;
+  HostBinding on_click = 9;
+  optional string class_name = 10;
+  Slot children = 11;
+  HostReference render = 12;
+}
+
+// Shared by top-level menus and submenus.
+message DropdownMenuContentProps {
+  optional Align align = 1;
+  optional double align_offset = 2;
+  optional Placement side = 3;
+  optional double side_offset = 4;
+  optional string id = 5;
+  optional bool final_focus = 6;
+  optional string class_name = 7;
+  Slot children = 8;
+  HostReference render = 9;
+}
+
+message DropdownMenuItemProps {
+  optional string id = 1;
+  optional bool disabled = 2;
+  optional string label = 3;
+  optional bool close_on_click = 4;
+  optional bool native_button = 5;
+  optional bool inset = 6;
+  HostBinding on_click = 7;
+  optional MenuVariant variant = 8;
+  optional string class_name = 9;
+  Slot children = 10;
+  HostReference render = 11;
+}
+
+message DropdownMenuRadioItemProps {
+  optional string id = 1;
+  optional bool disabled = 2;
+  optional string label = 3;
+  optional bool close_on_click = 4;
+  optional bool native_button = 5;
+  optional bool inset = 6;
+  HostBinding on_click = 7;
+  ControlValue value = 8 [(required_prop) = true];
+  optional string class_name = 9;
+  Slot children = 10;
+  HostReference render = 11;
+}
+
+message DropdownMenuCheckboxItemProps {
+  optional string id = 1;
+  optional bool disabled = 2;
+  optional string label = 3;
+  optional bool close_on_click = 4;
+  optional bool native_button = 5;
+  optional bool inset = 6;
+  HostBinding on_click = 7;
+  optional bool checked = 8;
+  optional bool default_checked = 9;
+  HostBinding on_checked_change = 10;
+  optional string class_name = 11;
+  Slot children = 12;
+  HostReference render = 13;
+}
+
+message DropdownMenuRadioGroupProps {
+  ControlValue value = 1;
+  ControlValue default_value = 2;
+  optional bool disabled = 3;
+  HostBinding on_value_change = 4;
+  optional string class_name = 5;
+  Slot children = 6;
+  HostReference render = 7;
+}
+
+message DropdownMenuLabelProps {
+  optional bool inset = 1;
+  optional string class_name = 2;
+  Slot children = 3;
+  HostReference render = 4;
+}
+
+message NavigationMenuProps {
+  optional double delay = 1;
+  optional double close_delay = 2;
+  HostBinding on_open_change_complete = 3;
+  ControlValue value = 4;
+  ControlValue default_value = 5;
+  HostBinding on_value_change = 6;
+  optional Orientation orientation = 7;
+  optional Align align = 8;
+  optional string class_name = 9;
+  Slot children = 10;
+  HostReference render = 11;
+}
+
+message NavigationMenuContentProps {
+  optional bool keep_mounted = 1;
+  optional string class_name = 2;
+  Slot children = 3;
+  HostReference render = 4;
+}
+
+message NavigationMenuItemProps {
+  ControlValue value = 1;
+  optional string class_name = 2;
+  Slot children = 3;
+  HostReference render = 4;
+}
+
+message NavigationMenuLinkProps {
+  optional string href = 1;
+  optional bool active = 2;
+  optional bool close_on_click = 3;
+  optional string class_name = 4;
+  Slot children = 5;
+  HostReference render = 6;
+}
+
+// Anchor elements, collision policies and offset functions remain on the host.
+enum CollisionStrategy {
+  COLLISION_STRATEGY_UNSPECIFIED = 0;
+  COLLISION_STRATEGY_FLIP = 1;
+  COLLISION_STRATEGY_SHIFT = 2;
+  COLLISION_STRATEGY_NONE = 3;
+}
+
+enum FallbackAxisSide {
+  FALLBACK_AXIS_SIDE_UNSPECIFIED = 0;
+  FALLBACK_AXIS_SIDE_START = 1;
+  FALLBACK_AXIS_SIDE_END = 2;
+  FALLBACK_AXIS_SIDE_NONE = 3;
+}
+
+// When the side shifts, the alignment can shift or stay fixed.
+message CollisionAvoidance {
+  optional CollisionStrategy side = 1;
+  optional CollisionStrategy align = 2;
+  optional FallbackAxisSide fallback_axis_side = 3;
+}
+
+message EdgePadding {
+  optional double top = 1;
+  optional double right = 2;
+  optional double bottom = 3;
+  optional double left = 4;
+}
+
+// Distances from the collision boundary in CSS pixels.
+message CollisionPadding {
+  oneof value {
+    double pixels = 1;
+    EdgePadding edges = 2;
+  }
+}
+
+// DOM anchors and the collision boundary belong to the host.
+message NavigationMenuPositionerProps {
+  optional Align align = 1;
+  optional double align_offset = 2;
+  optional Placement side = 3;
+  optional double side_offset = 4;
+  optional PositionMethod position_method = 5;
+  optional bool sticky = 6;
+  optional double arrow_padding = 7;
+  optional bool disable_anchor_tracking = 8;
+  optional string class_name = 9;
+  Slot children = 10;
+  HostReference render = 11;
+  CollisionAvoidance collision_avoidance = 12;
+  CollisionPadding collision_padding = 13;
+}
+
+message NavigationMenuTriggerProps {
+  optional bool disabled = 1;
+  optional bool native_button = 2;
+  optional string class_name = 3;
+  Slot children = 4;
+  HostReference render = 5;
+}

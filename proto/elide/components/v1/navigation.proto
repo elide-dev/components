@@ -1,0 +1,350 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/common.proto";
+
+// App navigation and section tabs share ordered links keyed by href.
+// The host selects the current route and keeps refs and DOM attributes local.
+message NavLink {
+  string label = 1;
+  string href = 2;
+  optional bool active = 3;
+}
+
+message AppNavProps {
+  repeated NavLink links = 1;
+  // The built-in brand lockup is used when omitted.
+  Slot logo = 2;
+  optional string search_placeholder = 3;
+  // Display label, defaulting to the current locale in uppercase.
+  optional string locale = 4;
+  // Defaults to /install.
+  optional string install_href = 5;
+  // Defaults to /changelog.
+  optional string changelog_href = 6;
+  HostBinding on_search_click = 7;
+  HostBinding on_theme_toggle = 8;
+  HostBinding on_locale_click = 9;
+  optional string class_name = 10;
+}
+
+message BreadcrumbSegment {
+  string label = 1;
+  optional string href = 2;
+}
+
+message BreadcrumbsProps {
+  // Ancestors precede the current page. The final label is always plain text.
+  repeated BreadcrumbSegment segments = 1;
+  optional string class_name = 2;
+}
+
+message PageFooterNavLink {
+  string label = 1;
+  string href = 2;
+}
+
+// Either direction can be absent at the edge of a section.
+message PageFooterNavProps {
+  PageFooterNavLink prev = 1;
+  PageFooterNavLink next = 2;
+  optional string class_name = 3;
+}
+
+enum SectionVersionStatus {
+  SECTION_VERSION_STATUS_UNSPECIFIED = 0;
+  SECTION_VERSION_STATUS_OK = 1;
+  SECTION_VERSION_STATUS_BETA = 2;
+  SECTION_VERSION_STATUS_WARN = 3;
+}
+
+message SectionTabsVersion {
+  string label = 1;
+  // Defaults to ok.
+  optional SectionVersionStatus status = 2;
+}
+
+message SectionTabsProps {
+  repeated NavLink items = 1;
+  SectionTabsVersion version = 2;
+  // Receives the selected href and takes over navigation from the anchor.
+  HostBinding on_select = 3;
+  optional string class_name = 4;
+}
+
+message SidebarSection {
+  string id = 1;
+  string title = 2;
+  optional string subtitle = 3;
+  Slot icon = 4;
+}
+
+message SectionSwitcherProps {
+  repeated SidebarSection sections = 1;
+  // The trigger shows the first section when this ID is unknown.
+  string active_id = 2;
+  // Receives the chosen section ID.
+  HostBinding on_section_change = 3;
+  optional string class_name = 4;
+}
+
+message SidebarItemProps {
+  string label = 1;
+  optional string href = 2;
+  optional bool active = 3;
+  optional bool external = 4;
+  // Disables navigation even if a destination was supplied.
+  optional bool coming_soon = 5;
+  HostBinding on_select = 6;
+}
+
+message SidebarGroupProps {
+  string label = 1;
+  repeated SidebarItemProps items = 2;
+  optional string class_name = 3;
+}
+
+// A group nested in Sidebar accepts only label and items.
+message SidebarGroup {
+  string label = 1;
+  repeated SidebarItemProps items = 2;
+}
+
+message SidebarProps {
+  repeated SidebarSection sections = 1;
+  string active_section_id = 2;
+  // Receives the chosen section ID.
+  HostBinding on_section_change = 3;
+  repeated SidebarGroup groups = 4;
+  optional string class_name = 5;
+}
+
+message MobileNavItem {
+  string label = 1;
+  optional string href = 2;
+  optional bool active = 3;
+}
+
+message MobileNavGroup {
+  string label = 1;
+  repeated MobileNavItem items = 2;
+}
+
+message MobileNavSection {
+  string title = 1;
+  optional string subtitle = 2;
+  Slot icon = 3;
+}
+
+message MobileNavProps {
+  repeated MobileNavGroup groups = 1;
+  MobileNavSection section = 2;
+  Slot logo = 3;
+  HostBinding on_search = 4;
+  optional string changelog_href = 5;
+  optional string search_placeholder = 6;
+  // Omit for local drawer state, initially closed.
+  optional bool open = 7;
+  // Receives the requested open state.
+  HostBinding on_open_change = 8;
+  Slot children = 9;
+  optional string class_name = 10;
+}
+
+message TocDate {
+  // Localized label and corresponding ISO date for a release.
+  string label = 1;
+  string date_time = 2;
+}
+
+message TocItem {
+  // DOM target ID without a leading hash.
+  string id = 1;
+  string label = 2;
+  // Indentation level, starting at zero.
+  optional uint32 depth = 3;
+  TocDate date = 4;
+}
+
+enum TocVariant {
+  TOC_VARIANT_UNSPECIFIED = 0;
+  TOC_VARIANT_DEFAULT = 1;
+  TOC_VARIANT_MONO = 2;
+  TOC_VARIANT_RELEASE = 3;
+  TOC_VARIANT_TOUR = 4;
+}
+
+enum TocActivation {
+  TOC_ACTIVATION_UNSPECIFIED = 0;
+  TOC_ACTIVATION_HEADING = 1;
+  TOC_ACTIVATION_SECTION = 2;
+}
+
+message TableOfContentsProps {
+  repeated TocItem items = 1;
+  // Omit for scroll tracking. An empty message selects no target.
+  NullableString active_id = 2;
+  optional TocVariant variant = 3;
+  // Heading by default. Tours always track section bounds.
+  optional TocActivation activation = 4;
+  optional string title = 5;
+  // Receives the target ID.
+  HostBinding on_select = 6;
+  // CSS pixels from the viewport top. Defaults to 96.
+  optional double activation_offset = 7;
+  optional string class_name = 8;
+}
+
+message CommandItem {
+  string id = 1;
+  Slot title = 2 [(required_prop) = true];
+  optional string subtitle = 3;
+  Slot icon = 4;
+  // Supply searchable text for a rich title. Defaults to the plain title.
+  optional string keywords = 5;
+  HostBinding on_select = 6;
+}
+
+message CommandGroup {
+  string heading = 1;
+  repeated CommandItem items = 2;
+}
+
+message CommandPaletteProps {
+  optional bool open = 1;
+  // Receives the requested open state.
+  HostBinding on_open_change = 2;
+  repeated CommandGroup groups = 3;
+  optional string placeholder = 4;
+  optional string empty_message = 5;
+  // Local filtering defaults to true.
+  optional bool filter = 6;
+}
+
+enum AiAssistant {
+  AI_ASSISTANT_UNSPECIFIED = 0;
+  AI_ASSISTANT_CLAUDE = 1;
+  AI_ASSISTANT_CHATGPT = 2;
+}
+
+message AiActionItem {
+  string label = 1;
+  optional string href = 2;
+  optional AiAssistant assistant = 3;
+  // Overrides the assistant's leading mark.
+  Slot mark = 4;
+  // Overrides the trailing external-link icon.
+  Slot icon = 5;
+  optional bool external = 6;
+  HostBinding on_click = 7;
+}
+
+message AiActionList {
+  repeated AiActionItem items = 1;
+}
+
+message AiActionsProps {
+  Slot title = 1;
+  // Supplying nonempty Markdown enables the copy action.
+  optional string markdown = 2;
+  AiActionList actions = 3;
+  optional string class_name = 4;
+}
+
+enum ApiStatus {
+  API_STATUS_UNSPECIFIED = 0;
+  API_STATUS_IMPLEMENTED = 1;
+  API_STATUS_SUPPORTED = 2;
+  API_STATUS_PARTIAL = 3;
+  API_STATUS_MISSING = 4;
+  API_STATUS_PLANNED = 5;
+}
+
+message ParamRowProps {
+  string name = 1;
+  string type = 2;
+  Slot description = 3;
+  optional string class_name = 4;
+}
+
+message ParamRowList {
+  repeated ParamRowProps items = 1;
+}
+
+message ApiMethodProps {
+  // A plain signature automatically emphasizes the method name.
+  Slot signature = 1 [(required_prop) = true];
+  optional ApiStatus status = 2;
+  Slot description = 3;
+  ParamRowList params = 4;
+  Slot example = 5;
+  // Stable target for a table of contents or deep link.
+  optional string anchor_id = 6;
+  optional string class_name = 7;
+}
+
+message FeatureCardProps {
+  Slot title = 1 [(required_prop) = true];
+  Slot description = 2;
+  optional string href = 3;
+  Slot icon = 4;
+  Slot badge = 5;
+  optional bool external = 6;
+  // Supports a host-controlled action even when href is absent.
+  HostBinding on_select = 7;
+  optional string class_name = 8;
+}
+
+message Stat {
+  Slot value = 1 [(required_prop) = true];
+  string label = 2;
+  optional bool emphasis = 3;
+}
+
+message StatStripProps {
+  repeated Stat stats = 1;
+  // Maximum columns before wrapping. Defaults to the number of stats.
+  optional uint32 columns = 2;
+  optional string class_name = 3;
+}
+
+enum SupportStatus {
+  SUPPORT_STATUS_UNSPECIFIED = 0;
+  SUPPORT_STATUS_YES = 1;
+  SUPPORT_STATUS_NO = 2;
+  SUPPORT_STATUS_PARTIAL = 3;
+}
+
+message SupportRow {
+  Slot method = 1 [(required_prop) = true];
+  SupportStatus status = 2;
+  Slot notes = 3;
+}
+
+enum SupportAlignment {
+  SUPPORT_ALIGNMENT_UNSPECIFIED = 0;
+  SUPPORT_ALIGNMENT_START = 1;
+  SUPPORT_ALIGNMENT_LEFT = 2;
+  SUPPORT_ALIGNMENT_CENTER = 3;
+}
+
+message SupportMatrixColumn {
+  string key = 1;
+  string label = 2;
+  // Start follows the reading direction. Left is always physical.
+  optional SupportAlignment align = 3;
+}
+
+message SupportMatrixColumnList {
+  repeated SupportMatrixColumn items = 1;
+}
+
+message SupportMatrixProps {
+  // Omit for the localized method, status and notes headings.
+  SupportMatrixColumnList columns = 1;
+  repeated SupportRow rows = 2;
+  // Accessible table name, localized by default.
+  optional string caption = 3;
+  optional string class_name = 4;
+}

@@ -46,6 +46,10 @@
       "types": "./dist/elements/logo.d.ts",
       "import": "./dist/elements/logo.js"
     },
+    "./proto": {
+      "types": "./dist/contracts/index.d.ts",
+      "import": "./dist/contracts/index.js"
+    },
     "./chart-proto": {
       "types": "./dist/charts/proto.d.ts",
       "import": "./dist/charts/proto.js"
@@ -57,10 +61,12 @@
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx",
     "!src/stories",
+    "!src/contracts/test-helpers.ts",
     "!src/test-setup.ts"
   ],
   "scripts": {
-    "build": "tsup && node scripts/catalog.mjs",
+    "build": "tsup && node scripts/catalog.mjs && bun run contracts:check",
+    "contracts:check": "tsc --ignoreConfig --noEmit --strict --target esnext --module nodenext --jsx react-jsx test/contracts.mts",
     "dev": "tsup --watch",
     "lint": "eslint src && bun run i18n:check",
     "test": "vitest run",

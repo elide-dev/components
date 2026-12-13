@@ -173,6 +173,11 @@ and matching HTML tag. Discover names in `@elide/ui/components.json` and read
 use `@elide/elements/custom-elements.json`. Check the TypeScript declarations
 for overloads and inherited attributes.
 
+To read or save component props, use [the Protobuf and typed JSON API](./proto/README.md)
+at `@elide/ui/proto`. Each catalog record includes the message's `typeName` and
+a `hostOnly` list for props supplied locally. The `elements` index in
+`components.json` maps custom element tags to their property messages.
+
 With Storybook running, [`.mcp.json`](./.mcp.json) connects compatible clients to
 [Storybook MCP](./apps/storybook/MCP.md) at `http://localhost:6006/mcp`.
 Try this with the [component discovery skill](./.agents/skills/elide-components/SKILL.md).

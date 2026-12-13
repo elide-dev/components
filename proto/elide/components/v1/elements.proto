@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/code.proto";
+import "elide/components/v1/presentation.proto";
+
+// Custom element properties. Omit fields to leave initial values alone.
+// Slotted DOM, events and element methods belong to the browser host.
+// Empty label and unchecked flags by default. Omit value to let the browser select the first option.
+message SelectElementProps {
+  optional string label = 1;
+  optional string value = 2;
+  optional bool required = 3;
+  optional bool disabled = 4;
+}
+
+// Defaults to the full gradient SVG, unlinked with accessible label "Elide".
+message LogoElementProps {
+  optional LogoForm form = 1;
+  optional LogoVariant variant = 2;
+  optional LogoFormat format = 3;
+  optional bool linked = 4;
+  // Height in CSS pixels. Omit for the intrinsic height.
+  optional double height = 5;
+  optional string accessible_label = 6;
+  optional bool decorative = 7;
+  optional string asset_base = 8;
+}
+
+// Defaults to an empty command with a "$" prompt and a "Copy command" button.
+message CopyCommandElementProps {
+  optional string command = 1;
+  optional string prompt = 2;
+  optional string label = 3;
+  optional string success = 4;
+  optional string failure = 5;
+}
+
+// eld-code-block and eld-terminal share the same input properties.
+// Default labels are "Code" and "Terminal" respectively. Lines are property-only.
+message CodeElementProps {
+  optional string label = 1;
+  optional string source = 2;
+  CodeLineList lines = 3;
+}
+
+// Defaults to "Terminal recording" with Play, Pause and Restart controls.
+// Lines and parsed casts are property-only. Cast event times use seconds.
+message PlaybackElementProps {
+  optional string label = 1;
+  optional string source = 2;
+  CodeLineList lines = 3;
+  Cast cast = 4;
+  optional string play_label = 5;
+  optional string pause_label = 6;
+  optional string restart_label = 7;
+}

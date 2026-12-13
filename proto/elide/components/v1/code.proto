@@ -1,0 +1,669 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/common.proto";
+
+// Source, tokenized lines and transcript text are separate inputs. Hosts can
+// send raw source alone or include precomputed tokens for offline rendering.
+enum CodeChrome {
+  CODE_CHROME_UNSPECIFIED = 0;
+  CODE_CHROME_AUTO = 1;
+  CODE_CHROME_MAC = 2;
+  CODE_CHROME_WINDOWS = 3;
+  CODE_CHROME_LINUX = 4;
+  CODE_CHROME_NONE = 5;
+}
+
+enum CodeVariant {
+  CODE_VARIANT_UNSPECIFIED = 0;
+  CODE_VARIANT_EDITOR = 1;
+  CODE_VARIANT_TERMINAL = 2;
+}
+
+enum CodeWrap {
+  CODE_WRAP_UNSPECIFIED = 0;
+  CODE_WRAP_OFF = 1;
+  CODE_WRAP_ON = 2;
+  CODE_WRAP_TOGGLE = 3;
+}
+
+enum CodeSurfaceTone {
+  CODE_SURFACE_TONE_UNSPECIFIED = 0;
+  CODE_SURFACE_TONE_ADAPTIVE = 1;
+  CODE_SURFACE_TONE_DARK = 2;
+}
+
+message CodeSurfaceProps {
+  optional bool raised = 1;
+  optional CodeChrome chrome = 2;
+  optional CodeSurfaceTone tone = 3;
+  Slot children = 4;
+  optional string class_name = 5;
+}
+
+message CodeSurfaceBadgeProps {
+  Slot children = 1 [(required_prop) = true];
+}
+
+message CodeSurfaceTitleBarProps {
+  Slot title = 1;
+  Slot actions = 2;
+  optional CodeChrome chrome = 3;
+  optional string class_name = 4;
+}
+
+// A group or sample can refer to its composed panels by a local slot name.
+message CodeGroupProps {
+  Slot children = 1 [(required_prop) = true];
+  optional string sync_key = 2;
+  StringList labels = 3;
+  optional string default_value = 4;
+  optional string class_name = 5;
+}
+
+enum CodeSampleLayout {
+  CODE_SAMPLE_LAYOUT_UNSPECIFIED = 0;
+  CODE_SAMPLE_LAYOUT_BELOW = 1;
+  CODE_SAMPLE_LAYOUT_BESIDE = 2;
+  CODE_SAMPLE_LAYOUT_TABS = 3;
+}
+
+message CodeSampleProps {
+  optional CodeSampleLayout layout = 1;
+  StringList labels = 2;
+  Slot children = 3;
+  optional string class_name = 4;
+}
+
+message TokenStyle {
+  optional string color = 1;
+  optional string background = 2;
+  optional bool bold = 3;
+  optional bool dim = 4;
+  optional bool italic = 5;
+  optional bool underline = 6;
+  optional bool strike = 7;
+  optional bool hidden = 8;
+  optional string class_name = 9;
+}
+
+message CodeToken {
+  string text = 1;
+  // VT cell offset and advance for positioned recording snapshots.
+  optional uint32 column = 2;
+  optional uint32 columns = 3;
+  TokenStyle style = 4;
+  optional bool cursor = 5;
+  optional string href = 6;
+}
+
+enum TerminalLineKind {
+  TERMINAL_LINE_KIND_UNSPECIFIED = 0;
+  TERMINAL_LINE_KIND_COMMAND = 1;
+  TERMINAL_LINE_KIND_OUTPUT = 2;
+  TERMINAL_LINE_KIND_COMMENT = 3;
+}
+
+message CodeLine {
+  repeated CodeToken tokens = 1;
+  optional uint32 number = 2;
+  optional TerminalLineKind kind = 3;
+  optional string prompt = 4;
+  optional string cwd = 5;
+  optional int32 exit_code = 6;
+}
+
+message CodeLineList {
+  repeated CodeLine items = 1;
+}
+
+// Source lines and ranges are 1-based and inclusive.
+message CodeLineRange {
+  uint32 start = 1;
+  uint32 end = 2;
+}
+
+message CodeTarget {
+  oneof choice {
+    uint32 line = 1;
+    CodeLineRange range = 2;
+  }
+}
+
+message CodeLineNumberList {
+  repeated uint32 items = 1;
+}
+
+message CodeHighlight {
+  oneof choice {
+    // A compact range expression such as "1,3-5".
+    string ranges = 1;
+    CodeLineNumberList lines = 2;
+  }
+}
+
+message CodeLineLinks {
+  oneof choice {
+    bool enabled = 1;
+    string prefix = 2;
+  }
+}
+
+enum CodeDecorationTone {
+  CODE_DECORATION_TONE_UNSPECIFIED = 0;
+  CODE_DECORATION_TONE_INFO = 1;
+  CODE_DECORATION_TONE_SUCCESS = 2;
+  CODE_DECORATION_TONE_WARNING = 3;
+  CODE_DECORATION_TONE_DANGER = 4;
+  CODE_DECORATION_TONE_INSIGHT = 5;
+}
+
+enum LineDecorationKind {
+  LINE_DECORATION_KIND_UNSPECIFIED = 0;
+  LINE_DECORATION_KIND_HIGHLIGHT = 1;
+  LINE_DECORATION_KIND_ADD = 2;
+  LINE_DECORATION_KIND_REMOVE = 3;
+  LINE_DECORATION_KIND_FOCUS = 4;
+  LINE_DECORATION_KIND_WARNING = 5;
+  LINE_DECORATION_KIND_ERROR = 6;
+  LINE_DECORATION_KIND_FOLD = 7;
+  LINE_DECORATION_KIND_CURSOR = 8;
+  LINE_DECORATION_KIND_FLASH = 9;
+  LINE_DECORATION_KIND_BREAKPOINT = 10;
+  LINE_DECORATION_KIND_BREAKPOINT_HIT = 11;
+}
+
+// Decoration metadata can transport scalar values. Richer host objects stay local.
+message CodeDatum {
+  oneof choice {
+    string text = 1;
+    double number = 2;
+    bool flag = 3;
+  }
+}
+
+message CodeMetadataMap {
+  map<string, CodeDatum> items = 1;
+}
+
+message LineDecoration {
+  CodeTarget line = 1 [(required_prop) = true];
+  LineDecorationKind kind = 2;
+  optional CodeDecorationTone tone = 3;
+  optional string label = 4;
+  CodeMetadataMap data = 5;
+}
+
+message LineDecorationList {
+  repeated LineDecoration items = 1;
+}
+
+enum InlineDecorationKind {
+  INLINE_DECORATION_KIND_UNSPECIFIED = 0;
+  INLINE_DECORATION_KIND_MARK = 1;
+  INLINE_DECORATION_KIND_HOVER = 2;
+  INLINE_DECORATION_KIND_LINK = 3;
+  INLINE_DECORATION_KIND_ANNOTATION = 4;
+  INLINE_DECORATION_KIND_FLASH = 5;
+}
+
+message InlineDecoration {
+  uint32 line = 1;
+  // Zero-based columns within the source line. The end is exclusive.
+  uint32 start = 2;
+  uint32 end = 3;
+  InlineDecorationKind kind = 4;
+  optional CodeDecorationTone tone = 5;
+  CodeDatum payload = 6;
+}
+
+message InlineDecorationList {
+  repeated InlineDecoration items = 1;
+}
+
+message BranchCoverage {
+  uint32 covered = 1;
+  uint32 total = 2;
+}
+
+message CoverageLine {
+  uint32 hits = 1;
+  BranchCoverage branches = 2;
+}
+
+message CodeCoverageMap {
+  map<uint32, CoverageLine> items = 1;
+}
+
+message ProfileLine {
+  double self = 1;
+  double total = 2;
+}
+
+message CodeProfile {
+  double total = 1;
+  map<uint32, ProfileLine> lines = 2;
+}
+
+message TraceFrame {
+  string name = 1;
+  optional string file = 2;
+  optional uint32 line = 3;
+  optional string lang = 4;
+}
+
+message CodeLabelsMap {
+  map<string, string> items = 1;
+}
+
+message TraceStep {
+  optional string file = 1;
+  uint32 line = 2;
+  TraceFrameList stack = 3;
+  CodeLabelsMap locals = 4;
+  optional string stdout = 5;
+}
+
+message TraceFrameList {
+  repeated TraceFrame items = 1;
+}
+
+message TraceStepList {
+  repeated TraceStep items = 1;
+}
+
+message CodeInsights {
+  // A line missing from coverage has no measurement. Zero hits is a measurement.
+  CodeCoverageMap coverage = 1;
+  CodeProfile profile = 2;
+  TraceStepList trace = 3;
+}
+
+message CodeAnnotation {
+  uint32 line = 1;
+  Slot content = 2 [(required_prop) = true];
+}
+
+message CodeAnnotationList {
+  repeated CodeAnnotation items = 1;
+}
+
+message CodeFile {
+  string name = 1;
+  optional string lang = 2;
+  string code = 3;
+  CodeLineList lines = 4;
+  LineDecorationList decorations = 5;
+  InlineDecorationList inline = 6;
+  CodeHighlight highlight = 7;
+  CodeInsights insights = 8;
+}
+
+message CodeFileList {
+  repeated CodeFile items = 1;
+}
+
+// Files take precedence over code. Editable blocks use a single source string.
+message CodeBlockProps {
+  optional CodeVariant variant = 1;
+  optional string filename = 2;
+  optional string lang = 3;
+  optional string code = 4;
+  CodeFileList files = 5;
+  CodeLineList lines = 6;
+  InlineDecorationList inline = 7;
+  CodeInsights insights = 8;
+  optional string active_file = 9;
+  Slot children = 10;
+  optional bool line_numbers = 11;
+  optional uint32 start_line = 12;
+  LineDecorationList decorations = 13;
+  CodeHighlight highlight = 14;
+  optional bool notations = 15;
+  optional CodeWrap wrap = 16;
+  CodeLineLinks line_links = 17;
+  optional string id = 18;
+  optional uint32 max_lines = 19;
+  CodeAnnotationList annotations = 20;
+  Slot caption = 21;
+  Slot actions = 22;
+  optional bool status_bar = 23;
+  optional CodeChrome chrome = 24;
+  optional string class_name = 25;
+  optional bool editable = 26;
+  HostBinding on_code_change = 27;
+  HostBinding on_run = 28;
+}
+
+message CodeFold {
+  uint32 start = 1;
+  uint32 end = 2;
+  string label = 3;
+  HostBinding on_expand = 4 [(required_prop) = true];
+}
+
+message CodeFoldList {
+  repeated CodeFold items = 1;
+}
+
+message CodeAnnotationBadge {
+  uint32 line = 1;
+  uint32 index = 2;
+  string href = 3;
+  string label = 4;
+}
+
+message CodeAnnotationBadgeList {
+  repeated CodeAnnotationBadge items = 1;
+}
+
+message CodeInsightLabels {
+  string covered = 1;
+  string not_covered = 2;
+  string partially_covered = 3;
+  HostBinding samples = 4 [(required_prop) = true];
+}
+
+message CodeLinesProps {
+  repeated CodeLine lines = 1;
+  optional bool positioned = 2;
+  CodeInsights insights = 3;
+  CodeInsightLabels insight_labels = 4;
+  optional string lang = 5;
+  optional CodeVariant variant = 6;
+  optional bool line_numbers = 7;
+  optional uint32 start_line = 8;
+  LineDecorationList decorations = 9;
+  InlineDecorationList inline = 10;
+  HostBinding hover_id = 11;
+  optional string line_links = 12;
+  HostBinding line_label = 13;
+  CodeFoldList folds = 14;
+  CodeAnnotationBadgeList annotations = 15;
+  optional uint32 active_line = 16;
+  CodeLabelsMap decoration_labels = 17;
+  HostBinding exit_label = 18;
+  optional bool wrap = 19;
+  Slot overlay = 20;
+  optional bool links = 21;
+  HostBinding row_action = 22;
+  optional bool remount_changed_rows = 23;
+}
+
+message SceneFile {
+  string name = 1;
+  optional string lang = 2;
+  string code = 3;
+}
+
+message SceneFocus {
+  optional string file = 1;
+  uint32 line = 2;
+}
+
+message SceneFlash {
+  optional string file = 1;
+  CodeTarget line = 2 [(required_prop) = true];
+  optional CodeDecorationTone tone = 3;
+  optional string label = 4;
+}
+
+enum BreakpointState {
+  BREAKPOINT_STATE_UNSPECIFIED = 0;
+  BREAKPOINT_STATE_SET = 1;
+  BREAKPOINT_STATE_HIT = 2;
+  BREAKPOINT_STATE_CLEAR = 3;
+}
+
+message SceneBreakpoint {
+  optional string file = 1;
+  uint32 line = 2;
+  BreakpointState state = 3;
+}
+
+message SceneFrame {
+  // The innermost call comes first.
+  repeated TraceFrame stack = 1;
+  CodeLabelsMap locals = 2;
+}
+
+message SceneBranchMap {
+  // In the scene API each pair is [covered, total].
+  map<uint32, BranchCoverage> items = 1;
+}
+
+message SceneCoverage {
+  optional string file = 1;
+  map<uint32, uint32> lines = 2;
+  SceneBranchMap branches = 3;
+}
+
+message SceneProfile {
+  optional string file = 1;
+  map<uint32, double> samples = 2;
+}
+
+message SceneSelect {
+  string file = 1;
+}
+
+message SceneTerminal {
+  string write = 1;
+}
+
+// A step applies each action in order. Missing file references use the active file.
+message SceneAction {
+  oneof choice {
+    SceneFocus focus = 1;
+    SceneFlash flash = 2;
+    SceneBreakpoint breakpoint = 3;
+    SceneFrame frame = 4;
+    SceneCoverage coverage = 5;
+    SceneProfile profile = 6;
+    SceneSelect select = 7;
+    SceneTerminal terminal = 8;
+  }
+}
+
+message SceneStep {
+  string label = 1;
+  repeated SceneAction actions = 2;
+  // Hold time in seconds.
+  optional double duration = 3;
+}
+
+message CodeSceneScript {
+  repeated SceneFile files = 1;
+  repeated SceneStep steps = 2;
+  optional bool pause_on_breakpoint = 3;
+}
+
+message CodeSceneProps {
+  CodeSceneScript scene = 1 [(required_prop) = true];
+  optional string terminal_command = 2;
+  optional uint32 initial_step = 3;
+  optional string class_name = 4;
+}
+
+enum TranscriptMode {
+  TRANSCRIPT_MODE_UNSPECIFIED = 0;
+  TRANSCRIPT_MODE_AUTO = 1;
+  TRANSCRIPT_MODE_COMMANDS = 2;
+  TRANSCRIPT_MODE_OUTPUT = 3;
+}
+
+enum TerminalCopy {
+  TERMINAL_COPY_UNSPECIFIED = 0;
+  TERMINAL_COPY_COMMANDS = 1;
+  TERMINAL_COPY_TRANSCRIPT = 2;
+  TERMINAL_COPY_DISABLED = 3;
+}
+
+enum TerminalAutoplay {
+  TERMINAL_AUTOPLAY_UNSPECIFIED = 0;
+  TERMINAL_AUTOPLAY_OFF = 1;
+  TERMINAL_AUTOPLAY_ON = 2;
+  TERMINAL_AUTOPLAY_VISIBLE = 3;
+}
+
+message TerminalLine {
+  TerminalLineKind kind = 1;
+  string text = 2;
+  optional bool continuation = 3;
+  optional int32 exit_code = 4;
+}
+
+message TerminalLineList {
+  repeated TerminalLine items = 1;
+}
+
+message TerminalPrompt {
+  optional string symbol = 1;
+  optional string user = 2;
+  optional string host = 3;
+  optional string cwd = 4;
+}
+
+message TerminalPromptValue {
+  oneof choice {
+    string glyph = 1;
+    TerminalPrompt prompt = 2;
+  }
+}
+
+message SubcommandsMap {
+  map<string, StringList> items = 1;
+}
+
+// The event kind matches the one-letter asciicast code.
+enum CastEventKind {
+  CAST_EVENT_KIND_UNSPECIFIED = 0;
+  CAST_EVENT_KIND_O = 1;
+  CAST_EVENT_KIND_I = 2;
+  CAST_EVENT_KIND_M = 3;
+  CAST_EVENT_KIND_R = 4;
+  CAST_EVENT_KIND_X = 5;
+}
+
+message CastEvent {
+  // Absolute time in seconds from the beginning of the recording.
+  double time = 1;
+  CastEventKind kind = 2;
+  string data = 3;
+}
+
+message CastMarker {
+  double time = 1;
+  string label = 2;
+}
+
+message CastTheme {
+  optional string foreground = 1;
+  optional string background = 2;
+  StringList palette = 3;
+}
+
+// Parsed asciicast v1, v2 or v3 with explicit marker and event timelines.
+message Cast {
+  uint32 version = 1;
+  uint32 cols = 2;
+  uint32 rows = 3;
+  double duration = 4;
+  optional double idle_time_limit = 5;
+  optional string title = 6;
+  CastTheme theme = 7;
+  repeated CastEvent events = 8;
+  repeated CastMarker markers = 9;
+}
+
+message TerminalCast {
+  oneof choice {
+    // Original .cast file contents. Convert v1 objects with parseAsciicast first.
+    string source = 1;
+    Cast parsed = 2;
+  }
+}
+
+message SynthesizeOptions {
+  optional string prompt = 1;
+  optional string continuation_prompt = 2;
+  optional uint32 cols = 3;
+  optional uint32 rows = 4;
+  // Timing fields use seconds. Jitter is a fraction from zero to one.
+  optional double typing_speed = 5;
+  optional double jitter = 6;
+  optional double think_time = 7;
+  optional double output_delay = 8;
+  optional double line_delay = 9;
+  optional double end_hold = 10;
+  optional uint32 seed = 11;
+}
+
+message TerminalSynthesis {
+  oneof choice {
+    bool enabled = 1;
+    SynthesizeOptions options = 2;
+  }
+}
+
+enum PosterFrame {
+  POSTER_FRAME_UNSPECIFIED = 0;
+  POSTER_FRAME_FIRST = 1;
+  POSTER_FRAME_LAST = 2;
+}
+
+message TerminalPoster {
+  oneof choice {
+    PosterFrame frame = 1;
+    double seconds = 2;
+  }
+}
+
+message TerminalLocation {
+  oneof choice {
+    // Paths remain strings, including relative references in offline docs.
+    string path = 1;
+    string url = 2;
+  }
+}
+
+message TerminalRecordingOptions {
+  TerminalLocation src = 1;
+  TerminalCast cast = 2;
+  TerminalSynthesis synthesize = 3;
+  TerminalPoster poster = 4;
+  optional TerminalAutoplay autoplay = 5;
+  optional bool loop = 6;
+  optional double speed = 7;
+  optional double idle_time_limit = 8;
+  optional uint32 rows = 9;
+  optional bool controls = 10;
+  HostBinding on_time_update = 11;
+  HostBinding on_marker = 12;
+}
+
+message TerminalRecording {
+  oneof choice {
+    TerminalLocation location = 1;
+    TerminalRecordingOptions options = 2;
+  }
+}
+
+message TerminalProps {
+  optional string code = 1;
+  TerminalLineList lines = 2;
+  optional TranscriptMode parse = 3;
+  TerminalPromptValue prompt = 4;
+  optional string title = 5;
+  optional string lang = 6;
+  optional TerminalCopy copy = 7;
+  optional CodeWrap wrap = 8;
+  HostBinding command_href = 9;
+  SubcommandsMap subcommands = 10;
+  TerminalRecording recording = 11;
+  optional CodeChrome chrome = 12;
+  optional bool window_controls = 13;
+  Slot children = 14;
+  optional string class_name = 15;
+}
