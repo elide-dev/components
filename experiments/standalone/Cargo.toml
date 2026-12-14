@@ -1,0 +1,15 @@
+[package]
+name = "elide-standalone"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0 OR MIT"
+
+[dependencies]
+anyhow = "1"
+elide-models = { path = "../model-port" }
+prost = "0.14"
+wasmtime = { version = "51", default-features = false, features = ["cranelift", "runtime", "std", "anyhow"] }
+
+[profile.release]
+strip = true

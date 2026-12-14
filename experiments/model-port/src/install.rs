@@ -190,3 +190,78 @@ mod tests {
         assert_eq!(state.position, 0);
     }
 }
+
+// One admitted event can affect at most one attempt and append at most
+// one edge or package. Reduce just that projection before committing.
+#[cfg(all(target_arch = "wasm32", feature = "session"))]
+pub(crate) mod session {
+    use super::*;
+    use crate::wire::InstallDelta;
+
+    pub struct Session {
+        state: InstallCheckpoint,
+        index: Index,
+    }
+
+    impl Session {
+        pub fn open(bytes: &[u8]) -> Option<Self> {
+            let state = InstallCheckpoint::decode(bytes).ok()?;
+            let index = restore(&state)?;
+            (state.encoded_len() <= crate::MAX_BYTES).then_some(Self { state, index })
+        }
+
+        pub fn snapshot(&self) -> Vec<u8> {
+            self.state.encode_to_vec()
+        }
+
+        pub fn push(&mut self, bytes: &[u8]) -> Option<Vec<u8>> {
+            let event = InstallEvent::decode(bytes).ok()?;
+            let s = &mut self.state;
+            let current = self.index.get(&event.attempt_id).copied();
+            let mut partial = InstallCheckpoint {
+                session_id: s.session_id.clone(),
+                position: s.position,
+                at_ms: s.at_ms,
+                cache: s.cache.clone(),
+                incomplete: s.incomplete,
+                ..Default::default()
+            };
+            let mut index = Index::new();
+            if let Some(i) = current {
+                partial.attempts.push(s.attempts[i].clone());
+                index.insert(event.attempt_id.clone(), 0);
+            }
+            apply(&mut partial, &mut index, event)?;
+            let delta = InstallDelta {
+                position: partial.position,
+                at_ms: partial.at_ms,
+                incomplete: partial.incomplete,
+                cache: partial.cache,
+                attempt: partial.attempts.pop(),
+                dependency: partial.dependencies.pop(),
+                package_coordinate: partial.packages.pop(),
+            };
+            // All corresponding field tags fit in one byte. This conservative
+            // bound keeps both the delta and the next snapshot exportable.
+            if s.encoded_len() + delta.encoded_len() > crate::MAX_BYTES {
+                return None;
+            }
+            let output = delta.encode_to_vec();
+            s.position = delta.position;
+            s.at_ms = delta.at_ms;
+            s.incomplete = delta.incomplete;
+            s.cache = delta.cache;
+            if let Some(a) = delta.attempt {
+                if let Some(i) = current {
+                    s.attempts[i] = a;
+                } else {
+                    self.index.insert(a.attempt_id.clone(), s.attempts.len());
+                    s.attempts.push(a);
+                }
+            }
+            s.dependencies.extend(delta.dependency);
+            s.packages.extend(delta.package_coordinate);
+            Some(output)
+        }
+    }
+}

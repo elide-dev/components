@@ -244,6 +244,10 @@ until a standalone consumer needs it. See the [model measurements and
 decision](../experiments/model-port/README.md) for the cost of the
 checkpoint boundary and the large-batch exception.
 
+The [standalone Wasmtime experiment](../experiments/standalone/README.md)
+runs the terminal without JavaScript and measures retained install state
+against full checkpoint exchange.
+
 ## 6. Decide independently where to share drawing (#78)
 
 This experiment can start after phase 4 regardless of the language decision.

@@ -1,0 +1,16 @@
+syntax = "proto3";
+package elide.surfaces.v1;
+
+import "elide/surfaces/v1/install.proto";
+
+// Experimental session reply. Replace the named attempt and current cache,
+// append any dependency or package, and advance the absolute cursor.
+message InstallDelta {
+  uint64 position = 1;
+  double at_ms = 2;
+  bool incomplete = 3;
+  optional string cache = 4;
+  InstallAttempt attempt = 5;
+  InstallEdge dependency = 6;
+  optional string package_coordinate = 7;
+}
