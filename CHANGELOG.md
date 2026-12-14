@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0](https://github.com/elide-dev/components/compare/v0.3.0...v0.4.0) (2026-12-14)
+
+
+### Features
+
+* attest release assets and verify Sigstore signatures before publishing ([441e65d](https://github.com/elide-dev/components/commit/441e65d7062d9379eb65a995c12322523d8d2513))
+* publish signed component packages to npm under [@elide-dev](https://github.com/elide-dev) ([0cb60ed](https://github.com/elide-dev/components/commit/0cb60ed1df24be866021629f8414fd6967c2ac0a))
+* support custom accents and keep brand and tokens private on npm ([cfb6f03](https://github.com/elide-dev/components/commit/cfb6f0308c9f6f2284c5c3768ca2c06067bca8ad))
+
+
+### Bug Fixes
+
+* align workspace packages under [@elide-dev](https://github.com/elide-dev) and lint npm archives with publint ([0051f9a](https://github.com/elide-dev/components/commit/0051f9a28f49e009147e2154231d1d240c352599))
+
 ## [0.3.0](https://github.com/elide-dev/components/compare/v0.2.0...v0.3.0) (2026-12-14)
 
 
