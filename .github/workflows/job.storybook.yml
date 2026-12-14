@@ -31,8 +31,9 @@ jobs:
       - name: "Build: Storybook static site"
         # CODECOV_TOKEN enables the @codecov/vite-plugin bundle-analysis upload
         # during the Vite build (no-op if the secret is absent).
-        run: bunx turbo run build --filter=@elide-dev/storybook
+        run: scripts/with-turbo-cache bunx turbo run build --filter=@elide-dev/storybook
         env:
+          ELIDE_BUILD_CACHE_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.ELIDE_BUILD_CACHE_KEY || '' }}
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
       - name: "Test: Storybook capture states"
         run: |

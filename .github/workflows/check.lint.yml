@@ -33,4 +33,6 @@ jobs:
       - name: Verify portable coverage behavior
         run: bun run test:coverage-model
       - name: "Lint: ESLint via Turbo"
-        run: bunx turbo run lint
+        run: scripts/with-turbo-cache bunx turbo run lint
+        env:
+          ELIDE_BUILD_CACHE_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.ELIDE_BUILD_CACHE_KEY || '' }}

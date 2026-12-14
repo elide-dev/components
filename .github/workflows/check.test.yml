@@ -36,7 +36,9 @@ jobs:
         # `-- --coverage` forwards through Turbo's passthrough args to every
         # workspace's `test` script (`vitest run`), so both suites emit their
         # own coverage/lcov.info without a dedicated turbo task.
-        run: bunx turbo run test -- --coverage
+        run: scripts/with-turbo-cache bunx turbo run test -- --coverage
+        env:
+          ELIDE_BUILD_CACHE_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.ELIDE_BUILD_CACHE_KEY || '' }}
       - name: "Artifacts: Surface comparisons"
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Give only this command a short-lived Elide Cloud cache lease.
+set -euo pipefail
+
+issue_lease() {
+  local access
+  access=$(printf '%s' "$ELIDE_BUILD_CACHE_KEY" |
+    curl -qfsS --max-time 10 https://auth.elide.cloud/token \
+      --data-urlencode grant_type=api_key --data-urlencode api_key@- |
+    jq -er '.access_token | strings | select(length > 0)') || return 1
+  printf 'Authorization: Bearer %s\n' "$access" |
+    curl -qfsS --max-time 10 https://build.elide.cloud/v1/leases \
+      -H @- -H 'Content-Type: application/json' \
+      -d '{"project":"elide-dev/components","sharing":"org","writable":true,"ttlSeconds":1800}' |
+    jq -er '.token | strings | select(length > 0)'
+}
+
+if [[ -n "${ELIDE_BUILD_CACHE_KEY:-}" ]]; then
+  if BUILD_LEASE_TOKEN=$(issue_lease); then
+    if [[ "${GITHUB_ACTIONS:-}" == true ]]; then echo "::add-mask::$BUILD_LEASE_TOKEN"; fi
+    BUILD_CACHE_PUSH=true
+  else
+    unset BUILD_LEASE_TOKEN
+    echo '::warning::Elide Cloud cache lease unavailable, continuing with local cache' >&2
+  fi
+fi
+unset ELIDE_BUILD_CACHE_KEY
+
+if [[ -n "${BUILD_LEASE_TOKEN:-}" ]]; then
+  export TURBO_TEAM=elide-dev TURBO_API=https://build.elide.cloud/v1/cache/turbo
+  export TURBO_TOKEN="$BUILD_LEASE_TOKEN" TURBO_CACHE=local:rw,remote:r
+  if [[ "${BUILD_CACHE_PUSH:-}" == true ]]; then export TURBO_CACHE=local:rw,remote:rw; fi
+fi
+unset BUILD_LEASE_TOKEN
+exec "$@"
