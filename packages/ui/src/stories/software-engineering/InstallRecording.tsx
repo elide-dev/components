@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { createJournalReader } from "@elide/code-core/journal";
 import { emptyInstall, reduceInstall, type InstallRecord } from "@elide/code-core/install-journal";
 import { control } from "../../lib/explorer";
@@ -12,7 +12,7 @@ export function InstallRecording({ records }: { records: readonly InstallRecord[
     return playback;
   });
   const [state, setState] = useState(cursor.snapshot);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const unsubscribe = cursor.subscribe(() => setState(cursor.snapshot()));
     return () => {
       unsubscribe();

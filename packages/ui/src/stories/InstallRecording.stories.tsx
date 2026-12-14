@@ -20,10 +20,10 @@ type Story = StoryObj<typeof meta>;
 export const Cold: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await fireEvent.change(canvas.getByRole("slider"), { target: { value: "1790" } });
-    await expect(canvas.getByText("24 / 50")).toBeVisible();
+    await fireEvent.input(canvas.getByRole("slider"), { target: { value: "1790" } });
+    await expect(await canvas.findByText("24 / 50")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Previous event" }));
-    await expect(canvas.getByText("23 / 50")).toBeVisible();
+    await expect(await canvas.findByText("23 / 50")).toBeVisible();
   },
 };
 
