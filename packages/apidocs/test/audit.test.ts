@@ -68,7 +68,7 @@ describe("agent readiness over the Java sample", () => {
     dir = mkdtempSync(join(tmpdir(), "apidocs-audit-test-"));
     server = serve(join(dir, "out"));
     renderSite({ model: { json: JSON.stringify(samples.java) }, theme: { extends: "elide", baseUrl: server.url }, out: join(dir, "out"), work: join(dir, "work") });
-  });
+  }, 30_000);
   afterAll(() => {
     server?.stop();
     if (dir) rmSync(dir, { recursive: true, force: true });
