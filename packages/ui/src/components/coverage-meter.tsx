@@ -1,3 +1,4 @@
+import { lineCoverage } from "@elide/code-core/coverage";
 import { coverageColor } from "../lib/coverage-color";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
@@ -20,23 +21,23 @@ export function CoverageMeter({ label, covered, total, className }: CoverageMete
   const m = useMessages().coverageMeter;
   const name = <bdi className="font-mono wrap-anywhere">{label}</bdi>;
   const row = "flex flex-wrap items-center justify-between gap-2 text-sm";
-  if (covered === null || total === null || !Number.isSafeInteger(covered) || !Number.isSafeInteger(total)
-    || covered < 0 || covered > total || total <= 0) {
+  const measurement = lineCoverage(covered, total);
+  if (measurement.kind !== "value") {
     return (
       <div className={cn(row, className)}>
         {name}
-        <span className="text-muted-foreground">{covered === 0 && total === 0 ? m.empty : m.missing}</span>
+        <span className="text-muted-foreground">{m[measurement.kind]}</span>
       </div>
     );
   }
 
   const number = new Intl.NumberFormat(locale);
-  const fraction = covered / total;
+  const { fraction } = measurement;
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }).format(fraction);
-  const counts = { covered: number.format(covered), total: number.format(total), percent };
+  const counts = { covered: number.format(measurement.covered), total: number.format(measurement.total), percent };
   return (
-    <div className={cn("min-w-0 @md/files:grid @md/files:grid-cols-[minmax(0,1fr)_30%_11rem] @md/files:items-center @md/files:gap-4", className)} role="meter" aria-label={label}
-      aria-valuemin={0} aria-valuemax={total} aria-valuenow={covered}
+    <div className={cn("min-w-0 @md/files:grid @md/files:grid-cols-[minmax(0,1fr)_30%_11rem] @md/files:items-center @md/files:gap-4", className)} role={measurement.role} aria-label={label}
+      aria-valuemin={0} aria-valuemax={measurement.total} aria-valuenow={measurement.covered}
       aria-valuetext={formatMessage(m.value, counts)}>
       <div className={cn(row, "mb-2 @md/files:contents")}>
         {name}

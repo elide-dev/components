@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useReportSource } from "./software-engineering/use-report-source";
 import { ChartNoAxesColumn } from "lucide-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
@@ -27,19 +27,18 @@ const excerpts: Record<string, Pick<SourceInspection, "code" | "startLine" | "ma
 };
 
 function Explorer(props: CoverageTreemapProps) {
-  const [inspection, setInspection] = useState<SourceInspection | null>(null);
+  const sources = new Map(props.files.flatMap(({ path, covered, total }) => {
+    const excerpt = Object.hasOwn(excerpts, path) && excerpts[path];
+    return excerpt ? [[path, {
+      ...excerpt, path, revision: "fixture-v1", lang: "ts",
+      origin: `${path} · ${covered} / ${total} lines covered`,
+    }] as const] : [];
+  }));
+  const { inspector, open } = useReportSource("compiler-coverage-v1", sources);
   return (
     <Report icon={ChartNoAxesColumn} title="Line coverage" subtitle="Unit tests · Tile area shows executable lines">
-      <SourceInspector inspection={inspection} id="coverage-source" backLabel="Back to coverage"
-        onBack={() => setInspection(null)} onSelect={activeId => setInspection(s => s && { ...s, activeId })}>
-        <CoverageTreemap {...props} onSelect={path => {
-          const file = props.files.find(item => item.path === path)!;
-          const excerpt = excerpts[path];
-          if (excerpt) setInspection({
-            ...excerpt, path, revision: "fixture-v1", lang: "ts", activeId: excerpt.marks[0].id,
-            origin: `${path} · ${file.covered} / ${file.total} lines covered`,
-          });
-        }} />
+      <SourceInspector {...inspector} id="coverage-source" backLabel="Back to coverage">
+        <CoverageTreemap {...props} onSelect={open} />
       </SourceInspector>
     </Report>
   );

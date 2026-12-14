@@ -21,6 +21,9 @@ package boundaries, Shadow DOM CSS, rendering and SSR contracts, performance
 acceptance criteria, and the migration sequence. This supersedes the previous
 decision to exclude Lit. Migration is component-by-component, not a catalog rewrite.
 
+See the [evented surfaces roadmap](./docs/evented-surfaces.md) for the proposed
+sequence from install replay to portable component behavior and shared drawing.
+
 ## Goals
 
 1. One source of truth for Elide's UI, consumed by **multiple repos** (docs site,

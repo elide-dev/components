@@ -7,6 +7,6 @@
   "sideEffects": false,
   "files": ["dist"],
   "exports": { "./*": "./dist/*.js" },
-  "scripts": { "build": "tsc", "lint": "tsc --noEmit" },
+  "scripts": { "build": "tsc", "lint": "tsc --noEmit", "test": "bun test test" },
   "devDependencies": { "typescript": "^7.0.2" }
 }

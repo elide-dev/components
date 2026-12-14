@@ -1,3 +1,4 @@
+import { coverageReport } from "@elide/code-core/coverage";
 import { ChartNoAxesColumn } from "lucide-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
@@ -21,14 +22,14 @@ export const SingleFile: Story = {};
 
 export const ByFile: Story = {
   render: () => {
-    const total = files.reduce((sum, row) => sum + row.total, 0);
-    const covered = files.reduce((sum, row) => sum + row.covered, 0);
+    const { summary } = coverageReport(compilerFiles);
+    if (summary.kind !== "value") throw new Error("Expected measured compiler coverage");
     return (
       <Report icon={ChartNoAxesColumn} title="Line coverage" subtitle="Compiler · Unit tests">
         <StatStrip stats={[
-          { label: "Coverage", value: `${100 * covered / total}%` },
-          { label: "Covered lines", value: covered },
-          { label: "Missed lines", value: total - covered },
+          { label: "Coverage", value: `${100 * summary.fraction}%` },
+          { label: "Covered lines", value: summary.covered },
+          { label: "Missed lines", value: summary.missed },
         ]} />
         {files.map(file => <CoverageMeter key={file.label} {...file} />)}
         <details className="min-w-0 text-sm">

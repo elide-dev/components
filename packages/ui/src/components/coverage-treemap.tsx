@@ -1,3 +1,4 @@
+import { activateCoverage, coverageReport, type CoverageGroup, type CoverageViewer } from "@elide/code-core/coverage";
 import { hierarchy, treemap, treemapBinary } from "d3-hierarchy";
 import { useMemo, useRef, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
@@ -21,48 +22,14 @@ export interface CoverageTreemapProps {
   className?: string;
 }
 
-interface Tile {
-  path: string;
-  total: number;
-  covered: number;
-  children?: Tile[];
+interface Tile extends CoverageGroup {
+  children?: CoverageGroup[];
 }
 
-function measured(file: CoverageFile): file is Tile {
-  const { covered, total } = file;
-  return total != null && covered != null && Number.isSafeInteger(covered) && Number.isSafeInteger(total)
-    && covered >= 0 && covered <= total;
-}
-
-function misses(file: CoverageFile) {
-  return measured(file) && file.total > 0 ? file.total - file.covered : -1;
-}
-
-// Aggregate one directory level. Missing data has no weight and remains in the exact rows.
-function layout(files: readonly CoverageFile[], prefix: string) {
-  const rows = files.filter(file => file.path.startsWith(prefix));
-  const groups = new Map<string, Tile>();
-  let covered = 0, total = 0, missing = 0;
-  for (const file of rows) {
-    if (!measured(file)) {
-      missing++;
-      continue;
-    }
-    if (!file.total) continue;
-    covered += file.covered;
-    total += file.total;
-    const slash = file.path.indexOf("/", prefix.length);
-    const path = slash < 0 ? file.path : file.path.slice(0, slash + 1);
-    const tile = groups.get(path) ?? { path, total: 0, covered: 0 };
-    tile.covered += file.covered;
-    tile.total += file.total;
-    groups.set(path, tile);
-  }
-  const root = hierarchy<Tile>({ path: prefix, covered, total, children: [...groups.values()] })
-    .sum(tile => tile.children ? 0 : tile.total)
-    .sort((a, b) => b.data.total - a.data.total);
-  const tiles = treemap<Tile>().tile(treemapBinary).size([2, 1])(root).children ?? [];
-  return { rows: rows.sort((a, b) => misses(b) - misses(a)), tiles, covered, total, missing };
+function layout({ prefix, covered, total, groups }: ReturnType<typeof coverageReport>) {
+  const root = hierarchy<Tile>({ path: prefix, covered, total, children: groups })
+    .sum(tile => tile.children ? 0 : tile.total);
+  return treemap<Tile>().tile(treemapBinary).size([2, 1])(root).children ?? [];
 }
 
 /** Tile area represents executable lines. The list ranks all descendants by missed lines. */
@@ -72,21 +39,20 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
   const number = new Intl.NumberFormat(locale);
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
   const trail = useRef<HTMLElement>(null);
-  const [directory, setDirectory] = useState("");
-  const [localPath, setLocalPath] = useState<string | null>(null);
-  const selected = selectedPath === undefined ? localPath : selectedPath;
-  const prefix = directory && files.some(file => file.path.startsWith(directory)) ? directory : "";
-  const { rows, tiles, covered, total, missing } = useMemo(() => layout(files, prefix), [files, prefix]);
+  const [viewer, setViewer] = useState<CoverageViewer>({ directory: "", localPath: null });
+  const selected = selectedPath === undefined ? viewer.localPath : selectedPath;
+  const { directory } = viewer;
+  const report = useMemo(() => coverageReport(files, directory), [files, directory]);
+  const { prefix, rows, summary, missing } = report;
+  const tiles = useMemo(() => layout(report), [report]);
   const parts = prefix.split("/").filter(Boolean);
 
   function open(path: string) {
-    if (!path || path.endsWith("/")) {
-      trail.current?.focus();
-      setDirectory(path);
-      return;
-    }
-    if (selectedPath === undefined) setLocalPath(path);
-    onSelect?.(path);
+    const change = activateCoverage(report, viewer, path, selectedPath !== undefined);
+    if (!change) return;
+    if (change.focus) trail.current?.focus();
+    setViewer(change.viewer);
+    if (change.select !== undefined) onSelect?.(change.select);
   }
 
   return (
@@ -104,8 +70,9 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
           );
         })}
         <span className="ms-auto font-mono text-xs font-medium tabular-nums" aria-live="polite">
-          {total ? `${number.format(covered)} / ${number.format(total)} (${percent.format(covered / total)})`
-            : missing || !rows.length ? m.coverageMeter.missing : m.coverageMeter.empty}
+          {summary.kind === "value"
+            ? `${number.format(summary.covered)} / ${number.format(summary.total)} (${percent.format(summary.fraction)})`
+            : m.coverageMeter[summary.kind]}
         </span>
       </nav>
       {tiles.length > 0 && (
