@@ -103,6 +103,13 @@ jobs:
         with:
           cache-scope: desktop
           turbo-cache: "false"
+      - name: Install X11 keyboard support for winit
+        run: |
+          # Prefer the runner's package index. Refresh only if missing or stale.
+          install_xkb() {
+            sudo apt-get install -y --no-install-recommends libxkbcommon-x11-0
+          }
+          install_xkb || { sudo apt-get update -qq && install_xkb; }
       - name: Check native input, idle CPU and screen pixels
         run: bun run test:desktop
 

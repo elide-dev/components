@@ -20,7 +20,7 @@ Use ↑ and ↓ or click a row. T switches theme, L switches between English and
 
 ## CI budget and evidence
 
-The independent Desktop (Xvfb) job has a three-minute timeout including checkout, workspace setup, compilation and tests. It uses the Ubuntu runner's stable Rust, Xvfb, xauth and X11 libraries. The job skips browser installation, Wasm targets and release optimization. Only tiny-skia gets extra optimization in the development profile.
+The independent Desktop (Xvfb) job has a three-minute timeout including checkout, workspace setup, compilation and tests. It uses the Ubuntu runner's stable Rust, Xvfb, xauth and X11 libraries, with `libxkbcommon-x11-0` installed explicitly for keyboard input. The job skips browser installation, Wasm targets and release optimization. Only tiny-skia gets extra optimization in the development profile.
 
 The test starts a private 24-bit Xvfb server without a window manager. XTEST sends real key and pointer events to the focused window. Screen readback polls for exact RGB matches, with a bounded deadline and first mismatch coordinates. Expectations come from all twelve committed plot PNGs and the light and dark r4-2x regions in the meter atlas. Additional checks cover resize, hit testing after resize, restore and clean exit.
 
