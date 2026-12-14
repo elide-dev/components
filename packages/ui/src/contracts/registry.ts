@@ -13,6 +13,18 @@ import * as presentation from "./gen/elide/components/v1/presentation_pb";
 import * as elements from "./gen/elide/components/v1/elements_pb";
 
 export const elementSchemas = {
+  "eld-docs-catalog-search": doclet.DocsCatalogSearchPropsSchema,
+  "eld-docs-catalog-switcher": doclet.DocsCatalogSwitcherPropsSchema,
+  "eld-build-attachments": doclet.BuildAttachmentsPropsSchema,
+  "eld-build-report-preview": doclet.BuildReportPreviewPropsSchema,
+  "eld-native-image-metadata": doclet.NativeImageMetadataPropsSchema,
+  "eld-jvm-artifact-details": doclet.JvmArtifactDetailsPropsSchema,
+  "eld-jvm-module-descriptor": doclet.JvmModuleDescriptorPropsSchema,
+  "eld-api-member": doclet.ApiMemberPropsSchema,
+  "eld-api-signature": doclet.ApiSignaturePropsSchema,
+  "eld-api-kind-glyph": doclet.ApiKindGlyphPropsSchema,
+  "eld-nullness-badge": doclet.NullnessBadgePropsSchema,
+  "eld-annotation-badge": doclet.AnnotationBadgePropsSchema,
   "eld-code-block": elements.CodeElementPropsSchema,
   "eld-copy-command": elements.CopyCommandElementPropsSchema,
   "eld-logo": elements.LogoElementPropsSchema,

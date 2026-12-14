@@ -69,6 +69,102 @@
     "./logo-artwork": {
       "types": "./dist/artwork/index.d.ts",
       "import": "./dist/artwork/index.js"
+    },
+    "./annotation-badge": {
+      "types": "./dist/annotation-badge.d.ts",
+      "import": "./dist/annotation-badge.js"
+    },
+    "./define/annotation-badge": {
+      "types": "./dist/define/annotation-badge.d.ts",
+      "import": "./dist/define/annotation-badge.js"
+    },
+    "./nullness-badge": {
+      "types": "./dist/nullness-badge.d.ts",
+      "import": "./dist/nullness-badge.js"
+    },
+    "./define/nullness-badge": {
+      "types": "./dist/define/nullness-badge.d.ts",
+      "import": "./dist/define/nullness-badge.js"
+    },
+    "./api-kind-glyph": {
+      "types": "./dist/api-kind-glyph.d.ts",
+      "import": "./dist/api-kind-glyph.js"
+    },
+    "./define/api-kind-glyph": {
+      "types": "./dist/define/api-kind-glyph.d.ts",
+      "import": "./dist/define/api-kind-glyph.js"
+    },
+    "./api-signature": {
+      "types": "./dist/api-signature.d.ts",
+      "import": "./dist/api-signature.js"
+    },
+    "./define/api-signature": {
+      "types": "./dist/define/api-signature.d.ts",
+      "import": "./dist/define/api-signature.js"
+    },
+    "./api-member": {
+      "types": "./dist/api-member.d.ts",
+      "import": "./dist/api-member.js"
+    },
+    "./define/api-member": {
+      "types": "./dist/define/api-member.d.ts",
+      "import": "./dist/define/api-member.js"
+    },
+    "./jvm-module-descriptor": {
+      "types": "./dist/jvm-module-descriptor.d.ts",
+      "import": "./dist/jvm-module-descriptor.js"
+    },
+    "./define/jvm-module-descriptor": {
+      "types": "./dist/define/jvm-module-descriptor.d.ts",
+      "import": "./dist/define/jvm-module-descriptor.js"
+    },
+    "./jvm-artifact-details": {
+      "types": "./dist/jvm-artifact-details.d.ts",
+      "import": "./dist/jvm-artifact-details.js"
+    },
+    "./define/jvm-artifact-details": {
+      "types": "./dist/define/jvm-artifact-details.d.ts",
+      "import": "./dist/define/jvm-artifact-details.js"
+    },
+    "./native-image-metadata": {
+      "types": "./dist/native-image-metadata.d.ts",
+      "import": "./dist/native-image-metadata.js"
+    },
+    "./define/native-image-metadata": {
+      "types": "./dist/define/native-image-metadata.d.ts",
+      "import": "./dist/define/native-image-metadata.js"
+    },
+    "./build-report-preview": {
+      "types": "./dist/build-report-preview.d.ts",
+      "import": "./dist/build-report-preview.js"
+    },
+    "./define/build-report-preview": {
+      "types": "./dist/define/build-report-preview.d.ts",
+      "import": "./dist/define/build-report-preview.js"
+    },
+    "./build-attachments": {
+      "types": "./dist/build-attachments.d.ts",
+      "import": "./dist/build-attachments.js"
+    },
+    "./define/build-attachments": {
+      "types": "./dist/define/build-attachments.d.ts",
+      "import": "./dist/define/build-attachments.js"
+    },
+    "./docs-catalog-switcher": {
+      "types": "./dist/docs-catalog-switcher.d.ts",
+      "import": "./dist/docs-catalog-switcher.js"
+    },
+    "./define/docs-catalog-switcher": {
+      "types": "./dist/define/docs-catalog-switcher.d.ts",
+      "import": "./dist/define/docs-catalog-switcher.js"
+    },
+    "./docs-catalog-search": {
+      "types": "./dist/docs-catalog-search.d.ts",
+      "import": "./dist/docs-catalog-search.js"
+    },
+    "./define/docs-catalog-search": {
+      "types": "./dist/define/docs-catalog-search.d.ts",
+      "import": "./dist/define/docs-catalog-search.js"
     }
   },
   "files": [

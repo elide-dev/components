@@ -199,3 +199,62 @@ the current selection. ElementInternals handles form data and required validity.
 This client-side pilot requires form-associated custom elements. For no-JS forms,
 multiple selection and option groups, use HTML select or @elide-dev/components NativeSelect.
 Base-select styling activates only when the browser supports the picker.
+
+## Doclet elements
+
+Import just the definitions you use. Each tag without the `eld-` prefix is also the npm subpath
+after `@elide-dev/elements/define/` and the CDN filename without `.mjs`.
+The corresponding subpath without `define/` exports the class and registration
+function for use with a scoped registry, for example `defineApiMember(registry)`.
+
+| Tag | Typed inputs |
+| --- | --- |
+| `eld-api-kind-glyph` | `kind` |
+| `eld-annotation-badge` | `label`, `origin`, `color` |
+| `eld-nullness-badge` | `nullness`, `source` |
+| `eld-api-signature` | `tokens`, `compact` |
+| `eld-api-member` | `anchor`, `tokens`, `description`, `annotations`, `facts`, `notes`, `source`, `defaultOpen` |
+| `eld-jvm-module-descriptor` | `name`, `version`, `release`, `open`, `mainClass`, `requires`, `exports`, `opens`, `uses`, `provides` |
+| `eld-jvm-artifact-details` | `name`, `format`, `modules`, `nativeSources`, `labels`, `releases`, `multiRelease`, `bytecode` |
+| `eld-native-image-metadata` | `name`, `entries`, `artifact`, `properties` |
+| `eld-build-report-preview` | `title`, `src`, `openLabel`, `previewLabel`, `subtitle`, `metrics` |
+| `eld-build-attachments` | `attachments` |
+| `eld-docs-catalog-switcher` | `label`, `versions`, `modules` |
+| `eld-docs-catalog-search` | `label`, `empty`, `placeholder`, `entries`, `shortcut` |
+
+Use kebab-case attributes for scalars. Set arrays and objects as properties,
+including before registration. Replace arrays to update them. Each tag shares
+the matching React component's Protobuf message and portable inputs.
+
+```html
+<eld-api-member id="read(String)">
+  <span slot="summary">read</span>
+  <code>read(<a href="./String.html">String</a>)</code>
+</eld-api-member>
+<eld-docs-catalog-search label="Search" shortcut empty="No matches"></eld-docs-catalog-search>
+<script type="module">
+  import '@elide-dev/elements/define/api-member';
+  import '@elide-dev/elements/define/docs-catalog-search';
+  document.querySelector('eld-docs-catalog-search').entries = [
+    { label: 'read(String)', href: '#read(String)', module: 'sdk', kind: 'method' }
+  ];
+</script>
+```
+
+Bundle the imports for standalone pages or use the CDN scripts. Keep meaningful
+text, links and unique overload IDs in the HTML for no-script reading, copying,
+find-in-page and fragment navigation. A member's default slot replaces its
+generated signature and description. The summary slot replaces the compact
+signature. The host ID is the fragment target and `anchor` sets it on upgrade.
+Search supports arrow keys and Enter. Escape returns focus after the optional
+slash shortcut. The switcher returns focus to its summary on Escape.
+
+Style the open shadow roots with `--eld-doc-link`, `--border`, `--font-mono`
+and `::part(frame)`. See the manifest for more parts. Tools that traverse
+shadow roots can still read the internal controls.
+
+- `eld-navigate` bubbles across shadow roots with `detail.href`. Cancel it to
+  handle a link in the host.
+- `eld-preview` bubbles across shadow roots with `detail.src` when the reader
+  first expands a report. The frame allows scripts in an isolated origin and
+  sends no referrer. Attachment links retain the download attribute.

@@ -30,3 +30,7 @@ jobs:
         run: bun run release:dry
       - name: Test packed npm distributions
         run: bash scripts/check-npm.sh
+      - name: Check Doclet elements in Chromium
+        run: |
+          bun apps/elements/node_modules/playwright/cli.js install --with-deps chromium --only-shell
+          node apps/elements/check-doclet.mjs

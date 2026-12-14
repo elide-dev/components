@@ -15,6 +15,7 @@ Each version has its own immutable directory. Use the numeric version without th
 | --- | --- |
 | `all-components.mjs` | All native Web Components with Lit bundled |
 | `logo.mjs`, `copy-command.mjs`, `code-block.mjs`, `terminal.mjs`, `playback.mjs`, `select.mjs` | Standalone registration for one element |
+| `api-member.mjs`, `docs-catalog-search.mjs` and [other Doclet modules](../packages/elements/README.md#doclet-elements) | Individual registrations using the tag name without `eld-` |
 | `brand.mjs`, `tokens.mjs`, `tokens.css` | Brand geometry, token exports and CSS custom properties |
 | `components.json`, `custom-elements.json` | UI and Web Component catalogs |
 | `ui.tgz`, `elements.tgz`, `code-core.tgz` | Bun package archives with compiled outputs and declarations |

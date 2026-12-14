@@ -38,6 +38,7 @@ jobs:
       - run: |
           bun apps/elements/node_modules/playwright/cli.js install --with-deps chromium --only-shell
           node apps/elements/check-cdn.mjs
+          node apps/elements/check-doclet.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-assets

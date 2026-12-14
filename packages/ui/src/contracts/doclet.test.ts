@@ -21,3 +21,12 @@ it("preserves Doclet signatures, source annotations and release-specific reports
   roundTrip("DocsCatalogSearch", { label: "Find", shortcut: true, placeholder: "Find", empty: "No matches",
     entries: [{ module: "core", label: "find()", kind: "method", href: "#find()", owner: "Catalog", details: "String find()" }] });
 });
+
+it("uses the same portable props for Doclet elements", () => {
+  roundTrip("eld-api-member", { anchor: "open()", tokens: [{ kind: "name", text: "open" }],
+    annotations: [], facts: [], notes: [{ title: "Note", text: "Example" }] });
+  roundTrip("eld-jvm-module-descriptor", { name: "sample", requires: ["java.base"] });
+  roundTrip("eld-docs-catalog-search", { label: "Find", empty: "No matches", entries: [
+    { module: "sdk", kind: "guide", label: "Setup", href: "./setup.html" },
+  ] });
+});

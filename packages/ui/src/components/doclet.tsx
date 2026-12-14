@@ -1,29 +1,30 @@
+import { kindGlyph } from "@elide-dev/code-core/doclet";
+import type {
+  AnnotationBadgeProps, NullnessBadgeProps, ApiSignatureProps, ApiMemberProps, JvmModuleDescriptorProps,
+  JvmArtifactDetailsProps, NativeImageMetadataProps, BuildReportPreviewProps, BuildAttachmentsProps, DocsCatalogSwitcherProps,
+} from "@elide-dev/code-core/doclet";
+export type {
+  AnnotationBadgeProps, NullnessBadgeProps, SignatureToken, ApiSignatureProps, ApiMemberProps, JvmModuleDescriptorProps,
+  JvmArtifactDetailsProps, NativeImageMetadataProps, BuildReportPreviewProps, BuildAttachmentsProps, CatalogLink, DocsCatalogSwitcherProps,
+} from "@elide-dev/code-core/doclet";
 import { useState } from "react";
 import { ArrowUpRight, ChartPie, ChevronRight, CircleAlert, Code, Download, FileArchive, SquareCheck } from "lucide-react";
 import { useCodeMessages } from "../i18n/context";
 import { CopyButton } from "./copy-button";
 
-export interface AnnotationBadgeProps { label: string; origin?: string; color?: string }
 export function AnnotationBadge({ label, origin, color }: AnnotationBadgeProps) {
   return <span className="eld-doc-badge" style={{ color }} title={origin}>
     {label}{origin && <span className="sr-only"> ({origin})</span>}
   </span>;
 }
 
-export interface NullnessBadgeProps { nullness: string; source?: string }
 export function NullnessBadge({ nullness, source }: NullnessBadgeProps) {
   const nullable = nullness.toLowerCase() === "nullable";
   return <AnnotationBadge label={nullness} origin={source} color={nullable ? "var(--warning-emphasis)" : "var(--success-emphasis)"} />;
 }
 
-const kinds: Record<string, [string, string]> = {
-  annotation: ["@", "danger"], interface: ["I", "info"], record: ["R", "success"],
-  class: ["C", "primary"], exception: ["", "danger"], enum: ["E", "warning"],
-  object: ["O", "info"], guide: ["¶", "primary"], method: ["M", "primary"],
-};
 export function ApiKindGlyph({ kind }: { kind: string }) {
-  const key = kind.toLowerCase().split(" ").pop()!;
-  const [glyph, tone] = Object.hasOwn(kinds, key) ? kinds[key] : [kind.slice(0, 1).toUpperCase(), "primary"];
+  const { key, glyph, tone } = kindGlyph(kind);
   return <span title={kind} className="eld-doc-glyph" style={{ color: "var(--" + tone + "-emphasis)" }}>
     {key === "exception" ? (
       <svg aria-hidden width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor">
@@ -34,8 +35,6 @@ export function ApiKindGlyph({ kind }: { kind: string }) {
   </span>;
 }
 
-export interface SignatureToken { kind: string; text: string; href?: string; hiddenInSummary?: boolean }
-export interface ApiSignatureProps { tokens: readonly SignatureToken[]; compact?: boolean }
 export function ApiSignature({ tokens, compact }: ApiSignatureProps) {
   return <code dir="ltr" className="eld-doc-signature" data-compact={compact || undefined}>{tokens.map((t, i) => {
     if (compact && t.hiddenInSummary) return null;
@@ -44,16 +43,6 @@ export function ApiSignature({ tokens, compact }: ApiSignatureProps) {
   })}</code>;
 }
 
-export interface ApiMemberProps {
-  anchor: string;
-  tokens: readonly SignatureToken[];
-  description?: string;
-  annotations: readonly AnnotationBadgeProps[];
-  facts: readonly { label: string; value: string; name?: string; nullness?: string; source?: string }[];
-  notes?: readonly { title: string; text: string; kind?: string }[];
-  source?: CatalogLink;
-  defaultOpen?: boolean;
-}
 export function ApiMember({ anchor, tokens, description, annotations, facts, notes, source, defaultOpen }: ApiMemberProps) {
   const messages = useCodeMessages();
   return <details open={defaultOpen} className="eld-doc-member">
@@ -92,9 +81,7 @@ export function ApiMember({ anchor, tokens, description, annotations, facts, not
 }
 
 const directives = ["requires", "exports", "opens", "uses", "provides"] as const;
-export type JvmModuleDescriptorProps = {
-  name: string; version?: string; release?: number; open?: boolean; mainClass?: string;
-} & Partial<Record<typeof directives[number], readonly string[]>>;
+
 export function JvmModuleDescriptor(props: JvmModuleDescriptorProps) {
   return <details className="eld-doc-module">
     <summary><code>{props.open && "open module "}{props.name}{props.version && "@" + props.version}
@@ -106,12 +93,6 @@ export function JvmModuleDescriptor(props: JvmModuleDescriptorProps) {
   </details>;
 }
 
-export interface JvmArtifactDetailsProps {
-  name: string; format: string; modules: readonly JvmModuleDescriptorProps[];
-  nativeSources?: readonly CatalogLink[];
-  labels?: { nativeImage: string; jpms: string; multiRelease: string };
-  releases: readonly number[]; multiRelease?: boolean; bytecode?: string;
-}
 // The section names follow GraalVM, the Java module system and the JAR specification.
 const jvmSections = { nativeImage: "Native Image", jpms: "JPMS", multiRelease: "Multi-release JAR" };
 export function JvmArtifactDetails({
@@ -134,12 +115,6 @@ export function JvmArtifactDetails({
   </section>;
 }
 
-export interface NativeImageMetadataProps {
-  name: string;
-  artifact?: CatalogLink;
-  properties?: Record<string, string>;
-  entries: readonly { category: string; name: string; href?: string; details?: string }[];
-}
 export function NativeImageMetadata({ name, entries, artifact, properties }: NativeImageMetadataProps) {
   const groups = new Map<string, typeof entries[number][]>();
   for (const entry of entries) {
@@ -164,15 +139,6 @@ export function NativeImageMetadata({ name, entries, artifact, properties }: Nat
   </section>;
 }
 
-export interface BuildReportPreviewProps {
-  title: string;
-  src: string;
-  previewLabel: string;
-  openLabel: string;
-  subtitle?: string;
-  /** Entries with a percentage form the segments of a single breakdown. */
-  metrics?: readonly { label: string; value: string; percentage?: number }[];
-}
 export function BuildReportPreview({ title, src, previewLabel, openLabel, subtitle, metrics }: BuildReportPreviewProps) {
   const [loaded, setLoaded] = useState(false);
   const totals = metrics?.filter(m => m.percentage == null);
@@ -196,9 +162,6 @@ export function BuildReportPreview({ title, src, previewLabel, openLabel, subtit
   </section>;
 }
 
-export interface BuildAttachmentsProps {
-  attachments: readonly { kind: string; name: string; file: string; summary?: Record<string, string>; report?: BuildReportPreviewProps }[];
-}
 export function BuildAttachments({ attachments }: BuildAttachmentsProps) {
   return <ul className="eld-doc-files">{attachments.map(a => <li key={a.file}>
     <a href={a.file} download>
@@ -212,8 +175,6 @@ export function BuildAttachments({ attachments }: BuildAttachmentsProps) {
   </li>)}</ul>;
 }
 
-export interface CatalogLink { label: string; href: string }
-export interface DocsCatalogSwitcherProps { label: string; versions: readonly CatalogLink[]; modules: readonly CatalogLink[] }
 export function DocsCatalogSwitcher({ label, versions, modules }: DocsCatalogSwitcherProps) {
   return <details className="eld-doc-switcher"><summary className="cursor-pointer">{label}</summary>
     <nav aria-label={label}>{[versions, modules].map((items, i) =>

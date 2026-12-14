@@ -36,6 +36,18 @@ const checker = program.getTypeChecker();
 const entry = program.getSourceFile('src/index.ts');
 const exports = checker.getExportsOfModule(checker.getSymbolAtLocation(entry));
 const guidance = {
+  DocsCatalogSearch: { element: "eld-docs-catalog-search" },
+  DocsCatalogSwitcher: { element: "eld-docs-catalog-switcher" },
+  BuildAttachments: { element: "eld-build-attachments" },
+  BuildReportPreview: { element: "eld-build-report-preview" },
+  NativeImageMetadata: { element: "eld-native-image-metadata" },
+  JvmArtifactDetails: { element: "eld-jvm-artifact-details" },
+  JvmModuleDescriptor: { element: "eld-jvm-module-descriptor" },
+  ApiMember: { element: "eld-api-member" },
+  ApiSignature: { element: "eld-api-signature" },
+  ApiKindGlyph: { element: "eld-api-kind-glyph" },
+  NullnessBadge: { element: "eld-nullness-badge" },
+  AnnotationBadge: { element: "eld-annotation-badge" },
   NativeSelect: { element: "eld-select", action: "combobox" },
   Button: { example: '<Button variant="outline">Details</Button>', action: 'button' },
   CopyCommand: { element: 'eld-copy-command', example: '<CopyCommand command="bun add @elide-dev/components" />', action: 'button' },

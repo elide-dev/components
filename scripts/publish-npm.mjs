@@ -55,7 +55,8 @@ for (const [name, file] of packages) {
     continue;
   }
   execFileSync("npm", ["publish", file, "--ignore-scripts", "--access=public",
-    dryRun ? "--dry-run" : "--provenance"], { stdio: "inherit" });
+    // Main still carries the last published version between release PRs.
+    ...(dryRun ? ["--dry-run", "--force"] : ["--provenance"])], { stdio: "inherit" });
 }
 
 // npm can accept an upload before making its version and provenance visible.

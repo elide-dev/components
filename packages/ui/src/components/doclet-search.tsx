@@ -1,17 +1,7 @@
+import type { DocsCatalogSearchProps } from "@elide-dev/code-core/doclet";
+export type { DocsCatalogSearchProps } from "@elide-dev/code-core/doclet";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { search, type Entry } from "@elide-dev/code-core/doclet-search";
-
-export interface DocsCatalogSearchProps {
-  label: string;
-  empty: string;
-  placeholder?: string;
-  /** Bind / outside editable fields. Enable for the primary search on a page. */
-  shortcut?: boolean;
-  entries: readonly {
-    module: string; label: string; href: string; kind: string;
-    owner?: string; summary?: string; details?: string;
-  }[];
-}
 
 function highlight(text: string, query: string) {
   const at = text.toLowerCase().indexOf(query.toLowerCase());

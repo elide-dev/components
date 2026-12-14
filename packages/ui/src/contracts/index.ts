@@ -21,6 +21,18 @@ import { componentSchemas } from "./registry";
 import { convert, type HostBindings } from "./codec";
 
 interface Elements {
+  "eld-docs-catalog-search": import("@elide-dev/elements/docs-catalog-search").DocsCatalogSearchElement;
+  "eld-docs-catalog-switcher": import("@elide-dev/elements/docs-catalog-switcher").DocsCatalogSwitcherElement;
+  "eld-build-attachments": import("@elide-dev/elements/build-attachments").BuildAttachmentsElement;
+  "eld-build-report-preview": import("@elide-dev/elements/build-report-preview").BuildReportPreviewElement;
+  "eld-native-image-metadata": import("@elide-dev/elements/native-image-metadata").NativeImageMetadataElement;
+  "eld-jvm-artifact-details": import("@elide-dev/elements/jvm-artifact-details").JvmArtifactDetailsElement;
+  "eld-jvm-module-descriptor": import("@elide-dev/elements/jvm-module-descriptor").JvmModuleDescriptorElement;
+  "eld-api-member": import("@elide-dev/elements/api-member").ApiMemberElement;
+  "eld-api-signature": import("@elide-dev/elements/api-signature").ApiSignatureElement;
+  "eld-api-kind-glyph": import("@elide-dev/elements/api-kind-glyph").ApiKindGlyphElement;
+  "eld-nullness-badge": import("@elide-dev/elements/nullness-badge").NullnessBadgeElement;
+  "eld-annotation-badge": import("@elide-dev/elements/annotation-badge").AnnotationBadgeElement;
   "eld-code-block": import("@elide-dev/elements/code-block").CodeBlockElement;
   "eld-copy-command": import("@elide-dev/elements/copy-command").CopyCommandElement;
   "eld-logo": import("@elide-dev/elements/logo").ElideLogoElement;
