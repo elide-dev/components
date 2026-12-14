@@ -38,7 +38,7 @@ const config: StorybookConfig = {
   // Expose component APIs and story examples to the local Storybook MCP server.
   features: { componentsManifest: true },
   typescript: { reactDocgen: "react-docgen-typescript" },
-  // ElideLogo's raster modes read from @elide-dev/brand/assets under `assetBase`,
+  // ElideLogo's raster modes read from @elide/brand/assets under `assetBase`,
   // which defaults to /brand. Serving it here is what a consuming app does when
   // it copies the package's assets into its public directory.
   staticDirs: [

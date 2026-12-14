@@ -17,11 +17,11 @@ Each version has its own immutable directory. Use the numeric version without th
 | `logo.mjs`, `copy-command.mjs`, `code-block.mjs`, `terminal.mjs`, `playback.mjs`, `select.mjs` | Standalone registration for one element |
 | `brand.mjs`, `tokens.mjs`, `tokens.css` | Brand geometry, token exports and CSS custom properties |
 | `components.json`, `custom-elements.json` | UI and Web Component catalogs |
-| `ui.tgz`, `elements.tgz`, `brand.tgz`, `tokens.tgz`, `code-core.tgz` | Bun package archives with compiled outputs and declarations |
+| `ui.tgz`, `elements.tgz`, `code-core.tgz` | Bun package archives with compiled outputs and declarations |
 | `SHA256SUMS` | SHA-256 checksums for all distributions |
 
 React and Preact consumers still need a bundler and the package dependencies.
-Starting with the first npm release, the five public packages share the CDN version.
+Starting with the first npm release, the three public packages share the CDN version.
 The earlier 0.3.0 CDN archives predate the npm naming change.
 
 ## Release process
@@ -45,19 +45,19 @@ A byte mismatch stops the upload. Never replace an existing version's bytes.
 
 ## npm publishing
 
-Release Please updates the five package manifests in the same PR as the CDN
+Release Please updates the three package manifests in the same PR as the CDN
 version. After the CDN and GitHub release succeed, the `npm` job publishes the
 same signed archives with provenance, in dependency order.
 
 | Archive | Public npm name |
 | --- | --- |
-| `brand.tgz` | `@elide-dev/brand` |
 | `code-core.tgz` | `@elide-dev/code-core` |
-| `tokens.tgz` | `@elide-dev/tokens` |
 | `elements.tgz` | `@elide-dev/elements` |
 | `ui.tgz` | `@elide-dev/components` |
 
-The apps, API docs, graphics and islands workspaces remain private.
+Brand and tokens are private build inputs. They have no npm or preview
+publishing job. The standalone CDN modules remain available. Apps, API docs,
+graphics and islands also remain private.
 Run `bun run release:dry` and `bash scripts/check-npm.sh` to validate npm metadata
 and test an isolated npm installation before release.
 

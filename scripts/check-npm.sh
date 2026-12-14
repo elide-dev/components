@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exercise the exact archives in a consumer with no workspace links.
 set -euo pipefail
-archives=("$PWD"/dist/cdn/*.tgz)
+archives=("$PWD"/dist/cdn/{code-core,elements,ui}.tgz)
 consumer=$(mktemp -d)
 trap 'rm -r "$consumer"' EXIT
 cd "$consumer"
@@ -12,15 +12,21 @@ import assert from "node:assert/strict";
 import { statSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Button } from "@elide-dev/components";
+import { AppNav, Button } from "@elide-dev/components";
 import { renderLogo } from "@elide-dev/elements/ssr";
-import "@elide-dev/brand";
 import "@elide-dev/code-core/playback";
-import "@elide-dev/tokens";
 
 assert.match(renderToStaticMarkup(createElement(Button, {}, "Test")), />Test<\/button>/);
+const nav = renderToStaticMarkup(createElement(AppNav, {
+  links: [], logo: createElement("img", { src: "/custom.svg", alt: "Acme" }),
+}));
+assert.match(nav, /alt="Acme"/);
+assert.doesNotMatch(nav, /aria-label="Elide"/);
+for (const pkg of ["@elide/brand", "@elide/tokens", "@elide-dev/brand", "@elide-dev/tokens"]) {
+  assert.throws(() => import.meta.resolve(pkg), { code: "ERR_MODULE_NOT_FOUND" });
+}
 assert.match(await renderLogo({ height: 40 }), /<eld-logo/);
-for (const name of ["components/styles.css", "tokens/theme.css", "elements/custom-elements.json"]) {
+for (const name of ["components/styles.css", "components/theme.css", "elements/tokens.css", "elements/custom-elements.json"]) {
   assert.ok(statSync(new URL(import.meta.resolve("@elide-dev/" + name))).isFile());
 }
 JS

@@ -62,6 +62,6 @@ jobs:
           assert.match(renderToStaticMarkup(createElement(Button, {}, "Preview")), />Preview<\/button>/);
           const { resolve } = createRequire(import.meta.resolve("@elide-dev/components"));
           resolve("@elide-dev/components/styles.css");
-          resolve("@elide-dev/tokens/theme.css");
+          resolve("@elide-dev/components/theme.css");
           resolve("@elide-dev/elements/custom-elements.json");
           JS

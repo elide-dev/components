@@ -12,16 +12,6 @@
       "extra-files": [
         {
           "type": "json",
-          "path": "packages/brand/package.json",
-          "jsonpath": "$.version"
-        },
-        {
-          "type": "json",
-          "path": "packages/tokens/package.json",
-          "jsonpath": "$.version"
-        },
-        {
-          "type": "json",
           "path": "packages/code-core/package.json",
           "jsonpath": "$.version"
         },

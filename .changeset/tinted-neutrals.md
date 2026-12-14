@@ -1,5 +1,5 @@
 ---
-"@elide-dev/tokens": minor
+"@elide/tokens": minor
 ---
 
 Tint the neutral scale toward the accent. Every `--eld-neutral-*` step now

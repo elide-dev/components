@@ -1,4 +1,4 @@
-# @elide-dev/brand
+# @elide/brand
 
 Elide's brand artwork: the logo geometry, and every rendition generated from it.
 
@@ -62,8 +62,8 @@ Only needed when the artwork itself changes. `assets/` is committed, so normal
 builds and CI never run this.
 
 ```bash
-bun run --filter @elide-dev/brand build:assets    # regenerate all 80 files
-bun run --filter @elide-dev/brand verify:assets   # diff against the source artwork
+bun run --filter @elide/brand build:assets    # regenerate all 80 files
+bun run --filter @elide/brand verify:assets   # diff against the source artwork
 ```
 
 Both need `sharp`, which is a devDependency of this package only.

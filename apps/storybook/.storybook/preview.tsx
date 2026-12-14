@@ -3,7 +3,7 @@ import { waitFor } from "storybook/test";
 import * as React from "react";
 import type { Preview, Decorator } from "@storybook/react-vite";
 
-// Pulls in Tailwind + @elide-dev/tokens (theme.css + fonts). One import themes the
+// Pulls in Tailwind + @elide/tokens (theme.css + fonts). One import themes the
 // whole catalog.
 import "./catalog.css";
 import { GLOBALS_UPDATED } from "storybook/internal/core-events";

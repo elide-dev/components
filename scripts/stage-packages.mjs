@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const packages = ["brand", "code-core", "tokens", "elements", "ui"];
+export const packages = ["code-core", "elements", "ui"];
 
 export function stagePackages(destination, version) {
   const names = new Set();

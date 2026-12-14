@@ -115,7 +115,7 @@ describe("render", () => {
     expect(site["assets/fonts/jetbrains-mono-latin-wght-normal.woff2"]).toEqual({ asset: "fonts/jetbrains-mono-latin-wght-normal.woff2" });
     // Prose and headings use the reader's system fonts: no other font file ships.
     expect(Object.keys(site).filter(f => f.startsWith("assets/fonts/")).sort()).toEqual(["assets/fonts/jetbrains-mono-latin-wght-italic.woff2", "assets/fonts/jetbrains-mono-latin-wght-normal.woff2"]);
-    // @elide-dev/tokens' purple[700], #6d28d9, written as oklch(), with its dark value: one token for both schemes.
+    // @elide/tokens' purple[700], #6d28d9, written as oklch(), with its dark value: one token for both schemes.
     // An outlined site's theme is the end of apidocs.css.
     const theme = (render(samples.java, { extends: "elide" }, { compact: true })["assets/apidocs.css"] as { append: string }).append;
     expect(theme).toContain("--apidocs-accent:light-dark(oklch(49.067% 0.24123 292.581),oklch(81.116% 0.10129 293.571));");

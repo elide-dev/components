@@ -16,7 +16,7 @@ const classesFor = variantClasses(buttonVariants, (classes, variant, size = "md"
 /**
  * Button — leaf primitive.
  *
- * Styled entirely from @elide-dev/tokens (bg-primary, text-primary-foreground, …).
+ * Styled with semantic tokens (bg-primary, text-primary-foreground, …).
  *
  * The `render` prop mirrors Base UI's composition model (replaces Radix
  * `asChild`): pass an element and the button's props/classes merge onto it —

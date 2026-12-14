@@ -7,7 +7,7 @@ author.
 
 Legend for source: which mockup element each maps to.
 
-## Tier 0 — Tokens (`@elide-dev/tokens`) · done
+## Tier 0 — Tokens (`@elide/tokens`) · done
 
 Palette (royal purple, muted rose, original magenta, and neutrals), semantic light/dark roles, syntax colors,
 radii, type. See the package README.
@@ -90,7 +90,7 @@ radii, type. See the package README.
 | `CommandPalette` | **done** | Base UI dialog + grouped actions, filtering, keyboard navigation | ⌘K overlay |
 | `MobileNav` | **done** | top bar + `Sheet` drawer + bottom "Search or ask AI" bar | mobile screens |
 | `ThemeProvider` / `useTheme` | **done** | class/`data-theme` on `<html>`, persisted | dark/light toggle |
-| `ElideLogo` | **done** | form: square·full; variant: gradient·mono·blend; format: svg·png·webp·avif; `linked`, `height`, `decorative`, `assetBase` | brand mark; artwork from `@elide-dev/brand` |
+| `ElideLogo` | **done** | form: square·full; variant: gradient·mono·blend; format: svg·png·webp·avif; `linked`, `height`, `decorative`, `assetBase` | brand mark; artwork from `@elide/brand` |
 
 ## Tier 3 — Marketing widgets (from elide.dev)
 

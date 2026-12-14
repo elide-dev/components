@@ -17,9 +17,9 @@ type Story = StoryObj<typeof meta>;
 
 const install = (key: string) => (
   <CodeGroup syncKey={key}>
-    <Terminal title="bun" code="bun add @elide-dev/components @elide-dev/tokens" />
-    <Terminal title="npm" code="npm install @elide-dev/components @elide-dev/tokens" />
-    <Terminal title="pnpm" code="pnpm add @elide-dev/components @elide-dev/tokens" />
+    <Terminal title="bun" code="bun add @elide-dev/components" />
+    <Terminal title="npm" code="npm install @elide-dev/components" />
+    <Terminal title="pnpm" code="pnpm add @elide-dev/components" />
   </CodeGroup>
 );
 

@@ -5,7 +5,7 @@ import {
   FULL_VIEWBOX, SQUARE_VIEWBOX, FULL_ASPECT, SQUARE_ASPECT,
   assetPath, resolveVariant, isThemed, SCALES, BASE_SIZE, DEFAULT_ASSET_BASE,
   type BrandForm, type BrandVariant, type BrandFormat, type BrandTheme,
-} from '@elide-dev/brand';
+} from '#logo-artwork';
 
 /** Portable brand mark. Import define/logo separately to register eld-logo. */
 export class ElideLogoElement extends LitElement {

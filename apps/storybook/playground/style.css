@@ -1,2 +1,3 @@
+@import "@elide/tokens/fonts.css";
 @import "@elide-dev/components/styles.css" source(none);
 @source "./client.tsx";

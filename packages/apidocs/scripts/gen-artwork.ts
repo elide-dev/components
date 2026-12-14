@@ -1,5 +1,5 @@
 /**
- * Generates src/presets/elide-artwork.ts: the @elide-dev/brand artwork the Elide
+ * Generates src/presets/elide-artwork.ts: the @elide/brand artwork the Elide
  * preset puts in a site's assets, as strings, so the renderer bundle needs no
  * file access.
  *
@@ -11,10 +11,10 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
-const svg = (name: string) => readFileSync(require.resolve(`@elide-dev/brand/assets/svg/${name}.svg`), "utf8").trim();
+const svg = (name: string) => readFileSync(require.resolve(`@elide/brand/assets/svg/${name}.svg`), "utf8").trim();
 
 const text = [
-  "// Generated from @elide-dev/brand by scripts/gen-artwork.ts. Do not edit.",
+  "// Generated from @elide/brand by scripts/gen-artwork.ts. Do not edit.",
   "",
   "/** The full lockup for light surfaces (dark wordmark). */",
   `export const logoLight = ${JSON.stringify(svg("elide-full-blend-light"))};`,

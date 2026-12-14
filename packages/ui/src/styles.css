@@ -1,11 +1,9 @@
 /* The catalog's styles: Tailwind + Elide tokens. A consuming app can either
  * import this file directly, or wire Tailwind itself with
- * "@elide-dev/tokens/theme.css" and "@elide-dev/components/platform.css". Storybook and quick
+ * "@elide-dev/components/theme.css" and "@elide-dev/components/platform.css". Storybook and quick
  * consumers get a working baseline with one import. */
-/* Self-hosted variable fonts, shared tokens, and compiled utility styles. */
-@import "@elide-dev/tokens/fonts.css";
 @import "tailwindcss";
-@import "@elide-dev/tokens/theme.css";
+@import "../dist/theme.css";
 /* Animation utilities for components such as sheets and accordions. */
 @import "tw-animate-css";
 @import "./platform.css";

@@ -5,7 +5,8 @@
   "license": "Apache-2.0 OR MIT",
   "type": "module",
   "sideEffects": [
-    "./dist/define/*.js"
+    "./dist/define/*.js",
+    "**/*.css"
   ],
   "exports": {
     "./logo": {
@@ -60,6 +61,11 @@
     "./define/select": {
       "types": "./dist/define/select.d.ts",
       "import": "./dist/define/select.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./logo-artwork": {
+      "types": "./dist/artwork/index.d.ts",
+      "import": "./dist/artwork/index.js"
     }
   },
   "files": [
@@ -67,18 +73,19 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node manifest.mjs",
+    "build": "node ../build-defaults.mjs elements && tsc -p tsconfig.json && node manifest.mjs",
     "lint": "tsc -p tsconfig.json --noEmit",
     "test": "node test/ssr.test.mjs"
   },
   "dependencies": {
-    "@elide-dev/brand": "workspace:*",
     "@elide-dev/code-core": "workspace:*",
     "lit": "3.3.3",
     "@lit-labs/ssr": "4.1.0"
   },
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "@elide/tokens": "workspace:*",
+    "@elide/brand": "workspace:*"
   },
   "repository": {
     "type": "git",
@@ -89,5 +96,8 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "imports": {
+    "#logo-artwork": "./dist/artwork/index.js"
   }
 }

@@ -4,6 +4,7 @@ import { Terminal } from '@elide-dev/components/components/terminal';
 import { CodeScene } from '@elide-dev/components/components/code-scene';
 import { elideHelpCast } from '../../../../packages/ui/src/stories/fixtures/help-cast';
 import type { CodeScene as Scene } from '../../../../packages/ui/src/lib/scene';
+import '@elide/tokens/fonts.css';
 import '@elide-dev/components/styles.css';
 const scenario = new URLSearchParams(location.search).get('case');
 const scene: Scene = { files: [{ name: 'example.sh', lang: 'bash', code: Array.from({length: 100}, (_, i) => `echo "Line ${i}"`).join('\n') }], steps: [

@@ -11,7 +11,7 @@
     "test": "node test.mjs"
   },
   "dependencies": {
-    "@elide-dev/tokens": "workspace:*",
+    "@elide/tokens": "workspace:*",
     "@elide-dev/components": "workspace:*",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",

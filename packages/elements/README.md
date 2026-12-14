@@ -1,13 +1,17 @@
 # Elide elements
 
 The first portable component is `<eld-logo>`, built with Lit and the exact
-geometry from `@elide-dev/brand`. It requires neither React nor Tailwind. The existing
+geometry bundled at build time. It requires neither React nor Tailwind. The existing
 React logo, legacy mark, and standalone wordmark remain available unchanged.
+
+The included stylesheet is optional. To use your colors, set `data-eld-accent`
+and `--eld-accent` on a containing element. Custom properties inherit into the
+shadow roots. Use your own image or SVG in place of `<eld-logo>` for a custom mark.
 
 ## Browser usage
 
 ```ts
-import '@elide-dev/tokens/tokens.css'; // theme variables; no Tailwind compilation
+import '@elide-dev/elements/tokens.css'; // theme variables; no Tailwind compilation
 import '@elide-dev/elements/define/logo';
 ```
 
@@ -39,7 +43,7 @@ back to defaults, as do nonpositive/nonfinite heights. Properties do not reflect
 back to attributes. Await `element.updateComplete` to observe an update.
 
 SVG is inline by default. For linked SVG or raster formats, serve
-`@elide-dev/brand/assets` beneath `assetBase`. Raster images include 2x/3x source sets.
+the optional Elide artwork beneath `assetBase`. Raster images include 2x/3x source sets.
 Both theme cuts may download; CSS chooses the visible image, independently of OS
 preference. Theme selection uses inherited `--eld-brand-light-display` and
 `--eld-brand-dark-display` variables from tokens. Explicit light subtrees reset

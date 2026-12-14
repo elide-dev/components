@@ -1,5 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["packages/build-defaults.mjs"],
   "tasks": {
     "build": {
       "dependsOn": [
@@ -64,7 +65,7 @@
       "cache": false
     },
     "@elide-dev/elements#lint": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["build"]
     },
     "@elide/elements-consumer#test": {
       "dependsOn": ["build", "lint"],

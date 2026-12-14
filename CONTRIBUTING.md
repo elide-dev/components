@@ -64,7 +64,7 @@ Describe the problem, implementation, and checks in the pull request.
 Link the issue and include a story or screenshots for a visual change.
 Call out compatibility risks and any checks you could not run.
 Use Conventional Commit titles for the [Release Please workflow](./docs/cdn.md#release-process).
-A single release PR updates all five public packages together.
+A single release PR updates all three public packages together.
 
 See [governance](./GOVERNANCE.md) for how decisions are made and
 [LICENSE](./LICENSE) for the project’s dual licensing terms.

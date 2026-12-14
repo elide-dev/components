@@ -542,3 +542,22 @@
     --chart-positive: LinkText;
   }
 }
+
+/* Opt into a custom accent on the document or a subtree. Recompute derived
+   colors at nested theme boundaries so they follow the local color scheme. */
+[data-eld-accent],
+[data-eld-accent] :where(.dark, [data-theme]) {
+  --primary: var(--eld-accent, #4338ca);
+  --primary-foreground: var(--eld-on-accent, white);
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, black);
+  --primary-emphasis: color-mix(in oklab, var(--primary) 65%, var(--foreground));
+  --primary-soft: color-mix(in oklab, var(--primary) 12%, transparent);
+  --ring: var(--primary-emphasis);
+  --eld-gradient-brand: linear-gradient(var(--primary), var(--primary));
+  --eld-gradient-hover: linear-gradient(var(--primary-hover), var(--primary-hover));
+  --button-primary-background: var(--eld-gradient-brand);
+  --button-primary-hover-background: var(--eld-gradient-hover);
+  --button-border-background: var(--eld-gradient-hover);
+  --button-border-hover-background: var(--eld-gradient-hover);
+  --button-accent-background: linear-gradient(var(--primary-soft), var(--primary-soft));
+}

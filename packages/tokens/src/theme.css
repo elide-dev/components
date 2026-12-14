@@ -3,17 +3,15 @@
  * -----------------------------------------------------------------------------
  * Import this from a consuming app's global stylesheet:
  *
- *     @import "@elide-dev/tokens/fonts.css";   — self-hosted variable fonts
  *     @import "tailwindcss";
- *     @import "@elide-dev/tokens/theme.css";
+ *     @import "@elide-dev/components/theme.css";
  *
  * It pulls in the raw tokens and exposes them to Tailwind's utility generator
  * via @theme inline, so `bg-primary`, `text-muted-foreground`, `rounded-lg`,
  * `font-mono`, etc. all resolve to Elide tokens. Because the values are `var()`
  * references, dark mode still works by toggling `.dark` on <html>.
  *
- * Fonts are optional and intentionally separate. Import fonts.css when the app
- * uses the bundled self-hosted fonts, or supply your own typography instead.
+ * Applications can load their own fonts and override the font stacks.
  * ========================================================================== */
 
 @import "./tokens.css";

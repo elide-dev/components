@@ -113,7 +113,7 @@ export const MonoOnSurfaces: Story = {
 
 /**
  * Vector versus raster. All four render the same artwork; `svg` inlines it with
- * no request, the rest load from `@elide-dev/brand/assets` at `assetBase`
+ * no request, the rest load from `@elide/brand/assets` at `assetBase`
  * (`/brand` by default, served here by Storybook's staticDirs).
  */
 export const Formats: Story = {

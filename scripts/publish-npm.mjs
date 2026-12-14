@@ -16,7 +16,7 @@ if (!dryRun) {
 const registry = "https://registry.npmjs.org/";
 const packages = new Map();
 // Validate the entire dependency graph before the first upload.
-for (const dir of ["brand", "code-core", "tokens", "elements", "ui"]) {
+for (const dir of ["code-core", "elements", "ui"]) {
   const file = `dist/cdn/${dir}.tgz`;
   const pkg = JSON.parse(execFileSync("tar", ["-xOf", file, "package/package.json"]));
   assert.equal(pkg.name, `@elide-dev/${dir === "ui" ? "components" : dir}`);

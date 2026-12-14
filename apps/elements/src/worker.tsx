@@ -3,6 +3,7 @@ import { Sparkline } from '@elide-dev/components/components/sparkline';
 import { fromChartJson, toChartJson } from '@elide-dev/components/chart-proto';
 import type { ChartPropsJson, SparklinePropsJson } from '@elide-dev/components/chart-proto';
 import { createWorkerChannel, observeVisibility } from '@elide-dev/components/timing';
+import '@elide/tokens/fonts.css';
 import '@elide-dev/components/styles.css';
 
 const host = document.getElementById('app')!;

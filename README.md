@@ -34,10 +34,10 @@ Install the React components and their peers from npm once the first
 npm install @elide-dev/components react@19 react-dom@19 tailwindcss@4
 ```
 
-For native Web Components, install `@elide-dev/elements` and `@elide-dev/tokens`.
-The local workspace names now match the public packages. Update existing imports
-from `@elide/ui` to `@elide-dev/components` and change the scope of `brand`,
-`tokens`, `elements` and `code-core` to `@elide-dev`.
+For native Web Components, install `@elide-dev/elements`. Both libraries include
+default colors and accept [your own theme and logo](./docs/integration.md#custom-branding).
+When migrating, replace `@elide/ui` with `@elide-dev/components` and use the
+`@elide-dev` scope for `elements` and `code-core`.
 
 To run the interactive catalog at [localhost:6006](http://localhost:6006)
 from this repository, use mise and Bun.
@@ -65,7 +65,7 @@ See [versioned CDN downloads](./docs/cdn.md) for standalone Web Components, desi
 ## Package previews
 
 Pull requests from this repository and pushes to `main` publish previews of
-`@elide-dev/components`, `@elide-dev/elements`, `@elide-dev/brand`, `@elide-dev/tokens` and `@elide-dev/code-core`
+`@elide-dev/components`, `@elide-dev/elements`, and `@elide-dev/code-core`
 through [pkg.pr.new](https://github.com/stackblitz-labs/pkg.pr.new). Use the
 install command in the **Package previews** workflow summary or the PR comment.
 For example, in a React 19 project with Tailwind CSS 4, replace `COMMIT_SHA`
@@ -75,7 +75,7 @@ with the full commit hash.
 bun add https://pkg.pr.new/elide-dev/components/@elide-dev/components@COMMIT_SHA
 ```
 
-The UI preview pulls in the other four packages from the same commit. These
+The UI preview pulls in the other two packages from the same commit. These
 public builds are separate from npm releases.
 To enable publishing, install the [pkg.pr.new GitHub App](https://github.com/apps/pkg-pr-new)
 on this repository.
@@ -83,7 +83,7 @@ on this repository.
 ## React
 
 Import [`@elide-dev/components`](./packages/ui/src/index.ts) and process its stylesheet with
-Tailwind CSS 4. It includes the design tokens, self-hosted fonts, and component styles.
+Tailwind CSS 4. It includes the default colors, font stacks, and component styles.
 
 ```tsx
 import { useState } from "react";
@@ -146,7 +146,7 @@ Import just the tag you need in your browser bundle. These Lit elements work
 without React or Tailwind.
 
 ```js
-import "@elide-dev/tokens/tokens.css";
+import "@elide-dev/elements/tokens.css";
 import "@elide-dev/elements/define/copy-command";
 ```
 

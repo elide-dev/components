@@ -65,7 +65,7 @@ costs. Prefer native HTML inside components and CSS for layout and animation.
 ## Package boundaries
 
 ```text
-@elide-dev/brand     @elide-dev/tokens     @elide/core (when shared logic is extracted)
+@elide/brand     @elide/tokens     @elide/core (when shared logic is extracted)
        \              |              /
                  @elide-dev/elements
                   /           \
@@ -76,8 +76,8 @@ costs. Prefer native HTML inside components and CSS for layout and animation.
 
 | Package | Responsibility | Forbidden dependencies |
 | --- | --- | --- |
-| `@elide-dev/brand` | Geometry, artwork descriptors, assets; no rendering runtime | Lit, React |
-| `@elide-dev/tokens` | Plain CSS variables, optional fonts, Tailwind bridge | Lit, React |
+| `@elide/brand` | Geometry, artwork descriptors, assets; no rendering runtime | Lit, React |
+| `@elide/tokens` | Plain CSS variables, optional fonts, Tailwind bridge | Lit, React |
 | `@elide/core` | Extracted playback/parsing and locale data/formatting with narrow exports | Lit, React, browser globals during module evaluation |
 | `@elide-dev/elements` | Lit classes, scoped styles, DOM controllers, explicit registration | React, React DOM, Base UI React, lucide-react, runtime Tailwind merging |
 | `@elide-dev/components` | React adapters, React context bridges, existing catalog | No restriction on existing React dependencies |

@@ -17,3 +17,15 @@ export function Example() {
 
 See the [integration guide](https://github.com/elide-dev/components/blob/main/docs/integration.md)
 for Tailwind processing, peer dependencies, Preact and SSR.
+
+To use your own brand, pass a `logo` element to `AppNav` or `MobileNav`.
+Set `data-eld-accent` on your app container and define `--eld-accent` and
+`--eld-on-accent` on it to replace the default control colors.
+
+```css
+[data-eld-accent] {
+  --eld-accent: #00695c;
+  --eld-on-accent: white;
+  --eld-font-sans: system-ui, sans-serif;
+}
+```

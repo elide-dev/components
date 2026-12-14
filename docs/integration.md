@@ -14,10 +14,8 @@ import { CopyCommand } from "@elide-dev/components/components/copy-command";
 import "@elide-dev/components/styles.css";
 ```
 
-The stylesheet requires Tailwind CSS 4. It includes self-hosted variable WOFF2
-fonts with `font-display: swap` and Unicode subsets. Inter is the body font,
-Instrument Sans is for display text, and JetBrains Mono is for code and labels.
-See [the token package](../packages/tokens/README.md) for script-specific fallbacks.
+The stylesheet requires Tailwind CSS 4. It includes light and dark defaults
+with system font fallbacks. Your app controls which fonts it loads.
 
 If your app owns the Tailwind entry point, use the following imports in place
 of `@elide-dev/components/styles.css`. Adjust `@source` relative to your stylesheet and
@@ -25,9 +23,8 @@ include the component files your app uses. See the
 [default stylesheet](../packages/ui/src/styles.css) for base styles and forced colors.
 
 ```css
-@import "@elide-dev/tokens/fonts.css";
 @import "tailwindcss";
-@import "@elide-dev/tokens/theme.css";
+@import "@elide-dev/components/theme.css";
 @import "tw-animate-css";
 @import "@elide-dev/components/platform.css";
 @source "./node_modules/@elide-dev/components/src/components";
@@ -43,6 +40,37 @@ remain selectable.
 Give icon-only buttons accessible names with `aria-label`. Supply dialog titles,
 descriptions, and tab-list labels. Prefer native controls and avoid redundant
 roles on buttons and links.
+
+## Custom branding
+
+To change the accent for the whole app, put `data-eld-accent` on `<html>`.
+For a single area, put it on a containing element. Define your colors on
+that same element. The button fill, hover state, switch and focus ring follow
+the accent. Check the contrast of your chosen foreground and background.
+
+```css
+@import "@elide-dev/components/styles.css";
+
+[data-eld-accent] {
+  --eld-accent: #00695c;
+  --eld-on-accent: white;
+  --eld-font-sans: system-ui, sans-serif;
+  --eld-font-mono: ui-monospace, monospace;
+}
+```
+
+```tsx
+<section data-eld-accent="">
+  <AppNav links={links} logo={<img src="/logo.svg" alt="Acme" />} />
+  <Button>Get started</Button>
+</section>
+```
+
+`MobileNav` accepts the same `logo` prop. Apply the accent at the document
+level if overlays use a portal outside the themed subtree. Override individual
+semantic properties such as `--background`, `--foreground` and `--ring`
+after the stylesheet import. For plain Web Components, load
+`@elide-dev/elements/tokens.css` without Tailwind and supply your own logo.
 
 ## Preact
 

@@ -1,4 +1,4 @@
-import { brand, font, neutral, purple } from "@elide-dev/tokens";
+import { brand, font, neutral, purple } from "@elide/tokens";
 import { create } from "storybook/theming";
 
 export function elideTheme(dark: boolean) {

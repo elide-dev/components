@@ -47,9 +47,9 @@ sequence from install replay to portable component behavior and shared drawing.
 ├─────────────────────────────────────────────────────────────┤
 │  @elide/icons    Lucide (react re-exports + raw SVG)          │  framework-agnostic
 ├─────────────────────────────────────────────────────────────┤
-│  @elide-dev/brand    logo geometry · svg/png/webp/avif renditions │  framework-agnostic
+│  @elide/brand    logo geometry · svg/png/webp/avif renditions │  framework-agnostic
 ├─────────────────────────────────────────────────────────────┤
-│  @elide-dev/tokens   CSS vars · Tailwind theme · typed JS object  │  framework-agnostic
+│  @elide/tokens   CSS vars · Tailwind theme · typed JS object  │  framework-agnostic
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -92,14 +92,14 @@ bunx shadcn@latest add dialog popover command tabs tooltip
 
 We then (a) point shadcn's `components.json` at `@elide-dev/components` and our Tailwind
 config, and (b) re-theme the generated files by deleting shadcn's default color
-vars and letting them inherit from `@elide-dev/tokens`. Leaf/presentational pieces
+vars and letting them inherit from `@elide/tokens`. Leaf/presentational pieces
 that shadcn doesn't own (Callout, CodeBlock, StatStrip, ApiMethod, the docs
 composites) are authored by hand in the same CVA + tokens style — see
 `packages/ui/src/components/{button,badge,callout}.tsx` for the established
 pattern.
 
 **Styling:** Tailwind v4, with the theme bridged from tokens
-(`@elide-dev/tokens/theme.css`). Component internals use utility classes; every color
+(`@elide/tokens/theme.css`). Component internals use utility classes; every color
 / radius / font resolves to a token `var()`, so dark mode is a class toggle and
 consumers can retheme by overriding tokens only.
 Shared rules in `@elide-dev/components/platform.css` provide intrinsic/container layouts,
@@ -115,7 +115,7 @@ defined in the [Web Components design](./docs/web-components-architecture.md#css
 
 Dual model, both backed by the same source:
 
-1. **npm packages** (`@elide-dev/tokens`, `@elide-dev/components`) — the default for the docs and
+1. **npm packages** (`@elide-dev/components`, `@elide-dev/elements`, `@elide-dev/code-core`) — the default for the docs and
    marketing repos. Release Please versions the [public packages](./docs/cdn.md#npm-publishing) together.
 2. **shadcn registry** — publish our composites as a registry so any repo can
    `shadcn add` them as vendored source when it needs to fork/customize. Good for
@@ -151,8 +151,8 @@ components/
 ├─ ARCHITECTURE.md
 ├─ COMPONENTS.md
 ├─ packages/
-│  ├─ tokens/              # @elide-dev/tokens  (done)
-│  ├─ brand/               # @elide-dev/brand   (done)
+│  ├─ tokens/              # @elide/tokens  (done)
+│  ├─ brand/               # @elide/brand   (done)
 │  ├─ ui/                  # @elide-dev/components      (exemplars landed)
 │  └─ icons/               # @elide/icons   (planned)
 └─ apps/
