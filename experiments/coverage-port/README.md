@@ -47,9 +47,9 @@ The build uses the workspace's Buf binary to generate Rust types via prost.
 No system protoc or Wasm binding generator is needed. A separate CI job runs
 these checks. Web builds and the published components still use TypeScript.
 
-The native executable reads one binary request from stdin through EOF and
+The shared native executable with the `coverage` argument reads one binary request from stdin through EOF and
 writes one binary response to stdout. Exit code 2 rejects the batch.
-In Chromium, [the wrapper](wasm.mjs) owns one Wasm instance. It copies a
+In Chromium, [the wrapper](../model-port/wasm.mjs) owns one Wasm instance. It copies a
 Uint8Array into reserved memory, executes synchronously, copies the result
 out and releases the scratch buffer on each call. A rejected batch returns
 null. Do not interleave calls. Drop the wrapper to reclaim the instance and

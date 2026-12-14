@@ -210,7 +210,10 @@ target once. A recorded Tern image proves appearance only.
 
 ## 5. Decide what to rewrite and where it runs
 
-The [coverage experiment](../experiments/coverage-port/README.md) tracks the first versioned model and its conformance tests.
+The [coverage experiment](../experiments/coverage-port/README.md) tracks the
+first versioned model. The [install replay experiment](../experiments/install-port/README.md)
+tests sustained updates and checkpoint exchange across native Rust and
+browser Wasm against the TypeScript journal.
 
 Freeze a small conformance suite after the first hosts expose the actual
 boundary. Reuse [Protobuf tooling](../packages/ui/src/contracts/registry.ts)
