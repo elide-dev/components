@@ -135,6 +135,7 @@
         "msw": "2",
         "msw-storybook-addon": "3.0.3",
         "playwright": "^1.66.0",
+        "pngjs": "7.0.0",
         "storybook": "^11.0.5",
         "storybook-addon-cascade-disco": "1.0.0",
         "storybook-addon-code-editor": "7.0.0",

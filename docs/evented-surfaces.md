@@ -250,7 +250,10 @@ against full checkpoint exchange.
 
 ## 6. Decide independently where to share drawing (#78)
 
-This experiment can start after phase 4 regardless of the language decision.
+[Phase 6a](../experiments/meter/README.md) reproduces the independent
+meter differences and verifies shared pixels and commands in Chromium
+and Tern. The comparison includes a deliberately misaligned image.
+The drawing decision remains independent of the model language.
 Restrict it to designated artwork. Keep native controls and accessible
 detail available throughout.
 

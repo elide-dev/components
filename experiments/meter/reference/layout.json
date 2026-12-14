@@ -1,0 +1,83 @@
+{
+  "part": {
+    "id": "resolve.ts/coverage",
+    "path": "resolve.ts",
+    "covered": 63,
+    "total": 75,
+    "fraction": 0.84
+  },
+  "layout": [
+    {
+      "id": "r0-1x",
+      "scale": 1,
+      "radius": 0,
+      "offset": 0,
+      "width": 70,
+      "height": 8,
+      "commands": "4d54303146000800010000000000004600080000f5f5f8ff010000000000cd3a000800005b21b6ff"
+    },
+    {
+      "id": "r4-1x",
+      "scale": 1,
+      "radius": 4,
+      "offset": 0,
+      "width": 70,
+      "height": 8,
+      "commands": "4d54303146000800010000000000004600080004f5f5f8ff010000000000cd3a000800045b21b6ff"
+    },
+    {
+      "id": "r0-1.25x",
+      "scale": 1.25,
+      "radius": 0,
+      "offset": 0,
+      "width": 88,
+      "height": 10,
+      "commands": "4d54303158000a000100000000008057000a0000f5f5f8ff0100000000008049000a00005b21b6ff"
+    },
+    {
+      "id": "r4-1.25x",
+      "scale": 1.25,
+      "radius": 4,
+      "offset": 0,
+      "width": 88,
+      "height": 10,
+      "commands": "4d54303158000a000100000000008057000a0005f5f5f8ff0100000000008049000a00055b21b6ff"
+    },
+    {
+      "id": "r0-2x",
+      "scale": 2,
+      "radius": 0,
+      "offset": 0,
+      "width": 140,
+      "height": 16,
+      "commands": "4d5430318c001000010000000000008c00100000f5f5f8ff0100000000009a75001000005b21b6ff"
+    },
+    {
+      "id": "r4-2x",
+      "scale": 2,
+      "radius": 4,
+      "offset": 0,
+      "width": 140,
+      "height": 16,
+      "commands": "4d5430318c001000010000000000008c00100008f5f5f8ff0100000000009a75001000085b21b6ff"
+    },
+    {
+      "id": "r0-2x-offset",
+      "scale": 2,
+      "radius": 0,
+      "offset": 0.25,
+      "width": 141,
+      "height": 17,
+      "commands": "4d5430318d001100010080008000008c00100000f5f5f8ff0100800080009a75001000005b21b6ff"
+    },
+    {
+      "id": "r4-2x-offset",
+      "scale": 2,
+      "radius": 4,
+      "offset": 0.25,
+      "width": 141,
+      "height": 17,
+      "commands": "4d5430318d001100010080008000008c00100008f5f5f8ff0100800080009a75001000085b21b6ff"
+    }
+  ]
+}

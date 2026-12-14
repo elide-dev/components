@@ -1,4 +1,5 @@
 import * as React from "react";
+import { MeterEvidence } from "./meter-evidence";
 import { addons, types, useArgs, useChannel, useGlobals, useParameter, useStorybookApi, useStorybookState } from "storybook/manager-api";
 import { builds, captureKey, terminalFrame, type Frame, type Columns } from "../../../packages/code-core/src/surfaces";
 import { useResolvedTheme } from "../../../packages/ui/src/stories/fixtures/theme";
@@ -53,17 +54,21 @@ function Comparison() {
   const entry = manifest?.[captureKey(frame, theme, width)];
   const terminal = terminalFrame(frame, cols);
   const dark = theme === "dark";
+  const options = ["Compare", "Tern", "TUI"];
+  if (frame.fixture === "coverage") options.push("Reference", "Diff");
+  const active = options.includes(mode) ? mode : "Compare";
   return <div style={{ padding: 14, display: "grid", gap: 12, fontSize: 13 }}>
     <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
       <strong>{frame.title}</strong>
       <span>Web · live in Canvas</span>
       <span>{theme} · fixture v{builds.revision}</span>
-      <select aria-label="Comparison target" value={mode} onChange={e => setMode(e.target.value)} style={{ marginLeft: "auto" }}>
-        {["Compare", "Tern", "TUI"].map(item => <option key={item}>{item}</option>)}
+      <select aria-label="Comparison target" value={active} onChange={e => setMode(e.target.value)} style={{ marginLeft: "auto" }}>
+        {options.map(item => <option key={item}>{item}</option>)}
       </select>
     </div>
+    {active === "Reference" || active === "Diff" ? <MeterEvidence mode={active} frame={frame} /> :
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(340px,100%),1fr))", gap: 16 }}>
-      {mode !== "TUI" && <section style={{ minWidth: 0 }}>
+      {active !== "TUI" && <section style={{ minWidth: 0 }}>
         <strong>Tern · {builds.tern} · read-only</strong>{" "}
         <select aria-label="Tern width" value={width} onChange={e => setWidth(Number(e.target.value))}>
           <option value={480}>480 × 580</option><option value={320}>320 × 580</option>
@@ -75,7 +80,7 @@ function Comparison() {
         </figure> : <p role="status">{failed ? "Manifest unavailable" : !manifest ? "Loading captures…" :
           "Unavailable · no recording for these inputs"}</p>}
       </section>}
-      {mode !== "Tern" && <section style={{ minWidth: 0 }}>
+      {active !== "Tern" && <section style={{ minWidth: 0 }}>
         <strong>Cell terminal · simulated</strong>{" "}
         <select aria-label="Terminal dimensions" value={cols} onChange={e => setCols(Number(e.target.value) as Columns)}>
           <option value={40}>40 × 24</option><option value={80}>80 × 24</option><option value={120}>120 × 40</option>
@@ -91,7 +96,7 @@ function Comparison() {
           </div>
         </div>
       </section>}
-    </div>
+    </div>}
     <details><summary>Semantic state and Tern row bounds</summary><pre>{JSON.stringify({ frame, bounds: entry?.rows }, null, 2)}</pre></details>
   </div>;
 }
