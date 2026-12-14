@@ -3,8 +3,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { chromium } from 'playwright';
-import { ElideLogo } from '@elide/ui/components/elide-logo';
-import { highlightCode, type HighlightedCode } from '@elide/ui/components/shiki';
+import { ElideLogo } from '@elide-dev/components/components/elide-logo';
+import { highlightCode, type HighlightedCode } from '@elide-dev/components/components/shiki';
 
 export interface Card {
   kind: 'Guide' | 'API' | 'Code';
@@ -72,7 +72,7 @@ export async function renderCards(cards: Record<string, Card>, directory: string
     throw new Error('Expected an HTTP(S) directory URL ending in /');
   }
   const styles = (await Promise.all([
-    asset('@elide/tokens/tokens.css'), asset('@elide/ui/code-surface.css'),
+    asset('@elide-dev/tokens/tokens.css'), asset('@elide-dev/components/code-surface.css'),
     font('instrument-sans', 'Instrument Sans'), font('jetbrains-mono', 'JetBrains Mono'),
   ])).join('\n') + css;
   await mkdir(directory, { recursive: true });

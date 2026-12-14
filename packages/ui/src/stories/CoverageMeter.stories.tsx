@@ -1,4 +1,4 @@
-import { coverageReport } from "@elide/code-core/coverage";
+import { coverageReport } from "@elide-dev/code-core/coverage";
 import { ChartNoAxesColumn } from "lucide-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";

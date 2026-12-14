@@ -9,7 +9,7 @@ import { cn } from "../lib/utils";
 /**
  * CommandPalette — the ⌘K spotlight search overlay (direction 1b in the docs
  * mockups). Built on the Base UI Dialog primitive (the repo's overlay base) and
- * themed from `@elide/tokens`. Presentational + keyboard-navigable: it filters,
+ * themed from `@elide-dev/tokens`. Presentational + keyboard-navigable: it filters,
  * arrow-keys through a flat list, and selects on Enter/click. Wiring a global
  * ⌘K shortcut is left to the consumer so the primitive stays reusable.
  */

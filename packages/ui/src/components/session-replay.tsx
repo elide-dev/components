@@ -1,4 +1,4 @@
-import { throughTime } from "@elide/code-core/journal";
+import { throughTime } from "@elide-dev/code-core/journal";
 import { useMemo, useRef, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";

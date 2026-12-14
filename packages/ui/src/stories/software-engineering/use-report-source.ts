@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { inspectedSource, updateInspection, type Inspection, type SourceTarget } from "@elide/code-core/investigation";
+import { inspectedSource, updateInspection, type Inspection, type SourceTarget } from "@elide-dev/code-core/investigation";
 import type { SourceInspection } from "../../components/source-inspector";
 
 type Excerpt = Omit<SourceInspection, "activeId"> & SourceTarget;

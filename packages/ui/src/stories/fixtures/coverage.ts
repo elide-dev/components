@@ -1,1 +1,1 @@
-export { compilerFiles } from "@elide/code-core/fixtures/reports";
+export { compilerFiles } from "@elide-dev/code-core/fixtures/reports";

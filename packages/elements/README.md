@@ -1,14 +1,14 @@
 # Elide elements
 
 The first portable component is `<eld-logo>`, built with Lit and the exact
-geometry from `@elide/brand`. It requires neither React nor Tailwind. The existing
+geometry from `@elide-dev/brand`. It requires neither React nor Tailwind. The existing
 React logo, legacy mark, and standalone wordmark remain available unchanged.
 
 ## Browser usage
 
 ```ts
-import '@elide/tokens/tokens.css'; // theme variables; no Tailwind compilation
-import '@elide/elements/define/logo';
+import '@elide-dev/tokens/tokens.css'; // theme variables; no Tailwind compilation
+import '@elide-dev/elements/define/logo';
 ```
 
 ```html
@@ -16,7 +16,7 @@ import '@elide/elements/define/logo';
 <eld-logo form="square" variant="mono" decorative></eld-logo>
 ```
 
-The definition entry registers the tag; `@elide/elements/logo` exports
+The definition entry registers the tag; `@elide-dev/elements/logo` exports
 `ElideLogoElement` and `defineLogo()` without registering it. Use one version per
 document. Incompatible duplicate registrations throw rather than silently using
 the wrong constructor. Inputs can be set before upgrade through ordinary HTML
@@ -39,7 +39,7 @@ back to defaults, as do nonpositive/nonfinite heights. Properties do not reflect
 back to attributes. Await `element.updateComplete` to observe an update.
 
 SVG is inline by default. For linked SVG or raster formats, serve
-`@elide/brand/assets` beneath `assetBase`. Raster images include 2x/3x source sets.
+`@elide-dev/brand/assets` beneath `assetBase`. Raster images include 2x/3x source sets.
 Both theme cuts may download; CSS chooses the visible image, independently of OS
 preference. Theme selection uses inherited `--eld-brand-light-display` and
 `--eld-brand-dark-display` variables from tokens. Explicit light subtrees reset
@@ -62,14 +62,14 @@ HTML meaning. Put the logo inside an ordinary link for navigation.
 ## React and Preact
 
 ```tsx
-import { ElideLogo } from '@elide/ui/elements/logo';
+import { ElideLogo } from '@elide-dev/components/elements/logo';
 
 <ElideLogo variant="blend" height={40} title="Elide" />
 ```
 
 This additive adapter accepts the existing logo props, maps `title` to the
 accessible label and `markOnly` to square form, and forwards a ref to
-`ElideLogoElement`. It does not replace `@elide/ui/components/elide-logo`.
+`ElideLogoElement`. It does not replace `@elide-dev/components/components/elide-logo`.
 Changing native SVG/image refs or descendant CSS is a consumer migration.
 Existing React HTML event props are attached to the host. Preact uses the same
 `preact/compat` [setup in the integration guide](../../docs/integration.md#preact).
@@ -83,7 +83,7 @@ is claimed by this pilot.
 
 ```ts
 // Node/server entry, deliberately unavailable through browser export conditions.
-import { renderLogo } from '@elide/elements/ssr';
+import { renderLogo } from '@elide-dev/elements/ssr';
 const markup = renderLogo({ variant: 'blend', height: 40 });
 ```
 
@@ -97,7 +97,7 @@ For later interactive updates, load hydration support **before any Lit import**:
 
 ```ts
 import '@lit-labs/ssr-client/lit-element-hydrate-support.js';
-await import('@elide/elements/define/logo');
+await import('@elide-dev/elements/define/logo');
 ```
 
 Install `@lit-labs/ssr-client` in the consumer if upgrading SSR markup. The fixture
@@ -130,11 +130,11 @@ for the design and evaluation criteria.
 
 ## Copy command
 
-Import `@elide/elements/define/copy-command` or pass a local registry to
-`defineCopyCommand` from `@elide/elements/copy-command`.
+Import `@elide-dev/elements/define/copy-command` or pass a local registry to
+`defineCopyCommand` from `@elide-dev/elements/copy-command`.
 
 ```html
-<eld-copy-command command="bun add @elide/ui" label="Copy install command"></eld-copy-command>
+<eld-copy-command command="bun add @elide-dev/components" label="Copy install command"></eld-copy-command>
 ```
 
 Set prompt, label, success and failure to localize the UI. The prompt is excluded
@@ -145,7 +145,7 @@ The build emits custom-elements.json with public Lit properties and CSS parts.
 ## Portable code and recordings
 
 ```html
-<eld-code-block label="Install">bun add @elide/ui</eld-code-block>
+<eld-code-block label="Install">bun add @elide-dev/components</eld-code-block>
 <eld-terminal label="Build output">Build succeeded</eld-terminal>
 <eld-playback label="Build recording">Static transcript</eld-playback>
 ```
@@ -157,8 +157,8 @@ The CSS uses shared tokens. Localize label, play-label, pause-label and restart-
 
 ```ts
 // Build time
-import { highlightCode } from '@elide/ui/components/shiki';
-import { parseAsciicast } from '@elide/code-core/asciicast';
+import { highlightCode } from '@elide-dev/components/components/shiki';
+import { parseAsciicast } from '@elide-dev/code-core/asciicast';
 const lines = (await highlightCode(source, 'typescript')).lines;
 const cast = parseAsciicast(recording);
 
@@ -175,7 +175,7 @@ Pass trusted, size-bounded recordings. No remote scripts or cast files are fetch
 
 ## Form-associated select pilot
 
-Import `@elide/elements/define/select` or pass defineSelect to the island.
+Import `@elide-dev/elements/define/select` or pass defineSelect to the island.
 Use direct option children for single selection. Supply a localized label even
 when an external label is present, for engines without ShadowRoot.referenceTarget.
 
@@ -193,5 +193,5 @@ when an external label is present, for engines without ShadowRoot.referenceTarge
 The value attribute sets the reset value. Change the value property to update
 the current selection. ElementInternals handles form data and required validity.
 This client-side pilot requires form-associated custom elements. For no-JS forms,
-multiple selection and option groups, use HTML select or @elide/ui NativeSelect.
+multiple selection and option groups, use HTML select or @elide-dev/components NativeSelect.
 Base-select styling activates only when the browser supports the picker.

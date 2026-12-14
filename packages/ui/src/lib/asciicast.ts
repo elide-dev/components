@@ -1,1 +1,1 @@
-export * from "@elide/code-core/asciicast";
+export * from "@elide-dev/code-core/asciicast";

@@ -6,7 +6,7 @@ Run from the repository root with the pinned Node and Bun versions and a frozen 
 node apps/benchmark/node_modules/playwright/cli.js install chromium --only-shell
 bun run perf --primitives  # Tier 1 browser cases, per-family JS and public CSS
 bun run perf               # Also run the page scenarios and larger bundles
-bun run build --filter=@elide/ui && bun run --cwd apps/benchmark perf:ssr  # SSR smoke test
+bun run build --filter=@elide-dev/components && bun run --cwd apps/benchmark perf:ssr  # SSR smoke test
 bun run --cwd apps/benchmark perf:ssr:allocations  # After building the SSR fixtures
 ```
 
@@ -28,7 +28,7 @@ additional Rust and Linux prerequisites.
 ## Consumer sizes
 
 Each [shipped Tier 1 family](../src/primitive-names.ts) gets its own minified
-Vite production build from its public `@elide/ui/components/*` entry. This
+Vite production build from its public `@elide-dev/components/components/*` entry. This
 includes all exports in the family, such as DialogTrigger and DialogContent
 for Dialog. Each [additional entry](./consumers) also builds in isolation. The JS
 entries retain their named exports and externalize React, React DOM and their
@@ -39,8 +39,8 @@ subpaths. The handbook includes the framework and its own application styles.
 | core | Badge, Button, Callout, CopyCommand, Separator and Switch |
 | charts | Area, bar, line and pie charts plus Sparkline |
 | docs | CodeBlock, CommandPalette, TableOfContents and Terminal |
-| all | All runtime exports of `@elide/ui`, built for both ES2022 and ESNext |
-| styles | Compiled `@elide/ui/styles.css` including tokens and Tailwind utilities |
+| all | All runtime exports of `@elide-dev/components`, built for both ES2022 and ESNext |
+| styles | Compiled `@elide-dev/components/styles.css` including tokens and Tailwind utilities |
 | platform, code-surface | Independent public CSS imports, already included in styles |
 | handbook | [Production hydration entry](../src/performance.tsx) including React and CSS |
 

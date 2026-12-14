@@ -5,7 +5,7 @@ import {
   FULL_VIEWBOX, SQUARE_VIEWBOX, FULL_ASPECT, SQUARE_ASPECT,
   assetPath, resolveVariant, isThemed, SCALES, BASE_SIZE, DEFAULT_ASSET_BASE,
   type BrandForm, type BrandVariant, type BrandFormat, type BrandTheme,
-} from '@elide/brand';
+} from '@elide-dev/brand';
 
 /** Portable brand mark. Import define/logo separately to register eld-logo. */
 export class ElideLogoElement extends LitElement {
@@ -130,7 +130,7 @@ export class ElideLogoElement extends LitElement {
 export function defineLogo(registry: CustomElementRegistry = customElements): void {
   const existing = registry.get('eld-logo');
   if (existing && existing !== ElideLogoElement) {
-    throw new Error('eld-logo is already registered with a different constructor. Deduplicate @elide/elements.');
+    throw new Error('eld-logo is already registered with a different constructor. Deduplicate @elide-dev/elements.');
   }
   if (!existing) registry.define('eld-logo', ElideLogoElement);
 }

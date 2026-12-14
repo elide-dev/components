@@ -9,9 +9,9 @@ import {
   DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
   AnchoredPopover, CommandPalette,
-} from "@elide/ui";
-import he from "@elide/ui/locales/he";
-import { loadMessages } from "@elide/ui/i18n/loader";
+} from "@elide-dev/components";
+import he from "@elide-dev/components/locales/he";
+import { loadMessages } from "@elide-dev/components/i18n/loader";
 
 export function I18nApp() {
   const [{ locale, messages }, setLocale] = useState<{ locale: SupportedLocale; messages: Messages }>({ locale: "he", messages: he });

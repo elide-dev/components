@@ -27,7 +27,7 @@ try {
         if (hasReact !== (kind === 'react') || hasPreact !== (kind === 'preact')) throw new Error('Wrong runtime');
       },
     }], resolve: { alias: [
-      ...components.map((name, i) => ({ find: `@elide/ui/components/${name}`, replacement: revision === 'before' ? files[i] : resolve(`../../packages/ui/src/components/${name}.tsx`) })),
+      ...components.map((name, i) => ({ find: `@elide-dev/components/components/${name}`, replacement: revision === 'before' ? files[i] : resolve(`../../packages/ui/src/components/${name}.tsx`) })),
       ...(kind === 'preact' ? [
         { find: /^react-dom\/client$/, replacement: 'preact/compat/client' },
         { find: /^react-dom$/, replacement: 'preact/compat' },

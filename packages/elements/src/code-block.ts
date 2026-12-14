@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
-import type { CodeLine, CodeToken } from '@elide/code-core/code-model';
+import type { CodeLine, CodeToken } from '@elide-dev/code-core/code-model';
 
 function run({ text, style = {} }: CodeToken) {
   return html`<span class=${style.className ?? nothing} style=${styleMap({

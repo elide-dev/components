@@ -11,7 +11,7 @@ import {
   SelectLabel, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, SheetClose, SheetContent,
   SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Switch, Tabs, TabsContent,
   TabsList, TabsTrigger, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
-} from "@elide/ui";
+} from "@elide-dev/components";
 import type { Primitive } from "./primitive-names";
 
 const indices = (count: number) => Array.from({ length: count }, (_, i) => i);

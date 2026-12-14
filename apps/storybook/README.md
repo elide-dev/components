@@ -78,7 +78,7 @@ For an agent workflow see [composed documentation](./MCP.md#composed-documentati
 
 Coverage, Testing, and Benchmarking use fixed sample data in
 [story-only examples](../../packages/ui/src/stories/software-engineering).
-Docs brings together the documentation components from `@elide/ui`, including
+Docs brings together the documentation components from `@elide-dev/components`, including
 API signatures, interactive code samples, and terminal recordings.
 
 | Category | Example | What to try |
@@ -140,7 +140,7 @@ when updating MSW.
 ## Design tokens
 
 Open **Foundations → Design tokens**. Select a swatch to copy a CSS reference
-or a TypeScript expression for `import { tokens } from "@elide/tokens"`.
+or a TypeScript expression for `import { tokens } from "@elide-dev/tokens"`.
 Semantic Colors measures rendered text on opaque surfaces in the active theme.
 The ratio covers that pair only. Typography, Shape and Space, and Motion
 show the fonts, radii, Tailwind spacing, button shadows and transitions.
@@ -150,7 +150,7 @@ show the fonts, radii, Tailwind spacing, button shadows and transitions.
 Open **Software Engineering → Docs → Playground → Live Editor**. Try the
 counter, then select **Open live editor**. Change the Button label or use
 `variant="outline"`. The editor supports React and the Badge, Button, Callout
-and Switch exports of `@elide/ui`. It runs TSX as you type, so use trusted
+and Switch exports of `@elide-dev/components`. It runs TSX as you type, so use trusted
 examples. Edits live only in the sandboxed frame. Close the editor or switch
 themes to reset it.
 

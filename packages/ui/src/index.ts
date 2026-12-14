@@ -22,7 +22,7 @@ export { CodeLines, type CodeLinesProps, type CodeFold, type CodeAnnotationBadge
 export { tokenStyleToCss } from "./lib/token-style";
 export { syncLines, shellLines, plainLines, isShellLang } from "./components/highlight";
 export { registerLanguage, type GrammarLoader } from "./components/highlight-registry";
-// Shiki lives in its own entry, `@elide/ui/components/shiki`, so root imports never load it.
+// Shiki lives in its own entry, `@elide-dev/components/components/shiki`, so root imports never load it.
 export type { HighlightedCode, HighlightOptions, TwoslashOptions } from "./components/shiki";
 export { parseNotations, parseLineRanges, type ParsedNotations } from "./lib/notations";
 export { tokenizeShell, DEFAULT_SUBCOMMANDS, type ShellTokenKind, type ShellTokenizeOptions } from "./lib/shell-tokens";

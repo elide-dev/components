@@ -1,1 +1,1 @@
-export * from "@elide/code-core/terminal-glyphs";
+export * from "@elide-dev/code-core/terminal-glyphs";

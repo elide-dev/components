@@ -1,7 +1,7 @@
 {
-  "name": "@elide/ui",
-  "version": "0.2.0",
-  "description": "Elide's React/Preact component catalog, built on shadcn + Base UI and themed entirely from @elide/tokens.",
+  "name": "@elide-dev/components",
+  "version": "0.3.0",
+  "description": "Elide's React/Preact component catalog, built on shadcn + Base UI and themed entirely from @elide-dev/tokens.",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
   "sideEffects": [
@@ -87,10 +87,10 @@
     "@bufbuild/protobuf": "^2.17.0"
   },
   "dependencies": {
-    "@base-ui/react": "https://pkg.pr.new/mui/base-ui/@base-ui/react@19b7d18e0f9c7eade1a13db9e14c1a0ac218af6d",
-    "@elide/brand": "workspace:*",
-    "@elide/code-core": "workspace:*",
-    "@elide/tokens": "workspace:*",
+    "@base-ui/react": "1.9.0",
+    "@elide-dev/brand": "workspace:*",
+    "@elide-dev/code-core": "workspace:*",
+    "@elide-dev/tokens": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "d3-hierarchy": "^3.1.3",
@@ -100,7 +100,7 @@
     "shiki": "4.6.1",
     "tailwind-merge": "^3.7.3",
     "tw-animate-css": "^1.4.0",
-    "@elide/elements": "workspace:*",
+    "@elide-dev/elements": "workspace:*",
     "@lit/react": "1.0.8"
   },
   "devDependencies": {
@@ -150,5 +150,8 @@
     "url": "git+https://github.com/elide-dev/components.git",
     "directory": "packages/ui"
   },
-  "private": true
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

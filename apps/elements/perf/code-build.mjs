@@ -22,7 +22,7 @@ for (const { kind, revision, directory } of variants) {
     },
   }],
     resolve: { alias: [
-      { find: '@elide/ui/components/code-lines', replacement: revision === 'before' ? temporary : source },
+      { find: '@elide-dev/components/components/code-lines', replacement: revision === 'before' ? temporary : source },
       ...(kind === 'preact' ? [
       { find: /^react-dom\/client$/, replacement: 'preact/compat/client' },
       { find: /^react-dom$/, replacement: 'preact/compat' },

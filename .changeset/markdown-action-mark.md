@@ -1,5 +1,5 @@
 ---
-"@elide/ui": minor
+"@elide-dev/components": minor
 ---
 
 Lead AI actions with a mark.

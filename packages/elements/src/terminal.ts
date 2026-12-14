@@ -1,4 +1,4 @@
-import { renderAnsi } from '@elide/code-core/vt';
+import { renderAnsi } from '@elide-dev/code-core/vt';
 import { CodeBlockElement, defineElement } from './code-block.js';
 
 export class TerminalElement extends CodeBlockElement {

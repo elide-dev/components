@@ -4,7 +4,7 @@ import { gzipSync } from "node:zlib";
 // overlays or syntax highlighting accidentally entering their dependency graph.
 for (const [name, exported] of [["button", "Button"], ["copy-command", "CopyCommand"]]) {
   const result = await Bun.build({
-    entrypoints: [`./node_modules/@elide/ui/dist/components/${name}.js`],
+    entrypoints: [`./node_modules/@elide-dev/components/dist/components/${name}.js`],
     target: "browser", minify: true, external: ["react", "react/jsx-runtime", "react-dom"],
   });
   if (!result.success) throw new AggregateError(result.logs, `Failed to build ${exported}`);
@@ -39,7 +39,7 @@ try {
   ] as const) {
     const outdir = join(splitDir, name);
     const result = await Bun.build({
-      entrypoints: [`./node_modules/@elide/ui/dist/components/${name}.js`],
+      entrypoints: [`./node_modules/@elide-dev/components/dist/components/${name}.js`],
       target: "browser", minify: true, splitting: true, outdir,
       external: ["react", "react/jsx-runtime", "react-dom"],
     });
@@ -67,10 +67,10 @@ try {
 
 // Catalogs are data-only ESM. A single locale must never pull React, other
 // languages, or a runtime message compiler into a consumer's bundle.
-const { supportedLocales } = await import("@elide/ui/i18n/locales");
+const { supportedLocales } = await import("@elide-dev/components/i18n/locales");
 for (const locale of supportedLocales) {
   const result = await Bun.build({
-    entrypoints: [`./node_modules/@elide/ui/dist/i18n/locales/${locale}.js`],
+    entrypoints: [`./node_modules/@elide-dev/components/dist/i18n/locales/${locale}.js`],
     target: "browser", minify: true,
   });
   if (!result.success) throw new AggregateError(result.logs, `Failed to bundle ${locale}`);
@@ -86,13 +86,13 @@ for (const locale of supportedLocales) {
 // Bundle a real consumer to prove an unused locale does not enter its graph.
 const entry = new URL("./.locale-bundle-check.ts", import.meta.url);
 try {
-  await Bun.write(entry, 'export { I18nProvider } from "@elide/ui/i18n"; export { default as messages } from "@elide/ui/locales/he";');
+  await Bun.write(entry, 'export { I18nProvider } from "@elide-dev/components/i18n"; export { default as messages } from "@elide-dev/components/locales/he";');
   const result = await Bun.build({ entrypoints: [entry.pathname], target: "browser", minify: true,
     external: ["react", "react/jsx-runtime", "react-dom"] });
   if (!result.success) throw new AggregateError(result.logs, "Failed to bundle localized consumer");
   const source = await result.outputs[0].text();
   for (const other of ["zh-Hans", "zh-Hant", "ja", "ko", "fr"]) {
-    const { default: messages } = await import(`@elide/ui/locales/${other}`);
+    const { default: messages } = await import(`@elide-dev/components/locales/${other}`);
     // Bun can emit Unicode literally or escaped; check both spellings.
     const label = messages.commandPalette.empty;
     const escaped = [...label].map(char => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`).join("");

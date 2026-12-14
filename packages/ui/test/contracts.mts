@@ -1,12 +1,12 @@
 // Compile against the package exports after tsup. The source tsconfig skips
-// checking declarations and resolves @elide/ui directly to src/index.ts.
+// checking declarations and resolves @elide-dev/components directly to src/index.ts.
 import { fromBinary, toBinary } from "@bufbuild/protobuf";
-import type { ButtonProps } from "@elide/ui";
-import type { ChartJson } from "@elide/ui/chart-proto";
+import type { ButtonProps } from "@elide-dev/components";
+import type { ChartJson } from "@elide-dev/components/chart-proto";
 import {
   componentSchemas, contractProps, expandProps, fromComponentJson, toComponentJson,
   type ComponentJson, type ComponentMessage, type ButtonPropsJson,
-} from "@elide/ui/proto";
+} from "@elide-dev/components/proto";
 
 const json = {
   variant: "BUTTON_VARIANT_OUTLINE", disabled: false, children: { text: "Details" },

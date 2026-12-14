@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { CodeLines } from '@elide/ui/components/code-lines';
+import { CodeLines } from '@elide-dev/components/components/code-lines';
 import type { CodeLine } from '../../../../packages/ui/src/lib/code-model';
 
 const count = Number(new URLSearchParams(location.search).get('count') ?? 100);

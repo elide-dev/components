@@ -27,8 +27,20 @@ are rendered with the same components you’ll find in Storybook.
 
 ## Quick start
 
-The packages are local Bun workspaces marked `private`. With mise activated,
-start the interactive catalog at [localhost:6006](http://localhost:6006).
+Install the React components and their peers from npm once the first
+[public npm release](./docs/cdn.md#npm-publishing) is available.
+
+```sh
+npm install @elide-dev/components react@19 react-dom@19 tailwindcss@4
+```
+
+For native Web Components, install `@elide-dev/elements` and `@elide-dev/tokens`.
+The local workspace names now match the public packages. Update existing imports
+from `@elide/ui` to `@elide-dev/components` and change the scope of `brand`,
+`tokens`, `elements` and `code-core` to `@elide-dev`.
+
+To run the interactive catalog at [localhost:6006](http://localhost:6006)
+from this repository, use mise and Bun.
 
 ```sh
 mise install
@@ -53,30 +65,30 @@ See [versioned CDN downloads](./docs/cdn.md) for standalone Web Components, desi
 ## Package previews
 
 Pull requests from this repository and pushes to `main` publish previews of
-`@elide/ui`, `@elide/elements`, `@elide/brand`, `@elide/tokens` and `@elide/code-core`
+`@elide-dev/components`, `@elide-dev/elements`, `@elide-dev/brand`, `@elide-dev/tokens` and `@elide-dev/code-core`
 through [pkg.pr.new](https://github.com/stackblitz-labs/pkg.pr.new). Use the
 install command in the **Package previews** workflow summary or the PR comment.
 For example, in a React 19 project with Tailwind CSS 4, replace `COMMIT_SHA`
 with the full commit hash.
 
 ```sh
-bun add https://pkg.pr.new/elide-dev/components/@elide/ui@COMMIT_SHA
+bun add https://pkg.pr.new/elide-dev/components/@elide-dev/components@COMMIT_SHA
 ```
 
 The UI preview pulls in the other four packages from the same commit. These
-public builds are separate from npm releases. The workspaces stay private.
+public builds are separate from npm releases.
 To enable publishing, install the [pkg.pr.new GitHub App](https://github.com/apps/pkg-pr-new)
 on this repository.
 
 ## React
 
-Import [`@elide/ui`](./packages/ui/src/index.ts) and process its stylesheet with
+Import [`@elide-dev/components`](./packages/ui/src/index.ts) and process its stylesheet with
 Tailwind CSS 4. It includes the design tokens, self-hosted fonts, and component styles.
 
 ```tsx
 import { useState } from "react";
-import "@elide/ui/styles.css";
-import { CodeBlock, Terminal } from "@elide/ui";
+import "@elide-dev/components/styles.css";
+import { CodeBlock, Terminal } from "@elide-dev/components";
 
 export function Hello() {
   const [code, setCode] = useState('console.log("Hello, Elide!");');
@@ -118,7 +130,7 @@ For a custom UI, start with [design tokens](./packages/tokens/README.md) and
 [brand artwork](./packages/brand/README.md). Both work independently of React.
 
 [Shared timing](./docs/timing.md) covers synchronized playback, chart pointer
-input, offscreen rendering and worker computation via `@elide/ui/timing`.
+input, offscreen rendering and worker computation via `@elide-dev/components/timing`.
 
 ### Preact
 
@@ -129,13 +141,13 @@ shows the [Vite aliases and SSR setup](./apps/preact/vite.config.mjs) and
 
 ## Web Components
 
-Add a copyable command to a plain HTML page with [`@elide/elements`](./packages/elements/README.md).
+Add a copyable command to a plain HTML page with [`@elide-dev/elements`](./packages/elements/README.md).
 Import just the tag you need in your browser bundle. These Lit elements work
 without React or Tailwind.
 
 ```js
-import "@elide/tokens/tokens.css";
-import "@elide/elements/define/copy-command";
+import "@elide-dev/tokens/tokens.css";
+import "@elide-dev/elements/define/copy-command";
 ```
 
 ```html
@@ -158,7 +170,7 @@ registration, give [`@elide/islands`](./packages/islands/README.md) the definiti
 function instead. Each island gets a shadow root, a registry, and a portal target.
 
 ```ts
-import { defineCopyCommand } from "@elide/elements/copy-command";
+import { defineCopyCommand } from "@elide-dev/elements/copy-command";
 import { createIsland, supportsScopedRegistry } from "@elide/islands";
 
 export function mountExample(host: HTMLElement) {
@@ -193,13 +205,13 @@ node -p "require('./packages/ui/dist/catalog/CopyCommand.json')"
 ```
 
 The record includes the import, required `command` prop, example, story path,
-and matching HTML tag. Discover names in `@elide/ui/components.json` and read
-`@elide/ui/catalog/<Name>.json` for details. For element properties and CSS parts,
-use `@elide/elements/custom-elements.json`. Check the TypeScript declarations
+and matching HTML tag. Discover names in `@elide-dev/components/components.json` and read
+`@elide-dev/components/catalog/<Name>.json` for details. For element properties and CSS parts,
+use `@elide-dev/elements/custom-elements.json`. Check the TypeScript declarations
 for overloads and inherited attributes.
 
 To read or save component props, use [the Protobuf and typed JSON API](./proto/README.md)
-at `@elide/ui/proto`. Each catalog record includes the message's `typeName` and
+at `@elide-dev/components/proto`. Each catalog record includes the message's `typeName` and
 a `hostOnly` list for props supplied locally. The `elements` index in
 `components.json` maps custom element tags to their property messages.
 

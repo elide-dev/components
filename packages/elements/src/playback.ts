@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit';
-import { CastRenderer, type Cast } from '@elide/code-core/asciicast';
-import { observeVisibility } from '@elide/code-core/frame-clock';
-import { createPlayback, type Playback } from '@elide/code-core/playback';
+import { CastRenderer, type Cast } from '@elide-dev/code-core/asciicast';
+import { observeVisibility } from '@elide-dev/code-core/frame-clock';
+import { createPlayback, type Playback } from '@elide-dev/code-core/playback';
 import { CodeBlockElement, defineElement } from './code-block.js';
 
 export class PlaybackElement extends CodeBlockElement {

@@ -1,6 +1,6 @@
-import { coverageReport, type CoverageFile as ModelFile } from "@elide/code-core/coverage";
-import { compilerFiles, modeCases } from "@elide/code-core/fixtures/reports";
-import { testGroups, testPage, testViewer, updateTestViewer, type TestResult as ModelResult } from "@elide/code-core/test-report";
+import { coverageReport, type CoverageFile as ModelFile } from "@elide-dev/code-core/coverage";
+import { compilerFiles, modeCases } from "@elide-dev/code-core/fixtures/reports";
+import { testGroups, testPage, testViewer, updateTestViewer, type TestResult as ModelResult } from "@elide-dev/code-core/test-report";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";

@@ -1,6 +1,6 @@
 ---
-"@elide/tokens": patch
-"@elide/ui": patch
+"@elide-dev/tokens": patch
+"@elide-dev/components": patch
 ---
 
 Give buttons a hard edge. The gradient and primary rim sat between the face and

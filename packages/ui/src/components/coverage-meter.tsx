@@ -1,4 +1,4 @@
-import { lineCoverage } from "@elide/code-core/coverage";
+import { lineCoverage } from "@elide-dev/code-core/coverage";
 import { coverageColor } from "../lib/coverage-color";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";

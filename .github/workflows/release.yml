@@ -30,6 +30,7 @@ jobs:
           cache-scope: release
           turbo-cache: "false"
       - run: bun run build:cdn
+      - run: bash scripts/check-npm.sh
       - run: |
           bun apps/elements/node_modules/playwright/cli.js install --with-deps chromium --only-shell
           node apps/elements/check-cdn.mjs
@@ -107,3 +108,35 @@ jobs:
           gh release upload "$TAG" assets/* signed/release-key.asc signed/signatures/* --clobber
           gh release edit "$TAG" --draft=false
           echo "[$TAG]($url)" >> "$GITHUB_STEP_SUMMARY"
+
+  npm:
+    needs: [release, publish]
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.release_sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/publish-npm.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.13.0'
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: dist/cdn
+      - name: Publish verified packages with npm provenance
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          (cd dist/cdn && sha256sum --check --strict SHA256SUMS)
+          node scripts/publish-npm.mjs

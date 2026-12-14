@@ -9,9 +9,9 @@ custom stylesheets, Preact aliases, browser behavior, and production checks.
 Import individual components to make the dependencies of an entry point explicit.
 
 ```tsx
-import { Button } from "@elide/ui/components/button";
-import { CopyCommand } from "@elide/ui/components/copy-command";
-import "@elide/ui/styles.css";
+import { Button } from "@elide-dev/components/components/button";
+import { CopyCommand } from "@elide-dev/components/components/copy-command";
+import "@elide-dev/components/styles.css";
 ```
 
 The stylesheet requires Tailwind CSS 4. It includes self-hosted variable WOFF2
@@ -20,17 +20,17 @@ Instrument Sans is for display text, and JetBrains Mono is for code and labels.
 See [the token package](../packages/tokens/README.md) for script-specific fallbacks.
 
 If your app owns the Tailwind entry point, use the following imports in place
-of `@elide/ui/styles.css`. Adjust `@source` relative to your stylesheet and
+of `@elide-dev/components/styles.css`. Adjust `@source` relative to your stylesheet and
 include the component files your app uses. See the
 [default stylesheet](../packages/ui/src/styles.css) for base styles and forced colors.
 
 ```css
-@import "@elide/tokens/fonts.css";
+@import "@elide-dev/tokens/fonts.css";
 @import "tailwindcss";
-@import "@elide/tokens/theme.css";
+@import "@elide-dev/tokens/theme.css";
 @import "tw-animate-css";
-@import "@elide/ui/platform.css";
-@source "./node_modules/@elide/ui/src/components";
+@import "@elide-dev/components/platform.css";
+@source "./node_modules/@elide-dev/components/src/components";
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
@@ -46,7 +46,7 @@ roles on buttons and links.
 
 ## Preact
 
-`@elide/ui` supports Preact 11 through `preact/compat`. Its types and peer
+`@elide-dev/components` supports Preact 11 through `preact/compat`. Its types and peer
 dependencies use the React API. The [Preact fixture](../apps/preact) checks
 type resolution, production bundling, SSR, hydration, and representative
 keyboard and overlay focus behavior in Chromium. React remains the primary
@@ -134,7 +134,7 @@ hydration to preserve focus and child state.
 Use the existing `Popover` for virtual anchors or custom clipping boundaries.
 
 ```tsx
-import { AnchoredPopover, Button, DeferredContent, ReadingProgress } from "@elide/ui";
+import { AnchoredPopover, Button, DeferredContent, ReadingProgress } from "@elide-dev/components";
 
 <>
   <AnchoredPopover trigger={<Button>Project details</Button>} title="Project details">

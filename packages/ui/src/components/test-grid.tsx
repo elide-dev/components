@@ -1,4 +1,4 @@
-import { testGroups, testPage, testViewer, updateTestViewer, type TestIntent } from "@elide/code-core/test-report";
+import { testGroups, testPage, testViewer, updateTestViewer, type TestIntent } from "@elide-dev/code-core/test-report";
 import { useMemo, useState } from "react";
 import { useMessages } from "../i18n/context";
 import { useLocale } from "../i18n/locale-context";

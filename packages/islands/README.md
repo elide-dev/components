@@ -4,7 +4,7 @@ Build with `bun run build --filter=@elide/islands`. Use the core from any render
 
 ```ts
 import { createIsland, supportsScopedRegistry } from '@elide/islands';
-import { defineLogo } from '@elide/elements/logo';
+import { defineLogo } from '@elide-dev/elements/logo';
 
 if (supportsScopedRegistry()) {
   const app = createIsland(host, { define: [defineLogo], theme: 'dark' });
@@ -21,7 +21,7 @@ the local theme and any compiled utilities the renderer uses.
 
 ```tsx
 import { createReactIsland, ScopedElement } from '@elide/islands/react';
-import { IslandContext } from '@elide/ui';
+import { IslandContext } from '@elide-dev/components';
 
 const app = createReactIsland(host, { define: [defineLogo] });
 app.render(

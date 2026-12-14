@@ -17,7 +17,7 @@ const current = await readFile(source);
 await writeFile(temporary, old, { flag: 'wx' });
 try {
   for (const revision of ['before', 'after']) {
-    await build({ configFile: false, resolve: { alias: { '@elide/elements/logo': revision === 'before' ? temporary : source } },
+    await build({ configFile: false, resolve: { alias: { '@elide-dev/elements/logo': revision === 'before' ? temporary : source } },
       build: { target: 'es2022', outDir: `dist/logo-paired/${revision}`, emptyOutDir: true,
         rollupOptions: { input: 'src/perf/lit.ts', output: { entryFileNames: 'entry.js' } } },
     });

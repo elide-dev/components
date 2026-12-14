@@ -1,7 +1,6 @@
 {
-  "name": "@elide/elements",
-  "version": "0.2.0",
-  "private": true,
+  "name": "@elide-dev/elements",
+  "version": "0.3.0",
   "description": "Elide native Web Components, built with Lit and shared brand geometry.",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
@@ -73,8 +72,8 @@
     "test": "node test/ssr.test.mjs"
   },
   "dependencies": {
-    "@elide/brand": "workspace:*",
-    "@elide/code-core": "workspace:*",
+    "@elide-dev/brand": "workspace:*",
+    "@elide-dev/code-core": "workspace:*",
     "lit": "3.3.3",
     "@lit-labs/ssr": "4.1.0"
   },
@@ -86,5 +85,9 @@
     "url": "git+https://github.com/elide-dev/components.git",
     "directory": "packages/elements"
   },
-  "customElements": "./dist/custom-elements.json"
+  "customElements": "./dist/custom-elements.json",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

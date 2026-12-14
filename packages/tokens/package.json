@@ -1,6 +1,6 @@
 {
-  "name": "@elide/tokens",
-  "version": "0.2.0",
+  "name": "@elide-dev/tokens",
+  "version": "0.3.0",
   "description": "Framework-agnostic design tokens for Elide — CSS custom properties, a Tailwind v4 theme, and a typed JS/TS object. No framework dependency; safe to consume from any repo.",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
@@ -36,5 +36,8 @@
     "url": "git+https://github.com/elide-dev/components.git",
     "directory": "packages/tokens"
   },
-  "private": true
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

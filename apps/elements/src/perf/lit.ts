@@ -1,4 +1,4 @@
-import { ElideLogoElement, defineLogo } from '@elide/elements/logo';
+import { ElideLogoElement, defineLogo } from '@elide-dev/elements/logo';
 import { start } from './driver';
 
 defineLogo();

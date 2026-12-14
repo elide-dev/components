@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from "react";
-import { createJournalReader } from "@elide/code-core/journal";
-import { emptyInstall, reduceInstall, type InstallRecord } from "@elide/code-core/install-journal";
+import { createJournalReader } from "@elide-dev/code-core/journal";
+import { emptyInstall, reduceInstall, type InstallRecord } from "@elide-dev/code-core/install-journal";
 import { control } from "../../lib/explorer";
 
 /** Story-only inspector. Remount with a new key when switching recordings. */

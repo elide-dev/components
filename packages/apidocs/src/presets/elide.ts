@@ -1,14 +1,14 @@
 /**
- * The Elide preset: --apidocs-* tokens mapped to @elide/tokens, Elide's fonts,
- * and @elide/brand artwork. Branding lives here and in theme files only; the
+ * The Elide preset: --apidocs-* tokens mapped to @elide-dev/tokens, Elide's fonts,
+ * and @elide-dev/brand artwork. Branding lives here and in theme files only; the
  * components never name Elide.
  */
-import { code as codeHex, neutral as neutralHex, purple as purpleHex, status as statusHex, syntax as syntaxHex, syntaxLight as syntaxLightHex } from "@elide/tokens";
+import { code as codeHex, neutral as neutralHex, purple as purpleHex, status as statusHex, syntax as syntaxHex, syntaxLight as syntaxLightHex } from "@elide-dev/tokens";
 import { oklch } from "../color";
 import type { Theme } from "../theme";
 import { logoDark, logoLight, mark } from "./elide-artwork";
 
-// @elide/tokens has its colors as hex; the pages write them as oklch(), converted exactly (src/color.ts), so each
+// @elide-dev/tokens has its colors as hex; the pages write them as oklch(), converted exactly (src/color.ts), so each
 // is the same 8-bit color.
 const inOklch = <T extends Record<string | number, string>>(scale: T): { [K in keyof T]: string } =>
   Object.fromEntries(Object.entries(scale).map(([k, v]) => [k, oklch(v)])) as { [K in keyof T]: string };

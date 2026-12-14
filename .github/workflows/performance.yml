@@ -113,7 +113,7 @@ jobs:
           cache-scope: performance-memory
       - name: Build UI and production SSR fixtures
         run: |
-          bun run build --filter=@elide/ui
+          bun run build --filter=@elide-dev/components
           bun run --cwd apps/benchmark build:ssr
       - name: Report V8 allocations per server render
         run: bun run --cwd apps/benchmark perf:ssr:allocations | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,4 +1,4 @@
-export { search, type Entry } from "@elide/code-core/doclet-search";
+export { search, type Entry } from "@elide-dev/code-core/doclet-search";
 
 /** A text directive's term: percent-encoded, with the directive's own syntax ("-", ",", "&") encoded too. */
 function term(text: string): string {

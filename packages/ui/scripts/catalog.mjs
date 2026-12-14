@@ -9,7 +9,7 @@ function writeRecord(record) {
 }
 
 // The manifest includes properties such as lines and cast with no HTML attribute.
-const manifest = JSON.parse(readFileSync(new URL(import.meta.resolve('@elide/elements/custom-elements.json')), 'utf8'));
+const manifest = JSON.parse(readFileSync(new URL(import.meta.resolve('@elide-dev/elements/custom-elements.json')), 'utf8'));
 const elements = {};
 for (const declaration of manifest.modules.flatMap(module => module.declarations)) {
   if (!declaration.customElement) continue;
@@ -38,7 +38,7 @@ const exports = checker.getExportsOfModule(checker.getSymbolAtLocation(entry));
 const guidance = {
   NativeSelect: { element: "eld-select", action: "combobox" },
   Button: { example: '<Button variant="outline">Details</Button>', action: 'button' },
-  CopyCommand: { element: 'eld-copy-command', example: '<CopyCommand command="bun add @elide/ui" />', action: 'button' },
+  CopyCommand: { element: 'eld-copy-command', example: '<CopyCommand command="bun add @elide-dev/components" />', action: 'button' },
   ElideLogo: { element: 'eld-logo', example: '<ElideLogo height={40} />' },
   CodeBlock: { element: 'eld-code-block', example: '<CodeBlock code="print(42)" lang="python" />' },
   Terminal: { element: 'eld-terminal' },
@@ -88,7 +88,7 @@ for (const symbol of exports) {
   const story = 'src/stories/' + name + '.stories.tsx';
   const summary = { name, typeName: schema.typeName, required, ...(existsSync(story) && { story }), ...guidance[name] };
   index.push(summary);
-  const record = { ...summary, import: '@elide/ui', props, hostOnly };
+  const record = { ...summary, import: '@elide-dev/components', props, hostOnly };
   records.set(name, record);
   writeRecord(record);
 }

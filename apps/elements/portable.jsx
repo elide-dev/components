@@ -1,9 +1,9 @@
 import React from 'react';
 import { flushSync, createPortal } from 'react-dom';
-import { defineLogo } from '@elide/elements/logo';
+import { defineLogo } from '@elide-dev/elements/logo';
 import { createReactIsland, ScopedElement } from '@elide/islands/react';
-import { IslandContext } from '@elide/ui/components/island-context';
-import { ThemeProvider } from '@elide/ui/components/theme-provider';
+import { IslandContext } from '@elide-dev/components/components/island-context';
+import { ThemeProvider } from '@elide-dev/components/components/theme-provider';
 
 export function mount(theme) {
   const island = createReactIsland(document.body, {
@@ -24,20 +24,20 @@ export function mount(theme) {
   return { island, update };
 }
 
-import { defineCopyCommand } from '@elide/elements/copy-command';
+import { defineCopyCommand } from '@elide-dev/elements/copy-command';
 import { createIsland } from '@elide/islands';
 
 export function installCommand() {
   const island = createIsland(document.body, { define: [defineCopyCommand] });
   const command = island.create('eld-copy-command');
-  command.command = 'bun add @elide/ui';
+  command.command = 'bun add @elide-dev/components';
   island.mount.append(command);
 }
 
-import { defineCodeBlock } from '@elide/elements/code-block';
-import { defineTerminal } from '@elide/elements/terminal';
-import { definePlayback } from '@elide/elements/playback';
-export { createPlayback, getFrameClock } from '@elide/ui/timing';
+import { defineCodeBlock } from '@elide-dev/elements/code-block';
+import { defineTerminal } from '@elide-dev/elements/terminal';
+import { definePlayback } from '@elide-dev/elements/playback';
+export { createPlayback, getFrameClock } from '@elide-dev/components/timing';
 
 export function installCode() {
   const island = createIsland(document.body, { define: [defineCodeBlock, defineTerminal, definePlayback] });
@@ -52,7 +52,7 @@ export function installCode() {
   island.mount.append(code, terminal, player);
 }
 
-import { defineSelect } from '@elide/elements/select';
+import { defineSelect } from '@elide-dev/elements/select';
 export function installSelect() {
   const island = createIsland(document.body, { define: [defineSelect] });
   const form = document.createElement('form');

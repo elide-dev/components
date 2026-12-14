@@ -1,11 +1,11 @@
-# @elide/brand
+# @elide-dev/brand
 
 Elide's brand artwork: the logo geometry, and every rendition generated from it.
 
 Framework-agnostic by design — this package sits below the React line in
 [ARCHITECTURE.md](../../ARCHITECTURE.md), so the docs site, the marketing site,
 a native shell, or a build script can all consume it. React consumers should
-reach for [`<ElideLogo>`](../ui/src/components/elide-logo.tsx) in `@elide/ui`
+reach for [`<ElideLogo>`](../ui/src/components/elide-logo.tsx) in `@elide-dev/components`
 instead, which is built on top of this.
 
 ## The artwork
@@ -62,8 +62,8 @@ Only needed when the artwork itself changes. `assets/` is committed, so normal
 builds and CI never run this.
 
 ```bash
-bun run --filter @elide/brand build:assets    # regenerate all 80 files
-bun run --filter @elide/brand verify:assets   # diff against the source artwork
+bun run --filter @elide-dev/brand build:assets    # regenerate all 80 files
+bun run --filter @elide-dev/brand verify:assets   # diff against the source artwork
 ```
 
 Both need `sharp`, which is a devDependency of this package only.

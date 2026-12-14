@@ -65,22 +65,22 @@ costs. Prefer native HTML inside components and CSS for layout and animation.
 ## Package boundaries
 
 ```text
-@elide/brand     @elide/tokens     @elide/core (when shared logic is extracted)
+@elide-dev/brand     @elide-dev/tokens     @elide/core (when shared logic is extracted)
        \              |              /
-                 @elide/elements
+                 @elide-dev/elements
                   /           \
-       HTML/site consumers    @elide/ui adapters + retained React/Base UI
+       HTML/site consumers    @elide-dev/components adapters + retained React/Base UI
 
-@elide/elements/ssr -> server-only rendering integration
+@elide-dev/elements/ssr -> server-only rendering integration
 ```
 
 | Package | Responsibility | Forbidden dependencies |
 | --- | --- | --- |
-| `@elide/brand` | Geometry, artwork descriptors, assets; no rendering runtime | Lit, React |
-| `@elide/tokens` | Plain CSS variables, optional fonts, Tailwind bridge | Lit, React |
+| `@elide-dev/brand` | Geometry, artwork descriptors, assets; no rendering runtime | Lit, React |
+| `@elide-dev/tokens` | Plain CSS variables, optional fonts, Tailwind bridge | Lit, React |
 | `@elide/core` | Extracted playback/parsing and locale data/formatting with narrow exports | Lit, React, browser globals during module evaluation |
-| `@elide/elements` | Lit classes, scoped styles, DOM controllers, explicit registration | React, React DOM, Base UI React, lucide-react, runtime Tailwind merging |
-| `@elide/ui` | React adapters, React context bridges, existing catalog | No restriction on existing React dependencies |
+| `@elide-dev/elements` | Lit classes, scoped styles, DOM controllers, explicit registration | React, React DOM, Base UI React, lucide-react, runtime Tailwind merging |
+| `@elide-dev/components` | React adapters, React context bridges, existing catalog | No restriction on existing React dependencies |
 
 Do not create a generic core framework. Extract only code needed by two renderers:
 `lib/playback.ts` is already a useful model. Preserve existing UI subpaths through
@@ -91,12 +91,12 @@ SVG geometry for element icons; share only the icons actually consumed.
 Proposed exports:
 
 ```text
-@elide/elements/logo           class and types; no registration
-@elide/elements/define/logo    browser registration; side effect
-@elide/elements/copy-command   class and types
-@elide/elements/define/copy-command
-@elide/elements/ssr            server-only integration
-@elide/ui/elements/logo        additive React adapter during pilot
+@elide-dev/elements/logo           class and types; no registration
+@elide-dev/elements/define/logo    browser registration; side effect
+@elide-dev/elements/copy-command   class and types
+@elide-dev/elements/define/copy-command
+@elide-dev/elements/ssr            server-only integration
+@elide-dev/components/elements/logo        additive React adapter during pilot
 ```
 
 Use `eld-*` tags, starting with `eld-logo`. Publish ESM and declarations with Lit
@@ -116,7 +116,7 @@ and the explicit dependency order in `scripts/publish.ts` when implemented.
 
 Keep `tokens.css` as the global theme contract. Keep fonts opt-in and document
 scoped. The Tailwind bridge remains a consumer convenience; elements must work
-without Tailwind, preflight, `@elide/ui/styles.css`, or a React theme provider.
+without Tailwind, preflight, `@elide-dev/components/styles.css`, or a React theme provider.
 
 Use component-local Lit `static styles`, composed from small shared style
 modules. Lit handles stylesheet adoption and its supported fallback; avoid a
@@ -290,7 +290,7 @@ the adapter and pass stable explicit values. Subscribe only to needed state;
 neither theme changes nor playback frames should cause catalog-wide React work.
 [Lit React integration](https://lit.dev/docs/frameworks/react/)
 
-Ship pilot adapters under additive `@elide/ui/elements/*` exports. Keep current
+Ship pilot adapters under additive `@elide-dev/components/elements/*` exports. Keep current
 exports while testing. `className` and style move to a custom-element host;
 existing SVG/image refs, descendant selectors, and `Button render={<a />}` are
 not transparently compatible. Publish a prop/ref/style migration table per
@@ -360,7 +360,7 @@ novelty. Keep static HTML/SVG available where the SSR baseline is unavailable.
 1. **Baseline and contracts.** Record current logo and playback visuals, bundles,
    profiles, and SSR behavior. Inventory CSS/ref consumers. Establish browser
    versions and performance hardware. No runtime export replacement.
-2. **Logo vertical slice.** Add `@elide/elements`, per-element registration,
+2. **Logo vertical slice.** Add `@elide-dev/elements`, per-element registration,
    scoped CSS, additive React adapter, plain HTML and SSR consumers. Reuse brand
    paths/gradients/aspect ratios. Preserve the separate legacy mark/wordmark cuts,
    all formats, `assetBase`, raster density ladders, decorative/named modes,

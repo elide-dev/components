@@ -1,11 +1,11 @@
 /* The catalog's styles: Tailwind + Elide tokens. A consuming app can either
  * import this file directly, or wire Tailwind itself with
- * "@elide/tokens/theme.css" and "@elide/ui/platform.css". Storybook and quick
+ * "@elide-dev/tokens/theme.css" and "@elide-dev/components/platform.css". Storybook and quick
  * consumers get a working baseline with one import. */
 /* Self-hosted variable fonts, shared tokens, and compiled utility styles. */
-@import "@elide/tokens/fonts.css";
+@import "@elide-dev/tokens/fonts.css";
 @import "tailwindcss";
-@import "@elide/tokens/theme.css";
+@import "@elide-dev/tokens/theme.css";
 /* Animation utilities for components such as sheets and accordions. */
 @import "tw-animate-css";
 @import "./platform.css";
@@ -21,7 +21,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Tailwind v4 auto-detection roots at this file's location. When consumed via
- * the `node_modules/@elide/ui` symlink (Storybook, and any downstream app), that
+ * the `node_modules/@elide-dev/components` symlink (Storybook, and any downstream app), that
  * tree is gitignored, so auto-detection finds nothing and no component utilities
  * are generated. Declaring the sources explicitly always scans them, regardless
  * of where this stylesheet is imported from. */

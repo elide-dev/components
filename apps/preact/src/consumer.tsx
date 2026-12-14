@@ -1,13 +1,13 @@
-import { I18nProvider } from "@elide/ui/i18n";
-import he from "@elide/ui/locales/he";
-import { Breadcrumbs } from "@elide/ui/components/breadcrumbs";
-import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@elide/ui/components/dialog";
+import { I18nProvider } from "@elide-dev/components/i18n";
+import he from "@elide-dev/components/locales/he";
+import { Breadcrumbs } from "@elide-dev/components/components/breadcrumbs";
+import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@elide-dev/components/components/dialog";
 import { useRef, useState } from "preact/hooks";
-import { Button } from "@elide/ui/components/button";
-import { buttonVariants } from "@elide/ui/components/button-variants";
-import { Switch } from "@elide/ui/components/switch";
-import { Terminal } from "@elide/ui/components/terminal";
-import { ElideLogo } from "@elide/ui/elements/logo";
+import { Button } from "@elide-dev/components/components/button";
+import { buttonVariants } from "@elide-dev/components/components/button-variants";
+import { Switch } from "@elide-dev/components/components/switch";
+import { Terminal } from "@elide-dev/components/components/terminal";
+import { ElideLogo } from "@elide-dev/components/elements/logo";
 import { App } from "../../benchmark/src/App";
 import { PlatformApp } from "../../benchmark/src/PlatformApp";
 

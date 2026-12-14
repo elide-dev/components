@@ -25,7 +25,7 @@ createRoot(document.getElementById("root")!).render(
     Container={Layout}
     code={source}
     modifyEditor={monaco => monaco.editor.setTheme(document.documentElement.classList.contains("dark") ? "vs-dark" : "vs")}
-    availableImports={{ "@elide/ui": { Badge, Button, Callout, Switch } }}
+    availableImports={{ "@elide-dev/components": { Badge, Button, Callout, Switch } }}
     defaultEditorOptions={{
       ariaLabel: "Edit the Elide example",
       minimap: { enabled: false },

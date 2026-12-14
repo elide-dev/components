@@ -1,1 +1,1 @@
-export * from "@elide/code-core/terminal-transcript";
+export * from "@elide-dev/code-core/terminal-transcript";

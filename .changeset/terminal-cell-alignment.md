@@ -1,5 +1,5 @@
 ---
-"@elide/ui": patch
+"@elide-dev/components": patch
 ---
 
 Position terminal recording runs at their VT cell columns so fractional glyph

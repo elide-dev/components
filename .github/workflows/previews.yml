@@ -29,11 +29,11 @@ jobs:
         with:
           cache-scope: previews
       - name: Build UI and its workspace dependencies
-        run: bun run build --filter=@elide/ui
+        run: bun run build --filter=@elide-dev/components
       - name: Publish linked previews to pkg.pr.new
         id: publish
         run: |
-          node scripts/stage-previews.mjs "$RUNNER_TEMP/previews"
+          node scripts/stage-packages.mjs "$RUNNER_TEMP/previews"
           bun run pkg-pr-new publish "$RUNNER_TEMP/previews"/* \
             --bun --no-compact --previewVersion --commentWithSha --packageManager=bun,npm
       - name: List install commands
@@ -52,16 +52,16 @@ jobs:
         run: |
           cd "$(mktemp -d)"
           echo '{"private":true}' > package.json
-          bun add --ignore-scripts "https://pkg.pr.new/$GITHUB_REPOSITORY/@elide/ui@$PREVIEW_SHA" react@19 react-dom@19 tailwindcss@4
+          bun add --ignore-scripts "https://pkg.pr.new/$GITHUB_REPOSITORY/@elide-dev/components@$PREVIEW_SHA" react@19 react-dom@19 tailwindcss@4
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import { createElement } from "react";
           import { renderToStaticMarkup } from "react-dom/server";
-          import { Button } from "@elide/ui";
+          import { Button } from "@elide-dev/components";
           import { createRequire } from "node:module";
           assert.match(renderToStaticMarkup(createElement(Button, {}, "Preview")), />Preview<\/button>/);
-          const { resolve } = createRequire(import.meta.resolve("@elide/ui"));
-          resolve("@elide/ui/styles.css");
-          resolve("@elide/tokens/theme.css");
-          resolve("@elide/elements/custom-elements.json");
+          const { resolve } = createRequire(import.meta.resolve("@elide-dev/components"));
+          resolve("@elide-dev/components/styles.css");
+          resolve("@elide-dev/tokens/theme.css");
+          resolve("@elide-dev/elements/custom-elements.json");
           JS

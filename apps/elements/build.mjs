@@ -1,6 +1,6 @@
 import { build } from 'vite';
 import { cp, readFile, writeFile } from 'node:fs/promises';
-import { renderLogo } from '@elide/elements/ssr';
+import { renderLogo } from '@elide-dev/elements/ssr';
 
 await build();
 await cp('../../packages/brand/assets', 'dist/brand', { recursive: true });

@@ -1,4 +1,4 @@
-import { activateCoverage, coverageReport, type CoverageGroup, type CoverageViewer } from "@elide/code-core/coverage";
+import { activateCoverage, coverageReport, type CoverageGroup, type CoverageViewer } from "@elide-dev/code-core/coverage";
 import { hierarchy, treemap, treemapBinary } from "d3-hierarchy";
 import { useMemo, useRef, useState } from "react";
 import { useLocale } from "../i18n/locale-context";

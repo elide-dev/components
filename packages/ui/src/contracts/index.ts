@@ -15,18 +15,18 @@ export type { HostBindings } from "./codec";
 
 import { create, fromJson, fromJsonString, toJson, type DescMessage, type MessageJsonType, type MessageShape } from "@bufbuild/protobuf";
 import type { ComponentProps } from "react";
-import type * as UI from "@elide/ui";
+import type * as UI from "@elide-dev/components";
 import * as charts from "../charts/proto";
 import { componentSchemas } from "./registry";
 import { convert, type HostBindings } from "./codec";
 
 interface Elements {
-  "eld-code-block": import("@elide/elements/code-block").CodeBlockElement;
-  "eld-copy-command": import("@elide/elements/copy-command").CopyCommandElement;
-  "eld-logo": import("@elide/elements/logo").ElideLogoElement;
-  "eld-playback": import("@elide/elements/playback").PlaybackElement;
-  "eld-select": import("@elide/elements/select").SelectElement;
-  "eld-terminal": import("@elide/elements/terminal").TerminalElement;
+  "eld-code-block": import("@elide-dev/elements/code-block").CodeBlockElement;
+  "eld-copy-command": import("@elide-dev/elements/copy-command").CopyCommandElement;
+  "eld-logo": import("@elide-dev/elements/logo").ElideLogoElement;
+  "eld-playback": import("@elide-dev/elements/playback").PlaybackElement;
+  "eld-select": import("@elide-dev/elements/select").SelectElement;
+  "eld-terminal": import("@elide-dev/elements/terminal").TerminalElement;
 }
 
 export type ComponentName = keyof typeof componentSchemas;

@@ -59,11 +59,11 @@
     },
     "@elide/graphics#test": { "dependsOn": ["build"], "cache": false, "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"] },
     "@elide/graphics#lint": { "dependsOn": ["^build"] },
-    "@elide/elements#test": {
+    "@elide-dev/elements#test": {
       "dependsOn": ["build"],
       "cache": false
     },
-    "@elide/elements#lint": {
+    "@elide-dev/elements#lint": {
       "dependsOn": ["^build"]
     },
     "@elide/elements-consumer#test": {

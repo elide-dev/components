@@ -63,8 +63,8 @@ and [performance checks](./docs/performance-gates.md).
 Describe the problem, implementation, and checks in the pull request.
 Link the issue and include a story or screenshots for a visual change.
 Call out compatibility risks and any checks you could not run.
-Use `bun run changeset` for changes that need a package version bump.
-Documentation-only edits can skip the changeset.
+Use Conventional Commit titles for the [Release Please workflow](./docs/cdn.md#release-process).
+A single release PR updates all five public packages together.
 
 See [governance](./GOVERNANCE.md) for how decisions are made and
 [LICENSE](./LICENSE) for the project’s dual licensing terms.

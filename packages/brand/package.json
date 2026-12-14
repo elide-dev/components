@@ -1,6 +1,6 @@
 {
-  "name": "@elide/brand",
-  "version": "0.2.0",
+  "name": "@elide-dev/brand",
+  "version": "0.3.0",
   "description": "Elide's brand artwork — logo geometry, generated SVG, and png/webp/avif renditions. No framework dependency; safe to consume from any repo.",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
@@ -39,5 +39,8 @@
     "url": "git+https://github.com/elide-dev/components.git",
     "directory": "packages/brand"
   },
-  "private": true
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

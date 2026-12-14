@@ -1,5 +1,5 @@
 import React from "react";
-import { LineChart } from "@elide/ui/components/line-chart";
+import { LineChart } from "@elide-dev/components/components/line-chart";
 
 const categories = Array.from({ length: 120 }, (_, i) => ({ id: String(i), label: "Run " + (i + 1) }));
 const data = {

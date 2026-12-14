@@ -1,5 +1,5 @@
 ---
-"@elide/ui": patch
+"@elide-dev/components": patch
 ---
 
 Reduce repeated component and localization overhead in grouped sidebar items

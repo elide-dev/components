@@ -1,7 +1,7 @@
 import React from "react";
-import { Button } from "@elide/ui/components/button";
-import { CommandPalette } from "@elide/ui/components/command-palette";
-import { TableOfContents } from "@elide/ui/components/table-of-contents";
+import { Button } from "@elide-dev/components/components/button";
+import { CommandPalette } from "@elide-dev/components/components/command-palette";
+import { TableOfContents } from "@elide-dev/components/components/table-of-contents";
 
 const topics = [
   "Projects", "Deployments", "Runtime", "Networking", "Storage",

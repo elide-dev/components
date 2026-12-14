@@ -1,13 +1,13 @@
 import React from "react";
-import { Button } from "@elide/ui/components/button";
-import { CardGrid, FeatureCard } from "@elide/ui/components/card-grid";
-import { StatStrip } from "@elide/ui/components/stat-strip";
-import { AnchoredPopover } from "@elide/ui/components/anchored-popover";
-import { DeferredContent } from "@elide/ui/components/deferred-content";
-import { ReadingProgress } from "@elide/ui/components/reading-progress";
-import { TableOfContents } from "@elide/ui/components/table-of-contents";
-import { CommandPalette } from "@elide/ui/components/command-palette";
-import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@elide/ui/components/dialog";
+import { Button } from "@elide-dev/components/components/button";
+import { CardGrid, FeatureCard } from "@elide-dev/components/components/card-grid";
+import { StatStrip } from "@elide-dev/components/components/stat-strip";
+import { AnchoredPopover } from "@elide-dev/components/components/anchored-popover";
+import { DeferredContent } from "@elide-dev/components/components/deferred-content";
+import { ReadingProgress } from "@elide-dev/components/components/reading-progress";
+import { TableOfContents } from "@elide-dev/components/components/table-of-contents";
+import { CommandPalette } from "@elide-dev/components/components/command-palette";
+import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@elide-dev/components/components/dialog";
 
 const sections = [
   { id: "layout-guide", label: "Responsive layout" },

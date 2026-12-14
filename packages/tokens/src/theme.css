@@ -3,9 +3,9 @@
  * -----------------------------------------------------------------------------
  * Import this from a consuming app's global stylesheet:
  *
- *     @import "@elide/tokens/fonts.css";   — self-hosted variable fonts
+ *     @import "@elide-dev/tokens/fonts.css";   — self-hosted variable fonts
  *     @import "tailwindcss";
- *     @import "@elide/tokens/theme.css";
+ *     @import "@elide-dev/tokens/theme.css";
  *
  * It pulls in the raw tokens and exposes them to Tailwind's utility generator
  * via @theme inline, so `bg-primary`, `text-muted-foreground`, `rounded-lg`,

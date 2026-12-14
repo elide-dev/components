@@ -22,8 +22,8 @@ editorial review is still needed. Do not treat completeness as linguistic certif
 ## Load only what you use
 
 ```tsx
-import { I18nProvider } from '@elide/ui/i18n';
-import he from '@elide/ui/locales/he';
+import { I18nProvider } from '@elide-dev/components/i18n';
+import he from '@elide-dev/components/locales/he';
 
 <I18nProvider locale="he" messages={he}>
   <YourApp />
@@ -52,8 +52,8 @@ Use `useMessages()` for strings and `useLocale()` for `{ locale, direction }`.
 For application-controlled lazy loading:
 
 ```ts
-import { loadMessages } from '@elide/ui/i18n/loader';
-import { resolveLocale } from '@elide/ui/i18n/locales';
+import { loadMessages } from '@elide-dev/components/i18n/loader';
+import { resolveLocale } from '@elide-dev/components/i18n/locales';
 
 const locale = resolveLocale(requestedLanguage);
 const messages = await loadMessages(locale);
@@ -64,8 +64,8 @@ The loader lives in a separate opt-in entry with statically enumerated dynamic
 imports, one per locale. It does not run on provider render, navigate, fetch from
 a translation service, or install a runtime compiler. Direct locale imports are
 data-only ESM without React dependencies; their declarations also resolve through
-the pure `@elide/ui/i18n/messages` entry instead of the provider API. Raw JSON is available as
-`@elide/ui/locales/he.json` for server frameworks and translation tooling.
+the pure `@elide-dev/components/i18n/messages` entry instead of the provider API. Raw JSON is available as
+`@elide-dev/components/locales/he.json` for server frameworks and translation tooling.
 The main UI entry does not import secondary catalogs or the async loader.
 
 `resolveLocale` handles BCP 47 language/region aliases, including `iw` → `he` and

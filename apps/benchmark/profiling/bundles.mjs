@@ -54,7 +54,7 @@ export async function bundles(primitivesOnly = false) {
       if (primitivesOnly && !primitives.includes(entry) && !entry.endsWith(".css")) continue;
       // Keep each public primitive family isolated, including its subcomponents.
       const input = primitives.includes(entry)
-        ? fileURLToPath(import.meta.resolve("@elide/ui/components/" + entry))
+        ? fileURLToPath(import.meta.resolve("@elide-dev/components/components/" + entry))
         : resolve(root, entry);
       const app = entry.endsWith(".tsx");
       const css = entry.endsWith(".css");

@@ -1,6 +1,6 @@
 # Scheduling component work
 
-The framework-independent `@elide/ui/timing` entry exposes the same window clock used by terminal recordings, code scenes, charts, the table of contents and `<eld-playback>`. It schedules a native frame only while there is work. Importing the entry starts no timers, observers or workers.
+The framework-independent `@elide-dev/components/timing` entry exposes the same window clock used by terminal recordings, code scenes, charts, the table of contents and `<eld-playback>`. It schedules a native frame only while there is work. Importing the entry starts no timers, observers or workers.
 
 | Work | API | Execution |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Use CSS for decorative transitions and native scroll timelines. Keep user action
 Frame time is in milliseconds. Playback position and duration are in seconds. Starting two timelines inside one callback gives them the same anchor. They still have independent rates, cues and controls.
 
 ```ts
-import { createPlayback, getFrameClock } from "@elide/ui/timing";
+import { createPlayback, getFrameClock } from "@elide-dev/components/timing";
 
 const clock = getFrameClock();
 const left = createPlayback({ duration: 10, clock });
@@ -39,7 +39,7 @@ Callbacks run in registration order within **read**, **update**, then **write**.
 ## Coalesce input before measuring
 
 ```ts
-import { createFrameChannel, observeVisibility } from "@elide/ui/timing";
+import { createFrameChannel, observeVisibility } from "@elide-dev/components/timing";
 
 function track(plot: HTMLElement, select: (fraction: number) => void) {
   const update = createFrameChannel<number>(select);
@@ -74,8 +74,8 @@ Hidden frame and worker channels retain the latest undrawn sample. They deliver 
 A MessageChannel yields to a later task on the same thread. Use a Worker when the computation itself would block input or rendering. The [production example](../apps/elements/src/worker.tsx) sends generated chart ProtoJSON records to a [worker module](../apps/elements/src/totals.worker.ts) that totals each time slot across regions, retaining zeros and gaps.
 
 ```ts
-import type { ChartPropsJson, SparklinePropsJson } from "@elide/ui/chart-proto";
-import { createWorkerChannel, observeVisibility } from "@elide/ui/timing";
+import type { ChartPropsJson, SparklinePropsJson } from "@elide-dev/components/chart-proto";
+import { createWorkerChannel, observeVisibility } from "@elide-dev/components/timing";
 
 function connect(host: HTMLElement, draw: (result: SparklinePropsJson) => void) {
   const worker = new Worker(new URL("./totals.worker.ts", import.meta.url), { type: "module" });

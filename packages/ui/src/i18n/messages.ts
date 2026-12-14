@@ -1,5 +1,5 @@
 /**
- * Default (English) UI strings for @elide/ui, broken out for i18n. Every
+ * Default (English) UI strings for @elide-dev/components, broken out for i18n. Every
  * user-facing string a component renders itself (labels, placeholders, ARIA
  * names, status text) lives here rather than being hardcoded, so a consuming
  * app can translate the catalog by supplying a locale dictionary to

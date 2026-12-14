@@ -7,7 +7,7 @@ adapters**, alongside static HTML/SVG and the existing React/Base UI catalog.
 Optimize shipped bytes, update locality, CPU, and retained memory while preserving
 visual and accessibility quality. The implementation and support matrix below
 describe the established catalog. The first additive slice is now available in
-[`@elide/elements`](./packages/elements/README.md): the Lit logo, explicit SSR,
+[`@elide-dev/elements`](./packages/elements/README.md): the Lit logo, explicit SSR,
 and a React/Preact adapter. Other migrations remain planned.
 
 For websites, prioritize static HTML/SVG/CSS, low startup/idle overhead, layout
@@ -42,20 +42,20 @@ sequence from install replay to portable component behavior and shared drawing.
 ┌─────────────────────────────────────────────────────────────┐
 │  apps/           docs (Astro)   ·   marketing   ·   storybook │  consume
 ├─────────────────────────────────────────────────────────────┤
-│  @elide/ui       composites (AppNav, Sidebar, CodeBlock, …)   │  React/Preact
+│  @elide-dev/components       composites (AppNav, Sidebar, CodeBlock, …)   │  React/Preact
 │                  primitives  (Button, Dialog, Combobox, …)    │
 ├─────────────────────────────────────────────────────────────┤
 │  @elide/icons    Lucide (react re-exports + raw SVG)          │  framework-agnostic
 ├─────────────────────────────────────────────────────────────┤
-│  @elide/brand    logo geometry · svg/png/webp/avif renditions │  framework-agnostic
+│  @elide-dev/brand    logo geometry · svg/png/webp/avif renditions │  framework-agnostic
 ├─────────────────────────────────────────────────────────────┤
-│  @elide/tokens   CSS vars · Tailwind theme · typed JS object  │  framework-agnostic
+│  @elide-dev/tokens   CSS vars · Tailwind theme · typed JS object  │  framework-agnostic
 └─────────────────────────────────────────────────────────────┘
 ```
 
-Today the **framework line** sits between `@elide/ui` (React) and everything below
-it. The target adds `@elide/elements` below that line and React adapters in
-`@elide/ui`; dependencies must never flow from elements back into React packages.
+Today the **framework line** sits between `@elide-dev/components` (React) and everything below
+it. The target adds `@elide-dev/elements` below that line and React adapters in
+`@elide-dev/components`; dependencies must never flow from elements back into React packages.
 
 ## Current framework support
 
@@ -90,21 +90,21 @@ Accordion) are **generated from the shadcn Base-UI registry**, not hand-authored
 bunx shadcn@latest add dialog popover command tabs tooltip
 ```
 
-We then (a) point shadcn's `components.json` at `@elide/ui` and our Tailwind
+We then (a) point shadcn's `components.json` at `@elide-dev/components` and our Tailwind
 config, and (b) re-theme the generated files by deleting shadcn's default color
-vars and letting them inherit from `@elide/tokens`. Leaf/presentational pieces
+vars and letting them inherit from `@elide-dev/tokens`. Leaf/presentational pieces
 that shadcn doesn't own (Callout, CodeBlock, StatStrip, ApiMethod, the docs
 composites) are authored by hand in the same CVA + tokens style — see
 `packages/ui/src/components/{button,badge,callout}.tsx` for the established
 pattern.
 
 **Styling:** Tailwind v4, with the theme bridged from tokens
-(`@elide/tokens/theme.css`). Component internals use utility classes; every color
+(`@elide-dev/tokens/theme.css`). Component internals use utility classes; every color
 / radius / font resolves to a token `var()`, so dark mode is a class toggle and
 consumers can retheme by overriding tokens only.
-Shared rules in `@elide/ui/platform.css` provide intrinsic/container layouts,
+Shared rules in `@elide-dev/components/platform.css` provide intrinsic/container layouts,
 overlay transitions, optional native anchors, and document rendering features.
-`@elide/ui/styles.css` includes them; custom Tailwind pipelines must import them.
+`@elide-dev/components/styles.css` includes them; custom Tailwind pipelines must import them.
 
 Migrated elements use scoped CSS and inherited tokens instead of relying on
 global Tailwind selectors inside shadow roots. Tailwind remains supported for
@@ -115,8 +115,8 @@ defined in the [Web Components design](./docs/web-components-architecture.md#css
 
 Dual model, both backed by the same source:
 
-1. **npm packages** (`@elide/tokens`, `@elide/ui`) — the default for the docs and
-   marketing repos. Versioned with **changesets**.
+1. **npm packages** (`@elide-dev/tokens`, `@elide-dev/components`) — the default for the docs and
+   marketing repos. Release Please versions the [public packages](./docs/cdn.md#npm-publishing) together.
 2. **shadcn registry** — publish our composites as a registry so any repo can
    `shadcn add` them as vendored source when it needs to fork/customize. Good for
    the gradual marketing-site migration.
@@ -151,9 +151,9 @@ components/
 ├─ ARCHITECTURE.md
 ├─ COMPONENTS.md
 ├─ packages/
-│  ├─ tokens/              # @elide/tokens  (done)
-│  ├─ brand/               # @elide/brand   (done)
-│  ├─ ui/                  # @elide/ui      (exemplars landed)
+│  ├─ tokens/              # @elide-dev/tokens  (done)
+│  ├─ brand/               # @elide-dev/brand   (done)
+│  ├─ ui/                  # @elide-dev/components      (exemplars landed)
 │  └─ icons/               # @elide/icons   (planned)
 └─ apps/
    ├─ storybook/           # catalog + browser interaction/a11y tests

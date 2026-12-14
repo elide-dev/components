@@ -1,9 +1,9 @@
 import { createRoot } from 'react-dom/client';
-import { Sparkline } from '@elide/ui/components/sparkline';
-import { fromChartJson, toChartJson } from '@elide/ui/chart-proto';
-import type { ChartPropsJson, SparklinePropsJson } from '@elide/ui/chart-proto';
-import { createWorkerChannel, observeVisibility } from '@elide/ui/timing';
-import '@elide/ui/styles.css';
+import { Sparkline } from '@elide-dev/components/components/sparkline';
+import { fromChartJson, toChartJson } from '@elide-dev/components/chart-proto';
+import type { ChartPropsJson, SparklinePropsJson } from '@elide-dev/components/chart-proto';
+import { createWorkerChannel, observeVisibility } from '@elide-dev/components/timing';
+import '@elide-dev/components/styles.css';
 
 const host = document.getElementById('app')!;
 const root = createRoot(host);

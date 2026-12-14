@@ -49,7 +49,7 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     assert.ok(snapshot.length < 250, snapshot);
     await copy.press('Enter');
     await page.getByRole('status').filter({ hasText: 'Copied' }).waitFor();
-    assert.equal(await page.evaluate(() => window.copied), 'bun add @elide/ui');
+    assert.equal(await page.evaluate(() => window.copied), 'bun add @elide-dev/components');
     await copy.press('Space');
     await page.getByRole('status').filter({ hasText: 'Copy failed' }).waitFor();
     assert.equal(await page.evaluate(() => !!customElements.get('eld-copy-command')), false);

@@ -2,12 +2,12 @@
 
 Extracted from the high-fidelity mockups in `Elide Docs.dc.html` (direction
 **1a**, plus the section-landing, API-reference, guide, and mobile screens).
-Status: `done` shipped in `@elide/ui`, `registry` = pull via shadcn, `todo` = to
+Status: `done` shipped in `@elide-dev/components`, `registry` = pull via shadcn, `todo` = to
 author.
 
 Legend for source: which mockup element each maps to.
 
-## Tier 0 — Tokens (`@elide/tokens`) · done
+## Tier 0 — Tokens (`@elide-dev/tokens`) · done
 
 Palette (royal purple, muted rose, original magenta, and neutrals), semantic light/dark roles, syntax colors,
 radii, type. See the package README.
@@ -90,7 +90,7 @@ radii, type. See the package README.
 | `CommandPalette` | **done** | Base UI dialog + grouped actions, filtering, keyboard navigation | ⌘K overlay |
 | `MobileNav` | **done** | top bar + `Sheet` drawer + bottom "Search or ask AI" bar | mobile screens |
 | `ThemeProvider` / `useTheme` | **done** | class/`data-theme` on `<html>`, persisted | dark/light toggle |
-| `ElideLogo` | **done** | form: square·full; variant: gradient·mono·blend; format: svg·png·webp·avif; `linked`, `height`, `decorative`, `assetBase` | brand mark; artwork from `@elide/brand` |
+| `ElideLogo` | **done** | form: square·full; variant: gradient·mono·blend; format: svg·png·webp·avif; `linked`, `height`, `decorative`, `assetBase` | brand mark; artwork from `@elide-dev/brand` |
 
 ## Tier 3 — Marketing widgets (from elide.dev)
 
@@ -103,7 +103,7 @@ site is on the catalog.
 
 - **Highlighting** is Shiki (JS regex engine, fine-grained grammars, a theme of
   `--eld-syntax-*` variables emitted as `tk-*` classes). Preferred: call
-  `highlightCode(code, lang, { twoslash })` from `@elide/ui/components/shiki`
+  `highlightCode(code, lang, { twoslash })` from `@elide-dev/components/components/shiki`
   at build time and spread the result into `<CodeBlock>`; the client then never
   loads Shiki. Otherwise `CodeBlock` renders plain text (SSR-identical, no
   hydration mismatch) and upgrades with a lazily imported, idle-scheduled
@@ -186,7 +186,7 @@ options for run details and log panes; charts/date pickers should follow an
 actual metrics workflow.
 
 Before adopting the refreshed library, advance cloud's `vendor/components`
-submodule from `909b59f` and import `@elide/ui/platform.css` in the dashboard's
+submodule from `909b59f` and import `@elide-dev/components/platform.css` in the dashboard's
 custom Tailwind stylesheet. This audit did not change the cloud checkout.
 
 ## Primitive layer setup (2026-07-06)
@@ -209,7 +209,7 @@ custom Tailwind stylesheet. This audit did not change the cloud checkout.
 
 ## Doclet reference components
 
-All twelve components ship from `@elide/ui` with Protobuf and ProtoJSON contracts.
+All twelve components ship from `@elide-dev/components` with Protobuf and ProtoJSON contracts.
 The static renderer uses Preact and native HTML disclosures so the reference still works offline.
 
 | Components | Use |

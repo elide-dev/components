@@ -1,1 +1,1 @@
-export { AreaChart, BarChart, LineChart, PieChart, Sparkline } from "@elide/ui";
+export { AreaChart, BarChart, LineChart, PieChart, Sparkline } from "@elide-dev/components";

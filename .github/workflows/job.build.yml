@@ -27,4 +27,6 @@ jobs:
         with:
           cache-scope: build
       - name: "Build: Packages and CDN distributions"
-        run: bun run build:cdn
+        run: bun run release:dry
+      - name: Test packed npm distributions
+        run: bash scripts/check-npm.sh

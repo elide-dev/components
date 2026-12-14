@@ -1,8 +1,8 @@
 import React from "react";
-import { CodeBlock } from "@elide/ui/components/code-block";
-import { CodeSample } from "@elide/ui/components/code-sample";
-import { Terminal } from "@elide/ui/components/terminal";
-import type { HighlightedCode } from "@elide/ui/components/shiki";
+import { CodeBlock } from "@elide-dev/components/components/code-block";
+import { CodeSample } from "@elide-dev/components/components/code-sample";
+import { Terminal } from "@elide-dev/components/components/terminal";
+import type { HighlightedCode } from "@elide-dev/components/components/shiki";
 import { elideHelpCast } from '../../../packages/ui/src/stories/fixtures/help-cast.ts';
 
 const ESC = "\x1b";

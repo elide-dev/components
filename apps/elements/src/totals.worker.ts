@@ -1,4 +1,4 @@
-import type { ChartPropsJson, SparklinePropsJson } from '@elide/ui/chart-proto';
+import type { ChartPropsJson, SparklinePropsJson } from '@elide-dev/components/chart-proto';
 
 self.onmessage = ({ data: chart }: MessageEvent<ChartPropsJson>) => {
   const { categories = [], series = [] } = chart.data ?? {};

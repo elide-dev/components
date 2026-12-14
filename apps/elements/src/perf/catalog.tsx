@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { SidebarGroup } from '@elide/ui/components/sidebar';
-import { CodeSurfaceTitleBar } from '@elide/ui/components/code-surface';
-import { SupportMatrix, type SupportStatus } from '@elide/ui/components/support-matrix';
+import { SidebarGroup } from '@elide-dev/components/components/sidebar';
+import { CodeSurfaceTitleBar } from '@elide-dev/components/components/code-surface';
+import { SupportMatrix, type SupportStatus } from '@elide-dev/components/components/support-matrix';
 import '../../../../packages/ui/src/styles.css';
 
 const parameters = new URLSearchParams(location.search);

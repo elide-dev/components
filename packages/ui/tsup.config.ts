@@ -10,8 +10,8 @@ export default defineConfig({
   target: "es2022",
   splitting: true,
   // Keep type-only self imports intact so declarations can reference public component types.
-  external: ["@elide/ui"],
-  noExternal: ["@elide/code-core"],
+  external: ["@elide-dev/components"],
+  noExternal: ["@elide-dev/code-core"],
   treeshake: true,
   dts: true,
   clean: true,

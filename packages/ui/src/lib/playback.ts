@@ -1,1 +1,1 @@
-export * from "@elide/code-core/playback";
+export * from "@elide-dev/code-core/playback";

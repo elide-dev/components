@@ -1,6 +1,6 @@
 # Elide component contracts
 
-The [elide-cloud/components](https://buf.build/elide-cloud/components) Buf module defines `elide.components.v1`. Protobuf-ES generates binary messages and ProtoJSON types from the same files. Components still take ordinary props. Install the optional `@bufbuild/protobuf` peer to use `@elide/ui/proto` or the smaller chart entry point, `@elide/ui/chart-proto`.
+The [elide-cloud/components](https://buf.build/elide-cloud/components) Buf module defines `elide.components.v1`. Protobuf-ES generates binary messages and ProtoJSON types from the same files. Components still take ordinary props. Install the optional `@bufbuild/protobuf` peer to use `@elide-dev/components/proto` or the smaller chart entry point, `@elide-dev/components/chart-proto`.
 
 ## Load a component from JSON or binary
 
@@ -11,7 +11,7 @@ import { fromBinary, toBinary } from "@bufbuild/protobuf";
 import {
   componentSchemas, contractProps, expandProps, fromComponentJson, toComponentJson,
   type ComponentJson, type ButtonPropsJson,
-} from "@elide/ui/proto";
+} from "@elide-dev/components/proto";
 
 const record = {
   variant: "BUTTON_VARIANT_OUTLINE",
@@ -35,8 +35,8 @@ Render `<Button {...decoded} />` in the host. `PortableProps<"Button">` describe
 For custom elements use JavaScript properties, including those without an HTML attribute. Register the element in the host before assigning its properties.
 
 ```ts
-import "@elide/elements/define/code-block";
-import { fromComponentJson, type ComponentJson } from "@elide/ui/proto";
+import "@elide-dev/elements/define/code-block";
+import { fromComponentJson, type ComponentJson } from "@elide-dev/components/proto";
 
 const code = {
   label: "Greeting",
@@ -56,7 +56,7 @@ Object.assign(element, fromComponentJson("eld-code-block", code));
 
 ## Extending the catalog
 
-The build checks the public UI exports and Custom Elements Manifest against [the registry](../packages/ui/src/contracts/registry.ts). Each UI entry in `@elide/ui/components.json` includes its Protobuf `typeName`. Its `elements` index maps HTML tags to message names. Use `componentRegistry.getMessage(typeName)` to retrieve any descriptor, including nested records. Each `@elide/ui/catalog/<Name>.json` entry maps props to Protobuf field paths. Tag records such as `@elide/ui/catalog/eld-logo.json` include the matching HTML attribute, or null for property-only inputs. Components with the same portable inputs may share a descriptor.
+The build checks the public UI exports and Custom Elements Manifest against [the registry](../packages/ui/src/contracts/registry.ts). Each UI entry in `@elide-dev/components/components.json` includes its Protobuf `typeName`. Its `elements` index maps HTML tags to message names. Use `componentRegistry.getMessage(typeName)` to retrieve any descriptor, including nested records. Each `@elide-dev/components/catalog/<Name>.json` entry maps props to Protobuf field paths. Tag records such as `@elide-dev/components/catalog/eld-logo.json` include the matching HTML attribute, or null for property-only inputs. Components with the same portable inputs may share a descriptor.
 
 Add fields to the relevant file in `proto/elide/components/v1`. Use `optional` for scalar props with host defaults and `(required_prop) = true` for required nested messages. For a required prop whose missing message means null, use `(null_if_absent) = true`. Add a registry entry and exercise both encodings with [roundTrip](../packages/ui/src/contracts/test-helpers.ts).
 
@@ -68,7 +68,7 @@ For the first reviewed revision on main, an authorized maintainer can run `packa
 
 ```ts
 import { fromBinary, toBinary } from "@bufbuild/protobuf";
-import { chartSchemas, expandProps, contractProps } from "@elide/ui/chart-proto";
+import { chartSchemas, expandProps, contractProps } from "@elide-dev/components/chart-proto";
 
 const bindings = { inspectDay: (id: string) => console.log(id) };
 const message = fromBinary(chartSchemas.Chart, bytes);
@@ -83,7 +83,7 @@ The schema index maps component names to generated descriptors. An empty `ChartV
 Protobuf-ES generates both the binary message and its ProtoJSON type from each `.proto` file. Pass a JSON object or JSON text to `fromChartJson`. Use `toChartJson` to get a plain object suitable for a response body or storage. These helpers use the generated descriptor, including enum names, lower camel case fields and explicit presence.
 
 ```ts
-import { fromChartJson, toChartJson, type BarChartPropsJson } from "@elide/ui/chart-proto";
+import { fromChartJson, toChartJson, type BarChartPropsJson } from "@elide-dev/components/chart-proto";
 
 const record = {
   chart: {

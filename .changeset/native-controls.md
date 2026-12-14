@@ -1,6 +1,6 @@
 ---
-"@elide/ui": minor
-"@elide/elements": minor
+"@elide-dev/components": minor
+"@elide-dev/elements": minor
 "@elide/graphics": patch
 ---
 

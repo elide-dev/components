@@ -1,5 +1,5 @@
 ---
-"@elide/ui": patch
+"@elide-dev/components": patch
 ---
 
 Draw terminal box-drawing and block characters as cells.

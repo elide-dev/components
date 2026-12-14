@@ -1,4 +1,4 @@
-import { syntheticMaven } from "@elide/code-core/fixtures/maven";
+import { syntheticMaven } from "@elide-dev/code-core/fixtures/maven";
 import type { RunTimelineProps } from "../../components/run-timeline";
 import type { SessionRecord, SessionReplayProps } from "../../components/session-replay";
 import type { WorkflowDiagramProps } from "../../components/workflow-diagram";

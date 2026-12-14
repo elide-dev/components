@@ -5,7 +5,7 @@ description: Discover Elide React, Preact and Web Component APIs, find examples,
 
 # Elide component discovery
 
-From the repository root, run `bun run build --filter=@elide/ui` if the catalog
+From the repository root, run `bun run build --filter=@elide-dev/components` if the catalog
 is missing or stale. Search packages/ui/dist/components.json by name, then read
 only the matching packages/ui/dist/catalog/NAME.json. The story field is relative
 to packages/ui. Optional inherited DOM attributes are abbreviated. Consult the

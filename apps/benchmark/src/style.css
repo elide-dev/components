@@ -1,4 +1,4 @@
-@import "@elide/ui/styles.css";
+@import "@elide-dev/components/styles.css";
 @source "./App.tsx";
 @source "./PlatformApp.tsx";
 @source "./CodeApp.tsx";

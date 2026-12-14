@@ -7,9 +7,9 @@ import { Terminal } from "./terminal";
 
 const group = (props: { syncKey?: string; defaultValue?: string } = {}) => (
   <CodeGroup {...props}>
-    <Terminal title="bun" code={"bun add @elide/ui"} />
-    <Terminal title="npm" code={"npm install @elide/ui"} />
-    <CodeBlock lang="ts" code={"import '@elide/ui';"} />
+    <Terminal title="bun" code={"bun add @elide-dev/components"} />
+    <Terminal title="npm" code={"npm install @elide-dev/components"} />
+    <CodeBlock lang="ts" code={"import '@elide-dev/components';"} />
   </CodeGroup>
 );
 
@@ -20,7 +20,7 @@ describe("CodeGroup", () => {
     render(group());
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["bun", "npm", "ts"]);
     expect(screen.getByRole("tab", { name: "bun" })).toHaveAttribute("aria-selected", "true");
-    expect(document.body).toHaveTextContent("npm install @elide/ui");
+    expect(document.body).toHaveTextContent("npm install @elide-dev/components");
   });
 
   it("honors defaultValue", () => {

@@ -137,7 +137,7 @@ try {
     assert.equal(await live.locator("body").evaluate(() => self.origin), "null");
     await live.locator(".monaco-editor textarea").first().focus();
     await page.keyboard.press("ControlOrMeta+a");
-    await page.keyboard.insertText('import { Button } from "@elide/ui"; export default () => <Button>Publish</Button>');
+    await page.keyboard.insertText('import { Button } from "@elide-dev/components"; export default () => <Button>Publish</Button>');
     await live.getByRole("button", { name: "Publish" }).waitFor();
     await page.getByRole("button", { name: "Close and reset" }).click();
     await page.getByText("Runs · 0", { exact: true }).waitFor();

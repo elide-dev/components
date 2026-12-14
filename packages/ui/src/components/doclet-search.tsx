@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { search, type Entry } from "@elide/code-core/doclet-search";
+import { search, type Entry } from "@elide-dev/code-core/doclet-search";
 
 export interface DocsCatalogSearchProps {
   label: string;

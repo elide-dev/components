@@ -1,12 +1,31 @@
 {
-  "name": "@elide/code-core",
-  "version": "0.1.0",
-  "private": true,
+  "name": "@elide-dev/code-core",
+  "version": "0.3.0",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
   "sideEffects": false,
-  "files": ["dist"],
-  "exports": { "./*": "./dist/*.js" },
-  "scripts": { "build": "tsc", "lint": "tsc --noEmit", "test": "bun test test" },
-  "devDependencies": { "typescript": "^7.0.2" }
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./*": "./dist/*.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit",
+    "test": "bun test test"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elide-dev/components.git",
+    "directory": "packages/code-core"
+  },
+  "description": "Portable code, terminal, playback and report models for Elide components."
 }

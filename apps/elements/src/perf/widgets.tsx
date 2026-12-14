@@ -1,10 +1,10 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Terminal } from '@elide/ui/components/terminal';
-import { CodeScene } from '@elide/ui/components/code-scene';
+import { Terminal } from '@elide-dev/components/components/terminal';
+import { CodeScene } from '@elide-dev/components/components/code-scene';
 import { elideHelpCast } from '../../../../packages/ui/src/stories/fixtures/help-cast';
 import type { CodeScene as Scene } from '../../../../packages/ui/src/lib/scene';
-import '@elide/ui/styles.css';
+import '@elide-dev/components/styles.css';
 const scenario = new URLSearchParams(location.search).get('case');
 const scene: Scene = { files: [{ name: 'example.sh', lang: 'bash', code: Array.from({length: 100}, (_, i) => `echo "Line ${i}"`).join('\n') }], steps: [
   { label: 'Inspect the current frame', duration: 20, actions: [{type:'focus', line: 10}, {type:'terminal', write:'Ready\n'}, {type:'frame', stack:[{name:'main',file:'example.sh',line:10}], locals:{status:'ready'}}] },

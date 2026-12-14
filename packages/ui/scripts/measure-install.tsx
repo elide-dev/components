@@ -1,8 +1,8 @@
 /** Local diagnostic only. Run once per recording to isolate process peak RSS. */
 import { renderToStaticMarkup } from "react-dom/server";
-import { coldInstall, warmInstall } from "@elide/code-core/fixtures/installs";
-import { emptyInstall, reduceInstall } from "@elide/code-core/install-journal";
-import { createJournalReader } from "@elide/code-core/journal";
+import { coldInstall, warmInstall } from "@elide-dev/code-core/fixtures/installs";
+import { emptyInstall, reduceInstall } from "@elide-dev/code-core/install-journal";
+import { createJournalReader } from "@elide-dev/code-core/journal";
 import { InstallRecording } from "../src/stories/software-engineering/InstallRecording";
 
 const cache = process.argv[2];

@@ -1,1 +1,1 @@
-export { CodeBlock, CommandPalette, TableOfContents, Terminal } from "@elide/ui";
+export { CodeBlock, CommandPalette, TableOfContents, Terminal } from "@elide-dev/components";

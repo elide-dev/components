@@ -1,12 +1,12 @@
 ---
-"@elide/elements": minor
-"@elide/ui": minor
-"@elide/tokens": patch
+"@elide-dev/elements": minor
+"@elide-dev/components": minor
+"@elide-dev/tokens": patch
 ---
 
 Add an opt-in Lit logo with scoped styles, explicit registration, a server-only
 declarative shadow DOM renderer, and a React/Preact adapter at
-`@elide/ui/elements/logo`. Existing React logo exports remain unchanged. Add
+`@elide-dev/components/elements/logo`. Existing React logo exports remain unchanged. Add
 inherited theme variables for light/dark brand assets across shadow roots.
 
 Reduce retained React/Preact component overhead in shared code/terminal token

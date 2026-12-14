@@ -1,5 +1,7 @@
-import { copyFile, mkdir, readdir, rm, writeFile } from "node:fs/promises";
-import { basename } from "node:path";
+import { copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { packages, stagePackages } from "./stage-packages.mjs";
+import { basename, join } from "node:path";
 import { $ } from "bun";
 
 const out = "dist/cdn";
@@ -39,9 +41,17 @@ for (const path of ["elements/dist/custom-elements.json", "ui/dist/components.js
   await copyFile(`packages/${path}`, `${out}/${basename(path)}`);
 }
 
-// Use the same file allowlists and workspace dependency rewriting as Bun publish.
-for (const pkg of ["brand", "code-core", "elements", "tokens", "ui"]) {
-  await $`bun pm pack --filename ${process.cwd()}/${out}/${pkg}.tgz`.cwd(`packages/${pkg}`).quiet();
+// Sign and publish exactly the same tarballs to GitHub, R2 and npm.
+const version = (await Bun.file(".release-please-manifest.json").json())["."];
+if (!version) throw new Error("Missing Release Please version");
+const staging = await mkdtemp(join(tmpdir(), "components-pack-"));
+try {
+  stagePackages(staging, version);
+  for (const pkg of packages) {
+    await $`bun pm pack --filename ${process.cwd()}/${out}/${pkg}.tgz`.cwd(join(staging, pkg)).quiet();
+  }
+} finally {
+  await rm(staging, { recursive: true, force: true });
 }
 const files = (await readdir(out)).sort();
 await $`sha256sum ${files} > SHA256SUMS`.cwd(out);

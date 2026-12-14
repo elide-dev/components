@@ -21,7 +21,8 @@ Each version has its own immutable directory. Use the numeric version without th
 | `SHA256SUMS` | SHA-256 checksums for all distributions |
 
 React and Preact consumers still need a bundler and the package dependencies.
-The CDN release version is independent of package versions and the Changesets npm process.
+Starting with the first npm release, the five public packages share the CDN version.
+The earlier 0.3.0 CDN archives predate the npm naming change.
 
 ## Release process
 
@@ -41,6 +42,44 @@ The outputs are in `dist/cdn/`.
 If publication fails, fix the cause and **re-run failed jobs** on the original
 release run to reuse the same artifacts. An identical object can be reused.
 A byte mismatch stops the upload. Never replace an existing version's bytes.
+
+## npm publishing
+
+Release Please updates the five package manifests in the same PR as the CDN
+version. After the CDN and GitHub release succeed, the `npm` job publishes the
+same signed archives with provenance, in dependency order.
+
+| Archive | Public npm name |
+| --- | --- |
+| `brand.tgz` | `@elide-dev/brand` |
+| `code-core.tgz` | `@elide-dev/code-core` |
+| `tokens.tgz` | `@elide-dev/tokens` |
+| `elements.tgz` | `@elide-dev/elements` |
+| `ui.tgz` | `@elide-dev/components` |
+
+The apps, API docs, graphics and islands workspaces remain private.
+Run `bun run release:dry` and `bash scripts/check-npm.sh` to validate npm metadata
+and test an isolated npm installation before release.
+
+For a first publish, if needed, store a short-lived npm token with access to
+create these packages as the `NPM_TOKEN` secret in the GitHub `npm` environment.
+This environment only permits deployments from `main`. In each package's
+[npm trusted publisher settings](https://docs.npmjs.com/trusted-publishers/),
+choose GitHub Actions and configure the following values.
+
+| Field | Value |
+| --- | --- |
+| Organization | `elide-dev` |
+| Repository | `components` |
+| Workflow filename | `release.yml` |
+| Environment | `npm` |
+| Allowed action | `npm publish` |
+
+Remove the bootstrap secret and revoke the token after configuring OIDC.
+The npm job runs on GitHub-hosted runners and requests its own identity token.
+Neither shared signing workflow receives the npm credential.
+If npm publication fails, rerun just the failed job. Existing versions are
+skipped only if their registry SHA-512 integrity matches the original archive.
 
 ## Infrastructure and credential rotation
 

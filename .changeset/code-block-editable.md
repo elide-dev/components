@@ -1,5 +1,5 @@
 ---
-"@elide/ui": minor
+"@elide-dev/components": minor
 ---
 
 `CodeBlock` can be editable: with `editable`, a textarea lies over the highlighted rows, so highlighting, the gutter

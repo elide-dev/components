@@ -69,15 +69,15 @@ See the official [MCP overview](https://storybook.js.org/docs/ai/mcp/overview),
 
 ## Offline component discovery
 
-The UI build generates `@elide/ui/components.json` (index version 1) and
-`@elide/ui/catalog/Button.json` etc. Read one record at a time. These records
+The UI build generates `@elide-dev/components/components.json` (index version 1) and
+`@elide-dev/components/catalog/Button.json` etc. Read one record at a time. These records
 cover uppercase public callable exports, including Base UI re-exports. They
 describe the first TypeScript signature, omit inherited optional DOM attributes
 and may shorten long types. Story paths point into the workspace. The declaration
 files remain authoritative for overloads, unions and native attributes.
 
 ```sh
-bun run build --filter=@elide/ui
+bun run build --filter=@elide-dev/components
 node -p "require('./packages/ui/dist/catalog/Dialog.json').props.open"
 ```
 

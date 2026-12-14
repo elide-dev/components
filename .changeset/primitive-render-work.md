@@ -1,5 +1,5 @@
 ---
-"@elide/ui": patch
+"@elide-dev/components": patch
 ---
 
 Reduce memory use when controls use their default styles, reuse computed classes

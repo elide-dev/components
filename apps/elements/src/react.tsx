@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { ElideLogo as Legacy } from '@elide/ui/components/elide-logo';
-import { ElideLogo } from '@elide/ui/elements/logo';
-import '@elide/ui/styles.css';
+import { ElideLogo as Legacy } from '@elide-dev/components/components/elide-logo';
+import { ElideLogo } from '@elide-dev/components/elements/logo';
+import '@elide-dev/components/styles.css';
 
 const forms = ['full', 'square'] as const;
 const variants = ['gradient', 'mono', 'blend'] as const;

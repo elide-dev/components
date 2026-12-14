@@ -18,7 +18,7 @@ import {
   type BrandVariant,
   type BrandFormat,
   type BrandTheme,
-} from "@elide/brand";
+} from "@elide-dev/brand";
 import { cn } from "../lib/utils";
 
 /**
@@ -31,7 +31,7 @@ import { cn } from "../lib/utils";
  *
  * The raster formats exist for contexts that can't take inline SVG — email, OG
  * images, native shells, `<img>`-only CMS fields. They read files from
- * `@elide/brand/assets`, which the consuming app serves under `assetBase`.
+ * `@elide-dev/brand/assets`, which the consuming app serves under `assetBase`.
  */
 
 export type ElideLogoForm = BrandForm;
@@ -67,7 +67,7 @@ export interface ElideLogoProps extends Omit<React.HTMLAttributes<HTMLElement>, 
   title?: string;
   /** Hide from assistive tech — for when an adjacent label already names it. */
   decorative?: boolean;
-  /** URL prefix that `@elide/brand/assets` is served under. */
+  /** URL prefix that `@elide-dev/brand/assets` is served under. */
   assetBase?: string;
   /** @deprecated Use `form="square"`. */
   markOnly?: boolean;

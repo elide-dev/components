@@ -3,7 +3,7 @@ import { buildSite, INDEX, resolve, resolveToken, tokenText } from "./site";
 import { memberTitle, summaryText } from "./structure";
 import { rowView } from "./row";
 
-/** Data for @elide/ui's SymbolOutline, ApiSymbolDetails and ApiChangeViewer.
+/** Data for @elide-dev/components's SymbolOutline, ApiSymbolDetails and ApiChangeViewer.
  * Use the catalog's stable module key across versions. Paths are relative to
  * the module root unless a directory prefix is supplied. */
 export function docletSymbols(model: Model, module = model.module.name, directory = "") {

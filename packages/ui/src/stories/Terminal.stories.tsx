@@ -129,7 +129,7 @@ export const PlaybackInteraction: Story = {
 export const ShellHighlighting: Story = {
   args: {
     code: [
-      'sudo FOO=bar npm install -g --save-dev @elide/ui > install.log 2>&1 && echo "done: $USER"',
+      'sudo FOO=bar npm install -g --save-dev @elide-dev/components > install.log 2>&1 && echo "done: $USER"',
       "cat logs/*.txt | grep -v warn | wc -l",
       "elide run --env=production ./scripts/build.ts $(git rev-parse --short HEAD) # tag the build",
     ].join("\n"),

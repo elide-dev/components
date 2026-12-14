@@ -25,7 +25,7 @@ try {
         if (hasReact !== (kind === 'react') || hasPreact !== (kind === 'preact')) throw new Error('Incorrect runtime graph');
       },
     }],resolve:{alias:[
-      ...['terminal','code-scene'].map(name=>({find:`@elide/ui/components/${name}`,replacement:`${source}/components/${name}.tsx`})),
+      ...['terminal','code-scene'].map(name=>({find:`@elide-dev/components/components/${name}`,replacement:`${source}/components/${name}.tsx`})),
       ...(kind==='preact'?[
         {find:/^react-dom\/client$/,replacement:'preact/compat/client'}, {find:/^react-dom$/,replacement:'preact/compat'},
         {find:/^react$/,replacement:'preact/compat'}, {find:/^react\/jsx-runtime$/,replacement:'preact/jsx-runtime'},

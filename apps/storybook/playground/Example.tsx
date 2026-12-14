@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Badge, Button } from "@elide/ui";
+import { Badge, Button } from "@elide-dev/components";
 
 export default function Example() {
   const [runs, setRuns] = useState<number>(0);

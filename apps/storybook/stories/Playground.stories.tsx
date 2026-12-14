@@ -21,7 +21,7 @@ export const LiveEditor: Story = {
           <Button variant="outline" onClick={() => setOpen(!open)}>{open ? "Close and reset" : "Open live editor"}</Button>
         </header>
         <p className="text-sm text-muted-foreground">
-          Try Badge, Button, Callout and Switch from @elide/ui. Closing the editor or switching themes resets your edits.
+          Try Badge, Button, Callout and Switch from @elide-dev/components. Closing the editor or switching themes resets your edits.
         </p>
         {open ? (
           <iframe

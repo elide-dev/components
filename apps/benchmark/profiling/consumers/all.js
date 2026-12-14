@@ -1,1 +1,1 @@
-export * from "@elide/ui";
+export * from "@elide-dev/components";

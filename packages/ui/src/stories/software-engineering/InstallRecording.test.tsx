@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
-import { coldInstall, warmInstall } from "@elide/code-core/fixtures/installs";
+import { coldInstall, warmInstall } from "@elide-dev/code-core/fixtures/installs";
 import { InstallRecording } from "./InstallRecording";
 
 it("seeks to concurrent transfers, steps within the tie and replaces the recording", () => {

@@ -1,5 +1,5 @@
-import '@elide/tokens/tokens.css';
-import '@elide/elements/define/logo';
+import '@elide-dev/tokens/tokens.css';
+import '@elide-dev/elements/define/logo';
 
 document.querySelector('#app')!.innerHTML = `
   <eld-logo variant="blend" height="40"></eld-logo>

@@ -9,12 +9,12 @@ const kinds = (line: string, options?: Parameters<typeof tokenizeShell>[1]) =>
 
 describe("tokenizeShell", () => {
   it("never loses text", () => {
-    const line = `sudo FOO=bar npm install -g --save-dev @elide/ui > out.log 2>&1 | grep -v "warn $USER" && elide run app.ts; ./build.sh $(git rev-parse HEAD) ~/app/*.ts # done`;
+    const line = `sudo FOO=bar npm install -g --save-dev @elide-dev/components > out.log 2>&1 | grep -v "warn $USER" && elide run app.ts; ./build.sh $(git rev-parse HEAD) ~/app/*.ts # done`;
     expect(tokenizeShell(line).map((token) => token.text).join("")).toBe(line);
   });
 
   it("finds the command in every pipeline segment, after precommands and assignments", () => {
-    expect(kinds("sudo FOO=bar npm install -g --save-dev @elide/ui")).toEqual([
+    expect(kinds("sudo FOO=bar npm install -g --save-dev @elide-dev/components")).toEqual([
       ["sudo", "precommand"],
       ["FOO", "assignment"],
       ["=", "operator"],
@@ -23,7 +23,7 @@ describe("tokenizeShell", () => {
       ["install", "subcommand"],
       ["-g", "flag"],
       ["--save-dev", "flag"],
-      ["@elide/ui", "path"],
+      ["@elide-dev/components", "path"],
     ]);
     expect(kinds("cat a.txt | grep -v warn && elide run app.ts; ls")).toEqual([
       ["cat", "command"],
