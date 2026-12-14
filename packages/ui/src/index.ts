@@ -176,3 +176,8 @@ export { PatchViewer, type PatchFile, type PatchViewerProps } from "./components
 export { EvidenceHandoff, type HandoffRequest, type EvidenceHandoffProps } from "./components/evidence-handoff";
 export type { ReviewRange, ReviewObservation, ReviewProposal } from "./lib/review";
 export { ProfileFlameGraph, type ProfileFrame, type ProfileSample, type ProfileFlameGraphProps } from "./components/profile-flame-graph";
+
+export type { RunAttempt, RunInterval, RunLabels, RunPhase, RunStatus, RunStep } from "./lib/run";
+export { RunTimeline, type RunTimelineProps } from "./components/run-timeline";
+export { SessionReplay, type SessionRecord, type SessionReplayProps } from "./components/session-replay";
+export { WorkflowDiagram, type WorkflowEdge, type WorkflowNode, type WorkflowEvent, type WorkflowDiagramProps } from "./components/workflow-diagram";

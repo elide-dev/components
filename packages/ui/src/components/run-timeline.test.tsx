@@ -1,0 +1,52 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, it } from "vitest";
+import { roundTrip } from "../contracts/test-helpers";
+import { timeline } from "../stories/fixtures/operations";
+import { RunTimeline } from "./run-timeline";
+
+it("counts parallel work and retries once, excluding queues and approvals", () => {
+  render(<RunTimeline {...roundTrip("RunTimeline", timeline)} />);
+  expect(screen.getByText(/Elapsed ·/)).toHaveTextContent("1,400 ms");
+  expect(screen.getByText(/Worker time ·/)).toHaveTextContent("2,180 ms");
+  expect(screen.getByText("Shard B · checks passed")).toBeVisible();
+  expect(screen.getByRole("button", { name: /Compile/ })).toHaveTextContent(/Approval 300 ms – 400 ms/);
+  expect(screen.getByText("Blocked by · Shard B")).toBeVisible();
+  expect(screen.getByText("Blocked by · Join")).toBeVisible();
+  expect(screen.getByText(/namespace.js · expected/)).toBeVisible();
+});
+
+it("pins the selected retry, cursor and keyboard focus while reading its own evidence", async () => {
+  const user = userEvent.setup();
+  render(<RunTimeline {...timeline} />);
+  const retry = screen.getByRole("button", { name: /Retry 1/ });
+  await user.click(retry);
+  const slider = screen.getByRole("slider");
+  expect(slider).toHaveValue("800");
+  fireEvent.change(slider, { target: { value: "1010" } });
+  const trigger = screen.getByText("Open log");
+  await user.click(trigger);
+  expect(screen.getByText(/RETRY namespace/)).toBeVisible();
+  expect(screen.getByRole("link")).toHaveAttribute("href", "./examples/build-813.html#b-2");
+  await user.click(screen.getByText("Back to attempt"));
+  expect(trigger).toHaveFocus();
+  expect(retry).toHaveAttribute("aria-pressed", "true");
+  expect(slider).toHaveValue("1010");
+  await user.click(screen.getByRole("button", { name: /Runtime tests/ }));
+  expect(screen.getByRole("link")).toHaveAttribute("href", "./examples/build-813.html#b-1");
+  expect(screen.queryByText(/RETRY namespace/)).toBeNull();
+});
+
+it("keeps absent attempts and unresolved blockers visible without inventing evidence", async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<RunTimeline {...timeline} steps={[]} durationMs={0} metric={undefined} />);
+  expect(screen.getByText("No recorded steps")).toBeVisible();
+  const step = { ...timeline.steps[0], blockedBy: "upstream", attempts: [{ ...timeline.steps[0].attempts[0], intervals: [] }] };
+  rerender(<RunTimeline {...timeline} steps={[step]} durationMs={0} />);
+  await user.click(screen.getByRole("button", { name: /Compile/ }));
+  expect(screen.getByText("Blocked by · upstream")).toBeVisible();
+  expect(screen.queryByRole("link")).toBeNull();
+  expect(screen.getByRole("slider")).toHaveValue("0");
+  rerender(<RunTimeline {...timeline} steps={timeline.steps.slice(1)} />);
+  expect(screen.queryByText("Open log")).toBeNull();
+});

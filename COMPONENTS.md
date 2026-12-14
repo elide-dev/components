@@ -75,6 +75,9 @@ radii, type. See the package README.
 | `PatchViewer` | **done** | Unified and split hunks with immutable base and head ranges | Code review |
 | `EvidenceHandoff` | **done** | Reviewed JSON export and build-specific rerun verdicts | Failure triage |
 | `ProfileFlameGraph` | **done** | Weighted stacks, recursive calls and exact self and inclusive costs | Profiling |
+| `RunTimeline` | **done** | Queues, approvals, worker time and attempt evidence | Build reports |
+| `SessionReplay` | **done** | Read-only journal playback, paired calls and exact source | Tool sessions |
+| `WorkflowDiagram` | **done** | Directed build steps, blocking paths and measured flow | Operations |
 | `TestGrid` | **done** | Outcome filters, packed cells and exact rows by observation ID | Test run triage |
 | `SourceInspector` | **done** | Versioned excerpts, marked ranges and return to a mounted report | Test and coverage inspection |
 | `CoverageTreemap` | **done** | Directory drill-down, weighted tiles and ranked file meters | Line coverage |
