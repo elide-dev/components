@@ -46,6 +46,10 @@ The examples below assume a workspace app with the imported packages in its depe
 
 Explore [Software Engineering](./apps/storybook/README.md#software-engineering) for coverage reports, test results, benchmark comparisons, and documentation components.
 
+## Browser distributions
+
+See [versioned CDN downloads](./docs/cdn.md) for standalone Web Components, design tokens, package archives and signed releases.
+
 ## Package previews
 
 Pull requests from this repository and pushes to `main` publish previews of

@@ -26,5 +26,5 @@ jobs:
         uses: ./.github/actions/setup-workspace
         with:
           cache-scope: build
-      - name: "Build: Packages (tokens + ui)"
-        run: bunx turbo run build --filter=@elide/tokens --filter=@elide/ui
+      - name: "Build: Packages and CDN distributions"
+        run: bun run build:cdn
