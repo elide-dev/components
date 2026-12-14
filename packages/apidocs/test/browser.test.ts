@@ -19,8 +19,11 @@ const require = createRequire(import.meta.url);
 let browser: Browser;
 let site: string;
 let out: string;
+/** The same site built --standalone: self-contained pages, each with the whole navigator. */
+let standalone: string;
 let server: ReturnType<typeof Bun.serve>;
 
+// Building the sample site and launching Chromium can exceed Bun’s five-second default on CI.
 beforeAll(async () => {
   if (!existsSync(join(root, "dist/render.js"))) throw new Error("dist/ is missing: run `bun run build` first");
   site = mkdtempSync(join(tmpdir(), "apidocs-browser-"));
@@ -32,6 +35,9 @@ beforeAll(async () => {
   writeFileSync(theme, JSON.stringify({ extends: "elide", links: { header: [{ label: "User guide", url: "https://example.com/user/" }, { label: "API reference", url: "index.html", current: true }, { label: "Kotlin API", url: "https://example.com/kotlin/" }] } }));
   const run = spawnSync(process.execPath, [join(root, "dist/runner.mjs"), "--bundle", join(root, "dist/render.js"), "--assets", join(root, "dist/assets"), "--model", model, "--theme", theme, "--out", out], { encoding: "utf8" });
   if (run.status !== 0) throw new Error(run.stderr);
+  standalone = join(site, "standalone");
+  const alone = spawnSync(process.execPath, [join(root, "dist/runner.mjs"), "--bundle", join(root, "dist/render.js"), "--assets", join(root, "dist/assets"), "--model", model, "--theme", theme, "--out", standalone, "--standalone"], { encoding: "utf8" });
+  if (alone.status !== 0) throw new Error(alone.stderr);
   server = Bun.serve({
     port: 0,
     hostname: "127.0.0.1",
@@ -44,7 +50,7 @@ beforeAll(async () => {
     },
   });
   browser = await chromium.launch();
-});
+}, 60_000);
 
 afterAll(async () => {
   await browser?.close();
@@ -82,19 +88,35 @@ describe("from file:// with JavaScript off", () => {
     expect(await parse.locator(".callout-apiNote").count()).toBe(1);
     expect(await parse.locator(".callout-apiNote").isVisible()).toBe(false);
     await parse.locator("summary").click();
+    // The member opens over a moment (its content's height moves, stylesheet's details.member::details-content).
+    await parse.locator(".callout-apiNote").waitFor({ state: "visible", timeout: 2000 });
     expect(await parse.locator(".callout-apiNote").isVisible()).toBe(true);
     for (const control of await page.locator("[data-js-only]").all()) expect(await control.isVisible()).toBe(false);
     expect(await page.locator(".search-fallback").isVisible()).toBe(true);
-    expect(await page.locator("[data-copy]").first().isVisible()).toBe(false);
-    // The navigator is the page's own copy: the module's heading, which leads to the overview, and the page's own
-    // package, open.
+    // An outlined page leaves copy buttons to the script, and its navigator to assets/nav.js: without the script,
+    // the navigator is one link to the overview, which lists every package and type.
+    expect(await page.locator("[data-copy]:visible").count()).toBe(0);
     const nav = page.locator("#apidocs-nav");
-    expect(await nav.locator(".nav-module a:visible").first().getAttribute("href")).toBe("../../../index.html");
-    expect(await nav.locator("a.nav-package:visible").count()).toBe(1);
-    expect(await nav.locator(".nav-branch[data-path] a.nav-type:visible").count()).toBeGreaterThan(3);
-    expect(await nav.locator('a[aria-current="page"]:visible').count()).toBe(1);
+    expect(await nav.locator("a.nav-row:visible").count()).toBe(1);
+    expect(await nav.locator("a.nav-row:visible").getAttribute("href")).toBe("../../../index.html");
     expect(requests.every(r => r.startsWith("file://"))).toBe(true);
     await page.context().close();
+  });
+
+  test("a standalone page carries its navigator: the module's heading and the page's own package, open", async () => {
+    const context = await browser.newContext({ colorScheme: "light", javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(pathToFileURL(join(standalone, "com/example/geo/Shapes.html")).href);
+    expect(await page.locator("[data-copy]").first().isVisible()).toBe(false);
+    const nav = page.locator("#apidocs-nav");
+    // com.example.geo is the shared prefix of the packages: the heading is that package, leading to its page.
+    expect(await nav.locator(".nav-module a:visible").first().getAttribute("href")).toBe("index.html");
+    expect(await nav.locator("a.nav-type:visible").count()).toBeGreaterThan(3);
+    expect(await nav.locator('a[aria-current="page"]:visible').count()).toBe(1);
+    // Its stylesheets are in the page.
+    expect(await page.locator('link[rel="stylesheet"]').count()).toBe(0);
+    expect(await page.locator("style").count()).toBeGreaterThan(0);
+    await context.close();
   });
 });
 
@@ -222,7 +244,9 @@ describe("from file:// with JavaScript on", () => {
     await page.keyboard.press("ArrowLeft");
     expect(await page.locator("#apidocs-nav .nav-row[aria-current='page']").locator("xpath=ancestor::li[contains(@class,'nav-branch')][1]").getAttribute("data-folded")).toBe("");
     await page.keyboard.press("ArrowLeft");
-    expect(await focused()).toMatch(/^\.geo/);
+    // com.example.geo is the shared prefix and the tree's root, the heading: its types are the top level, with no
+    // package row above them to go to.
+    expect(await focused()).toContain("Shapes");
     // Tab leaves the tree for the content.
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => !!document.activeElement?.closest("#apidocs-nav"))).toBe(false);
@@ -234,7 +258,7 @@ describe("from file:// with JavaScript on", () => {
     const { page, errors } = await open("com/example/geo/Shapes.html", { viewport: { width: 1440, height: 900 } });
     await page.locator("main").click({ position: { x: 5, y: 5 } });
     await page.keyboard.press("j");
-    expect(await page.evaluate(() => document.activeElement?.classList.contains("member-row"))).toBe(true);
+    expect(await page.evaluate(() => document.activeElement?.matches("details.member > summary"))).toBe(true);
     await page.keyboard.press("?");
     const dialog = page.locator("dialog.keys");
     expect(await dialog.isVisible()).toBe(true);
@@ -243,6 +267,8 @@ describe("from file:// with JavaScript on", () => {
     expect(await dialog.isVisible()).toBe(false);
     await page.keyboard.press("[");
     expect(await page.locator("#apidocs-nav").isVisible()).toBe(true);
+    // An outlined page offers the shortcuts in its page menu.
+    await page.locator("details.formats-menu > summary").click();
     await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
     expect(await dialog.isVisible()).toBe(true);
     expect(errors).toEqual([]);
@@ -282,7 +308,7 @@ describe("from file:// with JavaScript on", () => {
 
   test("a name's overloads sit together, the later ones marked as overloads", async () => {
     const { page } = await open("com/example/geo/Shapes.html", { viewport: { width: 1440, height: 900 } });
-    const names = await page.locator("#method-details > .member").evaluateAll(rows => rows.map(r => ({ name: r.querySelector(".member-key")?.textContent, overload: r.classList.contains("is-overload") })));
+    const names = await page.locator("#method-details > .member").evaluateAll(rows => rows.map(r => ({ name: r.querySelector(":scope > summary b")?.textContent, overload: r.classList.contains("is-overload") })));
     const area = names.findIndex(n => n.name === "area");
     expect(names[area + 1]).toEqual({ name: "area", overload: true });
     expect(names[area]!.overload).toBe(false);
@@ -339,7 +365,7 @@ describe("from file:// with JavaScript on", () => {
 
   test("a member row shows its summary sentence, drawn from the entry's text", async () => {
     const { page } = await open("com/example/geo/Shapes.html");
-    const row = page.locator("details.member", { has: page.locator("#parse\\(java\\.lang\\.String\\)") }).locator(".member-brief");
+    const row = page.locator("details.member", { has: page.locator("#parse\\(java\\.lang\\.String\\)") }).locator("summary > h3 + span");
     const brief = await row.getAttribute("data-brief");
     expect(brief?.length).toBeGreaterThan(10);
     expect(await row.evaluate(e => getComputedStyle(e, "::before").content)).toBe(JSON.stringify(brief));

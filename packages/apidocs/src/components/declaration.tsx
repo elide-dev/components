@@ -4,14 +4,17 @@
  * Notes are visually distinct by kind; an API note is the most prominent.
  */
 import type { ComponentChildren } from "preact";
-import { usePage } from "../context";
+import { renderToString } from "preact-render-to-string";
+import { Ctx, type PageContext, usePage } from "../context";
 import type { Block, Deprecation, Doc, Member, Note, Nullness, Param, Ref, Thrown, Token, TypeParam } from "../model";
-import { refLabel, resolve, resolveRef } from "../site";
-import { sourceUrl } from "../theme";
+import { fragment, refLabel, resolve, resolveRef } from "../site";
+import { annotationLabel, annotationName, NULL_MARKED, sourceUrl, type Theme } from "../theme";
 import { safeUrl } from "../url";
-import { Badge, Blocks, Cell, Inlines, Signature, TokenList } from "./doc";
+import { Badge, Blocks, Cell, Inlines, TokenList, withoutImpliedVisibility } from "./doc";
+import { rowView } from "../row";
+import { layoutSignature } from "../signature";
 import { Callout } from "./callout";
-import { memberOrigins, summaryText } from "../structure";
+import { blockText, memberOrigins, summaryText } from "../structure";
 
 export { Callout };
 
@@ -50,11 +53,34 @@ export function DeprecationBanner({ deprecation }: { deprecation: Deprecation | 
   );
 }
 
-export function NullnessBadge({ nullness }: { nullness: Nullness | undefined }) {
+export function NullnessBadge({ nullness, source }: { nullness?: Nullness; source?: string }) {
   if (!nullness) return null;
-  return nullness === "nullable"
-    ? <Badge tone="nullable" title="May be null">nullable</Badge>
-    : <Badge tone="non-null" title="Never null">non-null</Badge>;
+  const label = nullness === "nullable" ? "nullable" : "non-null";
+  return <Badge tone={label} title={source ? `Implied by ${source}` : nullness === "nullable" ? "May be null" : "Never null"}>
+    {label}{source && <> (implied)<span class="visually-hidden"> by {source}</span></>}
+  </Badge>;
+}
+
+export function AnnotationBadge({ token, title }: { token: Token; title: string }) {
+  const { theme } = usePage();
+  const label = annotationLabel(theme, token);
+  if (!label) return null;
+  const tone = token.ref === NULL_MARKED ? "annotation-null-marked" : "annotation";
+  return <Badge tone={tone} title={title} annotation={annotationName(theme, token.ref)}>{label}</Badge>;
+}
+
+export function NullMarkedBadge() {
+  return <AnnotationBadge token={{ kind: "annotation", text: "@NullMarked", ref: NULL_MARKED, annotationLabel: "null-marked" }}
+    title="JSpecify non-null default" />;
+}
+
+export function AnnotationBadges({ annotations }: { annotations?: Token[][] }) {
+  return <>{annotations?.map((tokens, i) => tokens[0] &&
+    <AnnotationBadge key={i} token={tokens[0]} title={tokens.map(t => t.text).join("")} />)}</>;
+}
+
+function hasAnnotationBadge(theme: Theme, annotations?: Token[][]): boolean {
+  return !!annotations?.some(tokens => annotationLabel(theme, tokens[0]));
 }
 
 interface Fact {
@@ -62,11 +88,18 @@ interface Fact {
   name?: ComponentChildren;
   type?: Token[];
   badges?: ComponentChildren;
+  /** Whether the badges say something: a fact with no documentation is shown only for them. */
+  marked?: boolean;
   doc?: Block[];
 }
 
-/** The shared layout of parameters, type parameters, return values and exceptions. */
-export function FactTable({ title, facts, names = true, level = 4 }: { title: string; facts: Fact[]; names?: boolean; level?: number }) {
+/**
+ * The shared layout of parameters, type parameters, return values and exceptions. Each says only what the signature
+ * above it does not: a part with neither documentation nor a mark of its own is left to the signature, and a fact's
+ * type is shown only where it names the fact (an exception), not where it repeats the signature (`typed`).
+ */
+export function FactTable({ title, facts: all, names = true, typed = true, level = 4 }: { title: string; facts: Fact[]; names?: boolean; typed?: boolean; level?: number }) {
+  const facts = all.filter(fact => fact.doc?.length || fact.marked || (typed && fact.type?.length));
   if (!facts.length) return null;
   const Heading = `h${level}` as "h4";
   return (
@@ -77,10 +110,10 @@ export function FactTable({ title, facts, names = true, level = 4 }: { title: st
           <div key={i} class="fact" id={fact.id}>
             <dt>
               {names && <code class="fact-name">{fact.name}</code>}
-              {fact.type && fact.type.length > 0 && <code class="fact-type"><TokenList tokens={fact.type} /></code>}
+              {typed && fact.type && fact.type.length > 0 && <code class="fact-type"><TokenList tokens={fact.type} /></code>}
               {fact.badges}
             </dt>
-            <dd>{fact.doc && fact.doc.length > 0 ? <Cell blocks={fact.doc} /> : <span class="undocumented">No description.</span>}</dd>
+            <dd>{fact.doc && fact.doc.length > 0 && <Cell blocks={fact.doc} />}</dd>
           </div>
         ))}
       </dl>
@@ -89,20 +122,23 @@ export function FactTable({ title, facts, names = true, level = 4 }: { title: st
 }
 
 export function TypeParams({ params, level }: { params: TypeParam[] | undefined; level?: number }) {
-  const documented = (params ?? []).filter(p => p.doc?.length);
-  return <FactTable title="Type parameters" level={level} facts={documented.map(p => ({ name: `<${p.name}>`, doc: p.doc }))} />;
+  const { theme } = usePage();
+  const documented = (params ?? []).filter(p => p.doc?.length || hasAnnotationBadge(theme, p.annotations));
+  return <FactTable title="Type parameters" level={level} facts={documented.map(p => ({ name: `<${p.name}>`, doc: p.doc, marked: hasAnnotationBadge(theme, p.annotations), badges: <AnnotationBadges annotations={p.annotations} /> }))} />;
 }
 
 export function Params({ params, title = "Parameters", ids, level }: { params: Param[] | undefined; title?: string; ids?: boolean; level?: number }) {
+  const { theme } = usePage();
   return (
     <FactTable
       title={title}
       level={level}
+      typed={false}
       facts={(params ?? []).map(p => ({
         id: ids ? `param-${p.name}` : undefined,
         name: p.name,
-        type: p.type,
-        badges: <>{p.defaultValue && <code class="default-arg" title="Default argument">= {p.defaultValue}</code>}<NullnessBadge nullness={p.nullness} /></>,
+        badges: <>{p.defaultValue && <code class="default-arg" title="Default argument">= {p.defaultValue}</code>}<NullnessBadge nullness={p.nullness} source={p.nullnessSource} /><AnnotationBadges annotations={p.annotations} /></>,
+        marked: !!(p.defaultValue || p.nullness || hasAnnotationBadge(theme, p.annotations)),
         doc: p.doc,
       }))}
     />
@@ -147,27 +183,18 @@ export function SourceLink({ path, line }: { path: string; line: number }) {
   return url ? <a class="source-link" href={url}>Source</a> : null;
 }
 
-const KIND_WORD: Record<Member["kind"], string> = {
-  constructor: "Constructor", method: "Method", field: "Field", enumConstant: "Enum constant",
-  annotationElement: "Element", function: "Function", property: "Property",
-};
-
-/** Modifiers worth a badge: they change how a member is called or overridden. */
-const SHOWN_MODIFIERS = new Set(["static", "abstract", "default", "suspend", "inline", "operator", "infix", "override", "const", "lateinit", "open", "external", "tailrec"]);
-
 /** One member, in full: what a reader opens the page for. */
 /**
  * A member: one disclosure. Closed, it is a row of the compact signature and the summary sentence, so a type
  * reads as a list. Open, it shows everything. The anchor sits inside the folded part, so a link to the member,
  * and the browser's find-in-page when it matches text in there, open it without any script.
  */
-export function MemberDetail({ member, summary, overload }: { member: Member; summary?: ComponentChildren; overload?: boolean }) {
+export function MemberDetail({ member, overload }: { member: Member; overload?: boolean }) {
   const ctx = usePage();
   const doc = member.doc;
   const origins = memberOrigins(member);
   const { name, revision } = ctx.site.model.module;
   const field = member.kind === "field" || member.kind === "property";
-  const statics = (member.modifiers ?? []).filter(m => SHOWN_MODIFIERS.has(m));
   const open = ctx.theme.memberDetails === "expanded";
   const noted = (doc?.notes ?? []).some(note => note.kind === "apiNote");
   // Text only: the row is a disclosure's summary, which may hold no links. The entry inside has the linked text.
@@ -175,40 +202,43 @@ export function MemberDetail({ member, summary, overload }: { member: Member; su
   // An override with no description of its own is described where it is declared: say so, with the link, rather
   // than "No description."
   const describedElsewhere = !brief && !doc?.body?.length && !!member.overrides;
+  const lead = brief ? leadLength(ctx, doc!, brief) : undefined;
+  // A result described in the words of the description says nothing more.
+  const returnsDoc = member.returns?.doc?.length && squash(blockText(member.returns.doc)) !== squash(blockText(doc?.body)) ? member.returns.doc : undefined;
+  const badges = [
+    hasAnnotationBadge(ctx.theme, member.annotations) && <AnnotationBadges key="a" annotations={member.annotations} />,
+    field && member.constant === undefined && member.nullness && <NullnessBadge key="n" nullness={member.nullness} source={member.nullnessSource} />,
+    member.implicit && <Badge key="i" title="Declared by the compiler">implicit</Badge>,
+    member.since && <Badge key="s" tone="since" title={`Since ${member.since}`}>since {member.since}</Badge>,
+    member.source && sourceUrl(ctx.theme, member.source.path, member.source.line) && <SourceLink key="l" path={member.source.path} line={member.source.line} />,
+  ].filter(Boolean);
   return (
     // An overload of the row above it says so: the rows read as one name with its forms.
-    <details class={["member", member.deprecated && "is-deprecated", overload && "is-overload"].filter(Boolean).join(" ")} data-kind={member.kind} open={open}>
-      <summary class="member-row">
-        <span class="member-chevron" aria-hidden="true" />
-        <span class="member-sig">{summary ?? <code class="summary-sig">{member.name}</code>}</span>
-        {/* The summary sentence is the first sentence of the entry inside, which carries it as text: the row draws it
-            from the attribute, so a page with hundreds of members does not hold each sentence twice. It is still in
-            the row's accessible name, and find-in-page finds it in the entry, opening the row. */}
-        <span class="member-brief" data-brief={brief || undefined}>
-          {!brief && !member.implicit && !describedElsewhere && <span class="undocumented">No description.</span>}
-          {describedElsewhere && <span class="undocumented">Described in {refLabel(ctx.site, member.overrides!)}.</span>}
-        </span>
-        <span class="member-marks">
-          {noted && <span class="member-noted" title="Has an API note"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" /><path d="M8 4.6v3.9" /><path d="M8 11.1v.01" /></svg><span class="visually-hidden">Has an API note</span></span>}
-          {member.deprecated && <Badge tone="deprecated">{member.deprecated.forRemoval ? "for removal" : "deprecated"}</Badge>}
-        </span>
+    <details class={["member", member.deprecated && "is-deprecated", overload && "is-overload"].filter(Boolean).join(" ")} open={open}>
+      {/* Its parts are known by their place in it (the stylesheet's details.member rules), not by classes. */}
+      <summary>
+        {/* The member's one signature, as a heading: closed, the row shows its short form; open, all of it. */}
+        <h3><RowSignature member={member} /></h3>
+        {/* The summary sentence is the first sentence of the entry inside, which holds it once: the row says how long
+            it is (data-lead), and the script draws it from the entry (client/behaviors.tsx). Only a sentence the entry
+            does not begin with is written here (data-brief). "No description." is the stylesheet's, as the entry
+            says it too. */}
+        {/* "No description." is the stylesheet's, where the entry inside says there is none (p.undocumented). */}
+        <span data-lead={describedElsewhere ? `Described in ${refLabel(ctx.site, member.overrides!)}.`.length : lead}
+          data-brief={brief && lead === undefined ? brief : undefined} data-elsewhere={describedElsewhere ? "" : undefined} />
+        {(noted || member.deprecated) && (
+          <span class="member-marks">
+            {noted && <span class="member-noted" title="Has an API note"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" /><path d="M8 4.6v3.9" /><path d="M8 11.1v.01" /></svg><span class="visually-hidden">Has an API note</span></span>}
+            {member.deprecated && <Badge tone="deprecated">{member.deprecated.forRemoval ? "for removal" : "deprecated"}</Badge>}
+          </span>
+        )}
       </summary>
-      <div class="member-body">
-      <header class="member-head" id={member.anchor}>
-        <h3 class="member-name">
-          <a class="anchor" href={resolve(ctx.site, ctx.page, ".html", member.id)} aria-label={`${KIND_WORD[member.kind]} ${member.name}`}>
-            {member.name}
-          </a>
-        </h3>
-        <span class="member-badges">
-          {statics.map(m => <Badge key={m}>{m}</Badge>)}
-          {field && member.constant === undefined && <NullnessBadge nullness={member.nullness} />}
-          {member.implicit && <Badge title="Declared by the compiler">implicit</Badge>}
-          {member.since && <Badge tone="since" title={`Since ${member.since}`}>since {member.since}</Badge>}
-          {member.source && <SourceLink path={member.source.path} line={member.source.line} />}
-        </span>
+      <div>
+      <header id={member.anchor}>
+        {/* The member's address with its page's name, as an agent cites it: Page.html#anchor. */}
+        <a href={member.anchor ? `${ctx.page.split("/").pop()}.html#${fragment(member.anchor)}` : resolve(ctx.site, ctx.page, ".html", member.id)}>#</a>
+        {badges.length > 0 && <span class="member-badges">{badges}</span>}
       </header>
-      <Signature tokens={member.signature} annotations={member.annotations} />
       {(origins.length > 0 || revision) && (
         <div class="inherited-from">
           <code>{[name, revision, member.id].filter(Boolean).join(" · ")}</code>
@@ -220,7 +250,7 @@ export function MemberDetail({ member, summary, overload }: { member: Member; su
         ? <div class="prose"><Blocks nodes={doc.body} offset={2} /></div>
         : describedElsewhere
           ? <p class="inherited-from">Described in <RefLink refValue={member.overrides!} />.</p>
-          : !member.implicit && <p class="undocumented">No description.</p>}
+          : !member.implicit && <p class="undocumented" />}
       {doc?.inheritedFrom && (
         <p class="inherited-from">Description copied from <RefLink refValue={doc.inheritedFrom} />.</p>
       )}
@@ -233,16 +263,17 @@ export function MemberDetail({ member, summary, overload }: { member: Member; su
         <FactTable
           title="Returns"
           names={false}
-          facts={[{ type: member.returns.type, badges: <NullnessBadge nullness={member.returns.nullness} />, doc: member.returns.doc }]}
+          typed={false}
+          facts={[{ badges: <NullnessBadge nullness={member.returns.nullness} source={member.returns.nullnessSource} />, marked: !!member.returns.nullness, doc: returnsDoc }]}
         />
       )}
       {field && member.type && member.constant !== undefined && (
         <FactTable
           title="Value"
           names={false}
+          typed={false}
           facts={[{
-            type: member.type,
-            badges: <NullnessBadge nullness={member.nullness} />,
+            badges: <NullnessBadge nullness={member.nullness} source={member.nullnessSource} />,
             doc: [{ kind: "paragraph", children: [{ kind: "text", text: "Constant: " }, { kind: "code", text: member.constant }] }],
           }]}
         />
@@ -254,5 +285,52 @@ export function MemberDetail({ member, summary, overload }: { member: Member; su
       <SeeAlso doc={doc} />
       </div>
     </details>
+  );
+}
+
+/** Text as a page's script reads it: one space for each run of white space, none at the ends. */
+const squash = (text: string) => text.replace(/\s+/g, " ").trim();
+
+/**
+ * How long the summary sentence is in the text of the entry's first paragraph, which it begins: the script takes
+ * that many characters of the paragraph's text for the row. Undefined when the entry does not begin with it.
+ */
+function leadLength(ctx: PageContext, doc: Doc, brief: string): number | undefined {
+  const first = doc.body?.[0];
+  if (first?.kind !== "paragraph") return undefined;
+  const html = renderToString(<Ctx.Provider value={ctx}><Inlines nodes={first.children} /></Ctx.Provider>);
+  const text = squash(html.replace(/<[^>]*>/g, "").replace(/&(lt|gt|quot|#39|amp);/g, (_, e: string) => ({ lt: "<", gt: ">", quot: '"', "#39": "'", amp: "&" })[e]!));
+  const sentence = squash(brief);
+  return sentence && text.startsWith(sentence) ? sentence.length : undefined;
+}
+
+/**
+ * A member's declaration in its row (rowView): the parts a closed row leaves out are in <small>, which the stylesheet
+ * shows once the row is open. Types are not links, as a disclosure's summary holds none; they show their cards.
+ */
+function RowSignature({ member }: { member: Member }) {
+  const ctx = usePage();
+  const tokens = layoutSignature(withoutImpliedVisibility(member.signature, ctx.theme));
+  const pieces = rowView(tokens, { kotlin: ctx.language === "kotlin", nameOnly: member.kind === "enumConstant" });
+  const out: ComponentChildren[] = [];
+  for (let i = 0; i < pieces.length;) {
+    const { hidden } = pieces[i]!;
+    if (pieces[i]!.token.kind === "name") {
+      const name = <b key={i}>{pieces[i]!.token.text}</b>;
+      out.push(hidden ? <small key={i}>{name}</small> : name);
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < pieces.length && pieces[j]!.hidden === hidden && pieces[j]!.token.kind !== "name") j++;
+    const run = <TokenList key={i} plain declared tokens={pieces.slice(i, j).map(p => p.token)} />;
+    out.push(hidden ? <small key={i}>{run}</small> : run);
+    i = j;
+  }
+  return (
+    <code>
+      {(member.annotations ?? []).map((a, i) => <small key={`a${i}`} class="sig-annotation"><TokenList plain tokens={a} />{"\n"}</small>)}
+      {out}
+    </code>
   );
 }

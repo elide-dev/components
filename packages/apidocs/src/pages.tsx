@@ -1,13 +1,15 @@
 /** The three page kinds: the module overview, a package, and a type. */
+import { NULL_MARKED } from "./theme";
+import { BuildLinks, TypeBuildInfo } from "./build-pages";
 import { outputsOf, usePage } from "./context";
 import type { Inherited, Member, Package, Ref, Token, Type } from "./model";
 import { INDEX, indexPages, overviewGuide, packagePage, refLabel, relative, resolve, rootOf, type Site, typePage } from "./site";
 import { compactTokens, memberGroups, rowTokens, memberTitle, summaryText, typeGroups, typeKindWord } from "./structure";
 import { Badge, CopyButton, Blocks, Inlines, Signature, TokenList, withoutImpliedVisibility } from "./components/doc";
 import type { Crumb, TocItem } from "./components/chrome";
-import { LanguageMark, Shell, kindGlyph, packageLanguages } from "./components/chrome";
+import { KindGlyph, LanguageMark, Shell, kindGlyph, packageLanguages } from "./components/chrome";
 import { GuideIndex, GuidePage } from "./narrative";
-import { DeprecationBanner, MemberDetail, Notes, Params, RefLink, SeeAlso, SourceLink, TypeParams } from "./components/declaration";
+import { AnnotationBadges, NullMarkedBadge, DeprecationBanner, MemberDetail, Notes, Params, RefLink, SeeAlso, SourceLink, TypeParams } from "./components/declaration";
 
 function moduleTitle(): string {
   const { site } = usePage();
@@ -57,18 +59,18 @@ export function NotFoundPage() {
 // ---- The module overview.
 
 export function IndexPage() {
-  const { site } = usePage();
+  const { site, theme } = usePage();
   const m = site.model.module;
   // A model that names an overview guide shows it here: a guides-only site's introduction, or an API reference's
   // own overview text, followed by the package and type lists when there are packages.
   const overview = overviewGuide(site);
   if (overview) {
     const extra: TocItem[] = site.packages.length > 0 ? [{ id: "packages", label: "Packages", depth: 1 }, { id: "all-types", label: "All types", depth: 1 }] : [];
-    return <GuidePage entry={overview} extraToc={extra}>{site.packages.length > 0 && <PackageSections />}</GuidePage>;
+    return <GuidePage entry={overview} extraToc={extra}>{m.annotations?.length ? <Signature tokens={[]} annotations={m.annotations} /> : null}<BuildLinks />{site.packages.length > 0 && <PackageSections />}</GuidePage>;
   }
   // Without an overview guide, a guides-only site's overview is the list of guides, with no empty package lists.
   const guidesOnly = site.packages.length === 0 && site.guides.length > 0;
-  const description = summaryText(m.doc) || `${guidesOnly ? "Documentation" : "API reference"} for ${m.name}.`;
+  const description = summaryText(m.doc) || `${guidesOnly ? "Documentation" : "API reference"} for ${theme.productName ?? m.name}.`;
   const toc: TocItem[] = [
     ...(site.guides.length > 0 ? [{ id: "guides", label: "Guides", depth: 1 }] : []),
     ...(guidesOnly ? [] : [{ id: "packages", label: "Packages", depth: 1 }, { id: "all-types", label: "All types", depth: 1 }]),
@@ -81,10 +83,13 @@ export function IndexPage() {
         <p class="page-meta">
           {m.version && <Badge tone="since">version {m.version}</Badge>}
           {(m.languages ?? []).map(l => <LanguageMark key={l} language={l} label />)}
+          <AnnotationBadges annotations={m.annotations} />
         </p>
       </header>
+      {m.annotations?.length ? <Signature tokens={[]} annotations={m.annotations} /> : null}
       {m.doc?.body ? <div class="prose"><Blocks nodes={m.doc.body} offset={0} /></div> : <p class="lede">{description}</p>}
       <GuideIndex />
+      <BuildLinks />
       {!guidesOnly && <PackageSections />}
     </Shell>
   );
@@ -95,8 +100,15 @@ export function IndexPage() {
  * The package and type index pages still exist at their URLs, but the navigator and the overview no longer send
  * readers to them.
  */
+/** Above this many types, the overview names each package's types and leaves their summaries to the package pages. */
+const OVERVIEW_TYPES = 32;
+
 function PackageSections() {
-  const { site } = usePage();
+  const { site, outlined } = usePage();
+  // A reader that opens or searches the overview whole receives a third of the bytes; each package page has the detail.
+  // An outlined overview lists the packages alone, as Javadoc's does: it is the first page an agent reads, and the
+  // package pages, types.html and index-all list the types.
+  const compact = site.types.size > OVERVIEW_TYPES;
   return (
     <section id="packages" class="section">
       <h2>Packages</h2>
@@ -105,12 +117,28 @@ function PackageSections() {
         return (
           <section key={pkg.id} id={pkg.name ? `package-${pkg.name}` : "package-default"} class="package-block">
             <h3 class="package-name">
-              <a href={relative(INDEX, packagePage(pkg), ".html")}><code>{pkg.name || "(default package)"}</code></a>
+              {/* The name is the link's own text, as in Javadoc's overview, so a search for `href="…">name` finds it. */}
+              <code><a href={relative(INDEX, packagePage(pkg), ".html")}>{pkg.name || "(default package)"}</a></code>
               {pkg.deprecated && <Badge tone="deprecated">deprecated</Badge>}
               <span class="package-count">{tops.length === 1 ? "1 type" : `${tops.length} types`}</span>
             </h3>
             {pkg.doc?.summary?.length ? <p class="package-summary"><Inlines nodes={pkg.doc.summary} /></p> : null}
-            {tops.length > 0 && <DeclList types={tops} pkg={pkg} />}
+            {outlined ? (
+              // Each top-level type by name (a type's page lists its nested ones), under its package's directory: a
+              // type's page is that directory and the name, so the names need no links in the page, and the script
+              // makes them links (typeLinks in client/behaviors.tsx). The entry page stays as small as Javadoc's.
+              tops.length > 0 && (
+                <ul class="index-list" data-dir={packagePage(pkg).replace(/index$/, "")} style="columns:16rem">
+                  {tops.map(type => <li key={type.id}>{type.name}</li>)}
+                </ul>
+              )
+            ) : compact && tops.length > 0 ? (
+              <ul class="index-list" style="columns:16rem">
+                {(pkg.types ?? []).map(type => (
+                  <li key={type.id}><a href={relative(INDEX, typePage(pkg, type), ".html")}>{type.name}</a></li>
+                ))}
+              </ul>
+            ) : tops.length > 0 && <DeclList types={tops} pkg={pkg} />}
           </section>
         );
       })}
@@ -124,6 +152,7 @@ function PackageSections() {
 
 export function PackagePage({ pkg }: { pkg: Package }) {
   const description = summaryText(pkg.doc) || `The ${pkg.name} package.`;
+  const { site, outlined } = usePage();
   const tops = (pkg.types ?? []).filter(t => !t.enclosing);
   const groups = typeGroups(tops);
   const sections = [
@@ -145,7 +174,7 @@ export function PackagePage({ pkg }: { pkg: Package }) {
     <Shell
       title={`${pkg.name} (${moduleTitle()})`}
       description={description}
-      crumbs={[{ label: usePage().site.model.module.name, page: INDEX, symbol: true }, { label: pkg.name, symbol: true }]} heading={pkg.name || "(default package)"}
+      crumbs={[{ label: site.model.module.name, page: INDEX, symbol: true }, { label: pkg.name, symbol: true }]} heading={pkg.name || "(default package)"}
       toc={toc}
       jsonLd={jsonLd(pkg.name, description, "package")}
       meta={{ kind: "package", id: pkg.id, package: pkg.name, keywords: [pkg.name, ...tops.map(t => t.name)].slice(0, 24) }}
@@ -153,16 +182,18 @@ export function PackagePage({ pkg }: { pkg: Package }) {
       <header class="page-head">
         <div class="page-name">
           <h1><code>{pkg.name || "(default package)"}</code></h1>
-          {pkg.name && <CopyButton label="Copy the package name" text={pkg.name} />}
+          {pkg.name && !outlined && <CopyButton label="Copy the package name" text={pkg.name} />}
         </div>
         <p class="page-meta">
-          {packageLanguages(pkg, usePage().site.model.module.languages).map(l => <LanguageMark key={l} language={l} label />)}
+          {packageLanguages(pkg, site.model.module.languages).map(l => <LanguageMark key={l} language={l} label />)}
           <span class="kind-word">package</span>
           {pkg.since && <Badge tone="since">since {pkg.since}</Badge>}
-          {pkg.nullMarked && <Badge tone="non-null" title="JSpecify @NullMarked: types are non-null unless annotated">null-marked</Badge>}
+          {pkg.nullMarked && !pkg.annotations?.some(a => a[0]?.ref === NULL_MARKED) && <NullMarkedBadge />}
+          <AnnotationBadges annotations={pkg.annotations} />
           {pkg.deprecated && <Badge tone="deprecated">deprecated</Badge>}
         </p>
       </header>
+      {pkg.annotations?.length ? <Signature tokens={[]} annotations={pkg.annotations} /> : null}
       <DeprecationBanner deprecation={pkg.deprecated} />
       {pkg.doc?.body && <section id="doc-description"><Fold><div class="prose"><Blocks nodes={pkg.doc.body} offset={0} /></div></Fold></section>}
       <Notes notes={pkg.doc?.notes} />
@@ -188,7 +219,7 @@ export function PackagePage({ pkg }: { pkg: Package }) {
               </header>
               <Signature tokens={alias.signature} />
               <DeprecationBanner deprecation={alias.deprecated} />
-              {alias.doc?.body?.length ? <div class="prose"><Blocks nodes={alias.doc.body} offset={2} /></div> : <p class="undocumented">No description.</p>}
+              {alias.doc?.body?.length ? <div class="prose"><Blocks nodes={alias.doc.body} offset={2} /></div> : <p class="undocumented" />}
               <TypeParams params={alias.typeParams} />
               <Notes notes={alias.doc?.notes} />
               <SeeAlso doc={alias.doc} />
@@ -199,7 +230,7 @@ export function PackagePage({ pkg }: { pkg: Package }) {
       {sections.map(section => (
         <section key={section.id} id={section.id} class="section members">
           <MembersHeading title={section.title} count={section.members.length} />
-          {section.members.map(member => <MemberDetail key={member.id} member={member} summary={<MemberSummarySignature member={member} />} />)}
+          {section.members.map(member => <MemberDetail key={member.id} member={member} />)}
         </section>
       ))}
       {empty && <p class="empty">This package declares nothing public.</p>}
@@ -244,12 +275,14 @@ export function TypePage({ type }: { type: Type }) {
     <Shell title={`${type.name} (${moduleTitle()})`} description={description} crumbs={crumbs} heading={type.name} toc={toc} jsonLd={jsonLd(type.name, description, typeKindWord(type))}
       meta={{
         kind: "type", id: type.id, package: pkg.name, language: type.language,
-        keywords: [type.name, `${pkg.name}.${type.name}`, typeKindWord(type), ...new Set((type.members ?? []).map(member => member.name))].slice(0, 32),
+        // Member names stay out of the head: there they answered every search for a member with the keyword lines.
+        keywords: [type.name, `${pkg.name}.${type.name}`, typeKindWord(type)],
       }}>
       <header class="page-head">
         <div class="page-name">
-          <h1 data-kind={type.kind}><span class="glyph glyph-large" data-tone={kindGlyph(type).tone} aria-hidden="true">{kindGlyph(type).letter}</span>{type.name}</h1>
-          <CopyButton label="Copy the qualified name" text={pkg.name ? `${pkg.name}.${type.name}` : type.name} />
+          <h1 data-kind={type.kind}><KindGlyph type={type} large />{type.name}</h1>
+          {/* An outlined page's is the script's, from the page's apidocs:id (copyButtons). */}
+          {!usePage().outlined && <CopyButton label="Copy the qualified name" text={pkg.name ? `${pkg.name}.${type.name}` : type.name} />}
         </div>
         <p class="page-meta">
           <LanguageMark language={type.language} label />
@@ -257,15 +290,17 @@ export function TypePage({ type }: { type: Type }) {
           <span class="in-package">in <a href={relative(entry.page, packagePage(pkg), ".html")}><code>{pkg.name}</code></a></span>
           {type.since && <Badge tone="since">since {type.since}</Badge>}
           {type.deprecated && <Badge tone="deprecated">{type.deprecated.forRemoval ? "deprecated for removal" : "deprecated"}</Badge>}
-          {type.nullMarked && <Badge tone="non-null" title="JSpecify @NullMarked: types are non-null unless annotated">null-marked</Badge>}
+          {type.nullMarked && !type.annotations?.some(a => a[0]?.ref === NULL_MARKED) && <NullMarkedBadge />}
+          <AnnotationBadges annotations={type.annotations} />
           {type.source && <SourceLink path={type.source.path} line={type.source.line} />}
+          <TypeBuildInfo type={type} />
         </p>
       </header>
       <Signature tokens={type.signature} annotations={type.annotations} large />
       <Lineage type={type} />
       <DeprecationBanner deprecation={type.deprecated} />
       <section id="doc-description">
-        {type.doc?.body?.length ? <Fold><div class="prose"><Blocks nodes={type.doc.body} offset={0} /></div></Fold> : <p class="undocumented">No description.</p>}
+        {type.doc?.body?.length ? <Fold><div class="prose"><Blocks nodes={type.doc.body} offset={0} /></div></Fold> : <p class="undocumented" />}
       </section>
       <Notes notes={type.doc?.notes} />
       {type.components?.length ? (
@@ -274,12 +309,20 @@ export function TypePage({ type }: { type: Type }) {
       <TypeParams params={type.typeParams} level={2} />
       <SeeAlso doc={type.doc} level={2} />
 
+      {/* Nested types lead: they are part of what the type is, and the members below can be long. */}
+      {entry.nested.length > 0 && (
+        <section id="nested-types" class="section">
+          <h2>Nested types</h2>
+          <DeclList types={entry.nested} pkg={pkg} within={type.name} />
+        </section>
+      )}
+
       {inherited.resolved.length > 0 && <MembersFilter count={inherited.resolved.length} />}
       {allGroups.map(group => (
         <section key={group.id} id={group.id} class="section members" data-inherited-only={group.declared.length ? undefined : ""}>
           <MembersHeading title={group.title} count={group.declared.length} inherited={group.inherited.length} />
           {group.declared.map((member, i) => (
-            <MemberDetail key={member.id} member={member} overload={i > 0 && group.declared[i - 1]!.name === member.name} summary={<MemberSummarySignature member={member} />} />
+            <MemberDetail key={member.id} member={member} overload={i > 0 && group.declared[i - 1]!.name === member.name} />
           ))}
           {group.inherited.map(member => <LinkedRow key={member.id} member={member} mark={`from ${refLabel(site, fromOf.get(member)!)}`} inherited />)}
         </section>
@@ -294,13 +337,6 @@ export function TypePage({ type }: { type: Type }) {
           types are its members. */}
       {groups.length === 0 && (
         <p class="empty" id="no-members">{type.inherited?.length ? `${type.name.split(".").pop()} declares no members of its own.` : `${type.name.split(".").pop()} has no members.`}</p>
-      )}
-
-      {entry.nested.length > 0 && (
-        <section id="nested-types" class="section">
-          <h2>Nested types</h2>
-          <DeclList types={entry.nested} pkg={pkg} within={type.name} />
-        </section>
       )}
 
       {inherited.external.length ? (
@@ -324,6 +360,15 @@ export function TypePage({ type }: { type: Type }) {
 
 /** A member group's heading: its title, how many it holds, and a control that opens or folds them all. */
 function MembersHeading({ title, count, inherited = 0, toggle = true }: { title: string; count: number; inherited?: number; toggle?: boolean }) {
+  // An outlined page marks where the control goes; the script adds it (members() in client/behaviors.tsx).
+  if (usePage().outlined) {
+    return (
+      <h2 class="members-heading" data-expandable={toggle ? "" : undefined}>
+        <span>{title}</span>
+        <span class="members-count">{count}{inherited > 0 && <span class="members-inherited-count"> + {inherited} inherited</span>}</span>
+      </h2>
+    );
+  }
   return (
     <h2 class="members-heading">
       <span>{title}</span>
@@ -398,9 +443,8 @@ function LinkedRow({ member, mark, inherited }: { member: Member; mark: string; 
   const { site, page } = usePage();
   const brief = summaryText(member.doc);
   return (
-    <div class={inherited ? "member member-linked member-inherited" : "member member-linked"} data-kind={member.kind}>
+    <div class={inherited ? "member member-linked member-inherited" : "member member-linked"}>
       <a class="member-row" href={resolve(site, page, ".html", member.id)}>
-        <span class="member-chevron" aria-hidden="true" />
         <span class="member-sig"><MemberSummarySignature member={member} /></span>
         <span class="member-brief" data-brief={brief || undefined} />
         <span class="member-marks"><span class="member-from">{mark}</span></span>
@@ -459,19 +503,19 @@ function TokenLists({ lists }: { lists: Token[][] }) {
  * disclosure, which may hold no links, so everything here is text; the links are in the full signature inside.
  */
 function MemberSummarySignature({ member }: { member: Member }) {
-  const name = <span class="member-key">{member.name}</span>;
+  const name = <b>{member.name}</b>;
   const statik = (member.modifiers ?? []).includes("static");
-  const receiver = member.receiver ? <><TokenList plain tokens={rowTokens(member.receiver.type)} />.</> : null;
+  const receiver = member.receiver && (member.kind === "function" || member.kind === "property") ? <><TokenList plain tokens={rowTokens(member.receiver.type)} />.</> : null;
   if (member.kind === "property") {
     return <code class="summary-sig">{receiver}{name}: <TokenList plain tokens={rowTokens(member.type)} /></code>;
   }
   if (member.kind === "field") {
-    return <code class="summary-sig">{statik && <span class="tk-k">static </span>}<TokenList plain tokens={rowTokens(member.type)} /> {name}</code>;
+    return <code class="summary-sig">{statik && <i>static </i>}<TokenList plain tokens={rowTokens(member.type)} /> {name}</code>;
   }
   if (member.kind === "function") {
     return (
       <code class="summary-sig">
-        {(member.modifiers ?? []).includes("suspend") && <span class="tk-k">suspend </span>}
+        {(member.modifiers ?? []).includes("suspend") && <i>suspend </i>}
         {receiver}{name}({(member.params ?? []).map((p, i) => <span key={i}>{i > 0 && ", "}<TokenList plain tokens={rowTokens(p.type)} /></span>)})
         {member.returns && <>: <TokenList plain tokens={rowTokens(member.returns.type)} /></>}
       </code>
@@ -480,9 +524,9 @@ function MemberSummarySignature({ member }: { member: Member }) {
   if (member.kind === "enumConstant") return <code class="summary-sig">{name}</code>;
   return (
     <code class="summary-sig">
-      {statik && <span class="tk-k">static </span>}
+      {statik && <i>static </i>}
       {member.returns && <><TokenList plain tokens={rowTokens(member.returns.type)} />{" "}</>}
-      {member.kind === "method" && !member.returns && <span class="tk-k">void </span>}
+      {member.kind === "method" && !member.returns && <i>void </i>}
       {name}(
       {(member.params ?? []).map((p, i) => <span key={i}>{i > 0 && ", "}<TokenList plain tokens={rowTokens(p.type)} /></span>)}
       )
@@ -536,13 +580,13 @@ function DeclList({ types, pkg, within }: { types: Type[]; pkg: Package; within?
         return (
           <li key={type.id} class={type.deprecated ? "decl-item is-deprecated" : "decl-item"}>
             <a class="decl" href={relative(page, typePage(pkg, type), ".html")} title={tokensText(compactTokens(type.signature))}>
-              <span class="glyph" data-tone={glyph.tone} aria-hidden="true">{glyph.letter}</span>
+              <KindGlyph type={type} />
               <code class="decl-sig"><TokenList plain tokens={withoutImpliedVisibility(head, theme)} /></code>
               {mixed && <LanguageMark language={type.language} />}
             </a>
             <p class="decl-summary">
               {type.deprecated && <Badge tone="deprecated">deprecated</Badge>}
-              {type.doc?.summary?.length ? <Inlines nodes={type.doc.summary} /> : <span class="undocumented">No description.</span>}
+              {type.doc?.summary?.length ? <Inlines nodes={type.doc.summary} /> : <span class="undocumented" />}
             </p>
             {nested.length > 0 && <DeclList types={nested} pkg={pkg} within={type.name} />}
           </li>
@@ -557,10 +601,12 @@ function DeclList({ types, pkg, within }: { types: Type[]; pkg: Package; within?
  * the description is short, it shows whole (folds() in client/behaviors.tsx).
  */
 export function Fold({ children }: { children: preact.ComponentChildren }) {
+  const { outlined } = usePage();
   return (
     <div class="fold" data-fold>
       <div class="fold-body">{children}</div>
-      <button type="button" class="fold-toggle" data-js-only aria-expanded="false" hidden>Show more</button>
+      {/* An outlined page leaves the control to the script, which adds it where the description is long. */}
+      {!outlined && <button type="button" class="fold-toggle" data-js-only aria-expanded="false" hidden>Show more</button>}
     </div>
   );
 }

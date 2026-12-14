@@ -23,6 +23,8 @@ import { dirname, isAbsolute, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { formatDiagnostic, type LinkMapping } from "./import/markdown";
 import { suiteSite } from "./import/suite";
+import type { CardRef } from "./render";
+import { CARD_HEIGHT, CARD_WIDTH } from "./social";
 import type { Theme } from "./theme";
 
 const USAGE = `usage: apidocs guides --src <suite dir> --id <suite id> --title <site title> --out <output dir>
@@ -142,10 +144,24 @@ async function guides(argv: string[]): Promise<number> {
 
   let count = 0;
   let bytes = 0;
+  // Link-preview cards, drawn together: Takumi loads once for all of them.
+  const cards = Object.entries(site.output).filter((e): e is [string, CardRef] => typeof e[1] !== "string" && "card" in e[1]);
+  const drawn = new Map<string, Uint8Array>();
+  if (cards.length) {
+    const { rasterize } = await import("./social-takumi");
+    const wasm = readFileSync(require.resolve("@takumi-rs/wasm/takumi_wasm_bg.wasm"));
+    const pngs = await rasterize(wasm, cards.map(([, c]) => ({ card: c.card, font: readFileSync(assetSource(c.font, assetsDir)), family: c.family, width: CARD_WIDTH, height: CARD_HEIGHT })));
+    cards.forEach(([path], i) => drawn.set(path, pngs[i]!));
+  }
   for (const [path, content] of Object.entries(site.output)) {
     const target = inside(out, path);
     mkdirSync(dirname(target), { recursive: true });
-    if (typeof content === "string") {
+    if (drawn.has(path)) {
+      writeFileSync(target, drawn.get(path)!);
+      bytes += drawn.get(path)!.byteLength;
+    } else if (typeof content !== "string" && "card" in content) {
+      continue;
+    } else if (typeof content === "string") {
       writeFileSync(target, content);
       bytes += Buffer.byteLength(content);
     } else {

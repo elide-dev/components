@@ -146,7 +146,7 @@ describe("renderPage", () => {
           title: /<title>(.*?)<\/title>/.exec(head)?.[1],
           meta: [...head.matchAll(/<meta (?:name|property)="([^"]*)" content="([^"]*)"\/>/g)].map(m => [m[1], m[1] === "og:url" || m[1] === "og:image" ? map(m[2]!) : m[2]]),
           links: [...head.matchAll(/<link rel="(canonical|alternate|index)"[^>]*? href="([^"]*)"/g)].map(m => [m[1], map(m[2]!)]),
-          jsonLd: JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(head)![1]!, (key, value) => (["url", "item", "contentUrl"].includes(key) ? map(value) : value)),
+          jsonLd: JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(head)![1]!, (key, value) => (["url", "item", "contentUrl"].includes(key) ? map(value) : value)),
         });
         expect(`${name} ${page}`).toBeTruthy();
         expect(metadata(astroHead, u => u)).toEqual(metadata(staticHead, u => mapUrl(u, ctx)));

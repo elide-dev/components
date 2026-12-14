@@ -14,7 +14,8 @@ interface S {
   items?: S;
   properties?: Record<string, S>;
   required?: string[];
-  additionalProperties?: boolean;
+  additionalProperties?: boolean | S;
+  pattern?: string;
   minimum?: number;
 }
 
@@ -40,7 +41,10 @@ function check(value: unknown, s: S, path: string, errors: string[]) {
     return;
   }
   switch (s.type) {
-    case "string": if (typeof value !== "string") errors.push(`${path}: expected a string`); break;
+    case "string":
+      if (typeof value !== "string") errors.push(`${path}: expected a string`);
+      else if (s.pattern && !new RegExp(s.pattern).test(value)) errors.push(`${path}: does not match ${s.pattern}`);
+      break;
     case "boolean": if (typeof value !== "boolean") errors.push(`${path}: expected a boolean`); break;
     case "integer":
       if (!Number.isInteger(value)) errors.push(`${path}: expected an integer`);
@@ -58,7 +62,8 @@ function check(value: unknown, s: S, path: string, errors: string[]) {
       const record = value as Record<string, unknown>;
       for (const key of s.required ?? []) if (!(key in record)) errors.push(`${path}: missing ${key}`);
       for (const [key, item] of Object.entries(record)) {
-        const prop = s.properties?.[key];
+        const prop = (s.properties && Object.hasOwn(s.properties, key) ? s.properties[key] : undefined)
+          ?? (typeof s.additionalProperties === "object" ? s.additionalProperties : undefined);
         if (!prop) {
           if (s.additionalProperties === false) errors.push(`${path}: unexpected property ${key}`);
         } else check(item, prop, `${path}.${key}`, errors);

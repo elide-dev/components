@@ -462,7 +462,7 @@ describe("guides-only site", () => {
   });
   test("passes the output checker", () => {
     // With a base URL, pages offer to open themselves in Claude and ChatGPT.
-    expect(checkSite(out, { allowed: ["https://example.com/", "https://docs.example.com/", "mailto:", "https://claude.ai/", "https://chatgpt.com/"] })).toEqual([]);
+    expect(checkSite(out, { allowed: ["https://example.com/", "https://docs.example.com/", "mailto:", "https://claude.ai/", "https://chatgpt.com/", "https://elide.dev", "https://elide.help"] })).toEqual([]);
   });
   test("the overview is the suite's index, with no API lists, index pages or element-list", () => {
     expect(html("index.html")).toContain("<h1>Geo user guide</h1>");

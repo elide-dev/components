@@ -14,10 +14,19 @@ export interface PageContext {
   /**
    * How the navigator is rendered. "full" (the default) puts the whole tree in the page. "split" puts only the
    * branches on the page's path in it, and loads the whole tree from assets/nav.js, which every page shares.
+   * "outline" puts none of the tree in the page, only a link to the overview: assets/nav.js draws the whole tree and
+   * finds the page's row from the page's own address.
    */
-  nav?: "full" | "split";
+  nav?: "full" | "split" | "outline";
+  /**
+   * Whether the page is outlined: it carries its own content and leaves what every page shares (the navigator, the
+   * site's machine-readable catalog, previews' duplicates of the title) to the shared files and the overview.
+   */
+  outlined?: boolean;
   /** Which of the site's optional files exist, so pages link only to those. Each defaults to true. */
   outputs?: Outputs;
+  /** Whether this renderer publishes an addressable declaration index. */
+  hasContracts?: boolean;
 }
 
 /** The optional files a site has besides its HTML pages. */

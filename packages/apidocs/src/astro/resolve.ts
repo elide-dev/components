@@ -8,7 +8,7 @@ import type { Model } from "../model";
 import type { Theme } from "../theme";
 import { prepareTheme } from "./text";
 import { isBaseRelative, pageUrl } from "./urls";
-import { siteOf } from "./pages";
+import { indexPart, siteOf } from "./pages";
 
 export type Resolved =
   /** An HTML page: render it with <ApidocsPage page={page} />. */
@@ -37,6 +37,7 @@ export function textFiles(model: Model, themeInput?: Theme): string[] {
     ...(!theme || theme.logo?.light ? ["assets/logo-light.svg"] : []),
     ...(!theme || theme.logo?.dark ? ["assets/logo-dark.svg"] : []),
     ...(!theme || theme.favicon ? ["assets/favicon.svg"] : []),
+    ...(!theme || (theme.library && (theme.company?.mark || theme.company?.logo?.light)) ? ["assets/company-mark.svg"] : []),
     ...(!theme || theme.baseUrl ? ["sitemap.xml"] : []),
   ];
 }
@@ -72,7 +73,7 @@ export function resolvePage(model: Model, rawPath: string, theme?: Theme): Resol
   }
   if (path.endsWith(".md")) {
     const page = path.slice(0, -".md".length);
-    return pages.has(page) ? { kind: "markdown", page } : { kind: "missing" };
+    return pages.has(page) || indexPart(siteOf(model).site, page, "utf") !== undefined ? { kind: "markdown", page } : { kind: "missing" };
   }
   if (path.endsWith("/")) {
     const dir = path.slice(0, -1);

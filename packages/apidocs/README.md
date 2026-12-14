@@ -574,3 +574,80 @@ The tools expose public documentation only. They accept no arbitrary URL or
 executable input. A registration conflict rolls back the pair. Search, links
 and Markdown remain available to clients without WebMCP. The Chromium test
 uses the experimental web platform flag to invoke the real browser API.
+
+## Doclet renderer and catalog
+
+Build with `bun run build --filter=@elide/apidocs` from the repository root.
+The distribution incorporates the [Doclet renderer patches](https://github.com/elide-dev/doclet/blob/729f2ab20d27af4a0e70a66bf43d81c4725a63bd/scripts/update-renderer)
+and its catalog. A downstream checkout adopting this distribution should copy
+`dist/{render.js,runner.mjs,apidocs-1.schema.json,assets,social}` together and
+use `dist/catalog.mjs` for catalogs. Remove the three patch applications when updating that checkout.
+
+From `packages/apidocs`, generate a reference with the bundled runner.
+
+```sh
+node dist/runner.mjs --bundle dist/render.js --assets dist/assets \
+  --model test/fixtures/fixture-java.api.json --theme elide --out site
+```
+
+The runner uses the compact layout, a split alphabetical Markdown index and
+`contracts.ndjson` for API declarations. Use `--standalone` to inline page styles
+and controls or `--precompress` for precompressed text files. The library call
+`render(model, theme)` keeps the split navigator and one Markdown index. Pass
+`{ compact: true }` as the third argument for the runner layout. Output entries
+can be strings, asset references with an optional text suffix, or card markup
+for rasterization. The runner writes those files to disk.
+
+Use the model's optional `build` field for Java artifacts, classes, Native Image
+configuration and attachments. Stage ZIPs at `build-info/downloads/attachment-N.zip`
+and isolated report previews at `build-info/previews/report-N.html` under the
+output or asset directory before running. Publish only reports intended for
+readers. The embedded frame loads when expanded and allows scripts in a sandbox.
+A full-page report opens separately. Astro deployments should serve the download
+and preview files as static assets.
+
+Theme fields `company` and `library` accept independent artwork. Configure
+`annotations` by qualified name with `label`, `light` and `dark` overrides.
+With a public `baseUrl`, the compact runner draws cards using Takumi at build
+time. Set `socialCard: false` to disable them. For direct library renders,
+opt in with `socialCard: { scheme: "dark" }`. An explicit `socialImages[page]`
+URL takes precedence.
+
+### Multiple releases
+
+List releases newest first. Module directories are relative to the manifest.
+Each needs its generated HTML, `api.json` and `assets/search-index.js`.
+
+```json
+{
+  "latest": "v2",
+  "versions": [
+    { "id": "v2", "modules": { "core": "site-v2", "sdk": "sdk-v2" } },
+    { "id": "v1", "modules": { "core": "site-v1" } }
+  ]
+}
+```
+
+```sh
+node dist/catalog.mjs build versions.json reference
+node dist/catalog.mjs serve reference 8080
+```
+
+Choose a new output directory. The catalog adds a version and module menu,
+cross-module search, guide backlinks and changes since each older release.
+Optional shared guide suites use the Doclet Java frontend. Set
+`APIDOCS_CLASSPATH` to its JAR and optionally `APIDOCS_JAVA` to a Java executable.
+
+For an interactive client, use the same module key in every release.
+`docletSymbols` returns module, type and member rows including overload-specific
+links. Pass the list to `SymbolOutline`, a row to `ApiSymbolDetails`, or group
+lists by version for `ApiChangeViewer`.
+
+```ts
+import { docletSymbols } from "@elide/apidocs";
+
+const versions = [
+  { id: "v1", label: "1.0", symbols: docletSymbols(before, "core", "v1/api/core/") },
+  { id: "v2", label: "2.0", symbols: docletSymbols(after, "core", "v2/api/core/") },
+];
+```

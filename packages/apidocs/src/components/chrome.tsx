@@ -7,11 +7,15 @@
  * client bundle, speculation rules), plus the attributes the client router persists elements by and named holes
  * where Astro puts its own content (a slot in the top bar, the search island, a notice above the page).
  */
-import { createContext, Fragment, type ComponentChildren } from "preact";
+import { buildPages, BUILD_PAGES } from "../build-data";
+import { createContext, Fragment, h, type ComponentChildren } from "preact";
+import { renderToString } from "preact-render-to-string";
 import { useContext } from "preact/hooks";
-import { outputsOf, type PageContext, usePage } from "../context";
+import { Ctx, outputsOf, type PageContext, usePage } from "../context";
 import type { Package, Type } from "../model";
-import { INDEX, PACKAGES_PAGE, TYPES_PAGE, guideNav, indexPages, isAbsolute, isThrowable, packagePage, relative, rootOf, type Site, typePage } from "../site";
+import { SPECULATION } from "../speculation";
+import { CARD_HEIGHT, CARD_WIDTH, cardPath, hasCard } from "../social";
+import { exampleMember, INDEX, INDEX_ALL_PAGE, PACKAGES_PAGE, TYPES_PAGE, guideNav, indexPages, isAbsolute, isThrowable, packagePage, relative, rootOf, type Site, typePage } from "../site";
 import { guideIcon, type Theme } from "../theme";
 import { kotlinKind } from "../structure";
 import { SYMBOLS, sym } from "../symbols";
@@ -114,10 +118,92 @@ function fontPreload(fonts: Theme["fonts"], root: string): string {
   return `;if(location.protocol!=="file:")${list}.forEach(function(h){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";l.href=h;document.head.appendChild(l)})`;
 }
 
-/** Pages of this site only: relative links to .html files. Other sites are never preloaded. */
-const SPECULATION = JSON.stringify({
-  prerender: [{ where: { selector_matches: "a[href$='.html']:not([href*='://']), a[href*='.html#']:not([href*='://'])" }, eagerness: "moderate" }],
-});
+/**
+ * assets/boot.js, which an outlined page loads in its head in place of the inline script: the same work, with the
+ * font files found from the page's data-root, since one file serves pages at every depth.
+ */
+/**
+ * The theme's font service stylesheets (Theme.fontStylesheets), loaded from the head script when the page is served:
+ * from file:// a page makes no requests elsewhere, and the families' fallbacks apply.
+ */
+function fontSheets(urls: string[] | undefined): string {
+  if (!urls?.length) return "";
+  const list = JSON.stringify(urls).replace(/</g, "\\u003c");
+  return `;if(location.protocol!=="file:")${list}.forEach(function(h){var l=document.createElement("link");l.rel="stylesheet";l.href=h;document.head.appendChild(l)})`;
+}
+
+export function bootScript(ctx: PageContext): string {
+  const { theme, site } = ctx;
+  const fonts = theme.fonts;
+  // The script-only controls' markup, rendered once for the whole site from the components the pages would render,
+  // as from the overview: links from the site's root, which each page's data-root prefixes.
+  const at = (node: preact.VNode, over: Partial<PageContext> = {}) =>
+    renderToString(<Ctx.Provider value={{ ...ctx, page: INDEX, outlined: true, ...over }}>{node}</Ctx.Provider>);
+  // The formats menu always offers the keyboard shortcuts: an outlined page's footer does not.
+  const menu = { theme: { ...theme, footer: false as const } };
+  const templates = {
+    search: at(<SearchField apiLabel={site.packages.length > 0} />),
+    theme: at(<ThemeSwitch />),
+    toggle: at(<NavToggle />),
+    filter: at(<NavFilter />),
+    // The page's name is #\u0001 (a fragment, so the root is not put in front of it); with an address, the links that
+    // open the page in an assistant name its Markdown (\u0002, %02 once encoded) and title (\u0003, %03).
+    formats: at(<PageActions name={"#\u0001"} root="" canonical={undefined} title="" />, menu),
+    ask: theme.baseUrl ? at(<PageActions name={"#\u0001"} root="" canonical={"\u0002"} title={"\u0003"} />, menu) : "",
+  };
+  return 'var d=document.documentElement;' + THEME_BOOT.slice(THEME_BOOT.indexOf(";") + 1) +
+    (fonts?.length ? ';(function(){var r=d.getAttribute("data-root")||"";if(r==="./")r="";' + fontPreload(fonts, "\u0000").replace(/"\\u0000/g, 'r+"') + "})()" : "") +
+    fontSheets(theme.fontStylesheets) +
+    ";(function(){var T=" + JSON.stringify(templates).replace(/</g, "\\u003c") + ',r=d.getAttribute("data-root")||"";if(r==="./")r="";' +
+    'var rel=function(h){return h.replace(/ (href|src)="(?![a-z][a-z0-9+.-]*:|[\\/#])/gi,function(m){return m+r})};' +
+    // Each control is a light-DOM element that becomes its markup as it is parsed, before first paint.
+    'var def=function(n,f,g){customElements.define(n,class extends HTMLElement{connectedCallback(){if(!this.firstChild){var h=rel(f(this));this.innerHTML=g?g(this,h):h;if(this.ready)this.ready()}}})};' +
+    'def("api-search",function(){return T.search});def("api-theme",function(){return T.theme});def("api-filter",function(){return T.filter});' +
+    'def("api-toggle",function(e){e.ready=function(){' + NAV_STATE_BOOT +
+    'var b=document.createElement("div");b.className="loadbar";b.setAttribute("aria-hidden","true");document.body.prepend(b)};return T.toggle});' +
+    // The page's own name goes in after the root, as its Markdown is beside it.
+    'var canon=document.querySelector("link[rel=canonical]");def("api-formats",function(){return canon&&T.ask||T.formats},function(e,h){h=h.replace(/#\\u0001/g,e.getAttribute("md"));' +
+    'if(canon)h=h.replace(/%02/g,encodeURIComponent(canon.href.replace(/\\.html$/,".md"))).replace(/%03/g,encodeURIComponent(document.title));return h})' +
+    "})()\n";
+}
+
+/** The navigator's toggle: a checkbox that shows or hides it without script, and its button. `state` restores a reader's choice inline. */
+function NavToggle({ state }: { state?: boolean }) {
+  const { outlined } = usePage();
+  return (
+    <>
+      <input type="checkbox" id="apidocs-nav-toggle" class="nav-toggle visually-hidden" aria-label="Hide the navigator" aria-keyshortcuts="[" autocomplete="off" />
+      {state && <script dangerouslySetInnerHTML={{ __html: NAV_STATE_BOOT }} />}
+      <label class="nav-button" for="apidocs-nav-toggle" title="Show or hide the navigator ([)" aria-hidden="true">
+        {outlined ? <Icon name="panel" /> : <svg viewBox="0 0 16 16" width="16" height="16"><rect x="2" y="2.75" width="12" height="10.5" rx="2.25" /><path d="M6.25 2.75v10.5" /></svg>}
+      </label>
+    </>
+  );
+}
+
+/** The color theme switch: the drawn icon everywhere; a sun or a moon where the platform's emoji are good (data-emoji). */
+function ThemeSwitch() {
+  return (
+    <button type="button" class="theme-switch" data-theme-switch data-js-only aria-label="Color theme: system">
+      <span aria-hidden="true" class="theme-icon" />
+      <span aria-hidden="true" class="theme-emoji" />
+    </button>
+  );
+}
+
+/** The navigator's filter field and its fold-all button, whose icon follows data-action (drawn by the stylesheet). */
+function NavFilter() {
+  const { site } = usePage();
+  return (
+    <div class="nav-filter" data-nav-filter data-js-only>
+      <label class="visually-hidden" for="apidocs-nav-filter">{site.packages.length ? "Filter packages, types and guides" : "Filter guides"}</label>
+      <input id="apidocs-nav-filter" type="search" placeholder="Filter" autocomplete="off" spellcheck={false} />
+      <button type="button" class="nav-fold-all" data-nav-fold-all aria-label="Expand all" title="Expand all" data-action="expand" />
+    </div>
+  );
+}
+
+export { SPECULATION } from "../speculation";
 
 /**
  * Sizes the suite switcher before first paint, and again whenever the script calls it (on resize). The layout
@@ -171,6 +257,7 @@ export interface Formats {
   llms?: string;
   full?: string;
   model?: string;
+  contracts?: string;
 }
 
 /**
@@ -209,14 +296,23 @@ export function headData(ctx: PageContext, props: Pick<ShellProps, "title" | "de
   const formats: Formats = {
     ...(has.markdown ? { markdown: at(`${name}.md`, false) } : {}),
     ...(has.llms ? { llms: at("llms.txt", true), full: at("llms-full.txt", true) } : {}),
+    ...(ctx.hasContracts ? { contracts: at("contracts.ndjson", true) } : {}),
     ...(has.model ? { model: at("api.json", true) } : {}),
   };
   const keywords = [...new Set([...(meta?.keywords ?? []), m.name, ...(m.languages ?? []).map(languageName), ...(site.packages.length ? ["API reference"] : [])])].filter(Boolean);
   // Another page's URL in the graph: absolute under the base URL, else relative to this page, as the breadcrumbs are.
   const pageUrl = (target: string) => (theme.baseUrl ? `${theme.baseUrl}${target}.html` : relative(page, target, ".html"));
-  const card = theme.socialImages?.[page];
-  const social = card?.url ? card : theme.socialImage;
-  const image = card?.url ?? socialImageUrl(theme, root);
+  // The page's own link-preview card where it has one (src/social.tsx), else the theme's one image. The card shows the
+  // page's title; its summary is og:description already.
+  const custom = theme.socialImages?.[page];
+  const shot = custom?.url ? custom : (hasCard(theme, meta?.kind)
+    ? { url: `${theme.baseUrl}${cardPath(page)}`, width: CARD_WIDTH, height: CARD_HEIGHT, alt: title }
+    : socialImageUrl(theme, root) ? { url: socialImageUrl(theme, root)!, width: theme.socialImage!.width, height: theme.socialImage!.height, alt: theme.socialImage!.alt } : undefined);
+  const image = shot?.url;
+  // An outlined page leaves the site's catalog to the overview, and what the page's own elements already say
+  // (its title, language, keywords and Markdown link) out of the graph.
+  const lean = !!ctx.outlined;
+  const catalog = !lean || page === INDEX;
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -224,12 +320,10 @@ export function headData(ctx: PageContext, props: Pick<ShellProps, "title" | "de
         ...jsonLd,
         "@context": undefined,
         url: pageUrl(page),
-        headline: title,
-        inLanguage: "en",
-        keywords: keywords.join(", "),
-        ...(formats.markdown ? { encoding: [{ "@type": "MediaObject", encodingFormat: "text/markdown", contentUrl: formats.markdown, name: "This page as Markdown" }] } : {}),
+        ...(lean ? {} : { headline: title, inLanguage: "en", keywords: keywords.join(", ") }),
+        ...(formats.markdown && !lean ? { encoding: [{ "@type": "MediaObject", encodingFormat: "text/markdown", contentUrl: formats.markdown, name: "This page as Markdown" }] } : {}),
         ...(m.version ? { version: m.version } : {}),
-        ...(image ? { image: { "@type": "ImageObject", url: image, width: social!.width, height: social!.height, caption: social!.alt } } : {}),
+        ...(shot ? { image: { "@type": "ImageObject", url: shot.url, width: shot.width, height: shot.height, caption: shot.alt } } : {}),
         // The overview lists what the site holds: the guides, then the packages.
         ...(page === INDEX && (site.guides.length > 0 || site.packages.length > 0)
           ? {
@@ -251,7 +345,7 @@ export function headData(ctx: PageContext, props: Pick<ShellProps, "title" | "de
             })),
           }]
         : []),
-      ...(formats.llms || formats.model
+      ...((formats.llms || formats.model) && catalog
         ? [{
             "@type": "DataCatalog",
             name: `${product} machine-readable reference`,
@@ -259,56 +353,72 @@ export function headData(ctx: PageContext, props: Pick<ShellProps, "title" | "de
             dataset: [
               ...(formats.llms
                 ? [
-                    { "@type": "Dataset", name: "llms.txt", description: "Index of every page as Markdown links.", encodingFormat: "text/markdown", url: formats.llms },
-                    { "@type": "Dataset", name: "llms-full.txt", description: "The whole reference in one Markdown file.", encodingFormat: "text/markdown", url: formats.full },
+                    { "@type": "Dataset", name: "llms.txt", description: "Index of every page as Markdown links.", encodingFormat: "text/plain", url: formats.llms },
+                    { "@type": "Dataset", name: "llms-full.txt", description: "The whole reference in one Markdown file.", encodingFormat: "text/plain", url: formats.full },
                   ]
                 : []),
+              ...(formats.contracts ? [{ "@type": "Dataset", name: "contracts.ndjson", description: "Addressable declaration contracts.", encodingFormat: "application/x-ndjson", url: formats.contracts }] : []),
               ...(formats.model ? [{ "@type": "Dataset", name: "api.json", description: "The apidocs/1 model of the module.", encodingFormat: "application/json", url: formats.model }] : []),
             ],
           }]
         : []),
     ],
   };
+  // Outlined, a page keeps what identifies it (its kind and id, for programs that read pages) and leaves out what
+  // repeats its title and description, or names what every page shares, for previews that fall back to those.
   const tags: HeadData["meta"] = [
     { name: "description", content: description },
-    { name: "keywords", content: keywords.join(", ") },
-    { name: "generator", content: "apidocs" },
-    { name: "color-scheme", content: "light dark" },
+    ...(lean ? [] : [{ name: "keywords", content: keywords.join(", ") }, { name: "generator", content: "apidocs" }]),
+    // The stylesheet, which blocks rendering, sets the color scheme for an outlined page.
+    ...(lean ? [] : [{ name: "color-scheme", content: "light dark" }]),
     // What this page documents, for programs that read pages.
     { name: "apidocs:kind", content: meta?.kind ?? "module" },
     { name: "apidocs:module", content: m.name },
     ...(theme.webMcp === true ? [{ name: "apidocs:webmcp", content: "enabled" }] : []),
     ...(m.version ? [{ name: "apidocs:version", content: m.version }] : []),
     ...(meta?.id ? [{ name: "apidocs:id", content: meta.id }] : []),
-    ...(meta?.package ? [{ name: "apidocs:package", content: meta.package }] : []),
-    ...(meta?.language ? [{ name: "apidocs:language", content: meta.language }] : []),
-    { property: "og:type", content: meta?.kind === "module" || !meta ? "website" : "article" },
-    { property: "og:title", content: title },
-    { property: "og:description", content: description },
-    { property: "og:site_name", content: product },
+    ...(meta?.package && !lean ? [{ name: "apidocs:package", content: meta.package }] : []),
+    ...(meta?.language && !lean ? [{ name: "apidocs:language", content: meta.language }] : []),
+    ...(lean && !image
+      ? []
+      : [
+          { property: "og:type", content: meta?.kind === "module" || !meta ? "website" : "article" },
+          { property: "og:title", content: title },
+          { property: "og:description", content: description },
+          { property: "og:site_name", content: product },
+        ]),
     ...(canonical ? [{ property: "og:url", content: canonical }] : []),
     ...(image
       ? [
           { property: "og:image", content: image },
-          { property: "og:image:width", content: String(social!.width) },
-          { property: "og:image:height", content: String(social!.height) },
-          { property: "og:image:alt", content: social!.alt },
+          { property: "og:image:width", content: String(shot!.width) },
+          { property: "og:image:height", content: String(shot!.height) },
+          { property: "og:image:alt", content: shot!.alt ?? title },
         ]
       : []),
-    { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+    ...(lean && !image ? [] : [{ name: "twitter:card", content: image ? "summary_large_image" : "summary" }]),
     ...(meta?.kind === "notfound" ? [{ name: "robots", content: "noindex" }] : []),
   ];
   // The same content for programs and AI agents: this page as Markdown, the index, the whole reference, the model.
+  const hasIndex = indexPages(site).some(entry => entry.page === INDEX_ALL_PAGE);
+  // Every page links its Markdown twin, the declaration index, llms.txt and the declaration contracts: a cold agent may
+  // land on any page, and agent-readiness checks (AFDocs) read each page's head.
+  const example = exampleMember(site);
   const links: HeadData["links"] = [
     ...(has.markdown ? [{ rel: "alternate", type: "text/markdown", href: `${name}.md`, title: "This page as Markdown" }] : []),
+    ...(hasIndex ? [{ rel: "index", type: has.markdown ? "text/markdown" : "text/html",
+      href: `${root}${INDEX_ALL_PAGE}${has.markdown ? ".md" : ".html"}`,
+      // Outlined, index-all.md is a directory of one file per first letter, which a grep of it would not find.
+      title: !has.markdown ? "Alphabetical declaration index" : ctx.outlined ? `Find a declaration in its first letter's file${example ? `: index-all/${example.letter}.md has ${example.name}` : ""}` : "Find Type.member or behavior. Check declaring type and overload." }] : []),
     ...(has.llms
       ? [
-          { rel: "alternate", type: "text/markdown", href: `${root}llms.txt`, title: "llms.txt: index of every page, as Markdown links" },
-          { rel: "alternate", type: "text/markdown", href: `${root}llms-full.txt`, title: "llms-full.txt: the whole reference in one Markdown file" },
+          { rel: "help", type: "text/plain", href: `${root}llms.txt`, title: "Documentation index (llms.txt)" },
+          { rel: "describedby", type: "text/plain", href: `${root}llms-full.txt`, title: "Complete documentation (llms-full.txt)" },
         ]
       : []),
-    ...(has.model ? [{ rel: "alternate", type: "application/json", href: `${root}api.json`, title: "api.json: the apidocs/1 model of this module" }] : []),
-    { rel: "index", href: `${root}index.html`, title: `${product} API reference` },
+    ...(formats.contracts ? [{ rel: "describedby", type: "application/x-ndjson", href: `${root}contracts.ndjson`, title: "Structured declaration contracts" }] : []),
+    ...(has.model && !lean ? [{ rel: "describedby", type: "application/json", href: `${root}api.json`, title: "api.json: the apidocs/1 model of this module" }] : []),
+    ...(!hasIndex ? [{ rel: "index", type: "text/html", href: `${root}index.html`, title: `${product} reference` }] : []),
   ];
   return { title, description, keywords, product, canonical, meta: tags, links, formats, jsonLd: graph };
 }
@@ -327,7 +437,7 @@ export function socialImageUrl(theme: Theme, _root: string): string | undefined 
 }
 
 /** The head's metadata elements: charset and viewport, title, meta tags, canonical, alternates and index. */
-export function HeadMeta({ head }: { head: HeadData }) {
+export function HeadMeta({ head, lean }: { head: HeadData; lean?: boolean }) {
   return (
     <>
       <meta charset="utf-8" />
@@ -335,14 +445,18 @@ export function HeadMeta({ head }: { head: HeadData }) {
       <title>{head.title}</title>
       {head.meta.map(tag => <meta key={tag.name ?? tag.property} name={tag.name} property={tag.property} content={tag.content} />)}
       {head.canonical && <link rel="canonical" href={head.canonical} />}
-      {head.links.map(link => <link key={link.href} rel={link.rel} type={link.type} href={link.href} title={link.title} />)}
+      {/* An outlined page's links say what they are by rel and type alone, but for the index's, which tells an agent
+          how to search it. */}
+      {head.links.map(link => <link key={link.href} rel={link.rel} type={link.type} href={link.href} title={lean && link.rel !== "index" ? undefined : link.title} />)}
     </>
   );
 }
 
 /** The JSON-LD graph as a script element; the head's last element. */
-export function JsonLd({ head }: { head: HeadData }) {
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(head.jsonLd).replace(/</g, "\\u003c") }} />;
+export function JsonLd({ head, compact }: { head: HeadData; compact?: boolean }) {
+  // One property per line: a text search for the page's name returns those properties, not the whole graph. An
+  // outlined page's graph is small enough to be one line.
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(head.jsonLd, null, compact ? undefined : 1).replace(/</g, "\\u003c") }} />;
 }
 
 export function Shell({ title, description, crumbs, heading, toc, jsonLd, meta, children }: ShellProps) {
@@ -358,30 +472,38 @@ export function Shell({ title, description, crumbs, heading, toc, jsonLd, meta, 
       <head>
         {/* A host serves the not-found page at any depth: with the site's address known, its links resolve from the root. */}
         {meta?.kind === "notfound" && theme.baseUrl && !astro && <base href={theme.baseUrl} />}
-        <HeadMeta head={head} />
+        <HeadMeta head={head} lean={ctx.outlined} />
         {/* Astro bundles the stylesheet and inlines the theme's tokens itself. */}
         {!astro && <link rel="stylesheet" href={`${root}assets/apidocs.css`} />}
-        {!astro && <link rel="stylesheet" href={`${root}assets/theme.css`} />}
+        {/* An outlined site's theme is the end of apidocs.css. */}
+        {!astro && !ctx.outlined && <link rel="stylesheet" href={`${root}assets/theme.css`} />}
         {theme.favicon && <link rel="icon" type="image/svg+xml" href={`${root}assets/favicon.svg`} />}
         {/* Astro preloads the fonts with link elements: its pages are always served. */}
-        <script dangerouslySetInnerHTML={{ __html: astro ? THEME_BOOT : THEME_BOOT + fontPreload(theme.fonts, root) }} />
+        {ctx.outlined
+          ? <script src={`${root}assets/boot.js`} />
+          : <script dangerouslySetInnerHTML={{ __html: astro ? THEME_BOOT : THEME_BOOT + fontPreload(theme.fonts, root) + fontSheets(theme.fontStylesheets) }} />}
         {!astro && <script defer src={`${root}assets/apidocs.js`} />}
         {/* Hold first paint until the content element is parsed, so a page transition starts from real content. */}
         <link rel="expect" href={meta?.kind === "notfound" ? "#content" : `${name}.html#content`} {...({ blocking: "render" } as object)} />
         {/* On a server, start loading and rendering a page of this site when a link to it is hovered or pressed.
             Astro pages navigate with its client router and prefetch instead. */}
-        {!astro && <script type="speculationrules" dangerouslySetInnerHTML={{ __html: SPECULATION }} />}
-        <JsonLd head={head} />
+        {/* An outlined page leaves them to assets/apidocs.js, which adds them. */}
+        {!astro && !ctx.outlined && <script type="speculationrules" dangerouslySetInnerHTML={{ __html: SPECULATION }} />}
+        {/* Structured data is for search engines, which index a site at its address: an outlined page without one
+            leaves it out. */}
+        {!(ctx.outlined && !theme.baseUrl) && <JsonLd head={head} compact={ctx.outlined} />}
       </head>
       <body>
-        <div class="loadbar" aria-hidden="true" />
+        {/* An outlined page's load bar comes with its navigator toggle (api-toggle). */}
+        {!ctx.outlined && <div class="loadbar" aria-hidden="true" />}
         {meta?.kind === "guide" && <div class="readbar" aria-hidden="true" />}
         {/* The not-found page is served at whatever URL was missing, so its skip link names no file. */}
         <a class="skip" href={meta?.kind === "notfound" ? "#content" : `${name}.html#content`}>Skip to content</a>
         <TopBar />
         <div class="layout">
           <Navigation />
-          <script dangerouslySetInnerHTML={{ __html: ctx.nav === "split" ? NAV_RESTORE : NAV_BOOT }} />
+          {/* An outlined page's assets/nav.js restores the navigator's place itself. */}
+          {!(ctx.outlined && hasTree(ctx.site)) && <script dangerouslySetInnerHTML={{ __html: ctx.nav === "split" || ctx.nav === "outline" ? NAV_RESTORE : NAV_BOOT }} />}
           <main id="content" class="content">
             <AgentNote formats={head.formats} />
             <PageTools crumbs={crumbs} heading={heading} canonical={head.canonical} title={title} />
@@ -398,11 +520,23 @@ export function Shell({ title, description, crumbs, heading, toc, jsonLd, meta, 
 
 /** For programs that read the page as text: where the other forms are. Not shown, not read aloud. */
 export function AgentNote({ formats }: { formats: Formats }) {
+  // An outlined page names its Markdown twin and the declaration index; the entry page, where a cold agent starts,
+  // also names llms.txt and the declaration contracts. llms.txt lists the rest.
+  const { outlined, page, site, outputs } = usePage();
+  const entry = !outlined || page === INDEX;
+  const example = exampleMember(site);
+  const index = outlined && indexPages(site).some(e => e.page === INDEX_ALL_PAGE)
+    ? `${rootOf(page)}${INDEX_ALL_PAGE}${outputsOf({ outputs }).markdown ? ".md" : ".html"}` : undefined;
   const parts = [
     formats.markdown && `Markdown: ${formats.markdown} .`,
-    formats.llms && `Index of every page (llms.txt): ${formats.llms} .`,
-    formats.full && `The whole reference in one Markdown file: ${formats.full} .`,
-    formats.model && `The API model as JSON (apidocs/1): ${formats.model} .`,
+    index && (index.endsWith(".md")
+      ? `Find a declaration by its name's first letter, with the address to cite: ${index.replace(/\.md$/, "")}/<LETTER>.md${example ? ` (${example.name}: ${example.letter}.md)` : ""} .`
+      : `Find a declaration (Type.member, with the address to cite): ${index} .`),
+    entry && outlined && site.packages.length > 0 && "A type's page is its package's directory and its name: org/example/Type.html, and Type.md beside it. One declaration: grep -A10 'id=." + (example?.name ?? "method") + "(' Type.md .",
+    entry && formats.llms && `Index of every page (llms.txt): ${formats.llms} .`,
+    !outlined && formats.full && `The whole reference in one Markdown file: ${formats.full} .`,
+    entry && formats.contracts && `Declaration contracts: ${formats.contracts} .`,
+    !outlined && formats.model && `The API model as JSON (apidocs/1): ${formats.model} .`,
   ].filter(Boolean);
   if (!parts.length) return null;
   return (
@@ -447,18 +581,21 @@ export function SearchField({ apiLabel = true }: { apiLabel?: boolean }) {
  * in what order its parts give way.
  */
 export function TopBar() {
-  const { site, theme, page } = usePage();
+  const { site, theme, page, outlined } = usePage();
   const variant = useVariant();
   const astro = variant.kind === "astro";
   const root = rootOf(page);
   const product = theme.productName ?? site.model.module.name;
   return (
     <header class="topbar" {...persistAttr(variant, "apidocs-topbar")}>
-      <input type="checkbox" id="apidocs-nav-toggle" class="nav-toggle visually-hidden" aria-label="Hide the navigator" aria-keyshortcuts="[" autocomplete="off" />
-      <script dangerouslySetInnerHTML={{ __html: NAV_STATE_BOOT }} />
-      <label class="nav-button" for="apidocs-nav-toggle" title="Show or hide the navigator ([)" aria-hidden="true">
-        <svg viewBox="0 0 16 16" width="16" height="16"><rect x="2" y="2.75" width="12" height="10.5" rx="2.25" /><path d="M6.25 2.75v10.5" /></svg>
-      </label>
+      {/* An outlined page names its script-only controls; assets/boot.js expands each as it is parsed (bootScript). */}
+      {outlined ? h("api-toggle", null) : <NavToggle state />}
+      {/* A library brand follows its company's mark, which leads to the company. */}
+      {theme.library && theme.company && (theme.company.mark || theme.company.logo?.light) && (
+        <a class="brand-company" href={theme.company.url ? hrefFor(page, theme.company.url) : relative(page, INDEX, ".html")} title={theme.company.name}>
+          <img class="brand-mark" src={`${root}assets/company-mark.svg`} alt={theme.company.name ?? ""} height={22} width={logoWidth(theme.company.mark ?? theme.company.logo!.light!, 22)} />
+        </a>
+      )}
       <a class="brand" href={theme.homeUrl ? hrefFor(page, theme.homeUrl) : relative(page, INDEX, ".html")}>
         {theme.logo?.light && (
           <>
@@ -472,12 +609,8 @@ export function TopBar() {
       <div class="topbar-tools">
         <SuiteSwitcher />
         {site.packages.length > 0 && <a class="search-fallback" href={`${relative(page, INDEX, ".html")}#all-types`}>All types</a>}
-        {astro ? <HoleMark name="search" /> : <SearchField apiLabel={site.packages.length > 0} />}
-        <button type="button" class="theme-switch" data-theme-switch data-js-only aria-label="Color theme: system">
-          {/* The drawn icon everywhere; a sun or a moon where the platform's emoji are good (data-emoji). */}
-          <span aria-hidden="true" class="theme-icon" />
-          <span aria-hidden="true" class="theme-emoji" />
-        </button>
+        {astro ? <HoleMark name="search" /> : outlined ? h("api-search", null) : <SearchField apiLabel={site.packages.length > 0} />}
+        {outlined ? h("api-theme", null) : <ThemeSwitch />}
       </div>
       {suites(theme, page).length > 0 && <script dangerouslySetInnerHTML={{ __html: SUITES_BOOT }} />}
     </header>
@@ -594,11 +727,13 @@ export function SuiteSwitcher() {
 
 /** The row above the page's title: where the page is, and its other forms. */
 export function PageTools({ crumbs, heading, canonical, title }: { crumbs: Crumb[]; heading?: string; canonical: string | undefined; title: string }) {
-  const { page } = usePage();
+  const { page, outlined } = usePage();
   return (
     <div class="page-tools">
       <Breadcrumbs crumbs={crumbs} heading={heading} />
-      <PageActions name={page.split("/").pop()!} root={rootOf(page)} canonical={canonical} title={title} />
+      {outlined
+        ? h("api-formats", { md: page.split("/").pop()! })
+        : <PageActions name={page.split("/").pop()!} root={rootOf(page)} canonical={canonical} title={title} />}
     </div>
   );
 }
@@ -610,17 +745,20 @@ export function Footer() {
   const root = rootOf(page);
   const name = page.split("/").pop()!;
   const has = outputsOf(ctx);
-  const forms = [
+  // An outlined page's forms are in its formats menu and, for agents, in its first lines (AgentNote); the footer
+  // keeps only the theme's own text and links, and is left out without them.
+  const forms = ctx.outlined ? [] : [
     has.markdown && <a href={`${name}.md`}>This page as Markdown</a>,
     has.llms && <a href={`${root}llms.txt`}>llms.txt</a>,
     has.model && <a href={`${root}api.json`}>api.json</a>,
   ].filter(Boolean);
+  if (ctx.outlined && !theme.footer && !(theme.links?.footer ?? []).length) return null;
   return (
     <footer class="footer">
       <p>
         {theme.footer && <span>{theme.footer} </span>}
         {forms.map((link, i) => <Fragment key={i}>{i > 0 && ", "}{link}</Fragment>)}
-        <span data-js-only>{forms.length > 0 && ", "}<button type="button" class="footer-keys" data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></span>
+        {!ctx.outlined && <span data-js-only>{forms.length > 0 && ", "}<button type="button" class="footer-keys" data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></span>}
       </p>
       {(theme.links?.footer ?? []).length > 0 && (
         <p class="footer-links">{theme.links!.footer!.map(link => <a key={link.url} href={hrefFor(page, link.url)}>{link.label}</a>)}</p>
@@ -629,8 +767,18 @@ export function Footer() {
   );
 }
 
+/**
+ * An icon the stylesheet draws (i.icon-<name> in apidocs.css), for an outlined page: the class names it, where a
+ * self-contained page draws the SVG. `cls` adds classes the stylesheet styles the drawn icon by.
+ */
+function Icon({ name, cls }: { name: "markdown" | "done" | "chevron" | "panel" | "java" | "kotlin"; cls?: string }) {
+  // Empty, so assistive technology has nothing to read in it.
+  return <i class={`icon icon-${name}${cls ? ` ${cls}` : ""}`} />;
+}
+
 /** The Markdown mark (Dustin Curtis's, public domain), in the text color. */
 export function MarkdownIcon() {
+  if (usePage().outlined) return <Icon name="markdown" />;
   return (
     <svg class="icon icon-markdown" viewBox="0 0 208 128" width="19" height="12" aria-hidden="true">
       <rect x="5" y="5" width="198" height="118" rx="14" fill="none" stroke="currentColor" stroke-width="10" />
@@ -651,6 +799,7 @@ export function languageName(language: string): string {
  */
 export function LanguageMark({ language, label }: { language: string; label?: boolean }) {
   const name = languageName(language);
+  const { outlined } = usePage();
   const art = language === "kotlin"
     ? <path d="M3 3h10L8 8l5 5H3z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
     : language === "java"
@@ -664,7 +813,7 @@ export function LanguageMark({ language, label }: { language: string; label?: bo
       : null;
   return (
     <span class="lang" data-lang={language} title={label ? undefined : name}>
-      {art && <svg class="icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">{art}</svg>}
+      {art && (outlined ? <Icon name={language as "java" | "kotlin"} /> : <svg class="icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">{art}</svg>)}
       {label ? <span>{name}</span> : <span class="visually-hidden">{name}</span>}
     </span>
   );
@@ -698,14 +847,14 @@ export function PageActions({ name, root, canonical, title }: { name: string; ro
       <button type="button" class="formats-main" data-copy-markdown={`${name}.md`} data-js-only data-served-only
         aria-label="Copy this page as Markdown" title="Copy this page as Markdown">
         <MarkdownIcon />
-        <svg class="icon formats-done" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        {ctx.outlined ? <Icon name="done" cls="formats-done" /> : <svg class="icon formats-done" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>}
       </button>
       <a class="formats-main" href={`${name}.md`} data-static-only aria-label="This page as Markdown" title="This page as Markdown">
         <MarkdownIcon />
       </a>
       <details class="formats-menu">
         <summary aria-label={theme.footer === false ? menuLabel : "Other formats of this page"} title={menuLabel}>
-          <svg class="icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          {ctx.outlined ? <Icon name="chevron" /> : <svg class="icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>}
         </summary>
         <ul class="formats-list">
           <li><a href={`${name}.md`}><code>{name.split("/").pop()}.md</code><small>this page as Markdown</small></a></li>
@@ -757,14 +906,17 @@ export function Breadcrumbs({ crumbs, heading }: { crumbs: Crumb[]; heading?: st
   if (crumbs.length < 2) return null;
   // The last crumb is this page. When the heading below says the same, the heading stands for it.
   const shown = heading !== undefined && crumbs.at(-1)!.label === heading ? crumbs.slice(0, -1) : crumbs;
+  // Crumbs that all name symbols (an API page's) are marked once, on the trail.
+  const symbols = shown.every(crumb => crumb.symbol);
+  const mark = (crumb: Crumb) => (crumb.symbol && !symbols ? "crumb-symbol" : undefined);
   return (
-    <nav class="crumbs" aria-label="Breadcrumbs">
+    <nav class={symbols ? "crumbs crumbs-symbols" : "crumbs"} aria-label="Breadcrumbs">
       <ol>
         {shown.map((crumb, i) => (
           <li key={i}>
             {crumb.page && i < crumbs.length - 1
-              ? <a class={crumb.symbol ? "crumb-symbol" : undefined} href={relative(page, crumb.page, ".html")}>{crumb.label}</a>
-              : <span class={crumb.symbol ? "crumb-symbol" : undefined} aria-current={i === crumbs.length - 1 ? "page" : undefined}>{crumb.label}</span>}
+              ? <a class={mark(crumb)} href={relative(page, crumb.page, ".html")}>{crumb.label}</a>
+              : <span class={mark(crumb)} aria-current={i === crumbs.length - 1 ? "page" : undefined}>{crumb.label}</span>}
           </li>
         ))}
       </ol>
@@ -777,19 +929,30 @@ export function sharedPrefix(names: string[]): string {
   const named = names.filter(Boolean);
   if (named.length === 0) return "";
   let parts = named[0]!.split(".");
-  if (named.length === 1) parts = parts.slice(0, -1);
   for (const name of named.slice(1)) {
     const other = name.split(".");
     let i = 0;
     while (i < parts.length && i < other.length && parts[i] === other[i]) i++;
     parts = parts.slice(0, i);
   }
-  // A package equal to the prefix would have an empty label: keep its last segment.
-  if (named.some(name => name === parts.join("."))) parts = parts.slice(0, -1);
+  // A package may equal the prefix (dev.app beside dev.app.spi): the heading still names the whole prefix, and that
+  // package's row shows its full name.
   return parts.join(".");
 }
 
 /** One letter per kind, as IDEs show them. Read with the row's title; hidden from assistive technology. */
+/** The letter each tone's tile shows unless a kind has its own (a Kotlin kind's), which the stylesheet also writes. */
+const TONE_LETTER: Record<string, string> = { class: "C", interface: "I", record: "R", enum: "E", annotation: "@", object: "O", exception: SYMBOLS.exception.utf };
+
+/**
+ * A type's kind glyph: an empty tile the stylesheet letters by its tone (i[data-tone]), with data-g only where the
+ * kind has a letter of its own. The letter is for the eye: assistive technology and readers of the text skip it.
+ */
+export function KindGlyph({ type, large }: { type: Type; large?: boolean }) {
+  const { letter, tone } = kindGlyph(type);
+  return <i class={large ? "glyph-large" : undefined} data-tone={tone} data-g={TONE_LETTER[tone] === letter ? undefined : letter} />;
+}
+
 export function kindGlyph(type: Type): { letter: string; tone: string } {
   if (type.kind === "class" && isThrowable(type)) return { letter: SYMBOLS.exception.utf, tone: "exception" };
   const specialized = kotlinKind(type);
@@ -813,11 +976,14 @@ export function kindGlyph(type: Type): { letter: string; tone: string } {
  * and truncates; its title carries the full name.
  */
 export function Navigation() {
-  const { site, theme, page, nav } = usePage();
+  const { site, theme, page, nav, outlined } = usePage();
   const sites = suites(theme, page);
-  const split = nav === "split" && (site.packages.length > 0 || site.guides.length > 0);
+  const build = buildPages(site.model);
+  const tree = site.packages.length > 0 || site.guides.length > 0;
+  const split = (nav === "split" || nav === "outline") && tree;
+  const outline = nav === "outline" && tree;
   return (
-    <nav class="sidebar" id="apidocs-nav" aria-label={site.packages.length ? "Packages and types" : "Guides"} {...persistAttr(useVariant(), "apidocs-nav")}>
+    <nav class="sidebar" id="apidocs-nav" aria-label={build.length ? "Documentation" : site.packages.length ? "Packages and types" : "Guides"} {...persistAttr(useVariant(), "apidocs-nav")}>
       {/* Shown only where the navigator is a drawer: there the top bar may have no room for the switcher. */}
       {sites.length > 0 && (
         <section class="nav-section nav-suites">
@@ -829,15 +995,19 @@ export function Navigation() {
           </ul>
         </section>
       )}
-      {(site.packages.length > 0 || site.guides.length > 0) && (
-        <div class="nav-filter" data-nav-filter data-js-only>
-          <label class="visually-hidden" for="apidocs-nav-filter">{site.packages.length ? "Filter packages, types and guides" : "Filter guides"}</label>
-          <input id="apidocs-nav-filter" type="search" placeholder="Filter" autocomplete="off" spellcheck={false} />
-          {/* Its icon follows data-action, drawn by the stylesheet. */}
-          <button type="button" class="nav-fold-all" data-nav-fold-all aria-label="Expand all" title="Expand all" data-action="expand" />
-        </div>
-      )}
-      <NavTree prune={split} />
+      {(site.packages.length > 0 || site.guides.length > 0) && (outlined ? h("api-filter", null) : <NavFilter />)}
+      {outline
+        // Without the script, the way to every package and type is the overview, which lists them.
+        ? <section class="nav-section" data-nav-filterable><a class="nav-row" href={relative(page, INDEX, ".html")}>{site.packages.length ? "All packages and types" : "All guides"}</a></section>
+        : <NavTree prune={split} />}
+      {build.length > 0 && <section class="nav-section">
+        <h2 class="nav-heading"><span>Build information</span></h2>
+        <ul class="nav-list">{build.map(item => <li class="nav-item" key={item}>
+          <a class="nav-row" href={relative(page, item, ".html")} aria-current={page === item ? "page" : undefined}>
+            <span class="nav-label">{BUILD_PAGES[item]}</span>
+          </a>
+        </li>)}</ul>
+      </section>}
       {/* The whole tree, shared by every page: it replaces the branches above, keeping which are open and current. */}
       {split && <script src={`${rootOf(page)}assets/${NAV_SCRIPT}`} />}
     </nav>
@@ -854,8 +1024,14 @@ export const NAV_SCRIPT = "nav.js";
  * the same in the whole tree. A classic script that assigns a global, as the search index is: a page opened from
  * file:// cannot fetch its neighbors.
  */
-export function navScript(tree: string): string {
-  return `window.apidocsNav=${JSON.stringify(tree).replace(/</g, "\\u003c")};\n${NAV_TOP}\n${NAV_HYDRATE}\n`;
+export function navScript(tree: string, outlined = false): string {
+  const tail = outlined ? `${NAV_RESTORE}\n` : "";
+  return `window.apidocsNav=${JSON.stringify(tree).replace(/</g, "\\u003c")};\n${NAV_TOP}\n${NAV_HYDRATE}\n${tail}`;
+}
+
+/** Whether the site has a navigator tree, and so an assets/nav.js. */
+export function hasTree(site: Site): boolean {
+  return site.packages.length > 0 || site.guides.length > 0;
 }
 
 const NAV_HYDRATE =
@@ -868,6 +1044,12 @@ const NAV_HYDRATE =
   'Array.prototype.forEach.call(old,function(s){' +
   'Array.prototype.forEach.call(s.querySelectorAll("a[aria-current],a[data-open]"),function(a){marks[k(a)]=a});' +
   'Array.prototype.forEach.call(s.querySelectorAll(".nav-branch[data-path]"),function(b){open[b.getAttribute("data-nav-key")]=1})});' +
+  // An outlined page has no tree of its own to copy marks from: its row is the one that leads to the page itself,
+  // and the branches holding it are its path.
+  'if(!Object.keys(marks).length){var here=location.href.replace(/[?#].*$/,""),hit=null;' +
+  'Array.prototype.forEach.call(d.querySelectorAll("a[href]"),function(a){if(!hit&&a.href.replace(/[?#].*$/,"")===here&&!a.closest(".nav-index"))hit=a});' +
+  'if(hit){hit.setAttribute("aria-current","page");for(var b=hit.closest(".nav-branch");b;b=b.parentElement&&b.parentElement.closest(".nav-branch")){' +
+  'open[b.getAttribute("data-nav-key")]=1;var row=b.querySelector(".nav-branch-row>a");if(row)row.setAttribute("data-open","")}}}' +
   'Array.prototype.forEach.call(d.querySelectorAll("a"),function(a){var m=marks[k(a)];if(!m)return;' +
   'if(m.hasAttribute("aria-current"))a.setAttribute("aria-current",m.getAttribute("aria-current"));if(m.hasAttribute("data-open"))a.setAttribute("data-open","")});' +
   'Array.prototype.forEach.call(d.querySelectorAll(".nav-branch"),function(b){if(!open[b.getAttribute("data-nav-key")])return;' +
@@ -890,6 +1072,8 @@ export function NavTree({ shared = false, prune = false }: { shared?: boolean; p
   const current = here === undefined ? undefined : currentType(site.types, here);
   const currentPkg = current ? site.types.get(current.id)!.pkg : site.packages.find(pkg => packagePage(pkg) === here);
   const prefix = sharedPrefix(site.packages.map(pkg => pkg.name));
+  // The package named by the prefix, when there is one: the tree's root (dev.app, beside dev.app.spi).
+  const root = prefix ? site.packages.find(pkg => pkg.name === prefix) : undefined;
   const chain = new Set<string>();
   for (let t: Type | undefined = current; t; t = t.enclosing ? site.types.get(t.enclosing)?.type : undefined) chain.add(t.id);
   const guides = guideNav(site, page);
@@ -937,8 +1121,12 @@ export function NavTree({ shared = false, prune = false }: { shared?: boolean; p
         <section class="nav-section nav-packages" data-nav-filterable>
           <h2 class="nav-heading nav-module">
             {/* The packages below show only what follows their shared prefix (".api"), so the heading shows that prefix,
-                which they continue; without one, the module's name. Either way it leads to the module's overview. */}
-            <a href={overview} aria-current={here === INDEX ? "page" : undefined} title={`${site.model.module.name}: overview`}>{prefix || site.model.module.name}</a>
+                which they continue; without one, the module's name. A package that is the prefix itself is the tree's
+                root: the heading is that package, leading to its page, and its types are the tree's top level. Else
+                the heading leads to the module's overview. */}
+            {root
+              ? <a href={relative(page, packagePage(root), ".html")} aria-current={packagePage(root) === here ? "page" : undefined} title={root.name}>{prefix}</a>
+              : <a href={overview} aria-current={here === INDEX ? "page" : undefined} title={`${site.model.module.name}: overview`}>{prefix || site.model.module.name}</a>}
             {indexes.length > 0 && (
               <span class="nav-index">
                 {indexes.map(entry => <a key={entry.page} href={entry.href} aria-current={entry.current ? "page" : undefined}>{entry.label}</a>)}
@@ -946,19 +1134,21 @@ export function NavTree({ shared = false, prune = false }: { shared?: boolean; p
             )}
           </h2>
           <ul class="nav-list nav-tree">
-            {site.packages.map(pkg => {
+            {/* The root's subpackages, then its types, as a folder lists folders before files. */}
+            {[...site.packages.filter(pkg => pkg !== root), ...(root ? [root] : [])].map(pkg => {
               const tops = sortedTypes((pkg.types ?? []).filter(t => !t.enclosing));
               const types = <NavTypes types={tops} pkg={pkg} chain={chain} page={page} here={here} prune={prune} />;
-              if (single) return <li key={pkg.id} class="nav-item nav-children-wrap">{types}</li>;
+              if (single || pkg === root) return prune && pkg !== currentPkg ? null : <li key={pkg.id} class="nav-item nav-children-wrap">{types}</li>;
               // The page's own copy keeps only the page's package: the overview, which the heading links, lists the rest.
               if (prune && pkg !== currentPkg) return null;
-              const label = pkg.name ? (prefix ? pkg.name.slice(prefix.length + 1) : pkg.name) : "(default package)";
+              const rooted = !!prefix;
+              const label = pkg.name ? (rooted ? pkg.name.slice(prefix.length + 1) : pkg.name) : "(default package)";
               return (
                 <NavBranch key={pkg.id} id={`p:${pkg.id}`} open={pkg === currentPkg} prune={prune} label={pkg.name || label} empty={tops.length === 0}
                   row={
                     <a class="nav-row nav-package" href={relative(page, packagePage(pkg), ".html")} title={pkg.name}
                       aria-current={packagePage(pkg) === here ? "page" : undefined} data-open={pkg === currentPkg ? "" : undefined}>
-                      <span class="nav-label">{prefix && <span class="nav-dot" aria-hidden="true">.</span>}{label}</span>
+                      <span class="nav-label">{rooted && <span class="nav-dot" aria-hidden="true">.</span>}{label}</span>
                       {tops.length > 0 && <span class="nav-count">{tops.length}</span>}
                     </a>
                   }>
@@ -1036,7 +1226,7 @@ function NavTypes({ types, pkg, chain, page, here, prune, depth = 0 }: { types: 
         const row = (
           <a class="nav-row nav-type" href={relative(page, target, ".html")} title={`${type.name} (${type.kind})`}
             aria-current={target === here ? "page" : undefined} data-open={chain.has(type.id) ? "" : undefined}>
-            <span class="glyph" data-tone={glyph.tone} aria-hidden="true">{glyph.letter}</span>
+            <KindGlyph type={type} />
             {/* A nested type reads as a member of its enclosing type's name: ".Inner" under "Outer". */}
             <span class="nav-label">{depth > 0 && <span class="nav-dot" aria-hidden="true">.</span>}{simple}</span>
             {mixed && <LanguageMark language={type.language} />}

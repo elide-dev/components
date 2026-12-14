@@ -156,14 +156,14 @@ describe("the persisted top bar and navigator", () => {
     await page.context().close();
   });
 
-  test("the navigator's index links and module heading follow the page", async () => {
+  test("the navigator's index links and root package heading follow the page", async () => {
     const { page } = await open(TYPE);
     expect(await page.locator('.nav-module [aria-current="page"]').count()).toBe(0);
     await follow(page, '.nav-index a[href="/java/2.0/index-all"]');
     expect(await page.locator('.nav-index [aria-current="page"]').getAttribute("href")).toBe("/java/2.0/index-all");
     expect(await page.locator('.sidebar [aria-current="page"]').count()).toBe(1);
-    // The module's heading is its overview.
-    await follow(page, '.nav-module > a[href="/java/2.0/"]');
+    // The shared prefix names an actual package, so the heading leads to its overview.
+    await follow(page, '.nav-module > a[href="/java/2.0/com/example/geo/"]');
     expect(await page.locator('.nav-module > a').getAttribute("aria-current")).toBe("page");
     expect(await page.locator('.sidebar [aria-current="page"]').count()).toBe(1);
     await page.context().close();
@@ -206,11 +206,14 @@ describe("the persisted top bar and navigator", () => {
   });
 
   test("opening a guide group preserves saved folds and distinguishes focus on its first child", async () => {
-    const { page } = await open(TYPE);
+    // A nested type opens its enclosing branch, giving us a mix of open and folded rows to restore.
+    const { page } = await open("/java/2.0/com/example/geo/Shapes.Builder.Option");
     const nav = page.locator(".sidebar");
     const foldedKeys = () => nav.locator(".nav-branch[data-folded]").evaluateAll(rows => rows.map(row => row.getAttribute("data-nav-key")));
     const saved = await foldedKeys();
+    expect(saved.length).toBeGreaterThan(0);
     const button = nav.locator("[data-nav-fold-all]");
+    expect(await button.getAttribute("aria-label")).toBe("Collapse all");
     await button.click();
     const group = nav.locator('[data-nav-key="g:Advanced"]');
     const heading = group.locator(".nav-group-row");
@@ -544,7 +547,7 @@ describe("metadata", () => {
         meta: [...head.matchAll(/<meta (?:name|property)="(description|keywords|generator|apidocs:[a-z]+|og:[a-z_]+|twitter:card)" content="([^"]*)"\/?>/g)].map(m => [m[1], m[1] === "og:url" ? map(m[2]!) : m[1] === "og:image" ? "(the social image)" : m[2]]),
         links: [...head.matchAll(/<link rel="(canonical|alternate|index)"[^>]*? href="([^"]*)"/g)].map(m => [m[1], map(m[2]!)]),
         // The social image is the app's bundled file, not the static site's assets/social/.
-        jsonLd: JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(head)![1]!, (key, value) => (key === "url" && /\.png$/.test(value) ? "(the social image)" : ["url", "item", "contentUrl"].includes(key) ? map(value) : value)),
+        jsonLd: JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(head)![1]!, (key, value) => (key === "url" && /\.png$/.test(value) ? "(the social image)" : ["url", "item", "contentUrl"].includes(key) ? map(value) : value)),
       };
     };
     expect(metadata(served, u => u)).toEqual(metadata(staticHtml, u => mapUrl(u, ctx)));

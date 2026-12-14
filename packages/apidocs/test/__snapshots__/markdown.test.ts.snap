@@ -14,7 +14,7 @@ version: "1.0"
 
 [fixture](../../index.md) › [fixture.java](index.md) · Every page: [llms.txt](../../llms.txt)
 
-Class in [\`fixture.java\`](index.md). Since 1.0. Null-marked: types are non-null unless annotated.
+Class in [\`fixture.java\`](index.md). Since 1.0. Reference types generally default to non-null in this null-marked scope.
 
 \`\`\`java
 public final class Geometry
@@ -68,146 +68,49 @@ Text with an entity — a superscript kept as raw markup, a line
 
 ## Fields
 
-<a id="PRECISION"></a>
-
 ### PRECISION
-
-\`\`\`java
-public static final int PRECISION
-\`\`\`
-
-The default number of significant digits: \`6\`.
-
-Constant value: \`6\`
-
-<a id="NAME"></a>
+<a id="PRECISION"></a>\`public static final int PRECISION\`. The default number of significant digits: \`6\`. Cite: \`fixture/java/Geometry.html#PRECISION\`
+Constant value: \`6\`.
 
 ### NAME
-
-\`\`\`java
-public static final String NAME
-\`\`\`
-
-The library's name, [\`"fixture"\`](Geometry.md#NAME), as tools report it.
-
-Constant value: \`"fixture"\`
+<a id="NAME"></a>\`public static final String NAME\`. The library's name, \`"fixture"\`, as tools report it. Cite: \`fixture/java/Geometry.html#NAME\`
+Constant value: \`"fixture"\`.
 
 ## Methods
 
-<a id="largest(java.util.Collection)"></a>
-
 ### largest(Collection)
-
-\`\`\`java
-public static <T extends Shape & Comparable<? super T>> T largest(Collection<? extends T> shapes)
-\`\`\`
-
-Returns the largest shape.
-
-**Type parameters**
-
-- \`<T>\`: the shape type
-
-**Parameters**
-
-- \`shapes\` [\`Collection\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collection.html)\`<? extends T>\` (non-null): the shapes; not empty
-
-**Returns** \`T\`: the largest of \`shapes\`
-
-**Throws**
-
-- [\`NoSuchElementException\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/NoSuchElementException.html) (unchecked): if \`shapes\` is empty
-
-> **Implementation requirements**
->
-> Compares with [\`Comparable.compareTo(Object)\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html#compareTo%28T%29), keeping the first of equal shapes.
-
-<a id="totalArea(fixture.java.Shape...)"></a>
+<a id="largest(java.util.Collection)"></a>\`public static <T extends Shape & Comparable<? super T>> T largest(Collection<? extends T> shapes)\`. Returns the largest shape. Cite: \`fixture/java/Geometry.html#largest(java.util.Collection)\`
+Type parameters: \`<T>\`: the shape type.
+Parameters: \`shapes\` \`Collection<? extends T>\` (non-null): the shapes; not empty.
+Returns \`T\`: the largest of \`shapes\`.
+Throws: \`NoSuchElementException\` (unchecked): if \`shapes\` is empty.
+Implementation requirements: Compares with [\`Comparable.compareTo(Object)\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Comparable.html#compareTo%28T%29), keeping the first of equal shapes.
 
 ### totalArea(Shape...)
-
-\`\`\`java
-@Measured(precision = 6)
-public static double totalArea(Shape... shapes)
-\`\`\`
-
-\`fixture · fixture.java.Geometry#totalArea(fixture.java.Shape...)\` \`@Measured · fixture.java.Measured\`
-
-Sums the shapes' areas.
-
-**Parameters**
-
-- \`shapes\` [\`Shape\`](Shape.md)\`...\` (non-null): the shapes
-
-**Returns** \`double\`: the total area in square meters; \`0\` for no shapes
-
-<a id="parse(java.lang.String)"></a>
+<a id="totalArea(fixture.java.Shape...)"></a>\`@Measured(precision = 6) public static double totalArea(Shape... shapes)\`. \`fixture · fixture.java.Geometry#totalArea(fixture.java.Shape...)\` \`@Measured · fixture.java.Measured\` Sums the shapes' areas. Cite: \`fixture/java/Geometry.html#totalArea(fixture.java.Shape...)\`
+Parameters: \`shapes\` \`Shape...\` (non-null): the shapes.
+Returns \`double\`: the total area in square meters; \`0\` for no shapes.
 
 ### parse(String)
-
-\`\`\`java
-public static Shape parse(String text) throws IOException, ParseException
-\`\`\`
-
-Parses a shape from its text form, such as \`circle 2.5\`.
-
-**Parameters**
-
-- \`text\` [\`String\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html) (non-null): the text form
-
-**Returns** [\`Shape\`](Shape.md) (non-null): the shape
-
-**Throws**
-
-- [\`IOException\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html): if the text names a file that cannot be read
-- [\`IllegalStateException\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalStateException.html) (unchecked): if the parser was closed
-- [\`ParseException\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/ParseException.html): No description.
-
-> **API note**
->
-> The text form is not stable across releases; store shapes some other way.
-
-<a id="sum(java.util.List)"></a>
+<a id="parse(java.lang.String)"></a>\`public static Shape parse(String text) throws IOException, ParseException\`. Parses a shape from its text form, such as \`circle 2.5\`. Cite: \`fixture/java/Geometry.html#parse(java.lang.String)\`
+Parameters: \`text\` \`String\` (non-null): the text form.
+Returns \`Shape\` (non-null): the shape.
+Throws: \`IOException\`: if the text names a file that cannot be read.
+\`IllegalStateException\` (unchecked): if the parser was closed.
+API note: The text form is not stable across releases; store shapes some other way.
 
 ### sum(List)
-
-\`\`\`java
-@Deprecated(since = "1.1", forRemoval = true)
-public static double sum(List<Shape> shapes)
-\`\`\`
-
-\`fixture · fixture.java.Geometry#sum(java.util.List)\` \`@Deprecated · java.lang.Deprecated\`
-
-> **Deprecated for removal since 1.1.**
->
-> Use [\`totalArea(Shape...)\`](Geometry.md#totalArea%28fixture.java.Shape...%29), which takes any number of shapes.
-
+<a id="sum(java.util.List)"></a>\`@Deprecated(since = "1.1", forRemoval = true) public static double sum(List<Shape> shapes)\`. \`fixture · fixture.java.Geometry#sum(java.util.List)\` \`@Deprecated · java.lang.Deprecated\` Deprecated for removal since 1.1. Cite: \`fixture/java/Geometry.html#sum(java.util.List)\`
+Use \`totalArea(Shape...)\`, which takes any number of shapes.
 Sums the areas of a list of shapes.
-
-**Parameters**
-
-- \`shapes\` [\`List\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)\`<\`[\`Shape\`](Shape.md)\`>\` (non-null): the shapes
-
-**Returns** \`double\`: the total area
-
-<a id="find(java.util.Map,java.lang.String)"></a>
+Parameters: \`shapes\` \`List<Shape>\` (non-null): the shapes.
+Returns \`double\`: the total area.
 
 ### find(Map, String)
-
-\`\`\`java
-public static @Nullable Shape find(Map<String, ? extends Shape> shapes, String name)
-\`\`\`
-
-\`fixture · fixture.java.Geometry#find(java.util.Map,java.lang.String)\` \`@Nullable · org.jspecify.annotations.Nullable\` Since 1.1.
-
-Finds a shape by name.
-
-**Parameters**
-
-- \`shapes\` [\`Map\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html)\`<\`[\`String\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html)\`, ? extends \`[\`Shape\`](Shape.md)\`>\` (non-null): shapes by name
-- \`name\` [\`String\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html) (non-null): the name to look up
-
-**Returns** [\`@Nullable\`](https://jspecify.dev/docs/api/org/jspecify/annotations/Nullable.html)\` \`[\`Shape\`](Shape.md) (nullable): the shape, or \`null\` when there is none
+<a id="find(java.util.Map,java.lang.String)"></a>\`public static @Nullable Shape find(Map<String, ? extends Shape> shapes, String name)\`. Since 1.1. \`fixture · fixture.java.Geometry#find(java.util.Map,java.lang.String)\` \`@Nullable · org.jspecify.annotations.Nullable\` Finds a shape by name. Cite: \`fixture/java/Geometry.html#find(java.util.Map,java.lang.String)\`
+Parameters: \`shapes\` \`Map<String, ? extends Shape>\` (non-null): shapes by name.
+\`name\` \`String\` (non-null): the name to look up.
+Returns \`@Nullable Shape\` (nullable): the shape, or \`null\` when there is none.
 
 ## Inherited members
 
@@ -229,7 +132,7 @@ version: "1.0"
 
 [fixture](../../index.md) › [fixture.java](index.md) · Every page: [llms.txt](../../llms.txt)
 
-Record in [\`fixture.java\`](index.md). Since 1.0. Null-marked: types are non-null unless annotated.
+Record in [\`fixture.java\`](index.md). Since 1.0. Reference types generally default to non-null in this null-marked scope.
 
 \`\`\`java
 public record Circle(double radius, @Nullable String label) implements Shape
@@ -248,162 +151,53 @@ A circle.
 
 ## Constructors
 
-<a id="&lt;init&gt;(double,java.lang.String)"></a>
-
 ### Circle(double, String)
-
-\`\`\`java
-public Circle(double radius, @Nullable String label)
-\`\`\`
-
-\`fixture · fixture.java.Circle#<init>(double,java.lang.String)\` \`@Nullable · org.jspecify.annotations.Nullable\`
-
-Checks the radius.
-
-**Parameters**
-
-- \`radius\` \`double\`: the radius in meters; not negative
-- \`label\` [\`@Nullable\`](https://jspecify.dev/docs/api/org/jspecify/annotations/Nullable.html)\` \`[\`String\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html) (nullable): an optional label
-
-**Throws**
-
-- [\`IllegalArgumentException\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html) (unchecked): if \`radius\` is negative
+<a id="&lt;init&gt;(double,java.lang.String)"></a>\`public Circle(double radius, @Nullable String label)\`. \`fixture · fixture.java.Circle#<init>(double,java.lang.String)\` \`@Nullable · org.jspecify.annotations.Nullable\` Checks the radius. Cite: \`fixture/java/Circle.html#<init>(double,java.lang.String)\`
+Parameters: \`radius\` \`double\`: the radius in meters; not negative.
+\`label\` \`@Nullable String\` (nullable): an optional label.
+Throws: \`IllegalArgumentException\` (unchecked): if \`radius\` is negative.
 
 ## Methods
 
-<a id="of(double)"></a>
-
 ### of(double)
-
-\`\`\`java
-public static Circle of(double radius)
-\`\`\`
-
-Creates an unlabeled circle.
-
-**Parameters**
-
-- \`radius\` \`double\`: the radius in meters
-
-**Returns** [\`Circle\`](Circle.md) (non-null): the circle
-
-<a id="area()"></a>
+<a id="of(double)"></a>\`public static Circle of(double radius)\`. Creates an unlabeled circle. Cite: \`fixture/java/Circle.html#of(double)\`
+Parameters: \`radius\` \`double\`: the radius in meters.
+Returns \`Circle\` (non-null): the circle.
 
 ### area()
-
-\`\`\`java
-public double area()
-\`\`\`
-
-The shape's area. For a circle this is \`π r²\`.
-
-**Returns** \`double\`: the area in square meters, never negative
-
-Overrides [\`area()\`](Shape.md#area%28%29).
-
-<a id="name()"></a>
+<a id="area()"></a>\`public double area()\`. The shape's area. Cite: \`fixture/java/Circle.html#area()\`
+For a circle this is \`π r²\`.
+Returns \`double\`: the area in square meters, never negative.
+Overrides \`area()\`.
 
 ### name()
-
-\`\`\`java
-public @Nullable String name()
-\`\`\`
-
-\`fixture · fixture.java.Circle#name()\` \`@Nullable · org.jspecify.annotations.Nullable\`
-
-Returns the shape's name, or \`null\` for an anonymous shape.
-
-Description copied from [\`name()\`](Shape.md#name%28%29).
-
-**Returns** [\`@Nullable\`](https://jspecify.dev/docs/api/org/jspecify/annotations/Nullable.html)\` \`[\`String\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html) (nullable): the shape's name, or \`null\` for an anonymous shape
-
-Overrides [\`name()\`](Shape.md#name%28%29).
-
-<a id="accept(fixture.java.Shape.Visitor)"></a>
+<a id="name()"></a>\`public @Nullable String name()\`. \`fixture · fixture.java.Circle#name()\` \`@Nullable · org.jspecify.annotations.Nullable\` Returns the shape's name, or \`null\` for an anonymous shape. Cite: \`fixture/java/Circle.html#name()\`
+Description copied from \`name()\`.
+Returns \`@Nullable String\` (nullable): the shape's name, or \`null\` for an anonymous shape.
+Overrides \`name()\`.
 
 ### accept(Shape.Visitor)
-
-\`\`\`java
-public <R> R accept(Shape.Visitor<R> visitor)
-\`\`\`
-
-Calls the visitor's method for this shape's kind.
-
-Description copied from [\`accept()\`](Shape.md#accept%28fixture.java.Shape.Visitor%29).
-
-**Type parameters**
-
-- \`<R>\`: the visitor's result type
-
-**Parameters**
-
-- \`visitor\` [\`Shape.Visitor\`](Shape.Visitor.md)\`<R>\` (non-null): the visitor
-
-**Returns** \`R\`: what the visitor returned
-
-Overrides [\`accept()\`](Shape.md#accept%28fixture.java.Shape.Visitor%29).
-
-<a id="toString()"></a>
+<a id="accept(fixture.java.Shape.Visitor)"></a>\`public <R> R accept(Shape.Visitor<R> visitor)\`. Calls the visitor's method for this shape's kind. Cite: \`fixture/java/Circle.html#accept(fixture.java.Shape.Visitor)\`
+Description copied from \`accept()\`.
+Type parameters: \`<R>\`: the visitor's result type.
+Parameters: \`visitor\` \`Shape.Visitor<R>\` (non-null): the visitor.
+Returns \`R\`: what the visitor returned.
+Overrides \`accept()\`.
 
 ### toString()
-
-\`\`\`java
-public final String toString()
-\`\`\`
-
-**Returns** [\`String\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html) (non-null): No description.
-
-Overrides [\`toString()\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html#toString%28%29).
-
-<a id="hashCode()"></a>
+<a id="toString()"></a>\`public final String toString()\`. Overrides \`toString()\`. Cite: \`fixture/java/Circle.html#toString()\`
 
 ### hashCode()
-
-\`\`\`java
-public final int hashCode()
-\`\`\`
-
-**Returns** \`int\`: No description.
-
-Overrides [\`hashCode()\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html#hashCode%28%29).
-
-<a id="equals(java.lang.Object)"></a>
+<a id="hashCode()"></a>\`public final int hashCode()\`. Overrides \`hashCode()\`. Cite: \`fixture/java/Circle.html#hashCode()\`
 
 ### equals(Object)
-
-\`\`\`java
-public final boolean equals(Object o)
-\`\`\`
-
-**Parameters**
-
-- \`o\` [\`Object\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html) (non-null): No description.
-
-**Returns** \`boolean\`: No description.
-
-Overrides [\`equals(java.lang.Object)\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html#equals%28java.lang.Object%29).
-
-<a id="radius()"></a>
+<a id="equals(java.lang.Object)"></a>\`public final boolean equals(Object o)\`. Overrides \`equals(java.lang.Object)\`. Cite: \`fixture/java/Circle.html#equals(java.lang.Object)\`
 
 ### radius()
-
-\`\`\`java
-public double radius()
-\`\`\`
-
-**Returns** \`double\`: No description.
-
-<a id="label()"></a>
+<a id="radius()"></a>\`public double radius()\`. Cite: \`fixture/java/Circle.html#radius()\`
 
 ### label()
-
-\`\`\`java
-public @Nullable String label()
-\`\`\`
-
-\`fixture · fixture.java.Circle#label()\` \`@Nullable · org.jspecify.annotations.Nullable\`
-
-**Returns** [\`@Nullable\`](https://jspecify.dev/docs/api/org/jspecify/annotations/Nullable.html)\` \`[\`String\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html) (nullable): No description.
+<a id="label()"></a>\`public @Nullable String label()\`. \`fixture · fixture.java.Circle#label()\` \`@Nullable · org.jspecify.annotations.Nullable\` Cite: \`fixture/java/Circle.html#label()\`
 
 ## Inherited members
 
@@ -444,80 +238,30 @@ Reads shapes in their [text form](../Geometry.md#parse%28java.lang.String%29), o
 
 ## Methods
 
-<a id="read(java.io.InputStream)"></a>
-
 ### read(InputStream)
-
-\`\`\`java
-public static List<Shape> read(InputStream in) throws IOException, GeometryException
-\`\`\`
-
-Reads every shape from a stream of UTF-8 text.
-
-**Parameters**
-
-- \`in\` [\`InputStream\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InputStream.html): the stream; not closed
-
-**Returns** [\`List\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)\`<\`[\`Shape\`](../Shape.md)\`>\`: the shapes, in order
-
-**Throws**
-
-- [\`IOException\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html): if reading fails
-- [\`GeometryException\`](../GeometryException.md): if a line describes an impossible shape
-
-<a id="read(java.io.Reader,java.nio.charset.Charset)"></a>
+<a id="read(java.io.InputStream)"></a>\`public static List<Shape> read(InputStream in) throws IOException, GeometryException\`. Reads every shape from a stream of UTF-8 text. Cite: \`fixture/java/io/ShapeReader.html#read(java.io.InputStream)\`
+Parameters: \`in\` \`InputStream\`: the stream; not closed.
+Returns \`List<Shape>\`: the shapes, in order.
+Throws: \`IOException\`: if reading fails.
+\`GeometryException\`: if a line describes an impossible shape.
 
 ### read(Reader, Charset)
-
-\`\`\`java
-public static List<Shape> read(Reader reader, Charset charset) throws IOException, GeometryException
-\`\`\`
-
-Reads every shape from a reader.
-
-**Parameters**
-
-- \`reader\` [\`Reader\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Reader.html): the reader; not closed
-- \`charset\` [\`Charset\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/charset/Charset.html): the charset the text was decoded from, for error messages
-
-**Returns** [\`List\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)\`<\`[\`Shape\`](../Shape.md)\`>\`: the shapes, in order
-
-**Throws**
-
-- [\`IOException\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html): if reading fails
-- [\`GeometryException\`](../GeometryException.md): if a line describes an impossible shape
-
-<a id="open(java.io.Reader)"></a>
+<a id="read(java.io.Reader,java.nio.charset.Charset)"></a>\`public static List<Shape> read(Reader reader, Charset charset) throws IOException, GeometryException\`. Reads every shape from a reader. Cite: \`fixture/java/io/ShapeReader.html#read(java.io.Reader,java.nio.charset.Charset)\`
+Parameters: \`reader\` \`Reader\`: the reader; not closed.
+\`charset\` \`Charset\`: the charset the text was decoded from, for error messages.
+Returns \`List<Shape>\`: the shapes, in order.
+Throws: \`IOException\`: if reading fails.
+\`GeometryException\`: if a line describes an impossible shape.
 
 ### open(Reader)
-
-\`\`\`java
-public static ShapeReader open(Reader reader)
-\`\`\`
-
-Opens a reader.
-
-**Parameters**
-
-- \`reader\` [\`Reader\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Reader.html): the reader to read from
-
-**Returns** [\`ShapeReader\`](ShapeReader.md): the shape reader; close it to close \`reader\`
-
-<a id="close()"></a>
+<a id="open(java.io.Reader)"></a>\`public static ShapeReader open(Reader reader)\`. Opens a reader. Cite: \`fixture/java/io/ShapeReader.html#open(java.io.Reader)\`
+Parameters: \`reader\` \`Reader\`: the reader to read from.
+Returns \`ShapeReader\`: the shape reader; close it to close \`reader\`.
 
 ### close()
-
-\`\`\`java
-public void close() throws IOException
-\`\`\`
-
-Closes the underlying reader.
-
-**Throws**
-
-- [\`IOException\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html): if closing the reader fails
-
-Overrides [\`close()\`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AutoCloseable.html#close%28%29).
+<a id="close()"></a>\`public void close() throws IOException\`. Closes the underlying reader. Cite: \`fixture/java/io/ShapeReader.html#close()\`
+Throws: \`IOException\`: if closing the reader fails.
+Overrides \`close()\`.
 
 ## Inherited members
 
@@ -590,25 +334,25 @@ Use this API reference when you write, read or review code that uses fixture 1.0
 ## Pages
 
 - [Package fixture.java](fixture/java/index.md): Shapes, units and measurements: a fixture that exercises every declaration kind and documentation construct the API model represents.
-- [AbstractCanvas (abstract class in fixture.java)](fixture/java/AbstractCanvas.md): A canvas that counts what it draws.
-- [Box (class in fixture.java)](fixture/java/Box.md): A mutable holder for one comparable value.
-- [Canvas (interface in fixture.java)](fixture/java/Canvas.md): Somewhere to draw shapes.
-- [Canvas.Layer (interface in fixture.java)](fixture/java/Canvas.Layer.md): One layer of a canvas.
-- [Canvas.Layer.Kind (enum class in fixture.java)](fixture/java/Canvas.Layer.Kind.md): What a layer holds.
-- [Circle (record in fixture.java)](fixture/java/Circle.md): A circle.
-- [Geometry (class in fixture.java)](fixture/java/Geometry.md): Operations on shapes.
-- [Geometry.Legacy (class in fixture.java)](fixture/java/Geometry.Legacy.md): Methods from before null markings; their nullness is unspecified.
-- [GeometryException (exception in fixture.java)](fixture/java/GeometryException.md): A shape that cannot exist, such as a triangle whose sides violate the triangle inequality.
-- [Measured (annotation interface in fixture.java)](fixture/java/Measured.md): Marks a declaration whose values are lengths, and in which unit.
-- [Polygon (class in fixture.java)](fixture/java/Polygon.md): A regular polygon.
-- [Polygon.Builder (class in fixture.java)](fixture/java/Polygon.Builder.md): Builds a polygon one side at a time.
-- [Polygon.Edge (class in fixture.java)](fixture/java/Polygon.Edge.md): One edge of this polygon: an inner class, bound to its polygon.
-- [Rect (class in fixture.java)](fixture/java/Rect.md): An axis-aligned rectangle.
-- [Shape (sealed interface in fixture.java)](fixture/java/Shape.md): A closed plane figure.
-- [Shape.Visitor (interface in fixture.java)](fixture/java/Shape.Visitor.md): Operations over each kind of shape.
-- [Units (enum class in fixture.java)](fixture/java/Units.md): Units of length.
+- [AbstractCanvas (abstract class in fixture.java)](fixture/java/AbstractCanvas.md): A canvas that counts what it draws. draw(Shape, Canvas.Layer): Draws a shape on a layer. drawn(): The number of shapes drawn so far. Returns: the count
+- [Box (class in fixture.java)](fixture/java/Box.md): A mutable holder for one comparable value. value: The value, or null when the box is empty. Box(T): Creates a box. map(Function): Applies a function to the value. Returns: a box holding the function's result Throws: NullPointerException - if the box is empty present(): Returns whether the box holds a value. Returns: whether the box holds a value compareTo(Box): Compares the value with another box's. Returns: the comparison, as Comparable.compareTo(Object) defines it
+- [Canvas (interface in fixture.java)](fixture/java/Canvas.md): Somewhere to draw shapes. MAX_LAYERS: The largest layer index a canvas supports. draw(Shape, Canvas.Layer): Draws a shape on a layer. Throws: IllegalArgumentException - if layer is out of range clear(): Clears every layer. empty(): A canvas that ignores everything drawn on it. Returns: the canvas
+- [Canvas.Layer (interface in fixture.java)](fixture/java/Canvas.Layer.md): One layer of a canvas. index(): The layer's index. Returns: the index, from zero to Canvas.MAX_LAYERS kind(): What a layer holds. Returns: the kind
+- [Canvas.Layer.Kind (enum class in fixture.java)](fixture/java/Canvas.Layer.Kind.md): What a layer holds. BACKGROUND: Background fills. SHAPES: Shapes.
+- [Circle (record in fixture.java)](fixture/java/Circle.md): A circle. radius: the radius in meters; not negative label: an optional label Circle(double, String): Checks the radius. Throws: IllegalArgumentException - if radius is negative of(double): Creates an unlabeled circle. Returns: the circle area(): The shape's area. Returns: the area in square meters, never negative name(): Returns the shape's name, or null for an anonymous shape. Returns: the shape's name, or null for an anonymous shape accept(Shape.Visitor): Calls the visitor's method for this shape's kind. Returns: what the visitor returned
+- [Geometry (class in fixture.java)](fixture/java/Geometry.md): Operations on shapes. PRECISION: The default number of significant digits: 6. NAME: The library's name, "fixture", as tools report it. largest(Collection): Returns the largest shape. Returns: the largest of shapes Throws: NoSuchElementException - if shapes is empty totalArea(Shape...): Sums the shapes' areas. Returns: the total area in square meters; 0 for no shapes parse(String): Parses a shape from its text form, such as circle 2.5. Returns: the shape Throws: IOException - if the text names a file that cannot be read Throws: IllegalStateException - if the parser was closed Throws: sum(List): Deprecated. Use total
+- [Geometry.Legacy (class in fixture.java)](fixture/java/Geometry.Legacy.md): Methods from before null markings; their nullness is unspecified. nameOf(Shape): Returns the name, possibly null. Returns: its name
+- [GeometryException (exception in fixture.java)](fixture/java/GeometryException.md): A shape that cannot exist, such as a triangle whose sides violate the triangle inequality. GeometryException(String): Creates an exception. GeometryException(String, Throwable): Creates an exception with a cause.
+- [Measured (annotation interface in fixture.java)](fixture/java/Measured.md): Marks a declaration whose values are lengths, and in which unit. unit(): The unit of the values. Returns: the unit precision(): Significant digits. Returns: the number of digits tags(): Free-form tags. Returns: the tags
+- [Polygon (class in fixture.java)](fixture/java/Polygon.md): A regular polygon. Polygon(double...): Creates a polygon from its sides. Throws: IllegalArgumentException - if there are fewer than three sides area(): The area of a regular polygon with these sides' mean length. Returns: the area in square meters accept(Shape.Visitor): Calls the visitor's method for this shape's kind. Returns: what the visitor returned
+- [Polygon.Builder (class in fixture.java)](fixture/java/Polygon.Builder.md): Builds a polygon one side at a time. Builder(): Creates an empty builder. side(double): Adds a side. Returns: this builder build(): Builds the polygon. Returns: the polygon Throws: IllegalArgumentException - if fewer than three sides were added
+- [Polygon.Edge (class in fixture.java)](fixture/java/Polygon.Edge.md): One edge of this polygon: an inner class, bound to its polygon. Edge(int): Selects an edge. length(): The edge's length. Returns: the length in meters
+- [Rect (class in fixture.java)](fixture/java/Rect.md): An axis-aligned rectangle. width: The width in meters. height: The height in meters. Rect(double, double): Creates a rectangle. square(double): Creates a square. Returns: a rectangle whose sides are all side area(): The shape's area. Returns: the area in square meters, never negative accept(Shape.Visitor): Calls the visitor's method for this shape's kind. Returns: what the visitor returned; for a rectangle, what Visitor.visitRect(Rect) returned
+- [Shape (sealed interface in fixture.java)](fixture/java/Shape.md): A closed plane figure. area(): The shape's area. Returns: the area in square meters, never negative compareTo(Shape): Compares shapes by area. Returns: a negative number, zero or a positive number as this shape's area is smaller than, equal to or larger than other's name(): Returns the shape's name, or null for an anonymous shape. Returns: the shape's name, or null for an anonymous shape accept(Shape.Visitor): Calls the visitor's method for this shape's kind. Returns: what the visitor returned
+- [Shape.Visitor (interface in fixture.java)](fixture/java/Shape.Visitor.md): Operations over each kind of shape. visitCircle(Circle): Visits a circle. Returns: the result visitRect(Rect): Visits a rectangle. Returns: the result visitPolygon(Polygon): Visits a polygon. Returns: the result
+- [Units (enum class in fixture.java)](fixture/java/Units.md): Units of length. METERS: Meters: the base unit. FEET: Deprecated. Use METERS; mixing units causes rounding errors. International feet. toMeters(double): Converts a length in this unit to meters. Returns: the length in meters
 - [Package fixture.java.io](fixture/java/io/index.md): Reading shapes from streams.
-- [ShapeReader (class in fixture.java.io)](fixture/java/io/ShapeReader.md): Reads shapes in their text form, one per line.
+- [ShapeReader (class in fixture.java.io)](fixture/java/io/ShapeReader.md): Reads shapes in their text form, one per line. read(InputStream): Reads every shape from a stream of UTF-8 text. Returns: the shapes, in order Throws: IOException - if reading fails Throws: GeometryException - if a line describes an impossible shape read(Reader, Charset): Reads every shape from a reader. Returns: the shapes, in order Throws: IOException - if reading fails Throws: GeometryException - if a line describes an impossible shape open(Reader): Opens a reader. Returns: the shape reader; close it to close reader close(): Closes the underlying reader. Throws: IOException - if closing the reader fails
 
 ## Indexes
 

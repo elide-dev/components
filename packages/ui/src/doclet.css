@@ -1,0 +1,151 @@
+/* Scoped to the reusable components. Dimensions follow the static reference. */
+.eld-doc-search { position: relative; min-inline-size: 0; font-size: .875rem; }
+.eld-doc-search input {
+  width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 3px;
+  background: var(--card); text-overflow: ellipsis;
+}
+.eld-doc-search:has(kbd) input { padding-inline-end: 30px; }
+.eld-doc-search input:focus-visible { outline: 2px solid var(--primary-emphasis); outline-offset: 0; border-color: transparent; }
+.eld-doc-search kbd {
+  position: absolute; inset-inline-end: 8px; top: 50%; translate: 0 -50%; pointer-events: none;
+  padding-inline: 5px; color: var(--muted-foreground); border: 1px solid var(--border); border-radius: 3px;
+  font-size: .75rem; line-height: 1.4;
+}
+.eld-doc-search :is([role=listbox], [role=status]) {
+  position: absolute; z-index: 20; inset-inline-end: 0; top: calc(100% + 6px);
+  width: min(34rem, 100%); max-height: min(70dvh, 34rem); overflow: auto; overscroll-behavior: contain;
+  margin: 0; padding: 4px; list-style: none; background: var(--card);
+  border: 1px solid var(--border); border-radius: 3px; box-shadow: 0 12px 32px -12px rgb(0 0 0 / 28%);
+}
+.eld-doc-search [role=listbox]:empty { display: none; }
+.eld-doc-search [role=status] { padding: 12px; color: var(--muted-foreground); }
+.eld-doc-search a {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 12px;
+  padding: 7px 10px; color: inherit; text-decoration: none; border-radius: 3px;
+}
+.eld-doc-search a[aria-selected=true] { background: color-mix(in srgb, var(--primary-emphasis) 9%, transparent); }
+.eld-doc-search code { overflow-wrap: anywhere; }
+.eld-doc-search mark { background: none; color: var(--primary-emphasis); font-weight: 700; }
+.eld-doc-search a span { color: var(--muted-foreground); }
+.eld-doc-search .eld-doc-context { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eld-doc-search pre { grid-column: 1 / -1; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; margin-block-start: 4px; }
+
+.eld-doc-glyph {
+  display: inline-grid; place-items: center; min-inline-size: 1.5em; block-size: 1.5em; border-radius: 2px;
+  background: color-mix(in srgb,currentColor 10%,transparent); font: 700 .9em/1 var(--eld-font-mono,monospace);
+}
+.eld-doc-badge {
+  display: inline-block; padding-inline: 7px; font-size: .75rem; font-weight: 600; line-height: 1.5;
+  color: var(--muted-foreground); border: 1px solid color-mix(in srgb,currentColor 40%,transparent);
+  border-radius: 2px; white-space: nowrap;
+}
+.eld-doc-signature {
+  font-size: .875rem; font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.eld-doc-signature [data-token=name] { font-weight: 700; }
+.eld-doc-signature [data-token=annotation] { color: var(--info-emphasis); }
+.eld-doc-signature [data-token=param] { color: var(--danger-emphasis); }
+.eld-doc-signature [data-token=typeParam] { color: var(--primary-emphasis); }
+.eld-doc-signature [data-token=literal] { color: var(--success-emphasis); }
+.eld-doc-member .eld-doc-signature a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.eld-doc-signature a:hover { text-decoration: underline; color: var(--primary-emphasis); }
+.eld-doc-signature[data-compact] :is([data-token=keyword], [data-token=type]) { color: color-mix(in srgb, var(--foreground) 65%, var(--muted-foreground)); }
+.eld-doc-member { position: relative; container-type: inline-size; font-size: .9375rem; overflow-wrap: anywhere; }
+.eld-doc-member > summary {
+  display: flex; align-items: baseline; gap: 10px; padding: 8px 4px 8px 0; padding-inline: 0 4px;
+  cursor: pointer; list-style: none;
+}
+.eld-doc-member > summary::-webkit-details-marker { display: none; }
+.eld-doc-member > summary svg { flex: none; align-self: center; }
+.eld-doc-member > summary svg:first-child { color: var(--muted-foreground); }
+.eld-doc-member > summary:is(:hover,:focus-visible) { background: color-mix(in srgb, var(--foreground) 3%,transparent); }
+.eld-doc-member[open] > summary { position: absolute; inset-inline-start: 0; padding: 12px 4px 12px 0; }
+.eld-doc-member[open] > summary > :not(:first-child) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.eld-doc-member[open] > summary svg:first-child { transform: rotate(90deg); }
+.eld-doc-brief { flex: 1; font-size: .875rem; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eld-doc-member > summary svg:last-child { margin-inline-start: auto; }
+.eld-doc-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; padding: 12px 0 24px; padding-inline-start: 24px; scroll-margin-block-start: 5rem; }
+.eld-doc-fact { display: grid; grid-template-columns: minmax(12rem, 42%) 1fr; gap: 8px; }
+.eld-doc-note {
+  --note: var(--primary-emphasis);
+  display: flex; align-items: start; gap: 12px; padding: 12px;
+  border: 1px solid color-mix(in srgb,var(--note) 22%,transparent); border-radius: 3px;
+  background: color-mix(in srgb,var(--note) 7%,transparent);
+}
+.eld-doc-note[data-kind=implSpec] { --note: var(--info-emphasis); }
+.eld-doc-note[data-kind=implNote] { --note: var(--muted-foreground); background: transparent; }
+.eld-doc-note strong { color: var(--note); font-size: .875rem; }
+.eld-doc-note svg { flex: none; background: color-mix(in srgb,var(--note) 10%,transparent); color: var(--note); padding: 4px; }
+@container (width < 30rem) {
+  .eld-doc-fact { grid-template-columns: 1fr; gap: 4px; }
+  .eld-doc-brief { display: none; }
+  .eld-doc-body { padding-inline-start: 4px; }
+  .eld-doc-body > .eld-doc-signature { margin-inline-start: 20px; }
+}
+.eld-doc-switcher { font-size: .875rem; }
+.eld-doc-switcher nav { padding-block: 6px; }
+.eld-doc-build, .eld-doc-module { font-size: .9375rem; line-height: 1.55; overflow-wrap: anywhere; }
+.eld-doc-build h2 { font-size: 1.25rem; font-weight: 700; border-bottom: 1px solid var(--border); padding-block-end: 6px; }
+.eld-doc-build h3 { font-size: 1.125rem; font-weight: 700; margin-block-end: 8px; }
+.eld-doc-build small { color: var(--muted-foreground); font-size: .8rem; font-weight: 400; }
+.eld-doc-panel { margin-block: 12px; border: 1px solid var(--border); border-radius: 3px; padding: 12px 16px; }
+.eld-doc-panel pre { white-space: pre-wrap; overflow: auto; max-height: 24rem; background: var(--muted); padding: 12px; }
+.eld-doc-panel a { color: var(--primary-emphasis); }
+.eld-doc-panel a:hover { text-decoration: underline; }
+:is(.eld-doc-module, .eld-doc-build) code { font-size: .9em; background: color-mix(in srgb,var(--foreground) 4%, transparent); padding-inline: 3px; border-radius: 2px; }
+:is(.eld-doc-module, .eld-doc-build) ul { padding-inline-start: 2.5rem; list-style: disc; margin-block: 8px; }
+:is(.eld-doc-module, .eld-doc-build) summary { cursor: pointer; }
+.eld-doc-module[open] summary { margin-block-end: 12px; }
+
+.eld-doc-files, .eld-doc-report {
+  container-type: inline-size; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--card);
+}
+.eld-doc-files > li + li { border-block-start: 1px solid var(--border); }
+.eld-doc-files > li > a, .eld-doc-report header {
+  display: flex; gap: 12px; align-items: center; padding: 16px 20px;
+}
+.eld-doc-files > li > a:is(:hover,:focus-visible) { background: var(--muted); }
+.eld-doc-files svg, .eld-doc-report svg { flex: none; color: var(--primary-emphasis); }
+.eld-doc-files > li > a > span { display: flex; flex: 1; gap: 2px 16px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
+.eld-doc-files code, .eld-doc-report small, .eld-doc-metrics dt { color: var(--muted-foreground); font-size: .8125rem; }
+.eld-doc-files > li > .eld-doc-report { margin: 0 20px 16px; background: color-mix(in srgb,var(--foreground) 2%,transparent); }
+.eld-doc-report header { flex-wrap: wrap; row-gap: 8px; }
+.eld-doc-report header strong { font-size: 1rem; }
+.eld-doc-report small { display: block; }
+.eld-doc-report header a, .eld-doc-report summary {
+  display: inline-flex; align-items: center; gap: 4px; color: var(--primary-emphasis); font-weight: 500;
+}
+.eld-doc-report header a { margin-inline-start: auto; }
+.eld-doc-report header a:hover, .eld-doc-report summary:hover { text-decoration: underline; }
+.eld-doc-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem,100%),1fr)); gap: 12px; padding: 0 20px 16px; }
+.eld-doc-files > li > dl { padding-inline-start: 50px; }
+.eld-doc-metrics dd { font: 600 1rem/1.5 var(--eld-font-mono,monospace); }
+.eld-doc-report .eld-doc-metrics dd { font-size: 1.25rem; }
+.eld-doc-distribution { padding: 0 20px 16px; }
+.eld-doc-distribution > div { display: flex; height: 10px; gap: 2px; border-radius: 3px; overflow: hidden; }
+.eld-doc-distribution dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 10px; font-size: .8125rem; }
+.eld-doc-distribution dl > div { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-items: center; }
+.eld-doc-distribution :nth-child(3n+1) { --segment: var(--primary-emphasis); }
+.eld-doc-distribution :nth-child(3n+2) { --segment: var(--success-emphasis); }
+.eld-doc-distribution :nth-child(3n) { --segment: var(--muted-foreground); }
+.eld-doc-distribution span, .eld-doc-distribution dl > div::before { background: var(--segment); }
+.eld-doc-distribution dl > div::before { content: ""; width: 8px; height: 8px; border-radius: 2px; }
+.eld-doc-distribution dd { grid-column: 2; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.eld-doc-report details { border-block-start: 1px solid var(--border); }
+.eld-doc-report summary { cursor: pointer; list-style: none; padding: 12px 20px; }
+.eld-doc-report summary::-webkit-details-marker { display: none; }
+.eld-doc-report details[open] summary svg { transform: rotate(90deg); }
+.eld-doc-report iframe { width: 100%; height: 65dvh; border-block-start: 1px solid var(--border); }
+@container (width < 32rem) {
+  .eld-doc-files > li > a > span { flex-direction: column; }
+  .eld-doc-files > li > .eld-doc-report { margin-inline: 8px; }
+  .eld-doc-files > li > dl { padding-inline-start: 20px; }
+  .eld-doc-report header a { margin-inline-start: 0; }
+  .eld-doc-metrics { grid-template-columns: 1fr; gap: 6px; }
+  .eld-doc-metrics > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .eld-doc-report .eld-doc-metrics dd { font-size: 1rem; }
+  .eld-doc-distribution dl { display: grid; }
+  .eld-doc-distribution dl > div { grid-template-columns: auto 1fr auto; }
+  .eld-doc-distribution dd { grid-column: 3; }
+}

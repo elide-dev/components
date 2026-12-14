@@ -1,3 +1,4 @@
+import { BuildAttachments, JvmArtifactDetails, type BuildAttachmentsProps, type JvmArtifactDetailsProps } from "./doclet";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Explorer, control, linkStyle, panel, type ExplorerLabels } from "../lib/explorer";
 import { cn } from "../lib/utils";
@@ -9,7 +10,7 @@ export interface ArtifactBuild {
   record: Link;
   incomplete?: boolean;
   classes: readonly { id: string; module: string; name: string; artifactId?: string; href?: string }[];
-  artifacts: readonly { id: string; file: Link; task?: Link }[];
+  artifacts: readonly { id: string; file: Link; task?: Link; jvm?: JvmArtifactDetailsProps; reports?: BuildAttachmentsProps }[];
 }
 
 export interface BuildArtifactBrowserProps {
@@ -64,6 +65,8 @@ export function BuildArtifactBrowser({ builds, labels, className }: BuildArtifac
                 <code>{artifact.id}</code>
                 <a className={linkStyle} href={artifact.file.href}>{artifact.file.label}</a>
                 {artifact.task ? <a className={linkStyle} href={artifact.task.href}>{artifact.task.label}</a> : labels.missing}
+                {artifact.jvm && <JvmArtifactDetails {...artifact.jvm} />}
+                {artifact.reports && <BuildAttachments {...artifact.reports} />}
               </>}
             </>
           )}

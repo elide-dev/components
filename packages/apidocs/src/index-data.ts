@@ -5,7 +5,7 @@
  */
 import type { Deprecation, Inline, Member, Package, Type, TypeAlias } from "./model";
 import { packagePage, type Site, typePage } from "./site";
-import { memberTitle, typeKindWord } from "./structure";
+import { memberTitle, qualifiedMemberTitle, typeKindWord } from "./structure";
 
 export function compareNames(a: string, b: string): number {
   const x = a.toLowerCase();
@@ -19,6 +19,8 @@ export interface IndexEntry {
   name: string;
   /** What it is and where: "method in Shapes", "class in com.example.geo". */
   where: string;
+  /** Owner-qualified label for a Markdown lookup, with its kind displayed separately. */
+  lookup?: { name: string; kind: string };
   id: string;
   /** A page without an anchor, for entries without a model id (guides). */
   page?: string;
@@ -63,7 +65,9 @@ export function typeRows(site: Site): IndexEntry[] {
 }
 
 function memberEntry(member: Member, owner: string): IndexEntry {
-  return { name: memberTitle(member), where: `${MEMBER_WORD[member.kind]} in ${owner}`, id: member.id, summary: member.doc?.summary, deprecation: member.deprecated };
+  const kind = MEMBER_WORD[member.kind];
+  return { name: memberTitle(member), where: `${kind} in ${owner}`, lookup: { name: qualifiedMemberTitle(member, owner), kind },
+    id: member.id, summary: member.doc?.summary, deprecation: member.deprecated };
 }
 
 function aliasEntry(alias: TypeAlias, pkg: Package): IndexEntry {

@@ -9,10 +9,70 @@ export interface Model {
   externals?: External[];
   /** The documented packages, sorted by name. */
   packages?: Package[];
+  build?: BuildInfo;
+}
+
+/** Optional information from build files supplied by the documentation caller. */
+export interface BuildInfo {
+  nativeConfigs?: NativeConfig[];
+  attachments?: Attachment[];
+  artifacts?: Artifact[];
+  classes?: Record<string, ClassFile[]>;
+}
+
+export interface NativeConfig {
+  name: string;
+  /** The ID of the archive containing this configuration. */
+  artifact?: string;
+  /** The source JSON, including GraalVM schema fields unknown to the renderer. */
+  json?: string;
+  properties?: Record<string, string>;
+  features?: string[];
+  featureProviders?: string[];
+}
+
+export interface Attachment {
+  kind: string;
+  name: string;
+  file: string;
+  /** A sandboxed HTML preview for a Native Image build report. */
+  preview?: string;
+  summary?: Record<string, string>;
+}
+
+export interface Artifact {
+  id: string;
+  name: string;
+  format: "jar" | "jmod" | "classes";
+  modules?: JavaModule[];
+  multiRelease?: boolean;
+  releases?: number[];
+}
+
+export interface JavaModule {
+  name: string;
+  release?: number;
+  version?: string;
+  open?: boolean;
+  mainClass?: string;
+  requires?: string[];
+  exports?: string[];
+  opens?: string[];
+  uses?: string[];
+  provides?: string[];
+}
+
+export interface ClassFile {
+  artifact: string;
+  /** The archive's version directory, if any. */
+  release?: number;
+  major: number;
+  minor: number;
 }
 
 /** The documented module. */
 export interface Module {
+  annotations?: Tokens[];
   /** The module's name, as pages show it. */
   name: string;
   /** The module's version. */
@@ -62,6 +122,7 @@ export interface External {
 
 /** A package (Java) or a package's top-level declarations (Kotlin). */
 export interface Package {
+  annotations?: Tokens[];
   /** The package's id: its qualified name. */
   id: string;
   /** The qualified name; empty for the unnamed package. */
@@ -129,6 +190,8 @@ export type MemberKind = "constructor" | "method" | "field" | "enumConstant" | "
 
 /** A member of a type, or a Kotlin top-level function or property. */
 export interface Member {
+  /** Rule or enclosing declaration that implies nullness. */
+  nullnessSource?: string;
   /** <type id>#<anchor> for Java, Dokka's DRI for Kotlin. */
   id: string;
   /** The fragment on its page; for Java the JDK doclet's, such as read(java.io.InputStream). */
@@ -148,8 +211,6 @@ export interface Member {
   /** The type of a field, property or enum constant. */
   type?: Tokens;
   nullness?: Nullness;
-  /** Origin of this nullness contract, such as a package annotation. */
-  nullnessSource?: string;
   /** Declared and documented exceptions, merged. */
   throws?: Thrown[];
   /** A compile-time constant's value as a source literal. */
@@ -184,20 +245,21 @@ export type Nullness = "nullable" | "nonNull";
 
 /** A value parameter or record component. */
 export interface Param {
+  /** Rule or enclosing declaration that implies nullness. */
+  nullnessSource?: string;
   name: string;
   type: Tokens;
   varargs?: boolean;
   /** A Kotlin default argument as source text. */
   defaultValue?: string;
   nullness?: Nullness;
-  /** Origin of this nullness contract, such as a package annotation. */
-  nullnessSource?: string;
   annotations?: Tokens[];
   doc?: Blocks;
 }
 
 /** A type parameter. */
 export interface TypeParam {
+  annotations?: Tokens[];
   name: string;
   bounds?: Tokens[];
   doc?: Blocks;
@@ -205,10 +267,10 @@ export interface TypeParam {
 
 /** A return value. */
 export interface Returns {
+  /** Rule or enclosing declaration that implies nullness. */
+  nullnessSource?: string;
   type: Tokens;
   nullness?: Nullness;
-  /** Origin of this nullness contract, such as a package annotation. */
-  nullnessSource?: string;
   doc?: Blocks;
 }
 
@@ -258,10 +320,12 @@ export type TokenKind = "keyword" | "name" | "type" | "typeParam" | "annotation"
 
 /** One token of a signature. */
 export interface Token {
+  /** Display label for a recognized annotation contract. */
+  annotationLabel?: string;
+  /** Rule or enclosing declaration that implies nullness. */
+  nullnessSource?: string;
   kind: TokenKind;
   text: string;
-  /** Producer-supplied annotation label. */
-  annotationLabel?: string;
   /** The target's model id, for a type or annotation. */
   ref?: string;
   /** The target's URL when outside the model. */

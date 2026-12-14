@@ -9,7 +9,7 @@ import { checkSite } from "./check";
 
 const fixture: Model = JSON.parse(readFileSync(new URL("fixtures/fixture-java.api.json", import.meta.url), "utf8"));
 const PAGES = [PACKAGES_PAGE, TYPES_PAGE, INDEX_ALL_PAGE, DEPRECATED_PAGE];
-const allowed = (model: Model) => [...(model.externals ?? []).map(e => e.url.split("{")[0]!), "https://example.com/", "https://en.wikipedia.org/", "https://kotlinlang.org/", "https://schema.org"];
+const allowed = (model: Model) => [...(model.externals ?? []).map(e => e.url.split("{")[0]!), "https://example.com/", "https://en.wikipedia.org/", "https://kotlinlang.org/", "https://schema.org", "https://elide.dev", "https://elide.help"];
 
 describe("index pages", () => {
   for (const [name, model] of Object.entries(samples)) {
@@ -37,8 +37,8 @@ describe("index pages", () => {
   }
   test("overloads are listed separately by their parameter types", () => {
     const md = render(samples.java)[`${INDEX_ALL_PAGE}.md`] as string;
-    expect(md).toContain("`area(Circle)`");
-    expect(md).toContain("`area(Polygon)`");
+    expect(md).toContain("`Shapes.area(Circle)`");
+    expect(md).toContain("`Shapes.area(Polygon)`");
   });
   test("deprecated: for removal first, with the deprecation text", () => {
     const md = render(samples.java)[`${DEPRECATED_PAGE}.md`] as string;

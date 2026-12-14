@@ -18,6 +18,7 @@ let browser: Browser;
 let site: string;
 let out: string;
 
+// Building the sample site and launching Chromium can exceed Bun’s five-second default on CI.
 beforeAll(async () => {
   if (!existsSync(join(root, "dist/assets/apidocs.js"))) throw new Error("dist/ is missing: run `bun run build` first");
   site = mkdtempSync(join(tmpdir(), "apidocs-guides-browser-"));
@@ -30,7 +31,7 @@ beforeAll(async () => {
   ], { encoding: "utf8" });
   if (run.status !== 0) throw new Error(run.stderr);
   browser = await chromium.launch();
-});
+}, 60_000);
 
 afterAll(async () => {
   await browser?.close();
