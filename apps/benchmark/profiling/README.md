@@ -21,6 +21,10 @@ To compare locally, point `PERF_BASELINE` at an absolute path to an earlier repo
 Results go to `apps/benchmark/.profiles/`. Set `PERF_ROUNDS=1` for a smoke test.
 Keep seven rounds for comparisons.
 
+Run `bun run perf:models` separately for the [TypeScript, native Rust
+and Wasm experiment](../../../experiments/model-port/README.md). It has
+additional Rust and Linux prerequisites.
+
 ## Consumer sizes
 
 Each [shipped Tier 1 family](../src/primitive-names.ts) gets its own minified

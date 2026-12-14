@@ -1,0 +1,597 @@
+{
+  "environment": {
+    "commit": "3718d20e416fbc49ae7a9190269988de3ed7e9b0",
+    "dirty": false,
+    "cpu": "AMD Ryzen 9 9950X3D2 16-Core Processor",
+    "cores": 32,
+    "os": "linux x64 7.3.3-elide-wsl-native+",
+    "bun": "1.4.4",
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "chromium": "160.0.8195.19",
+    "rounds": 7
+  },
+  "sizes": {
+    "direct": {
+      "bytes": 2505,
+      "gzip": 1182,
+      "brotli": 1041
+    },
+    "bindings": {
+      "bytes": 74346,
+      "gzip": 20935,
+      "brotli": 18239
+    },
+    "wasm": {
+      "bytes": 94036,
+      "gzip": 32918,
+      "brotli": 28086
+    },
+    "native": {
+      "bytes": 356248,
+      "gzip": 178196,
+      "brotli": 154521
+    }
+  },
+  "cases": {
+    "directory": {
+      "updates": 1,
+      "inputBytes": 9389,
+      "outputBytes": 12330,
+      "wireBytesPerUpdate": 21719,
+      "samples": {
+        "direct": [
+          {
+            "firstMs": 2.300000011920929,
+            "meanUs": 30.999999940395355
+          },
+          {
+            "firstMs": 2.100000023841858,
+            "meanUs": 32.999999821186066
+          },
+          {
+            "firstMs": 2.699999988079071,
+            "meanUs": 30.999999940395355
+          },
+          {
+            "firstMs": 2.199999988079071,
+            "meanUs": 33.50000023841858
+          },
+          {
+            "firstMs": 2.100000023841858,
+            "meanUs": 31.99999988079071
+          },
+          {
+            "firstMs": 2.5,
+            "meanUs": 31.00000023841858
+          },
+          {
+            "firstMs": 2.199999988079071,
+            "meanUs": 32.000000178813934
+          }
+        ],
+        "portable": [
+          {
+            "firstMs": 11.899999976158142,
+            "meanUs": 259.50000017881393
+          },
+          {
+            "firstMs": 12.799999952316284,
+            "meanUs": 258.0000001192093
+          },
+          {
+            "firstMs": 12.800000011920929,
+            "meanUs": 252.99999982118607
+          },
+          {
+            "firstMs": 13.300000011920929,
+            "meanUs": 253.99999976158142
+          },
+          {
+            "firstMs": 12,
+            "meanUs": 256.4999997615814
+          },
+          {
+            "firstMs": 12.300000011920929,
+            "meanUs": 248.49999994039536
+          },
+          {
+            "firstMs": 12.800000011920929,
+            "meanUs": 249.00000005960464
+          }
+        ],
+        "native": [
+          {
+            "firstMs": 1.5325619999998707,
+            "meanUs": 64.84209000000001,
+            "outputBytes": 12330
+          },
+          {
+            "firstMs": 1.4329369999998107,
+            "meanUs": 64.684065,
+            "outputBytes": 12330
+          },
+          {
+            "firstMs": 1.3595980000000054,
+            "meanUs": 66.91554000000001,
+            "outputBytes": 12330
+          },
+          {
+            "firstMs": 1.7656939999999395,
+            "meanUs": 81.697455,
+            "outputBytes": 12330
+          },
+          {
+            "firstMs": 1.3813760000000457,
+            "meanUs": 64.583075,
+            "outputBytes": 12330
+          },
+          {
+            "firstMs": 1.251198999999815,
+            "meanUs": 65.01094,
+            "outputBytes": 12330
+          },
+          {
+            "firstMs": 1.5339850000000297,
+            "meanUs": 65.96774500000001,
+            "outputBytes": 12330
+          }
+        ]
+      },
+      "memory": {
+        "direct": [
+          {
+            "linearBytes": 0,
+            "heapDelta": 70028
+          },
+          {
+            "linearBytes": 0,
+            "heapDelta": 69728
+          },
+          {
+            "linearBytes": 0,
+            "heapDelta": 70028
+          }
+        ],
+        "portable": [
+          {
+            "linearBytes": 1245184,
+            "heapDelta": 824744
+          },
+          {
+            "linearBytes": 1245184,
+            "heapDelta": 824760
+          },
+          {
+            "linearBytes": 1245184,
+            "heapDelta": 824784
+          }
+        ],
+        "nativeRssKiB": [
+          2464,
+          2496,
+          2464
+        ]
+      }
+    },
+    "cold": {
+      "updates": 50,
+      "inputBytes": 3933,
+      "outputBytes": 962,
+      "wireBytesPerUpdate": 97.9,
+      "samples": {
+        "direct": [
+          {
+            "firstMs": 1.899999976158142,
+            "meanUs": 13.499999940395355
+          },
+          {
+            "firstMs": 2,
+            "meanUs": 14.000000059604645
+          },
+          {
+            "firstMs": 1.800000011920929,
+            "meanUs": 12.000000178813934
+          },
+          {
+            "firstMs": 2,
+            "meanUs": 12.5
+          },
+          {
+            "firstMs": 1.899999976158142,
+            "meanUs": 12.5
+          },
+          {
+            "firstMs": 1.899999976158142,
+            "meanUs": 12.5
+          },
+          {
+            "firstMs": 1.699999988079071,
+            "meanUs": 11.500000059604645
+          }
+        ],
+        "portable": [
+          {
+            "firstMs": 11.599999964237213,
+            "meanUs": 95.99999994039536
+          },
+          {
+            "firstMs": 11.100000023841858,
+            "meanUs": 111.50000005960464
+          },
+          {
+            "firstMs": 12.400000035762787,
+            "meanUs": 109.50000017881393
+          },
+          {
+            "firstMs": 11.599999964237213,
+            "meanUs": 100.50000011920929
+          },
+          {
+            "firstMs": 13.600000023841858,
+            "meanUs": 106.99999988079071
+          },
+          {
+            "firstMs": 11.699999988079071,
+            "meanUs": 101.99999988079071
+          },
+          {
+            "firstMs": 11.599999964237213,
+            "meanUs": 116.00000023841858
+          }
+        ],
+        "native": [
+          {
+            "firstMs": 1.3025649999999587,
+            "meanUs": 10.925685000000001,
+            "outputBytes": 962
+          },
+          {
+            "firstMs": 1.2818270000002485,
+            "meanUs": 11.792325,
+            "outputBytes": 962
+          },
+          {
+            "firstMs": 1.2527359999999135,
+            "meanUs": 10.908555,
+            "outputBytes": 962
+          },
+          {
+            "firstMs": 1.5507050000001072,
+            "meanUs": 10.691895000000002,
+            "outputBytes": 962
+          },
+          {
+            "firstMs": 1.3442549999999756,
+            "meanUs": 18.56104,
+            "outputBytes": 962
+          },
+          {
+            "firstMs": 1.2538739999999962,
+            "meanUs": 11.74123,
+            "outputBytes": 962
+          },
+          {
+            "firstMs": 1.3935889999997926,
+            "meanUs": 11.594075,
+            "outputBytes": 962
+          }
+        ]
+      },
+      "memory": {
+        "direct": [
+          {
+            "linearBytes": 0,
+            "heapDelta": 29904
+          },
+          {
+            "linearBytes": 0,
+            "heapDelta": 29904
+          },
+          {
+            "linearBytes": 0,
+            "heapDelta": 29904
+          }
+        ],
+        "portable": [
+          {
+            "linearBytes": 1179648,
+            "heapDelta": 804828
+          },
+          {
+            "linearBytes": 1179648,
+            "heapDelta": 805860
+          },
+          {
+            "linearBytes": 1179648,
+            "heapDelta": 805004
+          }
+        ],
+        "nativeRssKiB": [
+          2196,
+          2200,
+          2268
+        ]
+      }
+    },
+    "single": {
+      "updates": 1,
+      "inputBytes": 4354,
+      "outputBytes": 4307,
+      "wireBytesPerUpdate": 8661,
+      "samples": {
+        "direct": [
+          {
+            "firstMs": 2,
+            "meanUs": 9.000000059604645
+          },
+          {
+            "firstMs": 1.9000000357627869,
+            "meanUs": 9.49999988079071
+          },
+          {
+            "firstMs": 2,
+            "meanUs": 9.49999988079071
+          },
+          {
+            "firstMs": 1.5,
+            "meanUs": 8.00000011920929
+          },
+          {
+            "firstMs": 1.399999976158142,
+            "meanUs": 8.500000238418579
+          },
+          {
+            "firstMs": 1.5,
+            "meanUs": 8.00000011920929
+          },
+          {
+            "firstMs": 1.699999988079071,
+            "meanUs": 7.5
+          }
+        ],
+        "portable": [
+          {
+            "firstMs": 12.300000011920929,
+            "meanUs": 125.50000011920929
+          },
+          {
+            "firstMs": 13.300000011920929,
+            "meanUs": 133.49999994039536
+          },
+          {
+            "firstMs": 12.100000023841858,
+            "meanUs": 132.99999982118607
+          },
+          {
+            "firstMs": 10.899999976158142,
+            "meanUs": 117.00000017881393
+          },
+          {
+            "firstMs": 11.600000023841858,
+            "meanUs": 121.50000005960464
+          },
+          {
+            "firstMs": 10.899999976158142,
+            "meanUs": 119.49999988079071
+          },
+          {
+            "firstMs": 11,
+            "meanUs": 118.99999976158142
+          }
+        ],
+        "native": [
+          {
+            "firstMs": 1.4394149999998263,
+            "meanUs": 21.035079999999997,
+            "outputBytes": 4307
+          },
+          {
+            "firstMs": 1.4417600000006132,
+            "meanUs": 20.766615,
+            "outputBytes": 4307
+          },
+          {
+            "firstMs": 1.3817799999997078,
+            "meanUs": 21.25552,
+            "outputBytes": 4307
+          },
+          {
+            "firstMs": 1.3305600000003324,
+            "meanUs": 20.916355,
+            "outputBytes": 4307
+          },
+          {
+            "firstMs": 1.2461190000003626,
+            "meanUs": 22.49441,
+            "outputBytes": 4307
+          },
+          {
+            "firstMs": 1.0367829999995593,
+            "meanUs": 20.656655,
+            "outputBytes": 4307
+          },
+          {
+            "firstMs": 1.331821000000673,
+            "meanUs": 20.835555,
+            "outputBytes": 4307
+          }
+        ]
+      },
+      "memory": {
+        "direct": [
+          {
+            "linearBytes": 0,
+            "heapDelta": 24480
+          },
+          {
+            "linearBytes": 0,
+            "heapDelta": 24480
+          },
+          {
+            "linearBytes": 0,
+            "heapDelta": 24480
+          }
+        ],
+        "portable": [
+          {
+            "linearBytes": 1179648,
+            "heapDelta": 815332
+          },
+          {
+            "linearBytes": 1179648,
+            "heapDelta": 815332
+          },
+          {
+            "linearBytes": 1179648,
+            "heapDelta": 815332
+          }
+        ],
+        "nativeRssKiB": [
+          2192,
+          2240,
+          2248
+        ]
+      }
+    },
+    "burst": {
+      "updates": 128,
+      "inputBytes": 13663,
+      "outputBytes": 7736,
+      "wireBytesPerUpdate": 167.1796875,
+      "samples": {
+        "direct": [
+          {
+            "firstMs": 2.800000011920929,
+            "meanUs": 312.5
+          },
+          {
+            "firstMs": 2.899999976158142,
+            "meanUs": 306.50000005960464
+          },
+          {
+            "firstMs": 3,
+            "meanUs": 301.4999997615814
+          },
+          {
+            "firstMs": 2.800000011920929,
+            "meanUs": 308.5000002384186
+          },
+          {
+            "firstMs": 3.100000023841858,
+            "meanUs": 303.5000002384186
+          },
+          {
+            "firstMs": 2.699999988079071,
+            "meanUs": 318.49999994039536
+          },
+          {
+            "firstMs": 2.800000011920929,
+            "meanUs": 309.00000005960464
+          }
+        ],
+        "portable": [
+          {
+            "firstMs": 12.199999988079071,
+            "meanUs": 270.5000001192093
+          },
+          {
+            "firstMs": 13.100000023841858,
+            "meanUs": 266.9999998807907
+          },
+          {
+            "firstMs": 11.800000011920929,
+            "meanUs": 265.49999982118607
+          },
+          {
+            "firstMs": 12.5,
+            "meanUs": 265.49999982118607
+          },
+          {
+            "firstMs": 12.099999964237213,
+            "meanUs": 282.5
+          },
+          {
+            "firstMs": 11.800000011920929,
+            "meanUs": 270
+          },
+          {
+            "firstMs": 12.099999964237213,
+            "meanUs": 270.99999994039536
+          }
+        ],
+        "native": [
+          {
+            "firstMs": 1.6096940000006725,
+            "meanUs": 43.92842,
+            "outputBytes": 7736
+          },
+          {
+            "firstMs": 1.5643309999995836,
+            "meanUs": 44.08853,
+            "outputBytes": 7736
+          },
+          {
+            "firstMs": 1.3647520000004079,
+            "meanUs": 44.52880999999999,
+            "outputBytes": 7736
+          },
+          {
+            "firstMs": 1.6771349999999074,
+            "meanUs": 45.003265,
+            "outputBytes": 7736
+          },
+          {
+            "firstMs": 1.4293150000003152,
+            "meanUs": 46.09137,
+            "outputBytes": 7736
+          },
+          {
+            "firstMs": 1.4318709999997736,
+            "meanUs": 44.29431,
+            "outputBytes": 7736
+          },
+          {
+            "firstMs": 1.4027649999998175,
+            "meanUs": 44.388395,
+            "outputBytes": 7736
+          }
+        ]
+      },
+      "memory": {
+        "direct": [
+          {
+            "linearBytes": 0,
+            "heapDelta": 38164
+          },
+          {
+            "linearBytes": 0,
+            "heapDelta": 38164
+          },
+          {
+            "linearBytes": 0,
+            "heapDelta": 38164
+          }
+        ],
+        "portable": [
+          {
+            "linearBytes": 1245184,
+            "heapDelta": 828768
+          },
+          {
+            "linearBytes": 1245184,
+            "heapDelta": 828764
+          },
+          {
+            "linearBytes": 1245184,
+            "heapDelta": 828764
+          }
+        ],
+        "nativeRssKiB": [
+          2488,
+          2524,
+          2468
+        ]
+      }
+    }
+  }
+}
