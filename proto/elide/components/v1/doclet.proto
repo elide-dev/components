@@ -93,11 +93,18 @@ message NativeImageMetadataProps {
   EvidenceLink artifact = 3;
   AttachmentMetricsMap properties = 4;
 }
+message ReportMetric {
+  string label = 1;
+  string value = 2;
+  optional double percentage = 3;
+}
 message BuildReportPreviewProps {
   string title = 1;
   string src = 2;
   string preview_label = 3;
   string open_label = 4;
+  optional string subtitle = 5;
+  repeated ReportMetric metrics = 6;
 }
 message AttachmentMetricsMap {
   map<string, string> items = 1;

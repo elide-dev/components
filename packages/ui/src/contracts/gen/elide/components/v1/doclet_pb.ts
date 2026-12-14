@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file elide/components/v1/doclet.proto.
  */
 export const file_elide_components_v1_doclet: GenFile = /*@__PURE__*/
-  fileDesc("CiBlbGlkZS9jb21wb25lbnRzL3YxL2RvY2xldC5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSJjChRBbm5vdGF0aW9uQmFkZ2VQcm9wcxINCgVsYWJlbBgBIAEoCRITCgZvcmlnaW4YAiABKAlIAIgBARISCgVjb2xvchgDIAEoCUgBiAEBQgkKB19vcmlnaW5CCAoGX2NvbG9yIkYKEk51bGxuZXNzQmFkZ2VQcm9wcxIQCghudWxsbmVzcxgBIAEoCRITCgZzb3VyY2UYAiABKAlIAIgBAUIJCgdfc291cmNlIiEKEUFwaUtpbmRHbHlwaFByb3BzEgwKBGtpbmQYASABKAkifgoOU2lnbmF0dXJlVG9rZW4SDAoEdGV4dBgBIAEoCRIMCgRraW5kGAIgASgJEhEKBGhyZWYYAyABKAlIAIgBARIeChFoaWRkZW5faW5fc3VtbWFyeRgEIAEoCEgBiAEBQgcKBV9ocmVmQhQKEl9oaWRkZW5faW5fc3VtbWFyeSJqChFBcGlTaWduYXR1cmVQcm9wcxIzCgZ0b2tlbnMYASADKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLlNpZ25hdHVyZVRva2VuEhQKB2NvbXBhY3QYAiABKAhIAIgBAUIKCghfY29tcGFjdCKCAwoOQXBpTWVtYmVyUHJvcHMSDgoGYW5jaG9yGAEgASgJEjMKBnRva2VucxgCIAMoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuU2lnbmF0dXJlVG9rZW4SGAoLZGVzY3JpcHRpb24YAyABKAlIAIgBARI+Cgthbm5vdGF0aW9ucxgEIAMoCzIpLmVsaWRlLmNvbXBvbmVudHMudjEuQW5ub3RhdGlvbkJhZGdlUHJvcHMSLgoFZmFjdHMYBSADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlckZhY3QSMQoGc291cmNlGAYgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5FdmlkZW5jZUxpbmsSMgoFbm90ZXMYByABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlck5vdGVMaXN0EhkKDGRlZmF1bHRfb3BlbhgIIAEoCEgBiAEBQg4KDF9kZXNjcmlwdGlvbkIPCg1fZGVmYXVsdF9vcGVuIkUKCk1lbWJlck5vdGUSDQoFdGl0bGUYASABKAkSDAoEdGV4dBgCIAEoCRIRCgRraW5kGAMgASgJSACIAQFCBwoFX2tpbmQiQAoOTWVtYmVyTm90ZUxpc3QSLgoFaXRlbXMYASADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlck5vdGUiigEKCk1lbWJlckZhY3QSDQoFbGFiZWwYASABKAkSDQoFdmFsdWUYAiABKAkSFQoIbnVsbG5lc3MYAyABKAlIAIgBARITCgZzb3VyY2UYBCABKAlIAYgBARIRCgRuYW1lGAUgASgJSAKIAQFCCwoJX251bGxuZXNzQgkKB19zb3VyY2VCBwoFX25hbWUipwMKGEp2bU1vZHVsZURlc2NyaXB0b3JQcm9wcxIMCgRuYW1lGAEgASgJEhQKB3ZlcnNpb24YAiABKAlIAIgBARIUCgdyZWxlYXNlGAMgASgNSAGIAQESEQoEb3BlbhgEIAEoCEgCiAEBEhcKCm1haW5fY2xhc3MYBSABKAlIA4gBARIxCghyZXF1aXJlcxgGIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuU3RyaW5nTGlzdBIwCgdleHBvcnRzGAcgASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5TdHJpbmdMaXN0Ei4KBW9wZW5zGAggASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5TdHJpbmdMaXN0Ei0KBHVzZXMYCSABKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlN0cmluZ0xpc3QSMQoIcHJvdmlkZXMYCiABKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlN0cmluZ0xpc3RCCgoIX3ZlcnNpb25CCgoIX3JlbGVhc2VCBwoFX29wZW5CDQoLX21haW5fY2xhc3MizwIKF0p2bUFydGlmYWN0RGV0YWlsc1Byb3BzEgwKBG5hbWUYASABKAkSDgoGZm9ybWF0GAIgASgJEj4KB21vZHVsZXMYAyADKAsyLS5lbGlkZS5jb21wb25lbnRzLnYxLkp2bU1vZHVsZURlc2NyaXB0b3JQcm9wcxIaCg1tdWx0aV9yZWxlYXNlGAQgASgISACIAQESEAoIcmVsZWFzZXMYBSADKA0SFQoIYnl0ZWNvZGUYBiABKAlIAYgBARI7Cg5uYXRpdmVfc291cmNlcxgHIAEoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuTmF0aXZlTGlua0xpc3QSNQoGbGFiZWxzGAggASgLMiUuZWxpZGUuY29tcG9uZW50cy52MS5Kdm1TZWN0aW9uTGFiZWxzQhAKDl9tdWx0aV9yZWxlYXNlQgsKCV9ieXRlY29kZSJNChBKdm1TZWN0aW9uTGFiZWxzEhQKDG5hdGl2ZV9pbWFnZRgBIAEoCRIMCgRqcG1zGAIgASgJEhUKDW11bHRpX3JlbGVhc2UYAyABKAkiQgoOTmF0aXZlTGlua0xpc3QSMAoFaXRlbXMYASADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGluayJyChJOYXRpdmVSZWdpc3RyYXRpb24SEAoIY2F0ZWdvcnkYASABKAkSDAoEbmFtZRgCIAEoCRIUCgdkZXRhaWxzGAMgASgJSACIAQESEQoEaHJlZhgEIAEoCUgBiAEBQgoKCF9kZXRhaWxzQgcKBV9ocmVmItYBChhOYXRpdmVJbWFnZU1ldGFkYXRhUHJvcHMSDAoEbmFtZRgBIAEoCRI4CgdlbnRyaWVzGAIgAygLMicuZWxpZGUuY29tcG9uZW50cy52MS5OYXRpdmVSZWdpc3RyYXRpb24SMwoIYXJ0aWZhY3QYAyABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGluaxI9Cgpwcm9wZXJ0aWVzGAQgASgLMikuZWxpZGUuY29tcG9uZW50cy52MS5BdHRhY2htZW50TWV0cmljc01hcCJgChdCdWlsZFJlcG9ydFByZXZpZXdQcm9wcxINCgV0aXRsZRgBIAEoCRILCgNzcmMYAiABKAkSFQoNcHJldmlld19sYWJlbBgDIAEoCRISCgpvcGVuX2xhYmVsGAQgASgJIokBChRBdHRhY2htZW50TWV0cmljc01hcBJDCgVpdGVtcxgBIAMoCzI0LmVsaWRlLmNvbXBvbmVudHMudjEuQXR0YWNobWVudE1ldHJpY3NNYXAuSXRlbXNFbnRyeRosCgpJdGVtc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEitgEKEFJlcG9ydEF0dGFjaG1lbnQSDAoEa2luZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBGZpbGUYAyABKAkSOgoHc3VtbWFyeRgEIAEoCzIpLmVsaWRlLmNvbXBvbmVudHMudjEuQXR0YWNobWVudE1ldHJpY3NNYXASPAoGcmVwb3J0GAUgASgLMiwuZWxpZGUuY29tcG9uZW50cy52MS5CdWlsZFJlcG9ydFByZXZpZXdQcm9wcyJTChVCdWlsZEF0dGFjaG1lbnRzUHJvcHMSOgoLYXR0YWNobWVudHMYASADKAsyJS5lbGlkZS5jb21wb25lbnRzLnYxLlJlcG9ydEF0dGFjaG1lbnQikgEKGERvY3NDYXRhbG9nU3dpdGNoZXJQcm9wcxINCgVsYWJlbBgBIAEoCRIzCgh2ZXJzaW9ucxgCIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRXZpZGVuY2VMaW5rEjIKB21vZHVsZXMYAyADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGluayKrAQoMQ2F0YWxvZ0VudHJ5Eg4KBm1vZHVsZRgBIAEoCRINCgVsYWJlbBgCIAEoCRIMCgRocmVmGAMgASgJEgwKBGtpbmQYBCABKAkSFAoHc3VtbWFyeRgFIAEoCUgAiAEBEhIKBW93bmVyGAYgASgJSAGIAQESFAoHZGV0YWlscxgHIAEoCUgCiAEBQgoKCF9zdW1tYXJ5QggKBl9vd25lckIKCghfZGV0YWlscyK4AQoWRG9jc0NhdGFsb2dTZWFyY2hQcm9wcxINCgVsYWJlbBgBIAEoCRIyCgdlbnRyaWVzGAIgAygLMiEuZWxpZGUuY29tcG9uZW50cy52MS5DYXRhbG9nRW50cnkSDQoFZW1wdHkYAyABKAkSFQoIc2hvcnRjdXQYBCABKAhIAIgBARIYCgtwbGFjZWhvbGRlchgFIAEoCUgBiAEBQgsKCV9zaG9ydGN1dEIOCgxfcGxhY2Vob2xkZXJiBnByb3RvMw", [file_elide_components_v1_common, file_elide_components_v1_reports]);
+  fileDesc("CiBlbGlkZS9jb21wb25lbnRzL3YxL2RvY2xldC5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSJjChRBbm5vdGF0aW9uQmFkZ2VQcm9wcxINCgVsYWJlbBgBIAEoCRITCgZvcmlnaW4YAiABKAlIAIgBARISCgVjb2xvchgDIAEoCUgBiAEBQgkKB19vcmlnaW5CCAoGX2NvbG9yIkYKEk51bGxuZXNzQmFkZ2VQcm9wcxIQCghudWxsbmVzcxgBIAEoCRITCgZzb3VyY2UYAiABKAlIAIgBAUIJCgdfc291cmNlIiEKEUFwaUtpbmRHbHlwaFByb3BzEgwKBGtpbmQYASABKAkifgoOU2lnbmF0dXJlVG9rZW4SDAoEdGV4dBgBIAEoCRIMCgRraW5kGAIgASgJEhEKBGhyZWYYAyABKAlIAIgBARIeChFoaWRkZW5faW5fc3VtbWFyeRgEIAEoCEgBiAEBQgcKBV9ocmVmQhQKEl9oaWRkZW5faW5fc3VtbWFyeSJqChFBcGlTaWduYXR1cmVQcm9wcxIzCgZ0b2tlbnMYASADKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLlNpZ25hdHVyZVRva2VuEhQKB2NvbXBhY3QYAiABKAhIAIgBAUIKCghfY29tcGFjdCKCAwoOQXBpTWVtYmVyUHJvcHMSDgoGYW5jaG9yGAEgASgJEjMKBnRva2VucxgCIAMoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuU2lnbmF0dXJlVG9rZW4SGAoLZGVzY3JpcHRpb24YAyABKAlIAIgBARI+Cgthbm5vdGF0aW9ucxgEIAMoCzIpLmVsaWRlLmNvbXBvbmVudHMudjEuQW5ub3RhdGlvbkJhZGdlUHJvcHMSLgoFZmFjdHMYBSADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlckZhY3QSMQoGc291cmNlGAYgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5FdmlkZW5jZUxpbmsSMgoFbm90ZXMYByABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlck5vdGVMaXN0EhkKDGRlZmF1bHRfb3BlbhgIIAEoCEgBiAEBQg4KDF9kZXNjcmlwdGlvbkIPCg1fZGVmYXVsdF9vcGVuIkUKCk1lbWJlck5vdGUSDQoFdGl0bGUYASABKAkSDAoEdGV4dBgCIAEoCRIRCgRraW5kGAMgASgJSACIAQFCBwoFX2tpbmQiQAoOTWVtYmVyTm90ZUxpc3QSLgoFaXRlbXMYASADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlck5vdGUiigEKCk1lbWJlckZhY3QSDQoFbGFiZWwYASABKAkSDQoFdmFsdWUYAiABKAkSFQoIbnVsbG5lc3MYAyABKAlIAIgBARITCgZzb3VyY2UYBCABKAlIAYgBARIRCgRuYW1lGAUgASgJSAKIAQFCCwoJX251bGxuZXNzQgkKB19zb3VyY2VCBwoFX25hbWUipwMKGEp2bU1vZHVsZURlc2NyaXB0b3JQcm9wcxIMCgRuYW1lGAEgASgJEhQKB3ZlcnNpb24YAiABKAlIAIgBARIUCgdyZWxlYXNlGAMgASgNSAGIAQESEQoEb3BlbhgEIAEoCEgCiAEBEhcKCm1haW5fY2xhc3MYBSABKAlIA4gBARIxCghyZXF1aXJlcxgGIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuU3RyaW5nTGlzdBIwCgdleHBvcnRzGAcgASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5TdHJpbmdMaXN0Ei4KBW9wZW5zGAggASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5TdHJpbmdMaXN0Ei0KBHVzZXMYCSABKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlN0cmluZ0xpc3QSMQoIcHJvdmlkZXMYCiABKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlN0cmluZ0xpc3RCCgoIX3ZlcnNpb25CCgoIX3JlbGVhc2VCBwoFX29wZW5CDQoLX21haW5fY2xhc3MizwIKF0p2bUFydGlmYWN0RGV0YWlsc1Byb3BzEgwKBG5hbWUYASABKAkSDgoGZm9ybWF0GAIgASgJEj4KB21vZHVsZXMYAyADKAsyLS5lbGlkZS5jb21wb25lbnRzLnYxLkp2bU1vZHVsZURlc2NyaXB0b3JQcm9wcxIaCg1tdWx0aV9yZWxlYXNlGAQgASgISACIAQESEAoIcmVsZWFzZXMYBSADKA0SFQoIYnl0ZWNvZGUYBiABKAlIAYgBARI7Cg5uYXRpdmVfc291cmNlcxgHIAEoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuTmF0aXZlTGlua0xpc3QSNQoGbGFiZWxzGAggASgLMiUuZWxpZGUuY29tcG9uZW50cy52MS5Kdm1TZWN0aW9uTGFiZWxzQhAKDl9tdWx0aV9yZWxlYXNlQgsKCV9ieXRlY29kZSJNChBKdm1TZWN0aW9uTGFiZWxzEhQKDG5hdGl2ZV9pbWFnZRgBIAEoCRIMCgRqcG1zGAIgASgJEhUKDW11bHRpX3JlbGVhc2UYAyABKAkiQgoOTmF0aXZlTGlua0xpc3QSMAoFaXRlbXMYASADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGluayJyChJOYXRpdmVSZWdpc3RyYXRpb24SEAoIY2F0ZWdvcnkYASABKAkSDAoEbmFtZRgCIAEoCRIUCgdkZXRhaWxzGAMgASgJSACIAQESEQoEaHJlZhgEIAEoCUgBiAEBQgoKCF9kZXRhaWxzQgcKBV9ocmVmItYBChhOYXRpdmVJbWFnZU1ldGFkYXRhUHJvcHMSDAoEbmFtZRgBIAEoCRI4CgdlbnRyaWVzGAIgAygLMicuZWxpZGUuY29tcG9uZW50cy52MS5OYXRpdmVSZWdpc3RyYXRpb24SMwoIYXJ0aWZhY3QYAyABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGluaxI9Cgpwcm9wZXJ0aWVzGAQgASgLMikuZWxpZGUuY29tcG9uZW50cy52MS5BdHRhY2htZW50TWV0cmljc01hcCJUCgxSZXBvcnRNZXRyaWMSDQoFbGFiZWwYASABKAkSDQoFdmFsdWUYAiABKAkSFwoKcGVyY2VudGFnZRgDIAEoAUgAiAEBQg0KC19wZXJjZW50YWdlIrgBChdCdWlsZFJlcG9ydFByZXZpZXdQcm9wcxINCgV0aXRsZRgBIAEoCRILCgNzcmMYAiABKAkSFQoNcHJldmlld19sYWJlbBgDIAEoCRISCgpvcGVuX2xhYmVsGAQgASgJEhUKCHN1YnRpdGxlGAUgASgJSACIAQESMgoHbWV0cmljcxgGIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuUmVwb3J0TWV0cmljQgsKCV9zdWJ0aXRsZSKJAQoUQXR0YWNobWVudE1ldHJpY3NNYXASQwoFaXRlbXMYASADKAsyNC5lbGlkZS5jb21wb25lbnRzLnYxLkF0dGFjaG1lbnRNZXRyaWNzTWFwLkl0ZW1zRW50cnkaLAoKSXRlbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIrYBChBSZXBvcnRBdHRhY2htZW50EgwKBGtpbmQYASABKAkSDAoEbmFtZRgCIAEoCRIMCgRmaWxlGAMgASgJEjoKB3N1bW1hcnkYBCABKAsyKS5lbGlkZS5jb21wb25lbnRzLnYxLkF0dGFjaG1lbnRNZXRyaWNzTWFwEjwKBnJlcG9ydBgFIAEoCzIsLmVsaWRlLmNvbXBvbmVudHMudjEuQnVpbGRSZXBvcnRQcmV2aWV3UHJvcHMiUwoVQnVpbGRBdHRhY2htZW50c1Byb3BzEjoKC2F0dGFjaG1lbnRzGAEgAygLMiUuZWxpZGUuY29tcG9uZW50cy52MS5SZXBvcnRBdHRhY2htZW50IpIBChhEb2NzQ2F0YWxvZ1N3aXRjaGVyUHJvcHMSDQoFbGFiZWwYASABKAkSMwoIdmVyc2lvbnMYAiADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGluaxIyCgdtb2R1bGVzGAMgAygLMiEuZWxpZGUuY29tcG9uZW50cy52MS5FdmlkZW5jZUxpbmsiqwEKDENhdGFsb2dFbnRyeRIOCgZtb2R1bGUYASABKAkSDQoFbGFiZWwYAiABKAkSDAoEaHJlZhgDIAEoCRIMCgRraW5kGAQgASgJEhQKB3N1bW1hcnkYBSABKAlIAIgBARISCgVvd25lchgGIAEoCUgBiAEBEhQKB2RldGFpbHMYByABKAlIAogBAUIKCghfc3VtbWFyeUIICgZfb3duZXJCCgoIX2RldGFpbHMiuAEKFkRvY3NDYXRhbG9nU2VhcmNoUHJvcHMSDQoFbGFiZWwYASABKAkSMgoHZW50cmllcxgCIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ0VudHJ5Eg0KBWVtcHR5GAMgASgJEhUKCHNob3J0Y3V0GAQgASgISACIAQESGAoLcGxhY2Vob2xkZXIYBSABKAlIAYgBAUILCglfc2hvcnRjdXRCDgoMX3BsYWNlaG9sZGVyYgZwcm90bzM", [file_elide_components_v1_common, file_elide_components_v1_reports]);
 
 /**
  * @generated from message elide.components.v1.AnnotationBadgeProps
@@ -862,6 +862,53 @@ export const NativeImageMetadataPropsSchema: GenMessage<NativeImageMetadataProps
   messageDesc(file_elide_components_v1_doclet, 14);
 
 /**
+ * @generated from message elide.components.v1.ReportMetric
+ */
+export type ReportMetric = Message<"elide.components.v1.ReportMetric"> & {
+  /**
+   * @generated from field: string label = 1;
+   */
+  label: string;
+
+  /**
+   * @generated from field: string value = 2;
+   */
+  value: string;
+
+  /**
+   * @generated from field: optional double percentage = 3;
+   */
+  percentage?: number | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.ReportMetric
+ */
+export type ReportMetricJson = {
+  /**
+   * @generated from field: string label = 1;
+   */
+  label?: string;
+
+  /**
+   * @generated from field: string value = 2;
+   */
+  value?: string;
+
+  /**
+   * @generated from field: optional double percentage = 3;
+   */
+  percentage?: number | "NaN" | "Infinity" | "-Infinity";
+};
+
+/**
+ * Describes the message elide.components.v1.ReportMetric.
+ * Use `create(ReportMetricSchema)` to create a new message.
+ */
+export const ReportMetricSchema: GenMessage<ReportMetric, {jsonType: ReportMetricJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_doclet, 15);
+
+/**
  * @generated from message elide.components.v1.BuildReportPreviewProps
  */
 export type BuildReportPreviewProps = Message<"elide.components.v1.BuildReportPreviewProps"> & {
@@ -884,6 +931,16 @@ export type BuildReportPreviewProps = Message<"elide.components.v1.BuildReportPr
    * @generated from field: string open_label = 4;
    */
   openLabel: string;
+
+  /**
+   * @generated from field: optional string subtitle = 5;
+   */
+  subtitle?: string | undefined;
+
+  /**
+   * @generated from field: repeated elide.components.v1.ReportMetric metrics = 6;
+   */
+  metrics: ReportMetric[];
 };
 
 /**
@@ -909,6 +966,16 @@ export type BuildReportPreviewPropsJson = {
    * @generated from field: string open_label = 4;
    */
   openLabel?: string;
+
+  /**
+   * @generated from field: optional string subtitle = 5;
+   */
+  subtitle?: string;
+
+  /**
+   * @generated from field: repeated elide.components.v1.ReportMetric metrics = 6;
+   */
+  metrics?: ReportMetricJson[];
 };
 
 /**
@@ -916,7 +983,7 @@ export type BuildReportPreviewPropsJson = {
  * Use `create(BuildReportPreviewPropsSchema)` to create a new message.
  */
 export const BuildReportPreviewPropsSchema: GenMessage<BuildReportPreviewProps, {jsonType: BuildReportPreviewPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 15);
+  messageDesc(file_elide_components_v1_doclet, 16);
 
 /**
  * @generated from message elide.components.v1.AttachmentMetricsMap
@@ -943,7 +1010,7 @@ export type AttachmentMetricsMapJson = {
  * Use `create(AttachmentMetricsMapSchema)` to create a new message.
  */
 export const AttachmentMetricsMapSchema: GenMessage<AttachmentMetricsMap, {jsonType: AttachmentMetricsMapJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 16);
+  messageDesc(file_elide_components_v1_doclet, 17);
 
 /**
  * @generated from message elide.components.v1.ReportAttachment
@@ -1010,7 +1077,7 @@ export type ReportAttachmentJson = {
  * Use `create(ReportAttachmentSchema)` to create a new message.
  */
 export const ReportAttachmentSchema: GenMessage<ReportAttachment, {jsonType: ReportAttachmentJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 17);
+  messageDesc(file_elide_components_v1_doclet, 18);
 
 /**
  * @generated from message elide.components.v1.BuildAttachmentsProps
@@ -1037,7 +1104,7 @@ export type BuildAttachmentsPropsJson = {
  * Use `create(BuildAttachmentsPropsSchema)` to create a new message.
  */
 export const BuildAttachmentsPropsSchema: GenMessage<BuildAttachmentsProps, {jsonType: BuildAttachmentsPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 18);
+  messageDesc(file_elide_components_v1_doclet, 19);
 
 /**
  * @generated from message elide.components.v1.DocsCatalogSwitcherProps
@@ -1084,7 +1151,7 @@ export type DocsCatalogSwitcherPropsJson = {
  * Use `create(DocsCatalogSwitcherPropsSchema)` to create a new message.
  */
 export const DocsCatalogSwitcherPropsSchema: GenMessage<DocsCatalogSwitcherProps, {jsonType: DocsCatalogSwitcherPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 19);
+  messageDesc(file_elide_components_v1_doclet, 20);
 
 /**
  * @generated from message elide.components.v1.CatalogEntry
@@ -1171,7 +1238,7 @@ export type CatalogEntryJson = {
  * Use `create(CatalogEntrySchema)` to create a new message.
  */
 export const CatalogEntrySchema: GenMessage<CatalogEntry, {jsonType: CatalogEntryJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 20);
+  messageDesc(file_elide_components_v1_doclet, 21);
 
 /**
  * @generated from message elide.components.v1.DocsCatalogSearchProps
@@ -1238,5 +1305,5 @@ export type DocsCatalogSearchPropsJson = {
  * Use `create(DocsCatalogSearchPropsSchema)` to create a new message.
  */
 export const DocsCatalogSearchPropsSchema: GenMessage<DocsCatalogSearchProps, {jsonType: DocsCatalogSearchPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 21);
+  messageDesc(file_elide_components_v1_doclet, 22);
 

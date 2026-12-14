@@ -14,7 +14,8 @@ it("preserves Doclet signatures, source annotations and release-specific reports
     labels: { nativeImage: "Native Image", jpms: "JPMS", multiRelease: "Multi-release JAR" },
     nativeSources: [{ label: "metadata", href: "native.html" }] });
   roundTrip("NativeImageMetadata", { name: "config", properties: { Args: "-H:+ReportExceptionStackTraces" }, entries: [{ category: "JNI", name: "example.Foo" }] });
-  const report = roundTrip("BuildReportPreview", { title: "Test", src: "report.html", openLabel: "Open", previewLabel: "Preview" });
+  const report = roundTrip("BuildReportPreview", { title: "Test", src: "report.html", openLabel: "Open", previewLabel: "Preview",
+    subtitle: "GraalVM", metrics: [{ label: "Heap", value: "2.94 MiB", percentage: 54.5 }] });
   roundTrip("BuildAttachments", { attachments: [{ kind: "junit", file: "tests.zip", name: "Tests", summary: { failed: "0" }, report }] });
   roundTrip("DocsCatalogSwitcher", { label: "Jump", modules: [], versions: [{ href: "v2/", label: "2" }] });
   roundTrip("DocsCatalogSearch", { label: "Find", shortcut: true, placeholder: "Find", empty: "No matches",

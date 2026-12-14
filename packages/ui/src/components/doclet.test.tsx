@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
-import { ApiMember, BuildReportPreview, DocsCatalogSearch } from "./doclet";
+import { ApiMember, BuildAttachments, BuildReportPreview, DocsCatalogSearch } from "./doclet";
 
 it("keeps the full signature and type targets inside the disclosure", async () => {
   const user = userEvent.setup();
@@ -90,4 +90,17 @@ it("keeps search instances separate and respects the reader's shortcut setting",
   expect(primary).toHaveAttribute("aria-expanded", "false");
   await user.keyboard("/");
   expect(secondary).toHaveValue("/");
+});
+
+it("shows attachment metrics and the image breakdown before loading the remote report", () => {
+  const { container } = render(<BuildAttachments attachments={[{
+    kind: "Native Image", name: "report.zip", file: "report.zip", summary: { Tests: "2" },
+    report: { title: "Runtime Kit", src: "report.html", openLabel: "Full report", previewLabel: "Preview",
+      metrics: [{ label: "Image heap", value: "2.94 MiB", percentage: 54.5 }] },
+  }]} />);
+  expect(screen.getByRole("link", { name: /report.zip/ })).toHaveAttribute("download");
+  expect(screen.getByRole("link", { name: "Full report" })).toHaveAttribute("href", "report.html");
+  expect(screen.getByText("Tests").nextElementSibling).toHaveTextContent("2");
+  expect(screen.getByText("Image heap").nextElementSibling).toHaveTextContent("2.94 MiB (54.5%)");
+  expect(container.querySelector("iframe")).toBeNull();
 });

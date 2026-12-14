@@ -49,11 +49,25 @@ export const native = {
   ],
 };
 export const report = {
-  title: attachments[0].name, src: site + attachments[0].preview,
+  // Summary tab of the published Native Image report, available before loading the full document.
+  title: "Runtime Kit 1.0", subtitle: "Oracle GraalVM 25.3.4.1+1.1 · arm64",
+  metrics: [
+    { label: "Image size", value: "5.39 MiB" },
+    { label: "Build time", value: "14.59 s" },
+    { label: "Peak RSS", value: "1.00 GiB" },
+    { label: "Code area", value: "2.30 MiB", percentage: 42.6 },
+    { label: "Image heap", value: "2.94 MiB", percentage: 54.5 },
+    { label: "Other data", value: "162.59 KiB", percentage: 2.9 },
+  ],
+  src: site + attachments[0].preview,
   openLabel: "Open full report", previewLabel: "Preview report",
 };
+const kinds: Record<string, string> = {
+  "native-image": "Native Image build report", sbom: "Software bill of materials", junit: "JUnit results",
+  coverage: "JaCoCo coverage", mapping: "Obfuscation mapping", manifest: "JAR manifest",
+};
 export const files = attachments.map(a => ({
-  kind: a.kind, name: a.name + " (ZIP)", file: site + a.file,
+  kind: kinds[a.kind], name: a.name + " (ZIP)", file: site + a.file,
   summary: a.summary ? Object.fromEntries(Object.entries(a.summary).map(([key, value]) => [key, String(value)])) : undefined,
   report: a.preview ? report : undefined,
 }));

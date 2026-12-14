@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, within } from "storybook/test";
 import { ApiMember } from "../components/doclet";
 import { member } from "./fixtures/doclet";
 
@@ -9,8 +9,8 @@ const meta = {
 } satisfies Meta<typeof ApiMember>;
 export default meta;
 export const Overload: StoryObj<typeof meta> = {
+  args: { defaultOpen: true },
   play: async ({ canvasElement }) => {
-    await userEvent.click(canvasElement.querySelector("summary")!);
     await expect(within(canvasElement).getByRole("link", { name: "BuildPlan" })).toBeVisible();
   },
 };

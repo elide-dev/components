@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight, CircleAlert, Code, SquareCheck } from "lucide-react";
+import { ArrowUpRight, ChartPie, ChevronRight, CircleAlert, Code, Download, FileArchive, SquareCheck, Zap } from "lucide-react";
 import { useCodeMessages } from "../i18n/context";
 import { CopyButton } from "./copy-button";
 
@@ -18,14 +18,14 @@ export function NullnessBadge({ nullness, source }: NullnessBadgeProps) {
 
 const kinds: Record<string, [string, string]> = {
   annotation: ["@", "danger"], interface: ["I", "info"], record: ["R", "success"],
-  class: ["C", "primary"], exception: ["⚡", "danger"], enum: ["E", "warning"],
+  class: ["C", "primary"], exception: ["", "danger"], enum: ["E", "warning"],
   object: ["O", "info"], guide: ["¶", "primary"], method: ["M", "primary"],
 };
 export function ApiKindGlyph({ kind }: { kind: string }) {
   const key = kind.toLowerCase().split(" ").pop()!;
   const [glyph, tone] = Object.hasOwn(kinds, key) ? kinds[key] : [kind.slice(0, 1).toUpperCase(), "primary"];
   return <span title={kind} className="eld-doc-glyph" style={{ color: "var(--" + tone + "-emphasis)" }}>
-    <span aria-hidden>{glyph}</span><span className="sr-only">{kind}</span>
+    {key === "exception" ? <Zap aria-hidden size="1em" fill="currentColor" /> : <span aria-hidden>{glyph}</span>}<span className="sr-only">{kind}</span>
   </span>;
 }
 
@@ -159,26 +159,50 @@ export function NativeImageMetadata({ name, entries, artifact, properties }: Nat
   </section>;
 }
 
-export interface BuildReportPreviewProps { title: string; src: string; previewLabel: string; openLabel: string }
-export function BuildReportPreview({ title, src, previewLabel, openLabel }: BuildReportPreviewProps) {
+export interface BuildReportPreviewProps {
+  title: string;
+  src: string;
+  previewLabel: string;
+  openLabel: string;
+  subtitle?: string;
+  /** Entries with a percentage form the segments of a single breakdown. */
+  metrics?: readonly { label: string; value: string; percentage?: number }[];
+}
+export function BuildReportPreview({ title, src, previewLabel, openLabel, subtitle, metrics }: BuildReportPreviewProps) {
   const [loaded, setLoaded] = useState(false);
-  return <div>
-    <a className="text-primary-emphasis hover:underline" href={src} target="_blank" rel="noopener noreferrer">{openLabel}</a>
+  const totals = metrics?.filter(m => m.percentage == null);
+  const segments = metrics?.filter(m => m.percentage != null);
+  return <section className="eld-doc-report">
+    <header>
+      <ChartPie size={20} aria-hidden />
+      <div><strong>{title}</strong>{subtitle && <small>{subtitle}</small>}</div>
+      <a href={src} target="_blank" rel="noopener noreferrer">{openLabel}<ArrowUpRight aria-hidden size={15} /></a>
+    </header>
+    {!!totals?.length && <dl className="eld-doc-metrics">{totals.map(m =>
+      <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>}
+    {!!segments?.length && <div className="eld-doc-distribution">
+      <div aria-hidden>{segments.map(m => <span key={m.label} style={{ flexGrow: Math.max(0, m.percentage!) }} />)}</div>
+      <dl>{segments.map(m => <div key={m.label}><dt>{m.label}</dt><dd>{m.value} ({m.percentage}%)</dd></div>)}</dl>
+    </div>}
     <details onToggle={event => { if (event.currentTarget.open) setLoaded(true); }}>
-      <summary className="cursor-pointer">{previewLabel}</summary>
-      {loaded && <iframe className="mt-2 h-[65vh] w-full rounded-xs border border-border" title={title} src={src} sandbox="allow-scripts" referrerPolicy="no-referrer" />}
+      <summary><ChevronRight aria-hidden size={15} />{previewLabel}</summary>
+      {loaded && <iframe title={title} src={src} sandbox="allow-scripts" referrerPolicy="no-referrer" />}
     </details>
-  </div>;
+  </section>;
 }
 
 export interface BuildAttachmentsProps {
   attachments: readonly { kind: string; name: string; file: string; summary?: Record<string, string>; report?: BuildReportPreviewProps }[];
 }
 export function BuildAttachments({ attachments }: BuildAttachmentsProps) {
-  return <ul className="eld-doc-build">{attachments.map(a => <li key={a.file} className="eld-doc-panel">
-    <strong className="block">{a.kind}</strong><a className="text-primary-emphasis hover:underline" href={a.file} download>{a.name}</a>
-    {a.summary && <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2">{Object.entries(a.summary).map(([label, value]) =>
-      <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-mono">{value}</dd></div>)}</dl>}
+  return <ul className="eld-doc-files">{attachments.map(a => <li key={a.file}>
+    <a href={a.file} download>
+      <FileArchive size={18} aria-hidden />
+      <span><strong>{a.kind}</strong><code>{a.name}</code></span>
+      <Download size={16} aria-hidden />
+    </a>
+    {a.summary && <dl className="eld-doc-metrics">{Object.entries(a.summary).map(([label, value]) =>
+      <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
     {a.report && <BuildReportPreview {...a.report} />}
   </li>)}</ul>;
 }
