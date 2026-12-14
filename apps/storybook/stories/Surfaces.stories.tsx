@@ -59,7 +59,9 @@ function Report({ fixture, publish }: { fixture: typeof reports[number]; publish
           }}>{failed ? "Show all" : "Failures only"}</button>
           {visible.map(row => <button type="button" className={control} key={row.id}
             aria-pressed={selected === row.id} onClick={() => select(row.id)}>
-            <OutcomeBadge outcome={row.outcome} /> {row.label} · {row.detail}
+            {/* The soft badge fill needs a stable base over hovered and selected rows. */}
+            <span className="inline-flex rounded bg-card"><OutcomeBadge outcome={row.outcome} /></span>{" "}
+            {row.label} · {row.detail}
           </button>)}
         </>}
       <button type="button" className={control} disabled={!selected || !sources.has(selected)}
