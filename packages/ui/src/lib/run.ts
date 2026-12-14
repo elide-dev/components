@@ -1,0 +1,37 @@
+export type RunStatus = "passed" | "failed" | "blocked" | "missing";
+export type RunPhase = "queue" | "work" | "approval";
+export type RunLabels = Record<RunStatus | "blockedBy", string>;
+
+export interface RunInterval {
+  phase: RunPhase;
+  /** Half-open, measured from the run start. */
+  startMs: number;
+  endMs: number;
+}
+
+export interface RunAttempt {
+  /** Unique within the run, including retries. */
+  id: string;
+  label: string;
+  status: RunStatus;
+  intervals: readonly RunInterval[];
+  detail?: string;
+  log?: string;
+  link?: { href: string; label: string };
+}
+
+export interface RunStep {
+  id: string;
+  label: string;
+  status: RunStatus;
+  attempts: readonly RunAttempt[];
+  /** Producer-confirmed upstream step. Dependencies alone do not imply failure. */
+  blockedBy?: string;
+}
+
+export const statusText = {
+  passed: "text-success-emphasis",
+  failed: "text-danger-emphasis",
+  blocked: "text-warning-emphasis",
+  missing: "text-muted-foreground",
+};

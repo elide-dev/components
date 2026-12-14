@@ -5,6 +5,7 @@ import * as navigation from "./gen/elide/components/v1/navigation_pb";
 import * as reports from "./gen/elide/components/v1/reports_pb";
 import * as explorer from "./gen/elide/components/v1/explorer_pb";
 import * as investigation from "./gen/elide/components/v1/investigation_pb";
+import * as operations from "./gen/elide/components/v1/operations_pb";
 import * as code from "./gen/elide/components/v1/code_pb";
 import * as controls from "./gen/elide/components/v1/controls_pb";
 import * as presentation from "./gen/elide/components/v1/presentation_pb";
@@ -119,6 +120,7 @@ export const componentSchemas = {
   PopoverTitle: controls.ContentPartPropsSchema,
   PopoverTrigger: controls.PopoverTriggerPropsSchema,
   ReadingProgress: presentation.ReadingProgressPropsSchema,
+  RunTimeline: operations.RunTimelinePropsSchema,
   ScrollArea: controls.ScrollAreaPropsSchema,
   ScrollBar: controls.ScrollBarPropsSchema,
   SectionSwitcher: navigation.SectionSwitcherPropsSchema,
@@ -135,6 +137,7 @@ export const componentSchemas = {
   SelectTrigger: controls.SelectTriggerPropsSchema,
   SelectValue: controls.SelectValuePropsSchema,
   Separator: controls.SeparatorPropsSchema,
+  SessionReplay: operations.SessionReplayPropsSchema,
   Sheet: controls.DialogPropsSchema,
   SheetClose: controls.ActionPartPropsSchema,
   SheetContent: controls.SheetContentPropsSchema,
@@ -166,6 +169,7 @@ export const componentSchemas = {
   TooltipProvider: controls.TooltipProviderPropsSchema,
   TooltipTrigger: controls.TooltipTriggerPropsSchema,
   TraceWaterfall: reports.TraceWaterfallPropsSchema,
+  WorkflowDiagram: operations.WorkflowDiagramPropsSchema,
 } as const;
 
 /** Includes nested records and enums as well as the top-level props. */

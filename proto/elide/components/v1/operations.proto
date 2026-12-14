@@ -1,0 +1,177 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/common.proto";
+import "elide/components/v1/reports.proto";
+
+enum RunPhase {
+  RUN_PHASE_UNSPECIFIED = 0;
+  RUN_PHASE_QUEUE = 1;
+  RUN_PHASE_WORK = 2;
+  RUN_PHASE_APPROVAL = 3;
+}
+
+enum RunStatus {
+  RUN_STATUS_UNSPECIFIED = 0;
+  RUN_STATUS_PASSED = 1;
+  RUN_STATUS_FAILED = 2;
+  RUN_STATUS_BLOCKED = 3;
+  RUN_STATUS_MISSING = 4;
+}
+
+message RunInterval {
+  RunPhase phase = 1;
+  // Half-open interval relative to the start of the run, in milliseconds.
+  double start_ms = 2;
+  double end_ms = 3;
+}
+
+message RunAttempt {
+  // Unique within the run, including retries.
+  string id = 1;
+  string label = 2;
+  RunStatus status = 3;
+  repeated RunInterval intervals = 4;
+  optional string detail = 5;
+  optional string log = 6;
+  EvidenceLink link = 7;
+}
+
+message RunStep {
+  string id = 1;
+  string label = 2;
+  RunStatus status = 3;
+  repeated RunAttempt attempts = 4;
+  // Explicit upstream step ID. Dependencies alone never imply a blocker.
+  optional string blocked_by = 5;
+}
+
+message RunLabels {
+  string passed = 1;
+  string failed = 2;
+  string blocked = 3;
+  string missing = 4;
+  string blocked_by = 5;
+}
+
+message RunTimelineLabels {
+  RunLabels status = 1 [(required_prop) = true];
+  string queue = 2;
+  string work = 3;
+  string approval = 4;
+  string elapsed = 5;
+  string workers = 6;
+  string cursor = 7;
+  string inspect = 8;
+  string back = 9;
+  string empty = 10;
+}
+
+message RunTimelineProps {
+  double duration_ms = 1;
+  repeated RunStep steps = 2;
+  RunTimelineLabels labels = 3 [(required_prop) = true];
+  MetricReadoutProps metric = 4;
+  optional string class_name = 5;
+}
+
+enum SessionKind {
+  SESSION_KIND_UNSPECIFIED = 0;
+  SESSION_KIND_CALL = 1;
+  SESSION_KIND_PARTIAL = 2;
+  SESSION_KIND_PROGRESS = 3;
+  SESSION_KIND_RESULT = 4;
+  SESSION_KIND_ERROR = 5;
+  SESSION_KIND_MESSAGE = 6;
+}
+
+message SessionSource {
+  string path = 1;
+  string revision = 2;
+  uint32 start_line = 3;
+  string code = 4;
+}
+
+message SessionRecord {
+  string id = 1;
+  double at_ms = 2;
+  SessionKind kind = 3;
+  // Stable across call fragments, progress and result, unique per attempt.
+  optional string call_id = 4;
+  string text = 5;
+  SessionSource source = 6;
+}
+
+message SessionLabels {
+  string call = 1;
+  string partial = 2;
+  string progress = 3;
+  string result = 4;
+  string error = 5;
+  string message = 6;
+  string missing_call = 7;
+  string missing_result = 8;
+  string previous = 9;
+  string next = 10;
+  string failure = 11;
+  string empty = 12;
+  string transcript = 13;
+}
+
+message SessionReplayProps {
+  // Change this ID for a different immutable recording.
+  string session_id = 1;
+  // Journal order, nondecreasing elapsed milliseconds. Ties retain input order.
+  repeated SessionRecord records = 2;
+  SessionLabels labels = 3 [(required_prop) = true];
+  optional string class_name = 4;
+}
+
+enum WorkflowRelation {
+  WORKFLOW_RELATION_UNSPECIFIED = 0;
+  WORKFLOW_RELATION_DEPENDENCY = 1;
+  WORKFLOW_RELATION_HANDOFF = 2;
+  WORKFLOW_RELATION_FLOW = 3;
+}
+
+message WorkflowNode {
+  RunStep step = 1 [(required_prop) = true];
+  // Stable zero-based grid coordinates from the producer.
+  uint32 column = 2;
+  uint32 row = 3;
+}
+
+message WorkflowEdge {
+  string id = 1;
+  string from = 2;
+  string to = 3;
+  WorkflowRelation relation = 4;
+  // Measured rate with unit. Omit if not observed.
+  optional string rate = 5;
+}
+
+message WorkflowEvent {
+  string id = 1;
+  string edge_id = 2;
+  string text = 3;
+}
+
+message WorkflowLabels {
+  RunLabels status = 1 [(required_prop) = true];
+  string dependency = 2;
+  string handoff = 3;
+  string flow = 4;
+  string events = 5;
+  string path = 6;
+  string empty = 7;
+  string steps = 8;
+}
+
+message WorkflowDiagramProps {
+  repeated WorkflowNode nodes = 1;
+  repeated WorkflowEdge edges = 2;
+  repeated WorkflowEvent events = 3;
+  WorkflowLabels labels = 4 [(required_prop) = true];
+  optional string class_name = 5;
+}
