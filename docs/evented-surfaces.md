@@ -181,6 +181,9 @@ and focus restoration. Cross-host comparison starts in phase 4.
 
 ## 4. Prove the contract on three surfaces (#77 and #79)
 
+See [the comparison guide](surfaces.md) for the Storybook panel, headless
+runner, native checks and current support limits.
+
 Build a command-line comparison runner first. Add an opt-in **Surfaces**
 panel to Storybook using that runner. Start with coverage, then replay the
 install at the same cursor across hosts. Share a validated fixture ID,

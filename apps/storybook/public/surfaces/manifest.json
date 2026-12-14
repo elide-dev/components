@@ -1,0 +1,1246 @@
+{
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}]}}": {
+  "file": "coverage-33ece68be4.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "33ece68be4647ce0124ce1ec54fa55424530d82ad9a79f074c1ae61d1ba871c5"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":320,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}]}}": {
+  "file": "coverage-narrow-f21faa7002.png",
+  "rows": [
+   [
+    9,
+    114,
+    302,
+    24
+   ],
+   [
+    9,
+    138,
+    302,
+    24
+   ],
+   [
+    9,
+    162,
+    302,
+    24
+   ]
+  ],
+  "sha256": "f21faa70023327c8352bb39d4479b382503787b0d79665266aa6971e5a493cfd"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}]}}": {
+  "file": "coverage-dark-80484c8181.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "80484c81813e67fada20f2b3b846ff68404fddb857d6cb763e4d85304ac5c068"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":320,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}]}}": {
+  "file": "coverage-narrow-dark-d349dc7646.png",
+  "rows": [
+   [
+    9,
+    114,
+    302,
+    24
+   ],
+   [
+    9,
+    138,
+    302,
+    24
+   ],
+   [
+    9,
+    162,
+    302,
+    24
+   ]
+  ],
+  "sha256": "d349dc7646a8087220cd405f353775b01d7432e88adc94616d979c563a167cd6"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}],\"selected\":\"resolve.ts\"}}": {
+  "file": "selected-472ca34574.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "472ca34574ebeff912f43ce198d225d216479c295800f3852a17c5f384e55918"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":320,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}],\"selected\":\"resolve.ts\"}}": {
+  "file": "selected-narrow-f56e627092.png",
+  "rows": [
+   [
+    9,
+    114,
+    302,
+    24
+   ],
+   [
+    9,
+    138,
+    302,
+    24
+   ],
+   [
+    9,
+    162,
+    302,
+    24
+   ]
+  ],
+  "sha256": "f56e627092c7886d59f81d6163827867cdc748c5ec791eb64d8be3c493167d57"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}],\"selected\":\"resolve.ts\"}}": {
+  "file": "selected-dark-1877372d36.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "1877372d36f0ab37f158d6c1b62be850f34db75c1927e14a9d281e7361af4a1e"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":320,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}],\"selected\":\"resolve.ts\"}}": {
+  "file": "selected-narrow-dark-b652c70d50.png",
+  "rows": [
+   [
+    9,
+    114,
+    302,
+    24
+   ],
+   [
+    9,
+    138,
+    302,
+    24
+   ],
+   [
+    9,
+    162,
+    302,
+    24
+   ]
+  ],
+  "sha256": "b652c70d5008dc9deced7a9028f469ff6a1a9cc1d5a690530c464c33f6ea3b5b"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}],\"selected\":\"resolve.ts\",\"detail\":\"resolve.ts L41 @fixture-v1\"}}": {
+  "file": "source-84bb0e6bcb.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "84bb0e6bcbc670bb99687d05020d64f0cb4e57fb8e0ea2b143854334714c941c"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":320,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}],\"selected\":\"resolve.ts\",\"detail\":\"resolve.ts L41 @fixture-v1\"}}": {
+  "file": "source-narrow-cc46a493bc.png",
+  "rows": [
+   [
+    9,
+    114,
+    302,
+    24
+   ],
+   [
+    9,
+    138,
+    302,
+    24
+   ],
+   [
+    9,
+    162,
+    302,
+    24
+   ]
+  ],
+  "sha256": "cc46a493bc30862abe910d34c1be95d03520a929e8e9d8584a22f1b7e68b9f68"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}],\"selected\":\"resolve.ts\",\"detail\":\"resolve.ts L41 @fixture-v1\"}}": {
+  "file": "source-dark-684fc8338f.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "684fc8338fd69214b7228c31179d0981421f064c7471b61b4d7fe658591a99b9"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":320,\"height\":580,\"frame\":{\"fixture\":\"coverage\",\"title\":\"Coverage · 184/200 (92%)\",\"rows\":[{\"id\":\"resolve.ts\",\"label\":\"resolve.ts\",\"value\":\"63/75 (84%)\",\"fraction\":0.84},{\"id\":\"parser.ts\",\"label\":\"parser.ts\",\"value\":\"96/100 (96%)\",\"fraction\":0.96},{\"id\":\"cache.ts\",\"label\":\"cache.ts\",\"value\":\"25/25 (100%)\",\"fraction\":1}],\"selected\":\"resolve.ts\",\"detail\":\"resolve.ts L41 @fixture-v1\"}}": {
+  "file": "source-narrow-dark-a113510041.png",
+  "rows": [
+   [
+    9,
+    114,
+    302,
+    24
+   ],
+   [
+    9,
+    138,
+    302,
+    24
+   ],
+   [
+    9,
+    162,
+    302,
+    24
+   ]
+  ],
+  "sha256": "a1135100417d4d810ae33f2b13718104e8e8dbf00a83c461c26b7fc92ecd0473"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"missing\",\"title\":\"Coverage unavailable\",\"rows\":[]}}": {
+  "file": "missing-1f1c4c2487.png",
+  "rows": [],
+  "sha256": "1f1c4c2487f4427553328a9bc452df03dbf8cb4af7c047bc3eed16f8f9b2009d"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":320,\"height\":580,\"frame\":{\"fixture\":\"missing\",\"title\":\"Coverage unavailable\",\"rows\":[]}}": {
+  "file": "missing-narrow-d850b27104.png",
+  "rows": [],
+  "sha256": "d850b27104b220f7d5589aa2261dda7de27d2711e91afc86407989f5b074b72c"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"missing\",\"title\":\"Coverage unavailable\",\"rows\":[]}}": {
+  "file": "missing-dark-7704051640.png",
+  "rows": [],
+  "sha256": "77040516403025817150041c7da52d7b3e48610d248b3766f6915ec3b303d2ba"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":320,\"height\":580,\"frame\":{\"fixture\":\"missing\",\"title\":\"Coverage unavailable\",\"rows\":[]}}": {
+  "file": "missing-narrow-dark-8e5469ed95.png",
+  "rows": [],
+  "sha256": "8e5469ed95691dde592f3fccd7fb43c963405e0a8a4dfdae451461daad437038"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"testing\",\"title\":\"All tests · 4\",\"rows\":[{\"id\":\"relative\",\"label\":\"resolves relative imports\",\"value\":\"passed 14 ms\"},{\"id\":\"local\",\"label\":\"prefers local modules\",\"value\":\"failed 28 ms\"},{\"id\":\"comments\",\"label\":\"ignores comments\",\"value\":\"passed 6 ms\"},{\"id\":\"cached\",\"label\":\"reuses cached results\",\"value\":\"passed 9 ms\"}]}}": {
+  "file": "tests-ec15dab982.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "ec15dab98240b31d0abc761250aeb63ff92b1e3b33066a6d135aef0621ec1508"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"testing\",\"title\":\"All tests · 4\",\"rows\":[{\"id\":\"relative\",\"label\":\"resolves relative imports\",\"value\":\"passed 14 ms\"},{\"id\":\"local\",\"label\":\"prefers local modules\",\"value\":\"failed 28 ms\"},{\"id\":\"comments\",\"label\":\"ignores comments\",\"value\":\"passed 6 ms\"},{\"id\":\"cached\",\"label\":\"reuses cached results\",\"value\":\"passed 9 ms\"}]}}": {
+  "file": "tests-dark-b3c7e06212.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "b3c7e06212988a7b95ee50822c461ab3ebffc46e4d06c06a8f7d3178cf3d5ca4"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"testing\",\"title\":\"Failed tests · 1\",\"rows\":[{\"id\":\"local\",\"label\":\"prefers local modules\",\"value\":\"failed 28 ms\"}],\"selected\":\"local\"}}": {
+  "file": "failure-bc567efa7e.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ]
+  ],
+  "sha256": "bc567efa7ec7123245ad7e2504aac4ee976457342dacc501aaebea5103975836"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"testing\",\"title\":\"Failed tests · 1\",\"rows\":[{\"id\":\"local\",\"label\":\"prefers local modules\",\"value\":\"failed 28 ms\"}],\"selected\":\"local\"}}": {
+  "file": "failure-dark-909b89ebf8.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ]
+  ],
+  "sha256": "909b89ebf82219b1d872c0a2a0134121e4d36e7b0a9c9725c269a8e4e1f49024"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"testing\",\"title\":\"Failed tests · 1\",\"rows\":[{\"id\":\"local\",\"label\":\"prefers local modules\",\"value\":\"failed 28 ms\"}],\"selected\":\"local\",\"detail\":\"resolve.test.ts L31 @fixture-v1\"}}": {
+  "file": "inspect-4a7d30f308.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ]
+  ],
+  "sha256": "4a7d30f30857297cee685e8479270b3467cc391330855df94c8e5c839d72fc0b"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"testing\",\"title\":\"Failed tests · 1\",\"rows\":[{\"id\":\"local\",\"label\":\"prefers local modules\",\"value\":\"failed 28 ms\"}],\"selected\":\"local\",\"detail\":\"resolve.test.ts L31 @fixture-v1\"}}": {
+  "file": "inspect-dark-c6d749448c.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ]
+  ],
+  "sha256": "c6d749448c2e4422fb68105c0c787a9e5e5ec3c96c36cab2be660b1faa72d56e"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"testing\",\"title\":\"Failed tests · 1\",\"rows\":[{\"id\":\"local\",\"label\":\"prefers local modules\",\"value\":\"failed 28 ms\"}]}}": {
+  "file": "filtered-ffa64aad7b.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ]
+  ],
+  "sha256": "ffa64aad7b3bd6660d431ccf32249adeb3877ae348682e25fe6a18e249529192"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"testing\",\"title\":\"Failed tests · 1\",\"rows\":[{\"id\":\"local\",\"label\":\"prefers local modules\",\"value\":\"failed 28 ms\"}]}}": {
+  "file": "filtered-dark-e1acd0515e.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ]
+  ],
+  "sha256": "e1acd0515ec3489b7f153ef6479a107535ac97851215bf10c2d236fa5113580e"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"modes\",\"title\":\"All tests · 3\",\"rows\":[{\"id\":\"local:strict\",\"label\":\"prefers local modules\",\"value\":\"failed strict\"},{\"id\":\"local:default\",\"label\":\"prefers local modules\",\"value\":\"failed default\"},{\"id\":\"relative\",\"label\":\"resolves relative imports\",\"value\":\"passed 14 ms\"}]}}": {
+  "file": "allModes-6ab5d0e0e8.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "6ab5d0e0e8a059e8ecc68ede11026a04f4addf38c5de2a34bacc86436cb26887"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"modes\",\"title\":\"All tests · 3\",\"rows\":[{\"id\":\"local:strict\",\"label\":\"prefers local modules\",\"value\":\"failed strict\"},{\"id\":\"local:default\",\"label\":\"prefers local modules\",\"value\":\"failed default\"},{\"id\":\"relative\",\"label\":\"resolves relative imports\",\"value\":\"passed 14 ms\"}]}}": {
+  "file": "allModes-dark-fa8cbcc095.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "fa8cbcc0954dd25c7ada7bb138b050a3882f548f912377e5cfc9b3893e695e55"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"modes\",\"title\":\"All tests · 3\",\"rows\":[{\"id\":\"local:strict\",\"label\":\"prefers local modules\",\"value\":\"failed strict\"},{\"id\":\"local:default\",\"label\":\"prefers local modules\",\"value\":\"failed default\"},{\"id\":\"relative\",\"label\":\"resolves relative imports\",\"value\":\"passed 14 ms\"}],\"selected\":\"local:default\"}}": {
+  "file": "modes-e21ce60c6f.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "e21ce60c6f3dc6371babafdd779d642f048fa083f82aef0eaffec00c040d9705"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"modes\",\"title\":\"All tests · 3\",\"rows\":[{\"id\":\"local:strict\",\"label\":\"prefers local modules\",\"value\":\"failed strict\"},{\"id\":\"local:default\",\"label\":\"prefers local modules\",\"value\":\"failed default\"},{\"id\":\"relative\",\"label\":\"resolves relative imports\",\"value\":\"passed 14 ms\"}],\"selected\":\"local:default\"}}": {
+  "file": "modes-dark-9915fd7373.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "9915fd73734f1e49a82ac459bc7f2fa505e9c8af420e5144362933228da65c8a"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"modes\",\"title\":\"All tests · 3\",\"rows\":[{\"id\":\"local:strict\",\"label\":\"prefers local modules\",\"value\":\"failed strict\"},{\"id\":\"local:default\",\"label\":\"prefers local modules\",\"value\":\"failed default\"},{\"id\":\"relative\",\"label\":\"resolves relative imports\",\"value\":\"passed 14 ms\"}],\"selected\":\"local:default\",\"detail\":\"resolve.test.ts L31 @fixture-v1\"}}": {
+  "file": "modeSource-176a3797b0.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "176a3797b01d3e378fb21bb1af9f0bfee192830d8b75d5ea113e276c6f6aab3c"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"modes\",\"title\":\"All tests · 3\",\"rows\":[{\"id\":\"local:strict\",\"label\":\"prefers local modules\",\"value\":\"failed strict\"},{\"id\":\"local:default\",\"label\":\"prefers local modules\",\"value\":\"failed default\"},{\"id\":\"relative\",\"label\":\"resolves relative imports\",\"value\":\"passed 14 ms\"}],\"selected\":\"local:default\",\"detail\":\"resolve.test.ts L31 @fixture-v1\"}}": {
+  "file": "modeSource-dark-fb20bdface.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "fb20bdface0f7ef513c408b93e7718e6126eaffb938f0db8c2cb4375b4022293"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"modes\",\"title\":\"All tests · 3\",\"rows\":[{\"id\":\"local:strict\",\"label\":\"prefers local modules\",\"value\":\"failed strict\"},{\"id\":\"local:default\",\"label\":\"prefers local modules\",\"value\":\"failed default\"},{\"id\":\"relative\",\"label\":\"resolves relative imports\",\"value\":\"passed 14 ms\"}],\"selected\":\"local:strict\"}}": {
+  "file": "strict-f873124405.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "f8731244053d0f13c274e07765f87b821c7f6e4d8b3136e281e1a93590f47c3b"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"modes\",\"title\":\"All tests · 3\",\"rows\":[{\"id\":\"local:strict\",\"label\":\"prefers local modules\",\"value\":\"failed strict\"},{\"id\":\"local:default\",\"label\":\"prefers local modules\",\"value\":\"failed default\"},{\"id\":\"relative\",\"label\":\"resolves relative imports\",\"value\":\"passed 14 ms\"}],\"selected\":\"local:strict\"}}": {
+  "file": "strict-dark-7c5e18a689.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "7c5e18a689c12019edb166345e89debf6040f4833c2c98adb544e5716a13bfb1"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":10,\"timeMs\":70,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"1500000/3000000 bytes running\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"100000/300000 bytes running\"}],\"selected\":\"maven-1\",\"title\":\"Install · 10/23 · 70 ms\",\"detail\":\"progress · 0 packages\"}}": {
+  "file": "maven-10-152b476be0.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "152b476be049e28c2b274f6b67069c0c207194e64cea856d16a7513eac8569fa"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":10,\"timeMs\":70,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"1500000/3000000 bytes running\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"100000/300000 bytes running\"}],\"selected\":\"maven-1\",\"title\":\"Install · 10/23 · 70 ms\",\"detail\":\"progress · 0 packages\"}}": {
+  "file": "maven-10-dark-823b2f6d04.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "823b2f6d04ae3a8fa18cb22eb3fff79ff5110985fa20f557d439a5557667f4e2"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":15,\"timeMs\":90,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"}],\"selected\":\"maven-1\",\"title\":\"Install · 15/23 · 90 ms\",\"detail\":\"transfersComplete · 0 packages\"}}": {
+  "file": "maven-15-8d3af97af3.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "8d3af97af34d25c14224965a09e637207b349a462a1a6b087feb2f5fc3493a24"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":15,\"timeMs\":90,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"}],\"selected\":\"maven-1\",\"title\":\"Install · 15/23 · 90 ms\",\"detail\":\"transfersComplete · 0 packages\"}}": {
+  "file": "maven-15-dark-f7424aebf8.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "f7424aebf8d9f946f09cf2b17c75ec5ae075ecec55a1f26fe25821c2a7ac8be6"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":16,\"timeMs\":95,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"}],\"selected\":\"maven-1\",\"title\":\"Install · 16/23 · 95 ms\",\"detail\":\"package · 1 package\"}}": {
+  "file": "maven-16-b5194c530f.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "b5194c530f3b17f3c02da8cd3cd82faeb4fe510b227c2a14979fac63f8d1b829"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":16,\"timeMs\":95,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"}],\"selected\":\"maven-1\",\"title\":\"Install · 16/23 · 95 ms\",\"detail\":\"package · 1 package\"}}": {
+  "file": "maven-16-dark-dcbddce158.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "dcbddce158ad3cf59fec5f599291680ab585a566da2a06fd785e2c6b61bd4c18"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":17,\"timeMs\":95,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"}],\"selected\":\"maven-1\",\"title\":\"Install · 17/23 · 95 ms\",\"detail\":\"package · 2 packages\"}}": {
+  "file": "maven-17-d7ff8979e3.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "d7ff8979e39e1b1612f69efa5a40600cc7b5fe6733eeee063c884ddac8ddfb34"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":17,\"timeMs\":95,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"}],\"selected\":\"maven-1\",\"title\":\"Install · 17/23 · 95 ms\",\"detail\":\"package · 2 packages\"}}": {
+  "file": "maven-17-dark-d083ed1d89.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "d083ed1d89dcc891ce7417becdf05bc4411adaa35378d9cd2d5aed28e57848b9"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":18,\"timeMs\":95,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"}],\"selected\":\"maven-1\",\"title\":\"Install · 18/23 · 95 ms\",\"detail\":\"package · 3 packages\"}}": {
+  "file": "maven-18-8abddef5ec.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "8abddef5ec6f9682816aceb5e6410da01f04780f76c05edb445f56f07af0b8e0"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":18,\"timeMs\":95,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"}],\"selected\":\"maven-1\",\"title\":\"Install · 18/23 · 95 ms\",\"detail\":\"package · 3 packages\"}}": {
+  "file": "maven-18-dark-d277d05c5c.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "d277d05c5c2153e6ac4f1abd3820f456f4acb05427715b3c4b21c0dba45979d1"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":19,\"timeMs\":95,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"}],\"selected\":\"maven-1\",\"title\":\"Install · 19/23 · 95 ms\",\"detail\":\"summary · 3 packages\"}}": {
+  "file": "maven-19-672567d72f.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "672567d72f53162b0f77f06fb5fbcc31fbabbf49232eaca955e8b38e8443ea1d"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":19,\"timeMs\":95,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"running\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent running\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"}],\"selected\":\"maven-1\",\"title\":\"Install · 19/23 · 95 ms\",\"detail\":\"summary · 3 packages\"}}": {
+  "file": "maven-19-dark-553df3ec2a.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ]
+  ],
+  "sha256": "553df3ec2a21b6455b60ab3ab81722942fe3e963d7aa9d9ed3691864db7d09d0"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":23,\"timeMs\":110,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"passed\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent passed\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"},{\"id\":\"verify-1\",\"label\":\"Verify checksums\",\"value\":\"passed\"}],\"selected\":\"install-1\",\"title\":\"Install · 23/23 · 110 ms\",\"detail\":\"finish · 3 packages\"}}": {
+  "file": "maven-23-bbf520eed0.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ],
+   [
+    9,
+    210,
+    462,
+    24
+   ]
+  ],
+  "sha256": "bbf520eed051c54a5354c24fb6de5a222c2dbc66475f540758a44ccf2a2e5605"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"maven\",\"position\":23,\"timeMs\":110,\"rows\":[{\"id\":\"install-1\",\"label\":\"Install\",\"value\":\"passed\"},{\"id\":\"maven-1\",\"label\":\"Resolve dependencies\",\"value\":\"60/100 percent passed\"},{\"id\":\"guava-1\",\"label\":\"Fetch guava\",\"value\":\"3000000/3000000 bytes passed\"},{\"id\":\"gson-1\",\"label\":\"Fetch gson\",\"value\":\"300000/300000 bytes passed\"},{\"id\":\"verify-1\",\"label\":\"Verify checksums\",\"value\":\"passed\"}],\"selected\":\"install-1\",\"title\":\"Install · 23/23 · 110 ms\",\"detail\":\"finish · 3 packages\"}}": {
+  "file": "maven-23-dark-7623a9007c.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ],
+   [
+    9,
+    210,
+    462,
+    24
+   ]
+  ],
+  "sha256": "7623a9007c68858f50d6aca414fa5ae7c72c8976059a82e2c25db0f9007ce5f4"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"cold\",\"position\":24,\"timeMs\":1790,\"rows\":[{\"id\":\"cli-1/install:1\",\"label\":\"Install\",\"value\":\"0/2 tasks running\"},{\"id\":\"cli-1/1:1\",\"label\":\"Maven dependencies\",\"value\":\"41/1000 units running\"},{\"id\":\"cli-1/2:1\",\"label\":\"Resolver step\",\"value\":\"running\"},{\"id\":\"cli-1/3:1\",\"label\":\"Resolver step\",\"value\":\"running\"},{\"id\":\"cli-1/4:1\",\"label\":\"Resolver step\",\"value\":\"running\"},{\"id\":\"cli-1/5:1\",\"label\":\"Resolver step\",\"value\":\"running\"},{\"id\":\"cli-1/6:1\",\"label\":\"Maven transfer\",\"value\":\"9610/9610 bytes ended\"},{\"id\":\"cli-1/7:1\",\"label\":\"Maven transfer\",\"value\":\"13384/3224 bytes ! ended\"},{\"id\":\"cli-1/8:1\",\"label\":\"Maven transfer\",\"value\":\"16384/24119 bytes running\"},{\"id\":\"cli-1/9:1\",\"label\":\"Maven transfer\",\"value\":\"26657/6761 bytes ! running\"}],\"selected\":\"cli-1/9:1\",\"title\":\"Install · 24/50 · 1790 ms\",\"detail\":\"inconsistent · 0 packages\"}}": {
+  "file": "cold-88d143058c.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ],
+   [
+    9,
+    210,
+    462,
+    24
+   ],
+   [
+    9,
+    234,
+    462,
+    24
+   ],
+   [
+    9,
+    258,
+    462,
+    24
+   ],
+   [
+    9,
+    282,
+    462,
+    24
+   ],
+   [
+    9,
+    306,
+    462,
+    24
+   ],
+   [
+    9,
+    330,
+    462,
+    24
+   ]
+  ],
+  "sha256": "88d143058cd3fc3db94fa8362c67e122d52ac2715537aa74850280c7d34649b8"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"cold\",\"position\":24,\"timeMs\":1790,\"rows\":[{\"id\":\"cli-1/install:1\",\"label\":\"Install\",\"value\":\"0/2 tasks running\"},{\"id\":\"cli-1/1:1\",\"label\":\"Maven dependencies\",\"value\":\"41/1000 units running\"},{\"id\":\"cli-1/2:1\",\"label\":\"Resolver step\",\"value\":\"running\"},{\"id\":\"cli-1/3:1\",\"label\":\"Resolver step\",\"value\":\"running\"},{\"id\":\"cli-1/4:1\",\"label\":\"Resolver step\",\"value\":\"running\"},{\"id\":\"cli-1/5:1\",\"label\":\"Resolver step\",\"value\":\"running\"},{\"id\":\"cli-1/6:1\",\"label\":\"Maven transfer\",\"value\":\"9610/9610 bytes ended\"},{\"id\":\"cli-1/7:1\",\"label\":\"Maven transfer\",\"value\":\"13384/3224 bytes ! ended\"},{\"id\":\"cli-1/8:1\",\"label\":\"Maven transfer\",\"value\":\"16384/24119 bytes running\"},{\"id\":\"cli-1/9:1\",\"label\":\"Maven transfer\",\"value\":\"26657/6761 bytes ! running\"}],\"selected\":\"cli-1/9:1\",\"title\":\"Install · 24/50 · 1790 ms\",\"detail\":\"inconsistent · 0 packages\"}}": {
+  "file": "cold-dark-a13dfc136d.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ],
+   [
+    9,
+    186,
+    462,
+    24
+   ],
+   [
+    9,
+    210,
+    462,
+    24
+   ],
+   [
+    9,
+    234,
+    462,
+    24
+   ],
+   [
+    9,
+    258,
+    462,
+    24
+   ],
+   [
+    9,
+    282,
+    462,
+    24
+   ],
+   [
+    9,
+    306,
+    462,
+    24
+   ],
+   [
+    9,
+    330,
+    462,
+    24
+   ]
+  ],
+  "sha256": "a13dfc136d10b59b606da14e3e499f96cc6f911441847a858ab16c4732ae3a05"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"light\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"warm\",\"position\":9,\"timeMs\":102,\"rows\":[{\"id\":\"cli-1/install:1\",\"label\":\"Install\",\"value\":\"2/2 tasks passed\"},{\"id\":\"cli-1/1:1\",\"label\":\"Maven dependencies\",\"value\":\"skipped\"},{\"id\":\"cli-1/2:1\",\"label\":\"Write classpath\",\"value\":\"passed\"}],\"selected\":\"cli-1/install:1\",\"title\":\"Install · 9/9 · 102 ms\",\"detail\":\"finish · 0 packages\"}}": {
+  "file": "warm-f2fc17b195.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "f2fc17b1951152a3f48ba8ac884aa0a92054400a512dc2f532a286fb205e5fd7"
+ },
+ "{\"revision\":1,\"tern\":\"0.9.26 (6a1aeb9)\",\"font\":\"tern-builtin-sans\",\"scale\":1,\"theme\":\"dark\",\"width\":480,\"height\":580,\"frame\":{\"fixture\":\"warm\",\"position\":9,\"timeMs\":102,\"rows\":[{\"id\":\"cli-1/install:1\",\"label\":\"Install\",\"value\":\"2/2 tasks passed\"},{\"id\":\"cli-1/1:1\",\"label\":\"Maven dependencies\",\"value\":\"skipped\"},{\"id\":\"cli-1/2:1\",\"label\":\"Write classpath\",\"value\":\"passed\"}],\"selected\":\"cli-1/install:1\",\"title\":\"Install · 9/9 · 102 ms\",\"detail\":\"finish · 0 packages\"}}": {
+  "file": "warm-dark-81487c3c28.png",
+  "rows": [
+   [
+    9,
+    114,
+    462,
+    24
+   ],
+   [
+    9,
+    138,
+    462,
+    24
+   ],
+   [
+    9,
+    162,
+    462,
+    24
+   ]
+  ],
+  "sha256": "81487c3c280c6fb4e2904ff62e8ff70060455209f46828955fe1102682612204"
+ }
+}

@@ -30,11 +30,22 @@ jobs:
         # Resolve the CLI from the locked workspace dependency. A root-level
         # bunx can download a newer CLI and install a mismatched browser.
         run: bun apps/storybook/node_modules/playwright/cli.js install --with-deps chromium
+      - name: "Test: Surface semantics, terminal cells and pinned Tern captures"
+        run: bun run surfaces check
       - name: "Test: Vitest (jsdom unit + Storybook browser mode) with coverage"
         # `-- --coverage` forwards through Turbo's passthrough args to every
         # workspace's `test` script (`vitest run`), so both suites emit their
         # own coverage/lcov.info without a dedicated turbo task.
         run: bunx turbo run test -- --coverage
+      - name: "Artifacts: Surface comparisons"
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: surface-comparisons
+          path: |
+            apps/storybook/test-results/surfaces/
+            apps/storybook/public/surfaces/
+            scripts/surfaces/cells.json
       - name: "Test Analytics: Upload results to Codecov"
         # Upload JUnit results even when tests fail, so failing/flaky tests show
         # up in Codecov Test Analytics.

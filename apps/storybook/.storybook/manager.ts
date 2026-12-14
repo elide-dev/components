@@ -1,3 +1,4 @@
+import "./surfaces";
 import type { TagBadgeParameters } from "storybook-addon-tag-badges/manager-helpers";
 import { addons } from "storybook/manager-api";
 import { GLOBALS_UPDATED } from "storybook/internal/core-events";

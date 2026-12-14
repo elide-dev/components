@@ -22,6 +22,8 @@
     "apidocs:sample": "bun run --cwd packages/apidocs sample",
     "lint": "turbo run lint",
     "test": "turbo run test",
+    "surfaces": "bun scripts/surfaces/compare.ts",
+    "surfaces:native": "bun scripts/surfaces/native.ts",
     "test:preact": "turbo run test --filter=@elide/preact",
     "storybook": "bun run --filter @elide/storybook dev",
     "storybook:review": "ELIDE_STORYBOOK_REVIEW=1 bun run --cwd apps/storybook dev --host 127.0.0.1",

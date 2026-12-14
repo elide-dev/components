@@ -1,3 +1,4 @@
+import { checkSurfaces } from "./check-surfaces.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
@@ -144,6 +145,9 @@ try {
     await story("primitives-anchoredpopover--default", "dark", false);
     const panel = page.locator("[data-slot=anchored-popover-content]");
     assert.notEqual(await panel.evaluate(node => getComputedStyle(node).transitionDuration), "0s");
+    const comparison = await browser.newPage({ viewport: { width: 1360, height: 920 } });
+    await checkSurfaces(comparison, base);
+    await comparison.close();
     console.log("Light and dark snapshots settled, saved theme preserved, interactive motion enabled.");
   } finally {
     await server.close();

@@ -4,7 +4,7 @@ import { emptyInstall, reduceInstall, type InstallRecord } from "@elide/code-cor
 import { control } from "../../lib/explorer";
 
 /** Story-only inspector. Remount with a new key when switching recordings. */
-export function InstallRecording({ records }: { records: readonly InstallRecord[] }) {
+export function InstallRecording({ records, onFrame }: { records: readonly InstallRecord[]; onFrame?: (position: number, timeMs: number) => void }) {
   const [cursor] = useState(() => {
     const reader = createJournalReader(records, emptyInstall(), reduceInstall, 8);
     const playback = reader.cursor();
@@ -21,6 +21,7 @@ export function InstallRecording({ records }: { records: readonly InstallRecord[
   }, [cursor]);
 
   const { position, facts, playing, speed, time, duration } = state;
+  useLayoutEffect(() => onFrame?.(position, Math.round(time * 1000)), [position, time, onFrame]);
   const current = records[position - 1];
   const attempts = [...facts.attempts];
   function tree(parent?: string) {

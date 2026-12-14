@@ -20,3 +20,6 @@ apps/elements/.profiles/
 
 # Local Storybook review threads
 apps/storybook/.storybook/collections/
+
+# Comparison runner failure artifacts
+apps/storybook/test-results/
