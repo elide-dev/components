@@ -239,6 +239,11 @@ and an explicit owner for both implementations. Otherwise defer the port.
 Keep the old adapter selectable until parity and [delivery gates](performance-gates.md)
 pass. Static pages retain zero client JS.
 
+**Phase 5d result.** Keep TypeScript on the Web and defer production Rust
+until a standalone consumer needs it. See the [model measurements and
+decision](../experiments/model-port/README.md) for the cost of the
+checkpoint boundary and the large-batch exception.
+
 ## 6. Decide independently where to share drawing (#78)
 
 This experiment can start after phase 4 regardless of the language decision.

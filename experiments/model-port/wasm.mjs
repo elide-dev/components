@@ -2,7 +2,7 @@
 export async function loadModel(binary, install = false) {
   const { instance } = await WebAssembly.instantiate(binary);
   const wasm = instance.exports;
-  return input => {
+  const evaluate = input => {
     const start = wasm.reserve(input.byteLength);
     if (!start) return null;
     try {
@@ -14,4 +14,6 @@ export async function loadModel(binary, install = false) {
       wasm.release();
     }
   };
+  evaluate.memoryBytes = () => wasm.memory.buffer.byteLength;
+  return evaluate;
 }
