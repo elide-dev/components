@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { setTimeout as sleep } from "node:timers/promises";
 
 const dryRun = process.argv[2] === "--dry-run";
 const version = dryRun
@@ -36,17 +37,37 @@ for (const dir of ["code-core", "elements", "ui"]) {
   packages.set(pkg.name, file);
 }
 
+async function registryRecord(name, file) {
+  const response = await fetch(`${registry}${name.replace("/", "%2f")}/${version}`, {
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (response.status === 404) return;
+  if (!response.ok) throw new Error(`Registry lookup failed for ${name}: ${response.status}`);
+  const { dist } = await response.json();
+  const integrity = "sha512-" + createHash("sha512").update(readFileSync(file)).digest("base64");
+  assert.equal(dist.integrity, integrity, `Conflicting ${name}@${version}`);
+  return dist;
+}
+
 for (const [name, file] of packages) {
-  if (!dryRun) {
-    const response = await fetch(`${registry}${name.replace("/", "%2f")}/${version}`);
-    if (response.ok) {
-      const integrity = "sha512-" + createHash("sha512").update(readFileSync(file)).digest("base64");
-      assert.equal((await response.json()).dist.integrity, integrity, `Conflicting ${name}@${version}`);
-      console.log(`Already published ${name}@${version}`);
-      continue;
-    }
-    if (response.status !== 404) throw new Error(`Registry lookup failed for ${name}: ${response.status}`);
+  if (!dryRun && await registryRecord(name, file)) {
+    console.log(`Already published ${name}@${version}`);
+    continue;
   }
   execFileSync("npm", ["publish", file, "--ignore-scripts", "--access=public",
     dryRun ? "--dry-run" : "--provenance"], { stdio: "inherit" });
+}
+
+// npm can accept an upload before making its version and provenance visible.
+// Poll for the published metadata without issuing another publish request.
+if (!dryRun) {
+  const deadline = Date.now() + 10 * 60_000;
+  for (const [name, file] of packages) {
+    while (!(await registryRecord(name, file))?.attestations?.provenance?.predicateType) {
+      if (Date.now() >= deadline) throw new Error(`Missing npm provenance for ${name}@${version}`);
+      console.log(`Waiting for npm provenance for ${name}@${version}`);
+      await sleep(15_000);
+    }
+    console.log(`Confirmed integrity and provenance metadata for ${name}@${version}`);
+  }
 }

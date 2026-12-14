@@ -21,7 +21,7 @@ Each version has its own immutable directory. Use the numeric version without th
 | `SHA256SUMS` | SHA-256 checksums for all distributions |
 
 React and Preact consumers still need a bundler and the package dependencies.
-Starting with the first npm release, the three public packages share the CDN version.
+Starting with the first stable npm release, the three public packages share the CDN version.
 The earlier 0.3.0 CDN archives predate the npm naming change.
 
 ## Release process
@@ -30,8 +30,11 @@ Use Conventional Commits in squash titles. A `fix:` triggers a patch and a `feat
 triggers a minor release. Release Please updates one root release PR on pushes to
 `main`. The initial version baseline is `0.2.0`. Merging the PR signs the tag and
 creates a draft. CI builds that commit, tests the browser modules and uses the
-default build-infra signer for OpenPGP and Sigstore signatures. The publish job
-checks the tag and OpenPGP signatures, writes the assets to R2, compares every
+default build-infra signer for OpenPGP and Sigstore signatures.
+A separate job creates Sigstore-backed GitHub build attestations for every asset.
+The publish job checks the tag and OpenPGP signatures, verifies each Sigstore
+bundle against the pinned signer workflow, repository and release commit,
+writes the assets to R2, compares every
 download and checks the public module before publishing the GitHub release.
 The GitHub release includes the files, detached signatures and public key.
 
@@ -61,9 +64,9 @@ graphics and islands also remain private.
 Run `bun run release:dry` and `bash scripts/check-npm.sh` to validate npm metadata
 and test an isolated npm installation before release.
 
-For a first publish, if needed, store a short-lived npm token with access to
-create these packages as the `NPM_TOKEN` secret in the GitHub `npm` environment.
-This environment only permits deployments from `main`. In each package's
+Merging the release PR authorizes direct publication. There is no staged
+approval. The GitHub `npm` environment only permits deployments from `main`.
+In each package's
 [npm trusted publisher settings](https://docs.npmjs.com/trusted-publishers/),
 choose GitHub Actions and configure the following values.
 
@@ -75,11 +78,28 @@ choose GitHub Actions and configure the following values.
 | Environment | `npm` |
 | Allowed action | `npm publish` |
 
-Remove the bootstrap secret and revoke the token after configuring OIDC.
-The npm job runs on GitHub-hosted runners and requests its own identity token.
-Neither shared signing workflow receives the npm credential.
-If npm publication fails, rerun just the failed job. Existing versions are
-skipped only if their registry SHA-512 integrity matches the original archive.
+The GitHub-hosted npm job uses OIDC without a stored npm token. The shared
+signer has no npm credentials. Validate new trusted publisher mappings with
+a successful publish within two days of setup.
+If publication fails, rerun the failed job. It skips existing versions only
+when their SHA-512 integrity matches and waits up to ten minutes for npm to
+report provenance for all three packages.
+
+## Verify a release
+
+Starting with 0.4.0, download a GitHub release asset and verify its build
+attestation against the expected release commit. For example, set
+`RELEASE_SHA` to the full commit SHA from the signed tag and run
+
+```sh
+gh attestation verify ui.tgz --repo elide-dev/components \
+  --signer-workflow elide-dev/components/.github/workflows/release.yml \
+  --source-digest "$RELEASE_SHA"
+```
+
+After installing the packages, run [`npm audit signatures`](https://docs.npmjs.com/generating-provenance-statements/)
+in the consuming project to verify registry signatures and available provenance.
+The manually published `0.4.0-rc.0` packages lack CI provenance.
 
 ## Infrastructure and credential rotation
 
