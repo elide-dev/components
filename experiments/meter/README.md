@@ -101,5 +101,5 @@ and one output per instance. Copy the output before drawing again.
 
 The standalone raster module measured 396,726 bytes (117,556 gzip) before
 bindings. Exact edges here do not justify shipping that cost for a meter.
-Next test richer paths, multilingual labels and interactive plot marks
-before selecting an engine or broadening the drawing boundary.
+[Phase 6b](PLOT.md) tests richer paths, multilingual labels and
+interactive plot marks using this renderer.

@@ -1,3 +1,4 @@
+import { buildPhases } from "../../../code-core/src/fixtures/build-phases";
 import { Timer } from "lucide-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
@@ -8,11 +9,7 @@ const meta = {
   title: "Software Engineering/Benchmarking/Comparison",
   component: BenchmarkComparison,
   args: {
-    rows: [
-      { label: "Parse sources", baseline: 40, candidate: 30 },
-      { label: "Resolve imports", baseline: 20, candidate: 22 },
-      { label: "Emit modules", baseline: 15, candidate: 15 },
-    ],
+    rows: buildPhases,
     unit: "ms",
     better: "lower",
   },

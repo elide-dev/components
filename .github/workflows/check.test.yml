@@ -114,6 +114,14 @@ jobs:
         with:
           name: meter-pixels
           path: apps/storybook/test-results/meter/
+      - name: Compare plot paths, glyphs and interaction in Chromium
+        run: bun run test:plot
+      - name: Upload offline plot and comparisons
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plot-replay
+          path: apps/storybook/test-results/plot/
       - name: Compare native and browser coverage traces
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}/model-target

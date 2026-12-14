@@ -253,6 +253,8 @@ against full checkpoint exchange.
 [Phase 6a](../experiments/meter/README.md) reproduces the independent
 meter differences and verifies shared pixels and commands in Chromium
 and Tern. The comparison includes a deliberately misaligned image.
+[Phase 6b](../experiments/meter/PLOT.md) adds canonical brand paths,
+positioned English and Arabic glyphs and a selectable benchmark plot.
 The drawing decision remains independent of the model language.
 Restrict it to designated artwork. Keep native controls and accessible
 detail available throughout.
