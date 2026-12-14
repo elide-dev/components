@@ -152,6 +152,7 @@ function PackageSections() {
 
 export function PackagePage({ pkg }: { pkg: Package }) {
   const description = summaryText(pkg.doc) || `The ${pkg.name} package.`;
+  const { site, outlined } = usePage();
   const tops = (pkg.types ?? []).filter(t => !t.enclosing);
   const groups = typeGroups(tops);
   const sections = [
@@ -173,7 +174,7 @@ export function PackagePage({ pkg }: { pkg: Package }) {
     <Shell
       title={`${pkg.name} (${moduleTitle()})`}
       description={description}
-      crumbs={[{ label: usePage().site.model.module.name, page: INDEX, symbol: true }, { label: pkg.name, symbol: true }]} heading={pkg.name || "(default package)"}
+      crumbs={[{ label: site.model.module.name, page: INDEX, symbol: true }, { label: pkg.name, symbol: true }]} heading={pkg.name || "(default package)"}
       toc={toc}
       jsonLd={jsonLd(pkg.name, description, "package")}
       meta={{ kind: "package", id: pkg.id, package: pkg.name, keywords: [pkg.name, ...tops.map(t => t.name)].slice(0, 24) }}
@@ -181,10 +182,10 @@ export function PackagePage({ pkg }: { pkg: Package }) {
       <header class="page-head">
         <div class="page-name">
           <h1><code>{pkg.name || "(default package)"}</code></h1>
-          {pkg.name && !usePage().outlined && <CopyButton label="Copy the package name" text={pkg.name} />}
+          {pkg.name && !outlined && <CopyButton label="Copy the package name" text={pkg.name} />}
         </div>
         <p class="page-meta">
-          {packageLanguages(pkg, usePage().site.model.module.languages).map(l => <LanguageMark key={l} language={l} label />)}
+          {packageLanguages(pkg, site.model.module.languages).map(l => <LanguageMark key={l} language={l} label />)}
           <span class="kind-word">package</span>
           {pkg.since && <Badge tone="since">since {pkg.since}</Badge>}
           {pkg.nullMarked && !pkg.annotations?.some(a => a[0]?.ref === NULL_MARKED) && <NullMarkedBadge />}

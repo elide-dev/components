@@ -147,12 +147,12 @@ export function cardMarkup(site: Site, theme: Theme, meta: TwinMeta, detail: Car
       {/* On the page's own ground, so the kind's color reads as it does in the navigator. */}
       <div style={{ display: "flex", position: "absolute", top: "175px", right: `${(PANEL - 280) / 2}px`, width: "280px", height: "280px", borderRadius: "56px", alignItems: "center", justifyContent: "center", background: c("bg") }}>
         {glyphSvg
-          ? <img src={svgUrl(glyphSvg)} style={{ width: "150px", height: "150px" }} />
+          ? <img alt="" src={svgUrl(glyphSvg)} style={{ width: "150px", height: "150px" }} />
           : <div style={{ fontSize: detail.glyph.letter!.length > 1 ? "120px" : "170px", fontWeight: 700, color: tone, lineHeight: 1 }}>{detail.glyph.letter}</div>}
       </div>
       <div style={{ display: "flex", flexDirection: "column", position: "relative", width: "100%", padding: "56px 72px 52px" }}>
         <div style={{ display: "flex", alignItems: "center", height: "44px" }}>
-          {logo ? <img src={svgUrl(logo)} style={{ height: "40px" }} /> : <div style={{ fontSize: "30px", fontWeight: 700 }}>{product}</div>}
+          {logo ? <img alt={product} src={svgUrl(logo)} style={{ height: "40px" }} /> : <div style={{ fontSize: "30px", fontWeight: 700 }}>{product}</div>}
         </div>
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center", width: `${COLUMN}px` }}>
           <div style={{ display: "flex", fontSize: "24px", color: c("muted") }}>
