@@ -40,3 +40,27 @@ it("coalesces duplicate stacks, ignores sample order and exposes no invented lin
   rerender(<ProfileFlameGraph {...profile} samples={[]} />);
   expect(screen.getByText("No samples")).toBeVisible();
 });
+
+it("links a clicked flame to its exact row and leaves zoom when following a caller", async () => {
+  const user = userEvent.setup();
+  render(<ProfileFlameGraph {...profile} />);
+  const tile = screen.getByRole("button", { name: "read" });
+  await user.click(tile);
+  expect(tile).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: /main \/ load \/ read/ })).toHaveAttribute("aria-pressed", "true");
+  await user.click(screen.getByText("Zoom to frame"));
+  expect(tile.style.width).toBe("100%");
+  await user.click(screen.getByRole("button", { name: /load · 60/ }));
+  expect(screen.getByRole("status")).toHaveTextContent("Inclusive 60 ms");
+  expect(screen.getByText("Reset")).toBeDisabled();
+  expect(tile.style.width).toBe("15%");
+});
+
+it("reports invalid or overflowing capture weights without showing a partial total", () => {
+  const { rerender } = render(<ProfileFlameGraph {...profile} samples={[...profile.samples, { stack: [], weight: -1 }]} />);
+  expect(screen.getByRole("status")).toHaveTextContent(profile.labels.unknown);
+  const large = { stack: ["main"], weight: Number.MAX_VALUE };
+  rerender(<ProfileFlameGraph {...profile} samples={[large, large]} />);
+  expect(screen.getByRole("status")).toHaveTextContent(profile.labels.unknown);
+  expect(screen.queryByText(/Total CPU/)).toBeNull();
+});

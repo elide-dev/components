@@ -42,3 +42,16 @@ it("does not round large integer literals in the serialized example", () => {
   expect(json).toContain("9007199254740993");
   expect(json).toContain('"enabled": false');
 });
+
+it("isolates malformed JSON to the affected revision and keeps new fields selectable", async () => {
+  const user = userEvent.setup();
+  const message = schemas.after.messages[0];
+  const added = { number: 7, name: "precision", type: "double", valueJson: "1e" };
+  const after = { revision: "experimental", messages: [{ ...message, fields: [...message.fields, added] }] };
+  const { container } = render(<SchemaFieldInspector {...schemas} after={after} />);
+  await user.click(screen.getByRole("button", { name: /precision.*Added/ }));
+  expect(screen.getByRole("status")).toHaveTextContent("#7 · precision");
+  const [original, invalid] = container.querySelectorAll("pre");
+  expect(JSON.parse(original.textContent!)).toMatchObject({ label: "Startup" });
+  expect(invalid).toHaveTextContent(schemas.labels.missing);
+});

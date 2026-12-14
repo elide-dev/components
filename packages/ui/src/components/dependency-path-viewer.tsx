@@ -64,19 +64,19 @@ function routes(nodes: ReadonlyMap<string, DependencyNode>, edges: readonly Depe
     }
   }
   const rows = [];
-  const stack = [{ node: id, ancestors: [id], ids: [] as string[], route: true }];
+  const stack = [{ node: id, ancestors: new Set([id]), ids: [] as string[], route: true }];
   while (stack.length) {
     const branch = stack.pop()!;
     for (const edge of parents.get(branch.node) ?? []) {
       const ids = [...branch.ids, edge.id];
       const key = JSON.stringify(ids);
-      const cycle = branch.ancestors.includes(edge.from);
+      const cycle = branch.ancestors.has(edge.from);
       const root = nodes.get(edge.from)?.root;
       const more = !cycle && !root && parents.has(edge.from);
       const route = branch.route && path.has(edge.id);
       const open = more && (expanded.get(key) ?? route);
       rows.push({ edge, key, cycle, more, open, depth: ids.length, ancestors: branch.ancestors });
-      if (open) stack.push({ node: edge.from, ancestors: [...branch.ancestors, edge.from], ids, route });
+      if (open) stack.push({ node: edge.from, ancestors: new Set(branch.ancestors).add(edge.from), ids, route });
     }
   }
   return rows;

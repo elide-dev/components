@@ -82,10 +82,11 @@ export function SchemaFieldInspector({ before, after, labels, className }: Schem
       </div>
       <div role="status">{number != null && labels.field + " #" + number} · {selected[1]?.name ?? selected[0]?.name ?? labels.missing}</div>
       <div className="grid grid-cols-1 gap-2 @lg:grid-cols-2">
-        {[before, after].map((schema, i) => {
-          const message = i === 0 ? left : right;
-          const field = selected[i];
-          return <div key={i} className={cn(panel, "content-start gap-2 text-xs")}>
+        {[
+          { side: "before", schema: before, message: left, field: selected[0] },
+          { side: "after", schema: after, message: right, field: selected[1] },
+        ].map(({ side, schema, message, field }) => {
+          return <div key={side} className={cn(panel, "content-start gap-2 text-xs")}>
             <strong>{schema.revision} · {message?.example ?? labels.missing}</strong>
             {!field ? <span>{labels.missing}</span> : <>
               <code>{field.name} · {field.type}</code>

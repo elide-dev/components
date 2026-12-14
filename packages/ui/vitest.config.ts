@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
@@ -18,7 +19,8 @@ export default defineConfig({
     reporters: ["default", ["junit", { outputFile: "./test-report.junit.xml" }]],
     coverage: {
       provider: "v8",
-      reporter: ["text", "json", "lcov"],
+      // Both suites report the same repository-relative paths to Codecov.
+      reporter: ["text", "json", ["lcov", { projectRoot: resolve(import.meta.dirname, "../..") }]],
       reportsDirectory: "./coverage",
       include: ["src/components/**", "src/i18n/**", "src/lib/**"],
       exclude: ["src/**/*.test.{ts,tsx}", "src/**/*.stories.tsx"],

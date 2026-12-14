@@ -32,3 +32,18 @@ it("never retargets an old head range or rerun to the same line in a later revis
   expect(screen.queryByRole("link")).toBeNull();
   expect(screen.getByText("Unverified")).toBeVisible();
 });
+
+it("steps forward to a deletion and stops at the last change", async () => {
+  const user = userEvent.setup();
+  const onSelect = vi.fn();
+  render(<PatchViewer {...patch} onSelect={onSelect} />);
+  const next = screen.getByRole("button", { name: "Next" });
+  await user.click(next);
+  expect(screen.getByRole("button", { name: /Base L41/ })).toHaveFocus();
+  expect(screen.getByRole("link")).toHaveAttribute("href", "./examples/review.html#base-81-L41");
+  expect(next).toBeDisabled();
+  await user.click(next);
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith({
+    repository: proposal.candidate.repository, revision: proposal.base, path: "runtime/loader.ts", start: 41, end: 41,
+  });
+});
