@@ -169,3 +169,10 @@ export { SymbolOutline, type SymbolOutlineProps } from "./components/symbol-outl
 export { ApiChangeViewer, type ApiChangeViewerProps } from "./components/api-change-viewer";
 export { BuildArtifactBrowser, type ArtifactBuild, type BuildArtifactBrowserProps } from "./components/build-artifact-browser";
 export { FileSourceViewer, type RepositoryFile, type DirectoryPage, type FileSourceViewerProps } from "./components/file-source-viewer";
+
+export { DependencyPathViewer, type DependencyNode, type DependencyEdge, type DependencyPathViewerProps } from "./components/dependency-path-viewer";
+export { SchemaFieldInspector, type InspectedField, type InspectedSchema, type SchemaFieldInspectorProps } from "./components/schema-field-inspector";
+export { PatchViewer, type PatchFile, type PatchViewerProps } from "./components/patch-viewer";
+export { EvidenceHandoff, type HandoffRequest, type EvidenceHandoffProps } from "./components/evidence-handoff";
+export type { ReviewRange, ReviewObservation, ReviewProposal } from "./lib/review";
+export { ProfileFlameGraph, type ProfileFrame, type ProfileSample, type ProfileFlameGraphProps } from "./components/profile-flame-graph";

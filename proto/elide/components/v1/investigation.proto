@@ -1,0 +1,251 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+import "elide/components/v1/common.proto";
+import "elide/components/v1/reports.proto";
+
+message DependencyNode {
+  string id = 1;
+  string label = 2;
+  string version = 3;
+  optional bool root = 4;
+  PackageCoordinateProps coordinate = 5;
+}
+
+message DependencyEdge {
+  string id = 1;
+  // Directed from the consumer to the selected, versioned node.
+  string from = 2;
+  string to = 3;
+  string requested = 4;
+  optional string reason = 5;
+  EvidenceLink manifest = 6;
+  EvidenceLink lock = 7;
+}
+
+message DependencyPathLabels {
+  string search = 1;
+  string paths = 2;
+  string direct = 3;
+  string transitive = 4;
+  string cycle = 5;
+  string unknown = 6;
+  string back = 7;
+  string empty = 8;
+  string requested = 9;
+  string selected = 10;
+  string root = 11;
+}
+
+message DependencyPathViewerProps {
+  repeated DependencyNode nodes = 1;
+  repeated DependencyEdge edges = 2;
+  DependencyPathLabels labels = 3 [(required_prop) = true];
+  optional string initial_id = 4;
+  optional string class_name = 5;
+}
+
+message InspectedField {
+  uint32 number = 1;
+  string name = 2;
+  string type = 3;
+  optional string default_json = 4;
+  // Omitted means absent. Explicit JSON zero, false and empty strings survive.
+  optional string value_json = 5;
+  optional string reference = 6;
+  StringList choices = 7;
+}
+
+message InspectedMessage {
+  string id = 1;
+  string example = 2;
+  repeated InspectedField fields = 3;
+}
+
+message InspectedSchema {
+  string revision = 1;
+  repeated InspectedMessage messages = 2;
+}
+
+message SchemaFieldLabels {
+  string message = 1;
+  string field = 2;
+  string present = 3;
+  string absent = 4;
+  string default_value = 5;
+  string changed = 6;
+  string removed = 7;
+  string added = 8;
+  string preview = 9;
+  string missing = 10;
+  string choices = 11;
+}
+
+message SchemaFieldInspectorProps {
+  InspectedSchema before = 1 [(required_prop) = true];
+  InspectedSchema after = 2 [(required_prop) = true];
+  SchemaFieldLabels labels = 3 [(required_prop) = true];
+  optional string class_name = 4;
+}
+
+// Immutable, inclusive, one-based source coordinates.
+message ReviewRange {
+  string repository = 1;
+  string revision = 2;
+  string path = 3;
+  uint32 start = 4;
+  uint32 end = 5;
+}
+
+message FailureOrigin {
+  string run = 1;
+  string artifact = 2;
+  string case_id = 3;
+  string mode = 4;
+  string parameters = 5;
+  string environment = 6;
+  ReviewRange source = 7 [(required_prop) = true];
+}
+
+message ReviewProposal {
+  string id = 1;
+  FailureOrigin origin = 2 [(required_prop) = true];
+  string base = 3;
+  ReviewRange candidate = 4 [(required_prop) = true];
+  string artifact = 5;
+}
+
+message ReviewObservation {
+  string proposal_id = 1;
+  string run = 2;
+  string case_id = 3;
+  string mode = 4;
+  string parameters = 5;
+  string suite_revision = 6;
+  string environment = 7;
+  string artifact = 8;
+  // Only supply for verified build provenance.
+  optional string built_from = 9;
+  string outcome = 10;
+}
+
+message PatchLine {
+  // A range can represent several consecutive lines of text.
+  uint32 start = 1;
+  uint32 end = 2;
+  string text = 3;
+  optional string href = 4;
+}
+
+message PatchRow {
+  PatchLine base = 1;
+  PatchLine head = 2;
+  optional bool context = 3;
+}
+
+message PatchHunk {
+  string id = 1;
+  string label = 2;
+  repeated PatchRow rows = 3;
+}
+
+message PatchFile {
+  string path = 1;
+  optional string previous_path = 2;
+  repeated PatchHunk hunks = 3;
+}
+
+message PatchLabels {
+  string unified = 1;
+  string split = 2;
+  string context = 3;
+  string base = 4;
+  string head = 5;
+  string missing = 6;
+  string previous = 7;
+  string next = 8;
+  string proposed = 9;
+  string failed = 10;
+  string verified = 11;
+  string unverified = 12;
+}
+
+message PatchViewerProps {
+  ReviewProposal proposal = 1 [(required_prop) = true];
+  repeated PatchFile files = 2;
+  PatchLabels labels = 3 [(required_prop) = true];
+  ReviewRange initial_range = 4;
+  ReviewObservation observation = 5;
+  HostBinding on_select = 6;
+  optional string class_name = 7;
+}
+
+message HandoffRequest {
+  ReviewProposal proposal = 1 [(required_prop) = true];
+  string question = 2;
+  repeated string constraints = 3;
+  optional string excerpt = 4;
+}
+
+message HandoffLabels {
+  string failed = 1;
+  string proposed = 2;
+  string verified = 3;
+  string unverified = 4;
+  string include = 5;
+  string preview = 6;
+  string approve = 7;
+  string constraints = 8;
+  string reruns = 9;
+  string expired = 10;
+  string denied = 11;
+  string mismatch = 12;
+  string wrong_build = 13;
+  string wrong_case = 14;
+  string missing = 15;
+}
+
+message EvidenceHandoffProps {
+  HandoffRequest request = 1 [(required_prop) = true];
+  repeated ReviewObservation observations = 2;
+  HandoffLabels labels = 3 [(required_prop) = true];
+  // Access is rechecked by each receiving host.
+  optional string unavailable = 4;
+  HostBinding on_approve = 5;
+  optional string class_name = 6;
+}
+
+message ProfileFrame {
+  string id = 1;
+  string name = 2;
+  EvidenceLink source = 3;
+  EvidenceLink span = 4;
+}
+
+message ProfileSample {
+  // Root first. An empty stack has unknown attribution.
+  repeated string stack = 1;
+  double weight = 2;
+}
+
+message FlameGraphLabels {
+  string total = 1;
+  string frame = 2;
+  string self = 3;
+  string inclusive = 4;
+  string unknown = 5;
+  string callers = 6;
+  string callees = 7;
+  string zoom = 8;
+  string reset = 9;
+  string empty = 10;
+}
+
+message ProfileFlameGraphProps {
+  string unit = 1;
+  repeated ProfileFrame frames = 2;
+  repeated ProfileSample samples = 3;
+  FlameGraphLabels labels = 4 [(required_prop) = true];
+  optional string class_name = 5;
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review evidence · Storybook examples</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; }
+  body { max-width: 48rem; margin: auto; padding: 1rem; overflow-wrap: anywhere; }
+  pre { white-space: pre-wrap; }
+  :target { outline: 2px solid currentColor; outline-offset: .25rem; scroll-margin: 1rem; }
+</style>
+<main>
+  <h1>Review evidence</h1>
+  <p>Illustrative inputs for the dependency, patch and profile stories.</p>
+  <h2>Dependency declarations</h2>
+  <pre id="codec-L8">report-codec / build.gradle.kts · L8
+implementation("com.google.code.gson:gson:[2.13,2.14)")</pre>
+  <pre id="tools-L4">build-tools / build.gradle.kts · L4
+implementation("com.google.code.gson:gson:2.12.1")</pre>
+  <pre id="gson-lock">gradle.lockfile
+com.google.code.gson:gson:2.13.1=runtimeClasspath</pre>
+  <h2>Sample runtime patch</h2>
+  <pre id="base-81-L18">base-81 / runtime/exports.ts · L18
+exposeDefault(ns);</pre>
+  <pre id="head-82-L18-L19">head-82 / runtime/namespace.ts · L18–L19
+if (hasDefault) {
+  exposeDefault(ns); }</pre>
+  <pre id="base-81-L41">base-81 / runtime/loader.ts · L41
+installFallback(ns);</pre>
+  <h2>CPU sample</h2>
+  <pre id="parser-L12">Parser.kt · L12
+fun parse(node: Node) = node.children.forEach { parse(it) }</pre>
+  <p id="span-b2">Span b2 · Read module · 15 ms</p>
+</main>
+</html>

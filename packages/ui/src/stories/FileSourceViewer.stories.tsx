@@ -33,6 +33,9 @@ export const PagedDirectory: Story = {
     await userEvent.click(canvas.getByText("Load files"));
     await expect(await canvas.findByText("Plan31.java")).toBeInTheDocument();
     releaseFocus();
+    // In Safari the focused load button can pull the viewport past the new rows.
+    canvas.getByRole("tree").scrollTop = 0;
+    await expect(canvas.getByText("Plan0.java")).toBeVisible();
   },
 };
 
