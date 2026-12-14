@@ -25,6 +25,7 @@
     "perf:models": "bash scripts/test-model-port.sh perf",
     "surfaces:wasm": "bash scripts/standalone.sh terminal",
     "test:standalone": "bash scripts/standalone.sh test",
+    "test:meter": "bash scripts/test-meter.sh",
     "perf:standalone": "bash scripts/standalone.sh perf",
     "test:coverage-model": "bun packages/ui/scripts/coverage-port/corpus.ts",
     "test:coverage-port": "bash scripts/test-model-port.sh coverage",

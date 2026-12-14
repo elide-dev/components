@@ -1,0 +1,244 @@
+{
+  "builds": {
+    "chromium": "160.0.8195.19",
+    "tern": "0.9.26 (6a1aeb9)",
+    "ternSource": "live",
+    "arm": "qemu-aarch64",
+    "wasm": "a0b8e5f01e37ef287b68f7b7cddceac37d854b88d65b965d0d1a430edd0c7f3f",
+    "wasmBytes": 396726
+  },
+  "stages": {
+    "raster-native": {
+      "regions": 8,
+      "pixels": 12154,
+      "changed": 0,
+      "differences": []
+    },
+    "raster-chromium": {
+      "regions": 8,
+      "pixels": 12154,
+      "changed": 0,
+      "differences": []
+    },
+    "raster-arm64": {
+      "regions": 8,
+      "pixels": 12154,
+      "changed": 0,
+      "differences": []
+    },
+    "independent": {
+      "regions": 2,
+      "pixels": 4480,
+      "changed": 76,
+      "differences": [
+        [
+          "r4",
+          76,
+          [
+            0,
+            0,
+            139,
+            15
+          ]
+        ]
+      ]
+    },
+    "composite": {
+      "regions": 16,
+      "pixels": 24308,
+      "changed": 0,
+      "differences": []
+    },
+    "web-pixels": {
+      "regions": 16,
+      "pixels": 24308,
+      "changed": 0,
+      "differences": []
+    },
+    "web-commands": {
+      "regions": 16,
+      "pixels": 24308,
+      "changed": 0,
+      "differences": []
+    },
+    "tern-pixels": {
+      "regions": 16,
+      "pixels": 24308,
+      "changed": 0,
+      "differences": []
+    },
+    "tern-commands": {
+      "regions": 16,
+      "pixels": 24308,
+      "changed": 0,
+      "differences": []
+    },
+    "shifted": {
+      "regions": 16,
+      "pixels": 24308,
+      "changed": 1005,
+      "differences": [
+        [
+          "r0-1x-light",
+          24,
+          [
+            0,
+            0,
+            59,
+            7
+          ]
+        ],
+        [
+          "r4-1x-light",
+          50,
+          [
+            0,
+            0,
+            69,
+            7
+          ]
+        ],
+        [
+          "r0-1.25x-light",
+          40,
+          [
+            0,
+            0,
+            87,
+            9
+          ]
+        ],
+        [
+          "r4-1.25x-light",
+          58,
+          [
+            0,
+            0,
+            87,
+            9
+          ]
+        ],
+        [
+          "r0-2x-light",
+          48,
+          [
+            0,
+            0,
+            118,
+            15
+          ]
+        ],
+        [
+          "r4-2x-light",
+          96,
+          [
+            0,
+            0,
+            139,
+            15
+          ]
+        ],
+        [
+          "r0-2x-offset-light",
+          68,
+          [
+            0,
+            0,
+            140,
+            16
+          ]
+        ],
+        [
+          "r4-2x-offset-light",
+          103,
+          [
+            0,
+            0,
+            140,
+            16
+          ]
+        ],
+        [
+          "r0-1x-dark",
+          24,
+          [
+            0,
+            0,
+            59,
+            7
+          ]
+        ],
+        [
+          "r4-1x-dark",
+          58,
+          [
+            0,
+            0,
+            69,
+            7
+          ]
+        ],
+        [
+          "r0-1.25x-dark",
+          40,
+          [
+            0,
+            0,
+            87,
+            9
+          ]
+        ],
+        [
+          "r4-1.25x-dark",
+          68,
+          [
+            0,
+            0,
+            87,
+            9
+          ]
+        ],
+        [
+          "r0-2x-dark",
+          48,
+          [
+            0,
+            0,
+            118,
+            15
+          ]
+        ],
+        [
+          "r4-2x-dark",
+          100,
+          [
+            0,
+            0,
+            139,
+            15
+          ]
+        ],
+        [
+          "r0-2x-offset-dark",
+          68,
+          [
+            0,
+            0,
+            140,
+            16
+          ]
+        ],
+        [
+          "r4-2x-offset-dark",
+          112,
+          [
+            0,
+            0,
+            140,
+            16
+          ]
+        ]
+      ]
+    }
+  }
+}

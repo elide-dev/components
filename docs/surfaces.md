@@ -6,6 +6,12 @@ image and a simulated terminal. Change the terminal width from 40 to 80
 columns to reveal the bar. The row still reads 63/75 (84%). Choose
 **Open source**, then return. The source target includes the revision.
 
+For the recorded `resolve.ts` meter, choose **Reference** in the comparison
+target menu to inspect both designs across scales and backgrounds. Choose
+**Diff** to compare Chromium and Tern, then switch between rounded and
+square ends. See the [meter experiment](../experiments/meter/README.md)
+for the exact capture regions, commands and live verification steps.
+
 In Controls, change **fixture** to **missing**. The panel clears the old
 report. Try **testing** for the failure filter, or **modes** to select
 strict and default cases independently. The Tests comparison uses the
