@@ -1,3 +1,4 @@
+import { throughTime } from "@elide/code-core/journal";
 import { useMemo, useRef, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
@@ -24,19 +25,6 @@ export interface SessionReplayProps {
   records: readonly SessionRecord[];
   labels: Record<Kind | "missingCall" | "missingResult" | "previous" | "next" | "failure" | "empty" | "transcript", string>;
   className?: string;
-}
-
-// Seeking includes all records at the requested time. A paused journal position can
-// also address the empty prefix and individual entries sharing that timestamp.
-function through(records: readonly SessionRecord[], seconds: number) {
-  let low = 0;
-  let high = records.length;
-  while (low < high) {
-    const mid = Math.floor((low + high) / 2);
-    if (records[mid].atMs / 1000 <= seconds) low = mid + 1;
-    else high = mid;
-  }
-  return low;
 }
 
 interface Exchange {
@@ -74,7 +62,7 @@ function Recording({ records, labels, className }: SessionReplayProps) {
   const duration = endMs / 1000;
   const [state, playback] = usePlayback({ duration, time: duration, viewport });
   const [position, setPosition] = useState<number>();
-  const count = position ?? through(records, state.time);
+  const count = position ?? throughTime(records, state.time);
   const { exchanges, visible } = useMemo(() => transcript(records, count), [records, count]);
   const failure = records.findIndex(item => item.kind === "error");
   const current = visible.at(-1);

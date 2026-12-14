@@ -1,38 +1,31 @@
-import { useState } from "react";
+import { compilerCases as cases, modeCases } from "@elide/code-core/fixtures/reports";
+import { useReportSource } from "./software-engineering/use-report-source";
 import { FlaskConical } from "lucide-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { SourceInspector, type SourceInspection } from "../components/source-inspector";
-import { TestGrid, type TestGridProps, type TestResult } from "../components/test-grid";
+import { SourceInspector } from "../components/source-inspector";
+import { TestGrid, type TestGridProps } from "../components/test-grid";
 import { releaseFocus } from "./fixtures/focus";
 import { Report } from "./software-engineering/Report";
 
-const cases: TestResult[] = [
-  { id: "relative", label: "resolves relative imports", outcome: "passed", detail: "14 ms" },
-  { id: "local", label: "prefers local modules", outcome: "failed", detail: "28 ms" },
-  { id: "comments", label: "ignores comments", outcome: "passed", detail: "6 ms" },
-  { id: "cached", label: "reuses cached results", outcome: "passed", detail: "9 ms" },
-];
-
 function TestRun(props: TestGridProps & { prefix?: string }) {
-  const [inspection, setInspection] = useState<SourceInspection | null>(null);
+  const sources = new Map(props.results.flatMap(({ id, label, detail, outcome }) => {
+    if (outcome !== "failed" || !["local", "local:strict", "local:default"].includes(id)) return [];
+    return [[id, {
+      path: "resolve.test.ts", lang: "ts", startLine: 30, revision: "fixture-v1",
+      code: 'const path = resolve("./math");\nexpect(path).toBe("./math.ts");',
+      origin: <>
+        <strong>Failed · {label}{id === "local" ? "" : ` · ${detail}`}</strong>
+        <pre className="mt-2 text-xs whitespace-pre-wrap">{'Expected "./math.ts"\nReceived "./math.js"'}</pre>
+      </>,
+      marks: [{ id: "assertion", start: 31, end: 31, label: "Unexpected extension", severity: "error" }],
+    }] as const];
+  }));
+  const { inspector, open } = useReportSource(props.prefix ?? "compiler-tests-v1", sources);
   return (
     <Report icon={FlaskConical} title="Test results" subtitle="Compiler · resolve.test.ts">
-      <SourceInspector inspection={inspection} backLabel="Back to results" id={props.prefix ?? "compiler"}
-        onSelect={activeId => setInspection(current => current && { ...current, activeId })}
-        onBack={() => setInspection(null)}>
-        <TestGrid {...props} onSelect={id => {
-          if (id === "local") setInspection({
-            path: "resolve.test.ts", lang: "ts", startLine: 30, revision: "fixture-v1",
-            code: 'const path = resolve("./math");\nexpect(path).toBe("./math.ts");',
-            origin: <>
-              <strong>Failed · prefers local modules</strong>
-              <pre className="mt-2 text-xs whitespace-pre-wrap">{'Expected "./math.ts"\nReceived "./math.js"'}</pre>
-            </>,
-            marks: [{ id: "assertion", start: 31, end: 31, label: "Unexpected extension", severity: "error" }],
-            activeId: "assertion",
-          });
-        }} />
+      <SourceInspector {...inspector} backLabel="Back to results" id={props.prefix ?? "compiler"}>
+        <TestGrid {...props} onSelect={open} />
       </SourceInspector>
     </Report>
   );
@@ -109,6 +102,29 @@ export const IndependentReports: Story = {
     await expect(canvas.getAllByRole("listitem")).toHaveLength(4);
     await userEvent.click(canvas.getByRole("button", { name: "Back to results" }));
     await expect(row).toHaveFocus();
+    releaseFocus();
+  },
+};
+
+export const DistinctModes: Story = {
+  render: args => <TestRun {...args} />,
+  args: { results: modeCases },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Failed 2" }));
+    const toolbar = within(canvas.getByRole("toolbar"));
+    const strict = toolbar.getByRole("button", { name: /strict/ });
+    const normal = toolbar.getByRole("button", { name: /default/ });
+    await userEvent.click(normal);
+    await expect(canvas.getByText("Failed · prefers local modules · default")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Back to results" }));
+    await expect(normal).toHaveFocus();
+    await expect(normal).toHaveAttribute("aria-pressed", "true");
+    await expect(strict).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(canvas.getByRole("button", { name: "Passed 1" }));
+    await userEvent.click(canvas.getByRole("button", { name: /Reveal selection.*default/ }));
+    await expect(within(canvas.getByRole("toolbar")).getByRole("button", { name: /default/ }))
+      .toHaveAttribute("aria-pressed", "true");
     releaseFocus();
   },
 };

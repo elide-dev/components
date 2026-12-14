@@ -1,3 +1,4 @@
+import { syntheticMaven } from "@elide/code-core/fixtures/maven";
 import type { RunTimelineProps } from "../../components/run-timeline";
 import type { SessionRecord, SessionReplayProps } from "../../components/session-replay";
 import type { WorkflowDiagramProps } from "../../components/workflow-diagram";
@@ -74,32 +75,43 @@ export const incomplete: WorkflowDiagramProps = {
 
 const manifest = { path: "elide.pkl", revision: "7a2e6c", startLine: 12, code: 'maven("com.google.guava:guava:33.4.0-jre")' };
 
-// Synthetic, read-only reproduction of #79's 23 records and four equal-time cues.
-const journal: SessionRecord[] = [
-  { id: "01", atMs: 0, kind: "message", text: "elide install" },
-  { id: "02", atMs: 4, kind: "call", callId: "maven", text: "Resolve dependencies" },
-  { id: "03", atMs: 10, kind: "message", text: "Cold cache" },
-  { id: "04", atMs: 20, kind: "call", callId: "guava", text: "Fetch guava", source: manifest },
-  { id: "05", atMs: 22, kind: "call", callId: "gson", text: "Fetch gson" },
-  { id: "06", atMs: 30, kind: "progress", callId: "guava", text: "500,000 / 3,000,000 bytes" },
-  { id: "07", atMs: 45, kind: "progress", callId: "gson", text: "100,000 / 300,000 bytes" },
-  { id: "08", atMs: 50, kind: "progress", callId: "maven", text: "40%" },
-  { id: "09", atMs: 65, kind: "progress", callId: "guava", text: "1,500,000 / 3,000,000 bytes · 50%" },
-  { id: "10", atMs: 70, kind: "progress", callId: "maven", text: "60%" },
-  { id: "11", atMs: 75, kind: "progress", callId: "gson", text: "300,000 / 300,000 bytes" },
-  { id: "12", atMs: 80, kind: "result", callId: "gson", text: "Gson received" },
-  { id: "13", atMs: 83, kind: "progress", callId: "guava", text: "3,000,000 / 3,000,000 bytes" },
-  { id: "14", atMs: 88, kind: "result", callId: "guava", text: "Guava received" },
-  { id: "15", atMs: 90, kind: "progress", callId: "maven", text: "Transfers complete" },
-  { id: "16", atMs: 95, kind: "message", text: "Package · guava" },
-  { id: "17", atMs: 95, kind: "message", text: "Package · gson" },
-  { id: "18", atMs: 95, kind: "message", text: "Package · failureaccess" },
-  { id: "19", atMs: 95, kind: "message", text: "3 packages resolved" },
-  { id: "20", atMs: 97, kind: "result", callId: "maven", text: "Resolution complete" },
-  { id: "21", atMs: 100, kind: "call", callId: "verify", text: "Verify checksums" },
-  { id: "22", atMs: 105, kind: "result", callId: "verify", text: "Checksums match" },
-  { id: "23", atMs: 110, kind: "message", text: "Install complete" },
-];
+// Project the synthetic #79 recording into the existing transcript API.
+// Captions and source excerpts belong to this story, never to the reducer.
+const results: Record<string, string> = {
+  gson: "Gson received", guava: "Guava received", maven: "Resolution complete", verify: "Checksums match",
+};
+const count = new Intl.NumberFormat("en-US");
+const journal = syntheticMaven().map<SessionRecord>(({ position, atMs, operationId, payload }) => {
+  const event = { id: String(position).padStart(2, "0"), atMs };
+  const call = { ...event, callId: operationId };
+  switch (payload.kind) {
+    case "start":
+      if (operationId === "install") return { ...event, kind: "message", text: "elide install" };
+      return { ...call, kind: "call", text: payload.label, ...(operationId === "guava" && { source: manifest }) };
+    case "cache":
+      return { ...event, kind: "message", text: payload.state === "cold" ? "Cold cache" : "Warm cache" };
+    case "progress": {
+      const { value, total, unit } = payload;
+      if (unit === "percent") return { ...call, kind: "progress", text: `${value}%` };
+      const amount = total === undefined ? count.format(value) : `${count.format(value)} / ${count.format(total)}`;
+      const percent = total ? value * 100 / total : undefined;
+      const detail = percent !== undefined && percent < 100 && Number.isInteger(percent) ? ` · ${percent}%` : "";
+      return { ...call, kind: "progress", text: `${amount} ${unit}${detail}` };
+    }
+    case "finish":
+      if (payload.outcome === "failed") return { ...call, kind: "error", text: `${operationId} failed` };
+      if (operationId === "install") return { ...event, kind: "message", text: "Install complete" };
+      return { ...call, kind: "result", text: results[operationId] };
+    case "transfersComplete":
+      return { ...call, kind: "progress", text: "Transfers complete" };
+    case "package":
+      return { ...event, kind: "message", text: `Package · ${payload.coordinate}` };
+    case "summary":
+      return { ...event, kind: "message", text: `${payload.packages} packages resolved` };
+    default:
+      throw new Error(`Unexpected Maven fixture event ${payload.kind}`);
+  }
+});
 
 export const session: SessionReplayProps = {
   sessionId: "cold-cache", records: journal,
