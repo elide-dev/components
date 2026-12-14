@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, ChartPie, ChevronRight, CircleAlert, Code, Download, FileArchive, SquareCheck, Zap } from "lucide-react";
+import { ArrowUpRight, ChartPie, ChevronRight, CircleAlert, Code, Download, FileArchive, SquareCheck } from "lucide-react";
 import { useCodeMessages } from "../i18n/context";
 import { CopyButton } from "./copy-button";
 
@@ -25,7 +25,12 @@ export function ApiKindGlyph({ kind }: { kind: string }) {
   const key = kind.toLowerCase().split(" ").pop()!;
   const [glyph, tone] = Object.hasOwn(kinds, key) ? kinds[key] : [kind.slice(0, 1).toUpperCase(), "primary"];
   return <span title={kind} className="eld-doc-glyph" style={{ color: "var(--" + tone + "-emphasis)" }}>
-    {key === "exception" ? <Zap aria-hidden size="1em" fill="currentColor" /> : <span aria-hidden>{glyph}</span>}<span className="sr-only">{kind}</span>
+    {key === "exception" ? (
+      <svg aria-hidden width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M15 1 4 14h7l-2 9 11-13h-7z" />
+      </svg>
+    ) : <span aria-hidden>{glyph}</span>}
+    <span className="sr-only">{kind}</span>
   </span>;
 }
 
