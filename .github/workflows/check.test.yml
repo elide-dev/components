@@ -82,3 +82,29 @@ jobs:
           flags: ui-browser
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  coverage-port:
+    name: "Coverage model (Rust + Wasm)"
+    runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+    steps:
+      - name: "Setup: Harden Runner"
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: "Setup: Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Setup: Workspace"
+        uses: ./.github/actions/setup-workspace
+        with:
+          cache-scope: coverage-port
+          turbo-cache: "false"
+      - name: Install Rust and Chromium for the coverage experiment
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          bun apps/storybook/node_modules/playwright/cli.js install --with-deps chromium --only-shell
+      - name: Compare native and browser coverage traces
+        run: bun run test:coverage-port

@@ -1,0 +1,17 @@
+// One instance per host. No pointers cross a call or survive a memory grow.
+export async function coverageModel(binary) {
+  const { instance } = await WebAssembly.instantiate(binary);
+  const wasm = instance.exports;
+  return input => {
+    const start = wasm.reserve(input.byteLength);
+    if (!start) return null;
+    try {
+      new Uint8Array(wasm.memory.buffer, start, input.byteLength).set(input);
+      const size = wasm.run();
+      if (!size) return null;
+      return new Uint8Array(wasm.memory.buffer, wasm.output_ptr(), size).slice();
+    } finally {
+      wasm.release();
+    }
+  };
+}

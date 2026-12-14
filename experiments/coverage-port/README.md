@@ -31,3 +31,32 @@ incompatible semantics, including new required action kinds.
   have no effect. Navigation requests trail focus. File selection emits
   a host request and changes local selection only in uncontrolled mode.
   Effects last one view.
+
+## Rust experiment
+
+From the repository root with rustup and workspace dependencies installed, run
+
+```sh
+rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+bun apps/storybook/node_modules/playwright/cli.js install chromium --only-shell
+bun run test:coverage-port
+```
+
+The script uses a temporary build directory unless CARGO_TARGET_DIR is set.
+The build uses the workspace's Buf binary to generate Rust types via prost.
+No system protoc or Wasm binding generator is needed. A separate CI job runs
+these checks. Web builds and the published components still use TypeScript.
+
+The native executable reads one binary request from stdin through EOF and
+writes one binary response to stdout. Exit code 2 rejects the batch.
+In Chromium, [the wrapper](wasm.mjs) owns one Wasm instance. It copies a
+Uint8Array into reserved memory, executes synchronously, copies the result
+out and releases the scratch buffer on each call. A rejected batch returns
+null. Do not interleave calls. Drop the wrapper to reclaim the instance and
+its linear memory. Cancellation is between batches only.
+
+The [runner](../../apps/storybook/scripts/check-coverage-port.ts) compares
+the reviewed traces, 24 generated traces and rejection behavior, then
+checks reuse after errors. This tests model parity only. Full snapshots can
+repeat rows on each activation. Measure startup, update cost, memory and
+compressed delivery including bindings before deciding on a Web port.
