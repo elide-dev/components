@@ -1,0 +1,310 @@
+{
+  "coverage": {
+    "lines": [
+      "Coverage · 184/200 (92%)",
+      "  resolve.ts                 63/75 (84%)",
+      "  parser.ts                 96/100 (96%)",
+      "  cache.ts                  25/25 (100%)"
+    ],
+    "cursor": 0,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "selected": {
+    "lines": [
+      "Coverage · 184/200 (92%)",
+      "> resolve.ts                 63/75 (84%)",
+      "  parser.ts                 96/100 (96%)",
+      "  cache.ts                  25/25 (100%)",
+      "resolve.ts 63/75 (84%)"
+    ],
+    "cursor": 1,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "source": {
+    "lines": [
+      "Coverage · 184/200 (92%)",
+      "> resolve.ts                 63/75 (84%)",
+      "  parser.ts                 96/100 (96%)",
+      "  cache.ts                  25/25 (100%)",
+      "resolve.ts 63/75 (84%)",
+      "resolve.ts L41 @fixture-v1"
+    ],
+    "cursor": 1,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "missing": {
+    "lines": [
+      "Coverage unavailable"
+    ],
+    "cursor": 0,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "tests": {
+    "lines": [
+      "All tests · 4",
+      "  resolves relative imports passed 14 ms",
+      "  prefers local modules     failed 28 ms",
+      "  ignores comments           passed 6 ms",
+      "  reuses cached results      passed 9 ms"
+    ],
+    "cursor": 0,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "failure": {
+    "lines": [
+      "Failed tests · 1",
+      "> prefers local modules     failed 28 ms",
+      "local failed 28 ms"
+    ],
+    "cursor": 1,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "inspect": {
+    "lines": [
+      "Failed tests · 1",
+      "> prefers local modules     failed 28 ms",
+      "local failed 28 ms",
+      "resolve.test.ts L31 @fixture-v1"
+    ],
+    "cursor": 1,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "filtered": {
+    "lines": [
+      "Failed tests · 1",
+      "  prefers local modules     failed 28 ms"
+    ],
+    "cursor": 0,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "allModes": {
+    "lines": [
+      "All tests · 3",
+      "  prefers local modules    failed strict",
+      "  prefers local modules   failed default",
+      "  resolves relative imports passed 14 ms"
+    ],
+    "cursor": 0,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "modes": {
+    "lines": [
+      "All tests · 3",
+      "  prefers local modules    failed strict",
+      "> prefers local modules   failed default",
+      "  resolves relative imports passed 14 ms",
+      "local:default failed default"
+    ],
+    "cursor": 2,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "modeSource": {
+    "lines": [
+      "All tests · 3",
+      "  prefers local modules    failed strict",
+      "> prefers local modules   failed default",
+      "  resolves relative imports passed 14 ms",
+      "local:default failed default",
+      "resolve.test.ts L31 @fixture-v1"
+    ],
+    "cursor": 2,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "strict": {
+    "lines": [
+      "All tests · 3",
+      "> prefers local modules    failed strict",
+      "  prefers local modules   failed default",
+      "  resolves relative imports passed 14 ms",
+      "local:strict failed strict"
+    ],
+    "cursor": 1,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "maven-10": {
+    "lines": [
+      "Install · 10/23 · 70 ms",
+      "  Install                        running",
+      "> Resolve depend… 60/100 percent running",
+      "  Fetch g… 1500000/3000000 bytes running",
+      "  Fetch gson 100000/300000 bytes running",
+      "maven-1 60/100 percent running",
+      "progress · 0 packages"
+    ],
+    "cursor": 2,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "maven-15": {
+    "lines": [
+      "Install · 15/23 · 90 ms",
+      "  Install                        running",
+      "> Resolve depend… 60/100 percent running",
+      "  Fetch gu… 3000000/3000000 bytes passed",
+      "  Fetch gson  300000/300000 bytes passed",
+      "maven-1 60/100 percent running",
+      "transfersComplete · 0 packages"
+    ],
+    "cursor": 2,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "maven-16": {
+    "lines": [
+      "Install · 16/23 · 95 ms",
+      "  Install                        running",
+      "> Resolve depend… 60/100 percent running",
+      "  Fetch gu… 3000000/3000000 bytes passed",
+      "  Fetch gson  300000/300000 bytes passed",
+      "maven-1 60/100 percent running",
+      "package · 1 package"
+    ],
+    "cursor": 2,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "maven-17": {
+    "lines": [
+      "Install · 17/23 · 95 ms",
+      "  Install                        running",
+      "> Resolve depend… 60/100 percent running",
+      "  Fetch gu… 3000000/3000000 bytes passed",
+      "  Fetch gson  300000/300000 bytes passed",
+      "maven-1 60/100 percent running",
+      "package · 2 packages"
+    ],
+    "cursor": 2,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "maven-18": {
+    "lines": [
+      "Install · 18/23 · 95 ms",
+      "  Install                        running",
+      "> Resolve depend… 60/100 percent running",
+      "  Fetch gu… 3000000/3000000 bytes passed",
+      "  Fetch gson  300000/300000 bytes passed",
+      "maven-1 60/100 percent running",
+      "package · 3 packages"
+    ],
+    "cursor": 2,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "maven-19": {
+    "lines": [
+      "Install · 19/23 · 95 ms",
+      "  Install                        running",
+      "> Resolve depend… 60/100 percent running",
+      "  Fetch gu… 3000000/3000000 bytes passed",
+      "  Fetch gson  300000/300000 bytes passed",
+      "maven-1 60/100 percent running",
+      "summary · 3 packages"
+    ],
+    "cursor": 2,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "maven-23": {
+    "lines": [
+      "Install · 23/23 · 110 ms",
+      "> Install                         passed",
+      "  Resolve depende… 60/100 percent passed",
+      "  Fetch gu… 3000000/3000000 bytes passed",
+      "  Fetch gson  300000/300000 bytes passed",
+      "  Verify checksums                passed",
+      "install-1 passed",
+      "finish · 3 packages"
+    ],
+    "cursor": 1,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "cold": {
+    "lines": [
+      "Install · 24/50 · 1790 ms",
+      "  Install              0/2 tasks running",
+      "  Maven dependenc… 41/1000 units running",
+      "  Resolver step                  running",
+      "  Resolver step                  running",
+      "  Resolver step                  running",
+      "  Resolver step                  running",
+      "  Maven transfer   9610/9610 bytes ended",
+      "  Maven transf… 13384/3224 bytes ! ended",
+      "  Maven trans… 16384/24119 bytes running",
+      "> Maven tran… 26657/6761 bytes ! running",
+      "cli-1/9:1 26657/6761 bytes ! running",
+      "inconsistent · 0 packages"
+    ],
+    "cursor": 10,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  },
+  "warm": {
+    "lines": [
+      "Install · 9/9 · 102 ms",
+      "> Install               2/2 tasks passed",
+      "  Maven dependencies             skipped",
+      "  Write classpath                 passed",
+      "cli-1/install:1 2/2 tasks passed",
+      "finish · 0 packages"
+    ],
+    "cursor": 1,
+    "style": {
+      "color": "var(--code-background)",
+      "background": "var(--eld-syntax-default)"
+    }
+  }
+}
