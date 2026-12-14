@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/elide-dev/components/compare/v0.4.0...v0.5.0) (2026-12-14)
+
+
+### Features
+
+* expose the twelve Doclet components as portable custom elements ([0b3cae2](https://github.com/elide-dev/components/commit/0b3cae220387e6c9a3a65530f40a2937e45ba5d5)), refs [#168](https://github.com/elide-dev/components/issues/168)
+
+
+### Bug Fixes
+
+* **apidocs:** keep declaration previews and type names readable on phones ([#169](https://github.com/elide-dev/components/issues/169)) ([0ba44ae](https://github.com/elide-dev/components/commit/0ba44ae0e692677b58037283c1c7fd3f5db19d2b))
+
 ## [0.4.0](https://github.com/elide-dev/components/compare/v0.3.0...v0.4.0) (2026-12-14)
 
 
