@@ -3,7 +3,7 @@ mod install;
 #[cfg(target_arch = "wasm32")]
 mod wasm;
 
-mod wire {
+pub mod wire {
     include!(concat!(env!("OUT_DIR"), "/elide.surfaces.v1.rs"));
 }
 

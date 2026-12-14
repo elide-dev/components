@@ -4,7 +4,7 @@ import { batch, batchJson, checkpoint, decode, json, reference } from "../../../
 import { invalidBatches, sustained, traces } from "../../../packages/ui/scripts/install-port/corpus";
 import golden from "../../../experiments/install-port/diagnostics.json";
 
-await withRuntime("install", async ({ native, browser }) => {
+await withRuntime("install", async ({ native, guest, target: runtime }) => {
   const requests: Uint8Array[] = [];
   const expected: unknown[] = [];
   function add(input: Uint8Array, state: ReturnType<typeof checkpoint>) {
@@ -38,12 +38,12 @@ await withRuntime("install", async ({ native, browser }) => {
   const invalid = invalidBatches();
   requests.push(...invalid, requests[0]);
   expected.push(...invalid.map(() => null), expected[0]);
-  for (const [target, outputs] of [["native", requests.map(native)], ["Chromium", await browser(requests)]] as const) {
+  for (const [target, outputs] of [["native", requests.map(native)], [runtime, await guest(requests)]] as const) {
     outputs.forEach((bytes, i) => {
       assert.deepEqual(bytes === null ? null : json(decode(bytes)), expected[i], `${target} batch ${i}`);
     });
   }
-  console.log(`Both install targets passed ${requests.length} batches each, including ${invalid.length} rejections`);
+  console.log(`Native Rust and ${runtime} passed ${requests.length} batches each, including ${invalid.length} rejections`);
 
   // Resume from the other runtime's actual output at every batch boundary.
   const states = reference(records);
@@ -51,7 +51,7 @@ await withRuntime("install", async ({ native, browser }) => {
   for (let i = 0; i < records.length; i += 256) {
     const chunk = records.slice(i, i + 256);
     const a = native(batch(left, chunk));
-    const [b] = await browser([batch(right, chunk)]);
+    const [b] = await guest([batch(right, chunk)]);
     assert.ok(a && b);
     left = decode(b);
     right = decode(a);
