@@ -1,0 +1,266 @@
+{
+  "environment": {
+    "commit": "3acca3e8d056db29168f6ebfa16fa8493f0e5447",
+    "dirty": false,
+    "cpu": "AMD Ryzen 9 9950X3D2 16-Core Processor",
+    "arch": "x64",
+    "os": "linux",
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "hostBytes": 12004496,
+    "guestBytes": 100234
+  },
+  "samples": [
+    {
+      "name": "directory",
+      "round": 0,
+      "initMs": 77.055632,
+      "nativeUs": 74.46699000000001,
+      "wasmtimeUs": 79.128265,
+      "capacity": 1245184
+    },
+    {
+      "name": "directory",
+      "round": 1,
+      "initMs": 69.625625,
+      "nativeUs": 73.90628,
+      "wasmtimeUs": 77.86182,
+      "capacity": 1245184
+    },
+    {
+      "name": "directory",
+      "round": 2,
+      "initMs": 67.89067999999999,
+      "nativeUs": 69.689545,
+      "wasmtimeUs": 75.44073499999999,
+      "capacity": 1245184
+    },
+    {
+      "name": "directory",
+      "round": 3,
+      "initMs": 66.82428999999999,
+      "nativeUs": 69.117615,
+      "wasmtimeUs": 77.78176500000001,
+      "capacity": 1245184
+    },
+    {
+      "name": "directory",
+      "round": 4,
+      "initMs": 67.452029,
+      "nativeUs": 75.540875,
+      "wasmtimeUs": 75.831475,
+      "capacity": 1245184
+    },
+    {
+      "name": "directory",
+      "round": 5,
+      "initMs": 70.389118,
+      "nativeUs": 74.93057,
+      "wasmtimeUs": 75.874405,
+      "capacity": 1245184
+    },
+    {
+      "name": "directory",
+      "round": 6,
+      "initMs": 70.877584,
+      "nativeUs": 78.365025,
+      "wasmtimeUs": 102.67505,
+      "capacity": 1245184
+    },
+    {
+      "name": "cold",
+      "round": 0,
+      "initMs": 73.565361,
+      "nativeUs": 11.97983,
+      "wasmtimeUs": 22.166565000000002,
+      "capacity": 1179648
+    },
+    {
+      "name": "cold",
+      "round": 1,
+      "initMs": 69.89137199999999,
+      "nativeUs": 13.505220000000001,
+      "wasmtimeUs": 27.300085,
+      "capacity": 1179648
+    },
+    {
+      "name": "cold",
+      "round": 2,
+      "initMs": 73.20671,
+      "nativeUs": 17.421285,
+      "wasmtimeUs": 30.502709999999997,
+      "capacity": 1179648
+    },
+    {
+      "name": "cold",
+      "round": 3,
+      "initMs": 86.15297600000001,
+      "nativeUs": 15.472845,
+      "wasmtimeUs": 25.109590000000004,
+      "capacity": 1179648
+    },
+    {
+      "name": "cold",
+      "round": 4,
+      "initMs": 80.23303399999999,
+      "nativeUs": 12.52191,
+      "wasmtimeUs": 25.51596,
+      "capacity": 1179648
+    },
+    {
+      "name": "cold",
+      "round": 5,
+      "initMs": 75.025468,
+      "nativeUs": 12.38981,
+      "wasmtimeUs": 22.254385,
+      "capacity": 1179648
+    },
+    {
+      "name": "cold",
+      "round": 6,
+      "initMs": 74.308521,
+      "nativeUs": 12.781299999999998,
+      "wasmtimeUs": 24.5341,
+      "capacity": 1179648
+    },
+    {
+      "name": "single",
+      "round": 0,
+      "initMs": 77.64486199999999,
+      "nativeUs": 27.754099999999998,
+      "wasmtimeUs": 44.80839,
+      "capacity": 1179648
+    },
+    {
+      "name": "single",
+      "round": 1,
+      "initMs": 85.075857,
+      "nativeUs": 27.757275,
+      "wasmtimeUs": 38.61141,
+      "capacity": 1179648
+    },
+    {
+      "name": "single",
+      "round": 2,
+      "initMs": 87.987529,
+      "nativeUs": 31.616660000000003,
+      "wasmtimeUs": 38.176880000000004,
+      "capacity": 1179648
+    },
+    {
+      "name": "single",
+      "round": 3,
+      "initMs": 91.910397,
+      "nativeUs": 39.878055,
+      "wasmtimeUs": 59.96458500000001,
+      "capacity": 1179648
+    },
+    {
+      "name": "single",
+      "round": 4,
+      "initMs": 104.305444,
+      "nativeUs": 38.780965,
+      "wasmtimeUs": 56.77445500000001,
+      "capacity": 1179648
+    },
+    {
+      "name": "single",
+      "round": 5,
+      "initMs": 108.229145,
+      "nativeUs": 28.02564,
+      "wasmtimeUs": 56.512795000000004,
+      "capacity": 1179648
+    },
+    {
+      "name": "single",
+      "round": 6,
+      "initMs": 106.212449,
+      "nativeUs": 40.763105,
+      "wasmtimeUs": 62.45835499999999,
+      "capacity": 1179648
+    },
+    {
+      "name": "burst",
+      "round": 0,
+      "initMs": 109.352247,
+      "nativeUs": 82.363345,
+      "wasmtimeUs": 135.775015,
+      "capacity": 1245184,
+      "fullUs": 68.786484375,
+      "deltaUs": 2.3652578125,
+      "fullBytes": 1547812,
+      "deltaBytes": 18376
+    },
+    {
+      "name": "burst",
+      "round": 1,
+      "initMs": 105.96825899999999,
+      "nativeUs": 76.375355,
+      "wasmtimeUs": 110.04598,
+      "capacity": 1245184,
+      "fullUs": 50.462093749999994,
+      "deltaUs": 2.7723125,
+      "fullBytes": 1547812,
+      "deltaBytes": 18376
+    },
+    {
+      "name": "burst",
+      "round": 2,
+      "initMs": 101.68024100000001,
+      "nativeUs": 61.916255,
+      "wasmtimeUs": 105.742375,
+      "capacity": 1245184,
+      "fullUs": 70.21138281249999,
+      "deltaUs": 2.1625390624999996,
+      "fullBytes": 1547812,
+      "deltaBytes": 18376
+    },
+    {
+      "name": "burst",
+      "round": 3,
+      "initMs": 101.44047,
+      "nativeUs": 88.875625,
+      "wasmtimeUs": 140.96329,
+      "capacity": 1245184,
+      "fullUs": 51.645359375,
+      "deltaUs": 1.9511171875000002,
+      "fullBytes": 1547812,
+      "deltaBytes": 18376
+    },
+    {
+      "name": "burst",
+      "round": 4,
+      "initMs": 96.16322500000001,
+      "nativeUs": 86.570965,
+      "wasmtimeUs": 122.519545,
+      "capacity": 1245184,
+      "fullUs": 57.0664375,
+      "deltaUs": 1.908609375,
+      "fullBytes": 1547812,
+      "deltaBytes": 18376
+    },
+    {
+      "name": "burst",
+      "round": 5,
+      "initMs": 111.238363,
+      "nativeUs": 88.20280000000001,
+      "wasmtimeUs": 143.429005,
+      "capacity": 1245184,
+      "fullUs": 69.402890625,
+      "deltaUs": 2.4519062500000004,
+      "fullBytes": 1547812,
+      "deltaBytes": 18376
+    },
+    {
+      "name": "burst",
+      "round": 6,
+      "initMs": 96.11683699999999,
+      "nativeUs": 65.678325,
+      "wasmtimeUs": 96.4442,
+      "capacity": 1245184,
+      "fullUs": 68.7889140625,
+      "deltaUs": 2.5869296875,
+      "fullBytes": 1547812,
+      "deltaBytes": 18376
+    }
+  ]
+}
