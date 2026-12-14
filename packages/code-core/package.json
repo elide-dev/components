@@ -1,6 +1,6 @@
 {
   "name": "@elide-dev/code-core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
   "sideEffects": false,
