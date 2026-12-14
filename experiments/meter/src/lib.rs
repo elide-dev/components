@@ -4,7 +4,19 @@ use tiny_skia::{FillRule, Paint, PathBuilder, Pixmap, Transform};
 // Coordinates are unsigned device pixels in 1/256 units, little endian.
 pub const FRAME_SIZE: usize = 8 + 2 * 16;
 
+#[cfg(feature = "paths")]
+mod paths;
+
+#[cfg(feature = "paths")]
+pub const LIMIT: usize = paths::LIMIT;
+#[cfg(not(feature = "paths"))]
+pub const LIMIT: usize = FRAME_SIZE;
+
 pub fn raster(bytes: &[u8]) -> Option<Vec<u8>> {
+    #[cfg(feature = "paths")]
+    if bytes.starts_with(b"PL01") {
+        return paths::render(bytes);
+    }
     if bytes.len() != FRAME_SIZE || &bytes[..4] != b"MT01" {
         return None;
     }
@@ -57,7 +69,7 @@ pub fn raster(bytes: &[u8]) -> Option<Vec<u8>> {
 mod wasm {
     use std::cell::RefCell;
     thread_local! {
-        static FRAME: RefCell<[u8; super::FRAME_SIZE]> = const { RefCell::new([0; super::FRAME_SIZE]) };
+        static FRAME: RefCell<[u8; super::LIMIT]> = const { RefCell::new([0; super::LIMIT]) };
         static IMAGE: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
     }
 
@@ -68,8 +80,15 @@ mod wasm {
 
     #[no_mangle]
     pub extern "C" fn draw() -> usize {
+        replay(super::FRAME_SIZE)
+    }
+
+    #[no_mangle]
+    pub extern "C" fn replay(len: usize) -> usize {
         IMAGE.with_borrow_mut(|pixels| {
-            *pixels = FRAME.with_borrow(|v| super::raster(v)).unwrap_or_default();
+            *pixels = FRAME
+                .with_borrow(|v| v.get(..len).and_then(super::raster))
+                .unwrap_or_default();
             pixels.len()
         })
     }

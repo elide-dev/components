@@ -1,0 +1,85 @@
+{
+  "assets": {
+    "instrument-sans-latin-wght-normal.woff2": {
+      "sha256": "2ee17598a98d8a59e4df8152d015bec9ab8e4d5672cc0ab42bef806b568e3971",
+      "bytes": 30092
+    },
+    "noto-sans-arabic-arabic-wght-normal.woff2": {
+      "sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+      "bytes": 165960
+    }
+  },
+  "hitRegions": [
+    {
+      "id": "parse",
+      "x": 18,
+      "y": 80,
+      "w": 604,
+      "h": 72
+    },
+    {
+      "id": "resolve",
+      "x": 18,
+      "y": 166,
+      "w": 604,
+      "h": 72
+    },
+    {
+      "id": "emit",
+      "x": 18,
+      "y": 252,
+      "w": 604,
+      "h": 72
+    }
+  ],
+  "frames": {
+    "en-light-parse": {
+      "list": "393fa420ceaa7dec8f999ac21a1c9ecac1400762f189693c4e45cb37bea12de4",
+      "glyphs": "20854d7348e8c1b2785bbffe31114cadbf68b62c0d9947605c55413756054664"
+    },
+    "en-light-resolve": {
+      "list": "fae3231266eb5b31f1d5687cfc22bad1c0e0c7c589bae51dbb7728b719dc45ce",
+      "glyphs": "20854d7348e8c1b2785bbffe31114cadbf68b62c0d9947605c55413756054664"
+    },
+    "en-light-emit": {
+      "list": "b241e35f871044d1a0bd7bc5658769064771a6c480e476757fdb2a67bbbfa746",
+      "glyphs": "20854d7348e8c1b2785bbffe31114cadbf68b62c0d9947605c55413756054664"
+    },
+    "en-dark-parse": {
+      "list": "2f8f5e29f4911706f494747ea6686ba676c716613dc55bf2229e9d8003a100fe",
+      "glyphs": "20854d7348e8c1b2785bbffe31114cadbf68b62c0d9947605c55413756054664"
+    },
+    "en-dark-resolve": {
+      "list": "c33f54d7a6eb798ea465eda8d47a980195f9eda56246e0930d9ec5318d72cc23",
+      "glyphs": "20854d7348e8c1b2785bbffe31114cadbf68b62c0d9947605c55413756054664"
+    },
+    "en-dark-emit": {
+      "list": "599aa1a6c958083884728a0bf7cea999a8b6aa17daf32bcede95cae4b45433e3",
+      "glyphs": "20854d7348e8c1b2785bbffe31114cadbf68b62c0d9947605c55413756054664"
+    },
+    "ar-light-parse": {
+      "list": "016dde8be9b9df48bf7dc63a2c5e04ceea6980575cac752ca73fd972269950f1",
+      "glyphs": "b3db5be9517405960bea0926173df25d6b19f4cc33d21e283c65c7c6720a2860"
+    },
+    "ar-light-resolve": {
+      "list": "58ba9f571281817d1a9f148182c19dd505bc32f664eb9a4d7aa1c4f19312ed63",
+      "glyphs": "b3db5be9517405960bea0926173df25d6b19f4cc33d21e283c65c7c6720a2860"
+    },
+    "ar-light-emit": {
+      "list": "4d5baa1f8ccdfdda8d1eedd95c1deb91fa98783cd3c52ab6c9f4ef4b37fd200e",
+      "glyphs": "b3db5be9517405960bea0926173df25d6b19f4cc33d21e283c65c7c6720a2860"
+    },
+    "ar-dark-parse": {
+      "list": "906cb24082132993438b0d69aaf521995ccc2749fe9e39ca6789fe8b8118580f",
+      "glyphs": "b3db5be9517405960bea0926173df25d6b19f4cc33d21e283c65c7c6720a2860"
+    },
+    "ar-dark-resolve": {
+      "list": "1fa178fcf7373ab2b1ef1b475e91d517f88d415ca0d0ff53f2a80bc9082652cd",
+      "glyphs": "b3db5be9517405960bea0926173df25d6b19f4cc33d21e283c65c7c6720a2860"
+    },
+    "ar-dark-emit": {
+      "list": "c906fed205d5e682407f8a5a98bc38be76c526d172d31a98f9afd96895027436",
+      "glyphs": "b3db5be9517405960bea0926173df25d6b19f4cc33d21e283c65c7c6720a2860"
+    }
+  }
+}

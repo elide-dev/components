@@ -24,7 +24,7 @@ function table() {
   ] };
 }
 
-export function capture(images) {
+export function capture(images, { baseline = true, alt = "Coverage meters" } = {}) {
   assert.equal(execFileSync("tern", ["--version"], { encoding: "utf8" }).trim(), "tern " + builds.tern);
   const dir = mkdtempSync("/tmp/meter-");
   try {
@@ -35,18 +35,20 @@ export function capture(images) {
     }
     const open = id => packet("o", { id, mode: "screen", font: "sans" });
     const add = (sf, node) => packet("f", { sf, s: 1, ops: [["add", "main", sf, null, node]] });
-    shot("table", "360 440 2", open("cov") + add("cov", table()));
-    shot("next", "360 440 2", packet("f", { sf: "cov", s: 2, ops: [["set", "files", { selected: "parser.ts" }]] }));
-    for (const r of [4, 0]) shot("r" + r, "360 440 2", packet("s", { sf: "cov", name: "pilot", css:
-      `.sf-meter,.sf-mt-track,.sf-mt-fill{height:8px;border-radius:${r}px}` +
-      ".sf-mt-fill{background-color:#5b21b6}.sf-mt-track{background-color:#f5f5f8}" }));
-    let last = "cov";
+    if (baseline) {
+      shot("table", "360 440 2", open("cov") + add("cov", table()));
+      shot("next", "360 440 2", packet("f", { sf: "cov", s: 2, ops: [["set", "files", { selected: "parser.ts" }]] }));
+      for (const r of [4, 0]) shot("r" + r, "360 440 2", packet("s", { sf: "cov", name: "pilot", css:
+        `.sf-meter,.sf-mt-track,.sf-mt-fill{height:8px;border-radius:${r}px}` +
+        ".sf-mt-fill{background-color:#5b21b6}.sf-mt-track{background-color:#f5f5f8}" }));
+    }
+    let last = baseline ? "cov" : null;
     for (const [id, image] of Object.entries(images)) {
       const bytes = PNG.sync.write(image);
       const blob = createHash("sha256").update(bytes).digest("hex");
-      shot(id, "208 580 2", packet("x", { id: last }) + open(id) +
+      shot(id, `${image.width / 2 + 32} 580 2`, (last ? packet("x", { id: last }) : "") + open(id) +
         "\x1b_tsp;b;mime=image/png;" + bytes.toString("base64") + "\x1b\\" +
-        add(id, { id: "main", k: "col", c: [{ id: "atlas", k: "image", p: { blob, w: image.width / 2, h: image.height / 2, alt: "Coverage meters" } }] }));
+        add(id, { id: "main", k: "col", c: [{ id: "atlas", k: "image", p: { blob, w: image.width / 2, h: image.height / 2, alt } }] }));
       // The first paint schedules async image decode. Capture the next paint.
       scene.push("wait 1000", "shot " + id + "-ready");
       last = id;
@@ -69,7 +71,7 @@ export function capture(images) {
       return result;
     };
     const result = {};
-    for (const r of [0, 4]) result["r" + r] = crop("r" + r, ".sf-mt-track", 1, 2, 140, 16);
+    if (baseline) for (const r of [0, 4]) result["r" + r] = crop("r" + r, ".sf-mt-track", 1, 2, 140, 16);
     for (const [id, image] of Object.entries(images)) result[id] = crop(id + "-ready", ".sf-image", 0, 2, image.width, image.height);
     return result;
   } finally {
