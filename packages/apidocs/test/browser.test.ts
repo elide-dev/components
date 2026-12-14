@@ -23,6 +23,7 @@ let out: string;
 let standalone: string;
 let server: ReturnType<typeof Bun.serve>;
 
+// Building the sample site and launching Chromium can exceed Bun’s five-second default on CI.
 beforeAll(async () => {
   if (!existsSync(join(root, "dist/render.js"))) throw new Error("dist/ is missing: run `bun run build` first");
   site = mkdtempSync(join(tmpdir(), "apidocs-browser-"));
@@ -49,7 +50,7 @@ beforeAll(async () => {
     },
   });
   browser = await chromium.launch();
-});
+}, 60_000);
 
 afterAll(async () => {
   await browser?.close();
