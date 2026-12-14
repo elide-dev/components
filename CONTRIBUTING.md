@@ -72,7 +72,7 @@ See [governance](./GOVERNANCE.md) for how decisions are made and
 ## Turborepo cache
 
 For remote reads, provide a short-lived Elide Cloud `BUILD_LEASE_TOKEN` for the
-`elide-dev/components` project and run `scripts/with-turbo-cache bun run build`.
+`elide-dev-components` project and run `scripts/with-turbo-cache bun run build`.
 Trusted builders with a writable lease can opt in with `BUILD_CACHE_PUSH=true`.
 Without a lease, the command uses the existing Turbo configuration.
 

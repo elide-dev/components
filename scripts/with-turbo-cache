@@ -11,7 +11,7 @@ issue_lease() {
   printf 'Authorization: Bearer %s\n' "$access" |
     curl -qfsS --max-time 10 https://build.elide.cloud/v1/leases \
       -H @- -H 'Content-Type: application/json' \
-      -d '{"project":"elide-dev/components","sharing":"org","writable":true,"ttlSeconds":1800}' |
+      -d '{"project":"elide-dev-components","sharing":"org","writable":true,"ttlSeconds":1800}' |
     jq -er '.token | strings | select(length > 0)'
 }
 
