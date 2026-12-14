@@ -1,0 +1,22 @@
+[package]
+name = "desktop-replay"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0 OR MIT"
+
+[dependencies]
+meter-raster = { path = "../meter", features = ["paths"] }
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11"] }
+softbuffer = { version = "0.4", default-features = false, features = ["x11", "x11-dlopen"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+x11rb = { version = "0.13", features = ["xtest"] }
+png = "0.18"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.dev.package.tiny-skia]
+opt-level = 2
