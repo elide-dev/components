@@ -32,12 +32,24 @@ message ApiMemberProps {
   optional string description = 3;
   repeated AnnotationBadgeProps annotations = 4;
   repeated MemberFact facts = 5;
+  EvidenceLink source = 6;
+  MemberNoteList notes = 7;
+  optional bool default_open = 8;
+}
+message MemberNote {
+  string title = 1;
+  string text = 2;
+  optional string kind = 3;
+}
+message MemberNoteList {
+  repeated MemberNote items = 1;
 }
 message MemberFact {
   string label = 1;
   string value = 2;
   optional string nullness = 3;
   optional string source = 4;
+  optional string name = 5;
 }
 message JvmModuleDescriptorProps {
   string name = 1;
@@ -58,6 +70,16 @@ message JvmArtifactDetailsProps {
   optional bool multi_release = 4;
   repeated uint32 releases = 5;
   optional string bytecode = 6;
+  NativeLinkList native_sources = 7;
+  JvmSectionLabels labels = 8;
+}
+message JvmSectionLabels {
+  string native_image = 1;
+  string jpms = 2;
+  string multi_release = 3;
+}
+message NativeLinkList {
+  repeated EvidenceLink items = 1;
 }
 message NativeRegistration {
   string category = 1;
@@ -68,6 +90,8 @@ message NativeRegistration {
 message NativeImageMetadataProps {
   string name = 1;
   repeated NativeRegistration entries = 2;
+  EvidenceLink artifact = 3;
+  AttachmentMetricsMap properties = 4;
 }
 message BuildReportPreviewProps {
   string title = 1;
@@ -99,9 +123,13 @@ message CatalogEntry {
   string href = 3;
   string kind = 4;
   optional string summary = 5;
+  optional string owner = 6;
+  optional string details = 7;
 }
 message DocsCatalogSearchProps {
   string label = 1;
   repeated CatalogEntry entries = 2;
   string empty = 3;
+  optional bool shortcut = 4;
+  optional string placeholder = 5;
 }

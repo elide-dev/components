@@ -6,12 +6,17 @@ it("preserves Doclet signatures, source annotations and release-specific reports
   roundTrip("NullnessBadge", { nullness: "nullable", source: "example.pkg" });
   roundTrip("ApiKindGlyph", { kind: "interface" });
   const signature = roundTrip("ApiSignature", { tokens: [{ text: "find", kind: "name", hiddenInSummary: false }] });
-  roundTrip("ApiMember", { anchor: "find()", tokens: signature.tokens, annotations: [annotation], facts: [] });
+  roundTrip("ApiMember", { anchor: "find()", tokens: signature.tokens, annotations: [annotation], facts: [],
+    source: { label: "Source", href: "Example.java#L12" }, defaultOpen: true,
+    notes: [{ kind: "apiNote", title: "API note", text: "A note." }] });
   const module = roundTrip("JvmModuleDescriptor", { name: "example", requires: ["java.base"], opens: [] });
-  roundTrip("JvmArtifactDetails", { name: "a.jar", format: "jar", modules: [module], releases: [21], multiRelease: false });
-  roundTrip("NativeImageMetadata", { name: "config", entries: [{ category: "JNI", name: "example.Foo" }] });
+  roundTrip("JvmArtifactDetails", { name: "a.jar", format: "jar", modules: [module], releases: [21], multiRelease: false,
+    labels: { nativeImage: "Native Image", jpms: "JPMS", multiRelease: "Multi-release JAR" },
+    nativeSources: [{ label: "metadata", href: "native.html" }] });
+  roundTrip("NativeImageMetadata", { name: "config", properties: { Args: "-H:+ReportExceptionStackTraces" }, entries: [{ category: "JNI", name: "example.Foo" }] });
   const report = roundTrip("BuildReportPreview", { title: "Test", src: "report.html", openLabel: "Open", previewLabel: "Preview" });
   roundTrip("BuildAttachments", { attachments: [{ kind: "junit", file: "tests.zip", name: "Tests", summary: { failed: "0" }, report }] });
   roundTrip("DocsCatalogSwitcher", { label: "Jump", modules: [], versions: [{ href: "v2/", label: "2" }] });
-  roundTrip("DocsCatalogSearch", { label: "Find", entries: [], empty: "No matches" });
+  roundTrip("DocsCatalogSearch", { label: "Find", shortcut: true, placeholder: "Find", empty: "No matches",
+    entries: [{ module: "core", label: "find()", kind: "method", href: "#find()", owner: "Catalog", details: "String find()" }] });
 });

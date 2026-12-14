@@ -33,8 +33,61 @@ it("finds a guide in another module by summary and clears stale results", async 
   render(<DocsCatalogSearch label="Search" empty="No matches" entries={[
     { module: "sdk", kind: "guide", label: "Setup", summary: "Installation", href: "./sdk/setup.html" },
   ]} />);
-  await user.type(screen.getByRole("searchbox"), "install");
-  expect(screen.getByRole("link")).toHaveAttribute("href", "./sdk/setup.html");
-  await user.type(screen.getByRole("searchbox"), "x");
+  await user.type(screen.getByRole("combobox"), "install");
+  expect(screen.getByRole("option")).toHaveAttribute("href", "./sdk/setup.html");
+  await user.type(screen.getByRole("combobox"), "x");
   expect(screen.getByRole("status")).toHaveTextContent("No matches");
+});
+
+it("ranks declarations before summaries, highlights names and navigates the exact overload", async () => {
+  const user = userEvent.setup();
+  const { container } = render(<DocsCatalogSearch label="Find" empty="Empty" shortcut entries={[
+    { label: "Lookup", kind: "guide", module: "handbook", href: "#intro", summary: "Plan lookup" },
+    { label: "BuildPlan", kind: "record", module: "java", href: "#build" },
+    { label: "Planner", kind: "class", module: "java", href: "#planner" },
+    { label: "find(String)", kind: "method", module: "java", owner: "PlanCatalog", href: "#find(java.lang.String)" },
+  ]} />);
+  const input = screen.getByRole("combobox");
+  await user.keyboard("/plan");
+  expect(input).toHaveFocus();
+  const rows = screen.getAllByRole("option");
+  expect(rows[0].querySelector("mark")).toHaveTextContent("Plan");
+  expect(rows[0]).toHaveTextContent("Planner");
+  expect(rows.at(-1)).toHaveTextContent("Lookup");
+  await user.keyboard("{ArrowUp}");
+  expect(input).toHaveAttribute("aria-activedescendant", rows.at(-1)!.id);
+  await user.keyboard("{ArrowDown}");
+  expect(rows[0]).toHaveAttribute("aria-selected", "true");
+  await user.keyboard("{Escape}");
+  expect(input).not.toHaveFocus();
+  expect(input).toHaveValue("");
+  await user.type(input, "PlanCatalog.find");
+  expect(screen.getAllByRole("option")).toHaveLength(1);
+  const link = container.querySelector("a")!;
+  let target = "";
+  link.addEventListener("click", event => { event.preventDefault(); target = link.hash; });
+  await user.keyboard("{Enter}");
+  expect(target).toBe("#find(java.lang.String)");
+  expect(input).toHaveAttribute("aria-expanded", "false");
+});
+
+it("keeps search instances separate and respects the reader's shortcut setting", async () => {
+  const user = userEvent.setup();
+  const entries = [{ module: "java", label: "PlanCatalog", kind: "class", href: "#plans" }];
+  render(<><DocsCatalogSearch label="Primary" empty="Empty" entries={entries} shortcut />
+    <DocsCatalogSearch label="Secondary" empty="Empty" entries={entries} /></>);
+  const [primary, secondary] = screen.getAllByRole("combobox");
+  localStorage.setItem("apidocs-keys", "off");
+  try {
+    await user.keyboard("/");
+    expect(primary).not.toHaveFocus();
+  } finally {
+    localStorage.removeItem("apidocs-keys");
+  }
+  await user.type(primary, "pc");
+  expect(screen.getByRole("option")).toHaveTextContent("PlanCatalog");
+  await user.click(secondary);
+  expect(primary).toHaveAttribute("aria-expanded", "false");
+  await user.keyboard("/");
+  expect(secondary).toHaveValue("/");
 });

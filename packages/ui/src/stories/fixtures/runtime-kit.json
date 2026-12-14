@@ -1,0 +1,731 @@
+{
+  "catalog": [
+    [
+      "Native Image",
+      "section",
+      "api/java/build-info/native-image.html",
+      "java",
+      "Build information",
+      ""
+    ],
+    [
+      "JVM artifacts",
+      "section",
+      "api/java/build-info/jvm-artifacts.html",
+      "java",
+      "Build information",
+      ""
+    ],
+    [
+      "Attachments",
+      "section",
+      "api/java/build-info/attachments.html",
+      "java",
+      "Build information",
+      ""
+    ],
+    [
+      "Write a preparation step",
+      "guide",
+      "api/java/guides/custom-step.html",
+      "java",
+      "Guides",
+      "Use the generic extension point to derive a launch command."
+    ],
+    [
+      "Choose the output type",
+      "section",
+      "api/java/guides/custom-step.html#choose-the-output-type",
+      "java",
+      "Write a preparation step",
+      ""
+    ],
+    [
+      "Apply the step",
+      "section",
+      "api/java/guides/custom-step.html#apply-the-step",
+      "java",
+      "Write a preparation step",
+      ""
+    ],
+    [
+      "Feature tour",
+      "guide",
+      "api/java/guides/feature-tour.html",
+      "java",
+      "Guides",
+      "Follow the Runtime Kit sample from its API contracts through the build artifacts and generated documentation formats."
+    ],
+    [
+      "API contracts",
+      "section",
+      "api/java/guides/feature-tour.html#api-contracts",
+      "java",
+      "Feature tour",
+      ""
+    ],
+    [
+      "Build information",
+      "section",
+      "api/java/guides/feature-tour.html#build-information",
+      "java",
+      "Feature tour",
+      ""
+    ],
+    [
+      "Read and query the reference",
+      "section",
+      "api/java/guides/feature-tour.html#read-and-query-the-reference",
+      "java",
+      "Feature tour",
+      ""
+    ],
+    [
+      "Prepare your first build",
+      "guide",
+      "api/java/guides/prepare-a-build.html",
+      "java",
+      "Guides",
+      "Create an immutable plan, select a runtime, and handle validation errors."
+    ],
+    [
+      "Choose an entry point",
+      "section",
+      "api/java/guides/prepare-a-build.html#choose-an-entry-point",
+      "java",
+      "Prepare your first build",
+      ""
+    ],
+    [
+      "Select the runtime",
+      "section",
+      "api/java/guides/prepare-a-build.html#select-the-runtime",
+      "java",
+      "Prepare your first build",
+      ""
+    ],
+    [
+      "Validate the plan",
+      "section",
+      "api/java/guides/prepare-a-build.html#validate-the-plan",
+      "java",
+      "Prepare your first build",
+      ""
+    ],
+    [
+      "example.runtime",
+      "package",
+      "api/java/example/runtime/index.html",
+      "java",
+      "",
+      "Plans Java applications for a local JVM or native executable."
+    ],
+    [
+      "BuildPlan",
+      "record",
+      "api/java/example/runtime/BuildPlan.html",
+      "java",
+      "example.runtime",
+      "Describes how to build a Java application as a native executable."
+    ],
+    [
+      "BuildPlan(String, List<String>)",
+      "constructor",
+      "api/java/example/runtime/BuildPlan.html#%3Cinit%3E(java.lang.String,java.util.List)",
+      "java",
+      "BuildPlan",
+      "Creates a plan with a stable copy of the arguments."
+    ],
+    [
+      "defaults(String)",
+      "method",
+      "api/java/example/runtime/BuildPlan.html#defaults(java.lang.String)",
+      "java",
+      "BuildPlan",
+      "Returns a plan for the entry point using default compiler settings."
+    ],
+    [
+      "toString()",
+      "method",
+      "api/java/example/runtime/BuildPlan.html#toString()",
+      "java",
+      "BuildPlan",
+      "Returns a string containing the record class name and its component names and values."
+    ],
+    [
+      "hashCode()",
+      "method",
+      "api/java/example/runtime/BuildPlan.html#hashCode()",
+      "java",
+      "BuildPlan",
+      "Returns a hash code computed from the record components."
+    ],
+    [
+      "equals(Object)",
+      "method",
+      "api/java/example/runtime/BuildPlan.html#equals(java.lang.Object)",
+      "java",
+      "BuildPlan",
+      "Returns whether the other object is a record of the same class with equal components."
+    ],
+    [
+      "mainClass()",
+      "method",
+      "api/java/example/runtime/BuildPlan.html#mainClass()",
+      "java",
+      "BuildPlan",
+      "the fully qualified entry point"
+    ],
+    [
+      "arguments()",
+      "method",
+      "api/java/example/runtime/BuildPlan.html#arguments()",
+      "java",
+      "BuildPlan",
+      "compiler arguments in invocation order"
+    ],
+    [
+      "BuildStep",
+      "interface",
+      "api/java/example/runtime/BuildStep.html",
+      "java",
+      "example.runtime",
+      "A named phase in the preparation of a BuildPlan."
+    ],
+    [
+      "prepare(BuildPlan)",
+      "method",
+      "api/java/example/runtime/BuildStep.html#prepare(example.runtime.BuildPlan)",
+      "java",
+      "BuildStep",
+      "Prepares an artifact without executing the application."
+    ],
+    [
+      "Experimental",
+      "annotation interface",
+      "api/java/example/runtime/Experimental.html",
+      "java",
+      "example.runtime",
+      "Marks a runtime API whose contract may evolve before the next release."
+    ],
+    [
+      "since()",
+      "annotationElement",
+      "api/java/example/runtime/Experimental.html#since()",
+      "java",
+      "Experimental",
+      "The version in which the experiment began."
+    ],
+    [
+      "HotPath",
+      "annotation interface",
+      "api/java/example/runtime/HotPath.html",
+      "java",
+      "example.runtime",
+      "Marks operations used during plan lookup."
+    ],
+    [
+      "PlanCatalog",
+      "class",
+      "api/java/example/runtime/PlanCatalog.html",
+      "java",
+      "example.runtime",
+      "Looks up immutable build plans by name."
+    ],
+    [
+      "FORMAT_VERSION",
+      "field",
+      "api/java/example/runtime/PlanCatalog.html#FORMAT_VERSION",
+      "java",
+      "PlanCatalog",
+      "The catalog format version."
+    ],
+    [
+      "PlanCatalog(Map<String, BuildPlan>)",
+      "constructor",
+      "api/java/example/runtime/PlanCatalog.html#%3Cinit%3E(java.util.Map)",
+      "java",
+      "PlanCatalog",
+      "Creates a catalog from a snapshot of the supplied plans."
+    ],
+    [
+      "find(String)",
+      "method",
+      "api/java/example/runtime/PlanCatalog.html#find(java.lang.String)",
+      "java",
+      "PlanCatalog",
+      "Looks up the plan associated with a name."
+    ],
+    [
+      "names()",
+      "method",
+      "api/java/example/runtime/PlanCatalog.html#names()",
+      "java",
+      "PlanCatalog",
+      "Returns the available keys in sorted order."
+    ],
+    [
+      "lookup(String)",
+      "method",
+      "api/java/example/runtime/PlanCatalog.html#lookup(java.lang.String)",
+      "java",
+      "PlanCatalog",
+      "Returns a plan through the legacy lookup contract."
+    ],
+    [
+      "PlanException",
+      "exception",
+      "api/java/example/runtime/PlanException.html",
+      "java",
+      "example.runtime",
+      "Indicates that a BuildPlan cannot be prepared."
+    ],
+    [
+      "PlanException(String)",
+      "constructor",
+      "api/java/example/runtime/PlanException.html#%3Cinit%3E(java.lang.String)",
+      "java",
+      "PlanException",
+      "Creates a failure with an explanation suitable for the build log."
+    ],
+    [
+      "Planner",
+      "sealed abstract class",
+      "api/java/example/runtime/Planner.html",
+      "java",
+      "example.runtime",
+      "Validates a BuildPlan before handing it to a BuildStep."
+    ],
+    [
+      "target()",
+      "method",
+      "api/java/example/runtime/Planner.html#target()",
+      "java",
+      "Planner",
+      "Identifies the runtime for prepared plans."
+    ],
+    [
+      "prepare(BuildPlan)",
+      "method",
+      "api/java/example/runtime/Planner.html#prepare(example.runtime.BuildPlan)",
+      "java",
+      "Planner",
+      "Validates that the plan names an entry point."
+    ],
+    [
+      "Planner.Local",
+      "class",
+      "api/java/example/runtime/Planner.Local.html",
+      "java",
+      "example.runtime",
+      "Prepares builds against a locally installed toolchain."
+    ],
+    [
+      "Local(Planner.Options)",
+      "constructor",
+      "api/java/example/runtime/Planner.Local.html#%3Cinit%3E(example.runtime.Planner.Options)",
+      "java",
+      "Planner.Local",
+      "Uses explicit planning options."
+    ],
+    [
+      "Local(Target)",
+      "constructor",
+      "api/java/example/runtime/Planner.Local.html#%3Cinit%3E(example.runtime.Target)",
+      "java",
+      "Planner.Local",
+      "Uses the supplied target with quiet progress."
+    ],
+    [
+      "target()",
+      "method",
+      "api/java/example/runtime/Planner.Local.html#target()",
+      "java",
+      "Planner.Local",
+      "Identifies the runtime for prepared plans."
+    ],
+    [
+      "runtime()",
+      "method",
+      "api/java/example/runtime/Planner.Local.html#runtime()",
+      "java",
+      "Planner.Local",
+      "Returns the configured runtime."
+    ],
+    [
+      "Planner.Options",
+      "record",
+      "api/java/example/runtime/Planner.Options.html",
+      "java",
+      "example.runtime",
+      "Configuration for Local, including how to report progress."
+    ],
+    [
+      "Options(Target, Planner.Options.Detail)",
+      "constructor",
+      "api/java/example/runtime/Planner.Options.html#%3Cinit%3E(example.runtime.Target,example.runtime.Planner.Options.Detail)",
+      "java",
+      "Planner.Options",
+      "Creates a new Options instance."
+    ],
+    [
+      "toString()",
+      "method",
+      "api/java/example/runtime/Planner.Options.html#toString()",
+      "java",
+      "Planner.Options",
+      "Returns a string containing the record class name and its component names and values."
+    ],
+    [
+      "hashCode()",
+      "method",
+      "api/java/example/runtime/Planner.Options.html#hashCode()",
+      "java",
+      "Planner.Options",
+      "Returns a hash code computed from the record components."
+    ],
+    [
+      "equals(Object)",
+      "method",
+      "api/java/example/runtime/Planner.Options.html#equals(java.lang.Object)",
+      "java",
+      "Planner.Options",
+      "Returns whether the other object is a record of the same class with equal components."
+    ],
+    [
+      "target()",
+      "method",
+      "api/java/example/runtime/Planner.Options.html#target()",
+      "java",
+      "Planner.Options",
+      "the runtime"
+    ],
+    [
+      "detail()",
+      "method",
+      "api/java/example/runtime/Planner.Options.html#detail()",
+      "java",
+      "Planner.Options",
+      "the amount of progress to report"
+    ],
+    [
+      "Planner.Options.Detail",
+      "enum class",
+      "api/java/example/runtime/Planner.Options.Detail.html",
+      "java",
+      "example.runtime",
+      "Controls progress while preparing a plan."
+    ],
+    [
+      "values()",
+      "method",
+      "api/java/example/runtime/Planner.Options.Detail.html#values()",
+      "java",
+      "Planner.Options.Detail",
+      "Returns the enum constants in declaration order."
+    ],
+    [
+      "valueOf(String)",
+      "method",
+      "api/java/example/runtime/Planner.Options.Detail.html#valueOf(java.lang.String)",
+      "java",
+      "Planner.Options.Detail",
+      "Returns the enum constant with the given name."
+    ],
+    [
+      "QUIET",
+      "enumConstant",
+      "api/java/example/runtime/Planner.Options.Detail.html#QUIET",
+      "java",
+      "Planner.Options.Detail",
+      "Report only the result."
+    ],
+    [
+      "VERBOSE",
+      "enumConstant",
+      "api/java/example/runtime/Planner.Options.Detail.html#VERBOSE",
+      "java",
+      "Planner.Options.Detail",
+      "Include each preparation step."
+    ],
+    [
+      "Target",
+      "enum class",
+      "api/java/example/runtime/Target.html",
+      "java",
+      "example.runtime",
+      "Selects the runtime that will consume a BuildPlan."
+    ],
+    [
+      "values()",
+      "method",
+      "api/java/example/runtime/Target.html#values()",
+      "java",
+      "Target",
+      "Returns the enum constants in declaration order."
+    ],
+    [
+      "valueOf(String)",
+      "method",
+      "api/java/example/runtime/Target.html#valueOf(java.lang.String)",
+      "java",
+      "Target",
+      "Returns the enum constant with the given name."
+    ],
+    [
+      "JVM",
+      "enumConstant",
+      "api/java/example/runtime/Target.html#JVM",
+      "java",
+      "Target",
+      "Use the installed Java virtual machine."
+    ],
+    [
+      "NATIVE",
+      "enumConstant",
+      "api/java/example/runtime/Target.html#NATIVE",
+      "java",
+      "Target",
+      "Compile an operating-system executable."
+    ],
+    [
+      "example",
+      "package",
+      "api/kotlin/example/index.html",
+      "kotlin",
+      "",
+      ""
+    ],
+    [
+      "Greeter",
+      "data class",
+      "api/kotlin/example/Greeter.html",
+      "kotlin",
+      "example",
+      "A greeting for name."
+    ],
+    [
+      "Greeter(String)",
+      "constructor",
+      "api/kotlin/example/Greeter.html#%3Cinit%3E(kotlin.String)",
+      "kotlin",
+      "Greeter",
+      ""
+    ],
+    [
+      "name",
+      "property",
+      "api/kotlin/example/Greeter.html#name",
+      "kotlin",
+      "Greeter",
+      ""
+    ],
+    [
+      "greet()",
+      "function",
+      "api/kotlin/example/Greeter.html#greet()",
+      "kotlin",
+      "Greeter",
+      "Returns the greeting as plain text."
+    ],
+    [
+      "Prepare a Kotlin greeting for a Java runtime",
+      "guide",
+      "guides/handbook/guides/runtime-greetings.html",
+      "handbook",
+      "Guides",
+      "Use the Java planner to select an entry point and the Kotlin greeter to produce the application's message."
+    ],
+    [
+      "Choose an entry point",
+      "section",
+      "guides/handbook/guides/runtime-greetings.html#choose-an-entry-point",
+      "handbook",
+      "Prepare a Kotlin greeting for a Java runtime",
+      ""
+    ],
+    [
+      "Produce a greeting",
+      "section",
+      "guides/handbook/guides/runtime-greetings.html#produce-a-greeting",
+      "handbook",
+      "Prepare a Kotlin greeting for a Java runtime",
+      ""
+    ]
+  ],
+  "tokens": [
+    {
+      "kind": "keyword",
+      "text": "public",
+      "hiddenInSummary": true
+    },
+    {
+      "kind": "punct",
+      "text": " ",
+      "hiddenInSummary": true
+    },
+    {
+      "kind": "annotation",
+      "text": "@Nullable",
+      "hiddenInSummary": true
+    },
+    {
+      "kind": "punct",
+      "text": " ",
+      "hiddenInSummary": true
+    },
+    {
+      "kind": "type",
+      "text": "BuildPlan",
+      "href": "https://elide-dev.github.io/doclet/elide/example/runtime/BuildPlan.html"
+    },
+    {
+      "kind": "punct",
+      "text": " "
+    },
+    {
+      "kind": "name",
+      "text": "find"
+    },
+    {
+      "kind": "punct",
+      "text": "("
+    },
+    {
+      "kind": "type",
+      "text": "String",
+      "href": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+    },
+    {
+      "kind": "punct",
+      "text": " ",
+      "hiddenInSummary": true
+    },
+    {
+      "kind": "param",
+      "text": "name",
+      "hiddenInSummary": true
+    },
+    {
+      "kind": "punct",
+      "text": ")"
+    }
+  ],
+  "build": {
+    "artifacts": [
+      {
+        "id": "artifact-1",
+        "name": "runtime-kit.jar",
+        "format": "jar",
+        "modules": [
+          {
+            "name": "example.runtime",
+            "version": "1.0",
+            "mainClass": "example.runtime.RuntimeKitMain",
+            "requires": [
+              "mandated java.base (@17)"
+            ],
+            "exports": [
+              "example.runtime"
+            ]
+          }
+        ],
+        "multiRelease": true,
+        "releases": [
+          21
+        ]
+      },
+      {
+        "id": "artifact-2",
+        "name": "runtime-kit.jmod",
+        "format": "jmod",
+        "modules": [
+          {
+            "name": "example.runtime",
+            "version": "1.0",
+            "requires": [
+              "mandated java.base (@17)"
+            ],
+            "exports": [
+              "example.runtime"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "artifact-3",
+        "name": "classes-21",
+        "format": "classes",
+        "modules": [
+          {
+            "name": "example.runtime",
+            "requires": [
+              "mandated java.base (@21)"
+            ],
+            "exports": [
+              "example.runtime"
+            ]
+          }
+        ]
+      }
+    ],
+    "attachments": [
+      {
+        "kind": "native-image",
+        "name": "runtime-kit-build-report.html",
+        "file": "build-info/downloads/attachment-1.zip",
+        "preview": "build-info/previews/report-1.html"
+      },
+      {
+        "kind": "sbom",
+        "name": "runtime-kit.sbom.cdx.json",
+        "file": "build-info/downloads/attachment-2.zip"
+      },
+      {
+        "kind": "junit",
+        "name": "junit.xml",
+        "file": "build-info/downloads/attachment-3.zip",
+        "summary": {
+          "Errors": "0",
+          "Failures": "0",
+          "Skipped": "0",
+          "Tests": "2"
+        }
+      },
+      {
+        "kind": "coverage",
+        "name": "jacoco.xml",
+        "file": "build-info/downloads/attachment-4.zip",
+        "summary": {
+          "Branches covered": "3 / 4",
+          "Instructions covered": "26 / 28",
+          "Lines covered": "10 / 11"
+        }
+      },
+      {
+        "kind": "mapping",
+        "name": "mapping.txt",
+        "file": "build-info/downloads/attachment-5.zip"
+      },
+      {
+        "kind": "manifest",
+        "name": "MANIFEST.MF",
+        "file": "build-info/downloads/attachment-6.zip"
+      }
+    ],
+    "nativeConfigs": [
+      {
+        "name": "META-INF/native-image/example/runtime-kit/native-image.properties",
+        "artifact": "artifact-1",
+        "properties": {
+          "Args": "-H:+ReportExceptionStackTraces"
+        }
+      },
+      {
+        "name": "META-INF/native-image/example/runtime-kit/reachability-metadata.json",
+        "artifact": "artifact-1",
+        "json": "{\n  \"reflection\": [\n    {\n      \"type\": \"example.runtime.BuildPlan\",\n      \"condition\": { \"typeReached\": \"example.runtime.PlanCatalog\" },\n      \"methods\": [{ \"name\": \"mainClass\", \"parameterTypes\": [] }]\n    }\n  ],\n  \"resources\": [{ \"glob\": \"example/runtime/*.properties\" }]\n}\n"
+      }
+    ]
+  }
+}

@@ -221,5 +221,10 @@ The static renderer uses Preact and native HTML disclosures so the reference sti
 | `BuildAttachments`, `BuildReportPreview` | Publish downloads, summary metrics and on-demand sandboxed report frames |
 | `DocsCatalogSwitcher`, `DocsCatalogSearch` | Navigate releases and search across modules and guides |
 
+Browse **Software Engineering → Docs → Doclet** in Storybook for the Runtime Kit examples.
+In `DocsCatalogSearch`, try `plan`, `PC` or `PlanCatalog.find`. Use the arrow keys to move through
+results, Enter to follow a link and Escape to clear the query. Set `shortcut` on the primary
+search to enable `/` outside editable fields.
+
 See the [Doclet renderer and catalog](packages/apidocs/README.md#doclet-renderer-and-catalog)
 for conversion to `SymbolOutline` and `ApiChangeViewer` data.
