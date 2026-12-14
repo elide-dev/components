@@ -14,10 +14,12 @@ it("expands only confirmed blockers and keeps the selected branch and coordinate
   expect(before).toHaveLength(5);
   const list = within(screen.getByRole("list", { name: "Run steps" }));
   const healthy = list.getByRole("button", { name: /Shard A/ });
+  expect(healthy).toHaveAttribute("aria-expanded", "false");
   healthy.focus();
   await user.keyboard("{Enter}");
   expect(screen.queryByText("Same assertion failed on retry")).toBeNull();
   await user.click(screen.getByText("Blocking path"));
+  expect(healthy).toHaveAttribute("aria-expanded", "true");
   expect(healthy).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByText("Same assertion failed on retry")).toBeVisible();
   expect(screen.getByText("Blocked by · Shard B")).toBeVisible();
@@ -30,6 +32,7 @@ it("expands only confirmed blockers and keeps the selected branch and coordinate
   await user.click(within(diagram as HTMLElement).getByRole("button", { name: /Shard C/ }));
   expect(list.getByRole("button", { name: /Shard C/ })).toHaveAttribute("aria-pressed", "true");
   expect(list.getByRole("button", { name: /Shard C/ })).toHaveTextContent("No telemetry");
+  expect(list.getByRole("button", { name: /Shard C/ })).not.toHaveAttribute("aria-expanded");
 });
 
 it("reconciles event counts, preserves orphan events and exposes only recorded flow rates", async () => {

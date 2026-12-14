@@ -130,7 +130,7 @@ export function WorkflowDiagram({ nodes, edges, events, labels, className }: Wor
         {nodes.map(({ step }) => {
           const open = selected === step.id || (expanded && path.has(step.id));
           return <li key={step.id}>
-            <button type="button" aria-pressed={selected === step.id} aria-expanded={open} onClick={() => select(step.id)}
+            <button type="button" aria-pressed={selected === step.id} aria-expanded={step.attempts.length ? open : undefined} onClick={() => select(step.id)}
               className="flex min-h-10 w-full cursor-pointer flex-wrap items-center justify-between gap-1 rounded-md px-2 text-start hover:bg-muted aria-pressed:bg-info-soft">
               <strong>{step.label}</strong>
               {step.blockedBy && <span>{labels.status.blockedBy} · {names.get(step.blockedBy) ?? step.blockedBy}</span>}
