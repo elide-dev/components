@@ -5,6 +5,7 @@
  * footer links, and gives the source-link template and an optional base URL.
  * `extends` picks a preset: "neutral" (the default, unbranded) or "elide".
  */
+import type { Token } from "./model";
 import { elide } from "./presets/elide";
 import type { SymbolMode } from "./symbols";
 
@@ -49,11 +50,57 @@ export interface SocialImage {
   alt: string;
 }
 
+/**
+ * A brand: a company's (the maker of many libraries) or a library's own. A library's brand defaults to its
+ * company's, so a company theme serves every library it makes, and one library can add its own name and logo.
+ */
+export interface Brand {
+  /** The brand's name: link previews, structured data, and the top bar where there is no logo. */
+  name?: string;
+  /** Logo artwork as SVG markup, for light and dark surfaces. */
+  logo?: { light?: string; dark?: string; alt?: string };
+  /** A small square mark as SVG markup: the favicon, and the company's sign beside a library's brand. */
+  mark?: string;
+  /** Where the brand leads: the company's home page. A library's brand leads to the site's home. */
+  url?: string;
+}
+
+export interface AnnotationTheme {
+  label?: string;
+  light?: string;
+  dark?: string;
+}
+
+export const NULL_MARKED = "org.jspecify.annotations.NullMarked";
+
+/** Find theme entries by annotation name, including Java's dotted name for nested annotations. */
+export function annotationName(theme: Theme | undefined, ref: string | undefined): string | undefined {
+  if (!ref || (theme?.annotations && Object.hasOwn(theme.annotations, ref))) return ref;
+  return ref.replaceAll("$", ".");
+}
+
+export function annotationLabel(theme: Theme | undefined, token: Token | undefined): string | undefined {
+  if (token?.kind !== "annotation") return undefined;
+  const name = annotationName(theme, token.ref);
+  const label = name && theme?.annotations?.[name]?.label;
+  return (typeof label === "string" ? label.trim().replace(/\s+/g, " ") : "") || token.annotationLabel;
+}
+
 export interface Theme {
   /** A preset to start from. */
   extends?: "neutral" | "elide";
   /** The theme's own name, for diagnostics. */
   name?: string;
+  /**
+   * The company that makes the library, such as Elide. Alone, it brands the pages: its logo in the top bar, its mark
+   * as the favicon. Beside a library brand, its mark leads the top bar and links to its url.
+   */
+  company?: Brand;
+  /**
+   * The library's own brand, such as TruffleCEL: its name (the product's name) and logo in the top bar after the
+   * company's mark, and its mark as the favicon. Without one, the library is branded as its company.
+   */
+  library?: Brand;
   /** The product the pages belong to: link previews, structured data and the header. Defaults to the module's name. */
   productName?: string;
   /**
@@ -67,8 +114,16 @@ export interface Theme {
   favicon?: string;
   /** Token values without the --apidocs- prefix: { light: { accent: "#..." }, dark: { ... } }. */
   tokens?: { light?: Record<string, string>; dark?: Record<string, string> };
+  /** Badge labels and colors by fully qualified annotation name. */
+  annotations?: Record<string, AnnotationTheme>;
   /** Font files the pages load. Families are set through the font-* tokens. */
   fonts?: FontFace[];
+  /**
+   * Stylesheets that load font families from a font service, such as Google Fonts' css2 URLs
+   * (https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap). Pages load them only when served;
+   * offline, the families' fallbacks in the font-* tokens apply. Families are set through the font-* tokens.
+   */
+  fontStylesheets?: string[];
   /**
    * `header`: the sibling documentation sites, as a switcher in the top bar (see ThemeLink.current); other links,
    * such as a repository, belong in `footer`. Relative URLs in both are resolved from the site's root.
@@ -126,6 +181,12 @@ export interface Theme {
   /** Public card URLs keyed by page path without .html. */
   socialImages?: Record<string, SocialImage>;
   /**
+   * Link-preview cards. With a baseUrl, the overview and each guide, package and type page get their own 1200 by 630
+   * image, social/<page>.png, with the page's kind, title and summary in the theme's colors, in place of socialImage.
+   * `scheme` picks the theme's light (the default) or dark tokens; false turns cards off.
+   */
+  socialCard?: false | { scheme?: "light" | "dark" };
+  /**
    * When the pages were built or last changed, as a W3C date (2026-11-21) or date-time: sitemap.xml's lastmod.
    * The renderer never reads the clock; without this, the sitemap has no lastmod.
    */
@@ -156,14 +217,28 @@ export function resolveTheme(input: Theme | undefined): Theme {
   const theme = input ?? {};
   const base = theme.extends ? presets[theme.extends] : neutral;
   if (!base) throw new Error(`Unknown theme preset "${theme.extends}"; use "neutral" or "elide"`);
+  const company = theme.company ?? base.company;
+  // A library brand counts once it says something of its own; an empty one is the company's.
+  const library = theme.library && (theme.library.name || theme.library.logo || theme.library.mark) ? theme.library : undefined;
+  const companyLogo = company?.logo ?? (company?.mark ? { light: company.mark, alt: company.name } : undefined);
   return {
     ...base,
     ...theme,
-    logo: theme.logo ?? base.logo,
+    company,
+    library,
+    // The library's name and logo, else the company's (where the theme names no logo of its own).
+    productName: theme.productName ?? library?.name ?? base.productName,
+    logo: theme.logo ?? (library ? library.logo : base.logo ?? companyLogo),
+    favicon: theme.favicon ?? library?.mark ?? company?.mark ?? base.favicon,
     tokens: {
       light: { ...base.tokens?.light, ...theme.tokens?.light },
       dark: { ...base.tokens?.dark, ...theme.tokens?.dark },
     },
+    annotations: Object.fromEntries(
+      Object.entries({ ...base.annotations, ...theme.annotations }).map(([name, override]) =>
+        [name, { ...base.annotations?.[name], ...override }],
+      ),
+    ),
     fonts: theme.fonts ?? base.fonts,
     links: {
       header: theme.links?.header ?? base.links?.header,
@@ -203,6 +278,15 @@ export function themeCss(theme: Theme, root = ":root"): string {
   if (darkOnly) {
     out.push(`@media (prefers-color-scheme:dark){${root}:not([data-theme=light]){${darkOnly}}}`);
     out.push(`${root}[data-theme=dark]{${darkOnly}}`);
+  }
+  for (const [name, override] of Object.entries(theme.annotations ?? {})) {
+    if (!/^[\p{L}\p{N}\p{M}\p{Pc}\p{Sc}.]+$/u.test(name)) continue;
+    const colors = (["light", "dark"] as const).flatMap(scheme => {
+      const color = override?.[scheme];
+      return typeof color === "string" && color.trim() && !/[;{}<>\\\r\n]/.test(color)
+        ? [`--apidocs-annotation-${scheme}:${color};`] : [];
+    });
+    if (colors.length) out.push(`[data-annotation=${JSON.stringify(name)}]{${colors.join("")}}`);
   }
   if (theme.css) out.push(theme.css);
   return out.join("\n") + "\n";

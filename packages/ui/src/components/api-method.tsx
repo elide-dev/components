@@ -12,17 +12,19 @@ import { StatusBadge, type ApiStatus } from "./status-badge";
  * `code`).
  */
 export interface ParamRowProps {
+  defaultValue?: string;
+  badges?: React.ReactNode;
   name: string;
   type: string;
   description?: React.ReactNode;
   className?: string;
 }
 
-export function ParamRow({ name, type, description, className }: ParamRowProps) {
+export function ParamRow({ defaultValue, badges, name, type, description, className }: ParamRowProps) {
   return (
-    <div className={cn("flex items-baseline gap-3", className)}>
+    <div className={cn("flex flex-wrap items-baseline gap-3", className)}>
       <code dir="ltr" className="w-24 shrink-0 font-mono text-[12.5px] text-[var(--primary-emphasis)]">{name}</code>
-      <span dir="ltr" className="shrink-0 font-mono text-xs text-muted-foreground">{type}</span>
+      <span dir="ltr" className="shrink-0 font-mono text-xs text-muted-foreground">{type}{defaultValue !== undefined && " = " + defaultValue}</span>{badges}
       {description ? (
         <span className="text-[13.5px] text-muted-foreground [&_code]:font-mono [&_code]:text-[var(--primary-emphasis)]">
           {description}
@@ -56,6 +58,8 @@ export interface ApiMethodProps extends Omit<React.HTMLAttributes<HTMLDivElement
   status?: ApiStatus;
   description?: React.ReactNode;
   params?: ParamRowProps[];
+  typeParameters?: React.ReactNode;
+  exceptions?: React.ReactNode;
   example?: React.ReactNode;
   /** Anchor id for TOC/deep-linking; also renders a `#` link next to the signature. */
   anchorId?: string;
@@ -66,6 +70,8 @@ export function ApiMethod({
   status,
   description,
   params,
+  typeParameters,
+  exceptions,
   example,
   anchorId,
   className,
@@ -95,6 +101,7 @@ export function ApiMethod({
           {description}
         </p>
       ) : null}
+      {typeParameters}
       {params && params.length > 0 ? (
         <div className="mb-4 flex flex-col gap-2">
           {params.map((param) => (
@@ -102,6 +109,7 @@ export function ApiMethod({
           ))}
         </div>
       ) : null}
+      {exceptions}
       {example ? <div className="max-w-[640px]">{example}</div> : null}
     </div>
   );

@@ -14,7 +14,74 @@
         "schema": { "const": "apidocs/1", "description": "The schema name." },
         "module": { "$ref": "#/$defs/Module" },
         "externals": { "type": "array", "items": { "$ref": "#/$defs/External" }, "description": "Where references outside this model point, by name prefix; the first match wins." },
-        "packages": { "type": "array", "items": { "$ref": "#/$defs/Package" }, "description": "The documented packages, sorted by name." }
+        "packages": { "type": "array", "items": { "$ref": "#/$defs/Package" }, "description": "The documented packages, sorted by name." },
+        "build": { "$ref": "#/$defs/BuildInfo" }
+      }
+    },
+    "BuildInfo": {
+      "description": "Optional information from build files supplied by the documentation caller.",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "nativeConfigs": { "type": "array", "items": { "$ref": "#/$defs/NativeConfig" } },
+        "attachments": { "type": "array", "items": { "$ref": "#/$defs/Attachment" } },
+        "artifacts": { "type": "array", "items": { "$ref": "#/$defs/Artifact" } },
+        "classes": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/ClassFile" } } }
+      }
+    },
+    "NativeConfig": {
+      "type": "object", "additionalProperties": false, "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "artifact": { "type": "string", "description": "The ID of the archive containing this configuration." },
+        "json": { "type": "string", "description": "The source JSON, including GraalVM schema fields unknown to the renderer." },
+        "properties": { "type": "object", "additionalProperties": { "type": "string" } },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "featureProviders": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "Attachment": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "name", "file"],
+      "properties": {
+        "kind": { "type": "string" },
+        "name": { "type": "string" },
+        "file": { "type": "string", "pattern": "^build-info/downloads/attachment-[0-9]+[.]zip$" },
+        "preview": { "type": "string", "pattern": "^build-info/previews/report-[0-9]+[.]html$", "description": "A sandboxed HTML preview for a Native Image build report." },
+        "summary": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "Artifact": {
+      "type": "object", "additionalProperties": false, "required": ["id", "name", "format"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "format": { "enum": ["jar", "jmod", "classes"] },
+        "modules": { "type": "array", "items": { "$ref": "#/$defs/JavaModule" } },
+        "multiRelease": { "type": "boolean" },
+        "releases": { "type": "array", "items": { "type": "integer" } }
+      }
+    },
+    "JavaModule": {
+      "type": "object", "additionalProperties": false, "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "release": { "type": "integer" },
+        "version": { "type": "string" },
+        "open": { "type": "boolean" },
+        "mainClass": { "type": "string" },
+        "requires": { "type": "array", "items": { "type": "string" } },
+        "exports": { "type": "array", "items": { "type": "string" } },
+        "opens": { "type": "array", "items": { "type": "string" } },
+        "uses": { "type": "array", "items": { "type": "string" } },
+        "provides": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ClassFile": {
+      "type": "object", "additionalProperties": false, "required": ["artifact", "major", "minor"],
+      "properties": {
+        "artifact": { "type": "string" },
+        "release": { "type": "integer", "description": "The archive's version directory, if any." },
+        "major": { "type": "integer" },
+        "minor": { "type": "integer" }
       }
     },
     "Module": {
@@ -23,6 +90,7 @@
       "additionalProperties": false,
       "required": ["name"],
       "properties": {
+        "annotations": { "type": "array", "items": { "$ref": "#/$defs/Tokens" } },
         "name": { "type": "string", "description": "The module's name, as pages show it." },
         "version": { "type": "string", "description": "The module's version." },
         "revision": { "type": "string", "description": "Immutable source revision, when supplied by the producer." },
@@ -66,6 +134,7 @@
       "additionalProperties": false,
       "required": ["id", "name"],
       "properties": {
+        "annotations": { "type": "array", "items": { "$ref": "#/$defs/Tokens" } },
         "id": { "type": "string", "description": "The package's id: its qualified name." },
         "name": { "type": "string", "description": "The qualified name; empty for the unnamed package." },
         "doc": { "$ref": "#/$defs/Doc" },
@@ -121,6 +190,7 @@
       "additionalProperties": false,
       "required": ["id", "anchor", "kind", "name", "signature"],
       "properties": {
+        "nullnessSource": { "type": "string", "description": "Rule or enclosing declaration that implies nullness." },
         "id": { "type": "string", "description": "<type id>#<anchor> for Java, Dokka's DRI for Kotlin." },
         "anchor": { "type": "string", "description": "The fragment on its page; for Java the JDK doclet's, such as read(java.io.InputStream)." },
         "kind": { "$ref": "#/$defs/MemberKind" },
@@ -134,7 +204,6 @@
         "returns": { "$ref": "#/$defs/Returns" },
         "type": { "$ref": "#/$defs/Tokens", "description": "The type of a field, property or enum constant." },
         "nullness": { "$ref": "#/$defs/Nullness" },
-        "nullnessSource": { "type": "string", "description": "Origin of this nullness contract, such as a package annotation." },
         "throws": { "type": "array", "items": { "$ref": "#/$defs/Thrown" }, "description": "Declared and documented exceptions, merged." },
         "constant": { "type": "string", "description": "A compile-time constant's value as a source literal." },
         "defaultValue": { "type": "string", "description": "An annotation element's default as source text." },
@@ -173,12 +242,12 @@
       "additionalProperties": false,
       "required": ["name", "type"],
       "properties": {
+        "nullnessSource": { "type": "string", "description": "Rule or enclosing declaration that implies nullness." },
         "name": { "type": "string" },
         "type": { "$ref": "#/$defs/Tokens" },
         "varargs": { "type": "boolean" },
         "defaultValue": { "type": "string", "description": "A Kotlin default argument as source text." },
         "nullness": { "$ref": "#/$defs/Nullness" },
-        "nullnessSource": { "type": "string", "description": "Origin of this nullness contract, such as a package annotation." },
         "annotations": { "type": "array", "items": { "$ref": "#/$defs/Tokens" } },
         "doc": { "$ref": "#/$defs/Blocks" }
       }
@@ -189,6 +258,7 @@
       "additionalProperties": false,
       "required": ["name"],
       "properties": {
+        "annotations": { "type": "array", "items": { "$ref": "#/$defs/Tokens" } },
         "name": { "type": "string" },
         "bounds": { "type": "array", "items": { "$ref": "#/$defs/Tokens" } },
         "doc": { "$ref": "#/$defs/Blocks" }
@@ -200,9 +270,9 @@
       "additionalProperties": false,
       "required": ["type"],
       "properties": {
+        "nullnessSource": { "type": "string", "description": "Rule or enclosing declaration that implies nullness." },
         "type": { "$ref": "#/$defs/Tokens" },
         "nullness": { "$ref": "#/$defs/Nullness" },
-        "nullnessSource": { "type": "string", "description": "Origin of this nullness contract, such as a package annotation." },
         "doc": { "$ref": "#/$defs/Blocks" }
       }
     },
@@ -270,9 +340,10 @@
       "additionalProperties": false,
       "required": ["kind", "text"],
       "properties": {
+        "annotationLabel": { "type": "string", "description": "Display label for a recognized annotation contract." },
+        "nullnessSource": { "type": "string", "description": "Rule or enclosing declaration that implies nullness." },
         "kind": { "$ref": "#/$defs/TokenKind" },
         "text": { "type": "string" },
-        "annotationLabel": { "type": "string", "description": "Producer-supplied annotation label." },
         "ref": { "type": "string", "description": "The target's model id, for a type or annotation." },
         "url": { "type": "string", "description": "The target's URL when outside the model." }
       }

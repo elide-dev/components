@@ -7,9 +7,21 @@ import { leaving, loadIndex, navigatorScroll, pageBehaviors, searchBox, siteRoot
 import { hoverCards } from "./cards";
 import { fitGlyphs } from "./glyphs";
 import { installDocsTools } from "./webmcp";
+import { SPECULATION } from "../speculation";
+
+/** An outlined page leaves its speculation rules to this script: prerender the site's pages on hover, when served. */
+function speculation() {
+  if (location.protocol === "file:" || document.querySelector('script[type="speculationrules"]')) return;
+  if (!(HTMLScriptElement as unknown as { supports?: (t: string) => boolean }).supports?.("speculationrules")) return;
+  const rules = document.createElement("script");
+  rules.type = "speculationrules";
+  rules.textContent = SPECULATION;
+  document.head.append(rules);
+}
 
 function start() {
   document.documentElement.dataset.js = "";
+  speculation();
   pageBehaviors();
   searchBox();
   installDocsTools(loadIndex, siteRoot());

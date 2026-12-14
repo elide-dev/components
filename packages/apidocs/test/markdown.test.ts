@@ -16,7 +16,7 @@ test("Markdown snapshots of the fixture", () => {
 test("Markdown sections come in a fixed order", () => {
   const md = render(samples.java, { symbols: "none" })["com/example/geo/Shapes.md"] as string;
   const parse = md.slice(md.indexOf("### parse(String)"), md.indexOf("### sum("));
-  const order = ["```java", "Parses a shape", "**Parameters**", "**Returns**", "**Throws**", "> **API note**", "> **Implementation note**", "**See also**"];
+  const order = ["public static Shape parse(", "Parses a shape", "Parameters:", "Returns ", "Throws:", "API note:", "Implementation note:", "See also:"];
   const at = order.map(marker => parse.indexOf(marker));
   expect(at.every(i => i >= 0)).toBe(true);
   expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -25,8 +25,8 @@ test("Markdown sections come in a fixed order", () => {
 test("Kotlin features in Markdown: receivers, default arguments, type aliases", () => {
   const md = render(samples.kotlin)["org/example/kgeo/index.md"] as string;
   expect(md).toContain("### Shape.scaled(Double)");
-  expect(md).toContain("**Receiver** ");
-  expect(md).toContain("`by` [`Double`]");
+  expect(md).toContain("Receiver ");
+  expect(md).toContain("`by` `Double`");
   expect(md).toContain("= `1.0`");
   expect(md).toContain("## Type aliases");
 });

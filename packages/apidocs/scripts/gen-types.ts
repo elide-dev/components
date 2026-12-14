@@ -17,6 +17,7 @@ type Schema = {
   oneOf?: Schema[];
   items?: Schema;
   properties?: Record<string, Schema>;
+  additionalProperties?: Schema | boolean;
   required?: string[];
   description?: string;
   $defs?: Record<string, Schema>;
@@ -56,12 +57,17 @@ function type(schema: Schema): string {
     case "integer":
     case "number": return "number";
     case "boolean": return "boolean";
+    case "object": {
+      const value = schema.additionalProperties;
+      if (value && typeof value === "object") return `Record<string, ${type(value)}>`;
+      break;
+    }
     case "array": {
       const item = type(schema.items!);
       return item.includes("|") ? `(${item})[]` : `${item}[]`;
     }
-    default: throw new Error(`Unsupported schema: ${JSON.stringify(schema)}`);
   }
+  throw new Error(`Unsupported schema: ${JSON.stringify(schema)}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -266,6 +266,8 @@ message ParamRowProps {
   string type = 2;
   Slot description = 3;
   optional string class_name = 4;
+  optional string default_value = 5;
+  Slot badges = 6;
 }
 
 message ParamRowList {
@@ -282,6 +284,8 @@ message ApiMethodProps {
   // Stable target for a table of contents or deep link.
   optional string anchor_id = 6;
   optional string class_name = 7;
+  Slot type_parameters = 8;
+  Slot exceptions = 9;
 }
 
 message FeatureCardProps {

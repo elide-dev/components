@@ -11,7 +11,7 @@ import { checkSite } from "./check";
 import { validate } from "./validate";
 
 const fixture: Model = JSON.parse(readFileSync(new URL("fixtures/fixture-java.api.json", import.meta.url), "utf8"));
-const allowed = (model: Model) => [...(model.externals ?? []).map(e => e.url.split("{")[0]!), "https://example.com/", "https://en.wikipedia.org/", "https://kotlinlang.org/", "https://jspecify.dev/"];
+const allowed = (model: Model) => [...(model.externals ?? []).map(e => e.url.split("{")[0]!), "https://example.com/", "https://en.wikipedia.org/", "https://kotlinlang.org/", "https://elide.dev", "https://elide.help", "https://jspecify.dev/"];
 const p = (text: string) => ({ kind: "paragraph" as const, children: [{ kind: "text" as const, text }] });
 const h = (level: number, text: string, anchor?: string) => ({ kind: "heading" as const, level, children: [{ kind: "text" as const, text }], ...(anchor ? { anchor } : {}) });
 const g = (slug: string, extra: Partial<Guide> = {}): Guide => ({ id: `guide:${slug}`, slug, title: slug, ...extra });

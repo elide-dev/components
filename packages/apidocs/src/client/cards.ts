@@ -10,7 +10,7 @@ import { SYMBOLS } from "../symbols";
 import type { Entry } from "./search";
 
 /** Links that never get a card: the navigator and breadcrumbs, heading and member anchors, menus, cards and rows. */
-const SKIP = ".nav-row, .crumbs a, .heading-anchor, .formats a, .guide-card-link, .guide-pager-link, .member-name a, .decl, .search-results a, .related-link";
+const SKIP = ".nav-row, .crumbs a, .heading-anchor, .formats a, .guide-card-link, .guide-pager-link, .member-name a, details.member > div > header > a, .decl, .search-results a, .related-link";
 /** How long the pointer rests on a link before its card shows, and how long the card stays after the pointer leaves. */
 const SHOW_MS = 400;
 const HIDE_MS = 150;
@@ -26,9 +26,14 @@ function key(url: URL, root: URL): string | undefined {
   }
 }
 
+/** Types by name, for a type in a member's row (an <a> with no href): only a name one type has. */
+const byName = new Map<string, Entry | null>();
+const NOT_TYPES = new Set(["package", "guide", "section", ...Object.keys({ method: 0, function: 0, field: 0, property: 0, constructor: 0, enumConstant: 0, annotationElement: 0 })]);
+
 function indexByPath(entries: Entry[]): Map<string, Entry> {
   const map = new Map<string, Entry>();
   for (const entry of entries) {
+    if (!NOT_TYPES.has(entry[1]) && !entry[2].includes("#")) byName.set(entry[0], byName.has(entry[0]) ? null : entry);
     try {
       map.set(decodeURIComponent(entry[2]), entry);
     } catch {
@@ -108,6 +113,8 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
   const target = (element: HTMLElement) => new URL(element.dataset.cardHref || (element as HTMLAnchorElement).href, location.href);
   const entryFor = (link: HTMLElement): Entry | undefined => {
     if (!index) return undefined;
+    // A type in a member's row names no target: it is found by its name.
+    if (!link.hasAttribute("href") && !link.dataset.cardHref) return byName.get(link.textContent ?? "") ?? undefined;
     const at = key(target(link), base);
     if (!at || at === here) return undefined;
     // The static site's index names pages with .html and an Astro site's without; a data-card-href keeps the
@@ -156,7 +163,7 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
     }
   };
   const eligible = (target: EventTarget | null): HTMLElement | undefined => {
-    const link = (target as Element | null)?.closest?.<HTMLElement>("a[href], [data-card-href]");
+    const link = (target as Element | null)?.closest?.<HTMLElement>("a[href], [data-card-href], code a");
     return link && content.contains(link) && !link.matches(SKIP) ? link : undefined;
   };
   const schedule = (link: HTMLElement) => {
@@ -174,6 +181,19 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
     hideTimer = setTimeout(hide, HIDE_MS);
   };
 
+  // A type in a member's row is not a link (a disclosure's summary holds none), but a click on it goes where it
+  // leads: outside the site to its data-href, inside it to its page, found by its name; the row stays as it was.
+  content.addEventListener("click", event => {
+    const type = (event.target as Element | null)?.closest?.<HTMLElement>("summary code a:not([href])");
+    if (!type || event.button !== 0) return;
+    event.preventDefault();
+    const go = (url: string) => (event.metaKey || event.ctrlKey ? window.open(url, "_blank", "noopener") : location.assign(url));
+    if (type.dataset.href) return go(type.dataset.href);
+    void ensure().then(() => {
+      const entry = entryFor(type);
+      if (entry) go(new URL(entry[2], base).href);
+    });
+  }, { signal });
   content.addEventListener("pointerover", event => {
     if ((event as PointerEvent).pointerType !== "mouse") return;
     const link = eligible(event.target);

@@ -6,7 +6,7 @@
 import type { ComponentChildren } from "preact";
 import { Badge, Blocks, Inlines } from "./components/doc";
 import type { Crumb, TocItem } from "./components/chrome";
-import { kindGlyph, Shell } from "./components/chrome";
+import { KindGlyph, Shell } from "./components/chrome";
 import { usePage } from "./context";
 import { compareNames, deprecatedGroups, guideEntries, type IndexEntry, letterGroups, packageRows, typeRows } from "./index-data";
 import { DEPRECATED_PAGE, INDEX, INDEX_ALL_PAGE, PACKAGES_PAGE, packagePage, relative, resolve, TYPES_PAGE } from "./site";
@@ -38,24 +38,24 @@ function IndexShell({ page, title, description, toc, children }: { page: string;
 function EntryLink({ entry, children }: { entry: IndexEntry; children: ComponentChildren }) {
   const { site, page } = usePage();
   const href = entry.page ? relative(page, entry.page, ".html") : resolve(site, page, ".html", entry.id);
-  return href ? <a class="index-name" href={href}>{children}</a> : <span class="index-name">{children}</span>;
+  return href ? <a href={href}>{children}</a> : <span>{children}</span>;
 }
 
 function Glyph({ entry }: { entry: IndexEntry }) {
   if (!entry.type) return null;
-  const glyph = kindGlyph(entry.type);
-  return <span class="glyph" data-tone={glyph.tone} aria-hidden="true">{glyph.letter}</span>;
+  return <KindGlyph type={entry.type} />;
 }
 
 function EntryList({ entries }: { entries: IndexEntry[] }) {
   return (
-    <ul class="index-list">
+    // A row by its elements (.index-entries in the stylesheet): the name, where it is declared (<small>), and its summary (<p>).
+    <ul class="index-list index-entries">
       {entries.map(entry => (
-        <li key={`${entry.id}|${entry.name}`} class="index-entry">
+        <li key={`${entry.id}|${entry.name}`}>
           <EntryLink entry={entry}><Glyph entry={entry} /><code>{entry.name}</code></EntryLink>{" "}
-          <span class="index-where">{entry.where}</span>
+          <small>{entry.where}</small>
           {entry.deprecation && <> <Badge tone="deprecated">{entry.deprecation.forRemoval ? "deprecated for removal" : "deprecated"}</Badge></>}
-          {entry.summary?.length ? <span class="index-summary"> <Inlines nodes={entry.summary} /></span> : null}
+          {entry.summary?.length ? <p> <Inlines nodes={entry.summary} /></p> : null}
         </li>
       ))}
     </ul>
@@ -76,7 +76,7 @@ export function PackagesIndexPage() {
                 <tr key={pkg.id} class={pkg.deprecated ? "is-deprecated" : undefined}>
                   <th scope="row"><a href={relative(page, packagePage(pkg), ".html")}><code>{pkg.name || "(default package)"}</code></a></th>
                   <td class="kind-cell">{counts.map(c => `${c.count} ${c.word}`).join(", ") || "none"}</td>
-                  <td>{pkg.doc?.summary?.length ? <Inlines nodes={pkg.doc.summary} /> : <span class="undocumented">No description.</span>}</td>
+                  <td>{pkg.doc?.summary?.length ? <Inlines nodes={pkg.doc.summary} /> : <span class="undocumented" />}</td>
                 </tr>
               ))}
             </tbody>
@@ -132,14 +132,14 @@ export function DeprecatedPage() {
       {groups.map(g => (
         <section key={g.id} id={g.id} class="section">
           <h2>{g.title}</h2>
-          <ul class="index-list">
+          <ul class="index-list index-entries">
             {g.entries.map(entry => (
-              <li key={entry.id} class="index-entry">
+              <li key={entry.id}>
                 <EntryLink entry={entry}><Glyph entry={entry} /><code>{entry.name}</code></EntryLink>{" "}
-                <span class="index-where">{entry.where}</span>{" "}
+                <small>{entry.where}</small>{" "}
                 <Badge tone="deprecated">{entry.deprecation?.forRemoval ? "deprecated for removal" : "deprecated"}</Badge>
-                {entry.deprecation?.since && <span class="index-where"> since {entry.deprecation.since}</span>}
-                {entry.deprecation?.doc?.length ? <div class="index-summary"><Blocks nodes={entry.deprecation.doc} offset={3} /></div> : null}
+                {entry.deprecation?.since && <small> since {entry.deprecation.since}</small>}
+                {entry.deprecation?.doc?.length ? <div><Blocks nodes={entry.deprecation.doc} offset={3} /></div> : null}
               </li>
             ))}
           </ul>

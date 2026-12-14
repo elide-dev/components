@@ -1,0 +1,107 @@
+syntax = "proto3";
+package elide.components.v1;
+
+import "elide/components/v1/common.proto";
+import "elide/components/v1/reports.proto";
+
+message AnnotationBadgeProps {
+  string label = 1;
+  optional string origin = 2;
+  optional string color = 3;
+}
+message NullnessBadgeProps {
+  string nullness = 1;
+  optional string source = 2;
+}
+message ApiKindGlyphProps {
+  string kind = 1;
+}
+message SignatureToken {
+  string text = 1;
+  string kind = 2;
+  optional string href = 3;
+  optional bool hidden_in_summary = 4;
+}
+message ApiSignatureProps {
+  repeated SignatureToken tokens = 1;
+  optional bool compact = 2;
+}
+message ApiMemberProps {
+  string anchor = 1;
+  repeated SignatureToken tokens = 2;
+  optional string description = 3;
+  repeated AnnotationBadgeProps annotations = 4;
+  repeated MemberFact facts = 5;
+}
+message MemberFact {
+  string label = 1;
+  string value = 2;
+  optional string nullness = 3;
+  optional string source = 4;
+}
+message JvmModuleDescriptorProps {
+  string name = 1;
+  optional string version = 2;
+  optional uint32 release = 3;
+  optional bool open = 4;
+  optional string main_class = 5;
+  StringList requires = 6;
+  StringList exports = 7;
+  StringList opens = 8;
+  StringList uses = 9;
+  StringList provides = 10;
+}
+message JvmArtifactDetailsProps {
+  string name = 1;
+  string format = 2;
+  repeated JvmModuleDescriptorProps modules = 3;
+  optional bool multi_release = 4;
+  repeated uint32 releases = 5;
+  optional string bytecode = 6;
+}
+message NativeRegistration {
+  string category = 1;
+  string name = 2;
+  optional string details = 3;
+  optional string href = 4;
+}
+message NativeImageMetadataProps {
+  string name = 1;
+  repeated NativeRegistration entries = 2;
+}
+message BuildReportPreviewProps {
+  string title = 1;
+  string src = 2;
+  string preview_label = 3;
+  string open_label = 4;
+}
+message AttachmentMetricsMap {
+  map<string, string> items = 1;
+}
+message ReportAttachment {
+  string kind = 1;
+  string name = 2;
+  string file = 3;
+  AttachmentMetricsMap summary = 4;
+  BuildReportPreviewProps report = 5;
+}
+message BuildAttachmentsProps {
+  repeated ReportAttachment attachments = 1;
+}
+message DocsCatalogSwitcherProps {
+  string label = 1;
+  repeated EvidenceLink versions = 2;
+  repeated EvidenceLink modules = 3;
+}
+message CatalogEntry {
+  string module = 1;
+  string label = 2;
+  string href = 3;
+  string kind = 4;
+  optional string summary = 5;
+}
+message DocsCatalogSearchProps {
+  string label = 1;
+  repeated CatalogEntry entries = 2;
+  string empty = 3;
+}

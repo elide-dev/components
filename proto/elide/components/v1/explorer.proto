@@ -3,6 +3,7 @@ syntax = "proto3";
 package elide.components.v1;
 
 import "elide/components/v1/common.proto";
+import "elide/components/v1/doclet.proto";
 import "elide/components/v1/reports.proto";
 
 message SymbolAnnotation {
@@ -34,6 +35,7 @@ message ApiSymbol {
   CallerList callers = 12;
   optional uint32 references = 13;
   optional bool deprecated = 14;
+  ApiSignatureProps rich_signature = 15;
 }
 
 message ApiSymbolDetailsProps {
@@ -95,6 +97,8 @@ message BuildArtifact {
   string id = 1;
   EvidenceLink file = 2 [(required_prop) = true];
   EvidenceLink task = 3;
+  JvmArtifactDetailsProps jvm = 4;
+  BuildAttachmentsProps reports = 5;
 }
 
 message ArtifactBuild {

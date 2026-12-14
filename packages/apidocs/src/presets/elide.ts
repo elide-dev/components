@@ -26,10 +26,18 @@ const MONO =
 
 export const elide: Theme = {
   name: "elide",
-  logo: { light: logoLight, dark: logoDark, alt: "Elide" },
-  favicon: mark,
+  // Elide, the company: its lockup brands a library with no brand of its own, and its mark leads one that has.
+  company: { name: "Elide", logo: { light: logoLight, dark: logoDark, alt: "Elide" }, mark, url: "https://elide.dev" },
+  links: {
+    footer: [
+      { label: "elide.dev", url: "https://elide.dev" },
+      { label: "elide.help", url: "https://elide.help" },
+    ],
+  },
   // The dark lockup on the dark surface, 1200 by 630 (scripts/gen-social.ts).
   socialImage: { asset: "social/elide.png", width: 1200, height: 630, alt: "The Elide logo on a dark background" },
+  // Page cards on the same dark surface.
+  socialCard: { scheme: "dark" },
   // JetBrains Mono for code and for every type and member name; the reader's system fonts for prose and
   // headings. The files hold Latin only, and the unicode-range says so, so a symbol or an emoji goes straight to
   // the system font chosen for it.

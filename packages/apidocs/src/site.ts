@@ -40,6 +40,7 @@ export interface Site {
   model: Model;
   packages: Package[];
   types: Map<string, TypeEntry>;
+  jvmTypes: Map<string, TypeEntry>;
   targets: Map<string, Target>;
   /** Guides in reading order: ungrouped first, then by group (see orderGuides). */
   guides: GuideEntry[];
@@ -60,12 +61,18 @@ export function typePage(pkg: Package, type: Type): string {
 export function buildSite(model: Model): Site {
   const packages = model.packages ?? [];
   const types = new Map<string, TypeEntry>();
+  const jvmTypes = new Map<string, TypeEntry>();
   const targets = new Map<string, Target>();
   for (const pkg of packages) {
     targets.set(pkg.id, { page: packagePage(pkg), label: pkg.name || "(default package)" });
     for (const type of pkg.types ?? []) {
       const page = typePage(pkg, type);
-      types.set(type.id, { type, pkg, page, nested: [], subtypes: [] });
+      const entry = { type, pkg, page, nested: [], subtypes: [] };
+      types.set(type.id, entry);
+      if (model.build) {
+        const prefix = pkg.name ? pkg.name + "." : "";
+        jvmTypes.set(prefix + type.name.replaceAll(".", "$"), entry);
+      }
       targets.set(type.id, { page, label: type.name });
       for (const member of type.members ?? []) {
         targets.set(member.id, { page, anchor: member.anchor, label: memberLabel(member) });
@@ -89,7 +96,7 @@ export function buildSite(model: Model): Site {
       if (parent) parent.subtypes.push(entry.type);
     }
   }
-  return { model, packages, types, targets, guides, language: model.module.languages?.[0] ?? "java" };
+  return { model, packages, types, jvmTypes, targets, guides, language: model.module.languages?.[0] ?? "java" };
 }
 
 // ---- Guides.
@@ -341,4 +348,17 @@ export function indexPages(site: Site): { page: string; label: string }[] {
     ...(declarations || (site.guides.length > 0 && site.packages.length > 0) ? [{ page: INDEX_ALL_PAGE, label: "Index" }] : []),
     ...(hasDeprecated(site) ? [{ page: DEPRECATED_PAGE, label: "Deprecated" }] : []),
   ];
+}
+
+/**
+ * A method or function of the site's own, by name and the letter of its index file, for the examples an agent reads
+ * (index-all/E.md has encodeHex): the first one, in package and declaration order, whose name starts with a letter.
+ */
+export function exampleMember(site: Site): { name: string; letter: string } | undefined {
+  for (const pkg of site.packages) {
+    const members = [...(pkg.types ?? []).flatMap(type => type.members ?? []), ...(pkg.functions ?? [])];
+    const member = members.find(m => (m.kind === "method" || m.kind === "function") && /^[A-Za-z]/.test(m.name));
+    if (member) return { name: member.name, letter: member.name[0]!.toUpperCase() };
+  }
+  return undefined;
 }

@@ -62,3 +62,26 @@ export function safeUrl(url: string | undefined): string | undefined {
 export function markdownDestination(url: string): string {
   return url.replace(/[&<>\\`"'() \u0000-\u001f\u007f]|[^\u0000-\u007f]/g, c => encodeURIComponent(c).replace(/[!'()*]/g, x => `%${x.charCodeAt(0).toString(16).toUpperCase()}`));
 }
+
+/** A twin's link as seen from llms-full.txt, which can be served at any path prefix. */
+export function bundleDestination(page: string, href: string, htmlTwin: (file: string) => boolean): string {
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(href)) return markdownDestination(href);
+  const boundary = href.search(/[?#]/);
+  const path = boundary < 0 ? href : href.slice(0, boundary);
+  const suffix = boundary < 0 ? "" : href.slice(boundary);
+  const segments = page.split("/");
+  const source = segments.pop()! + ".md";
+  for (const segment of (path || source).split("/")) {
+    const dot = segment.replace(/%2e/ig, ".");
+    if (dot === ".." && segments.length && segments.at(-1) !== "..") segments.pop();
+    else if (dot !== ".") segments.push(dot === ".." ? ".." : segment);
+  }
+  let target = segments.join("/");
+  if (/(?:^|\/)(?:\.|%2e){1,2}$/i.test(path)) target += "/";
+  if (!target || target.startsWith("/") || /^[^/?#]*:/.test(target)) target = "./" + target;
+  if (target.endsWith(".md")) {
+    const html = target.slice(0, -3) + ".html";
+    if (htmlTwin(html)) target = html;
+  }
+  return markdownDestination(target + suffix);
+}

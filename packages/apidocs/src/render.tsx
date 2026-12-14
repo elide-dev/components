@@ -5,35 +5,59 @@
  * script) are references to the renderer's assets directory, which the caller
  * copies: { asset: "apidocs.css" } means <assets>/apidocs.css.
  */
+import { BUILD_PAGES, buildPages } from "./build-data";
+import { BuildInfoPage, buildMarkdown } from "./build-pages";
+import { declarationContracts } from "./contracts";
 import { renderToString } from "preact-render-to-string";
 import { DeprecatedPage, IndexAllPage, PackagesIndexPage, TypesIndexPage } from "./indexes";
 import { Ctx, type Outputs, outputsOf, type PageContext } from "./context";
-import { NAV_SCRIPT, NavTree, navScript } from "./components/chrome";
-import { deprecatedIndexMarkdown, frontmatter, guideMarkdown, guideTwin, indexAllMarkdown, indexMarkdown, indexTwin, moduleTwin, NOT_FOUND, notFoundMarkdown, packageMarkdown, packagesIndexMarkdown, packageTwin, stripFrontmatter, typeMarkdown, typesIndexMarkdown, typeTwin } from "./markdown";
+import { bootScript, kindGlyph, NAV_SCRIPT, NavTree, navScript } from "./components/chrome";
+import { CARD_FONT, type CardDetail, cardMarkup, cardPath, hasCard, type Tone } from "./social";
+import { contractRows, deprecatedIndexMarkdown, frontmatter, guideMarkdown, guideTwin, indexAllMarkdown, indexAllParts, indexMarkdown, indexTwin, moduleTwin, NOT_FOUND, notFoundMarkdown, packageMarkdown, packagesIndexMarkdown, packageTwin, type TwinMeta, typeMarkdown, typesIndexMarkdown, typeTwin } from "./markdown";
 import type { Model } from "./model";
 import { GuidePage } from "./narrative";
 import { IndexPage, NotFoundPage, PackagePage, TypePage } from "./pages";
-import { buildSite, fragment, tokenText, DEPRECATED_PAGE, INDEX, INDEX_ALL_PAGE, indexPages, isThrowable, overviewGuide, PACKAGES_PAGE, packagePage, type Site, TYPES_PAGE, typePage } from "./site";
+import { buildSite, exampleMember, fragment, tokenText, DEPRECATED_PAGE, INDEX, INDEX_ALL_PAGE, indexPages, isThrowable, overviewGuide, PACKAGES_PAGE, packagePage, type Site, TYPES_PAGE, typePage } from "./site";
 import { inlineText, memberOrigins, summaryText, typeKindWord } from "./structure";
 import { type SymbolKey, type SymbolMode, typeSymbolKey, withSym } from "./symbols";
 import { resolveTheme, type Theme, type ThemeLink, themeCss } from "./theme";
-import { safeUrl } from "./url";
+import { ignoreFile, lineOriented } from "./text-search";
+import { bundleDestination, markdownDestination, safeUrl } from "./url";
 
 export const SCHEMA = "apidocs/1";
 
 /** A file the caller copies from the renderer's assets directory. */
 export interface AssetRef {
   asset: string;
+  /** Text the caller writes after the asset's own content. */
+  append?: string;
 }
 
-export type Output = Record<string, string | AssetRef>;
+/** A link-preview card the caller rasterizes: its markup (src/social.tsx), drawn at 1200 by 630 in `font`. */
+export interface CardRef {
+  card: string;
+  /** The card's font, a path below the renderer's assets directory. */
+  font: string;
+  family: string;
+}
+
+export type Output = Record<string, string | AssetRef | CardRef>;
 
 /**
  * What render writes besides the HTML pages and their assets. Every file is written unless its option is false:
  * `markdown` (the Markdown twins), `llms` (llms.txt and llms-full.txt), `model` (api.json). Pages link only to
  * the files the site has. Without Markdown twins, llms.txt lists the HTML pages and llms-full.txt is still whole.
  */
-export type RenderOptions = Outputs;
+export type RenderOptions = Outputs & {
+  /**
+   * Self-contained pages: each HTML page carries the whole navigator, its stylesheets and its scripts, so one file
+   * opened alone reads like the site. Compact pages leave script-only controls and most navigation
+   * in shared files under assets/. The runner inlines assets only for standalone pages.
+   */
+  standalone?: boolean;
+  /** Use Doclet's compact offline layout and split Markdown index. */
+  compact?: boolean;
+};
 
 /** The renderer's own assets, copied into every site. */
 const STATIC_ASSETS = ["apidocs.css", "apidocs.js"];
@@ -41,7 +65,10 @@ const STATIC_ASSETS = ["apidocs.css", "apidocs.js"];
 export function render(modelInput: Model | string, themeInput?: Theme | string, options: RenderOptions = {}): Output {
   const model: Model = typeof modelInput === "string" ? JSON.parse(modelInput) : modelInput;
   if (model.schema !== SCHEMA) throw new Error(`Expected an ${SCHEMA} model, got ${JSON.stringify(model.schema)}`);
-  const theme = safeTheme(resolveTheme(typeof themeInput === "string" ? JSON.parse(themeInput) : themeInput));
+  const input = typeof themeInput === "string" ? JSON.parse(themeInput) : themeInput;
+  const theme = safeTheme(resolveTheme(input));
+  if (!options.compact && !input?.socialCard) theme.socialCard = false;
+  const compact = !!options.compact && !options.standalone;
   const site = buildSite(model);
   const out: Output = {};
   const pages: ListedPage[] = [];
@@ -49,17 +76,26 @@ export function render(modelInput: Model | string, themeInput?: Theme | string, 
   // A Markdown twin's canonical URL is its HTML page's, when the site's address is known.
   const canonical = (page: string) => (theme.baseUrl ? `${theme.baseUrl}${page}.html` : undefined);
   const outputs = outputsOf({ outputs: options });
-  // Markdown is always made, for llms-full.txt; the twins are written only when the site has them.
+  const contracts = outputs.llms && (options.compact || options.standalone) ? declarationContracts(site) : "";
   const md: Record<string, string> = {};
+  const sections = new Map<string, (dest: typeof markdownDestination) => string>();
+  const section = (page: string, meta: TwinMeta, body: (dest: typeof markdownDestination) => string, card?: CardDetail) => {
+    if (outputs.markdown) md[page] = frontmatter(site, meta, canonical(page)) + body(markdownDestination);
+    if (outputs.llms) sections.set(page, body);
+    // A page someone may share gets its own link-preview card; the page's head names it (headData).
+    const kind = meta.kind === "module" || meta.kind === "package" || meta.kind === "guide" ? meta.kind : "type";
+    if (card && hasCard(theme, kind)) out[cardPath(page)] = { card: cardMarkup(site, theme, meta, card), font: CARD_FONT.asset, family: CARD_FONT.family };
+  };
 
   const html = (page: string, language: string, node: preact.VNode) => {
     // Every page carries only its own path through the navigator; assets/nav.js has the whole tree.
-    const ctx: PageContext = { site, theme, page, language, nav: "split", outputs };
-    out[`${page}.html`] = "<!doctype html>\n" + renderToString(<Ctx.Provider value={ctx}>{node}</Ctx.Provider>) + "\n";
+    const ctx: PageContext = { site, theme, page, language, nav: options.standalone ? "full" : compact ? "outline" : "split", outlined: compact, outputs, hasContracts: !!contracts };
+    out[`${page}.html`] = "<!doctype html>\n" + (compact ? lineOriented : String)(renderToString(<Ctx.Provider value={ctx}>{node}</Ctx.Provider>)) + "\n";
   };
 
   html(INDEX, site.language, <IndexPage />);
-  md[INDEX] = frontmatter(site, moduleTwin(site), canonical(INDEX)) + indexMarkdown(site, symbols);
+  section(INDEX, moduleTwin(site), dest => indexMarkdown(site, symbols, dest, theme),
+    { glyph: theme.favicon ? { svg: theme.favicon, tone: "accent" } : { letter: "{}", tone: "accent" } });
   pages.push({ page: INDEX, title: `${model.module.name} overview`, summary: overviewSummary(site), symbol: "module" });
   // Guides come right after the overview in llms-full.txt: agents should read them before the reference. The
   // overview guide is the index page, already written.
@@ -67,19 +103,29 @@ export function render(modelInput: Model | string, themeInput?: Theme | string, 
   for (const entry of site.guides) {
     if (entry.page === INDEX) continue;
     html(entry.page, site.language, <GuidePage entry={entry} />);
-    md[entry.page] = frontmatter(site, guideTwin(entry), canonical(entry.page)) + guideMarkdown(site, entry, symbols);
+    section(entry.page, guideTwin(entry), dest => guideMarkdown(site, entry, symbols, dest), { glyph: { letter: "¶", tone: "accent" } });
     guides.push({ page: entry.page, title: entry.guide.title, summary: oneLine(inlineText(entry.guide.summary)), symbol: "guide" });
+  }
+  for (const page of buildPages(model)) {
+    const title = BUILD_PAGES[page];
+    html(page, site.language, <BuildInfoPage kind={page} />);
+    section(page, indexTwin(title, title), dest => buildMarkdown(site, page, dest));
+    guides.push({ page, title, summary: "", symbol: "module" });
   }
   for (const pkg of site.packages) {
     const page = packagePage(pkg);
     html(page, site.language, <PackagePage pkg={pkg} />);
-    md[page] = frontmatter(site, packageTwin(pkg), canonical(page)) + packageMarkdown(site, pkg, symbols);
+    section(page, packageTwin(pkg), dest => packageMarkdown(site, pkg, symbols, dest, theme),
+      // The overview's count: top-level types, as the package lists them.
+      { trail: ((n: number) => (n === 1 ? "1 type" : `${n} types`))((pkg.types ?? []).filter(t => !t.enclosing).length), glyph: { letter: "{}", tone: "keyword" } });
     pages.push({ page, title: `Package ${pkg.name}`, summary: summaryText(pkg.doc), symbol: "package" });
     for (const type of pkg.types ?? []) {
       const tpage = typePage(pkg, type);
       html(tpage, type.language, <TypePage type={type} />);
-      md[tpage] = frontmatter(site, typeTwin(type), canonical(tpage)) + typeMarkdown(site, type, symbols);
-      pages.push({ page: tpage, title: `${type.name} (${typeKindWord(type)} in ${pkg.name})`, summary: summaryText(type.doc), symbol: typeSymbolKey(type.kind, isThrowable(type)) });
+      const glyph = kindGlyph(type);
+      section(tpage, typeTwin(type), dest => typeMarkdown(site, type, symbols, dest, theme),
+        { trail: pkg.name || undefined, glyph: { letter: glyph.letter, tone: glyph.tone as Tone }, code: type.signature });
+      pages.push({ page: tpage, title: `${type.name} (${typeKindWord(type)} in ${pkg.name})`, summary: [summaryText(type.doc), contractRows(type).join(" ").slice(0, 600)].filter(Boolean).join(" "), symbol: typeSymbolKey(type.kind, isThrowable(type)) });
     }
   }
 
@@ -93,7 +139,14 @@ export function render(modelInput: Model | string, themeInput?: Theme | string, 
   for (const { page } of indexPages(site)) {
     if (page === PACKAGES_PAGE) indexPage(page, "Packages", "every package with its summary and type counts", <PackagesIndexPage />, packagesIndexMarkdown(site, symbols));
     if (page === TYPES_PAGE) indexPage(page, "All types", "every type, nested ones too, by name", <TypesIndexPage />, typesIndexMarkdown(site, symbols));
-    if (page === INDEX_ALL_PAGE) indexPage(page, "Index", "every declaration from A to Z", <IndexAllPage />, indexAllMarkdown(site, symbols));
+    if (page === INDEX_ALL_PAGE) {
+      // Outlined, the Markdown index is a directory of one file per first letter, each a few kilobytes.
+      const parts = !compact ? undefined : indexAllParts(site, symbols);
+      indexPage(page, "Index", "every declaration from A to Z", <IndexAllPage />, parts ? parts.directory : indexAllMarkdown(site, symbols));
+      for (const [part, text] of Object.entries(parts?.files ?? {})) {
+        md[part] = frontmatter(site, indexTwin(`Index: ${part.split("/").pop()}`, "Declarations by first letter.")) + text;
+      }
+    }
     if (page === DEPRECATED_PAGE) indexPage(page, "Deprecated", "everything deprecated, for removal first", <DeprecatedPage />, deprecatedIndexMarkdown(site, symbols));
   }
 
@@ -103,26 +156,39 @@ export function render(modelInput: Model | string, themeInput?: Theme | string, 
 
   if (outputs.markdown) for (const [page, text] of Object.entries(md)) out[`${page}.md`] = text;
   if (outputs.llms) {
-    out["llms.txt"] = llms(site, pages, guides, symbols, indexes, theme.whenToUse, outputs);
-    // The twins without their frontmatter: in one file, each starts at the comment that names it.
-    out["llms-full.txt"] = [pages[0]!, ...guides, ...pages.slice(1)].map(p => `<!-- ${p.page}.md -->\n${stripFrontmatter(md[p.page]!)}`).join("\n");
+    if (contracts) out["contracts.ndjson"] = contracts;
+    out["llms.txt"] = llms(site, pages, guides, symbols, indexes, theme.whenToUse, outputs, !!contracts, outputs.markdown && compact);
+    // Emit links from the module root. Code samples and prose never pass through the URL formatter.
+    const htmlTwin = (file: string) => !outputs.markdown && Object.hasOwn(out, file);
+    const ext = outputs.markdown ? ".md" : ".html";
+    out["llms-full.txt"] = [pages[0]!, ...guides, ...pages.slice(1)].map(({ page }) => {
+      const body = sections.get(page)!(href => bundleDestination(page, href, htmlTwin));
+      return `<!-- ${page}${ext} -->\n${body}`;
+    }).join("\n");
   }
   if (outputs.model) out["api.json"] = JSON.stringify(model);
+  if (options.compact) out[".ignore"] = ignoreFile(out, outputs.markdown);
   // Javadoc's element-list: a module line first when the packages belong to a named JPMS module, as -link expects.
   // A guides-only site has no packages for -link to find, so it has no element-list.
   const modulePrefix = model.module.javaModule ? [`module:${model.module.javaModule}`] : [];
   if (site.packages.length > 0 || !site.guides.length) out["element-list"] = [...modulePrefix, ...site.packages.map(p => p.name).filter(Boolean)].join("\n") + "\n";
   out["assets/search-index.js"] = searchIndex(site);
-  if (site.packages.length > 0 || site.guides.length > 0) {
+  if (!options.standalone && (site.packages.length > 0 || site.guides.length > 0)) {
     const ctx: PageContext = { site, theme, page: INDEX, language: site.language, nav: "split", outputs };
-    out[`assets/${NAV_SCRIPT}`] = navScript(renderToString(<Ctx.Provider value={ctx}><NavTree shared /></Ctx.Provider>));
+    out[`assets/${NAV_SCRIPT}`] = navScript(renderToString(<Ctx.Provider value={ctx}><NavTree shared /></Ctx.Provider>), compact);
   }
-  out["assets/theme.css"] = themeCss({ ...theme, fonts: (theme.fonts ?? []).map(f => ({ ...f, asset: f.asset })) });
+  if (compact) out["assets/boot.js"] = bootScript({ site, theme, page: INDEX, language: site.language, outputs, hasContracts: !!contracts });
+  const themeStyles = themeCss({ ...theme, fonts: (theme.fonts ?? []).map(f => ({ ...f, asset: f.asset })) });
   for (const name of STATIC_ASSETS) out[`assets/${name}`] = { asset: name };
+  // An outlined site's pages load one stylesheet: the renderer's, with the theme's at its end.
+  if (!compact) out["assets/theme.css"] = themeStyles;
+  else out["assets/apidocs.css"] = { asset: "apidocs.css", append: themeStyles };
   for (const font of theme.fonts ?? []) out[`assets/${font.asset}`] = { asset: font.asset };
   if (theme.logo?.light) out["assets/logo-light.svg"] = theme.logo.light;
   if (theme.logo?.dark) out["assets/logo-dark.svg"] = theme.logo.dark;
   if (theme.favicon) out["assets/favicon.svg"] = theme.favicon;
+  const companyMark = theme.library && (theme.company?.mark ?? theme.company?.logo?.light);
+  if (companyMark) out["assets/company-mark.svg"] = companyMark;
   if (theme.socialImage?.asset) out[`assets/${theme.socialImage.asset}`] = { asset: theme.socialImage.asset };
   if (theme.baseUrl) out["sitemap.xml"] = sitemap(theme.baseUrl, [pages[0]!, ...guides, ...pages.slice(1), ...indexes].map(p => `${p.page}.html`), theme.lastModified);
   return out;
@@ -141,8 +207,11 @@ export function safeTheme(theme: Theme): Theme {
     });
   const base = theme.baseUrl && /^https?:\/\//i.test(safeUrl(theme.baseUrl) ?? "") ? theme.baseUrl : undefined;
   const source = theme.sourceLink && safeUrl(theme.sourceLink.replace(/\{(path|line|ref)\}/g, "x")) ? theme.sourceLink : undefined;
+  const brand = (b: Theme["company"]) => (b ? { ...b, url: b.url ? safeUrl(b.url) : undefined } : undefined);
   return {
     ...theme,
+    company: brand(theme.company),
+    library: brand(theme.library),
     links: { header: links(theme.links?.header), footer: links(theme.links?.footer) },
     baseUrl: base,
     sourceLink: source,
@@ -152,6 +221,7 @@ export function safeTheme(theme: Theme): Theme {
       return image?.url ? [[key, image]] : [];
     })),
     lastModified: theme.lastModified && W3C_DATE.test(theme.lastModified) ? theme.lastModified : undefined,
+    fontStylesheets: theme.fontStylesheets?.filter(url => /^https:\/\//i.test(safeUrl(url) ?? "")),
   };
 }
 
@@ -168,7 +238,8 @@ function safeSocialImage(image: Theme["socialImage"]): Theme["socialImage"] | un
 
 /** llms.txt (llmstxt.org): what the module is, the guides, then every reference page, each with its summary. */
 function llms(site: Site, pages: ListedPage[], guides: ListedPage[], symbols: SymbolMode, indexes: ListedPage[] = [], whenToUse?: string,
-  outputs: Required<Outputs> = { markdown: true, llms: true, model: true }): string {
+  outputs: Required<Outputs> = { markdown: true, llms: true, model: true }, hasContracts = false, splitIndex = false): string {
+  const example = exampleMember(site);
   // Without Markdown twins, the entries are the HTML pages.
   const ext = outputs.markdown ? ".md" : ".html";
   const m = site.model.module;
@@ -190,6 +261,13 @@ function llms(site: Site, pages: ListedPage[], guides: ListedPage[], symbols: Sy
   lines.push(
     "## Overview", "",
     `- [${withSym(symbols, "module", md(m.name))}](index${ext}): ${guidesOnly ? "the overview" : "packages and types"}`,
+    ...(hasContracts && indexes.some(p => p.page === INDEX_ALL_PAGE)
+      ? [splitIndex
+        // Outlined, the Markdown index is a directory of one file per first letter.
+        ? `- [Alphabetical index](${INDEX_ALL_PAGE}${ext}): one file per first letter${example ? ` (${INDEX_ALL_PAGE}/${example.letter}.md has ${md(example.name)})` : ""}, each line a declaration, its summary and the address to cite. Check the declaring type and overload.`
+        : `- [Alphabetical index](${INDEX_ALL_PAGE}${ext}): find ${outputs.markdown ? "`Type.member`" : "a member name"} or search by behavior. Check the declaring type and overload, then follow the matching link.`]
+      : []),
+    ...(hasContracts ? ["- [Declaration contracts](contracts.ndjson): full structured records for a known `Type.member`, including documented parameters, returns and throws."] : []),
     "- [llms-full.txt](llms-full.txt): every page in one file",
     ...(outputs.model ? ["- [api.json](api.json): the apidocs/1 model"] : []),
     "",
@@ -228,7 +306,7 @@ interface ListedPage {
  * file://). Entries: [label, kind, path from the root, context, summary, optional overload details].
  */
 export function searchIndex(site: Site): string {
-  const items: string[][] = [];
+  const items: string[][] = buildPages(site.model).map(page => [BUILD_PAGES[page], "section", `${page}.html`, "Build information", ""]);
   for (const entry of site.guides) {
     const file = `${entry.page}.html`;
     items.push([entry.guide.title, "guide", file, entry.group ?? "Guides", oneLine(inlineText(entry.guide.summary))]);

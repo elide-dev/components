@@ -181,3 +181,4 @@ export type { RunAttempt, RunInterval, RunLabels, RunPhase, RunStatus, RunStep }
 export { RunTimeline, type RunTimelineProps } from "./components/run-timeline";
 export { SessionReplay, type SessionRecord, type SessionReplayProps } from "./components/session-replay";
 export { WorkflowDiagram, type WorkflowEdge, type WorkflowNode, type WorkflowEvent, type WorkflowDiagramProps } from "./components/workflow-diagram";
+export * from "./components/doclet";

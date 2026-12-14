@@ -18,11 +18,14 @@ import { extensionsOf, inheritedMembers } from "../src/pages";
 import { checkSite } from "./check";
 import { validate } from "./validate";
 
+/** Markup as assets/boot.js holds it: inside a JSON string. */
+const inBoot = (markup: string) => JSON.stringify(markup).slice(1, -1);
+
 const fixture: Model = JSON.parse(readFileSync(new URL("fixtures/fixture-java.api.json", import.meta.url), "utf8"));
 const models: Record<string, Model> = { fixture, java: samples.java, kotlin: samples.kotlin };
 
 function allowed(model: Model): string[] {
-  return [...(model.externals ?? []).map(e => e.url.split("{")[0]!), "https://example.com/", "https://en.wikipedia.org/", "https://kotlinlang.org/"];
+  return [...(model.externals ?? []).map(e => e.url.split("{")[0]!), "https://example.com/", "https://en.wikipedia.org/", "https://kotlinlang.org/", "https://elide.dev", "https://elide.help",];
 }
 
 describe("schema", () => {
@@ -52,12 +55,16 @@ describe("render", () => {
   test("accepts the model and theme as JSON text", () => expect(render(JSON.stringify(fixture), "{}")).toEqual(out));
   test("rejects another schema", () => expect(() => render({ ...fixture, schema: "apidocs/0" as "apidocs/1" })).toThrow("apidocs/1"));
   test("writes every page as HTML and Markdown, and the indexes", () => {
+    const out = render(fixture, undefined, { compact: true });
     for (const page of ["index", "fixture/java/index", "fixture/java/Geometry", "fixture/java/Canvas.Layer.Kind", "fixture/java/io/ShapeReader"]) {
       expect(out[`${page}.html`]).toBeString();
       expect(out[`${page}.md`]).toBeString();
     }
-    for (const file of ["llms.txt", "llms-full.txt", "api.json", "element-list", "assets/search-index.js", "assets/theme.css"]) expect(out[file]).toBeDefined();
-    expect(out["assets/apidocs.css"]).toEqual({ asset: "apidocs.css" });
+    for (const file of ["llms.txt", "llms-full.txt", "api.json", "element-list", "assets/search-index.js", "assets/boot.js"]) expect(out[file]).toBeDefined();
+    // The renderer's stylesheet with the theme's at its end; a standalone site keeps the theme's apart.
+    expect((out["assets/apidocs.css"] as { asset: string }).asset).toBe("apidocs.css");
+    expect(out["assets/theme.css"]).toBeUndefined();
+    expect(render(fixture, undefined, { standalone: true })["assets/theme.css"]).toBeDefined();
     expect(out["sitemap.xml"]).toBeUndefined();
     expect(out["element-list"]).toBe("fixture.java\nfixture.java.io\n");
     const named = render({ ...fixture, module: { ...fixture.module, javaModule: "dev.example.fixture" } });
@@ -71,17 +78,19 @@ describe("render", () => {
   test("a documented nonconstant property shows its nullness without an empty Value row", () => {
     const pages = render(samples.kotlin);
     const shape = pages["org/example/kgeo/Shape.html"] as string;
-    const property = shape.match(/<details class="member" data-kind="property".*?<\/details>/s)![0];
+    const property = shape.match(/<details class="member".*?<\/details>/s)![0];
     expect(property).toContain("The area in square meters");
     expect(property).toContain('title="Never null"');
     expect(property).not.toContain("No description.");
     expect(pages["org/example/kgeo/Circle.Companion.html"]).toContain("Constant: <code>1.0</code>");
   });
   test("a footerless page keeps shortcut settings in its page menu", () => {
-    const page = render(fixture, { footer: false })["index.html"] as string;
-    expect(page).not.toContain("<footer");
-    expect(page).toContain('aria-label="Page options"');
-    expect(page).toContain('data-keys-open');
+    const site = render(fixture, { footer: false }, { compact: true });
+    expect(site["index.html"]).not.toContain("<footer");
+    // An outlined page's menu is assets/boot.js's, which always offers the shortcuts.
+    expect(site["index.html"]).toContain("<api-formats");
+    expect(site["assets/boot.js"]).toContain(inBoot('aria-label="Page options"'));
+    expect(site["assets/boot.js"]).toContain("data-keys-open");
   });
   test("HTML snapshots", () => {
     for (const page of ["fixture/java/Geometry.html", "fixture/java/Circle.html", "fixture/java/index.html", "index.html"]) {
@@ -107,8 +116,10 @@ describe("render", () => {
     // Prose and headings use the reader's system fonts: no other font file ships.
     expect(Object.keys(site).filter(f => f.startsWith("assets/fonts/")).sort()).toEqual(["assets/fonts/jetbrains-mono-latin-wght-italic.woff2", "assets/fonts/jetbrains-mono-latin-wght-normal.woff2"]);
     // @elide/tokens' purple[700], #6d28d9, written as oklch(), with its dark value: one token for both schemes.
-    expect(site["assets/theme.css"]).toContain("--apidocs-accent:light-dark(oklch(49.067% 0.24123 292.581),oklch(81.116% 0.10129 293.571));");
-    expect(site["assets/theme.css"]).not.toContain("prefers-color-scheme");
+    // An outlined site's theme is the end of apidocs.css.
+    const theme = (render(samples.java, { extends: "elide" }, { compact: true })["assets/apidocs.css"] as { append: string }).append;
+    expect(theme).toContain("--apidocs-accent:light-dark(oklch(49.067% 0.24123 292.581),oklch(81.116% 0.10129 293.571));");
+    expect(theme).not.toContain("prefers-color-scheme");
   });
   test("notes render as distinct callouts, the API note first", () => {
     const html = out["fixture/java/Geometry.html"] as string;
@@ -117,7 +128,7 @@ describe("render", () => {
     const parse = shapes.slice(shapes.indexOf('id="parse(java.lang.String)"'));
     expect(parse.indexOf("callout-apiNote")).toBeGreaterThan(0);
     expect(parse.indexOf("callout-apiNote")).toBeLessThan(parse.indexOf("callout-implNote"));
-    expect(render(samples.java, { symbols: "none" })["com/example/geo/Shapes.md"]).toContain("> **API note**");
+    expect(render(samples.java, { symbols: "none" })["com/example/geo/Shapes.md"]).toContain("API note:");
   });
 });
 
@@ -160,7 +171,7 @@ describe("agent readiness", () => {
   const base = "https://example.com/geo/";
   const elide = render(samples.java, { extends: "elide", baseUrl: base, lastModified: "2026-11-21" });
   const head = (html: string) => html.split("<head>")[1]!.split("</head>")[0]!;
-  const graph = (html: string) => JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)![1]!)["@graph"];
+  const graph = (html: string) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]!)["@graph"];
 
   test("per-page cards override OG and JSON-LD together, unsafe URLs fall back", () => {
     const image = { url: base + "card.png", width: 1200, height: 630, alt: "Java reference" };
@@ -199,8 +210,8 @@ describe("agent readiness", () => {
     const header = type.split('class="sig sig-large"')[1]!.split("</code>")[0]!;
     expect(header).toContain(">public<");
     const members = type.split('class="sig sig-large"')[1]!.split("</code>").slice(1).join("");
-    expect(members).not.toContain('tk-vis">public<');
-    expect(render(samples.java)["com/example/geo/index.html"]).toContain('tk-vis">public<');
+    expect(members).not.toContain('<i class="v">public<');
+    expect(render(samples.java)["com/example/geo/index.html"]).toContain('<i class="v">public<');
   });
   test("a header entry with children opens a menu of them, in the row and in the narrow menu", () => {
     const page = render(samples.java, { links: { header: [
@@ -291,7 +302,8 @@ describe("exceptions", () => {
       ["Shape", "sealed class", "Sc"], ["Meters", "value class", "Vc"],
     ]) {
       const html = pages[`org/example/kgeo/${name}.html`] as string;
-      expect(html).toContain(`aria-hidden="true">${badge}</span>${name}</h1>`);
+      // A kind's own letter is its glyph's data-g, which the stylesheet writes in the tile.
+      expect(html).toContain(`data-g="${badge}"></i>${name}</h1>`);
       expect(html).toContain(`<span class="kind-word">${label}</span>`);
     }
   });
@@ -303,14 +315,15 @@ describe("exceptions", () => {
 });
 
 describe("layout", () => {
+  const compactSite = render(samples.java, { extends: "elide" }, { compact: true });
   const java = render(samples.java, { extends: "elide" });
   const between = (html: string, start: string, end: string) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)));
 
   test("sharedPrefix: one package, several, one equal to the prefix, the default package", () => {
-    expect(sharedPrefix(["com.example.geo"])).toBe("com.example");
+    expect(sharedPrefix(["com.example.geo"])).toBe("com.example.geo");
     expect(sharedPrefix(["com.example.geo.io", "com.example.geo.spi"])).toBe("com.example.geo");
-    expect(sharedPrefix(["com.example.geo", "com.example.geo.io"])).toBe("com.example");
-    expect(sharedPrefix(["", "org.example.kgeo"])).toBe("org.example");
+    expect(sharedPrefix(["com.example.geo", "com.example.geo.io"])).toBe("com.example.geo");
+    expect(sharedPrefix(["", "org.example.kgeo"])).toBe("org.example.kgeo");
     expect(sharedPrefix([""])).toBe("");
     expect(sharedPrefix(["alpha", "beta"])).toBe("");
   });
@@ -329,7 +342,7 @@ describe("layout", () => {
   test("the navigator is one tree: packages fold, their types under them, nested types as .Name under theirs", () => {
     const nav = between(java["com/example/geo/Shapes.Builder.Option.html"] as string, '<nav class="sidebar"', "</nav>");
     // The current package and the chain of enclosing types are open; in the whole tree, the other packages are folded.
-    expect(nav).toContain('<li class="nav-item nav-branch" data-nav-key="p:com.example.geo" data-path>');
+    expect(nav).toContain('title="com.example.geo">com.example.geo</a>');
     expect(nav).toContain('data-nav-key="t:com.example.geo.Shapes" data-path>');
     expect(java["assets/nav.js"] as string).toMatch(/data-nav-key=\\"p:com\.example\.geo\.[a-z]+\\" data-folded>/);
     expect(nav).toContain('<span class="nav-label"><span class="nav-dot" aria-hidden="true">.</span>Builder</span>');
@@ -337,15 +350,15 @@ describe("layout", () => {
     // The twisty controls its branch's list; the fold-all button sits beside the filter.
     expect(nav).toMatch(/<button type="button" class="nav-twisty" data-js-only="true" aria-expanded="true" aria-controls="nav-[^"]+"/);
     expect(nav).toContain('data-nav-fold-all');
-    // The module's heading is its overview's link.
-    expect(nav).toContain('<h2 class="nav-heading nav-module"><a href="../../../index.html"');
+    // The root package heading links to its package overview.
+    expect(nav).toContain('<h2 class="nav-heading nav-module"><a href="index.html"');
   });
   test("a page carries only its path through the navigator; assets/nav.js, which every page shares, has the whole tree", () => {
     const html = java["com/example/geo/Shapes.Builder.Option.html"] as string;
     const nav = between(html, '<nav class="sidebar"', "</nav>");
     // The page's package is open; the other packages are left out (the module's heading leads to the overview, which
     // lists them), and so are the children of folded branches, whose twisty holds its place for the script.
-    expect(nav).toContain('data-nav-key="p:com.example.geo" data-path>');
+    expect(nav).toContain('data-nav-key="t:com.example.geo.Shapes" data-path>');
     expect(nav).not.toMatch(/data-nav-key="p:com\.example\.geo\.[a-z]+"/);
     expect(nav).not.toMatch(/data-folded><div class="nav-branch-row">(?:(?!<\/li>).)*class="nav-list nav-children"/);
     expect(nav).toMatch(/data-folded><div class="nav-branch-row"><span class="nav-twisty" aria-hidden="true" data-js-only="true"><\/span>/);
@@ -375,22 +388,28 @@ describe("layout", () => {
     expect(Object.keys(html).filter(file => file.endsWith(".md"))).toEqual([]);
     expect(html["llms.txt"]).toContain("(com/example/geo/Shapes.html)");
     expect(html["llms.txt"]).not.toMatch(/\]\([^)]*\.md\)/);
-    expect(html["llms-full.txt"]).toBe(java["llms-full.txt"]);
+    expect(html["llms-full.txt"]).toContain("<!-- com/example/geo/Shapes.html -->");
+    expect(html["llms-full.txt"]).not.toMatch(/\]\([^)]*\.md\)/);
     expect(checkSite(html, { allowed: [...allowed(samples.java), "https://claude.ai/", "https://chatgpt.com/"] })).toEqual([]);
   });
   test("script-only controls are marked, and the head marks script support before paint", () => {
-    const html = java["com/example/geo/Shapes.html"] as string;
+    const html = compactSite["com/example/geo/Shapes.html"] as string;
+    // An outlined page names its script-only controls; their markup is assets/boot.js's.
+    for (const tag of ["api-search", "api-theme", "api-filter", "api-toggle", "api-formats"]) expect(html).toContain(`<${tag}`);
     for (const control of ["data-search", "data-theme-switch", "data-nav-filter"]) {
-      expect(html).toMatch(new RegExp(`${control}="true"[^>]*data-js-only|data-js-only[^>]*${control}`));
+      expect(compactSite["assets/boot.js"]).toContain(inBoot(`${control}="true" data-js-only="true"`));
     }
+    // An outlined page marks script support from assets/boot.js, a blocking script in its head.
     const head = between(html, "<head>", "</head>");
-    expect(head).toContain('setAttribute("data-js","")');
-    expect(head.indexOf('setAttribute("data-js","")')).toBeLessThan(head.indexOf("apidocs.css") < 0 ? Infinity : head.length);
+    expect(head).toContain('<script\nsrc="../../../assets/boot.js"></script>');
+    expect(compactSite["assets/boot.js"]).toContain('setAttribute("data-js","")');
   });
   test("the navigator toggle is a checkbox that works without script", () => {
-    const html = java["index.html"] as string;
-    expect(html).toContain('<input type="checkbox" id="apidocs-nav-toggle"');
-    expect(html).toContain('for="apidocs-nav-toggle"');
+    // An outlined page names it (api-toggle); assets/boot.js makes it the checkbox and its label as it is parsed.
+    expect(compactSite["index.html"] as string).toContain("<api-toggle></api-toggle>");
+    expect(compactSite["assets/boot.js"]).toContain(inBoot('input type="checkbox" id="apidocs-nav-toggle"'));
+    expect(compactSite["assets/boot.js"]).toContain(inBoot('for="apidocs-nav-toggle"'));
+    expect(render(samples.java, undefined, { standalone: true })["index.html"]).toContain('<input type="checkbox" id="apidocs-nav-toggle"');
   });
   test("theme links are resolved from the site root on pages at any depth, header and footer alike", () => {
     const out = render(samples.java, { links: { header: [{ label: "Guide", url: "guides/concepts.html" }, { label: "Here", url: "./", current: true }], footer: [{ label: "Notes", url: "guides/concepts.html" }, { label: "Root", url: "/docs/" }, { label: "Elsewhere", url: "https://example.com/x" }] } });
@@ -443,11 +462,13 @@ describe("layout", () => {
   test("font preloads are added at run time off file://, upright faces only", () => {
     const head = between(java["com/example/geo/Shapes.html"] as string, "<head>", "</head>");
     expect(head).not.toContain('<link rel="preload"');
-    expect(head).toContain('if(location.protocol!=="file:")');
-    const urls = JSON.parse(/\(location\.protocol!=="file:"\)(\[[^\]]*\])/.exec(head)![1]!) as string[];
+    // assets/boot.js serves pages at every depth: it finds the files from the page's data-root.
+    const boot = compactSite["assets/boot.js"] as string;
+    expect(boot).toContain('if(location.protocol!=="file:")');
+    const urls = [...boot.matchAll(/r\+"([^"]+)"/g)].map(m => m[1]!);
     expect(urls.map(u => u.split("/").pop())).toEqual(["jetbrains-mono-latin-wght-normal.woff2"]);
     // A theme without font files preloads nothing.
-    expect(render(fixture)["index.html"]).not.toContain(".forEach(function(h)");
+    expect(render(fixture, undefined, { compact: true })["assets/boot.js"]).not.toContain(".forEach(function(h)");
   });
 });
 

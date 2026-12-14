@@ -14,7 +14,7 @@ test("experimental browser tools are opt-in, lazy and scoped to the docs site", 
       const file = new URL(route.request().url()).pathname.slice("/java/".length);
       files.add(file);
       const item = pages[file];
-      if (!item) return route.abort();
+      if (!item || (typeof item !== "string" && !("asset" in item))) return route.abort();
       const body = typeof item === "string" ? item : await Bun.file(new URL("../dist/assets/" + item.asset, import.meta.url)).arrayBuffer();
       await route.fulfill({ body: typeof body === "string" ? body : Buffer.from(body),
         contentType: file.endsWith(".js") ? "text/javascript" : file.endsWith(".html") ? "text/html" : "text/css" });

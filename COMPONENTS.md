@@ -206,3 +206,20 @@ custom Tailwind stylesheet. This audit did not change the cloud checkout.
 - **`Combobox` / `Command` is deferred.** The current `CommandPalette` composite
   uses a Base UI dialog with its own filtering and keyboard navigation.
 - `Breadcrumb` and `Avatar` remain `registry` — add them when their composite needs them.
+
+## Doclet reference components
+
+All twelve components ship from `@elide/ui` with Protobuf and ProtoJSON contracts.
+The static renderer uses Preact and native HTML disclosures so the reference still works offline.
+
+| Components | Use |
+| --- | --- |
+| `ApiMember`, `ApiSignature`, `ApiKindGlyph` | Expand a compact overload into linked declaration tokens and documented facts |
+| `AnnotationBadge`, `NullnessBadge` | Explain a contract and its origin |
+| `JvmArtifactDetails`, `JvmModuleDescriptor` | Inspect Java releases, bytecode and JPMS directives |
+| `NativeImageMetadata` | Browse categorized GraalVM registrations and linked types |
+| `BuildAttachments`, `BuildReportPreview` | Publish downloads, summary metrics and on-demand sandboxed report frames |
+| `DocsCatalogSwitcher`, `DocsCatalogSearch` | Navigate releases and search across modules and guides |
+
+See the [Doclet renderer and catalog](packages/apidocs/README.md#doclet-renderer-and-catalog)
+for conversion to `SymbolOutline` and `ApiChangeViewer` data.

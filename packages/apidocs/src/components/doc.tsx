@@ -1,5 +1,6 @@
 /** Documentation trees, signatures and code blocks as static markup. */
 import type { ComponentChildren, JSX } from "preact";
+import { annotationLabel } from "../theme";
 import { usePage } from "../context";
 import { ADMONITION_LABEL, optionalEnd, splitAngles } from "../structure";
 import { Callout } from "./callout";
@@ -125,10 +126,12 @@ export function Cell({ blocks }: { blocks: Block[] | undefined }) {
 }
 
 export function CodeBlock({ code, language }: { code: string; language: string | undefined }) {
+  const { outlined } = usePage();
   return (
     <div class="code-block">
       <pre data-lang={language}><code>{highlight(code, language).map((run, i) => run.cls ? <span key={i} class={`hl-${run.cls}`}>{run.text}</span> : run.text)}</code></pre>
-      <CopyButton label="Copy code" />
+      {/* An outlined page leaves the control to the script, which adds it (copyButtons in client/behaviors.tsx). */}
+      {!outlined && <CopyButton label="Copy code" />}
     </div>
   );
 }
@@ -149,57 +152,64 @@ export function CopyButton({ label, text }: { label: string; text?: string }) {
  * Kotlin page). A row (`plain`) on a Kotlin page, or on a Java page when the theme says so (`optionalAsNullable`),
  * writes it as `X?`; the full signature keeps the declared form.
  */
-export function TokenList({ tokens, plain, cardTitle }: { tokens: Token[] | undefined; plain?: boolean; cardTitle?: string }) {
+/** `declared` keeps an Optional as declared where `plain` would write it as X? (a row that is also the declaration). */
+export function TokenList({ tokens, plain, cardTitle, declared }: { tokens: Token[] | undefined; plain?: boolean; cardTitle?: string; declared?: boolean }) {
   const ctx = usePage();
   const list = splitAngles(tokens);
   const out: ComponentChildren[] = [];
   let title = cardTitle;
   for (let i = 0; i < list.length; i++) {
     const token = list[i]!;
+    const hint = token.nullnessSource ? `Non-null by default through ${token.nullnessSource}` : annotationLabel(ctx.theme, token);
     const end = optionalEnd(list, i);
     if (end !== undefined) {
       const inner = list.slice(i + 2, end);
       const head = inner.find(t => t.kind === "type");
       const kotlin = ctx.language === "kotlin";
       const card = kotlin ? `${tokenText(inner)}?` : tokenText(list.slice(i, end + 1));
-      if (plain && (kotlin || ctx.theme.optionalAsNullable)) {
+      if (plain && !declared && (kotlin || ctx.theme.optionalAsNullable)) {
         out.push(<TokenList key={i} plain tokens={inner} cardTitle={card} />, "?");
         i = end;
         continue;
       }
       const resolved = resolveToken(ctx.site, ctx.page, ".html", token);
       const cardHref = (head && resolveToken(ctx.site, ctx.page, ".html", head)) || undefined;
-      const attrs = { class: "tk-t", "data-card-href": cardHref ?? (plain ? resolved : undefined), "data-card-title": cardHref ? card : undefined };
-      out.push(resolved && !plain ? <a key={i} href={resolved} {...attrs}>{token.text}</a> : <span key={i} {...attrs}>{token.text}</span>);
+      const attrs = { "data-card-href": cardHref ?? (plain ? resolved : undefined), "data-card-title": cardHref ? card : undefined };
+      out.push(<a key={i} title={hint} href={resolved && !plain ? resolved : undefined} {...attrs}>{token.text}</a>);
       continue;
     }
     switch (token.kind) {
       // A long type may wrap after the "<" of its type arguments, rather than wherever the line runs out.
-      case "punct": out.push(token.text); if (token.text === "<" && !plain) out.push(<wbr key={`w${i}`} />); break;
+      case "punct": out.push(hint ? <span key={i} title={hint}>{token.text}</span> : token.text); if (token.text === "<" && !plain) out.push(<wbr key={`w${i}`} />); break;
       case "type":
       case "annotation": {
+        // A type is an <a>: a link, or without href (not a link, so allowed in a disclosure's summary) a name that
+        // shows its card (data-card-href) or nothing. An annotation is the same, marked .tk-a.
         const resolved = resolveToken(ctx.site, ctx.page, ".html", token);
-        const cls = token.kind === "type" ? "tk-t" : "tk-a";
+        const cls = token.kind === "annotation" ? "tk-a" : undefined;
         // The first type in an Optional's argument carries the Optional's card title.
         const named = token.kind === "type" ? title : undefined;
         if (token.kind === "type") title = undefined;
-        if (plain) out.push(<span key={i} class={cls} data-card-href={resolved} data-card-title={resolved ? named : undefined}>{token.text}</span>);
-        else out.push(resolved ? <a key={i} class={cls} href={resolved} data-card-title={named}>{token.text}</a> : <span key={i} class={cls}>{token.text}</span>);
+        // In a row, a type names no target: the hover card finds it by its name (client/cards.ts). One whose card
+        // has its own title (an Optional's argument) still says where its card is.
+        // One outside the site says where it leads (data-href), which a click follows (client/cards.ts).
+        const outside = !!resolved && /^[a-z][a-z0-9+.-]*:/i.test(resolved);
+        if (plain) out.push(<a key={i} class={cls} title={hint} data-card-href={named ? resolved : undefined} data-card-title={resolved ? named : undefined} data-href={outside && !named ? resolved : undefined}>{token.text}</a>);
+        else out.push(<a key={i} class={cls} title={hint} href={resolved} data-card-title={resolved ? named : undefined}>{token.text}</a>);
         break;
       }
-      default: {
-        // Visibility reads as context, not as part of what a declaration is: it is styled apart (.tk-vis).
-        const cls = token.kind === "keyword" && VISIBILITY.has(token.text) ? "tk-k tk-vis" : TOKEN_CLASS[token.kind];
-        out.push(<span key={i} class={cls}>{token.text}</span>);
-      }
+      // Code's parts by element, which the stylesheet colors in code: a keyword is <i> (visibility, which reads as
+      // context, <i class="v">), a declaration's name <b>, a parameter <var>.
+      case "keyword": out.push(VISIBILITY.has(token.text) ? <i key={i} class="v">{token.text}</i> : <i key={i}>{token.text}</i>); break;
+      case "name": out.push(<b key={i}>{token.text}</b>); break;
+      case "param": out.push(<var key={i}>{token.text}</var>); break;
+      default: out.push(<span key={i} title={hint} class={TOKEN_CLASS[token.kind]}>{token.text}</span>);
     }
   }
   return <>{out}</>;
 }
 
-const TOKEN_CLASS: Record<string, string> = {
-  keyword: "tk-k", name: "tk-n", typeParam: "tk-tp", literal: "tk-l", param: "tk-p",
-};
+const TOKEN_CLASS: Record<string, string> = { typeParam: "tk-tp", literal: "tk-l" };
 
 const VISIBILITY = new Set(["public", "protected", "private", "internal"]);
 
@@ -224,7 +234,7 @@ export function withoutImpliedVisibility(tokens: Token[], theme: { visibility?: 
 
 /** A declaration signature, laid out over several lines when long, with a copy button. */
 export function Signature({ tokens, annotations, large }: { tokens: Token[]; annotations?: Token[][]; large?: boolean }) {
-  const { theme } = usePage();
+  const { theme, outlined } = usePage();
   const shown = large ? tokens : withoutImpliedVisibility(tokens, theme);
   return (
     <div class={large ? "sig sig-large" : "sig"}>
@@ -233,11 +243,11 @@ export function Signature({ tokens, annotations, large }: { tokens: Token[]; ann
         <TokenList tokens={layoutSignature(shown)} />
       </code></pre>
       {/* A page's own declaration is its title in code: it has neither a copy button nor selectable text. */}
-      <CopyButton label="Copy signature" />
+      {!outlined && <CopyButton label="Copy signature" />}
     </div>
   );
 }
 
-export function Badge({ tone, children, title }: { tone?: string; children: ComponentChildren; title?: string }) {
-  return <span class={tone ? `badge badge-${tone}` : "badge"} title={title}>{children}</span>;
+export function Badge({ tone, children, title, annotation }: { tone?: string; children: ComponentChildren; title?: string; annotation?: string }) {
+  return <span class={tone ? `badge badge-${tone}` : "badge"} title={title} data-annotation={annotation}>{children}</span>;
 }

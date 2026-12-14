@@ -139,18 +139,18 @@ code:dir(rtl), kbd:dir(rtl), pre:dir(rtl) { direction: ltr; unicode-bidi: isolat
 .prose a > code, .callout a > code, .fact dd a > code, .lede a > code, .see-list a > code, .decl-summary a > code, .package-summary a > code { background: none; padding: 0; }
 a > code { color: inherit; }
 /* Running text. */
-:is(.prose, .callout, .fact dd, .lede, .index-summary, td) a:not(.type-link) {
+:is(.prose, .callout, .fact dd, .lede, .index-entries > li > :is(p, div), td) a:not(.type-link) {
   text-decoration-line: underline; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
 }
-@media (hover: hover) and (pointer: fine) { :is(.prose, .callout, .fact dd, .lede, .index-summary, td) a:not(.type-link):hover { text-decoration-color: currentColor; } }
-:is(.prose, .callout, .fact dd, .lede, .index-summary, td) a:not(.type-link):active { text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) { :is(.prose, .callout, .fact dd, .lede, .index-entries > li > :is(p, div), td) a:not(.type-link):hover { text-decoration-color: currentColor; } }
+:is(.prose, .callout, .fact dd, .lede, .index-entries > li > :is(p, div), td) a:not(.type-link):active { text-decoration-color: currentColor; }
 /* A name in running text: the code font, no underline until pointed at. The link takes the code's font and size, and
    the code inside it keeps them, so the line is as tall as with the code alone. */
-:is(.prose, .callout, .fact dd, .lede, .index-summary, td) a:has(> code:only-child) { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-code-scale); text-decoration-line: none; }
-:is(.prose, .callout, .fact dd, .lede, .index-summary, td) a:has(> code:only-child) > code { font-size: 1em; }
-@media (hover: hover) and (pointer: fine) { :is(.prose, .callout, .fact dd, .lede, .index-summary, td) a:has(> code:only-child):hover { text-decoration-line: underline; } }
-:is(.prose, .callout, .fact dd, .lede, .index-summary, td) a:has(> code:only-child):active { text-decoration-line: underline; }
-.summary-sig a { text-decoration: none; }
+:is(.prose, .callout, .fact dd, .lede, .index-entries > li > :is(p, div), td) a:has(> code:only-child) { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-code-scale); text-decoration-line: none; }
+:is(.prose, .callout, .fact dd, .lede, .index-entries > li > :is(p, div), td) a:has(> code:only-child) > code { font-size: 1em; }
+@media (hover: hover) and (pointer: fine) { :is(.prose, .callout, .fact dd, .lede, .index-entries > li > :is(p, div), td) a:has(> code:only-child):hover { text-decoration-line: underline; } }
+:is(.prose, .callout, .fact dd, .lede, .index-entries > li > :is(p, div), td) a:has(> code:only-child):active { text-decoration-line: underline; }
+:is(.summary-sig, :where(details.member > summary > h3 > code)) a[href] { text-decoration: none; }
 /* Where a link leads, in a character after its text: another site, or a file to download. Not read aloud (the empty
    alternative text), and never underlined. The format menu labels its own entries, and code (signatures, the
    inheritance line, parameter types) has none: there a mark on every JDK type would be clutter. */
@@ -220,6 +220,10 @@ table, .nav-count, .members-count, .package-count, .version { font-variant-numer
 @media (hover: hover) and (pointer: fine) { .brand:hover { text-decoration: none; } }
 .brand:active { text-decoration: none; }
 .logo { flex: none; height: 22px; width: auto; display: block; }
+/* A library brand after its company's mark: the mark, a rule, then the library. */
+.brand-company { flex: none; display: flex; align-items: center; }
+.brand-mark { height: 22px; width: auto; display: block; }
+.brand-company + .brand { padding-inline-start: 12px; border-inline-start: 1px solid var(--apidocs-rule-strong); }
 .logo-dark { display: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .logo-light { display: none; }
@@ -232,7 +236,9 @@ table, .nav-count, .members-count, .package-count, .version { font-variant-numer
 .module-version { flex: none; color: var(--apidocs-muted); font-size: var(--apidocs-size-sm); white-space: nowrap; }
 .version { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-sm); }
 .topbar-tools { --apidocs-search-floor: 10rem; flex: 1 1 0; display: flex; align-items: center; gap: var(--apidocs-tools-gap); }
-.topbar-tools > .search-fallback, .topbar-tools > .theme-switch { flex: none; }
+.topbar-tools :is(.search-fallback, .theme-switch) { flex: none; }
+/* Script-only controls an outlined page names (bootScript): each is its markup, laid out as if it were not wrapped. */
+:is(api-search, api-theme, api-toggle, api-filter, api-formats) { display: contents; }
 .search-fallback { margin-inline-start: auto; }
 
 /* The suite switcher (SuiteSwitcher in chrome.tsx). .suites-fit holds hidden copies of the labels in a wrapping
@@ -432,7 +438,7 @@ html[data-js] .sidebar:not([data-scrolling]) { scrollbar-color: transparent tran
 button.nav-twisty:active { color: var(--apidocs-fg); background: var(--apidocs-subtle); }
 /* The chevrons of the navigator's twisties and the member rows are drawn here, not repeated as SVG in every row: a
    mask over the text color, so they take the row's color and the forced colors. */
-button.nav-twisty::before, summary.member-row > .member-chevron {
+button.nav-twisty::before, summary:is(.member-row, :where(details.member > summary))::before {
   content: ""; display: block; flex: none; width: 12px; height: 12px; background: currentColor; forced-color-adjust: none;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.75 10.25 8 6 12.25' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
 }
@@ -444,8 +450,8 @@ html[data-js] .nav-branch[data-folded]:not([data-filter-open]) > .nav-children {
    glyphs line up in one column. Elsewhere (guides, a group, packages) it takes none: its glyph sits in the twisties'
    column, under the heading's first letter, and its name lines up with the branches' names. A branch's children hang
    from a rule under its twisty, indented so their glyphs sit under the branch's name. */
-.nav-list:has(> .nav-branch > .nav-branch-row .glyph) > .nav-item > .nav-row,
-.nav-branch:has(> .nav-branch-row .glyph) > .nav-children .nav-item > .nav-row { margin-inline-start: 24px; }
+.nav-list:has(> .nav-branch > .nav-branch-row :is(.glyph, :where(i[data-tone]))) > .nav-item > .nav-row,
+.nav-branch:has(> .nav-branch-row :is(.glyph, :where(i[data-tone]))) > .nav-children .nav-item > .nav-row { margin-inline-start: 24px; }
 .nav-list.nav-children { margin-inline-start: 11px; padding-inline-start: 12px; border-inline-start: 1px solid var(--apidocs-rule); }
 .nav-children .nav-list { margin: 0; }
 .nav-group-row { color: var(--apidocs-muted); }
@@ -456,7 +462,6 @@ html[data-js] .nav-branch[data-folded]:not([data-filter-open]) > .nav-children {
   letter-spacing: var(--apidocs-tracking-caps); text-transform: uppercase; color: var(--apidocs-faint);
 }
 /* The shared package prefix is a row of its own; the packages hang from it, each starting with the dot that joins them. */
-.nav-prefix { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-sm); color: var(--apidocs-muted); }
 .nav-dot { color: var(--apidocs-faint); }
 .nav-list { list-style: none; margin: 0; padding: 0; }
 .nav-row {
@@ -469,7 +474,7 @@ html[data-js] .nav-branch[data-folded]:not([data-filter-open]) > .nav-children {
 /* good-css exception (overflow-clip): hidden, not clip, so the ellipsis shows in every target browser, Safari before 16 among them. */
 .nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Every name from the API is set in the code face: packages, types, and their breadcrumbs. */
-:is(.nav-package, .nav-type) .nav-label, .crumb-symbol { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-sm); }
+:is(.nav-package, .nav-type) .nav-label, .crumb-symbol, .crumbs-symbols li > * { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-sm); }
 .nav-count { flex: none; font-size: var(--apidocs-size-xs); font-variant-numeric: tabular-nums; color: var(--apidocs-faint); }
 .nav-row[data-open] { font-weight: 600; }
 .nav-package[data-open] { color: var(--apidocs-accent); }
@@ -506,24 +511,32 @@ html[data-js] .nav-branch[data-folded]:not([data-filter-open]) > .nav-children {
 .nav-filter input:focus-visible { outline: 2px solid var(--apidocs-focus); outline-offset: 0; border-color: transparent; }
 [data-filtered-out] { display: none !important; }
 
-/* Kind glyphs: one letter in a small tile, colored by kind. */
-.glyph {
+/* Kind glyphs: one letter in a small tile, colored by kind. A type's is an empty i[data-tone] (KindGlyph) whose letter
+   the stylesheet writes, with an empty alternative so it is not read with the name beside it. */
+.glyph, :where(i[data-tone]) {
   flex: none; width: 17px; height: 17px; display: inline-grid; place-items: center;
-  border-radius: var(--apidocs-radius); font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-xs); font-weight: 700; line-height: 1;
+  border-radius: var(--apidocs-radius); font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-xs); font-weight: 700; font-style: normal; line-height: 1;
   color: var(--glyph, var(--apidocs-muted));
   background: color-mix(in srgb, var(--glyph, var(--apidocs-muted)) 13%, transparent);
 }
 /* A guide glyph's symbol, moved and scaled to the tile's center by client/glyphs.ts. */
 .glyph-ink { display: inline-block; }
-.glyph[data-tone="class"] { --glyph: var(--apidocs-syn-function); }
-.glyph[data-tone="interface"] { --glyph: var(--apidocs-syn-type); }
-.glyph[data-tone="record"] { --glyph: var(--apidocs-syn-string); }
-.glyph[data-tone="enum"] { --glyph: var(--apidocs-syn-number); }
-.glyph[data-tone="annotation"] { --glyph: var(--apidocs-syn-annotation); }
-.glyph[data-tone="object"] { --glyph: var(--apidocs-syn-keyword); }
-.glyph[data-tone="exception"] { --glyph: var(--apidocs-deprecated); }
+:is(.glyph, i)[data-tone="class"] { --glyph: var(--apidocs-syn-function); }
+:is(.glyph, i)[data-tone="interface"] { --glyph: var(--apidocs-syn-type); }
+:is(.glyph, i)[data-tone="record"] { --glyph: var(--apidocs-syn-string); }
+:is(.glyph, i)[data-tone="enum"] { --glyph: var(--apidocs-syn-number); }
+:is(.glyph, i)[data-tone="annotation"] { --glyph: var(--apidocs-syn-annotation); }
+:is(.glyph, i)[data-tone="object"] { --glyph: var(--apidocs-syn-keyword); }
+:is(.glyph, i)[data-tone="exception"] { --glyph: var(--apidocs-deprecated); }
 .glyph[data-tone="guide"] { --glyph: var(--apidocs-accent); font-family: var(--apidocs-font-system); }
-.nav-subheading { margin-block: 8px 2px; margin-inline: 0; padding-block: 0; padding-inline: 8px; font-size: var(--apidocs-size-xs); color: var(--apidocs-faint); user-select: none; -webkit-user-select: none; }
+i[data-tone="class"]::before { content: "C" / ""; }
+i[data-tone="interface"]::before { content: "I" / ""; }
+i[data-tone="record"]::before { content: "R" / ""; }
+i[data-tone="enum"]::before { content: "E" / ""; }
+i[data-tone="annotation"]::before { content: "@" / ""; }
+i[data-tone="object"]::before { content: "O" / ""; }
+i[data-tone="exception"]::before { content: "\26A1\FE0E" / ""; }
+i[data-g]::before { content: attr(data-g) / ""; }
 .glyph-large { width: 28px; height: 28px; border-radius: var(--apidocs-radius); font-size: var(--apidocs-size-md); }
 
 /* The row above the title: where you are, and the page's other forms. */
@@ -571,7 +584,7 @@ html[data-js] .nav-branch[data-folded]:not([data-filter-open]) > .nav-children {
 .lang .icon { flex: none; vertical-align: 0; }
 .lang[data-lang="kotlin"] .icon { color: var(--apidocs-lang-kotlin, oklch(58.775% 0.24128 288.635)); }
 .lang[data-lang="java"] .icon { color: var(--apidocs-lang-java, oklch(60.725% 0.15353 48.401)); }
-.nav-row .lang, .type-link .lang { flex: none; }
+.nav-row .lang { flex: none; }
 
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin-block: 0 18px; margin-inline: 0; padding: 0; font-size: var(--apidocs-size-sm); color: var(--apidocs-muted); }
 .crumbs li + li::before { content: "/"; margin-inline-end: 4px; color: var(--apidocs-rule-strong); }
@@ -625,37 +638,39 @@ html[data-js] .nav-branch[data-folded]:not([data-filter-open]) > .nav-children {
 .sig pre { user-select: none; -webkit-user-select: none; }
 .sig .copy { inset-block-start: 18px; }
 .sig-large .copy { inset-block-start: 26px; inset-inline-end: 8px; }
-.tk-k { color: var(--apidocs-syn-keyword); }
-.tk-n { color: var(--apidocs-code-fg); font-weight: 700; }
-.tk-t { color: var(--apidocs-syn-type); }
+/* A declaration's parts by element (TokenList), in the code that shows declarations: a keyword is <i>, visibility <i class="v">, a name <b>, a type <a> (a link with
+   href, a name that shows its card without), a parameter <var>. */
+:is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) i { font-style: normal; color: var(--apidocs-syn-keyword); }
+:is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) b { color: var(--apidocs-code-fg); font-weight: 700; }
+:is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) a { color: var(--apidocs-syn-type); }
 .tk-tp { color: var(--apidocs-syn-type); font-style: italic; }
 .tk-a { color: var(--apidocs-syn-annotation); }
 .tk-l { color: var(--apidocs-syn-string); }
-.tk-p { color: var(--apidocs-syn-param); }
+:is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) var { font-style: normal; color: var(--apidocs-syn-param); }
 /* A declaration is quiet at rest, in shades of gray: its keywords darker, its visibility (public, private) and a
    listing's punctuation lighter, its name in the text color, bold, and its type references in the text color.
    Pointing at a declaration brings out its syntax: keywords in the keyword color. Its name and type references
    stay in the text color, as an editor shows them, and show that they are links with a dotted underline; in the
    link color they would run together with the keywords. */
-.decl-sig, :is(.decl-sig, .sig) .tk-vis { color: var(--apidocs-muted); }
-:is(.decl-sig, .sig) .tk-k:not(.tk-vis) { color: color-mix(in oklab, var(--apidocs-fg) 65%, var(--apidocs-muted)); }
-.sig a.tk-t { color: var(--apidocs-fg); text-decoration-line: none; }
-@media (prefers-reduced-motion: no-preference) { :is(.decl-sig, .sig) :is(.tk-k, a.tk-t) { transition: color 120ms ease-out; } }
+.decl-sig, :is(.decl-sig, .sig) .v { color: var(--apidocs-muted); }
+:is(.decl-sig, .sig) i:not(.v) { color: color-mix(in oklab, var(--apidocs-fg) 65%, var(--apidocs-muted)); }
+.sig a[href]:not(.tk-a) { color: var(--apidocs-fg); text-decoration-line: none; }
+@media (prefers-reduced-motion: no-preference) { :is(.decl-sig, .sig) :is(i, a[href]:not(.tk-a)) { transition: color 120ms ease-out; } }
 /* A member's row reads the same way: its types in the darker gray, its name in the text color. */
-.summary-sig :is(.tk-t, .tk-k) { color: color-mix(in oklab, var(--apidocs-fg) 65%, var(--apidocs-muted)); }
-.member-row .member-key { color: var(--apidocs-fg); }
-@media (prefers-reduced-motion: no-preference) { :is(.summary-sig .tk-t, .member-row .member-key) { transition: color 120ms ease-out; } }
+:is(.summary-sig, :where(details.member > summary > h3 > code)) :is(a:not(.tk-a), i) { color: color-mix(in oklab, var(--apidocs-fg) 65%, var(--apidocs-muted)); }
+:is(.member-row, :where(details.member > summary)) b { color: var(--apidocs-fg); }
+@media (prefers-reduced-motion: no-preference) { :is(:is(.summary-sig, :where(details.member > summary > h3 > code)) a, :is(.member-row, :where(details.member > summary)) b) { transition: color 120ms ease-out; } }
 @media (hover: hover) and (pointer: fine) {
-  :is(.decl:hover, .sig:hover, .member-row:hover) .tk-k:not(.tk-vis) { color: var(--apidocs-syn-keyword); }
-  :is(.decl-item:not(.is-deprecated) .decl:hover .tk-n, .sig:hover a.tk-t) {
+  :is(.decl:hover, .sig:hover, :is(.member-row, :where(details.member > summary)):hover) i:not(.v) { color: var(--apidocs-syn-keyword); }
+  :is(.decl-item:not(.is-deprecated) .decl:hover b, .sig:hover a[href]:not(.tk-a)) {
     text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1px;
     text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px;
   }
-  .sig a.tk-t:hover { text-decoration-color: currentColor; }
+  .sig a[href]:not(.tk-a):hover { text-decoration-color: currentColor; }
 }
-a.tk-t, a.tk-a { color: var(--apidocs-link); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) { a.tk-t:hover, a.tk-a:hover { text-decoration-color: currentColor; } }
-a.tk-t:active, a.tk-a:active { text-decoration-color: currentColor; }
+:is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) a[href] { color: var(--apidocs-link); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { :is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) a[href]:hover { text-decoration-color: currentColor; } }
+:is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) a[href]:active { text-decoration-color: currentColor; }
 
 .copy {
   position: absolute; inset-block-start: 6px; inset-inline-end: 6px;
@@ -697,6 +712,15 @@ a.tk-t:active, a.tk-a:active { text-decoration-color: currentColor; }
 .badge-deprecated { color: var(--apidocs-deprecated); border-color: color-mix(in srgb, var(--apidocs-deprecated) 40%, transparent); }
 .badge-nullable { color: var(--apidocs-nullable); border-color: color-mix(in srgb, var(--apidocs-nullable) 40%, transparent); }
 .badge-non-null { color: var(--apidocs-non-null); border-color: color-mix(in srgb, var(--apidocs-non-null) 40%, transparent); }
+
+.badge-annotation, .badge-annotation-null-marked {
+  --annotation-label: var(--apidocs-annotation-label, var(--apidocs-muted));
+  color: light-dark(var(--apidocs-annotation-light, var(--annotation-label)), var(--apidocs-annotation-dark, var(--annotation-label)));
+}
+.badge-annotation-null-marked {
+  --annotation-label: var(--apidocs-annotation-label, var(--apidocs-non-null));
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
+}
 
 /* Callouts: an icon tile, a label and the text in a tinted panel. No side bars. The kind sets the tone
    and the weight: API notes and deprecations are filled, implementation notes are an outline. */
@@ -750,6 +774,9 @@ a.tk-t:active, a.tk-a:active { text-decoration-color: currentColor; }
 .doc-heading { margin-block: 1.4em 0.4em; margin-inline: 0; font-size: var(--apidocs-size-lg); font-weight: 650; }
 blockquote { margin-block: 0.8em; margin-inline: 0; padding-block: 2px; padding-inline: 16px; border-inline-start: 3px solid var(--apidocs-rule-strong); color: var(--apidocs-muted); }
 .undocumented { color: var(--apidocs-faint); font-style: italic; }
+/* What a page says of a declaration with no documentation is the stylesheet's: it is for the eye, and a reader of the
+   text learns as much from there being none. */
+.undocumented:empty::before { content: "No description."; }
 .inherited-from, .overrides, .default-value { color: var(--apidocs-muted); font-size: var(--apidocs-size-sm); }
 .raw sup, .raw sub { line-height: 0; }
 
@@ -882,11 +909,11 @@ h4.guide-heading { font-size: var(--apidocs-size-md); font-weight: 650; margin-b
 .index-letter { margin-block-start: 28px; }
 .index-letter > h2 { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-xl); padding-block-end: 6px; border-block-end: 1px solid var(--apidocs-rule-strong); }
 .index-list { list-style: none; margin: 0; padding: 0; font-size: var(--apidocs-size-sm); line-height: 1.5; }
-.index-entry { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 22%) minmax(0, 1fr); gap: 0 16px; align-items: baseline; padding-block: 7px; padding-inline: 0; border-block-end: 1px solid var(--apidocs-rule); }
-.index-name { font-family: var(--apidocs-font-mono); font-weight: 600; overflow-wrap: anywhere; }
-.index-where { color: var(--apidocs-muted); overflow-wrap: anywhere; }
-.index-summary { color: var(--apidocs-muted); }
-@media (max-width: 860px) { .index-entry { grid-template-columns: minmax(0, 1fr); } }
+.index-entries > li { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 22%) minmax(0, 1fr); gap: 0 16px; align-items: baseline; padding-block: 7px; padding-inline: 0; border-block-end: 1px solid var(--apidocs-rule); }
+.index-entries > li > :first-child { font-family: var(--apidocs-font-mono); font-weight: 600; overflow-wrap: anywhere; }
+.index-entries small { font-size: inherit; color: var(--apidocs-muted); overflow-wrap: anywhere; }
+.index-entries > li > :is(p, div) { margin: 0; color: var(--apidocs-muted); }
+@media (max-width: 860px) { .index-entries > li { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- Sections, summaries and members ---- */
 
@@ -897,18 +924,15 @@ h4.guide-heading { font-size: var(--apidocs-size-md); font-weight: 650; margin-b
   margin-block-end: 8px;
 }
 .section-tight { margin-block-start: 12px; }
-.summary-group h3, .type-index h3, .inherited h3 { font-size: var(--apidocs-size-md); font-weight: 600; margin-block: 22px 2px; margin-inline: 0; color: var(--apidocs-fg); }
-.type-index h3 code { background: none; padding: 0; }
+.inherited h3 { font-size: var(--apidocs-size-md); font-weight: 600; margin-block: 22px 2px; margin-inline: 0; color: var(--apidocs-fg); }
 
 table.summary th[scope="row"] { font-weight: 400; width: 44%; padding-inline-end: 20px; }
 @media (hover: hover) and (pointer: fine) { table.summary tbody tr:hover { background: color-mix(in srgb, var(--apidocs-subtle) 60%, transparent); } }
 table.summary tbody tr:active { background: color-mix(in srgb, var(--apidocs-subtle) 60%, transparent); }
-.summary-sig { background: none !important; padding: 0 !important; font-size: var(--apidocs-size-sm); overflow-wrap: anywhere; }
-.summary-sig a { font-weight: 650; }
-.type-link { display: inline-flex; align-items: center; gap: 8px; }
-.type-link code { background: none !important; padding: 0 !important; font-weight: 600; }
+:is(.summary-sig, :where(details.member > summary > h3 > code)) { background: none !important; padding: 0 !important; font-size: var(--apidocs-size-sm); overflow-wrap: anywhere; }
+:is(.summary-sig, :where(details.member > summary > h3 > code)) a[href] { font-weight: 650; }
 .kind-cell { color: var(--apidocs-muted); white-space: nowrap; }
-tr.is-deprecated .summary-sig a { text-decoration: line-through; text-decoration-color: var(--apidocs-deprecated); }
+tr.is-deprecated :is(.summary-sig, :where(details.member > summary > h3 > code)) a[href] { text-decoration: line-through; text-decoration-color: var(--apidocs-deprecated); }
 td .badge { margin-inline-end: 6px; }
 
 /* Types as declaration code: the head of each declaration on one line, its summary under it in two lines at most. */
@@ -921,7 +945,7 @@ td .badge { margin-inline-end: 6px; }
 @media (hover: hover) and (pointer: fine) { .decl:hover { text-decoration: none; } }
 /* good-css exception (overflow-clip): hidden, not clip, so the ellipsis shows in every target browser, Safari before 16 among them. */
 .decl-sig { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none !important; padding: 0 !important; font-size: var(--apidocs-size-sm); }
-.decl-item.is-deprecated .tk-n { text-decoration: line-through; text-decoration-color: var(--apidocs-deprecated); }
+.decl-item.is-deprecated .decl-sig b { text-decoration: line-through; text-decoration-color: var(--apidocs-deprecated); }
 /* good-css exception (overflow-clip): hidden, not clip: WebKit clamps lines with -webkit-line-clamp only under overflow: hidden. */
 .decl-summary {
   margin-block: 2px 0; margin-inline: 25px 0; color: var(--apidocs-muted); font-size: var(--apidocs-size-sm); line-height: 1.5;
@@ -982,55 +1006,56 @@ html[data-js] .fold:not([data-open]):not([data-short]) > .fold-body {
 /* A group's first rows can be in the first viewport, where a placeholder that differs from the real row by a few
    pixels would shift everything below it once the row is laid out: those render as usual. 24 rows fill any screen. */
 .members > .member:nth-of-type(-n+24) { content-visibility: visible; }
-.member-row {
+:is(.member-row, :where(details.member > summary)) {
   display: grid; grid-template-columns: 12px minmax(0, 46%) minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline;
   padding-block: 9px; padding-inline: 0 4px; cursor: pointer; list-style: none;
   font-size: var(--apidocs-size-sm); line-height: 1.5;
 }
-.member-row::-webkit-details-marker { display: none; }
+:is(.member-row, :where(details.member > summary))::-webkit-details-marker { display: none; }
 /* The chevron has no baseline: it sits on the first line, beside the signature's start, however tall the row. */
-.member-row > .member-chevron { align-self: start; margin-block-start: calc((1lh - 12px) / 2); }
+/* A row's first column is its chevron, drawn by the row itself (::before): empty on a row that is a link. */
+:is(.member-row, :where(details.member > summary))::before { content: ""; align-self: start; margin-block-start: calc((1lh - 12px) / 2); color: var(--apidocs-faint); }
 /* A long signature stays on one line and ends in an ellipsis, so the row stays one line tall and its types never
    break; pointing at the row, focusing it or opening it shows the whole signature. */
-.member-sig .summary-sig { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:is(.member-row:hover, .member-row:focus-visible, .member[open] > .member-row) .summary-sig { overflow: visible; white-space: normal; }
-@media (hover: hover) and (pointer: fine) { .member-row:hover .summary-sig .tk-t { color: var(--apidocs-syn-type); } }
-@media (hover: hover) and (pointer: fine) { .member-row:hover { background: color-mix(in srgb, var(--apidocs-subtle) 60%, transparent); } }
-.member-row:active { background: color-mix(in srgb, var(--apidocs-subtle) 60%, transparent); }
-.member-chevron { align-self: center; color: var(--apidocs-faint); }
-.member[open] > .member-row .member-chevron { transform: rotate(90deg); }
+:is(.member-sig, :where(details.member > summary > h3)) :is(.summary-sig, :where(details.member > summary > h3 > code)) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(:is(.member-row, :where(details.member > summary)):hover, :is(.member-row, :where(details.member > summary)):focus-visible, .member[open] > :is(.member-row, :where(details.member > summary))) :is(.summary-sig, :where(details.member > summary > h3 > code)) { overflow: visible; white-space: normal; }
+@media (hover: hover) and (pointer: fine) { :is(.member-row, :where(details.member > summary)):hover :is(.summary-sig, :where(details.member > summary > h3 > code)) a:not(.tk-a) { color: var(--apidocs-syn-type); } }
+@media (hover: hover) and (pointer: fine) { :is(.member-row, :where(details.member > summary)):hover { background: color-mix(in srgb, var(--apidocs-subtle) 60%, transparent); } }
+:is(.member-row, :where(details.member > summary)):active { background: color-mix(in srgb, var(--apidocs-subtle) 60%, transparent); }
+.member[open] > :is(.member-row, :where(details.member > summary))::before { transform: rotate(90deg); }
 /* Right to left, a closed row points to the start of the line. */
-.member:not([open]) > .member-row .member-chevron:dir(rtl) { scale: -1 1; }
-.member[open] > .member-row { background: color-mix(in srgb, var(--apidocs-subtle) 60%, transparent); }
-.member[open] > .member-row .member-brief { visibility: hidden; }
-.member-sig { min-width: 0; }
-.member-brief[data-brief]::before { content: attr(data-brief); }
+.member:not([open]) > :is(.member-row, :where(details.member > summary)):dir(rtl)::before { scale: -1 1; }
+.member[open] > :is(.member-row, :where(details.member > summary)) { background: color-mix(in srgb, var(--apidocs-subtle) 60%, transparent); }
+.member[open] > :is(.member-row, :where(details.member > summary)) :is(.member-brief, :where(details.member > summary > h3 + span)) { visibility: hidden; }
+:is(.member-sig, :where(details.member > summary > h3)) { min-width: 0; }
+:is(.member-brief, :where(details.member > summary > h3 + span))[data-brief]::before { content: attr(data-brief); }
+details.member:has(> div > p.undocumented) > summary > h3 + span::before { content: "No description."; color: var(--apidocs-faint); font-style: italic; }
+:is(.member-brief, :where(details.member > summary > h3 + span))[data-elsewhere]::before { color: var(--apidocs-faint); font-style: italic; }
 /* good-css exception (overflow-clip): hidden, not clip: WebKit clamps lines with -webkit-line-clamp only under overflow: hidden. */
-.member-brief { min-width: 0; color: var(--apidocs-muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+:is(.member-brief, :where(details.member > summary > h3 + span)) { min-width: 0; color: var(--apidocs-muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .member-marks { display: flex; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; }
 /* A narrow page has no room for the signature and the sentence side by side: the sentence goes under the
    signature, which then has the full line and breaks between words. */
 @media (max-width: 640px) {
-  .member-row { grid-template-columns: 12px minmax(0, 1fr) auto; grid-template-areas: "chevron sig marks" ". brief brief"; row-gap: 2px; }
-  .member-chevron { grid-area: chevron; align-self: start; margin-block-start: 5px; }
-  .member-sig { grid-area: sig; }
+  :is(.member-row, :where(details.member > summary)) { grid-template-columns: 12px minmax(0, 1fr) auto; grid-template-areas: "chevron sig marks" ". brief brief"; row-gap: 2px; }
+  :is(.member-row, :where(details.member > summary))::before { grid-area: chevron; }
+  :is(.member-sig, :where(details.member > summary > h3)) { grid-area: sig; }
   .member-marks { grid-area: marks; }
-  .member-brief { grid-area: brief; }
-  .member-sig .summary-sig { overflow-wrap: break-word; }
-  .member[open] > .member-row .member-brief { display: none; }
+  :is(.member-brief, :where(details.member > summary > h3 + span)) { grid-area: brief; }
+  :is(.member-sig, :where(details.member > summary > h3)) :is(.summary-sig, :where(details.member > summary > h3 > code)) { overflow-wrap: break-word; }
+  .member[open] > :is(.member-row, :where(details.member > summary)) :is(.member-brief, :where(details.member > summary > h3 + span)) { display: none; }
 }
 .member-noted { display: inline-grid; color: var(--apidocs-note-api); }
 .member-noted svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
-.member-key { font-weight: 650; color: var(--apidocs-link); }
-.member.is-deprecated .member-key { text-decoration: line-through; text-decoration-color: var(--apidocs-deprecated); }
-.member-body { padding-block: 14px 22px; padding-inline: 24px 0; }
+:is(.member-row, :where(details.member > summary)) b { font-weight: 650; }
+.member.is-deprecated :is(.member-row, :where(details.member > summary)) b { text-decoration: line-through; text-decoration-color: var(--apidocs-deprecated); }
+details.member > div { padding-block: 14px 22px; padding-inline: 24px 0; }
 /* Opening fades the entry in: opacity only, so nothing is laid out twice. */
 .member::details-content { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .member::details-content { transition: opacity 140ms ease-out; } }
 @starting-style { .member[open]::details-content { opacity: 0; } }
-.member-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+:is(.member-head, :where(details.member > div > header)) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
 .member-name { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-lg); font-weight: 700; overflow-wrap: anywhere; }
-.member-name .anchor { color: var(--apidocs-fg); }
 .member-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .source-link { font-size: var(--apidocs-size-sm); color: var(--apidocs-faint); }
 .member .prose { margin-block-start: 2px; }
@@ -1054,8 +1079,7 @@ html[data-js] .fold:not([data-open]):not([data-short]) > .fold-body {
 .see-list { margin: 0; padding-inline-start: 1.2em; }
 
 .inherited-list { margin-block: 2px 0; margin-inline: 0; line-height: 1.9; font-size: var(--apidocs-size-sm); }
-.member-head:target .member-name .anchor { color: var(--apidocs-accent); }
-.member-head { scroll-margin-block-start: calc(var(--apidocs-topbar) + 56px); }
+:is(.member-head, :where(details.member > div > header)) { scroll-margin-block-start: calc(var(--apidocs-topbar) + 56px); }
 
 /* ---- Small screens ---- */
 
@@ -1072,9 +1096,9 @@ html[data-js] .fold:not([data-open]):not([data-short]) > .fold-body {
   .nav-twisty { width: 32px; }
   .nav-list.nav-children { margin-inline-start: 15px; padding-inline-start: 16px; }
   /* good-css exception (fluid-clamp): a layout, not a size step: the twisty's room, as wide as the wider twisty. */
-  .nav-list:has(> .nav-branch > .nav-branch-row .glyph) > .nav-item > .nav-row,
-  .nav-branch:has(> .nav-branch-row .glyph) > .nav-children .nav-item > .nav-row { margin-inline-start: 32px; }
-  .member-row { padding-block: 12px; }
+  .nav-list:has(> .nav-branch > .nav-branch-row :is(.glyph, :where(i[data-tone]))) > .nav-item > .nav-row,
+  .nav-branch:has(> .nav-branch-row :is(.glyph, :where(i[data-tone]))) > .nav-children .nav-item > .nav-row { margin-inline-start: 32px; }
+  :is(.member-row, :where(details.member > summary)) { padding-block: 12px; }
   .decl-item { padding-block: 12px; }
   .nav-fold-all { width: 40px; }
   .nav-filter input { padding-block: 9px; }
@@ -1094,7 +1118,8 @@ html[data-js] .fold:not([data-open]):not([data-short]) > .fold-body {
   .module-version { display: none; }
   /* good-css exception (fluid-clamp): a layout, not a size step: breadcrumbs keep only the page's parent. */
   .crumbs li:not(:nth-last-child(-n+2)) { display: none; }
-  .product { display: none; }
+  /* Hidden from sight, not from screen readers: it names the brand link, whose logo's alt text is empty. */
+  .product { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
   /* good-css exception (fluid-clamp): a layout, not a size step: with the name gone, the brand is its logo, which
      never shrinks under what follows it in the bar. */
   .brand { flex: none; }
@@ -1134,7 +1159,7 @@ html[data-js] .fold:not([data-open]):not([data-short]) > .fold-body {
   .sig pre, .code-block pre { white-space: pre-wrap; border: 1px solid oklch(84.522% 0 none); }
   .member::details-content { content-visibility: visible; display: block; }
   .fold > .fold-body { max-height: none !important; mask-image: none !important; }
-  .members-toggle, .member-chevron { display: none; }
+  .members-toggle, :is(.member-row, :where(details.member > summary))::before { display: none; }
   .member { break-inside: avoid-page; }
   a { color: inherit; }
 }
@@ -1252,7 +1277,7 @@ dialog.keys td:first-child { white-space: nowrap; inline-size: 6rem; }
 
 /* A name's overloads sit together (memberGroups): the rows after the first keep the name quieter, so the parameters,
    which are what differ, are what the eye meets, and the rule between them is fainter. */
-.member.is-overload > .member-row .member-key { color: var(--apidocs-muted); font-weight: 500; }
+.member.is-overload > :is(.member-row, :where(details.member > summary)) b { color: var(--apidocs-muted); font-weight: 500; }
 .members > .member:has(+ .member.is-overload) { border-block-end-color: color-mix(in oklch, var(--apidocs-rule) 45%, transparent); }
 
 /* Declared, or with inherited members: two radio buttons styled as one control. */
@@ -1271,10 +1296,10 @@ dialog.keys td:first-child { white-space: nowrap; inline-size: 6rem; }
 body:has([data-members-filter][value="declared"]:checked) :is(.member-inherited, section[data-inherited-only], .members-inherited-count) { display: none; }
 
 /* A member documented elsewhere (an inherited member, an extension): a row that links to its entry, with a mark. */
-.member-linked > .member-row { color: var(--apidocs-fg); }
-@media (hover: hover) and (pointer: fine) { .member-linked > .member-row:hover { text-decoration: none; } }
-.member-linked > .member-row:active { text-decoration: none; }
-.member-linked .member-key { color: var(--apidocs-fg); }
+.member-linked > :is(.member-row, :where(details.member > summary)) { color: var(--apidocs-fg); }
+@media (hover: hover) and (pointer: fine) { .member-linked > :is(.member-row, :where(details.member > summary)):hover { text-decoration: none; } }
+.member-linked > :is(.member-row, :where(details.member > summary)):active { text-decoration: none; }
+.member-linked :is(.member-row, :where(details.member > summary)) b { color: var(--apidocs-fg); }
 .member-from { color: var(--apidocs-faint); font-size: var(--apidocs-size-xs); white-space: nowrap; }
 .members-inherited-count { color: var(--apidocs-faint); }
 
@@ -1290,3 +1315,77 @@ body:has([data-members-filter][value="declared"]:checked) :is(.member-inherited,
   }
 }
 @keyframes apidocs-topbar-lift { from { box-shadow: 0 0 0 0 oklch(0% 0 none / 0); } to { box-shadow: 0 8px 20px -14px oklch(0% 0 none / 0.32); } }
+
+/* Icons an outlined page names instead of drawing (Icon in components/chrome.tsx): each is its SVG as a mask, filled
+   with the text color, as the drawn icon is. */
+i.icon { flex: none; background: currentColor; -webkit-mask: var(--apidocs-icon) center / contain no-repeat; mask: var(--apidocs-icon) center / contain no-repeat; }
+i.icon-markdown { inline-size: 19px; block-size: 12px; --apidocs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 208 128'%3E%3Crect x='5' y='5' width='198' height='118' rx='14' fill='none' stroke='%23000' stroke-width='10'/%3E%3Cpath d='M30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z'/%3E%3C/svg%3E"); }
+i.icon-done { inline-size: 14px; block-size: 14px; --apidocs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+i.icon-chevron { inline-size: 12px; block-size: 12px; --apidocs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25 8 10.25l4-4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+i.icon-panel { inline-size: 16px; block-size: 16px; --apidocs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'%3E%3Crect x='2' y='2.75' width='12' height='10.5' rx='2.25'/%3E%3Cpath d='M6.25 2.75v10.5'/%3E%3C/g%3E%3C/svg%3E"); }
+i.icon-java { inline-size: 14px; block-size: 14px; --apidocs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.5h7.5v2.25a3.75 3.75 0 0 1-7.5 0z'/%3E%3Cpath d='M10.5 8.25h.9a1.6 1.6 0 0 1 0 3.2h-1.2'/%3E%3Cpath d='M5.4 2.4c-.9 1 .9 1.7 0 2.8M8.1 2.4c-.9 1 .9 1.7 0 2.8'/%3E%3C/g%3E%3C/svg%3E"); }
+i.icon-kotlin { inline-size: 14px; block-size: 14px; --apidocs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3h10L8 8l5 5H3z' stroke='%23000' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.nav-button i.icon { display: block; }
+
+/* A member's parts by their place in it (MemberDetail): a class only where another row borrows its look (LinkedRow).
+   A member's one signature, in its row (RowSignature): closed, the short form, with what it leaves out hidden and its
+   line breaks run together; open, the whole declaration as laid out. */
+:is(.member-row, :where(details.member > summary)) > h3:is(.member-sig, :where(details.member > summary > h3)) { margin: 0; font: inherit; }
+.member:not([open]) > :is(.member-row, :where(details.member > summary)) small { display: none; }
+:is(.summary-sig, :where(details.member > summary > h3 > code)) small { font-size: inherit; }
+.member[open] > :is(.member-row, :where(details.member > summary)) :is(.summary-sig, :where(details.member > summary > h3 > code)) { white-space: pre-wrap; overflow: visible; }
+/* Open, the declaration takes the sentence's column too: the entry below begins with the sentence. */
+@media (min-width: 641px) {
+  .member[open] > :is(.member-row, :where(details.member > summary)) > :is(.member-sig, :where(details.member > summary > h3)) { grid-column: 2 / 4; }
+  .member[open] > :is(.member-row, :where(details.member > summary)) > :is(.member-brief, :where(details.member > summary > h3 + span)) { display: none; }
+}
+:is(.member-head, :where(details.member > div > header)) > a { font-family: var(--apidocs-font-mono); color: var(--apidocs-faint); text-decoration: none; }
+:is(.member-head, :where(details.member > div > header)):target > a { color: var(--apidocs-accent); }
+:is(.member-head, :where(details.member > div > header)) .copy { position: static; opacity: 1; margin-inline-start: auto; }
+
+/* Pages of a served site open into one another: the browser crossfades between them where it can. */
+@view-transition { navigation: auto; }
+/* A member opens and folds smoothly, with no script: its content's height moves between none and its own. */
+:root { interpolate-size: allow-keywords; }
+details.member::details-content { block-size: 0; overflow: clip; transition: block-size 160ms ease-out, content-visibility 160ms allow-discrete; }
+details.member[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  details.member::details-content { transition: none; }
+}
+
+/* A type in a member's row goes to its page when clicked (client/cards.ts). */
+.summary-sig a:not(.tk-a), details.member > summary code a:not(.tk-a) { cursor: pointer; }
+
+.build-type-meta { font-size: var(--apidocs-size-xs); color: var(--apidocs-muted); }
+.build-type-meta a, .build-native p a { text-decoration-line: underline; }
+.build-panel, .build-attachment {
+  border: 1px solid var(--apidocs-rule);
+  border-radius: var(--apidocs-radius);
+  padding: 12px 16px;
+  margin-block: 12px;
+}
+.build-panel h3 { margin-block: 0 8px; }
+.build-panel summary { cursor: pointer; }
+.build-panel code, .build-native h2 code, .build-artifact h2 code, .build-attachment a { overflow-wrap: anywhere; }
+.build-panel pre { overflow: auto; max-block-size: 24rem; background: var(--apidocs-subtle); padding: 12px; }
+.build-properties dd { margin-inline-start: 0; margin-block-end: 8px; overflow-wrap: anywhere; }
+.build-attachment-list { list-style: none; padding: 0; }
+.build-attachment > strong { display: block; margin-block-end: 4px; }
+.build-metrics { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-block: 12px 0; }
+.build-metrics dt { color: var(--apidocs-muted); font-size: var(--apidocs-size-sm); }
+.build-metrics dd { margin: 0; font-weight: 650; }
+
+.build-report { margin-block-start: 8px; }
+.build-report details { margin-block-start: 6px; }
+.build-report summary { cursor: pointer; }
+.build-report-frame {
+  display: block;
+  inline-size: 100%;
+  block-size: min(78vh, 64rem);
+  min-block-size: 24rem;
+  margin-block-start: 8px;
+  background: var(--apidocs-surface);
+  border: 1px solid var(--apidocs-rule);
+  border-radius: var(--apidocs-radius);
+}

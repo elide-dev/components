@@ -7,7 +7,6 @@
  * The Astro client (src/astro/client.ts) starts them on every astro:page-load and stops them on
  * astro:before-swap, so the client router's page swaps never stack listeners.
  */
-import { render } from "preact";
 
 import { type Entry, search } from "./search";
 
@@ -68,11 +67,37 @@ export function themeSwitch(signal?: AbortSignal) {
 
 // ---- Copy buttons on signatures and code blocks.
 
+/** A control an outlined page leaves to the script, made as the full page's markup has it. */
+function control(html: string): HTMLElement {
+  const t = document.createElement("template");
+  t.innerHTML = html;
+  return t.content.firstElementChild as HTMLElement;
+}
+
 export function copyButtons(signal?: AbortSignal) {
+  // An outlined page has no copy buttons on its signatures and code blocks: each gets the full page's button.
+  // A package's or type's name, from the page's apidocs:id (a nested type's $ read as the dot it is written with).
+  const id = document.querySelector<HTMLMetaElement>('meta[name="apidocs:id"]')?.content;
+  const kind = document.querySelector<HTMLMetaElement>('meta[name="apidocs:kind"]')?.content;
+  const name = document.querySelector<HTMLElement>(".page-head .page-name");
+  if (id && name && (kind === "type" || kind === "package") && !name.querySelector(".copy")) {
+    const label = kind === "type" ? "Copy the qualified name" : "Copy the package name";
+    const button = control(`<button type="button" class="copy" data-copy hidden aria-label="${label}" title="${label}">Copy</button>`);
+    button.dataset.copyText = id.replace(/\$/g, ".");
+    name.append(button);
+  }
+  for (const [selector, label] of [[".sig", "Copy signature"], [".code-block", "Copy code"], ["details.member > div > header", "Copy signature"]] as const) {
+    for (const box of document.querySelectorAll<HTMLElement>(selector)) {
+      if (box.querySelector(":scope > .copy")) continue;
+      box.append(control(`<button type="button" class="copy" data-copy hidden aria-label="${label}" title="${label}">Copy</button>`));
+    }
+  }
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
     button.hidden = false;
     button.addEventListener("click", async () => {
-      const text = button.dataset.copyText ?? button.parentElement?.querySelector("pre")?.textContent ?? "";
+      // A member's signature is its row's, whole: the parts its closed row hides are in the text.
+      const text = button.dataset.copyText ?? button.parentElement?.querySelector("pre")?.textContent
+        ?? button.closest("details")?.querySelector(":scope > summary code")?.textContent ?? "";
       let ok = false;
       try {
         await navigator.clipboard.writeText(text);
@@ -116,29 +141,26 @@ export function loadIndex(): Promise<Entry[]> {
   });
 }
 
-/** The result rows, linked from the site root. Shared by the static search box and the Astro search island. */
-export function Results({ items, active, query, root }: { items: Entry[]; active: number; query: string; root: string }) {
-  if (!items.length) return <li class="search-empty" role="presentation">No declarations match “{query}”.</li>;
-  return (
-    <>
-      {items.map((item, i) => (
-        <li key={item[2]} id={`apidocs-result-${i}`} role="option" aria-selected={i === active ? "true" : "false"}>
-          <a href={root + item[2]} tabIndex={-1}>
-            <span class="result-label"><Highlight text={item[0]} query={query} /></span>
-            <span class="result-kind">{item[1]}</span>
-            {(item[3] || item[4]) && <span class="result-context">{[item[3], item[4]].filter(Boolean).join(": ")}</span>}
-          </a>
-        </li>
-      ))}
-    </>
-  );
+/** Text as HTML: the index's labels and summaries are text. */
+const esc = (text: string) => text.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+/** The result rows as markup, linked from the site root: the page's script renders them, with no library. */
+export function results(items: Entry[], active: number, query: string, root: string): string {
+  if (!items.length) return `<li class="search-empty" role="presentation">No declarations match “${esc(query)}”.</li>`;
+  return items.map((item, i) => {
+    const context = [item[3], item[4]].filter(Boolean).join(": ");
+    return `<li id="apidocs-result-${i}" role="option" aria-selected="${i === active}"><a href="${esc(root + item[2])}" tabindex="-1">` +
+      `<span class="result-label">${highlight(item[0], query)}</span><span class="result-kind">${esc(item[1])}</span>` +
+      (context ? `<span class="result-context">${esc(context)}</span>` : "") + "</a></li>";
+  }).join("");
 }
 
-function Highlight({ text, query }: { text: string; query: string }) {
-  const at = text.toLowerCase().indexOf(query.trim().toLowerCase());
-  if (at < 0 || !query.trim()) return <>{text}</>;
-  const end = at + query.trim().length;
-  return <>{text.slice(0, at)}<mark>{text.slice(at, end)}</mark>{text.slice(end)}</>;
+/** A label with the query's first match marked. */
+function highlight(text: string, query: string): string {
+  const q = query.trim();
+  const at = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  if (at < 0) return esc(text);
+  return esc(text.slice(0, at)) + "<mark>" + esc(text.slice(at, at + q.length)) + "</mark>" + esc(text.slice(at + q.length));
 }
 
 /** The storage key that turns single-key shortcuts off (WCAG 2.2, 2.1.4): "off" when the reader has. */
@@ -175,7 +197,7 @@ export function searchBox(signal?: AbortSignal) {
     list.hidden = !open;
     input.setAttribute("aria-expanded", String(open));
     if (open) {
-      render(<Results items={items} active={active} query={input.value} root={siteRoot()} />, list);
+      list.innerHTML = results(items, active, input.value, siteRoot());
       input.setAttribute("aria-activedescendant", items.length ? `apidocs-result-${active}` : "");
       document.getElementById(`apidocs-result-${active}`)?.scrollIntoView({ block: "nearest" });
     }
@@ -524,6 +546,9 @@ export function suiteMemory(signal?: AbortSignal) {
 export function folds(signal?: AbortSignal) {
   for (const fold of document.querySelectorAll<HTMLElement>("[data-fold]")) {
     const body = fold.querySelector<HTMLElement>(":scope > .fold-body");
+    if (body && !fold.querySelector(":scope > .fold-toggle")) {
+      fold.append(control('<button type="button" class="fold-toggle" data-js-only aria-expanded="false" hidden>Show more</button>'));
+    }
     const button = fold.querySelector<HTMLButtonElement>(":scope > .fold-toggle");
     if (!body || !button) continue;
     // Only a description longer than its folded height gets the control; a short one shows whole.
@@ -606,7 +631,25 @@ export function leaving(signal?: AbortSignal) {
 
 // ---- Folded members: open or fold a whole group; open the member a link points at.
 
+/**
+ * A member row's summary sentence, which the entry inside holds once: the row says how many characters of the
+ * entry's first paragraph it is (data-lead), and shows them as its brief.
+ */
+export function briefs() {
+  for (const brief of document.querySelectorAll<HTMLElement>("details.member > summary > [data-lead]")) {
+    const first = brief.closest("details")?.querySelector(":scope > div > .prose > p, :scope > div > p.inherited-from");
+    const text = (first?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, Number(brief.dataset.lead));
+    if (text) brief.dataset.brief = text;
+  }
+}
+
 export function members(signal?: AbortSignal) {
+  briefs();
+  for (const heading of document.querySelectorAll<HTMLElement>(".members-heading[data-expandable]")) {
+    if (!heading.querySelector("[data-expand-all]")) {
+      heading.append(control('<button type="button" class="members-toggle" data-expand-all data-js-only aria-expanded="false">Expand all</button>'));
+    }
+  }
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-expand-all]")) {
     button.addEventListener("click", () => {
       const open = button.getAttribute("aria-expanded") !== "true";
@@ -762,7 +805,7 @@ export function openShortcuts() {
 /** The next or previous member: the one after (or before) the focused member, or the first below the top bar. */
 function memberStep(dir: 1 | -1) {
   // The rows shown: inherited ones are hidden while the page shows declared members only.
-  const rows = [...document.querySelectorAll<HTMLElement>(".members > .member > .member-row")].filter(r => r.getClientRects().length > 0);
+  const rows = [...document.querySelectorAll<HTMLElement>(".members > .member > :is(.member-row, summary)")].filter(r => r.getClientRects().length > 0);
   if (!rows.length) return;
   const focused = rows.findIndex(r => r === document.activeElement);
   let at: number;
@@ -877,7 +920,35 @@ export function navigatorToggle(signal?: AbortSignal) {
 }
 
 /** The behaviors every page has, whichever renderer wrote it. Search and the load bar differ, so callers add those. */
+/** The entry page's types, named under their package's directory (PackageSections): each becomes its page's link. */
+export function typeLinks() {
+  for (const list of document.querySelectorAll<HTMLElement>("ul.index-list[data-dir]")) {
+    for (const item of list.children) {
+      if (item.firstElementChild) continue;
+      const link = document.createElement("a");
+      link.href = list.dataset.dir + (item.textContent ?? "") + ".html";
+      link.textContent = item.textContent;
+      item.replaceChildren(link);
+    }
+  }
+}
+
+/** Start loading a large HTML report only after its disclosure opens. */
+function reportPreviews(signal?: AbortSignal) {
+  for (const details of document.querySelectorAll<HTMLDetailsElement>("details[data-report-preview]")) {
+    const template = details.querySelector("template");
+    if (!template) continue;
+    details.hidden = false;
+    const load = () => {
+      if (details.open && template.isConnected) template.replaceWith(template.content);
+    };
+    details.addEventListener("toggle", load, { signal });
+    load();
+  }
+}
+
 export function pageBehaviors(signal?: AbortSignal) {
+  typeLinks();
   themeSwitch(signal);
   copyButtons(signal);
   navigatorToggle(signal);
@@ -892,4 +963,5 @@ export function pageBehaviors(signal?: AbortSignal) {
   folds(signal);
   shortcuts(signal);
   membersFilter(signal);
+  reportPreviews(signal);
 }

@@ -1,3 +1,4 @@
+import { ApiSignature, AnnotationBadge, type ApiSignatureProps } from "./doclet";
 import { useId, useRef, useState } from "react";
 import { useMessages } from "../i18n/context";
 import { control, linkStyle, panel } from "../lib/explorer";
@@ -12,6 +13,7 @@ export interface ApiSymbol {
   kind: string;
   signature: string;
   declaration?: string;
+  richSignature?: ApiSignatureProps;
   /** Preserve the producer's exact relative path and overload fragment. */
   href?: string;
   markdownHref?: string;
@@ -68,9 +70,9 @@ export function ApiSymbolDetails({ symbol, previewLabel, className }: ApiSymbolD
       <div id={id} hidden={!visible}>
         <div className="grid gap-2 text-xs">
           <p className="text-muted-foreground"><bdi>{symbol.module}</bdi> · <bdi>{symbol.revision}</bdi> · <bdi>{symbol.owner}</bdi></p>
-          <code dir="ltr" className="rounded-md bg-muted p-3 whitespace-pre-wrap">{symbol.declaration ?? symbol.signature}</code>
+          <code dir="ltr" className="rounded-md bg-muted p-3 whitespace-pre-wrap">{symbol.richSignature ? <ApiSignature {...symbol.richSignature} /> : symbol.declaration ?? symbol.signature}</code>
           {symbol.annotations?.map(annotation => <p key={JSON.stringify(annotation)}>
-            <code>{annotation.name}</code>{annotation.origin && <> · <bdi>{annotation.origin}</bdi></>}
+            <AnnotationBadge label={annotation.name} origin={annotation.origin} />{annotation.origin && <> · <bdi>{annotation.origin}</bdi></>}
           </p>)}
           {symbol.contracts?.map(text => <p key={text}>{text}</p>)}
           {symbol.callers?.map(caller => <a className={linkStyle} key={caller.href} href={caller.href}>{caller.label}</a>)}

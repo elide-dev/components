@@ -8,7 +8,7 @@ import type { Model } from "../model";
 import { render, safeTheme, searchIndex, sitemap } from "../render";
 import { resolveTheme, type Theme, themeCss } from "../theme";
 import type { Entry } from "../client/search";
-import { siteOf } from "./pages";
+import { indexPart, siteOf } from "./pages";
 import { fileUrl, pageUrl } from "./urls";
 
 /**
@@ -22,7 +22,8 @@ export function notFoundText(model: Model, base: string, themeInput?: Theme | st
 
 /** A theme with its preset applied and its URLs checked, as render() uses it. Accepts the theme as JSON text. */
 export function prepareTheme(input: Theme | string | undefined): Theme {
-  return safeTheme(resolveTheme(typeof input === "string" ? JSON.parse(input) : input));
+  // A served site draws no cards (they are written by a build), so its pages name the theme's one image.
+  return { ...safeTheme(resolveTheme(typeof input === "string" ? JSON.parse(input) : input)), socialCard: false };
 }
 
 export interface TextFile {
@@ -88,7 +89,8 @@ export function renderText(model: Model, path: string, themeInput?: Theme | stri
     if (path.endsWith(".md")) {
       const page = path.slice(0, -".md".length);
       // The frontmatter's canonical URL is the page's, in the Astro form.
-      return pages.get(page)?.markdown(theme.symbols ?? "utf", theme.baseUrl ? theme.baseUrl + pageUrl(page) : undefined);
+      return pages.get(page)?.markdown(theme.symbols ?? "utf", theme.baseUrl ? theme.baseUrl + pageUrl(page) : undefined, theme) ??
+        indexPart(site, page, theme.symbols ?? "utf");
     }
     switch (path) {
       case "llms.txt":
@@ -109,6 +111,8 @@ export function renderText(model: Model, path: string, themeInput?: Theme | stri
         return theme.logo?.dark;
       case "assets/favicon.svg":
         return theme.favicon;
+      case "assets/company-mark.svg":
+        return theme.library ? (theme.company?.mark ?? theme.company?.logo?.light) : undefined;
       case "sitemap.xml":
         return theme.baseUrl ? sitemap(theme.baseUrl, [...pages.keys()].map(pageUrl), theme.lastModified) : undefined;
       default:

@@ -223,12 +223,18 @@ export function optionalEnd(tokens: Token[], i: number): number | undefined {
 }
 
 /** A member's title: its name, with compact parameter types for callables so overloads differ ("read(InputStream)"). */
-export function memberTitle(member: Member): string {
-  const receiver = member.receiver ? `${tokenText(compactTokens(member.receiver.type))}.` : "";
+export function memberTitle(member: Member, allParameters = false): string {
+  const receiver = member.receiver && (member.kind === "function" || member.kind === "property") ? `${tokenText(compactTokens(member.receiver.type))}.` : "";
   if (member.kind === "field" || member.kind === "enumConstant" || member.kind === "property") return receiver + member.name;
   const params = (member.params ?? []).map(p => tokenText(compactTokens(p.type)).trim());
-  const shown = params.length > 3 ? [...params.slice(0, 2), "\u2026"] : params;
+  const shown = !allParameters && params.length > 3 ? [...params.slice(0, 2), "\u2026"] : params;
   return `${receiver}${member.name}(${shown.join(", ")})`;
+}
+
+/** A searchable declaration label, including its owner and every parameter. */
+export function qualifiedMemberTitle(member: Member, owner: string): string {
+  const title = memberTitle(member, true);
+  return member.kind === "constructor" ? owner + title.slice(title.indexOf("(")) : [owner, title].filter(Boolean).join(".");
 }
 
 // ---- Guides.

@@ -1,3 +1,4 @@
+import * as doclet from "./gen/elide/components/v1/doclet_pb";
 import { createRegistry } from "@bufbuild/protobuf";
 import { file_elide_components_v1_common } from "./gen/elide/components/v1/common_pb";
 import { chartSchemas } from "../charts/proto";
@@ -24,6 +25,18 @@ export const elementSchemas = {
 export const componentSchemas = {
   ...chartSchemas,
   ...elementSchemas,
+  DocsCatalogSearch: doclet.DocsCatalogSearchPropsSchema,
+  DocsCatalogSwitcher: doclet.DocsCatalogSwitcherPropsSchema,
+  BuildAttachments: doclet.BuildAttachmentsPropsSchema,
+  BuildReportPreview: doclet.BuildReportPreviewPropsSchema,
+  NativeImageMetadata: doclet.NativeImageMetadataPropsSchema,
+  JvmArtifactDetails: doclet.JvmArtifactDetailsPropsSchema,
+  JvmModuleDescriptor: doclet.JvmModuleDescriptorPropsSchema,
+  ApiMember: doclet.ApiMemberPropsSchema,
+  ApiSignature: doclet.ApiSignaturePropsSchema,
+  ApiKindGlyph: doclet.ApiKindGlyphPropsSchema,
+  NullnessBadge: doclet.NullnessBadgePropsSchema,
+  AnnotationBadge: doclet.AnnotationBadgePropsSchema,
   Accordion: controls.AccordionPropsSchema,
   AccordionContent: controls.AccordionContentPropsSchema,
   AccordionItem: controls.AccordionItemPropsSchema,
