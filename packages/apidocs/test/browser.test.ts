@@ -328,6 +328,18 @@ describe("from file:// with JavaScript on", () => {
     }
   });
 
+  test("package lists show the type name even after a long modifier list", async () => {
+    const { page } = await open("com/example/geo/index.html", { viewport: { width: 320, height: 700 } });
+    try {
+      const signature = page.locator(".decl-sig").first();
+      await signature.evaluate(el => { el.textContent = "public abstract sealed class Planner"; });
+      await page.evaluate(() => document.fonts.ready);
+      expect(await signature.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    } finally {
+      await page.context().close();
+    }
+  });
+
   test("a name's overloads sit together, the later ones marked as overloads", async () => {
     const { page } = await open("com/example/geo/Shapes.html", { viewport: { width: 1440, height: 900 } });
     const names = await page.locator("#method-details > .member").evaluateAll(rows => rows.map(r => ({ name: r.querySelector(":scope > summary b")?.textContent, overload: r.classList.contains("is-overload") })));

@@ -935,7 +935,7 @@ table.summary tbody tr:active { background: color-mix(in srgb, var(--apidocs-sub
 tr.is-deprecated :is(.summary-sig, :where(details.member > summary > h3 > code)) a[href] { text-decoration: line-through; text-decoration-color: var(--apidocs-deprecated); }
 td .badge { margin-inline-end: 6px; }
 
-/* Types as declaration code: the head of each declaration on one line, its summary under it in two lines at most. */
+/* Types as declaration code: the full declaration head, wrapping as needed, its summary under it in two lines at most. */
 .decls { list-style: none; margin-block: 6px 0; margin-inline: 0; padding: 0; }
 .decl-item { padding-block: 9px; padding-inline: 0; border-block-end: 1px solid var(--apidocs-rule); }
 .decls-nested { margin-block: 6px 0; margin-inline: 8px 0; padding-inline-start: 14px; border-inline-start: 1px solid var(--apidocs-rule); }
@@ -943,8 +943,7 @@ td .badge { margin-inline-end: 6px; }
 .decls-nested .decl-item:last-child { border-block-end: 0; }
 .decl { display: flex; align-items: center; gap: 8px; min-width: 0; min-block-size: 24px; color: var(--apidocs-fg); }
 @media (hover: hover) and (pointer: fine) { .decl:hover { text-decoration: none; } }
-/* good-css exception (overflow-clip): hidden, not clip, so the ellipsis shows in every target browser, Safari before 16 among them. */
-.decl-sig { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none !important; padding: 0 !important; font-size: var(--apidocs-size-sm); }
+.decl-sig { min-width: 0; overflow-wrap: anywhere; background: none !important; padding: 0 !important; font-size: var(--apidocs-size-sm); }
 .decl-item.is-deprecated .decl-sig b { text-decoration: line-through; text-decoration-color: var(--apidocs-deprecated); }
 /* good-css exception (overflow-clip): hidden, not clip: WebKit clamps lines with -webkit-line-clamp only under overflow: hidden. */
 .decl-summary {
