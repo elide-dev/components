@@ -306,6 +306,28 @@ describe("from file:// with JavaScript on", () => {
     await page.context().close();
   });
 
+  test("a declaration card fits when neither side of its link has room", async () => {
+    const { page } = await open("com/example/geo/Shapes.html", { viewport: { width: 375, height: 700 } });
+    try {
+      // Center the trigger near the bottom so both inline flips and placement below it run out of room.
+      const link = page.locator("main a[href='Shape.html']").first();
+      await link.evaluate(el => {
+        el.style.cssText = "position:fixed;left:45%;bottom:40px;z-index:10";
+        document.querySelector("main")!.prepend(el);
+      });
+      await link.hover();
+      const card = page.locator("#apidocs-card:popover-open");
+      await card.waitFor();
+      const bounds = await card.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return [rect.left, document.documentElement.clientWidth - rect.right, rect.top, innerHeight - rect.bottom];
+      });
+      expect(Math.min(...bounds)).toBeGreaterThanOrEqual(0);
+    } finally {
+      await page.context().close();
+    }
+  });
+
   test("a name's overloads sit together, the later ones marked as overloads", async () => {
     const { page } = await open("com/example/geo/Shapes.html", { viewport: { width: 1440, height: 900 } });
     const names = await page.locator("#method-details > .member").evaluateAll(rows => rows.map(r => ({ name: r.querySelector(":scope > summary b")?.textContent, overload: r.classList.contains("is-overload") })));

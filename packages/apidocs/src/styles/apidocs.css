@@ -1257,7 +1257,12 @@ dialog.keys td:first-child { white-space: nowrap; inline-size: 6rem; }
 @supports (anchor-name: --apidocs-card) {
   .card {
     position-anchor: --apidocs-card; position-area: block-end span-inline-end; margin-block: 6px;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --card-wide, --card-wide flip-block;
+  }
+  /* A link near the middle of a phone can leave too little room on either side. */
+  @position-try --card-wide {
+    position-area: block-end span-all; justify-self: anchor-center;
+    margin-inline: 8px; max-inline-size: min(26rem, calc(100% - 16px));
   }
 }
 .card p { margin: 0; }
