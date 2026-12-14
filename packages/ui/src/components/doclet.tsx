@@ -19,7 +19,7 @@ export function NullnessBadge({ nullness, source }: NullnessBadgeProps) {
 const kinds: Record<string, [string, string]> = {
   annotation: ["@", "danger"], interface: ["I", "info"], record: ["R", "success"],
   class: ["C", "primary"], exception: ["⚡", "danger"], enum: ["E", "warning"],
-  constructor: ["C", "primary"], object: ["O", "info"], guide: ["¶", "primary"], method: ["M", "primary"],
+  object: ["O", "info"], guide: ["¶", "primary"], method: ["M", "primary"],
 };
 export function ApiKindGlyph({ kind }: { kind: string }) {
   const key = kind.toLowerCase().split(" ").pop()!;
