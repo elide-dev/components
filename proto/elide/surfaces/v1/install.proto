@@ -1,0 +1,79 @@
+syntax = "proto3";
+package elide.surfaces.v1;
+
+// Replay admitted journal records. The coordinator owns deduplication,
+// diagnostics, retention and viewer cursors. No commands cross this boundary.
+message InstallBatch {
+  InstallCheckpoint base = 1;
+  repeated InstallEvent records = 2;
+}
+
+// Also the result of a batch. Position zero is the empty session.
+message InstallCheckpoint {
+  uint32 version = 1;
+  string session_id = 2;
+  uint64 position = 3;
+  double at_ms = 4;
+  repeated InstallAttempt attempts = 5;
+  repeated InstallEdge dependencies = 6;
+  repeated string packages = 7;
+  optional string cache = 8;
+  bool incomplete = 9;
+}
+
+message InstallAttempt {
+  string attempt_id = 1;
+  string operation_id = 2;
+  string label = 3;
+  optional string parent_id = 4;
+  InstallProgress progress = 5;
+  bool inconsistent = 6;
+  bool transfers_complete = 7;
+  optional uint64 resolved_packages = 8;
+  optional string outcome = 9;
+}
+
+message InstallEdge {
+  string from = 1;
+  string to = 2;
+}
+
+message InstallProgress {
+  string unit = 1;
+  optional double value = 2;
+  optional double total = 3;
+}
+
+message InstallStart {
+  string label = 1;
+  optional string parent_id = 2;
+}
+
+message InstallMarker {}
+
+message InstallEvent {
+  string session_id = 1;
+  uint64 position = 2;
+  double at_ms = 3;
+  string producer_id = 4;
+  uint64 sequence = 5;
+  string operation_id = 6;
+  string attempt_id = 7;
+  optional double source_ms = 8;
+  optional string diagnostic = 9;
+  oneof payload {
+    InstallStart start = 10;
+    InstallProgress progress = 11;
+    InstallProgress inconsistent = 12;
+    string finish = 13;
+    string dependency = 14;
+    InstallMarker activity = 15;
+    string cache = 16;
+    InstallMarker transfers_complete = 17;
+    uint64 summary = 18;
+    string package_coordinate = 19;
+    InstallMarker disconnect = 20;
+    InstallMarker loss = 21;
+    InstallMarker truncated = 22;
+  }
+}

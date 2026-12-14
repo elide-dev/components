@@ -1,10 +1,4 @@
-pub mod wire {
-    include!(concat!(env!("OUT_DIR"), "/elide.surfaces.v1.rs"));
-}
-
-#[cfg(target_arch = "wasm32")]
-mod wasm;
-
+use crate::wire;
 use prost::Message;
 use std::{cmp::Reverse, collections::HashSet};
 use wire::{

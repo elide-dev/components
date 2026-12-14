@@ -1,0 +1,224 @@
+{
+  "input": {
+    "base": {
+      "version": 1,
+      "sessionId": "diagnostics"
+    },
+    "records": [
+      {
+        "sessionId": "diagnostics",
+        "position": "1",
+        "producerId": "p",
+        "sequence": "1",
+        "operationId": "op",
+        "attemptId": "a",
+        "start": {
+          "label": "Resolve"
+        }
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "2",
+        "producerId": "p",
+        "sequence": "3",
+        "operationId": "op",
+        "attemptId": "a",
+        "diagnostic": "gap",
+        "cache": "cold"
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "3",
+        "producerId": "p",
+        "sequence": "2",
+        "operationId": "op",
+        "attemptId": "a",
+        "diagnostic": "late",
+        "cache": "warm"
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "4",
+        "producerId": "p",
+        "sequence": "3",
+        "operationId": "op",
+        "attemptId": "a",
+        "diagnostic": "conflict",
+        "finish": "passed"
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "5",
+        "producerId": "p",
+        "sequence": "4",
+        "operationId": "op",
+        "attemptId": "a",
+        "dependency": "shared"
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "6",
+        "producerId": "p",
+        "sequence": "5",
+        "operationId": "op",
+        "attemptId": "a",
+        "inconsistent": {
+          "unit": "bytes",
+          "value": 9,
+          "total": 2
+        }
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "7",
+        "producerId": "p",
+        "sequence": "6",
+        "operationId": "op",
+        "attemptId": "a",
+        "progress": {
+          "unit": "bytes",
+          "value": 12
+        }
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "8",
+        "producerId": "p",
+        "sequence": "7",
+        "operationId": "op",
+        "attemptId": "a",
+        "packageCoordinate": "example"
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "9",
+        "producerId": "p",
+        "sequence": "8",
+        "operationId": "op",
+        "attemptId": "a",
+        "summary": "0"
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "10",
+        "producerId": "p",
+        "sequence": "9",
+        "operationId": "op",
+        "attemptId": "a",
+        "transfersComplete": {}
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "11",
+        "producerId": "p",
+        "sequence": "10",
+        "operationId": "op",
+        "attemptId": "a",
+        "finish": "failed"
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "12",
+        "producerId": "p",
+        "sequence": "11",
+        "operationId": "op",
+        "attemptId": "a",
+        "summary": "42"
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "13",
+        "producerId": "p",
+        "sequence": "12",
+        "operationId": "op",
+        "attemptId": "b",
+        "start": {
+          "label": "Retry"
+        }
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "14",
+        "producerId": "p",
+        "sequence": "13",
+        "operationId": "op",
+        "attemptId": "b",
+        "start": {
+          "label": "Duplicate"
+        }
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "15",
+        "producerId": "p",
+        "sequence": "14",
+        "operationId": "wrong",
+        "attemptId": "b",
+        "finish": "passed"
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "16",
+        "producerId": "p",
+        "sequence": "15",
+        "operationId": "op",
+        "attemptId": "b",
+        "progress": {
+          "unit": "percent",
+          "value": 0.5,
+          "total": 1
+        }
+      },
+      {
+        "sessionId": "diagnostics",
+        "position": "17",
+        "producerId": "p",
+        "sequence": "16",
+        "operationId": "op",
+        "attemptId": "b",
+        "finish": "passed"
+      }
+    ]
+  },
+  "expected": {
+    "version": 1,
+    "sessionId": "diagnostics",
+    "position": "17",
+    "attempts": [
+      {
+        "attemptId": "a",
+        "operationId": "op",
+        "label": "Resolve",
+        "progress": {
+          "unit": "bytes",
+          "value": 12
+        },
+        "transfersComplete": true,
+        "resolvedPackages": "0",
+        "outcome": "failed"
+      },
+      {
+        "attemptId": "b",
+        "operationId": "op",
+        "label": "Retry",
+        "progress": {
+          "unit": "percent",
+          "value": 0.5,
+          "total": 1
+        },
+        "outcome": "passed"
+      }
+    ],
+    "dependencies": [
+      {
+        "from": "op",
+        "to": "shared"
+      }
+    ],
+    "packages": [
+      "example"
+    ],
+    "cache": "cold",
+    "incomplete": true
+  }
+}

@@ -83,8 +83,8 @@ jobs:
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
 
-  coverage-port:
-    name: "Coverage model (Rust + Wasm)"
+  model-port:
+    name: "Surface models (Rust + Wasm)"
     runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
     permissions:
       contents: read
@@ -100,11 +100,17 @@ jobs:
       - name: "Setup: Workspace"
         uses: ./.github/actions/setup-workspace
         with:
-          cache-scope: coverage-port
+          cache-scope: model-port
           turbo-cache: "false"
-      - name: Install Rust and Chromium for the coverage experiment
+      - name: Install Rust and Chromium for the model experiments
         run: |
           rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
           bun apps/storybook/node_modules/playwright/cli.js install --with-deps chromium --only-shell
       - name: Compare native and browser coverage traces
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/model-target
         run: bun run test:coverage-port
+      - name: Compare native and browser install checkpoints
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/model-target
+        run: bun run test:install-port

@@ -16,9 +16,9 @@ pub extern "C" fn reserve(len: usize) -> *mut u8 {
 }
 
 #[no_mangle]
-pub extern "C" fn run() -> usize {
+pub extern "C" fn run(install: bool) -> usize {
     BUFFER.with_borrow_mut(|buf| {
-        *buf = super::evaluate(buf).unwrap_or_default();
+        *buf = super::evaluate(buf, install).unwrap_or_default();
         buf.len()
     })
 }
