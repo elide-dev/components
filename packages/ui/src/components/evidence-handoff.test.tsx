@@ -55,3 +55,12 @@ it.each([
 ])("rejects mismatched or incomplete evidence %j", change => {
   expect(verdict(proposal, { ...matching, ...change })).not.toBe("verified");
 });
+
+it("pins an independent case identifier while waiting for the first rerun", () => {
+  const origin = { ...proposal.origin, caseId: "namespace:strict" };
+  const request = { ...handoff.request, proposal: { ...proposal, origin } };
+  render(<EvidenceHandoff {...handoff} request={request} observations={[]} />);
+  expect(screen.getByText(origin.caseId)).toBeVisible();
+  expect(screen.getByText(/#L31/)).toHaveTextContent(origin.source.path);
+  expect(screen.getByText("Unverified")).toBeVisible();
+});

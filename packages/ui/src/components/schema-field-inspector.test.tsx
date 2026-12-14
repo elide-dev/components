@@ -55,3 +55,20 @@ it("isolates malformed JSON to the affected revision and keeps new fields select
   expect(JSON.parse(original.textContent!)).toMatchObject({ label: "Startup" });
   expect(invalid).toHaveTextContent(schemas.labels.missing);
 });
+
+it("keeps a selected message unavailable when it disappears from both revisions", async () => {
+  const user = userEvent.setup();
+  const empty = { revision: "v1", messages: [] };
+  const { rerender, container } = render(<SchemaFieldInspector {...schemas} before={empty} after={empty} />);
+  expect(screen.getByRole("status")).toHaveTextContent("Unavailable");
+  const after = { revision: "v2", messages: [
+    { id: "Flags", example: "Defaults", fields: [{ number: 1, name: "flag", type: "bool" }] },
+  ] };
+  rerender(<SchemaFieldInspector {...schemas} before={empty} after={after} />);
+  await user.click(screen.getByRole("button", { name: /flag.*Added/ }));
+  expect(container.querySelector("pre")).toHaveTextContent("{}");
+  rerender(<SchemaFieldInspector {...schemas} />);
+  expect(screen.getByRole("combobox")).toHaveValue("Flags");
+  expect(screen.getByRole("option", { name: "Flags · Unavailable" })).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("Field #1 · Unavailable");
+});

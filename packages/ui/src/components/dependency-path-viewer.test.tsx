@@ -44,3 +44,20 @@ it("opens a search result only once and returns to its row from a root", async (
   expect(screen.queryByText("Back")).toBeNull();
   expect(screen.getByText(/pkg:maven/)).toBeVisible();
 });
+
+it("keeps unresolved nodes identifiable when a partial graph has no route to a root", async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<DependencyPathViewer {...dependencies} initialId={undefined} edges={[]} />);
+  expect(screen.getByRole("button", { name: /gson.*2\.13\.1/ })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("No results")).toBeVisible();
+  rerender(<DependencyPathViewer {...dependencies} initialId="pending" edges={[
+    { id: "unresolved", from: "absent", to: "pending", requested: "1.x" },
+  ]} />);
+  expect(screen.getByText("pending · Reason unknown")).toBeVisible();
+  expect(screen.getByRole("button", { name: "absent" })).toBeDisabled();
+  expect(screen.getByText("→ pending")).toBeVisible();
+  expect(screen.getByText("1.x").parentElement).toHaveTextContent("Selected Reason unknown");
+  await user.type(screen.getByRole("searchbox"), "unlisted");
+  expect(screen.getByText("No results")).toBeVisible();
+  expect(screen.getByRole("button", { name: "absent" })).toBeDisabled();
+});

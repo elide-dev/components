@@ -64,3 +64,14 @@ it("reports invalid or overflowing capture weights without showing a partial tot
   expect(screen.getByRole("status")).toHaveTextContent(profile.labels.unknown);
   expect(screen.queryByText(/Total CPU/)).toBeNull();
 });
+
+it("places equal-weight siblings consistently when samples arrive in reverse order", () => {
+  const samples = ["read", "parse"].map(id => ({ stack: ["main", id], weight: 1 }));
+  const { rerender } = render(<ProfileFlameGraph {...profile} samples={samples} />);
+  const left = screen.getByRole("button", { name: "parse" });
+  expect(left.style.left).toBe("0%");
+  rerender(<ProfileFlameGraph {...profile} samples={[...samples].reverse()} />);
+  expect(left).toBeInTheDocument();
+  expect(left.style.left).toBe("0%");
+  expect(screen.getByRole("button", { name: "read" }).style.left).toBe("50%");
+});

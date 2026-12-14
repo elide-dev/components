@@ -47,3 +47,21 @@ it("steps forward to a deletion and stops at the last change", async () => {
     repository: proposal.candidate.repository, revision: proposal.base, path: "runtime/loader.ts", start: 41, end: 41,
   });
 });
+
+it("shows context once in unified mode and moves focus up without selecting", async () => {
+  const user = userEvent.setup();
+  const onSelect = vi.fn();
+  const file = patch.files[0];
+  const hunk = file.hunks[0];
+  const rows = [...hunk.rows, { context: true, base: { start: 20, end: 20, text: "base-only context" } }];
+  render(<PatchViewer {...patch} files={[{ ...file, hunks: [{ ...hunk, rows }] }]} onSelect={onSelect} />);
+  await user.click(screen.getByText("Context"));
+  expect(screen.getByText(/return ns;/)).toHaveTextContent("L20");
+  expect(screen.getByText(/base-only context/)).toBeVisible();
+  const head = screen.getByRole("button", { name: /Head L18/ });
+  head.focus();
+  await user.keyboard("{ArrowUp}{ArrowUp}");
+  expect(screen.getByRole("button", { name: /Base L18/ })).toHaveFocus();
+  expect(head).toHaveAttribute("aria-pressed", "true");
+  expect(onSelect).not.toHaveBeenCalled();
+});

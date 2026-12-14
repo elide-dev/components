@@ -64,7 +64,7 @@ function aggregate(samples: readonly ProfileSample[], frames: readonly ProfileFr
 }
 
 function rank(a: Branch, b: Branch) {
-  return b.inclusive - a.inclusive || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  return b.inclusive - a.inclusive || a.key.localeCompare(b.key, "en");
 }
 
 function layout(root: Branch) {

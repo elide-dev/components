@@ -67,11 +67,11 @@ export function PatchViewer({ proposal, files, labels, initialRange, observation
     setSelected(range);
     onSelect?.(range);
   }
-  function step(direction: number) {
-    const next = changes[index + direction];
-    if (!next) return;
-    select(next.range);
-    buttons.current.get(locationText(next.range))?.focus();
+  function navigationButton(label: string, target?: ReviewRange) {
+    return <button type="button" className={control} disabled={!target} onClick={target && (() => {
+      select(target);
+      buttons.current.get(locationText(target))?.focus();
+    })}>{label}</button>;
   }
 
   function cell(file: PatchFile, row: PatchRow, side: Side) {
@@ -123,8 +123,8 @@ export function PatchViewer({ proposal, files, labels, initialRange, observation
           aria-pressed={split === (layout === "split")} onClick={() => setSplit(layout === "split")}>{labels[layout]}</button>)}
         <button type="button" className={control} aria-pressed={context} onClick={() => setContext(!context)}>{labels.context}</button>
         <div className="ms-auto flex gap-1">
-          <button type="button" className={control} disabled={index <= 0} onClick={() => step(-1)}>{labels.previous}</button>
-          <button type="button" className={control} disabled={!changes[index + 1]} onClick={() => step(1)}>{labels.next}</button>
+          {navigationButton(labels.previous, changes[index - 1]?.range)}
+          {navigationButton(labels.next, changes[index + 1]?.range)}
         </div>
       </div>
       <div role="status">
