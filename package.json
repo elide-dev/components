@@ -22,6 +22,7 @@
     "apidocs:sample": "bun run --cwd packages/apidocs sample",
     "lint": "turbo run lint",
     "test": "turbo run test",
+    "perf:models": "bash scripts/test-model-port.sh perf",
     "test:coverage-model": "bun packages/ui/scripts/coverage-port/corpus.ts",
     "test:coverage-port": "bash scripts/test-model-port.sh coverage",
     "test:install-port": "bash scripts/test-model-port.sh install",

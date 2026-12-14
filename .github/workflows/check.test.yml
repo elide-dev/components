@@ -114,3 +114,8 @@ jobs:
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}/model-target
         run: bun run test:install-port
+      - name: Smoke test model benchmarks without timing thresholds
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/model-target
+          PERF_ROUNDS: "1"
+        run: bun run perf:models
