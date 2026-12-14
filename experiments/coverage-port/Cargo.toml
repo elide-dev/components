@@ -1,0 +1,21 @@
+[package]
+name = "elide-coverage"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0 OR MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+prost = { version = "0.14", default-features = false, features = ["derive", "std"] }
+
+[build-dependencies]
+prost-build = { version = "0.14", default-features = false }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"
