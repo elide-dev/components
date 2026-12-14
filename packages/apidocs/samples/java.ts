@@ -479,7 +479,7 @@ export const javaSample: Model = {
   module: {
     name: "geo", version: "2.1.0", languages: ["java"],
     doc: doc({ body: [
-      P("A small geometry library: the Java-flavored sample for `@elide/apidocs`."),
+      P("A small geometry library: the Java-flavored sample for `@elide-dev/apidocs`."),
       P("New here? Start with [[guide:getting-started|Getting started]], then read [[guide:concepts|Concepts]]."),
       P("It shows every construct the doclet writes. See `samples/FEATURES.md` for the list."),
     ] }),

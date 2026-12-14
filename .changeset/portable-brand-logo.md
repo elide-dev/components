@@ -1,7 +1,7 @@
 ---
 "@elide-dev/elements": minor
 "@elide-dev/components": minor
-"@elide/tokens": patch
+"@elide-dev/tokens": patch
 ---
 
 Add an opt-in Lit logo with scoped styles, explicit registration, a server-only

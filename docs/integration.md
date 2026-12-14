@@ -203,9 +203,9 @@ Run these checks from the repository root.
 ```sh
 bun run build
 bun run test
-bun run --filter @elide/benchmark preview
+bun run --filter @elide-dev/benchmark preview
 # Run the audit in another terminal with Chrome installed.
-bun run --filter @elide/benchmark audit
+bun run --filter @elide-dev/benchmark audit
 # Run a local cross-browser sweep. CI runs Chromium.
 bun apps/benchmark/node_modules/playwright/cli.js install firefox webkit
 BROWSERS=chromium,firefox,webkit bun --cwd apps/benchmark platform-check.mjs

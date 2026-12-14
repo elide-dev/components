@@ -7,7 +7,7 @@ author.
 
 Legend for source: which mockup element each maps to.
 
-## Tier 0 — Tokens (`@elide/tokens`) · done
+## Tier 0 — Tokens (`@elide-dev/tokens`) · done
 
 Palette (royal purple, muted rose, original magenta, and neutrals), semantic light/dark roles, syntax colors,
 radii, type. See the package README.
@@ -90,7 +90,7 @@ radii, type. See the package README.
 | `CommandPalette` | **done** | Base UI dialog + grouped actions, filtering, keyboard navigation | ⌘K overlay |
 | `MobileNav` | **done** | top bar + `Sheet` drawer + bottom "Search or ask AI" bar | mobile screens |
 | `ThemeProvider` / `useTheme` | **done** | class/`data-theme` on `<html>`, persisted | dark/light toggle |
-| `ElideLogo` | **done** | form: square·full; variant: gradient·mono·blend; format: svg·png·webp·avif; `linked`, `height`, `decorative`, `assetBase` | brand mark; artwork from `@elide/brand` |
+| `ElideLogo` | **done** | form: square·full; variant: gradient·mono·blend; format: svg·png·webp·avif; `linked`, `height`, `decorative`, `assetBase` | brand mark; artwork from `@elide-dev/brand` |
 
 ## Tier 3 — Marketing widgets (from elide.dev)
 
@@ -144,7 +144,7 @@ site is on the catalog.
   `eval`s it; capture with `asciinema rec --headless --window-size 72x12
   --idle-time-limit 1.5 -c ./session.sh out.cast`, drop `timestamp`/`env`
   from the header, and add an `"m"` marker event before each typed command.
-- Icons: **Lucide** via `lucide-react`; `@elide/icons` is planned.
+- Icons: **Lucide** via `lucide-react`; `@elide-dev/icons` is planned.
 - Anything interactive on the Astro docs site is a **React island**; the prose
   shell stays static HTML + token CSS to keep JS minimal.
 

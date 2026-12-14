@@ -1,5 +1,5 @@
 ---
-"@elide/tokens": patch
+"@elide-dev/tokens": patch
 "@elide-dev/components": patch
 ---
 

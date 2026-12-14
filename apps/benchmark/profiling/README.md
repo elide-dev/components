@@ -186,7 +186,7 @@ viewport, CPU throttle, and machine conditions consistent across revisions.
 From the repository root, build the benchmark and its dependencies, then serve it:
 
 ```sh
-bun run build --filter=@elide/benchmark...
+bun run build --filter=@elide-dev/benchmark...
 bun --cwd apps/benchmark --bun run preview --port 4173
 ```
 

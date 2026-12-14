@@ -1,7 +1,7 @@
 /// <reference types="astro/client" />
 
 /** The sites, models, themes and versions apidocs() was given (integration.ts writes this module). */
-declare module "virtual:@elide/apidocs/sites" {
+declare module "virtual:@elide-dev/apidocs/sites" {
   import type { Model } from "../model";
   import type { Theme } from "../theme";
   import type { Version } from "./versions";

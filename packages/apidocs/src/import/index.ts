@@ -1,5 +1,5 @@
 /**
- * The Markdown importer, for programmatic use: `import { importMarkdown } from "@elide/apidocs/import"`. Build time
+ * The Markdown importer, for programmatic use: `import { importMarkdown } from "@elide-dev/apidocs/import"`. Build time
  * only and Node-or-Bun only (readSuite and suiteSite read files); the package's root export stays free of it, and
  * render.js and the client bundle never include it.
  */

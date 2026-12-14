@@ -11,7 +11,7 @@ From the repository root, with Bun and a supported Node version on `PATH`
 
 ```sh
 bun install --frozen-lockfile
-bun run build --filter=@elide/storybook^...
+bun run build --filter=@elide-dev/storybook^...
 bun run storybook
 ```
 

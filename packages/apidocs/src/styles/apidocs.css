@@ -1,5 +1,5 @@
 /*
- * @elide/apidocs page styles. Reads only --apidocs-* custom properties; the
+ * @elide-dev/apidocs page styles. Reads only --apidocs-* custom properties; the
  * values below are the neutral defaults, and a theme's assets/theme.css
  * overrides them. No branding here.
  */

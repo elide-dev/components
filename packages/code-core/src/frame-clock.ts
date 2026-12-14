@@ -92,7 +92,7 @@ export function createFrameClock(source: FrameSource = browser): FrameClock {
 
 // UI inlines code-core, while custom elements load the standalone package.
 // Share a compatible clock per window even when both copies are on one page.
-const key = Symbol.for("@elide/frame-clock/v1");
+const key = Symbol.for("@elide-dev/frame-clock/v1");
 export function getFrameClock(): FrameClock {
   if (typeof window === "undefined") return createFrameClock();
   const host = window as Window & { [key]?: FrameClock };

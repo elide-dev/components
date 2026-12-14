@@ -1,4 +1,4 @@
-import '@elide/tokens/tokens.css';
+import '@elide-dev/tokens/tokens.css';
 import '@elide-dev/elements/define/logo';
 
 document.querySelector('#app')!.innerHTML = `

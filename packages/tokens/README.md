@@ -1,4 +1,4 @@
-# @elide/tokens
+# @elide-dev/tokens
 
 Framework-agnostic design tokens for Elide. No dependencies, no framework — safe
 to consume from any repo (docs site, marketing site, a React app, a Figma
@@ -41,10 +41,10 @@ mirrors the `--eld-motion-*` timing tokens for other consumers.
 
 | Export | Use it for |
 | --- | --- |
-| `@elide/tokens/tokens.css` | Raw CSS custom properties (primitives + semantic light/dark). Import once at the app root. |
-| `@elide/tokens/theme.css` | The above **plus** a Tailwind v4 `@theme` bridge. Use in Tailwind apps. |
-| `@elide/tokens/fonts.css` | Self-hosted variable WOFF2 fonts with Unicode subsets and swap display. |
-| `@elide/tokens` (JS) | Typed token object — `magenta`, `neutral`, `syntax`, `radius`, `font`, `cssVar`… |
+| `@elide-dev/tokens/tokens.css` | Raw CSS custom properties (primitives + semantic light/dark). Import once at the app root. |
+| `@elide-dev/tokens/theme.css` | The above **plus** a Tailwind v4 `@theme` bridge. Use in Tailwind apps. |
+| `@elide-dev/tokens/fonts.css` | Self-hosted variable WOFF2 fonts with Unicode subsets and swap display. |
+| `@elide-dev/tokens` (JS) | Typed token object — `magenta`, `neutral`, `syntax`, `radius`, `font`, `cssVar`… |
 
 ## Consuming
 
@@ -52,9 +52,9 @@ mirrors the `--eld-motion-*` timing tokens for other consumers.
 
 ```css
 /* app/styles/global.css */
-@import "@elide/tokens/fonts.css";
+@import "@elide-dev/tokens/fonts.css";
 @import "tailwindcss";
-@import "@elide/tokens/theme.css";
+@import "@elide-dev/tokens/theme.css";
 ```
 
 Then use `bg-background`, `text-primary`, `rounded-lg`, `font-mono`, etc.
@@ -62,14 +62,14 @@ Then use `bg-background`, `text-primary`, `rounded-lg`, `font-mono`, etc.
 **Plain CSS / no Tailwind:**
 
 ```css
-@import "@elide/tokens/tokens.css";
+@import "@elide-dev/tokens/tokens.css";
 .button { background: var(--primary); color: var(--primary-foreground); }
 ```
 
 **JS/TS:**
 
 ```ts
-import { magenta, syntax } from "@elide/tokens";
+import { magenta, syntax } from "@elide-dev/tokens";
 chart.setSeriesColor(magenta[400]);
 ```
 
@@ -95,7 +95,7 @@ Code Block), so `--code-*` and `--eld-syntax-*` do not change with theme.
 
 ### Arabic text in monospace labels
 
-Import `@elide/tokens/fonts.css` to self-host the variable fonts. JetBrains Mono
+Import `@elide-dev/tokens/fonts.css` to self-host the variable fonts. JetBrains Mono
 remains first in the mono stack. Noto Sans Arabic supplies joined Arabic glyphs
 before the browser reaches generic monospace. Its Arabic WOFF2 subset loads on
 demand (about 166 kB). A Unicode-limited local fallback covers the swap interval

@@ -45,11 +45,11 @@ sequence from install replay to portable component behavior and shared drawing.
 │  @elide-dev/components       composites (AppNav, Sidebar, CodeBlock, …)   │  React/Preact
 │                  primitives  (Button, Dialog, Combobox, …)    │
 ├─────────────────────────────────────────────────────────────┤
-│  @elide/icons    Lucide (react re-exports + raw SVG)          │  framework-agnostic
+│  @elide-dev/icons    Lucide (react re-exports + raw SVG)          │  framework-agnostic
 ├─────────────────────────────────────────────────────────────┤
-│  @elide/brand    logo geometry · svg/png/webp/avif renditions │  framework-agnostic
+│  @elide-dev/brand    logo geometry · svg/png/webp/avif renditions │  framework-agnostic
 ├─────────────────────────────────────────────────────────────┤
-│  @elide/tokens   CSS vars · Tailwind theme · typed JS object  │  framework-agnostic
+│  @elide-dev/tokens   CSS vars · Tailwind theme · typed JS object  │  framework-agnostic
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -92,14 +92,14 @@ bunx shadcn@latest add dialog popover command tabs tooltip
 
 We then (a) point shadcn's `components.json` at `@elide-dev/components` and our Tailwind
 config, and (b) re-theme the generated files by deleting shadcn's default color
-vars and letting them inherit from `@elide/tokens`. Leaf/presentational pieces
+vars and letting them inherit from `@elide-dev/tokens`. Leaf/presentational pieces
 that shadcn doesn't own (Callout, CodeBlock, StatStrip, ApiMethod, the docs
 composites) are authored by hand in the same CVA + tokens style — see
 `packages/ui/src/components/{button,badge,callout}.tsx` for the established
 pattern.
 
 **Styling:** Tailwind v4, with the theme bridged from tokens
-(`@elide/tokens/theme.css`). Component internals use utility classes; every color
+(`@elide-dev/tokens/theme.css`). Component internals use utility classes; every color
 / radius / font resolves to a token `var()`, so dark mode is a class toggle and
 consumers can retheme by overriding tokens only.
 Shared rules in `@elide-dev/components/platform.css` provide intrinsic/container layouts,
@@ -151,10 +151,10 @@ components/
 ├─ ARCHITECTURE.md
 ├─ COMPONENTS.md
 ├─ packages/
-│  ├─ tokens/              # @elide/tokens  (done)
-│  ├─ brand/               # @elide/brand   (done)
+│  ├─ tokens/              # @elide-dev/tokens  (done)
+│  ├─ brand/               # @elide-dev/brand   (done)
 │  ├─ ui/                  # @elide-dev/components      (exemplars landed)
-│  └─ icons/               # @elide/icons   (planned)
+│  └─ icons/               # @elide-dev/icons   (planned)
 └─ apps/
    ├─ storybook/           # catalog + browser interaction/a11y tests
    ├─ benchmark/           # prerendered production consumers + platform checks

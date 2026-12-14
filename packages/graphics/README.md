@@ -5,7 +5,7 @@ at the supplied public URL. Pass the resulting map to the static or Astro apidoc
 theme. Missing entries use the theme default. No browser dependencies ship to readers.
 
 ```ts
-import { renderCards } from '@elide/graphics';
+import { renderCards } from '@elide-dev/graphics';
 
 const socialImages = await renderCards({
   index: { kind: 'Guide', title: 'Getting started' },

@@ -1,4 +1,4 @@
-# @elide/apidocs
+# @elide-dev/apidocs
 
 Static API reference pages, as HTML and Markdown, from the `apidocs/1` model that Elide's Javadoc doclet and Dokka
 plugin write. Pages are prerendered with Preact. They work from `file://`, from any path prefix and inside a
@@ -113,7 +113,7 @@ deleting anything. Diagnostics go to stderr as `<src>/<file>:<line>: message` (`
 message). The exit status is 1 when there is an error (nothing is written), 2 for bad arguments, and 0 otherwise,
 with one JSON line of counts on stdout.
 
-For programmatic use, `@elide/apidocs/import` exports `importMarkdown(files, options)`, `readSuite(dir)`,
+For programmatic use, `@elide-dev/apidocs/import` exports `importMarkdown(files, options)`, `readSuite(dir)`,
 `suiteSite(dir, options)`, `guidesModel(result, module)` and `formatDiagnostic`. The root export, `render.js` and the
 client bundle do not include the importer.
 
@@ -210,13 +210,13 @@ A theme is JSON:
 
 The stylesheet reads only `--apidocs-*` custom properties; `tokens` sets them without the prefix (see the top of
 `src/styles/apidocs.css` for the names). `extends` picks a preset. `neutral` is the default and is unbranded.
-`elide` maps the tokens to `@elide/tokens` and takes its logo from `@elide/brand`. A theme can also set `logo`
+`elide` maps the tokens to `@elide-dev/tokens` and takes its logo from `@elide-dev/brand`. A theme can also set `logo`
 (SVG markup for light and dark), `brand` (the words beside the logo, such as "API Docs" when the logo already names
 the product; `productName` by default), `sourceLinks` (`false` withholds every source link, as for private code, while
 keeping `sourceLink`'s template for a host that renders per reader), `favicon`, `fonts` and `footer`. Set `footer` to `false` to omit the footer.
 
 Colors are written as `oklch()`: the neutral defaults, converted exactly from their former hex values, and the Elide
-preset's, converted from `@elide/tokens` when the preset loads (`src/color.ts`; each is the same 8-bit color). A theme
+preset's, converted from `@elide-dev/tokens` when the preset loads (`src/color.ts`; each is the same 8-bit color). A theme
 may use any CSS color. There is one set of tokens for both color schemes: a color with a different dark value is
 `light-dark(light, dark)`, in the stylesheet's defaults and in a theme's CSS alike, and the root's `color-scheme`
 picks one (`light dark` from the reader's system, or `light` or `dark` when the theme switch pins it with
@@ -315,7 +315,7 @@ the script every row is a stop of its own.
 
 ## Astro
 
-`@elide/apidocs/astro` serves the same pages from an Astro app (Astro 7), rendered on request or from models the app
+`@elide-dev/apidocs/astro` serves the same pages from an Astro app (Astro 7), rendered on request or from models the app
 has when it builds, with the same components and stylesheet.
 
 Use the static renderer for output that must work anywhere: a `-javadoc.jar`, `file://`, any static host. Use the
@@ -340,8 +340,8 @@ form.
 
 ### The contract
 
-From `@elide/apidocs/astro` (`.astro` files and TypeScript; plain code outside Astro's Vite pipeline imports the
-same functions from `@elide/apidocs/astro/helpers`):
+From `@elide-dev/apidocs/astro` (`.astro` files and TypeScript; plain code outside Astro's Vite pipeline imports the
+same functions from `@elide-dev/apidocs/astro/helpers`):
 
 - `resolvePage(model, path, theme?)`: what `path` (relative to the base, no leading slash) is.
   `{ kind: "page", page }`, `{ kind: "markdown", page }`, `{ kind: "file", name }`, `{ kind: "redirect", to }` or
@@ -363,7 +363,7 @@ same functions from `@elide/apidocs/astro/helpers`):
 - `<VersionSelect versions current path />` and `<VersionNotice versions current path />`: a version menu for the top
   bar and a "not the latest release" line, each a fixed box (see "Server islands"). A `Version` is
   `{ id, label?, base, channel?: "release" | "prerelease" | "development", latest? }`.
-- `apidocs(options)`, from `@elide/apidocs/astro/integration` in `astro.config`: routes for sites whose models the app
+- `apidocs(options)`, from `@elide-dev/apidocs/astro/integration` in `astro.config`: routes for sites whose models the app
   has at build time.
 - `assertBase(base)`: throws for a base that is not an absolute path with a single leading `/` and a trailing `/`.
 
@@ -383,7 +383,7 @@ The models live in storage; the app's own catch-all route does what `apidocs()` 
 ```astro
 ---
 // src/pages/api/[version]/[...path].astro
-import { ApidocsPage, assertBase, linkHeader, notFound, prefersMarkdown, renderText, resolvePage } from "@elide/apidocs/astro";
+import { ApidocsPage, assertBase, linkHeader, notFound, prefersMarkdown, renderText, resolvePage } from "@elide-dev/apidocs/astro";
 import { loadModel } from "../../../models"; // the app's: api.json from R2, parsed once per version and kept
 
 const { version } = Astro.params;
@@ -412,7 +412,7 @@ Astro.response.headers.set("link", linkHeader(base, resolved.page));
 ```js
 // astro.config.mjs
 import cloudflare from "@astrojs/cloudflare";
-import { apidocs } from "@elide/apidocs/astro/integration";
+import { apidocs } from "@elide-dev/apidocs/astro/integration";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
@@ -443,7 +443,7 @@ something newer. The pattern, as the integration uses it:
 ```astro
 ---
 // VersionIsland.astro, the app's own: reads the newest versions.json on each request.
-import { VersionSelect } from "@elide/apidocs/astro";
+import { VersionSelect } from "@elide-dev/apidocs/astro";
 const { current, path } = Astro.props;
 const versions = await loadVersionsFromR2(); // the app's
 Astro.response.headers.set("cache-control", "public, max-age=60, stale-while-revalidate=600");
@@ -577,7 +577,7 @@ uses the experimental web platform flag to invoke the real browser API.
 
 ## Doclet renderer and catalog
 
-Build with `bun run build --filter=@elide/apidocs` from the repository root.
+Build with `bun run build --filter=@elide-dev/apidocs` from the repository root.
 The distribution incorporates the [Doclet renderer patches](https://github.com/elide-dev/doclet/blob/729f2ab20d27af4a0e70a66bf43d81c4725a63bd/scripts/update-renderer)
 and its catalog. A downstream checkout adopting this distribution should copy
 `dist/{render.js,runner.mjs,apidocs-1.schema.json,assets,social}` together and
@@ -644,7 +644,7 @@ links. Pass the list to `SymbolOutline`, a row to `ApiSymbolDetails`, or group
 lists by version for `ApiChangeViewer`.
 
 ```ts
-import { docletSymbols } from "@elide/apidocs";
+import { docletSymbols } from "@elide-dev/apidocs";
 
 const versions = [
   { id: "v1", label: "1.0", symbols: docletSymbols(before, "core", "v1/api/core/") },

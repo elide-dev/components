@@ -1,5 +1,5 @@
 {
-  "name": "@elide/elements-consumer",
+  "name": "@elide-dev/elements-consumer",
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0 OR MIT",
@@ -21,9 +21,9 @@
   },
   "dependencies": {
     "@elide-dev/elements": "workspace:*",
-    "@elide/islands": "workspace:*",
+    "@elide-dev/islands": "workspace:*",
     "@elide-dev/components": "workspace:*",
-    "@elide/tokens": "workspace:*",
+    "@elide-dev/tokens": "workspace:*",
     "@lit-labs/ssr-client": "1.1.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

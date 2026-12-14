@@ -4,7 +4,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { guidesModel, importMarkdown, readSuite } from "@elide/apidocs/import";
+import { guidesModel, importMarkdown, readSuite } from "@elide-dev/apidocs/import";
 
 const app = fileURLToPath(new URL("..", import.meta.url));
 const suite = resolve(app, "../../packages/apidocs/samples/guides");

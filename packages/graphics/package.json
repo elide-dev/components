@@ -1,5 +1,5 @@
 {
-  "name": "@elide/graphics",
+  "name": "@elide-dev/graphics",
   "private": true,
   "license": "Apache-2.0 OR MIT",
   "version": "0.1.0",
@@ -11,7 +11,7 @@
     "test": "node test.mjs"
   },
   "dependencies": {
-    "@elide/tokens": "workspace:*",
+    "@elide-dev/tokens": "workspace:*",
     "@elide-dev/components": "workspace:*",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",

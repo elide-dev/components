@@ -4,7 +4,7 @@
  * binding, so editing that file changes the menu on pages that are already cached. A real app reads its
  * versions.json from R2 the same way.
  */
-import type { Version } from "@elide/apidocs/astro/helpers";
+import type { Version } from "@elide-dev/apidocs/astro/helpers";
 import initial from "../public/versions.json";
 
 export const versions: Version[] = initial as Version[];

@@ -10,9 +10,9 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { samples } from "@elide/apidocs/samples";
-import { render } from "@elide/apidocs";
-import { mapUrl } from "@elide/apidocs/astro/helpers";
+import { samples } from "@elide-dev/apidocs/samples";
+import { render } from "@elide-dev/apidocs";
+import { mapUrl } from "@elide-dev/apidocs/astro/helpers";
 import { type Browser, type BrowserContextOptions, chromium, type Page } from "playwright";
 
 const app = fileURLToPath(new URL("..", import.meta.url));

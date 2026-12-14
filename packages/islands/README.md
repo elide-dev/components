@@ -1,9 +1,9 @@
 # Isolated mounts
 
-Build with `bun run build --filter=@elide/islands`. Use the core from any renderer.
+Build with `bun run build --filter=@elide-dev/islands`. Use the core from any renderer.
 
 ```ts
-import { createIsland, supportsScopedRegistry } from '@elide/islands';
+import { createIsland, supportsScopedRegistry } from '@elide-dev/islands';
 import { defineLogo } from '@elide-dev/elements/logo';
 
 if (supportsScopedRegistry()) {
@@ -20,7 +20,7 @@ Supply same-document constructed stylesheets in sheets. Include token CSS for
 the local theme and any compiled utilities the renderer uses.
 
 ```tsx
-import { createReactIsland, ScopedElement } from '@elide/islands/react';
+import { createReactIsland, ScopedElement } from '@elide-dev/islands/react';
 import { IslandContext } from '@elide-dev/components';
 
 const app = createReactIsland(host, { define: [defineLogo] });

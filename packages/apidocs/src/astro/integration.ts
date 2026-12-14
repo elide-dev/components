@@ -35,14 +35,14 @@ export interface ApidocsOptions {
   versions?: string;
 }
 
-const VIRTUAL = "virtual:@elide/apidocs/sites";
+const VIRTUAL = "virtual:@elide-dev/apidocs/sites";
 const PREACT = ["preact", "preact/hooks", "preact/jsx-runtime", "preact/jsx-dev-runtime", "preact/devtools"];
 
 export function apidocs(options: ApidocsOptions = {}): AstroIntegration {
   const sites = options.sites ?? [];
   for (const site of sites) assertBase(site.base);
   return {
-    name: "@elide/apidocs",
+    name: "@elide-dev/apidocs",
     hooks: {
       "astro:config:setup": ({ config, updateConfig, injectRoute, logger }) => {
         const root = fileURLToPath(config.root);

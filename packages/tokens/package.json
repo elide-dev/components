@@ -1,5 +1,5 @@
 {
-  "name": "@elide/tokens",
+  "name": "@elide-dev/tokens",
   "version": "0.2.0",
   "description": "Framework-agnostic design tokens for Elide — CSS custom properties, a Tailwind v4 theme, and a typed JS/TS object. No framework dependency; safe to consume from any repo.",
   "license": "Apache-2.0 OR MIT",

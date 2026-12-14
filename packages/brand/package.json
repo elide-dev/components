@@ -1,5 +1,5 @@
 {
-  "name": "@elide/brand",
+  "name": "@elide-dev/brand",
   "version": "0.2.0",
   "description": "Elide's brand artwork — logo geometry, generated SVG, and png/webp/avif renditions. No framework dependency; safe to consume from any repo.",
   "license": "Apache-2.0 OR MIT",

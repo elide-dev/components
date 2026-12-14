@@ -53,7 +53,7 @@ jobs:
           path: apps/storybook/storybook-static
       - name: "Build: Storybook static site"
         if: inputs.storybook-artifact == ''
-        # Root `build-storybook` runs `turbo run build --filter=@elide/storybook`,
+        # Root `build-storybook` runs `turbo run build --filter=@elide-dev/storybook`,
         # which builds the tokens + ui deps first, then the Storybook site into
         # apps/storybook/storybook-static.
         run: bun run build-storybook

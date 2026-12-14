@@ -1,5 +1,5 @@
 {
-  "name": "@elide/components-monorepo",
+  "name": "@elide-dev/components-monorepo",
   "private": true,
   "license": "Apache-2.0 OR MIT",
   "version": "0.0.0",
@@ -12,7 +12,7 @@
   "scripts": {
     "build": "turbo run build",
     "build:cdn": "turbo run build --filter=@elide-dev/components --filter=@elide-dev/elements && bun scripts/build-cdn.ts",
-    "perf": "turbo run build --filter=@elide/benchmark && bun run --cwd apps/benchmark perf",
+    "perf": "turbo run build --filter=@elide-dev/benchmark && bun run --cwd apps/benchmark perf",
     "dev": "turbo run dev",
     "apidocs:astro:dev": "bun run --cwd apps/apidocs-astro dev",
     "apidocs:astro:build": "bun run --cwd apps/apidocs-astro build",
@@ -35,24 +35,25 @@
     "test:install-port": "bash scripts/test-model-port.sh install",
     "surfaces": "bun scripts/surfaces/compare.ts",
     "surfaces:native": "bun scripts/surfaces/native.ts",
-    "test:preact": "turbo run test --filter=@elide/preact",
-    "storybook": "bun run --filter @elide/storybook dev",
+    "test:preact": "turbo run test --filter=@elide-dev/preact",
+    "storybook": "bun run --filter @elide-dev/storybook dev",
     "storybook:review": "ELIDE_STORYBOOK_REVIEW=1 bun run --cwd apps/storybook dev --host 127.0.0.1",
-    "build-storybook": "turbo run build --filter=@elide/storybook",
+    "build-storybook": "turbo run build --filter=@elide-dev/storybook",
     "chromatic": "chromatic",
     "changeset": "changeset",
     "doctor": "npx react-doctor@latest",
     "release:dry": "bun run build:cdn && node scripts/publish-npm.mjs --dry-run",
-    "test:elements": "turbo run test --filter=@elide-dev/elements --filter=@elide/elements-consumer",
+    "test:elements": "turbo run test --filter=@elide-dev/elements --filter=@elide-dev/elements-consumer",
     "proto:generate": "packages/ui/node_modules/.bin/buf generate",
     "proto:check": "bash scripts/check-proto.sh"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
+    "@typescript/typescript6": "^6.0.2",
     "pkg-pr-new": "0.0.95",
+    "publint": "0.3.25",
     "turbo": "^2.11.14",
-    "typescript": "^7.0.2",
-    "@typescript/typescript6": "^6.0.2"
+    "typescript": "^7.0.2"
   },
   "overrides": {
     "glob@13": "14.0.4",

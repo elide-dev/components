@@ -1,5 +1,5 @@
 /**
- * @elide/apidocs/astro: apidocs pages in an Astro app, rendered on request or at build time with the same
+ * @elide-dev/apidocs/astro: apidocs pages in an Astro app, rendered on request or at build time with the same
  * components as the static renderer. See the README's "Astro" section.
  */
 export { default as ApidocsPage } from "./ApidocsPage.astro";

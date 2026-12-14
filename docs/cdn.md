@@ -61,8 +61,8 @@ same signed archives with provenance, in dependency order.
 Brand and tokens are private build inputs. They have no npm or preview
 publishing job. The standalone CDN modules remain available. Apps, API docs,
 graphics and islands also remain private.
-Run `bun run release:dry` and `bash scripts/check-npm.sh` to validate npm metadata
-and test an isolated npm installation before release.
+Run `bun run release:dry` and `bash scripts/check-npm.sh` to lint the packed
+archives with publint, check for private imports and test an isolated npm installation before release.
 
 Merging the release PR authorizes direct publication. There is no staged
 approval. The GitHub `npm` environment only permits deployments from `main`.

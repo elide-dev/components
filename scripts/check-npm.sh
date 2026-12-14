@@ -2,6 +2,14 @@
 # Exercise the exact archives in a consumer with no workspace links.
 set -euo pipefail
 archives=("$PWD"/dist/cdn/{code-core,elements,ui}.tgz)
+for archive in "${archives[@]}"; do
+  node_modules/.bin/publint --strict "$archive"
+  # Check compiled imports, declarations and CSS as well as package.json.
+  if tar -xOf "$archive" | grep -aE '@elide/|@elide-dev/(brand|tokens)\b' >/dev/null; then
+    echo "Private or obsolete package reference in $archive" >&2
+    exit 1
+  fi
+done
 consumer=$(mktemp -d)
 trap 'rm -r "$consumer"' EXIT
 cd "$consumer"

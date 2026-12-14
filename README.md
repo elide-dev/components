@@ -45,7 +45,7 @@ from this repository, use mise and Bun.
 ```sh
 mise install
 bun install --frozen-lockfile
-bun run build --filter=@elide/storybook^...
+bun run build --filter=@elide-dev/storybook^...
 bun run storybook
 ```
 
@@ -166,12 +166,12 @@ import "@elide-dev/elements/define/copy-command";
 
 Embedding a demo in a page that already has its own component library?
 The `define/` entry points register tags for the whole document. For a local
-registration, give [`@elide/islands`](./packages/islands/README.md) the definition
+registration, give [`@elide-dev/islands`](./packages/islands/README.md) the definition
 function instead. Each island gets a shadow root, a registry, and a portal target.
 
 ```ts
 import { defineCopyCommand } from "@elide-dev/elements/copy-command";
-import { createIsland, supportsScopedRegistry } from "@elide/islands";
+import { createIsland, supportsScopedRegistry } from "@elide-dev/islands";
 
 export function mountExample(host: HTMLElement) {
   if (!supportsScopedRegistry()) {
@@ -226,7 +226,7 @@ Try this with the [component discovery skill](./.agents/skills/elide-components/
 
 [`AiActions`](./packages/ui/src/stories/AiActions.stories.tsx) adds **Copy as Markdown**
 and optional links to Claude, ChatGPT, or another destination you choose.
-[`@elide/apidocs`](./packages/apidocs/README.md) generates HTML and Markdown
+[`@elide-dev/apidocs`](./packages/apidocs/README.md) generates HTML and Markdown
 from the same API model, along with `llms.txt`, `llms-full.txt`, and `api.json`.
 
 For browser agents, opt in with `webMcp: true` on the documentation theme.
@@ -237,7 +237,7 @@ and Markdown work with the feature off.
 
 ## Social cards
 
-[`@elide/graphics`](./packages/graphics/README.md) renders 1200 × 630 Open Graph
+[`@elide-dev/graphics`](./packages/graphics/README.md) renders 1200 × 630 Open Graph
 images at build time. React lays out the card, Shiki highlights the example,
 and Playwright captures it in Chromium. The static and Astro API docs renderers
 use the resulting map to set each page’s preview.
@@ -253,7 +253,7 @@ Follow the [build and Chromium setup](./CONTRIBUTING.md#setup). Serve
 `public/cards` at the supplied URL and pass `theme` to the docs renderer.
 
 ```ts
-import { renderCards } from "@elide/graphics";
+import { renderCards } from "@elide-dev/graphics";
 
 const socialImages = await renderCards({
   "guides/hello": {

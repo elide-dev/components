@@ -1,5 +1,5 @@
 {
-  "name": "@elide/storybook",
+  "name": "@elide-dev/storybook",
   "private": true,
   "license": "Apache-2.0 OR MIT",
   "version": "0.0.0",
@@ -15,7 +15,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@elide/tokens": "workspace:*",
+    "@elide-dev/tokens": "workspace:*",
     "@elide-dev/components": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

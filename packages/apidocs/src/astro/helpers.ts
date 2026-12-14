@@ -1,5 +1,5 @@
 /**
- * @elide/apidocs/astro/helpers: everything in @elide/apidocs/astro except the Astro components and the
+ * @elide-dev/apidocs/astro/helpers: everything in @elide-dev/apidocs/astro except the Astro components and the
  * integration, for code that runs outside Astro's Vite pipeline (tests, scripts, a Worker's own router).
  */
 export { renderPage, type PageParts, type RenderOptions } from "./render";

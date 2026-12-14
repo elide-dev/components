@@ -4,6 +4,9 @@
   "description": "Elide native Web Components, built with Lit and shared brand geometry.",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "sideEffects": [
     "./dist/define/*.js",
     "**/*.css"
@@ -84,8 +87,8 @@
   },
   "devDependencies": {
     "typescript": "^7.0.2",
-    "@elide/tokens": "workspace:*",
-    "@elide/brand": "workspace:*"
+    "@elide-dev/tokens": "workspace:*",
+    "@elide-dev/brand": "workspace:*"
   },
   "repository": {
     "type": "git",

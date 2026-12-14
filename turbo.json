@@ -22,44 +22,44 @@
       ],
       "cache": false
     },
-    "@elide/storybook#build": {
+    "@elide-dev/storybook#build": {
       "env": ["ELIDE_STORYBOOK_REFS", "GITHUB_SHA"],
       "dependsOn": ["^build"],
       "outputs": ["storybook-static/**"],
       "passThroughEnv": ["CODECOV_TOKEN", "GITHUB_*"]
     },
-    "@elide/storybook#lint": {
+    "@elide-dev/storybook#lint": {
       "dependsOn": ["^build"]
     },
-    "@elide/benchmark#test": {
+    "@elide-dev/benchmark#test": {
       "dependsOn": [
         "build"
       ],
       "cache": false
     },
-    "@elide/benchmark#lint": {
+    "@elide-dev/benchmark#lint": {
       "dependsOn": [
         "^build"
       ]
     },
-    "@elide/apidocs-astro#build": {
+    "@elide-dev/apidocs-astro#build": {
       "dependsOn": ["^build"],
       "outputs": [".cloudflare/output/**"]
     },
-    "@elide/apidocs#build": {
+    "@elide-dev/apidocs#build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
-    "@elide/apidocs#lint": {
+    "@elide-dev/apidocs#lint": {
       "dependsOn": ["^build"]
     },
-    "@elide/apidocs#test": {
+    "@elide-dev/apidocs#test": {
       "dependsOn": ["build"],
       "cache": false,
       "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"]
     },
-    "@elide/graphics#test": { "dependsOn": ["build"], "cache": false, "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"] },
-    "@elide/graphics#lint": { "dependsOn": ["^build"] },
+    "@elide-dev/graphics#test": { "dependsOn": ["build"], "cache": false, "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"] },
+    "@elide-dev/graphics#lint": { "dependsOn": ["^build"] },
     "@elide-dev/elements#test": {
       "dependsOn": ["build"],
       "cache": false
@@ -67,23 +67,23 @@
     "@elide-dev/elements#lint": {
       "dependsOn": ["build"]
     },
-    "@elide/elements-consumer#test": {
+    "@elide-dev/elements-consumer#test": {
       "dependsOn": ["build", "lint"],
       "cache": false
     },
-    "@elide/elements-consumer#lint": {
+    "@elide-dev/elements-consumer#lint": {
       "dependsOn": ["^build"]
     },
-    "@elide/preact#test": {
+    "@elide-dev/preact#test": {
       "dependsOn": ["build", "lint"],
       "cache": false
     },
-    "@elide/preact#build": {
+    "@elide-dev/preact#build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/benchmark/src/**"],
       "outputs": ["dist/**"]
     },
-    "@elide/preact#lint": {
+    "@elide-dev/preact#lint": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/benchmark/src/**"]
     }

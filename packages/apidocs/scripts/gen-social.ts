@@ -1,6 +1,6 @@
 /**
  * Generates the presets' link-preview images, at 1200 by 630 as Open Graph expects:
- * - artwork/social-elide.png: the dark lockup from @elide/brand, centered on the Elide preset's dark surface;
+ * - artwork/social-elide.png: the dark lockup from @elide-dev/brand, centered on the Elide preset's dark surface;
  * - artwork/social-neutral.png: the neutral preset's favicon mark, unbranded, on its light page color.
  * Committed, so builds need no image tooling; run it again when the artwork changes.
  *
@@ -9,12 +9,12 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { neutral } from "@elide/tokens";
+import { neutral } from "@elide-dev/tokens";
 import { neutral as neutralTheme } from "../src/theme";
 import sharp from "sharp";
 
 const require = createRequire(import.meta.url);
-const lockup = readFileSync(require.resolve("@elide/brand/assets/svg/elide-full-blend-dark.svg"), "utf8");
+const lockup = readFileSync(require.resolve("@elide-dev/brand/assets/svg/elide-full-blend-dark.svg"), "utf8");
 const [, , w, h] = /viewBox="([\d.\s]+)"/.exec(lockup)![1]!.trim().split(/\s+/).map(Number) as [number, number, number, number];
 const WIDTH = 1200;
 const HEIGHT = 630;

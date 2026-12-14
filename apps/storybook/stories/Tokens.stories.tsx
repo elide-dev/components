@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { tokens } from "@elide/tokens";
+import { tokens } from "@elide-dev/tokens";
 import { CopyButton } from "../../../packages/ui/src/components/copy-button";
 import { Button } from "../../../packages/ui/src/components/button";
 import { releaseFocus } from "../../../packages/ui/src/stories/fixtures/focus";
@@ -18,7 +18,7 @@ function Sheet({ title, children }: { title: string; children: ReactNode }) {
       <header className="border-b border-border pb-5">
         <div className="mb-2 flex items-center gap-2 font-mono text-xs text-primary-emphasis">
           <span className="size-3 rounded-sm [background:var(--eld-gradient-brand)]" />
-          @elide/tokens
+          @elide-dev/tokens
         </div>
         <h1 className="font-display text-3xl font-semibold tracking-tight">{title}</h1>
       </header>

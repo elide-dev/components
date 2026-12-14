@@ -127,7 +127,7 @@ function shell(): string {
   iframe{border:0;background:#fff;box-shadow:0 2px 16px rgb(0 0 0/.18);height:100%;width:100%;transition:width .15s}
 </style></head><body>
 <div class="bar">
-  <strong>@elide/apidocs dev</strong>
+  <strong>@elide-dev/apidocs dev</strong>
   <label>Model <select id="model">${models.map(m => `<option value="${m}">${label(m)}</option>`).join("")}</select></label>
   <label>Theme <select id="preset"><option value="neutral">neutral (default)</option><option value="elide">elide</option></select></label>
   <label>Sites <select id="suites"><option value="0">none</option><option value="1">1</option><option value="3">3</option><option value="5">5</option></select></label>
@@ -250,5 +250,5 @@ const server = await createServer({
   }],
 });
 await server.listen();
-console.log(`\n  @elide/apidocs dev server: http://${host}:${port}/`);
+console.log(`\n  @elide-dev/apidocs dev server: http://${host}:${port}/`);
 console.log(`  pages: http://${host}:${port}/site/java/neutral/index.html${modelPath ? ` (model: /site/model/elide/index.html)` : ""}\n`);

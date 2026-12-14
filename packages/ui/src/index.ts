@@ -165,6 +165,7 @@ export { UsageReport, type UsageReportProps, type UsagePeriod } from "./componen
 
 // --- API and source navigation ---
 export { ApiSymbolDetails, type ApiSymbol, type ApiSymbolDetailsProps } from "./components/api-symbol-details";
+export type { ExplorerLabels } from "./lib/explorer";
 export { SymbolOutline, type SymbolOutlineProps } from "./components/symbol-outline";
 export { ApiChangeViewer, type ApiChangeViewerProps } from "./components/api-change-viewer";
 export { BuildArtifactBrowser, type ArtifactBuild, type BuildArtifactBrowserProps } from "./components/build-artifact-browser";

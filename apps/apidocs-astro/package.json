@@ -1,10 +1,10 @@
 {
-  "name": "@elide/apidocs-astro",
+  "name": "@elide-dev/apidocs-astro",
   "private": true,
   "license": "Apache-2.0 OR MIT",
   "version": "0.0.0",
   "type": "module",
-  "description": "Sample Astro app for @elide/apidocs/astro: the Java and Kotlin sample models in two fake versions, with server islands and the client router.",
+  "description": "Sample Astro app for @elide-dev/apidocs/astro: the Java and Kotlin sample models in two fake versions, with server islands and the client router.",
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 5190",
     "build": "astro build",
@@ -15,7 +15,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",
     "@astrojs/preact": "6.1.7",
-    "@elide/apidocs": "workspace:*",
+    "@elide-dev/apidocs": "workspace:*",
     "astro": "7.5.1",
     "preact": "^11.3.0"
   },

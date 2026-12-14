@@ -309,7 +309,7 @@ export const kotlinSample: Model = {
   module: {
     name: "kgeo", version: "2.1.0", languages: ["kotlin"],
     doc: doc({ body: [
-      P("A small Kotlin geometry library: the Kotlin-flavored sample for `@elide/apidocs`."),
+      P("A small Kotlin geometry library: the Kotlin-flavored sample for `@elide-dev/apidocs`."),
       P("Start with [[guide:getting-started|Getting started]]."),
       P("It shows what the Dokka plugin writes. See `samples/FEATURES.md` for the list."),
     ] }),

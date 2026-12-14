@@ -1,7 +1,7 @@
 import React from 'react';
 import { flushSync, createPortal } from 'react-dom';
 import { defineLogo } from '@elide-dev/elements/logo';
-import { createReactIsland, ScopedElement } from '@elide/islands/react';
+import { createReactIsland, ScopedElement } from '@elide-dev/islands/react';
 import { IslandContext } from '@elide-dev/components/components/island-context';
 import { ThemeProvider } from '@elide-dev/components/components/theme-provider';
 
@@ -25,7 +25,7 @@ export function mount(theme) {
 }
 
 import { defineCopyCommand } from '@elide-dev/elements/copy-command';
-import { createIsland } from '@elide/islands';
+import { createIsland } from '@elide-dev/islands';
 
 export function installCommand() {
   const island = createIsland(document.body, { define: [defineCopyCommand] });

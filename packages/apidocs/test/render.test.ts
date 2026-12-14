@@ -115,7 +115,7 @@ describe("render", () => {
     expect(site["assets/fonts/jetbrains-mono-latin-wght-normal.woff2"]).toEqual({ asset: "fonts/jetbrains-mono-latin-wght-normal.woff2" });
     // Prose and headings use the reader's system fonts: no other font file ships.
     expect(Object.keys(site).filter(f => f.startsWith("assets/fonts/")).sort()).toEqual(["assets/fonts/jetbrains-mono-latin-wght-italic.woff2", "assets/fonts/jetbrains-mono-latin-wght-normal.woff2"]);
-    // @elide/tokens' purple[700], #6d28d9, written as oklch(), with its dark value: one token for both schemes.
+    // @elide-dev/tokens' purple[700], #6d28d9, written as oklch(), with its dark value: one token for both schemes.
     // An outlined site's theme is the end of apidocs.css.
     const theme = (render(samples.java, { extends: "elide" }, { compact: true })["assets/apidocs.css"] as { append: string }).append;
     expect(theme).toContain("--apidocs-accent:light-dark(oklch(49.067% 0.24123 292.581),oklch(81.116% 0.10129 293.571));");
@@ -267,7 +267,7 @@ describe("agent readiness", () => {
     expect(render(samples.java, { baseUrl: base, lastModified: "yesterday" })["sitemap.xml"]).not.toContain("lastmod");
   });
   test("llms.txt says when to use the reference: the theme's text, or a sentence from the module's", () => {
-    expect(elide["llms.txt"]).toContain("## When to use this\n\nUse this API reference when you write, read or review code that uses geo 2.1.0. A small geometry library: the Java-flavored sample for @elide/apidocs.");
+    expect(elide["llms.txt"]).toContain("## When to use this\n\nUse this API reference when you write, read or review code that uses geo 2.1.0. A small geometry library: the Java-flavored sample for @elide-dev/apidocs.");
     expect(render(samples.java, { whenToUse: "Read the guides first." })["llms.txt"]).toContain("## When to use this\n\nRead the guides first.");
   });
   test("Markdown twins open with frontmatter; llms-full.txt joins them without it", () => {
