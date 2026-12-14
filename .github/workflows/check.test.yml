@@ -83,6 +83,36 @@ jobs:
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
 
+  desktop:
+    name: "Desktop (Xvfb)"
+    timeout-minutes: 3
+    runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+    steps:
+      - name: "Setup: Harden Runner"
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: "Setup: Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Setup: Workspace"
+        uses: ./.github/actions/setup-workspace
+        with:
+          cache-scope: desktop
+          turbo-cache: "false"
+      - name: Install X11 keyboard support for winit
+        run: |
+          # Prefer the runner's package index. Refresh only if missing or stale.
+          install_xkb() {
+            sudo apt-get install -y --no-install-recommends libxkbcommon-x11-0
+          }
+          install_xkb || { sudo apt-get update -qq && install_xkb; }
+      - name: Check native input, idle CPU and screen pixels
+        run: bun run test:desktop
+
   model-port:
     name: "Surface models (Rust + Wasm)"
     runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
