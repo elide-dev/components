@@ -1,0 +1,55 @@
+{
+  "compiler": {
+    "version": 1, "reportId": "compiler",
+    "files": [
+      { "path": "parser.ts", "covered": 96, "total": 100 },
+      { "path": "resolve.ts", "covered": 63, "total": 75 },
+      { "path": "cache.ts", "covered": 25, "total": 25 }
+    ],
+    "actions": [
+      { "reportId": "compiler", "path": "resolve.ts" },
+      { "reportId": "previous", "path": "parser.ts" }
+    ]
+  },
+  "no-upload": { "version": 1, "reportId": "absent" },
+  "empty": {
+    "version": 1, "reportId": "empty",
+    "files": [{ "path": "types.d.ts", "covered": 0, "total": 0 }]
+  },
+  "partial": {
+    "version": 1, "reportId": "partial",
+    "files": [
+      { "path": "zero", "covered": 0, "total": 8 },
+      { "path": "empty", "covered": 0, "total": 0 },
+      { "path": "absent" },
+      { "path": "no-total", "covered": 3 },
+      { "path": "inconsistent", "covered": 8, "total": 3 },
+      { "path": "negative", "covered": -1, "total": 5 },
+      { "path": "fractional", "covered": 0.5, "total": 1 },
+      { "path": "unsafe", "covered": 1, "total": 9007199254740992 }
+    ]
+  },
+  "nested": {
+    "version": 1, "reportId": "paths",
+    "files": [
+      { "path": "مشروع/one", "covered": 1, "total": 3 },
+      { "path": "مشروع/深/é.ts", "covered": 2, "total": 4 },
+      { "path": "other", "covered": 5, "total": 7 }
+    ],
+    "actions": [
+      { "reportId": "paths", "path": "مشروع/" },
+      { "reportId": "paths", "path": "other" },
+      { "reportId": "paths", "path": "مشروع/深/é.ts" },
+      { "reportId": "paths", "path": "" }
+    ]
+  },
+  "controlled": {
+    "version": 1, "reportId": "controlled", "controlled": true, "selectedPath": "a",
+    "files": [{ "path": "a", "covered": 1, "total": 2 }, { "path": "b" }],
+    "actions": [{ "reportId": "controlled", "path": "b" }]
+  },
+  "upper-bound": {
+    "version": 1, "reportId": "large",
+    "files": [{ "path": "all", "covered": 9007199254740990, "total": 9007199254740991 }]
+  }
+}

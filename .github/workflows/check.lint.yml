@@ -30,5 +30,7 @@ jobs:
         run: bun run proto:check
         env:
           BUF_BASELINE: ${{ vars.BUF_BASELINE }}
+      - name: Verify portable coverage behavior
+        run: bun run test:coverage-model
       - name: "Lint: ESLint via Turbo"
         run: bunx turbo run lint

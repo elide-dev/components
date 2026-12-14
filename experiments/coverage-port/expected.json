@@ -1,0 +1,758 @@
+{
+  "compiler": {
+    "views": [
+      {
+        "rows": [
+          {
+            "path": "resolve.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "63",
+              "total": "75",
+              "missed": "12",
+              "fraction": 0.84
+            }
+          },
+          {
+            "path": "parser.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "96",
+              "total": "100",
+              "missed": "4",
+              "fraction": 0.96
+            }
+          },
+          {
+            "path": "cache.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "25",
+              "total": "25",
+              "missed": "0",
+              "fraction": 1
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "parser.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "96",
+              "total": "100",
+              "missed": "4",
+              "fraction": 0.96
+            }
+          },
+          {
+            "path": "resolve.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "63",
+              "total": "75",
+              "missed": "12",
+              "fraction": 0.84
+            }
+          },
+          {
+            "path": "cache.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "25",
+              "total": "25",
+              "missed": "0",
+              "fraction": 1
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "184",
+          "total": "200",
+          "missed": "16",
+          "fraction": 0.92
+        }
+      },
+      {
+        "selectedPath": "resolve.ts",
+        "rows": [
+          {
+            "path": "resolve.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "63",
+              "total": "75",
+              "missed": "12",
+              "fraction": 0.84
+            }
+          },
+          {
+            "path": "parser.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "96",
+              "total": "100",
+              "missed": "4",
+              "fraction": 0.96
+            }
+          },
+          {
+            "path": "cache.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "25",
+              "total": "25",
+              "missed": "0",
+              "fraction": 1
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "parser.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "96",
+              "total": "100",
+              "missed": "4",
+              "fraction": 0.96
+            }
+          },
+          {
+            "path": "resolve.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "63",
+              "total": "75",
+              "missed": "12",
+              "fraction": 0.84
+            }
+          },
+          {
+            "path": "cache.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "25",
+              "total": "25",
+              "missed": "0",
+              "fraction": 1
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "184",
+          "total": "200",
+          "missed": "16",
+          "fraction": 0.92
+        },
+        "selectPath": "resolve.ts"
+      },
+      {
+        "selectedPath": "resolve.ts",
+        "rows": [
+          {
+            "path": "resolve.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "63",
+              "total": "75",
+              "missed": "12",
+              "fraction": 0.84
+            }
+          },
+          {
+            "path": "parser.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "96",
+              "total": "100",
+              "missed": "4",
+              "fraction": 0.96
+            }
+          },
+          {
+            "path": "cache.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "25",
+              "total": "25",
+              "missed": "0",
+              "fraction": 1
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "parser.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "96",
+              "total": "100",
+              "missed": "4",
+              "fraction": 0.96
+            }
+          },
+          {
+            "path": "resolve.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "63",
+              "total": "75",
+              "missed": "12",
+              "fraction": 0.84
+            }
+          },
+          {
+            "path": "cache.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "25",
+              "total": "25",
+              "missed": "0",
+              "fraction": 1
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "184",
+          "total": "200",
+          "missed": "16",
+          "fraction": 0.92
+        }
+      }
+    ]
+  },
+  "no-upload": {
+    "views": [
+      {
+        "summary": {
+          "kind": "KIND_MISSING"
+        }
+      }
+    ]
+  },
+  "empty": {
+    "views": [
+      {
+        "rows": [
+          {
+            "path": "types.d.ts",
+            "measurement": {
+              "kind": "KIND_EMPTY"
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_EMPTY"
+        }
+      }
+    ]
+  },
+  "partial": {
+    "views": [
+      {
+        "rows": [
+          {
+            "path": "zero",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "0",
+              "total": "8",
+              "missed": "8",
+              "fraction": 0
+            }
+          },
+          {
+            "path": "empty",
+            "measurement": {
+              "kind": "KIND_EMPTY"
+            }
+          },
+          {
+            "path": "absent",
+            "measurement": {
+              "kind": "KIND_MISSING"
+            }
+          },
+          {
+            "path": "no-total",
+            "measurement": {
+              "kind": "KIND_MISSING"
+            }
+          },
+          {
+            "path": "inconsistent",
+            "measurement": {
+              "kind": "KIND_MISSING"
+            }
+          },
+          {
+            "path": "negative",
+            "measurement": {
+              "kind": "KIND_MISSING"
+            }
+          },
+          {
+            "path": "fractional",
+            "measurement": {
+              "kind": "KIND_MISSING"
+            }
+          },
+          {
+            "path": "unsafe",
+            "measurement": {
+              "kind": "KIND_MISSING"
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "zero",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "0",
+              "total": "8",
+              "missed": "8",
+              "fraction": 0
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "0",
+          "total": "8",
+          "missed": "8",
+          "fraction": 0
+        },
+        "missing": 6,
+        "partial": true
+      }
+    ]
+  },
+  "nested": {
+    "views": [
+      {
+        "rows": [
+          {
+            "path": "مشروع/one",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "3",
+              "missed": "2",
+              "fraction": 0.3333333333333333
+            }
+          },
+          {
+            "path": "مشروع/深/é.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "2",
+              "total": "4",
+              "missed": "2",
+              "fraction": 0.5
+            }
+          },
+          {
+            "path": "other",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "5",
+              "total": "7",
+              "missed": "2",
+              "fraction": 0.7142857142857143
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "مشروع/",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "3",
+              "total": "7",
+              "missed": "4",
+              "fraction": 0.42857142857142855
+            }
+          },
+          {
+            "path": "other",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "5",
+              "total": "7",
+              "missed": "2",
+              "fraction": 0.7142857142857143
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "8",
+          "total": "14",
+          "missed": "6",
+          "fraction": 0.5714285714285714
+        }
+      },
+      {
+        "prefix": "مشروع/",
+        "rows": [
+          {
+            "path": "مشروع/one",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "3",
+              "missed": "2",
+              "fraction": 0.3333333333333333
+            }
+          },
+          {
+            "path": "مشروع/深/é.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "2",
+              "total": "4",
+              "missed": "2",
+              "fraction": 0.5
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "مشروع/深/",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "2",
+              "total": "4",
+              "missed": "2",
+              "fraction": 0.5
+            }
+          },
+          {
+            "path": "مشروع/one",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "3",
+              "missed": "2",
+              "fraction": 0.3333333333333333
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "3",
+          "total": "7",
+          "missed": "4",
+          "fraction": 0.42857142857142855
+        },
+        "focusTrail": true
+      },
+      {
+        "prefix": "مشروع/",
+        "rows": [
+          {
+            "path": "مشروع/one",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "3",
+              "missed": "2",
+              "fraction": 0.3333333333333333
+            }
+          },
+          {
+            "path": "مشروع/深/é.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "2",
+              "total": "4",
+              "missed": "2",
+              "fraction": 0.5
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "مشروع/深/",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "2",
+              "total": "4",
+              "missed": "2",
+              "fraction": 0.5
+            }
+          },
+          {
+            "path": "مشروع/one",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "3",
+              "missed": "2",
+              "fraction": 0.3333333333333333
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "3",
+          "total": "7",
+          "missed": "4",
+          "fraction": 0.42857142857142855
+        }
+      },
+      {
+        "prefix": "مشروع/",
+        "selectedPath": "مشروع/深/é.ts",
+        "rows": [
+          {
+            "path": "مشروع/one",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "3",
+              "missed": "2",
+              "fraction": 0.3333333333333333
+            }
+          },
+          {
+            "path": "مشروع/深/é.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "2",
+              "total": "4",
+              "missed": "2",
+              "fraction": 0.5
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "مشروع/深/",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "2",
+              "total": "4",
+              "missed": "2",
+              "fraction": 0.5
+            }
+          },
+          {
+            "path": "مشروع/one",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "3",
+              "missed": "2",
+              "fraction": 0.3333333333333333
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "3",
+          "total": "7",
+          "missed": "4",
+          "fraction": 0.42857142857142855
+        },
+        "selectPath": "مشروع/深/é.ts"
+      },
+      {
+        "selectedPath": "مشروع/深/é.ts",
+        "rows": [
+          {
+            "path": "مشروع/one",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "3",
+              "missed": "2",
+              "fraction": 0.3333333333333333
+            }
+          },
+          {
+            "path": "مشروع/深/é.ts",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "2",
+              "total": "4",
+              "missed": "2",
+              "fraction": 0.5
+            }
+          },
+          {
+            "path": "other",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "5",
+              "total": "7",
+              "missed": "2",
+              "fraction": 0.7142857142857143
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "مشروع/",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "3",
+              "total": "7",
+              "missed": "4",
+              "fraction": 0.42857142857142855
+            }
+          },
+          {
+            "path": "other",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "5",
+              "total": "7",
+              "missed": "2",
+              "fraction": 0.7142857142857143
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "8",
+          "total": "14",
+          "missed": "6",
+          "fraction": 0.5714285714285714
+        },
+        "focusTrail": true
+      }
+    ]
+  },
+  "controlled": {
+    "views": [
+      {
+        "selectedPath": "a",
+        "rows": [
+          {
+            "path": "a",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "2",
+              "missed": "1",
+              "fraction": 0.5
+            }
+          },
+          {
+            "path": "b",
+            "measurement": {
+              "kind": "KIND_MISSING"
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "a",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "2",
+              "missed": "1",
+              "fraction": 0.5
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "1",
+          "total": "2",
+          "missed": "1",
+          "fraction": 0.5
+        },
+        "missing": 1,
+        "partial": true
+      },
+      {
+        "selectedPath": "a",
+        "rows": [
+          {
+            "path": "a",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "2",
+              "missed": "1",
+              "fraction": 0.5
+            }
+          },
+          {
+            "path": "b",
+            "measurement": {
+              "kind": "KIND_MISSING"
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "a",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "1",
+              "total": "2",
+              "missed": "1",
+              "fraction": 0.5
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "1",
+          "total": "2",
+          "missed": "1",
+          "fraction": 0.5
+        },
+        "missing": 1,
+        "partial": true,
+        "selectPath": "b"
+      }
+    ]
+  },
+  "upper-bound": {
+    "views": [
+      {
+        "rows": [
+          {
+            "path": "all",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "9007199254740990",
+              "total": "9007199254740991",
+              "missed": "1",
+              "fraction": 0.9999999999999999
+            }
+          }
+        ],
+        "groups": [
+          {
+            "path": "all",
+            "measurement": {
+              "kind": "KIND_VALUE",
+              "covered": "9007199254740990",
+              "total": "9007199254740991",
+              "missed": "1",
+              "fraction": 0.9999999999999999
+            }
+          }
+        ],
+        "summary": {
+          "kind": "KIND_VALUE",
+          "covered": "9007199254740990",
+          "total": "9007199254740991",
+          "missed": "1",
+          "fraction": 0.9999999999999999
+        }
+      }
+    ]
+  }
+}

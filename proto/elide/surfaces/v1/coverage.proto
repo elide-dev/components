@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package elide.surfaces.v1;
+
+// One report and an ordered sequence of viewer actions. No rendering or I/O.
+message CoverageRequest {
+  uint32 version = 1;
+  string report_id = 2;
+  repeated File files = 3;
+  string directory = 4;
+  // In controlled mode only the host can change the selected path.
+  bool controlled = 5;
+  optional string selected_path = 6;
+  repeated Activation actions = 7;
+}
+
+message File {
+  string path = 1;
+  // Absence is missing. Keep malformed numeric evidence representable so the
+  // model can distinguish invalid measurements from a measured zero.
+  optional double covered = 2;
+  optional double total = 3;
+}
+
+message Activation {
+  string report_id = 1;
+  // Empty path means root. A trailing slash identifies a directory.
+  optional string path = 2;
+}
+
+message CoverageResponse {
+  // The initial view followed by one view per action, including stale actions.
+  repeated View views = 1;
+}
+
+message View {
+  string prefix = 1;
+  optional string selected_path = 2;
+  repeated Row rows = 3;
+  repeated Row groups = 4;
+  Measurement summary = 5;
+  uint32 missing = 6;
+  bool partial = 7;
+  // Requests belong only to the action that produced this view.
+  oneof effect {
+    string select_path = 8;
+    bool focus_trail = 9;
+  }
+}
+
+message Row {
+  string path = 1;
+  Measurement measurement = 2;
+}
+
+message Measurement {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_MISSING = 1;
+    KIND_EMPTY = 2;
+    KIND_VALUE = 3;
+  }
+  Kind kind = 1;
+  // Present together only on a value. The host formats the unrounded ratio.
+  optional uint64 covered = 2;
+  optional uint64 total = 3;
+  optional uint64 missed = 4;
+  optional double fraction = 5;
+}
