@@ -4,6 +4,7 @@ import { chartSchemas } from "../charts/proto";
 import * as navigation from "./gen/elide/components/v1/navigation_pb";
 import * as reports from "./gen/elide/components/v1/reports_pb";
 import * as explorer from "./gen/elide/components/v1/explorer_pb";
+import * as investigation from "./gen/elide/components/v1/investigation_pb";
 import * as code from "./gen/elide/components/v1/code_pb";
 import * as controls from "./gen/elide/components/v1/controls_pb";
 import * as presentation from "./gen/elide/components/v1/presentation_pb";
@@ -57,6 +58,7 @@ export const componentSchemas = {
   CoverageMeter: reports.CoverageMeterPropsSchema,
   CoverageTreemap: reports.CoverageTreemapPropsSchema,
   DeferredContent: presentation.DeferredContentPropsSchema,
+  DependencyPathViewer: investigation.DependencyPathViewerPropsSchema,
   Dialog: controls.DialogPropsSchema,
   DialogClose: controls.ActionPartPropsSchema,
   DialogContent: controls.DialogContentPropsSchema,
@@ -85,6 +87,7 @@ export const componentSchemas = {
   ElideLogo: presentation.ElideLogoPropsSchema,
   ElideMark: presentation.BrandArtworkPropsSchema,
   ElideWordmark: presentation.BrandArtworkPropsSchema,
+  EvidenceHandoff: investigation.EvidenceHandoffPropsSchema,
   FailureInspector: reports.FailureInspectorPropsSchema,
   FeatureCard: navigation.FeatureCardPropsSchema,
   FileSourceViewer: explorer.FileSourceViewerPropsSchema,
@@ -105,6 +108,8 @@ export const componentSchemas = {
   NavigationMenuTrigger: controls.NavigationMenuTriggerPropsSchema,
   OpenAIIcon: presentation.AssistantIconPropsSchema,
   PackageCoordinate: reports.PackageCoordinatePropsSchema,
+  PatchViewer: investigation.PatchViewerPropsSchema,
+  ProfileFlameGraph: investigation.ProfileFlameGraphPropsSchema,
   PageFooterNav: navigation.PageFooterNavPropsSchema,
   ParamRow: navigation.ParamRowPropsSchema,
   Popover: controls.PopoverPropsSchema,
@@ -118,6 +123,7 @@ export const componentSchemas = {
   ScrollBar: controls.ScrollBarPropsSchema,
   SectionSwitcher: navigation.SectionSwitcherPropsSchema,
   SectionTabs: navigation.SectionTabsPropsSchema,
+  SchemaFieldInspector: investigation.SchemaFieldInspectorPropsSchema,
   Select: controls.SelectPropsSchema,
   SelectContent: controls.SelectContentPropsSchema,
   SelectGroup: controls.ContentPartPropsSchema,

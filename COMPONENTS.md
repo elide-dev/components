@@ -70,6 +70,11 @@ radii, type. See the package README.
 | `ApiChangeViewer` | **done** | Version pairs and signature changes by stable ID | API comparison |
 | `BuildArtifactBrowser` | **done** | Build-scoped classes, artifact IDs and producer links | Build reports |
 | `FileSourceViewer` | **done** | Paged directories, filters and revision-pinned excerpts | Source navigation |
+| `DependencyPathViewer` | **done** | Reverse paths, version decisions, cycles and lock entries | Dependency reports |
+| `SchemaFieldInspector` | **done** | Compare versioned messages, presence, defaults and examples | Schema review |
+| `PatchViewer` | **done** | Unified and split hunks with immutable base and head ranges | Code review |
+| `EvidenceHandoff` | **done** | Reviewed JSON export and build-specific rerun verdicts | Failure triage |
+| `ProfileFlameGraph` | **done** | Weighted stacks, recursive calls and exact self and inclusive costs | Profiling |
 | `TestGrid` | **done** | Outcome filters, packed cells and exact rows by observation ID | Test run triage |
 | `SourceInspector` | **done** | Versioned excerpts, marked ranges and return to a mounted report | Test and coverage inspection |
 | `CoverageTreemap` | **done** | Directory drill-down, weighted tiles and ranked file meters | Line coverage |
