@@ -210,6 +210,8 @@ target once. A recorded Tern image proves appearance only.
 
 ## 5. Decide what to rewrite and where it runs
 
+The [coverage experiment](../experiments/coverage-port/README.md) tracks the first versioned model and its conformance tests.
+
 Freeze a small conformance suite after the first hosts expose the actual
 boundary. Reuse [Protobuf tooling](../packages/ui/src/contracts/registry.ts)
 for versioned observations and portable inputs where they cross processes
