@@ -16,7 +16,17 @@ type Example = {
   loaders?: Array<() => Promise<Args>>;
 };
 type Stories = Record<string, Example> & { default: Example };
-const stories = import.meta.glob<Stories>("../../../packages/ui/src/stories/*.stories.tsx");
+// Branded examples live in Storybook so the public UI package stays independent.
+const storyModules = import.meta.glob<Stories>([
+  "../../../packages/ui/src/stories/*.stories.tsx",
+  "../../storybook/stories/AppNav.stories.tsx",
+]);
+const stories = new Map<string, () => Promise<Stories>>();
+for (const [path, load] of Object.entries(storyModules)) {
+  const name = path.slice(path.lastIndexOf("/") + 1, -".stories.tsx".length);
+  if (stories.has(name)) throw Error("Duplicate fixture " + name);
+  stories.set(name, load);
+}
 const definitions = {
   ...import.meta.glob("../../../packages/elements/dist/define/*.js"),
   "logo.js": () => import("@elide-dev/brand/define/logo"),
@@ -47,9 +57,9 @@ for (const [name, render] of Object.entries(fixtures)) {
   workloads.set(name, async () => () => render(true));
 }
 for (const [name, example] of Object.entries(selected)) {
+  const load = stories.get(name);
+  if (!load) throw Error("Missing fixture " + name);
   workloads.set(name, async () => {
-    const load = stories["../../../packages/ui/src/stories/" + name + ".stories.tsx"];
-    if (!load) throw Error("Missing fixture " + name);
     const module = await load();
     const meta = module.default;
     const story = module[example];
@@ -91,7 +101,7 @@ for (const [path, load] of Object.entries(definitions)) {
 
 async function elementArgs(key: string) {
   const story = key.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join("");
-  const load = stories["../../../packages/ui/src/stories/" + story + ".stories.tsx"];
+  const load = stories.get(story);
   if (!load) throw Error("Missing element fixture " + key);
   const module = await load();
   if (!module.default.args) throw Error("Missing element props " + key);
