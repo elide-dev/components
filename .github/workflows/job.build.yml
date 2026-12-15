@@ -27,7 +27,9 @@ jobs:
         with:
           cache-scope: build
       - name: "Build: Packages and CDN distributions"
-        run: bun run release:dry
+        run: scripts/with-turbo-cache bun run release:dry
+        env:
+          ELIDE_BUILD_CACHE_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.ELIDE_BUILD_CACHE_KEY || '' }}
       - name: Test packed npm distributions
         run: bash scripts/check-npm.sh
       - name: Check Doclet elements in Chromium
