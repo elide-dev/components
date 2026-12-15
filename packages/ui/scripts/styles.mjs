@@ -1,7 +1,7 @@
 import { workspaceStyles, checkMarkup } from "./workspace-styles.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
-import { visitClasses } from "./style-selectors.mjs";
+import { visitClasses, compileSelectors } from "./style-selectors.mjs";
 import { compile } from "tailwindcss";
 
 const write = process.argv.includes("--write");
@@ -133,15 +133,7 @@ const compiler = await compile(`@reference "defaults";
 });
 // Share each declaration across the slots that use it, preserving Tailwind's
 // own ordering and specificity (including nested variants and group selectors).
-const missing = new Set(candidates.keys());
-const css = visitClasses("component-styles.css", compiler.build([...missing]), token => {
-  if (!candidates.has(token)) return;
-  missing.delete(token);
-  const names = [...candidates.get(token)];
-  if (names.length === 1) return { type: "class", name: names[0] };
-  return { type: "pseudo-class", kind: "is", selectors: names.map(name => [{ type: "class", name }]) };
-});
-if (missing.size) throw Error("Unknown utilities: " + [...missing].join(", "));
+const css = compileSelectors(compiler.build([...candidates.keys()]), candidates);
 emit("component-styles.css", [css, ...nativeSheets].join("\n"));
 
 // Validate the exposed utilities without adding a duplicate utilities layer.
