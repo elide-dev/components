@@ -112,10 +112,12 @@ describe("CodeBlock — Shiki highlighting", () => {
       // Inactive source stays available in SSR/native hidden panels.
       expect(container.querySelectorAll('[role="tabpanel"]')).toHaveLength(12);
       expect(container.textContent).toContain(files[11].code);
+      expect(container.querySelectorAll(".eld-line")).toHaveLength(1);
       await user.click(screen.getByRole("tab", { name: files[11].name }));
       expect(highlight.mock.calls.map(([code]) => code)).toEqual([files[0].code, files[11].code]);
       await user.click(screen.getByRole("tab", { name: files[0].name }));
       expect(highlight).toHaveBeenCalledTimes(2);
+      expect(container.querySelectorAll(".eld-line")).toHaveLength(2);
       expect(screen.getByRole("tabpanel").querySelector(".tk-param")).toHaveTextContent(files[0].code);
     } finally { registry.mockRestore(); }
   });
@@ -247,6 +249,13 @@ describe("CodeBlock — editor features", () => {
     expect(hover).toHaveClass("eld-hover");
     expect(hover).toHaveAccessibleDescription("const db: 1");
     expect(container.querySelector("pre")!.textContent).toBe("const db = 1;\n");
+  });
+
+  it("keeps permanent line anchors even for files that have never been visited", () => {
+    const files = [{ name: "one", code: "a" }, { name: "two", code: "b\nc" }];
+    const { container } = render(<CodeBlock files={files} lineLinks="sample" />);
+    const target = container.querySelector('[role=tabpanel][hidden] a[href="#sample-two-L2"]');
+    expect(target).toHaveAttribute("id", "sample-two-L2");
   });
 
   it("shows files as tabs with arrow-key navigation and copies the active file", async () => {

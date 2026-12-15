@@ -11,6 +11,7 @@ import { CodeSurfaceActions } from "./code-surface-actions";
 import { codeSurfaceElevStyle, type CodeChrome } from "./code-surface-styles";
 import { isShellLang, syncLines } from "./highlight";
 import { getSyncHighlighter } from "./highlight-registry";
+import { CodePanelActive } from "../lib/code-panel";
 import { scheduleIdle } from "../lib/schedule";
 
 export { CopyButton } from "./copy-button";
@@ -252,7 +253,20 @@ interface BodyProps {
   editor?: React.ReactNode;
 }
 
-function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLines, annotations, label, children, editor, active = true }: BodyProps) {
+// For unvisited tabs keep the source in SSR and the DOM without creating a
+// row per line. Preserve deep links, provided markup and visited panel state.
+function CodeBody(props: BodyProps) {
+  const visible = React.useContext(CodePanelActive);
+  const active = visible && (props.active ?? true);
+  const [visited, setVisited] = React.useState(active);
+  if (active && !visited) setVisited(true);
+  if (!active && !visited && !props.lineLinks && !props.file.lines && props.children == null && !props.editor) {
+    return <pre id={`${props.id}-code`} dir="ltr" className={css.codeBody}><code>{props.file.code}{"\n"}</code></pre>;
+  }
+  return <CodeBodyContent {...props} active={active} />;
+}
+
+function CodeBodyContent({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLines, annotations, label, children, editor, active = true }: BodyProps) {
   const m = useCodeMessages().codeBlock;
   const lines = useHighlightedLines(file.code, file.lang, file.lines, active && children == null);
   const [expandedFolds, setExpandedFolds] = React.useState<ReadonlySet<string>>(() => new Set());
@@ -295,6 +309,7 @@ function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLin
   );
   const hovers = React.useMemo(() => file.inline.filter((d) => d.kind === "hover"), [file.inline]);
   const hoverId = React.useCallback((d: InlineDecoration) => `${id}-hover-${d.line}-${d.start}`, [id]);
+  const lineLabel = React.useCallback((n: number) => formatMessage(m.line, { n }), [m.line]);
   const badges = React.useMemo<CodeAnnotationBadge[] | undefined>(() => annotations?.map((annotation, i) => ({
     line: annotation.line,
     index: i + 1,
@@ -333,7 +348,7 @@ function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLin
             insightLabels={insightLabels}
             hoverId={hoverId}
             lineLinks={lineLinks}
-            lineLabel={(n) => formatMessage(m.line, { n })}
+            lineLabel={lineLabel}
             folds={folds}
             annotations={badges}
             activeLine={activeLine}

@@ -1,3 +1,4 @@
+import { CodePanelActive } from "../lib/code-panel";
 import { IslandContext } from "./island-context";
 import * as React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
@@ -41,6 +42,7 @@ function readStored(key: string): string | undefined {
  */
 export function CodeGroup({ children, syncKey, labels: labelsProp, defaultValue, className }: CodeGroupProps) {
   const island = React.useContext(IslandContext);
+  const visible = React.useContext(CodePanelActive);
   const items = React.Children.toArray(children).filter(React.isValidElement);
   const labels = items.map((child, i) => labelsProp?.[i] ?? childLabel(child, i));
   const labelKey = labels.join("\u0000");
@@ -91,7 +93,7 @@ export function CodeGroup({ children, syncKey, labels: labelsProp, defaultValue,
         {items.map((child, i) => (
           // Mounted panels keep every variant in the document for readers without script.
           <TabsContent key={labels[i]} value={labels[i]} keepMounted>
-            {child}
+            <CodePanelActive.Provider value={visible && labels[i] === value}>{child}</CodePanelActive.Provider>
           </TabsContent>
         ))}
       </Tabs>

@@ -230,6 +230,7 @@ function rowInsight(number: number, insights: CodeInsights | undefined, hottest:
 
 /** Accessible names for a row's decorations, exit status and insights. */
 function rowLabels(line: CodeLine, applied: readonly LineDecoration[] | undefined, insight: RowInsight, props: CodeRowOptions): string | undefined {
+  if (!applied?.length && line.exitCode === undefined && !insight.coverage && !insight.share) return undefined;
   const labels = (applied ?? []).map((decoration) => decoration.label ?? props.decorationLabels?.[decoration.kind]).filter(Boolean);
   if (line.exitCode !== undefined && props.exitLabel) labels.push(props.exitLabel(line.exitCode));
   const names = props.insightLabels;
@@ -251,7 +252,7 @@ interface RowProps {
 
 /** The row's data attributes: drive gutter glyphs, overlays and accessible names from CSS. */
 function rowAttributes(line: CodeLine, number: number, hottest: number, props: CodeRowOptions): Record<string, string | number | boolean | undefined> {
-  const applied = props.decorations?.filter((decoration) => decorationCovers(decoration, number));
+  const applied = props.decorations?.length ? props.decorations.filter((decoration) => decorationCovers(decoration, number)) : undefined;
   const insight = rowInsight(number, props.insights, hottest);
   return {
     "data-n": props.lineNumbers && !props.lineLinks ? number : undefined,
@@ -298,8 +299,8 @@ interface RowProps {
 /** One grid row: `[marks] [number] [prompt] [content]`, plus optional overlays and action. */
 function CodeRow({ line, index, number, hottest, props }: RowProps) {
   const { "data-share": share, ...attributes } = rowAttributes(line, number, hottest, props);
-  const badges = props.annotations?.filter((annotation) => annotation.line === number) ?? NO_BADGES;
-  const lineInline = props.inline?.filter((decoration) => decoration.line === number) ?? NO_INLINE;
+  const badges = props.annotations?.length ? props.annotations.filter((annotation) => annotation.line === number) : NO_BADGES;
+  const lineInline = props.inline?.length ? props.inline.filter((decoration) => decoration.line === number) : NO_INLINE;
   return (
     <span className={css.line} {...attributes}>
       {props.lineNumbers && props.lineLinks ? <LineNumberLink prefix={props.lineLinks} number={number} label={props.lineLabel?.(number) ?? String(number)} /> : null}
