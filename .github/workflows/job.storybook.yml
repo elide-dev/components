@@ -4,15 +4,11 @@ name: Storybook
   workflow_call:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
+# Inherit the caller’s permissions. Only on.push.yml grants the Turbo job id-token: write.
 jobs:
   storybook:
     name: "Static build"
     runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
-    permissions:
-      contents: read
     steps:
       - name: "Setup: Harden Runner"
         uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
@@ -33,7 +29,7 @@ jobs:
         # during the Vite build (no-op if the secret is absent).
         run: scripts/with-turbo-cache bunx turbo run build --filter=@elide-dev/storybook
         env:
-          ELIDE_BUILD_CACHE_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.ELIDE_BUILD_CACHE_KEY || '' }}
+          ELIDE_CACHE_POLICY_ID: ${{ vars.ELIDE_CACHE_STORYBOOK_POLICY_ID }}
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
       - name: "Test: Storybook capture states"
         run: |
