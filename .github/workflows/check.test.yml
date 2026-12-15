@@ -4,15 +4,11 @@ name: Test
   workflow_call:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
+# Inherit the caller’s permissions. Only on.push.yml grants the Turbo job id-token: write.
 jobs:
   test:
     name: "Vitest (unit + stories)"
     runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
-    permissions:
-      contents: read
     steps:
       - name: "Setup: Harden Runner"
         uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
@@ -38,7 +34,7 @@ jobs:
         # own coverage/lcov.info without a dedicated turbo task.
         run: scripts/with-turbo-cache bunx turbo run test -- --coverage
         env:
-          ELIDE_BUILD_CACHE_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.ELIDE_BUILD_CACHE_KEY || '' }}
+          ELIDE_CACHE_POLICY_ID: ${{ vars.ELIDE_CACHE_TEST_POLICY_ID }}
       - name: "Artifacts: Surface comparisons"
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

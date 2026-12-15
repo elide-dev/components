@@ -4,15 +4,11 @@ name: Build
   workflow_call:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
+# Inherit the caller’s permissions. Only on.push.yml grants the Turbo job id-token: write.
 jobs:
   build:
     name: "Packages"
     runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
-    permissions:
-      contents: read
     steps:
       - name: "Setup: Harden Runner"
         uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
@@ -29,10 +25,21 @@ jobs:
       - name: "Build: Packages and CDN distributions"
         run: scripts/with-turbo-cache bun run release:dry
         env:
-          ELIDE_BUILD_CACHE_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.ELIDE_BUILD_CACHE_KEY || '' }}
+          ELIDE_CACHE_POLICY_ID: ${{ vars.ELIDE_CACHE_POLICY_ID }}
       - name: Test packed npm distributions
         run: bash scripts/check-npm.sh
       - name: Check Doclet elements in Chromium
         run: |
           bun apps/elements/node_modules/playwright/cli.js install --with-deps chromium --only-shell
           node apps/elements/check-doclet.mjs
+      - name: Verify remote-only renderer cache on a trusted run
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ELIDE_CACHE_VERIFY == 'true'
+        env:
+          ELIDE_CACHE_POLICY_ID: ${{ vars.ELIDE_CACHE_POLICY_ID }}
+        run: |
+          # A rerun shares this input but gets a fresh runner and lease.
+          echo "$GITHUB_RUN_ID" > cache-verification-input
+          scripts/with-turbo-cache bunx turbo run build --filter=@elide-dev/apidocs \
+            --global-deps=cache-verification-input --cache=remote:rw --summarize
+          jq -r '.tasks[] | [.taskId, .hash, .cache.status, .cache.source] | @tsv' .turbo/runs/*.json
+          find packages/apidocs/dist -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum

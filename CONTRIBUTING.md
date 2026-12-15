@@ -76,7 +76,23 @@ For remote reads, provide a short-lived Elide Cloud `BUILD_LEASE_TOKEN` for the
 Trusted builders with a writable lease can opt in with `BUILD_CACHE_PUSH=true`.
 Without a lease, the command uses the existing Turbo configuration.
 
-On pushes to main, the build, lint, test and Storybook jobs can exchange the
-optional `ELIDE_BUILD_CACHE_KEY` Actions secret for a 30-minute writer lease.
-Use a machine key with `build:read` and `build:write`. Pull requests and release
-packaging never receive this key. GitHub Actions still saves the local cache.
+For pushes to main, each Turbo job exchanges a fresh GitHub OIDC assertion
+for a five-minute lease immediately before invoking Turbo. Register one policy
+per reusable workflow with the [Cloud registration guide](https://github.com/elide-dev/cloud/blob/main/docs/operations/github-turbo-cache.md).
+Use the `on.push.yml` caller, `refs/heads/main`, and project `elide-dev-components`.
+
+| Workflow | Actions repository variable |
+| --- | --- |
+| `job.build.yml` | `ELIDE_CACHE_POLICY_ID` |
+| `check.lint.yml` | `ELIDE_CACHE_LINT_POLICY_ID` |
+| `check.test.yml` | `ELIDE_CACHE_TEST_POLICY_ID` |
+| `job.storybook.yml` | `ELIDE_CACHE_STORYBOOK_POLICY_ID` |
+
+Pull requests and manual runs skip the exchange. A missing policy or failed
+exchange leaves the local cache available. Release packaging runs separately.
+
+To check restoration, temporarily set the `ELIDE_CACHE_VERIFY` repository
+variable to `true` before a main push. Rerun the Packages job after five
+minutes. The extra renderer build uses the same run ID as a cache input and
+skips local cache reads. Compare the remote hits and output digest in the two
+logs, then remove the variable.
