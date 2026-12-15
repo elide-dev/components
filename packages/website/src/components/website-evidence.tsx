@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useLocale } from "@elide-dev/components/i18n";
 import { websiteClasses as css } from "../lib/styles/website";
 import { cn } from "@elide-dev/components";
@@ -13,7 +13,7 @@ export interface BenchmarkStripPlotProps {
 /** Symmetric one-standard-deviation whiskers. Include zero and the full interval. */
 export function BenchmarkStripPlot({ caption, unit, rows, className }: BenchmarkStripPlotProps) {
   const { locale } = useLocale();
-  const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 5 });
+  const number = useMemo(() => new Intl.NumberFormat(locale, { maximumSignificantDigits: 5 }), [locale]);
   let low = 0;
   let high = 0;
   for (const { value, stddev } of rows) {
@@ -52,10 +52,11 @@ export interface PassRateMeterProps {
 
 export function PassRateMeter({ label, percent, className }: PassRateMeterProps) {
   const { locale } = useLocale();
+  const number = useMemo(() => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 3 }), [locale]);
   if (!(percent >= 0 && percent <= 100)) throw new RangeError("Expected a percentage between 0 and 100");
   return (
     <div className={cn(css.meter, className)}>
-      <strong>{new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 3 }).format(percent / 100)}</strong>
+      <strong>{number.format(percent / 100)}</strong>
       <meter min={0} max={100} value={percent} aria-label={label} />
       {label}
     </div>

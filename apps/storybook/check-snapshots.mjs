@@ -107,7 +107,13 @@ try {
         for (const state of overlays) assert.deepEqual(state, ["1", "0s", 0, true], suffix);
       }
       await story("website-demos-mediadialog--default", theme);
-      assert.equal(await page.getByRole("dialog").count(), 0);
+      const media = page.getByRole("dialog", { name: "Runtime walkthrough" });
+      await media.waitFor();
+      await page.waitForFunction(() => document.activeElement?.closest('[role="dialog"]') != null);
+      await page.keyboard.press("Escape");
+      await media.waitFor({ state: "detached" });
+      const trigger = page.getByRole("button", { name: "Watch demo" });
+      await trigger.and(page.locator(":focus")).waitFor({ timeout: 5000 });
       await story("composites-tableofcontents--release-timeline", theme);
       assert.equal(await page.locator("nav a[aria-current=location]").count(), 1);
       await story("foundations-design-tokens--semantic-colors", theme);
