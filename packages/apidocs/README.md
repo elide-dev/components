@@ -4,6 +4,12 @@ Static API reference pages, as HTML and Markdown, from the `apidocs/1` model tha
 plugin write. Pages are prerendered with Preact. They work from `file://`, from any path prefix and inside a
 `-javadoc.jar`. Branding is a theme input; the package's own components carry none.
 
+Alongside each Javadoc `element-list`, `apidocs-links.json` lists published JVM binary names, including nested
+types such as `demo.Outer$Inner`, even when model output is disabled. The format is
+`{"schema":"apidocs-links/1","layout":"static","types":["demo.Outer$Inner"]}`.
+Both layouts omit module directories. Static links use `demo/index.html` and `demo/Outer.Inner.html`.
+The Astro integration emits `"layout":"astro"` for `demo/` and `demo/Outer.Inner`.
+
 ## What it builds
 
 `bun run build` writes `dist/`:

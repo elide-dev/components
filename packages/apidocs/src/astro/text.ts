@@ -8,6 +8,7 @@ import type { Model } from "../model";
 import { render, safeTheme, searchIndex, sitemap } from "../render";
 import { resolveTheme, type Theme, themeCss } from "../theme";
 import type { Entry } from "../client/search";
+import { linkIndex } from "../site";
 import { indexPart, siteOf } from "./pages";
 import { fileUrl, pageUrl } from "./urls";
 
@@ -97,6 +98,8 @@ export function renderText(model: Model, path: string, themeInput?: Theme | stri
       case "llms-full.txt":
       case "element-list":
         return wholeSite(model, theme)[path];
+      case "apidocs-links.json":
+        return site.packages.length || !site.guides.length ? linkIndex(site, "astro") : undefined;
       case "api.json":
         return JSON.stringify(model);
       case "assets/search-index.js":

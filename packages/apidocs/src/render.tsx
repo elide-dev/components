@@ -17,7 +17,7 @@ import { contractRows, deprecatedIndexMarkdown, frontmatter, guideMarkdown, guid
 import type { Model } from "./model";
 import { GuidePage } from "./narrative";
 import { IndexPage, NotFoundPage, PackagePage, TypePage } from "./pages";
-import { buildSite, exampleMember, fragment, tokenText, DEPRECATED_PAGE, INDEX, INDEX_ALL_PAGE, indexPages, isThrowable, overviewGuide, PACKAGES_PAGE, packagePage, type Site, TYPES_PAGE, typePage } from "./site";
+import { buildSite, linkIndex, exampleMember, fragment, tokenText, DEPRECATED_PAGE, INDEX, INDEX_ALL_PAGE, indexPages, isThrowable, overviewGuide, PACKAGES_PAGE, packagePage, type Site, TYPES_PAGE, typePage } from "./site";
 import { inlineText, memberOrigins, summaryText, typeKindWord } from "./structure";
 import { type SymbolKey, type SymbolMode, typeSymbolKey, withSym } from "./symbols";
 import { resolveTheme, type Theme, type ThemeLink, themeCss } from "./theme";
@@ -171,7 +171,10 @@ export function render(modelInput: Model | string, themeInput?: Theme | string, 
   // Javadoc's element-list: a module line first when the packages belong to a named JPMS module, as -link expects.
   // A guides-only site has no packages for -link to find, so it has no element-list.
   const modulePrefix = model.module.javaModule ? [`module:${model.module.javaModule}`] : [];
-  if (site.packages.length > 0 || !site.guides.length) out["element-list"] = [...modulePrefix, ...site.packages.map(p => p.name).filter(Boolean)].join("\n") + "\n";
+  if (site.packages.length > 0 || !site.guides.length) {
+    out["element-list"] = [...modulePrefix, ...site.packages.map(p => p.name).filter(Boolean)].join("\n") + "\n";
+    out["apidocs-links.json"] = linkIndex(site, "static");
+  }
   out["assets/search-index.js"] = searchIndex(site);
   if (!options.standalone && (site.packages.length > 0 || site.guides.length > 0)) {
     const ctx: PageContext = { site, theme, page: INDEX, language: site.language, nav: "split", outputs };

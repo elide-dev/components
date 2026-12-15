@@ -58,6 +58,13 @@ export function typePage(pkg: Package, type: Type): string {
   return `${packagePage(pkg).slice(0, -"index".length)}${type.name}`;
 }
 
+/** Published JVM binary names for external Javadoc links, independent of api.json. */
+export function linkIndex(site: Site, layout: "static" | "astro"): string {
+  const types = Array.from(site.types.values(), ({ pkg, type }) =>
+    (pkg.name ? pkg.name + "." : "") + type.name.replaceAll(".", "$"));
+  return JSON.stringify({ schema: "apidocs-links/1", layout, types });
+}
+
 export function buildSite(model: Model): Site {
   const packages = model.packages ?? [];
   const types = new Map<string, TypeEntry>();

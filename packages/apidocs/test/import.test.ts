@@ -469,7 +469,7 @@ describe("guides-only site", () => {
     expect(html("index.html")).not.toContain('id="packages"');
     expect(html("index.html")).not.toContain("nav-packages");
     expect(html("index.html")).not.toContain("search-fallback");
-    for (const file of ["packages.html", "types.html", "index-all.html", "deprecated.html", "element-list", "guides/index.html"]) expect(out[file]).toBeUndefined();
+    for (const file of ["packages.html", "types.html", "index-all.html", "deprecated.html", "element-list", "apidocs-links.json", "guides/index.html"]) expect(out[file]).toBeUndefined();
     expect(html("index.html")).toContain('placeholder="Search the guides"');
   });
   test("navigator, breadcrumbs and reading order across groups", () => {
