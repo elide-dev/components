@@ -67,7 +67,13 @@ describe("render", () => {
     expect(render(fixture, undefined, { standalone: true })["assets/theme.css"]).toBeDefined();
     expect(out["sitemap.xml"]).toBeUndefined();
     expect(out["element-list"]).toBe("fixture.java\nfixture.java.io\n");
-    const named = render({ ...fixture, module: { ...fixture.module, javaModule: "dev.example.fixture" } });
+    const named = render({ ...fixture, module: { ...fixture.module, javaModule: "dev.example.fixture" } }, undefined, { model: false });
+    expect(named["api.json"]).toBeUndefined();
+    const index = JSON.parse(named["apidocs-links.json"] as string);
+    expect(index.schema).toBe("apidocs-links/1");
+    expect(index.layout).toBe("static");
+    expect(index.types).toContain("fixture.java.io.ShapeReader");
+    expect(index.types).toHaveLength(fixture.packages!.flatMap(p => p.types ?? []).length);
     expect(named["element-list"]).toBe("module:dev.example.fixture\nfixture.java\nfixture.java.io\n");
   });
   test("uses the JDK doclet's anchors", () => {

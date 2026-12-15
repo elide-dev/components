@@ -54,6 +54,11 @@ for (const [name, model] of Object.entries(models)) {
       for (const file of textFiles(model, theme)) {
         expect(resolvePage(model, file, theme)).toEqual({ kind: "file", name: file });
         const text = renderText(model, file, theme);
+        if (file === "apidocs-links.json") {
+          expect(JSON.parse(text!.body)).toEqual({ ...JSON.parse(out[file] as string), layout: "astro" });
+          expect(text!.contentType).toContain("application/json");
+          continue;
+        }
         if (file === "assets/search-index.json" || file === "sitemap.xml") continue;
         expect(text?.body).toBe(out[file] as string);
       }

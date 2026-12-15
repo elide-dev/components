@@ -30,7 +30,7 @@ export function textFiles(model: Model, themeInput?: Theme): string[] {
     "llms-full.txt",
     "api.json",
     // A guides-only site has no packages for javadoc -link to find, so it has no element-list.
-    ...(site.packages.length > 0 || !site.guides.length ? ["element-list"] : []),
+    ...(site.packages.length > 0 || !site.guides.length ? ["element-list", "apidocs-links.json"] : []),
     "assets/search-index.js",
     "assets/search-index.json",
     "assets/theme.css",
