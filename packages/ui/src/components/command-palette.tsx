@@ -4,7 +4,7 @@ import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { Search, CornerDownLeft } from "lucide-react";
+import { Search, CornerDownLeft, X } from "lucide-react";
 
 /**
  * CommandPalette — the ⌘K spotlight search overlay (direction 1b in the docs
@@ -20,6 +20,7 @@ export interface CommandItem {
   icon?: React.ReactNode;
   /** Plain text used for filtering (falls back to `title` when it's a string). */
   keywords?: string;
+  href?: string;
   onSelect?: (() => void) | undefined;
 }
 
@@ -36,6 +37,15 @@ export interface CommandPaletteProps {
   emptyMessage?: string;
   /** Filter items by the query against title/keywords/subtitle. Default true. */
   filter?: boolean;
+  /** Supply both to drive a remote search. Set filter=false to preserve ranking. */
+  query?: string;
+  onQueryChange?: (value: string) => void;
+  label?: string;
+  inputLabel?: string;
+  closeLabel?: string;
+  /** Announced while the host loads or reports results. */
+  status?: React.ReactNode;
+  footer?: React.ReactNode;
 }
 
 const activeAction = `${css.action} ${css.activeItem}`;
@@ -61,13 +71,8 @@ const CommandRow = React.memo(function CommandRow({
   onActivate,
   onSelect,
 }: CommandRowProps) {
-  return (
-    <button
-      type="button"
-      onMouseMove={() => { if (!active) onActivate(index); }}
-      onClick={() => onSelect(item)}
-      className={active ? activeAction : css.action}
-    >
+  const content = (
+    <>
       <span className={active ? activeIcon : inactiveIcon}>
         {item.icon}
       </span>
@@ -84,8 +89,17 @@ const CommandRow = React.memo(function CommandRow({
       {/* Visibility reserves the icon's space without the SVG layout work that
           Chrome performs when its opacity changes. */}
       {active ? returnIcon : hiddenIcon}
-    </button>
+    </>
   );
+  const props = {
+    onMouseMove: () => { if (!active) onActivate(index); },
+    onClick: () => onSelect(item),
+    className: active ? activeAction : css.action,
+    "data-command-index": index,
+  };
+  return item.href
+    ? <a href={item.href} {...props}>{content}</a>
+    : <button type="button" {...props}>{content}</button>;
 });
 
 // Only groups containing the old or new selection need to visit their rows.
@@ -105,6 +119,36 @@ const CommandSection = React.memo(function CommandSection({ group, offset, activ
   </div>;
 });
 
+function useCommandNavigation(query: string, open: boolean | undefined, count: number) {
+  const results = React.useRef<HTMLDivElement>(null);
+  // The active row belongs to one query and open state: a new query or a reopen
+  // starts from the first row, derived during render rather than reset by an effect.
+  const [activeState, setActiveState] = React.useState({ index: 0, query, open });
+  if (activeState.query !== query || activeState.open !== open ||
+    (activeState.index > 0 && activeState.index >= count)) {
+    setActiveState({ index: 0, query, open });
+  }
+  const active = activeState.index;
+  const setActive = React.useCallback((index: number) => {
+    setActiveState(state => ({ ...state, index }));
+  }, []);
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing || e.keyCode === 229 || count === 0) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const next = (active + (e.key === "ArrowDown" ? 1 : -1) + count) % count;
+      setActive(next);
+      results.current?.querySelector<HTMLElement>(`[data-command-index="${next}"]`)?.scrollIntoView?.({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      results.current?.querySelector<HTMLElement>(`[data-command-index="${active}"]`)?.click();
+    }
+  };
+
+  return { active, setActive, results, onKeyDown };
+}
+
 export function CommandPalette({
   open,
   onOpenChange,
@@ -112,10 +156,18 @@ export function CommandPalette({
   placeholder,
   emptyMessage,
   filter = true,
+  query: controlledQuery,
+  onQueryChange,
+  label,
+  inputLabel,
+  closeLabel,
+  status,
+  footer,
 }: CommandPaletteProps) {
   const m = useMessages();
   const { locale: language, direction } = useLocale();
-  const [query, setQuery] = React.useState("");
+  const [localQuery, setLocalQuery] = React.useState("");
+  const query = controlledQuery ?? localQuery;
 
   const searching = filter && !!query.trim();
   // Normalize once per search session, without indexing an idle palette.
@@ -135,48 +187,22 @@ export function CommandPalette({
       .filter((g) => g.items.length > 0);
   }, [groups, query, labels, language]);
 
-  // Flatten for keyboard navigation across groups.
-  const flat = React.useMemo(() => filtered.flatMap((g) => g.items), [filtered]);
-  const indexedGroups = React.useMemo(() => {
+  const { indexedGroups, count } = React.useMemo(() => {
     let offset = 0;
-    return filtered.map(group => {
+    const indexedGroups = filtered.map(group => {
       const indexed = { group, offset };
       offset += group.items.length;
       return indexed;
     });
+    return { indexedGroups, count: offset };
   }, [filtered]);
-  // The active row belongs to one query and open state: a new query or a reopen
-  // starts from the first row, derived during render rather than reset by an effect.
-  const [activeState, setActiveState] = React.useState({ index: 0, query, open });
-  if (activeState.query !== query || activeState.open !== open) {
-    setActiveState({ index: 0, query, open });
-  }
-  const active = activeState.index;
-  const setActive = React.useCallback(
-    (next: number | ((index: number) => number)) =>
-      setActiveState(state => ({ ...state, index: typeof next === "function" ? next(state.index) : next })),
-    [],
-  );
+  const { active, setActive, results, onKeyDown } = useCommandNavigation(query, open, count);
 
   const select = React.useCallback((item: CommandItem | undefined) => {
     if (!item) return;
     item.onSelect?.();
     onOpenChange?.(false);
   }, [onOpenChange]);
-
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.nativeEvent.isComposing || e.keyCode === 229 || flat.length === 0) return;
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActive((i) => (i + 1) % flat.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActive((i) => (i - 1 + flat.length) % flat.length);
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      select(flat[active]);
-    }
-  };
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -185,8 +211,7 @@ export function CommandPalette({
         <DialogPrimitive.Popup
           data-slot="command-palette-content" lang={language} dir={direction}
           data-eld-motion="popup"
-          aria-label={m.commandPalette.label}
-          onKeyDown={onKeyDown}
+          aria-label={label ?? m.commandPalette.label}
           className={`${css.content} ${css.panel} ${css.panelShadow}`}
         >
           <div className={css.layout}>
@@ -194,18 +219,26 @@ export function CommandPalette({
             {/* Let the dialog capture the invoker before focusing this input. */}
             <input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={onKeyDown}
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                if (controlledQuery === undefined) setLocalQuery(value);
+                onQueryChange?.(value);
+              }}
               placeholder={placeholder ?? m.commandPalette.placeholder}
-              aria-label={placeholder ?? m.commandPalette.placeholder}
+              aria-label={inputLabel ?? placeholder ?? m.commandPalette.placeholder}
               className={css.input}
             />
-            <kbd className={css.kbd}>
+            {closeLabel ? (
+              <DialogPrimitive.Close aria-label={closeLabel} className={css.kbd}><X size={16} /></DialogPrimitive.Close>
+            ) : <kbd className={css.kbd}>
               esc
-            </kbd>
+            </kbd>}
           </div>
 
-          <div className={css.layoutFlexMaxH320px}>
-            {flat.length === 0 ? (
+          {status !== undefined && <div role="status" className={css.groupHeadingCls}>{status}</div>}
+          <div ref={results} className={css.layoutFlexMaxH320px}>
+            {count === 0 ? status ? null : (
               <div className={css.layoutPx25Py6}>
                 {emptyMessage ?? m.commandPalette.empty}
               </div>
@@ -217,6 +250,7 @@ export function CommandPalette({
               ))
             )}
           </div>
+          {footer}
         </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

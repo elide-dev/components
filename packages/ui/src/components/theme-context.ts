@@ -19,3 +19,16 @@ export function useTheme(): ThemeContextValue {
   if (!ctx) throw new Error("useTheme must be used within a ThemeProvider");
   return ctx;
 }
+
+export type ThemePreference = Theme | "system";
+export const ThemePreferenceContext = React.createContext<{
+  preference: ThemePreference;
+  setPreference: (preference: ThemePreference) => void;
+} | null>(null);
+
+/** The stored choice, independent of the current resolved light/dark theme. */
+export function useThemePreference() {
+  const ctx = React.useContext(ThemePreferenceContext);
+  if (!ctx) throw new Error("useThemePreference must be used within a ThemeProvider");
+  return ctx;
+}

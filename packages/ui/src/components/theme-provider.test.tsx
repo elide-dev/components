@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { ThemeProvider } from "./theme-provider";
-import { useTheme } from "./theme-context";
+import { useTheme, useThemePreference } from "./theme-context";
 
 function Consumer() {
   const { theme, setTheme, toggle } = useTheme();
@@ -181,4 +181,28 @@ describe("ThemeProvider", () => {
     expect(document.documentElement).toHaveClass("dark");
     expect(window.localStorage.getItem("eld-theme")).toBe("dark");
   });
+});
+
+function SystemChoice() {
+  const { preference, setPreference } = useThemePreference();
+  return <button type="button" onClick={() => setPreference("system")}>{preference}</button>;
+}
+
+it("follows live system and storage changes without persisting a resolved system color", async () => {
+  const user = userEvent.setup();
+  const media = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", () => media);
+  render(<ThemeProvider><Consumer /><SystemChoice /></ThemeProvider>);
+  expect(window.localStorage.getItem("eld-theme")).toBeNull();
+  await user.click(screen.getByText("set-light"));
+  media.matches = true;
+  act(() => { media.dispatchEvent(new Event("change")); });
+  expect(screen.getByTestId("theme")).toHaveTextContent("light");
+  await user.click(screen.getByText("light", { selector: "button" }));
+  expect(screen.getByTestId("theme")).toHaveTextContent("dark");
+  expect(window.localStorage.getItem("eld-theme")).toBe("system");
+  act(() => { window.dispatchEvent(new StorageEvent("storage", { key: "eld-theme", newValue: "light" })); });
+  expect(screen.getByTestId("theme")).toHaveTextContent("light");
+  act(() => { window.dispatchEvent(new StorageEvent("storage", { key: null })); });
+  expect(screen.getByTestId("theme")).toHaveTextContent("dark");
 });

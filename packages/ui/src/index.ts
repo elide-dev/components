@@ -53,7 +53,7 @@ export { CopyButton, type CopyButtonProps, type CopyAction } from "./components/
 export { cn } from "./lib/utils";
 export * from "./i18n/index";
 export { ThemeProvider, type ThemeProviderProps } from "./components/theme-provider";
-export { useTheme, type Theme } from "./components/theme-context";
+export { useTheme, useThemePreference, type Theme, type ThemePreference } from "./components/theme-context";
 export { Breadcrumbs, type BreadcrumbSegment, type BreadcrumbsProps } from "./components/breadcrumbs";
 export { PageFooterNav, type PageFooterNavLink, type PageFooterNavProps } from "./components/page-footer-nav";
 
@@ -186,4 +186,5 @@ export { WorkflowDiagram, type WorkflowEdge, type WorkflowNode, type WorkflowEve
 export * from "./components/doclet";
 export { componentClasses, type StyleModule, type ComponentStyle, type ComponentClass } from "./styles";
 export { DataTable, type DataTableColumn, type DataTableRow, type DataTableDisclosure, type DataTableProps } from "./components/data-table";
+export { Pagination, type PaginationProps } from "./components/pagination";
 export { FilterBar, type FilterBarProps, type FilterBarOptions } from "./components/filter-bar";

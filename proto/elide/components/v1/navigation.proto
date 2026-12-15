@@ -206,6 +206,7 @@ message CommandItem {
   // Supply searchable text for a rich title. Defaults to the plain title.
   optional string keywords = 5;
   HostBinding on_select = 6;
+  optional string href = 7;
 }
 
 message CommandGroup {
@@ -222,6 +223,13 @@ message CommandPaletteProps {
   optional string empty_message = 5;
   // Local filtering defaults to true.
   optional bool filter = 6;
+  optional string query = 7;
+  HostBinding on_query_change = 8;
+  optional string label = 9;
+  optional string input_label = 10;
+  optional string close_label = 11;
+  Slot status = 12;
+  Slot footer = 13;
 }
 
 enum AiAssistant {
@@ -396,4 +404,16 @@ message FilterBarProps {
   FilterBarOptions options = 6;
   Slot actions = 7;
   optional string class_name = 8;
+}
+
+message PaginationProps {
+  uint32 offset = 1;
+  uint32 limit = 2;
+  uint32 total = 3;
+  string label = 4;
+  string previous = 5;
+  string next = 6;
+  Slot summary = 7 [(required_prop) = true];
+  HostBinding on_offset_change = 8 [(required_prop) = true];
+  optional string class_name = 9;
 }

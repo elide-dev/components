@@ -12,6 +12,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./style-filter": {
+      "types": "./dist/style-filter.d.ts",
+      "import": "./dist/style-filter.js"
+    },
     "./styles": {
       "types": "./dist/styles.d.ts",
       "import": "./dist/styles.js"

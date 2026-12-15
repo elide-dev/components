@@ -55,3 +55,39 @@ and `NavigationClass` exports remain available.
 Private class names can change between versions. Use the maps, public
 `data-slot` attributes or semantic roles in tests. Components accept consumer
 classes, and Tailwind utilities take precedence over the components layer.
+
+### Prune unused component CSS
+
+For a bundle that includes only part of the catalog, import the build helper
+from its own subpath. Pass the final stylesheet as a PostCSS 8 root and
+include every emitted client chunk, including lazy routes. Add any classes
+used exclusively by server-rendered content or islands as extra strings.
+
+```ts
+import postcss from "postcss";
+import { pruneComponentStyles } from "@elide-dev/components/style-filter";
+import { badgeClasses } from "@elide-dev/components/styles";
+
+const root = postcss.parse(css);
+pruneComponentStyles(root, [...emittedJavaScript, ...Object.values(badgeClasses)]);
+const stylesheet = root.toString();
+```
+
+The helper removes unused selectors rooted in known private classes.
+It preserves other selectors and public hooks. Skip this step if class names
+are assembled at runtime or the complete set of consumers is unknown.
+Keep the aggregate style map and PostCSS in the build process.
+
+### Server-backed inventories
+
+Use `CommandPalette` with `query`, `onQueryChange` and `filter={false}`
+to preserve server ranking. Supply `href` on navigable items, announce
+progress with `status` and put additional actions in `footer`. The host
+owns requests and cancellation. The `Pagination` component accepts a
+zero-based offset, a positive limit, a total and localized labels and
+summary. Its callback supplies the requested offset.
+
+Inside `ThemeProvider`, `useThemePreference()` exposes `preference` and
+`setPreference`. Selecting `system` follows OS changes. `useTheme().theme`
+continues to resolve to `light` or `dark`. Explicit choices persist under
+the provider's storage key and synchronize across tabs.
