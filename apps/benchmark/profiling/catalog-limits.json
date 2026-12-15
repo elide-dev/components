@@ -67,6 +67,7 @@
   "NullnessBadge": {"cpuMs": 20, "heapKiB": 192, "allocatedKiB": 256},
   "PackageCoordinate": {"cpuMs": 24, "heapKiB": 192, "allocatedKiB": 384},
   "PageFooterNav": {"cpuMs": 20, "heapKiB": 192, "allocatedKiB": 384},
+  "Pagination": {"cpuMs": 20, "heapKiB": 192, "allocatedKiB": 256},
   "PatchViewer": {"cpuMs": 24, "heapKiB": 192, "allocatedKiB": 384},
   "PieChart": {"cpuMs": 24, "heapKiB": 192, "allocatedKiB": 512},
   "ProfileFlameGraph": {"cpuMs": 24, "heapKiB": 256, "allocatedKiB": 512},

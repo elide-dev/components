@@ -55,6 +55,7 @@ import { navigationMenuClasses } from "./lib/styles/navigation-menu";
 import { navigationClasses } from "./lib/navigation-styles";
 import { packageCoordinateClasses } from "./lib/styles/package-coordinate";
 import { pageFooterNavClasses } from "./lib/styles/page-footer-nav";
+import { paginationClasses } from "./lib/styles/pagination";
 import { patchViewerClasses } from "./lib/styles/patch-viewer";
 import { pieChartClasses } from "./lib/styles/pie-chart";
 import { popoverClasses } from "./lib/styles/popover";
@@ -146,6 +147,7 @@ export {
   navigationClasses,
   packageCoordinateClasses,
   pageFooterNavClasses,
+  paginationClasses,
   patchViewerClasses,
   pieChartClasses,
   popoverClasses,
@@ -238,6 +240,7 @@ export const componentClasses = {
   navigation: navigationClasses,
   packageCoordinate: packageCoordinateClasses,
   pageFooterNav: pageFooterNavClasses,
+  pagination: paginationClasses,
   patchViewer: patchViewerClasses,
   pieChart: pieChartClasses,
   popover: popoverClasses,

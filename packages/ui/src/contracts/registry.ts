@@ -177,6 +177,7 @@ export const componentSchemas = {
   SourceInspector: reports.SourceInspectorPropsSchema,
   DataTable: navigation.DataTablePropsSchema,
   FilterBar: navigation.FilterBarPropsSchema,
+  Pagination: navigation.PaginationPropsSchema,
   StatStrip: navigation.StatStripPropsSchema,
   StatusBadge: presentation.StatusBadgePropsSchema,
   SupportMatrix: navigation.SupportMatrixPropsSchema,

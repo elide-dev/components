@@ -4,6 +4,7 @@ import { expect, it, vi } from "vitest";
 import { roundTrip } from "../contracts/test-helpers";
 import { DataTable } from "./data-table";
 import { FilterBar } from "./filter-bar";
+import { Pagination } from "./pagination";
 
 it("keys cells by column, preserves slot bindings and discloses supplied rows", () => {
   const link = <a href="/a">First</a>;
@@ -46,4 +47,25 @@ it("round trips search actions and initially reveals active filters", () => {
   rerender(<FilterBar {...props} query="" options={undefined} />);
   expect(input).toHaveValue("");
   expect(screen.queryByText("Filters")).toBeNull();
+});
+
+it("round trips page offsets and bounds partial and empty pages", () => {
+  const change = vi.fn();
+  const props = roundTrip("Pagination", {
+    label: "Records", offset: 10, limit: 10, total: 24, summary: "11–20 of 24",
+    next: "Next", previous: "Previous", onOffsetChange: change,
+  }, { change });
+  const { rerender } = render(<Pagination {...props} />);
+  const previous = screen.getByRole("button", { name: "Previous" });
+  const next = screen.getByRole("button", { name: "Next" });
+  fireEvent.click(previous);
+  fireEvent.click(next);
+  expect(change.mock.calls).toEqual([[0], [20]]);
+  rerender(<Pagination {...props} offset={20} />);
+  expect(next).toBeDisabled();
+  rerender(<Pagination {...props} offset={0} total={0} />);
+  expect(previous).toBeDisabled();
+  expect(next).toBeDisabled();
+  rerender(<Pagination {...props} limit={0} />);
+  expect(next).toBeDisabled();
 });

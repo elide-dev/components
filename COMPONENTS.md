@@ -88,10 +88,11 @@ radii, type. See the package README.
 | `ApiMethod` + `ParamRow` | **done** | `signature`, `status`, params, example slot | node:fs entries |
 | `SupportMatrix` | **done** | columns, status cells (✓/✗) | method support table |
 | `DataTable` | **done** | Named columns, keyed cells, empty state and optional disclosure | Inventory and reports |
+| `Pagination` | **done** | Controlled offset, page size, totals and localized navigation | Server and client inventories |
 | `FilterBar` | **done** | Controlled search, visible filters, additional filters and actions | Inventory and reports |
-| `CommandPalette` | **done** | Base UI dialog + grouped actions, filtering, keyboard navigation | ⌘K overlay |
+| `CommandPalette` | **done** | Base UI dialog + grouped actions and links, local or remote search, keyboard navigation | ⌘K overlay |
 | `MobileNav` | **done** | top bar + `Sheet` drawer + bottom "Search or ask AI" bar | mobile screens |
-| `ThemeProvider` / `useTheme` | **done** | class/`data-theme` on `<html>`, persisted | dark/light toggle |
+| `ThemeProvider` / `useTheme` | **done** | class/`data-theme` on `<html>`, persisted | system, dark and light preferences |
 | `ElideLogo` | **done** | form: square·full; variant: gradient·mono·blend; format: svg·png·webp·avif; `linked`, `height`, `decorative`, `assetBase` | brand mark; artwork from `@elide-dev/brand` |
 
 ## Tier 3 — Marketing widgets (from elide.dev)

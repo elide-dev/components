@@ -162,3 +162,38 @@ describe("CommandPalette", () => {
     expect(previousClose).not.toHaveBeenCalled();
   });
 });
+
+it("lets a host rank remote links, announce status and operate the footer independently", async () => {
+  const user = userEvent.setup();
+  const change = vi.fn();
+  const select = vi.fn();
+  const more = vi.fn();
+  const groups = [{ heading: "Results", items: [{ id: "one", title: "Result", href: "#result", onSelect: select }] }];
+  render(<CommandPalette open query="query" filter={false} onQueryChange={change} groups={groups}
+    label="Inventory" inputLabel="Find" closeLabel="Close" status="One match"
+    footer={<button type="button" onClick={more}>More</button>} />);
+  const input = screen.getByRole("textbox", { name: "Find" });
+  await user.type(input, "x");
+  expect(change).toHaveBeenCalledWith("queryx");
+  expect(input).toHaveValue("query");
+  expect(screen.getByRole("status")).toHaveTextContent("One match");
+  expect(screen.getByRole("link")).toHaveAttribute("href", "#result");
+  await user.keyboard("{Enter}");
+  expect(select).toHaveBeenCalledOnce();
+  screen.getByRole("button", { name: "More" }).focus();
+  await user.keyboard("{Enter}");
+  expect(more).toHaveBeenCalledOnce();
+  expect(select).toHaveBeenCalledOnce();
+});
+
+it("resets the cursor when a remote refresh removes the active row", async () => {
+  const user = userEvent.setup();
+  const select = vi.fn();
+  const palette = (groups: CommandGroup[]) => <CommandPalette open query="query" filter={false} groups={groups} />;
+  const { rerender } = render(palette(makeGroups()));
+  await waitFor(() => expect(screen.getByRole("textbox")).toHaveFocus());
+  await user.keyboard("{ArrowDown}");
+  rerender(palette([{ heading: "Results", items: [{ id: "one", title: "Only result", onSelect: select }] }]));
+  await user.keyboard("{Enter}");
+  expect(select).toHaveBeenCalledOnce();
+});

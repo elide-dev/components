@@ -50,6 +50,7 @@
   "NullnessBadge": "RuntimeKit",
   "PackageCoordinate": "Maven",
   "PageFooterNav": "Both",
+  "Pagination": "Inventory",
   "PatchViewer": "Split",
   "PieChart": "Artifacts",
   "ProfileFlameGraph": "Recursion",
