@@ -26,7 +26,7 @@ export interface FilterBarProps {
 export function FilterBar({ label, query, onQueryChange, placeholder, children, options, actions, className }: FilterBarProps) {
   const [open, setOpen] = useState((options?.activeCount ?? 0) > 0);
   return (
-    <div role="search" aria-label={label} className={cn(css.root, className)}>
+    <search aria-label={label} className={cn(css.root, className)}>
       <input type="search" aria-label={label} placeholder={placeholder ?? label} value={query}
         onChange={event => onQueryChange(event.currentTarget.value)} className={css.input} />
       {children}
@@ -40,6 +40,6 @@ export function FilterBar({ label, query, onQueryChange, placeholder, children, 
           <div className={css.controls}>{options.controls}</div>
         </details>
       )}
-    </div>
+    </search>
   );
 }

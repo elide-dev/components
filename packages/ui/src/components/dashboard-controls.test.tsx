@@ -38,6 +38,7 @@ it("round trips search actions and initially reveals active filters", () => {
   expect(renderToString(<FilterBar {...props} />)).toContain("open=");
   const { rerender } = render(<FilterBar {...props} />);
   const input = screen.getByRole("searchbox", { name: "Find" });
+  expect(input.closest("search")).toHaveAttribute("aria-label", "Find");
   fireEvent.change(input, { target: { value: "new" } });
   expect(bindings.change).toHaveBeenCalledWith("new");
   expect(input).toHaveValue("old");

@@ -27,7 +27,7 @@ async function load(page, platform, mode) {
   const table = inventory.getByRole("table", { name: "Repositories" });
   await inventory.getByRole("button", { name: "All repositories" }).press("Enter");
   await table.getByText("Compiler").waitFor();
-  await inventory.getByRole("searchbox").fill("Compile");
+  await inventory.getByRole("search", { name: "Find repository" }).getByRole("searchbox").fill("Compile");
   assert.equal(await table.getByRole("cell").count(), 1);
   assert.equal(await table.getByRole("cell").textContent(), "Compiler");
   // Terminal recordings render a synthesized poster frame on the server and keep playing after hydration.
