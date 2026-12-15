@@ -35,14 +35,19 @@ function catalogPage(version, prefix, title, content) {
   const header = themed
     ? `<header class="topbar"><a class="brand" href="${prefix}index.html">${logos}<span>${escape(version.id)}</span></a></header>`
     : "";
+  const footer = `<footer><nav aria-label="Catalog">${link(prefix + "../index.html", "All versions")}${link(prefix + "index.html", "Modules · " + version.id)}</nav></footer>`;
   const style = (themed ? "" : "body{font:1rem/1.6 system-ui;color-scheme:light dark}") +
-    "main{max-inline-size:70rem;margin:3rem auto;padding:0 1rem;overflow-wrap:anywhere}" +
+    "main,footer{box-sizing:border-box;max-inline-size:60rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere}footer nav{padding-block-start:1rem;border-block-start:1px solid var(--apidocs-rule,currentColor)}" +
     "nav{display:flex;gap:1rem;flex-wrap:wrap}input{font:inherit;color:inherit;background:var(--apidocs-surface,Canvas);border:1px solid var(--apidocs-rule-strong,currentColor);border-radius:var(--apidocs-radius,0);padding:.4rem;max-inline-size:100%}pre{white-space:pre-wrap}" +
+    ".destinations{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:.75rem}" +
+    ".destinations li{margin:0}.destinations a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem;border:1px solid var(--apidocs-rule-strong,currentColor);border-radius:var(--apidocs-radius,0);background:var(--apidocs-surface,Canvas);font-weight:600}" +
+    ".destinations a::after{content:'→' / '';flex:none}.destinations a:is(:hover,:focus-visible){border-color:currentColor;background:var(--apidocs-accent-soft,Canvas)}" +
+    "label,input{display:block}input{box-sizing:border-box;width:100%;margin-block-start:.5rem;min-height:44px}#status{color:var(--apidocs-muted,inherit)}" +
     ".brand img{max-inline-size:50vw;object-fit:contain}main li{margin-block:.4rem}";
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title>${styles}${icon}<style>${style}</style></head><body>${header}<main><h1>${escape(title)}</h1>${content}</main></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title>${styles}${icon}<style>${style}</style></head><body>${header}<main><h1>${escape(title)}</h1>${content}</main>${footer}</body></html>`;
 }
-const list = (entries) =>
-  "<ul>" + entries.map((x) => "<li>" + x + "</li>").join("") + "</ul>";
+const list = (entries, destinations = false) =>
+  (destinations ? '<ul class="destinations">' : "<ul>") + entries.map((x) => "<li>" + x + "</li>").join("") + "</ul>";
 const read = (file) => fs.readFileSync(file, "utf8");
 const json = (file) => JSON.parse(read(file));
 
@@ -278,7 +283,7 @@ function build(manifest, output) {
         spec.versions.find((v) => v.id === spec.latest),
         "latest/",
         spec.title ?? "API reference",
-        list([link("latest/index.html", "Latest release"), ...versionLinks]),
+        list([link("latest/index.html", "Latest · " + spec.latest), ...versionLinks], true),
       ),
     );
     write(
@@ -438,8 +443,8 @@ function build(manifest, output) {
           "",
           v.id,
           link("../index.html", "All versions") +
-            list(moduleLinks) +
-            '<label>Search all modules <input type="search" id="query"></label><ul id="results"></ul>' +
+            list(moduleLinks, true) +
+            '<label>Search all modules <input type="search" id="query" aria-controls="results"></label><p id="status" role="status"></p><ul id="results"></ul>' +
             comparisons.join(" · ") +
             '<script src="search.js"></script><script>' +
             searchClient.toString() +
@@ -459,9 +464,11 @@ function build(manifest, output) {
 
 function searchClient() {
   const input = document.querySelector("#query"),
-    results = document.querySelector("#results");
+    results = document.querySelector("#results"),
+    status = document.querySelector("#status");
   input.addEventListener("input", () => {
     results.replaceChildren();
+    status.textContent = "";
     const q = input.value.toLowerCase().trim();
     if (!q) return;
     for (const [
@@ -480,8 +487,13 @@ function searchClient() {
       a.textContent = module + " · " + label + " (" + kind + ")";
       item.append(a);
       results.append(item);
-      if (results.childElementCount === 100) break;
+      if (results.childElementCount === 100) {
+        status.textContent = "Showing the first 100 matches";
+        return;
+      }
     }
+    const count = results.childElementCount;
+    status.textContent = count === 0 ? "No matches" : count === 1 ? "1 match" : count + " matches";
   });
 }
 
