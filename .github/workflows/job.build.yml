@@ -38,8 +38,8 @@ jobs:
           ELIDE_CACHE_POLICY_ID: ${{ vars.ELIDE_CACHE_POLICY_ID }}
         run: |
           # A rerun shares this input but gets a fresh runner and lease.
-          echo "$GITHUB_RUN_ID" > cache-verification-input
+          echo "$GITHUB_RUN_ID" > packages/apidocs/cache-verification-input
           scripts/with-turbo-cache bunx turbo run build --filter=@elide-dev/apidocs \
-            --global-deps=cache-verification-input --cache=remote:rw --summarize
+            --cache=remote:rw --summarize
           jq -r '.tasks[] | [.taskId, .hash, .cache.status, .cache.source] | @tsv' .turbo/runs/*.json
           find packages/apidocs/dist -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum
