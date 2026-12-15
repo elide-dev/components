@@ -1,3 +1,4 @@
+import { schemaFieldInspectorClasses as css } from "../lib/styles/schema-field-inspector";
 import { useState } from "react";
 import { control, linkStyle, panel } from "../lib/explorer";
 import { cn } from "../lib/utils";
@@ -59,46 +60,46 @@ export function SchemaFieldInspector({ before, after, labels, className }: Schem
   const fields = [left, right].map(message => new Map(message?.fields.map(field => [field.number, field])));
   const selected = fields.map(side => side.get(number));
   return (
-    <div className={cn("@container grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere", className)}>
-      <label className="grid gap-1 font-medium">{labels.message}
+    <div className={cn(css.layout, className)}>
+      <label className={css.label}>{labels.message}
         <select className={control} value={id ?? ""} onChange={event => setSelection({ id: event.target.value })}>
           {id && !ids.includes(id) && <option value={id}>{id} · {labels.missing}</option>}
           {ids.map(key => <option key={key} value={key}>{key}</option>)}
         </select>
       </label>
-      <div className="max-h-60 divide-y divide-border overflow-auto rounded-lg border border-border">
+      <div className={css.layoutMaxH60DivideY}>
         {numbers.map(n => {
           const old = fields[0].get(n);
           const next = fields[1].get(n);
           const delta = change(old, next);
           return <button key={n} type="button" aria-pressed={number === n} onClick={() => setSelection({ id, number: n })}
-            className="flex min-h-10 w-full cursor-pointer flex-wrap items-center gap-x-3 p-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-info-soft">
-            <span className="text-muted-foreground">#{n}</span>
-            <code className="me-auto font-semibold">{(next ?? old)?.name}</code>
+            className={css.action}>
+            <span className={css.textMutedForeground}>#{n}</span>
+            <code className={css.code}>{(next ?? old)?.name}</code>
             <code>{old && next && old.type !== next.type && old.type + " → "}{(next ?? old)?.type}</code>
-            {delta && <span className="font-medium">{labels[delta]}</span>}
+            {delta && <span className={css.fontMedium}>{labels[delta]}</span>}
           </button>;
         })}
       </div>
       <div role="status">{number != null && labels.field + " #" + number} · {selected[1]?.name ?? selected[0]?.name ?? labels.missing}</div>
-      <div className="grid grid-cols-1 gap-2 @lg:grid-cols-2">
+      <div className={css.layoutGridGridCols1}>
         {[
           { side: "before", schema: before, message: left, field: selected[0] },
           { side: "after", schema: after, message: right, field: selected[1] },
         ].map(({ side, schema, message, field }) => {
-          return <div key={side} className={cn(panel, "content-start gap-2 text-xs")}>
+          return <div key={side} className={cn(panel, css.layoutContentStartGap2)}>
             <strong>{schema.revision} · {message?.example ?? labels.missing}</strong>
             {!field ? <span>{labels.missing}</span> : <>
               <code>{field.name} · {field.type}</code>
               {field.defaultJson !== undefined && <span>{labels.defaultValue} · <code>{field.defaultJson}</code></span>}
               <strong>{field.valueJson === undefined ? labels.absent : <>{labels.present} · <code>{field.valueJson}</code></>}</strong>
               {field.choices && <div>{labels.choices} · {field.choices.join(" / ")}</div>}
-              {field.reference && <button type="button" className={cn(linkStyle, "min-h-9 cursor-pointer text-start")}
+              {field.reference && <button type="button" className={cn(linkStyle, css.actionMinH9CursorPointer)}
                 onClick={() => setSelection({ id: field.reference! })}>{field.reference}</button>}
             </>}
             {message && <div>
-              <div className="mb-1 text-muted-foreground">{labels.preview}</div>
-              <pre dir="ltr" className="rounded bg-muted p-2 whitespace-pre-wrap">{preview(message.fields, labels.missing)}</pre>
+              <div className={css.fieldLabel}>{labels.preview}</div>
+              <pre dir="ltr" className={css.pre}>{preview(message.fields, labels.missing)}</pre>
             </div>}
           </div>;
         })}

@@ -1,0 +1,6 @@
+{
+  "base": "inline-flex select-none touch-manipulation items-center gap-1.5 rounded-md border text-xs transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none",
+  "padding": "px-2 py-1",
+  "tone": "border-[var(--code-border)] text-[var(--code-control-foreground)] hover:bg-[var(--code-control-hover)] hover:text-[var(--code-syntax-default)] focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-[var(--code-prompt)]",
+  "icon": "h-3.5 w-3.5"
+}

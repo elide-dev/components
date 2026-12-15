@@ -1,0 +1,16 @@
+{
+  "codeInput": "eld-code-input",
+  "codeBody": "eld-code-body",
+  "px4": "px-4",
+  "collapsed": "eld-collapsed",
+  "codeExpand": "eld-code-expand",
+  "annotations": "eld-annotations",
+  "codeFigure": "eld-code-figure",
+  "codeCaption": "eld-code-caption",
+  "fileTabs": "eld-file-tabs",
+  "fileTab": "eld-file-tab",
+  "status": "flex min-h-[1.875rem] flex-wrap items-center border-t font-mono text-[0.6875rem] font-semibold",
+  "statusBarLabel": "whitespace-nowrap px-3 py-1 tracking-wide text-[var(--code-syntax-line-number)]",
+  "flex1": "flex-1",
+  "statusItem": "whitespace-nowrap px-3.5 py-1 tracking-wide text-[var(--code-syntax-line-number)]"
+}

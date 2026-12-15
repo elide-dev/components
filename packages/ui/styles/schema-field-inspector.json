@@ -1,0 +1,14 @@
+{
+  "layout": "@container grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere",
+  "label": "grid gap-1 font-medium",
+  "layoutMaxH60DivideY": "max-h-60 divide-y divide-border overflow-auto rounded-lg border border-border",
+  "action": "flex min-h-10 w-full cursor-pointer flex-wrap items-center gap-x-3 p-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-info-soft",
+  "textMutedForeground": "text-muted-foreground",
+  "code": "me-auto font-semibold",
+  "fontMedium": "font-medium",
+  "layoutGridGridCols1": "grid grid-cols-1 gap-2 @lg:grid-cols-2",
+  "layoutContentStartGap2": "content-start gap-2 text-xs",
+  "actionMinH9CursorPointer": "min-h-9 cursor-pointer text-start",
+  "fieldLabel": "mb-1 text-muted-foreground",
+  "pre": "rounded bg-muted p-2 whitespace-pre-wrap"
+}

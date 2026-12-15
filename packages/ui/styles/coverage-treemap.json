@@ -1,0 +1,20 @@
+{
+  "layout": "grid min-w-0 grid-cols-1 gap-4",
+  "nav": "flex flex-wrap items-center gap-2 text-sm",
+  "wrapAnywhere": "wrap-anywhere",
+  "label": "me-2 text-muted-foreground",
+  "fontSemibold": "font-semibold",
+  "action": "cursor-pointer text-primary-emphasis underline",
+  "labelMsAutoFontMono": "ms-auto font-mono text-xs font-medium tabular-nums",
+  "layoutRelativeH64": "relative h-64 overflow-hidden rounded-lg",
+  "actionAbsoluteGrid": "absolute grid cursor-pointer content-center overflow-hidden rounded-lg border-2 border-card text-foreground [container-type:size] hover:inset-ring-2 hover:inset-ring-foreground/50 focus-visible:z-10 focus-visible:-outline-offset-2 aria-pressed:inset-ring-2 aria-pressed:inset-ring-foreground",
+  "labelHiddenTruncate": "hidden truncate text-[clamp(0.75rem,min(15cqw,36cqh),1.75rem)] leading-tight font-semibold tracking-tight tabular-nums [@container(width>=44px)_and_(height>=32px)]:block",
+  "bdi": "hidden truncate px-1 font-mono text-[clamp(0.6875rem,12cqw,0.8125rem)] font-medium [@container(width>=68px)_and_(height>=54px)]:block",
+  "labelMt2Hidden": "mt-2 hidden text-xs tabular-nums [@container(width>=112px)_and_(height>=104px)]:block",
+  "layoutMt1Flex": "-mt-1 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-muted-foreground",
+  "labelFlexItemsCenter": "flex items-center gap-2 font-mono",
+  "labelH2W32": "h-2 w-32 rounded-full",
+  "list": "@container/files grid min-w-0 gap-0.5",
+  "item": "relative min-w-0 px-2 py-2.5",
+  "actionAbsoluteInset0": "absolute inset-0 cursor-pointer rounded-md hover:bg-foreground/5 aria-pressed:inset-ring aria-pressed:inset-ring-foreground/50"
+}

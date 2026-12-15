@@ -1,3 +1,4 @@
+import { buildArtifactBrowserClasses as css } from "../lib/styles/build-artifact-browser";
 import { BuildAttachments, JvmArtifactDetails, type BuildAttachmentsProps, type JvmArtifactDetailsProps } from "./doclet";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Explorer, control, linkStyle, panel, type ExplorerLabels } from "../lib/explorer";
@@ -40,8 +41,8 @@ export function BuildArtifactBrowser({ builds, labels, className }: BuildArtifac
   const artifact = build?.artifacts.find(entry => entry.id === item?.artifactId);
 
   return (
-    <div className={cn("grid min-w-0 grid-cols-1 gap-3 text-sm wrap-anywhere", className)}>
-      {builds.filter(entry => entry.incomplete).map(entry => <p key={entry.id} className="text-xs text-warning-emphasis">
+    <div className={cn(css.layout, className)}>
+      {builds.filter(entry => entry.incomplete).map(entry => <p key={entry.id} className={css.description}>
         {entry.id} · {labels.incomplete}
       </p>)}
       <div hidden={!!(detail && artifact)}>
@@ -49,7 +50,7 @@ export function BuildArtifactBrowser({ builds, labels, className }: BuildArtifac
       </div>
       {build && item && (
         <div className={panel}>
-          <bdi className="font-mono text-xs">{build.id} / {item.module} / {item.name}</bdi>
+          <bdi className={css.bdi}>{build.id} / {item.module} / {item.name}</bdi>
           {item.href && <a className={linkStyle} href={item.href}>{item.name}</a>}
           {!artifact ? <p role="status">{labels.missing} · {item.artifactId}</p> : (
             <>

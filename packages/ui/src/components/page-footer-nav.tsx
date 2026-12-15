@@ -1,3 +1,5 @@
+import { pageFooterNavClasses as css } from "../lib/styles/page-footer-nav";
+import { navigationClasses as styles } from "../lib/navigation-styles";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
@@ -18,8 +20,7 @@ export interface PageFooterNavProps extends React.ComponentProps<"nav"> {
   next?: PageFooterNavLink;
 }
 
-const cardBase =
-  "group flex flex-1 flex-col gap-1 rounded-xl border p-4 transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none hover:bg-[var(--hover)]";
+const cardBase = `group ${styles.pageCard}`;
 
 export function PageFooterNav({ prev, next, className, ...props }: PageFooterNavProps) {
   const m = useMessages();
@@ -28,30 +29,30 @@ export function PageFooterNav({ prev, next, className, ...props }: PageFooterNav
     <nav
       data-eld-landmark="page-footer-nav"
       aria-label={landmarks.pageFooterNav.navLabel}
-      className={cn("flex items-stretch justify-between gap-4", className)}
+      className={cn(css.root, className)}
       {...props}
     >
       {prev ? (
         <a href={prev.href} className={cardBase}>
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <ArrowLeft aria-hidden className="h-3.5 w-3.5 rtl:rotate-180" />
+          <span className={css.label}>
+            <ArrowLeft aria-hidden className={css.arrow} />
             {m.pageFooterNav.previous}
           </span>
-          <span className="text-sm font-medium text-foreground">{prev.label}</span>
+          <span className={css.title}>{prev.label}</span>
         </a>
       ) : (
-        <span aria-hidden className="flex-1" />
+        <span aria-hidden className={css.spacer} />
       )}
       {next ? (
-        <a href={next.href} className={cn(cardBase, "items-end text-end")}>
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <a href={next.href} className={`${cardBase} ${styles.pageNext}`}>
+          <span className={css.label}>
             {m.pageFooterNav.next}
-            <ArrowRight aria-hidden className="h-3.5 w-3.5 rtl:rotate-180" />
+            <ArrowRight aria-hidden className={css.arrow} />
           </span>
-          <span className="text-sm font-medium text-foreground">{next.label}</span>
+          <span className={css.title}>{next.label}</span>
         </a>
       ) : (
-        <span aria-hidden className="flex-1" />
+        <span aria-hidden className={css.spacer} />
       )}
     </nav>
   );

@@ -1,3 +1,4 @@
+import { parts } from './styles.js';
 import type { ApiMemberProps } from '@elide-dev/code-core/doclet';
 import { html } from 'lit';
 import { DocletElement, register, signature, link, badge, tone } from './doclet.js';
@@ -62,7 +63,7 @@ export class ApiMemberElement extends DocletElement {
 
   content() {
     const anchor = this.anchor || this.id;
-    return html`<details part="member" ?open=${this.defaultOpen}>
+    return html`<details part=${parts.member} ?open=${this.defaultOpen}>
       <summary><slot name="summary">${this.tokens?.length ? signature(this.tokens, true) : anchor}</slot></summary>
       <slot>${signature(this.tokens)}
         ${this.description && html`<p>${this.description}</p>`}

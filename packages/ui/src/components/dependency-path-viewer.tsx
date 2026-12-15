@@ -1,3 +1,4 @@
+import { dependencyPathViewerClasses as css } from "../lib/styles/dependency-path-viewer";
 import { useLayoutEffect, useRef, useState } from "react";
 import { control, linkStyle, panel } from "../lib/explorer";
 import { cn } from "../lib/utils";
@@ -111,19 +112,19 @@ export function DependencyPathViewer({ nodes, edges, labels, initialId, classNam
   const matches = nodes.filter(node => [node.label, node.version, node.coordinate?.purl, node.id]
     .some(value => value?.toLowerCase().includes(query.trim().toLowerCase())));
   return (
-    <div className={cn("grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere", className)}>
-      <div className="flex gap-2">
+    <div className={cn(css.layout, className)}>
+      <div className={css.layoutFlexGap2}>
         {!!trail.length && <button type="button" className={control} onClick={() => {
           focus.current = origins.current.pop();
           setTrail(trail.slice(0, -1));
         }}>{labels.back}</button>}
-        <input type="search" className="min-h-9 min-w-0 flex-1 rounded-md border border-border px-3"
+        <input type="search" className={css.input}
           aria-label={labels.search} placeholder={labels.search} value={query} onChange={event => setQuery(event.target.value)} />
       </div>
-      <div className="max-h-36 overflow-auto rounded-lg border border-border">
-        {!matches.length && <p className="p-2">{labels.empty}</p>}
+      <div className={css.layoutMaxH36OverflowAuto}>
+        {!matches.length && <p className={css.p2}>{labels.empty}</p>}
         {matches.map(node => <button type="button" key={node.id} aria-pressed={id === node.id}
-          className="flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 px-3 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-info-soft"
+          className={css.action}
           ref={register("node:" + node.id)} onClick={() => visit(node.id, "node:" + node.id)}>
           <code>{node.label}</code><span>{node.root && labels.root + " · "}{node.version}</span>
         </button>)}
@@ -134,21 +135,21 @@ export function DependencyPathViewer({ nodes, edges, labels, initialId, classNam
       {!rows.length && <p>{selected?.root ? labels.root : labels.empty}</p>}
       {rows.map(({ key, edge, depth, more, open, cycle, ancestors }) => {
         const consumer = byId.get(edge.from);
-        return <div key={key} className={cn(panel, "gap-1 text-xs")} style={{ marginInlineStart: Math.min(depth - 1, 4) * 12 }}>
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" disabled={!consumer} className={cn(linkStyle, "min-h-9 cursor-pointer font-mono")}
+        return <div key={key} className={cn(panel, css.layoutGap1TextXs)} style={{ marginInlineStart: Math.min(depth - 1, 4) * 12 }}>
+          <div className={css.layoutFlexFlexWrap}>
+            <button type="button" disabled={!consumer} className={cn(linkStyle, css.actionMinH9CursorPointer)}
               ref={register(key)} onClick={() => visit(edge.from, key)}>{consumer?.label ?? edge.from}</button>
             <span>{depth === 1 ? labels.direct : labels.transitive}</span>
             {consumer?.root && <strong>{labels.root}</strong>}
-            {cycle && <strong className="text-warning-emphasis">{labels.cycle}</strong>}
-            {more && <button type="button" aria-expanded={open} className={cn(control, "ms-auto")}
+            {cycle && <strong className={css.textWarningEmphasis}>{labels.cycle}</strong>}
+            {more && <button type="button" aria-expanded={open} className={cn(control, css.msAuto)}
               onClick={() => setExpanded(new Map(expanded).set(key, !open))}>{labels.paths} {open ? "−" : "+"}</button>}
           </div>
           <code dir="ltr">→ {[...ancestors].reverse().map(parent => byId.get(parent)?.label ?? parent).join(" → ")}</code>
           <div>{labels.requested} <code>{edge.requested}</code> · {labels.selected} <code>{byId.get(edge.to)?.version ?? labels.unknown}</code></div>
-          <div className="flex flex-wrap items-center gap-x-3">
-            <span className="me-auto text-muted-foreground">{edge.reason ?? labels.unknown}</span>
-            {[edge.manifest, edge.lock].map(link => link && <a key={link.href} className={cn(linkStyle, "py-2")} href={link.href}>{link.label}</a>)}
+          <div className={css.layoutFlexFlexWrap2}>
+            <span className={css.label}>{edge.reason ?? labels.unknown}</span>
+            {[edge.manifest, edge.lock].map(link => link && <a key={link.href} className={cn(linkStyle, css.py2)} href={link.href}>{link.label}</a>)}
           </div>
         </div>;
       })}

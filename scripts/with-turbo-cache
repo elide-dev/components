@@ -3,28 +3,36 @@
 set -euo pipefail
 
 issue_lease() {
-  local access
-  access=$(printf '%s' "$ELIDE_BUILD_CACHE_KEY" |
-    curl -qfsS --max-time 10 https://auth.elide.cloud/token \
-      --data-urlencode grant_type=api_key --data-urlencode api_key@- |
-    jq -er '.access_token | strings | select(length > 0)') || return 1
-  printf 'Authorization: Bearer %s\n' "$access" |
-    curl -qfsS --max-time 10 https://build.elide.cloud/v1/leases \
-      -H @- -H 'Content-Type: application/json' \
-      -d '{"project":"elide-dev-components","sharing":"org","writable":true,"ttlSeconds":1800}' |
+  local audience assertion
+  [[ "$ELIDE_CACHE_POLICY_ID" =~ ^[0-9A-HJKMNP-TV-Z]{26}$ ]] || return 1
+  [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" && -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]] || return 1
+  audience="https://build.elide.cloud/v1/github/trust/$ELIDE_CACHE_POLICY_ID/lease"
+  assertion=$(printf 'Authorization: Bearer %s\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" |
+    curl -qfsSG --max-time 10 "$ACTIONS_ID_TOKEN_REQUEST_URL" -H @- \
+      --data-urlencode "audience=$audience" |
+    jq -er '.value | strings | select(length > 0)') || return 1
+  echo "::add-mask::$assertion" >&2
+  # Each assertion is single-use. Never retry the POST with the same JWT.
+  printf 'Authorization: Bearer %s\n' "$assertion" |
+    curl -qfsS --max-time 10 -X POST "$audience" -H @- |
     jq -er '.token | strings | select(length > 0)'
 }
 
-if [[ -n "${ELIDE_BUILD_CACHE_KEY:-}" ]]; then
-  if BUILD_LEASE_TOKEN=$(issue_lease); then
-    if [[ "${GITHUB_ACTIONS:-}" == true ]]; then echo "::add-mask::$BUILD_LEASE_TOKEN"; fi
-    BUILD_CACHE_PUSH=true
-  else
-    unset BUILD_LEASE_TOKEN
-    echo '::warning::Elide Cloud cache lease unavailable, continuing with local cache' >&2
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  unset BUILD_LEASE_TOKEN BUILD_CACHE_PUSH TURBO_TOKEN
+  if [[ "${GITHUB_EVENT_NAME:-}" == push && "${GITHUB_REF:-}" == refs/heads/main &&
+        "${GITHUB_REPOSITORY:-}" == elide-dev/components && -n "${ELIDE_CACHE_POLICY_ID:-}" ]]; then
+    if BUILD_LEASE_TOKEN=$(issue_lease); then
+      echo "::add-mask::$BUILD_LEASE_TOKEN"
+      echo "Elide Cloud issued a Turbo lease for this job via GitHub OIDC."
+      BUILD_CACHE_PUSH=true
+    else
+      unset BUILD_LEASE_TOKEN
+      echo '::warning::Elide Cloud OIDC lease unavailable, continuing with local cache' >&2
+    fi
   fi
 fi
-unset ELIDE_BUILD_CACHE_KEY
+unset ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
 
 if [[ -n "${BUILD_LEASE_TOKEN:-}" ]]; then
   export TURBO_TEAM=elide-dev TURBO_API=https://build.elide.cloud/v1/cache/turbo

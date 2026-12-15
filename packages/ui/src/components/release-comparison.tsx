@@ -1,3 +1,4 @@
+import { releaseComparisonClasses as css } from "../lib/styles/release-comparison";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
@@ -112,25 +113,25 @@ export function ReleaseComparison({
   const sides = ["baseline", "candidate"] as const;
 
   return (
-    <section className={cn("@container grid min-w-0 grid-cols-1 gap-4 text-sm wrap-anywhere tabular-nums", className)}>
-      <div className="grid grid-cols-1 gap-4 @md:grid-cols-2 @md:gap-8">
+    <section className={cn(css.section, className)}>
+      <div className={css.layout}>
         {sides.map(side => {
           const { run, passed, total, rate } = comparison[side];
           return (
-            <div key={side} className="grid min-w-0 grid-cols-1 gap-2">
-              <label className="grid min-w-0 grid-cols-1 gap-1 text-xs font-medium text-muted-foreground">
+            <div key={side} className={css.layoutGridMinW0}>
+              <label className={css.label}>
                 {m[side]}
                 <NativeSelect value={run.id} aria-label={m[side]}
-                  className="min-h-9 min-w-0 rounded-md border border-border bg-card px-2 font-mono text-sm text-foreground"
+                  className={css.nativeSelect}
                   onChange={event => { setFilter(undefined); setPage(0); onChange(side, event.target.value); }}>
                   {releases.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
                 </NativeSelect>
               </label>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                <strong className="font-display text-3xl tracking-tight">{rate === null ? "—" : rateLabel.format(rate)}</strong>
-                <span className="text-xs text-muted-foreground">{count.format(passed)} / {count.format(total)} {testGrid.passed}</span>
+              <div className={css.layoutFlexFlexWrap}>
+                <strong className={css.title}>{rate === null ? "—" : rateLabel.format(rate)}</strong>
+                <span className={css.secondaryLabel}>{count.format(passed)} / {count.format(total)} {testGrid.passed}</span>
               </div>
-              <div className="flex flex-wrap justify-between gap-1 text-xs text-muted-foreground">
+              <div className={css.layoutFlexFlexWrap2}>
                 <span>{labels.excluded} {run.excluded === null ? "—" : count.format(run.excluded)}</span>
                 <span>{labels.compliance} {run.compliance == null ? "—" : percent.format(run.compliance)}</span>
               </div>
@@ -138,80 +139,80 @@ export function ReleaseComparison({
           );
         })}
       </div>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-y border-border py-3">
-        <span className="font-medium">{labels.rate}</span>
+      <div className={css.layoutFlexFlexWrap3}>
+        <span className={css.fontMedium}>{labels.rate}</span>
         <strong>{delta === null ? "—" : `${points.format(delta)} ${labels.points}`}</strong>
-        <p className="w-full text-xs text-muted-foreground">{labels.policy}</p>
+        <p className={css.description}>{labels.policy}</p>
       </div>
-      <div className="grid grid-cols-2 gap-x-1">
+      <div className={css.layoutGridGridCols2}>
         {(["new", "fixed"] as const).map(group => (
           <button key={group} type="button" aria-pressed={selected === group}
-            className="grid cursor-pointer gap-2 rounded-md p-2 hover:bg-muted aria-pressed:inset-ring aria-pressed:inset-ring-foreground"
+            className={css.action}
             onClick={() => { setFilter(group); setPage(0); }}>
-            <span className="flex flex-wrap items-baseline justify-between gap-x-2 text-xs font-medium">
+            <span className={css.labelFlexFlexWrap}>
               {labels[group]}{" "}
-              <strong className={cn("text-xl", rows[group].length && (group === "new" ? "text-danger-emphasis" : "text-success-emphasis"))}>
+              <strong className={cn(css.textXl, rows[group].length && (group === "new" ? css.textDangerEmphasis : css.textSuccessEmphasis))}>
                 {count.format(rows[group].length)}
               </strong>
             </span>
-            <span aria-hidden className={cn("relative h-2 overflow-hidden rounded-sm bg-muted", group === "new" && "-scale-x-100")}>
+            <span aria-hidden className={cn(css.labelRelativeH2, group === "new" && css.labelScaleX100)}>
               <BarMark end={width(rows[group].length)} color={chartColor(group === "new" ? "negative" : "positive", 0)} />
             </span>
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className={css.layoutFlexFlexWrap4}>
         {(["persistent", "unreported", "other"] as const).map(group => (
           <button key={group} type="button" aria-pressed={selected === group}
-            className="min-h-9 cursor-pointer rounded-md border border-border px-2.5 text-xs hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-muted"
+            className={css.actionMinH9CursorPointer}
             onClick={() => { setFilter(group); setPage(0); }}>
-            {labels[group]} <strong className="ms-1">{count.format(rows[group].length)}</strong>
+            {labels[group]} <strong className={css.ms1}>{count.format(rows[group].length)}</strong>
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">{labels[selected]}</h2>
+      <div className={css.layoutFlexFlexWrap5}>
+        <h2 className={css.fontSemibold}>{labels[selected]}</h2>
         {list.length > pageSize && (
-          <div className="flex items-center gap-2 text-xs">
-            <button type="button" className="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-muted disabled:opacity-40"
+          <div className={css.layoutFlexItemsCenter}>
+            <button type="button" className={css.actionGridSize8}
               aria-label={pageFooterNav.previous} disabled={!current} onClick={() => setPage(current - 1)}>
-              <ChevronLeft size={16} aria-hidden className="rtl:rotate-180" />
+              <ChevronLeft size={16} aria-hidden className={css.chevronLeft} />
             </button>
             <span aria-live="polite">{count.format(start + 1)}–{count.format(Math.min(start + pageSize, list.length))} / {count.format(list.length)}</span>
-            <button type="button" className="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-muted disabled:opacity-40"
+            <button type="button" className={css.actionGridSize8}
               aria-label={pageFooterNav.next} disabled={start + pageSize >= list.length} onClick={() => setPage(current + 1)}>
-              <ChevronRight size={16} aria-hidden className="rtl:rotate-180" />
+              <ChevronRight size={16} aria-hidden className={css.chevronLeft} />
             </button>
           </div>
         )}
       </div>
-      {!list.length ? <p role="status" className="text-muted-foreground">{labels.empty}</p> : (
-        <ul className="-mt-2 divide-y divide-border border-t border-border">
+      {!list.length ? <p role="status" className={css.textMutedForeground}>{labels.empty}</p> : (
+        <ul className={css.list}>
           {list.slice(start, start + pageSize).map(pair => {
             const row = pair.candidate ?? pair.baseline!;
             const slash = row.label.lastIndexOf("/");
             const renamed = pair.baseline && pair.candidate && pair.baseline.id !== pair.candidate.id && pair.baseline.label !== pair.candidate.label;
             return (
-              <li key={row.caseId ?? row.id} className="grid min-w-0 grid-cols-1 items-center gap-2 py-3 @lg:grid-cols-[minmax(0,1fr)_auto]">
-                <div className="min-w-0 font-mono text-xs leading-5 wrap-anywhere">
-                  {renamed && <span className="text-muted-foreground"><bdi>{pair.baseline!.label}</bdi> → </span>}
-                  <bdi className="font-medium">{row.label.slice(slash + 1)}</bdi>
-                  {row.detail && <span className="ms-2 inline-block font-sans text-muted-foreground">{row.detail}</span>}
-                  {slash >= 0 && <bdi className="block text-muted-foreground">{row.label.slice(0, slash)}</bdi>}
+              <li key={row.caseId ?? row.id} className={css.item}>
+                <div className={css.layoutMinW0FontMono}>
+                  {renamed && <span className={css.textMutedForeground}><bdi>{pair.baseline!.label}</bdi> → </span>}
+                  <bdi className={css.fontMedium}>{row.label.slice(slash + 1)}</bdi>
+                  {row.detail && <span className={css.labelMs2InlineBlock}>{row.detail}</span>}
+                  {slash >= 0 && <bdi className={css.bdi}>{row.label.slice(0, slash)}</bdi>}
                 </div>
-                <div className="flex min-w-0 flex-wrap items-center gap-1">
+                <div className={css.layoutFlexMinW0}>
                   {sides.map(side => {
                     const result = pair[side];
                     return (
-                      <div key={side} className="flex min-w-0 items-center gap-1">
-                        {side === "candidate" && <span aria-hidden className="text-muted-foreground rtl:-scale-x-100">→</span>}
+                      <div key={side} className={css.layoutFlexMinW02}>
+                        {side === "candidate" && <span aria-hidden className={css.direction}>→</span>}
                         {result && result.outcome !== "unreported" ? (
-                          <button type="button" className="min-h-9 min-w-20 cursor-pointer rounded-md hover:bg-muted hover:inset-ring" title={comparison[side].run.label}
+                          <button type="button" className={css.actionMinH9MinW20} title={comparison[side].run.label}
                             aria-label={`${m[side]} · ${testGrid[result.outcome]} · ${result.label} ${result.detail ?? ""}`}
                             onClick={() => onOpen(comparison[side].run.id, result.id)}>
                             <OutcomeBadge outcome={result.outcome} />
                           </button>
-                        ) : <span className="min-w-20 text-center text-xs text-muted-foreground">{testGrid.unreported}</span>}
+                        ) : <span className={css.labelMinW20TextCenter}>{testGrid.unreported}</span>}
                       </div>
                     );
                   })}

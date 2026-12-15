@@ -1,3 +1,4 @@
+import { parts } from './styles.js';
 import { LitElement, css, html } from 'lit';
 
 export class CopyCommandElement extends LitElement {
@@ -64,9 +65,9 @@ export class CopyCommandElement extends LitElement {
     }
   }
   render() {
-    return html`<div part="frame">
+    return html`<div part=${parts.frame}>
       <span aria-hidden="true">${this.prompt}</span><code dir="ltr">${this.command}</code>
-      <button type="button" part="button" ?disabled=${!this.ready || !this.command}
+      <button type="button" part=${parts.button} ?disabled=${!this.ready || !this.command}
         @click=${this.copy}>${this.label}</button>
       <span role="status">${this.status}</span>
     </div>`;

@@ -1,3 +1,4 @@
+import { packageCoordinateClasses as css } from "../lib/styles/package-coordinate";
 import { cn } from "../lib/utils";
 import { CopyButton } from "./copy-button";
 
@@ -25,28 +26,28 @@ export interface PackageCoordinateProps {
 /** Compact disclosure for a package and the evidence supplied by its resolver. */
 export function PackageCoordinate({ coordinate, purl, links, labels, className, ...details }: PackageCoordinateProps) {
   return (
-    <div className={cn("grid min-w-0 grid-cols-1 gap-3 text-sm wrap-anywhere", className)}>
-      <div className="flex flex-wrap items-center gap-2 rounded-lg bg-muted p-2">
-        <code dir="ltr" className="min-w-0 flex-1 basis-44 text-xs">{purl}</code>
-        <CopyButton value={purl} label={labels.copy} className="min-h-9 cursor-pointer border-border bg-card text-foreground hover:bg-muted hover:text-foreground" />
+    <div className={cn(css.layout, className)}>
+      <div className={css.layoutFlexFlexWrap}>
+        <code dir="ltr" className={css.code}>{purl}</code>
+        <CopyButton value={purl} label={labels.copy} className={css.copyButton} />
       </div>
       <details>
-        <summary className="cursor-pointer py-1 font-mono font-semibold"><bdi dir="ltr">{coordinate}</bdi></summary>
-        <dl className="mt-2 divide-y divide-border">
+        <summary className={css.summary}><bdi dir="ltr">{coordinate}</bdi></summary>
+        <dl className={css.dl}>
           {fields.map(key => {
             const value = details[key];
             return (
-              <div key={key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 py-2">
-                <dt className="text-muted-foreground">{labels[key]}</dt>
-                <dd className="font-mono">
+              <div key={key} className={css.fields}>
+                <dt className={css.textMutedForeground}>{labels[key]}</dt>
+                <dd className={css.fontMono}>
                   {value?.length ? <bdi dir="ltr">{typeof value === "string" ? value : value.join(", ")}</bdi> : labels.unknown}
                 </dd>
               </div>
             );
           })}
         </dl>
-        <div className="mt-3 flex flex-wrap gap-x-4">
-          {links.map(link => <a key={link.href} className="py-2 text-primary-emphasis underline underline-offset-4" href={link.href}>{link.label}</a>)}
+        <div className={css.layoutMt3Flex}>
+          {links.map(link => <a key={link.href} className={css.link} href={link.href}>{link.label}</a>)}
         </div>
       </details>
     </div>

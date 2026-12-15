@@ -1,3 +1,4 @@
+import { tabsClasses as css } from "../lib/styles/tabs";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
@@ -69,14 +70,14 @@ describe("Tabs", () => {
     renderTabs();
     const list = screen.getByRole("tablist");
     expect(list).toHaveAttribute("data-variant", "default");
-    expect(list).toHaveClass("bg-muted");
+    expect(list).toHaveClass(css.variantDefault);
   });
 
   it("applies the line TabsList variant", () => {
     renderTabs(undefined, { variant: "line" });
     const list = screen.getByRole("tablist");
     expect(list).toHaveAttribute("data-variant", "line");
-    expect(list).toHaveClass("bg-transparent");
+    expect(list).toHaveClass(css.variantLine);
   });
 
   it("carries the tabs data-slot", () => {

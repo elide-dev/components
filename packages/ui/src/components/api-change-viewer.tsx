@@ -1,3 +1,4 @@
+import { apiChangeViewerClasses as css } from "../lib/styles/api-change-viewer";
 import { useState } from "react";
 import { useMessages } from "../i18n/context";
 import { control, panel } from "../lib/explorer";
@@ -44,12 +45,12 @@ export function ApiChangeViewer({ versions, labels, selectedId, onSelect, classN
   })).filter(row => filter === "all" ? row.delta.length : row.delta.includes(filter));
 
   return (
-    <div className={cn("grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere", className)}>
-      <div className="grid grid-cols-2 gap-2">
+    <div className={cn(css.layout, className)}>
+      <div className={css.layoutGridGridCols2}>
         {(["baseline", "candidate"] as const).map(side => {
           const base = side === "baseline";
           return (
-            <label key={side} className="grid gap-1">{m[side]}
+            <label key={side} className={css.label}>{m[side]}
               <select className={control} value={base ? baseline : candidate}
                 onChange={event => (base ? setBaseline : setCandidate)(event.target.value)}>
                 {!(base ? left : right) && <option value={base ? baseline : candidate}>{labels.missing}</option>}
@@ -59,37 +60,37 @@ export function ApiChangeViewer({ versions, labels, selectedId, onSelect, classN
           );
         })}
       </div>
-      <div className="flex flex-wrap gap-1">
+      <div className={css.layoutFlexFlexWrap}>
         {(["all", ...kinds] as const).map(kind => <button key={kind} type="button" className={control}
           aria-pressed={filter === kind} onClick={() => setFilter(kind)}>{kind === "all" ? testGrid.all : labels[kind]}</button>)}
       </div>
       {!left || !right ? <p role="status">{labels.missing}</p> : !rows.length ? <p role="status">{labels.empty}</p> : (
-        <ul className="max-h-72 divide-y divide-border overflow-y-auto">
+        <ul className={css.list}>
           {rows.map(({ id, symbol, delta }) => (
             <li key={id}>
-              <button type="button" className="flex min-h-10 w-full cursor-pointer flex-wrap items-center gap-2 rounded-md p-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-info-soft"
+              <button type="button" className={css.action}
                 aria-pressed={id === selected} onClick={() => {
                   if (selectedId === undefined) setLocal(id);
                   onSelect?.(id);
                 }}>
-                <span className="me-auto min-w-0 font-mono"><bdi>{symbol.signature}</bdi>
-                  <bdi className="block text-muted-foreground">{symbol.module} / {symbol.owner}</bdi>
+                <span className={css.labelMeAutoMinW0}><bdi>{symbol.signature}</bdi>
+                  <bdi className={css.bdi}>{symbol.module} / {symbol.owner}</bdi>
                 </span>
-                {delta.map(kind => <span key={kind} className="rounded border border-border px-2 py-1">{labels[kind]}</span>)}
+                {delta.map(kind => <span key={kind} className={css.labelRoundedBorder}>{labels[kind]}</span>)}
               </button>
             </li>
           ))}
         </ul>
       )}
       {selected != null && (
-        <div className="@container" aria-live="polite">
-          <bdi className="mb-2 block font-mono">{selected}</bdi>
-          <div className="grid grid-cols-1 gap-2 @xl:grid-cols-2">
+        <div className={css.layoutContainer} aria-live="polite">
+          <bdi className={css.bdiMb2Block}>{selected}</bdi>
+          <div className={css.layoutGridGridCols1}>
             {([before, after] as const).map(side => {
               const symbol = side.get(selected);
               const base = side === before;
               return (
-                <div key={base ? "baseline" : "candidate"} className="grid content-start gap-1">
+                <div key={base ? "baseline" : "candidate"} className={css.layoutGridContentStart}>
                   <strong>{base ? m.baseline : m.candidate} · {(base ? left : right)?.label}</strong>
                   {symbol ? <ApiSymbolDetails symbol={symbol} /> : <p className={panel}>{labels.missing}</p>}
                 </div>

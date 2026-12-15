@@ -1,3 +1,5 @@
+import { css as classes } from './logo-classes.js';
+import { parts } from './styles.js';
 import { LitElement, css, html, svg, nothing } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import {
@@ -70,7 +72,7 @@ export class ElideLogoElement extends LitElement {
     // sizes use the vector geometry for every format, rounded to hundredths.
     const width = explicitHeight ? Math.round(height * aspect * 100) / 100
       : height * (format === 'svg' ? aspect : BASE_SIZE[form].width / BASE_SIZE[form].height);
-    return html`<span part="artwork" class="frame"
+    return html`<span part=${parts.artwork} class=${classes.frame}
       style=${styleMap({
         // Private inherited variables invalidate descendant styles on every
         // resize. Keep sizing local while preserving the public CSS override.
@@ -117,7 +119,7 @@ export class ElideLogoElement extends LitElement {
     const themed = isThemed(form, variant);
     const image = (theme: BrandTheme) => {
       const options = { form, variant, format, theme, base: this.assetBase };
-      return html`<img class=${themed ? theme : ''} alt="" aria-hidden="true"
+      return html`<img class=${themed ? classes[theme] : ''} alt="" aria-hidden="true"
         width=${width} height=${height} src=${assetPath(options)}
         srcset=${format === 'svg' ? nothing : SCALES.filter(scale => scale !== 1)
           .map(scale => `${assetPath({ ...options, scale })} ${scale}x`).join(', ')}>`;

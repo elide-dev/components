@@ -8,6 +8,7 @@
  * astro:before-swap, so the client router's page swaps never stack listeners.
  */
 
+import { css } from "../styles/classes";
 import { type Entry, search } from "./search";
 
 declare global {
@@ -82,14 +83,14 @@ export function copyButtons(signal?: AbortSignal) {
   const name = document.querySelector<HTMLElement>(".page-head .page-name");
   if (id && name && (kind === "type" || kind === "package") && !name.querySelector(".copy")) {
     const label = kind === "type" ? "Copy the qualified name" : "Copy the package name";
-    const button = control(`<button type="button" class="copy" data-copy hidden aria-label="${label}" title="${label}">Copy</button>`);
+    const button = control(`<button type="button" class="${css.copy}" data-copy hidden aria-label="${label}" title="${label}">Copy</button>`);
     button.dataset.copyText = id.replace(/\$/g, ".");
     name.append(button);
   }
   for (const [selector, label] of [[".sig", "Copy signature"], [".code-block", "Copy code"], ["details.member > div > header", "Copy signature"]] as const) {
     for (const box of document.querySelectorAll<HTMLElement>(selector)) {
       if (box.querySelector(":scope > .copy")) continue;
-      box.append(control(`<button type="button" class="copy" data-copy hidden aria-label="${label}" title="${label}">Copy</button>`));
+      box.append(control(`<button type="button" class="${css.copy}" data-copy hidden aria-label="${label}" title="${label}">Copy</button>`));
     }
   }
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
@@ -146,12 +147,12 @@ const esc = (text: string) => text.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<":
 
 /** The result rows as markup, linked from the site root: the page's script renders them, with no library. */
 export function results(items: Entry[], active: number, query: string, root: string): string {
-  if (!items.length) return `<li class="search-empty" role="presentation">No declarations match “${esc(query)}”.</li>`;
+  if (!items.length) return `<li class="${css["search-empty"]}" role="presentation">No declarations match “${esc(query)}”.</li>`;
   return items.map((item, i) => {
     const context = [item[3], item[4]].filter(Boolean).join(": ");
     return `<li id="apidocs-result-${i}" role="option" aria-selected="${i === active}"><a href="${esc(root + item[2])}" tabindex="-1">` +
-      `<span class="result-label">${highlight(item[0], query)}</span><span class="result-kind">${esc(item[1])}</span>` +
-      (context ? `<span class="result-context">${esc(context)}</span>` : "") + "</a></li>";
+      `<span class="${css["result-label"]}">${highlight(item[0], query)}</span><span class="${css["result-kind"]}">${esc(item[1])}</span>` +
+      (context ? `<span class="${css["result-context"]}">${esc(context)}</span>` : "") + "</a></li>";
   }).join("");
 }
 
@@ -547,7 +548,7 @@ export function folds(signal?: AbortSignal) {
   for (const fold of document.querySelectorAll<HTMLElement>("[data-fold]")) {
     const body = fold.querySelector<HTMLElement>(":scope > .fold-body");
     if (body && !fold.querySelector(":scope > .fold-toggle")) {
-      fold.append(control('<button type="button" class="fold-toggle" data-js-only aria-expanded="false" hidden>Show more</button>'));
+      fold.append(control(`<button type="button" class="${css["fold-toggle"]}" data-js-only aria-expanded="false" hidden>Show more</button>`));
     }
     const button = fold.querySelector<HTMLButtonElement>(":scope > .fold-toggle");
     if (!body || !button) continue;
@@ -647,7 +648,7 @@ export function members(signal?: AbortSignal) {
   briefs();
   for (const heading of document.querySelectorAll<HTMLElement>(".members-heading[data-expandable]")) {
     if (!heading.querySelector("[data-expand-all]")) {
-      heading.append(control('<button type="button" class="members-toggle" data-expand-all data-js-only aria-expanded="false">Expand all</button>'));
+      heading.append(control(`<button type="button" class="${css["members-toggle"]}" data-expand-all data-js-only aria-expanded="false">Expand all</button>`));
     }
   }
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-expand-all]")) {
@@ -778,8 +779,8 @@ function shortcutDialog(): HTMLDialogElement {
   dialog.innerHTML =
     `<form method="dialog"><h2 id="apidocs-keys-title">Keyboard shortcuts</h2>` +
     `<table><tbody>${rows}<tr><td><kbd>Tab</kbd></td><td>The top bar, the navigator's filter, its tree (arrow keys inside), then the page</td></tr></tbody></table>` +
-    `<label class="keys-switch"><input type="checkbox" data-keys-switch> Single-key shortcuts</label>` +
-    `<button class="keys-close" value="close">Close</button></form>`;
+    `<label class="${css["keys-switch"]}"><input type="checkbox" data-keys-switch> Single-key shortcuts</label>` +
+    `<button class="${css["keys-close"]}" value="close">Close</button></form>`;
   document.body.append(dialog);
   const box = dialog.querySelector<HTMLInputElement>("[data-keys-switch]")!;
   box.addEventListener("change", () => {

@@ -1,3 +1,4 @@
+import { componentClasses } from "@elide-dev/components/styles";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
@@ -34,7 +35,7 @@ try {
         assert.equal(await root.getAttribute("dir"), dir);
         if (locale === "en" || locale === "ar") {
           // Check which face drew the glyphs, not just the computed family list.
-          const title = root.getByRole("navigation", { name: m.tableOfContents.navLabel }).locator(".font-mono").first();
+          const title = root.getByRole("navigation", { name: m.tableOfContents.navLabel }).locator(`.${componentClasses.tableOfContents.title}`).first();
           assert.equal(await title.textContent(), m.tableOfContents.title);
           await title.evaluate(async el => { el.getBoundingClientRect(); await document.fonts.ready; });
           assert.equal(arabicFonts.length, locale === "ar" ? 1 : 0, "Arabic subset loads only on demand");
@@ -44,7 +45,7 @@ try {
             await session.send("CSS.enable");
             const { root: doc } = await session.send("DOM.getDocument");
             const { nodeId } = await session.send("DOM.querySelector", {
-              nodeId: doc.nodeId, selector: `nav[aria-label="${m.tableOfContents.navLabel}"] .font-mono`,
+              nodeId: doc.nodeId, selector: `nav[aria-label="${m.tableOfContents.navLabel}"] .${componentClasses.tableOfContents.title}`,
             });
             const { fonts } = await session.send("CSS.getPlatformFontsForNode", { nodeId });
             const expected = locale === "ar" ? "Noto Sans Arabic" : "JetBrains Mono";
@@ -90,6 +91,7 @@ try {
           await page.getByTestId("sheet-trigger").click();
           const sheet = page.locator('[data-slot="sheet-content"]'); await sheet.waitFor();
           assert.equal(await sheet.getAttribute("data-side"), "right");
+          assert.equal(await sheet.locator('[data-slot="sheet-close"]').last().evaluate(el => getComputedStyle(el).position), "absolute");
           await page.keyboard.press("Escape"); await sheet.waitFor({ state: "hidden" });
           await page.getByTestId("menu-trigger").click();
           const sub = page.getByTestId("submenu-trigger"); await sub.focus();

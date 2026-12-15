@@ -1,0 +1,15 @@
+{
+  "sceneDebug": "eld-scene-debug",
+  "sceneHeading": "eld-scene-heading",
+  "sceneLocals": "eld-scene-locals",
+  "sceneStack": "eld-scene-stack",
+  "sceneFrame": "eld-scene-frame",
+  "sceneLocation": "eld-scene-location",
+  "sceneLang": "eld-scene-lang",
+  "codeScene": "eld-code-scene",
+  "sceneControls": "eld-scene-controls",
+  "fillCurrent": "fill-current",
+  "sceneCaption": "eld-scene-caption",
+  "sceneCount": "eld-scene-count",
+  "sceneCoverage": "eld-scene-coverage"
+}

@@ -1,3 +1,4 @@
+import { binaryFootprintTreemapClasses as css } from "../lib/styles/binary-footprint-treemap";
 import { hierarchy, treemap, treemapBinary } from "d3-hierarchy";
 import { useMemo, useRef, useState } from "react";
 import { useMessages } from "../i18n/context";
@@ -103,55 +104,55 @@ export function BinaryFootprintTreemap({ label, previousLabel, entries, labels, 
   }
 
   return (
-    <div className={cn("grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere tabular-nums", className)}>
-      <div className="flex flex-wrap gap-1">
+    <div className={cn(css.layout, className)}>
+      <div className={css.layoutFlexFlexWrap}>
         {metrics.map(key => <button type="button" key={key} aria-pressed={metric === key} onClick={() => setMetric(key)}
-          className="min-h-9 cursor-pointer rounded-md border border-border px-3 hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-muted">{labels[key]}</button>)}
+          className={css.action}>{labels[key]}</button>)}
       </div>
-      <nav ref={trail} tabIndex={-1} aria-label={breadcrumbs.navLabel} className="flex flex-wrap items-center gap-2 text-sm">
+      <nav ref={trail} tabIndex={-1} aria-label={breadcrumbs.navLabel} className={css.nav}>
         {[label, ...parts].map((part, i) => {
           const path = parts.slice(0, i).join("/") + (i ? "/" : "");
           return (
             <span key={path}>
-              {i > 0 && <span aria-hidden className="me-2">/</span>}
-              {path === prefix ? <bdi aria-current="location" className="font-semibold">{part}</bdi>
-                : <button type="button" className="cursor-pointer text-primary-emphasis underline" onClick={() => open(path)}>{part}</button>}
+              {i > 0 && <span aria-hidden className={css.me2}>/</span>}
+              {path === prefix ? <bdi aria-current="location" className={css.fontSemibold}>{part}</bdi>
+                : <button type="button" className={css.textButton} onClick={() => open(path)}>{part}</button>}
             </span>
           );
         })}
       </nav>
-      <div aria-live="polite" className="flex flex-wrap items-baseline gap-x-3">
-        <strong className="text-lg">{bytes(total.current)}</strong>
+      <div aria-live="polite" className={css.layoutFlexFlexWrap2}>
+        <strong className={css.textLg}>{bytes(total.current)}</strong>
         {previousLabel && <span>{change(total)}</span>}
       </div>
       {tiles.length > 0 && (
-        <div className="relative h-56 overflow-hidden rounded-lg">
+        <div className={css.layoutRelativeH56}>
           {tiles.map(({ data, x0, x1, y0, y1 }, index) => {
             const name = data.path.slice(prefix.length);
             return (
               <button type="button" key={data.path} aria-label={name + " " + bytes(data.current)}
                 aria-pressed={data.path.endsWith("/") ? undefined : selected === data.path}
-                className="absolute grid cursor-pointer content-center overflow-hidden rounded-lg border border-card [container-type:size] hover:inset-ring-2 focus-visible:z-10 focus-visible:-outline-offset-2 aria-pressed:inset-ring-2"
+                className={css.actionAbsoluteGrid}
                 style={{ insetInlineStart: 50 * x0 + "%", top: 100 * y0 + "%", width: 50 * (x1 - x0) + "%", height: 100 * (y1 - y0) + "%",
                   backgroundColor: `color-mix(in oklab, ${chartColor(undefined, index)} 22%, var(--card))` }}
                 onClick={() => open(data.path)}>
-                <bdi className="hidden truncate px-1 font-mono [@container(width>=55px)_and_(height>=30px)]:block">{name}</bdi>
-                <span className="hidden text-base font-semibold [@container(width>=116px)_and_(height>=56px)]:block">{bytes(data.current)}</span>
+                <bdi className={css.bdi}>{name}</bdi>
+                <span className={css.label}>{bytes(data.current)}</span>
               </button>
             );
           })}
         </div>
       )}
-      <ul className="divide-y divide-border">
+      <ul className={css.list}>
         {rows.map(row => (
           <li key={row.path}>
             <button type="button" aria-pressed={row.path.endsWith("/") ? undefined : selected === row.path}
-              className="flex min-h-10 w-full cursor-pointer flex-wrap items-center gap-x-3 rounded-md px-2 py-1 text-start hover:bg-muted aria-pressed:bg-muted"
+              className={css.actionFlexMinH10}
               onClick={() => open(row.path)}>
-              <bdi className="me-auto font-mono">{row.path.slice(prefix.length)}</bdi>
-              <span className="text-end">
+              <bdi className={css.bdiMeAutoFontMono}>{row.path.slice(prefix.length)}</bdi>
+              <span className={css.textEnd}>
                 <strong>{row.current === undefined ? "—" : bytes(row.current)}</strong>
-                {previousLabel && <span className="block text-muted-foreground">
+                {previousLabel && <span className={css.secondaryLabel}>
                   {change(row)}
                 </span>}
               </span>

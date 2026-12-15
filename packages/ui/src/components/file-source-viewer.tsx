@@ -1,3 +1,4 @@
+import { fileSourceViewerClasses as css } from "../lib/styles/file-source-viewer";
 import { useRef, useState } from "react";
 import { Explorer, control, linkStyle, panel, type ExplorerLabels } from "../lib/explorer";
 import { cn } from "../lib/utils";
@@ -72,7 +73,7 @@ function useDirectoryPages({ directories, loadDirectory, revision, labels }:
 
 /** A new snapshot has its own requests, loaded pages and selection. */
 export function FileSourceViewer(props: FileSourceViewerProps) {
-  return <div className="@container min-w-0"><Snapshot key={JSON.stringify([props.repository, props.revision])} {...props} /></div>;
+  return <div className={css.layout}><Snapshot key={JSON.stringify([props.repository, props.revision])} {...props} /></div>;
 }
 
 function Snapshot({ repository, revision, files, directories, loadDirectory, loadSource, labels, className }: FileSourceViewerProps) {
@@ -112,7 +113,7 @@ function Snapshot({ repository, revision, files, directories, loadDirectory, loa
   }
 
   const origin = selected && (
-    <div className="grid gap-1 font-mono text-xs wrap-anywhere">
+    <div className={css.snapshotLayout}>
       <bdi>{repository} · {revision}</bdi>
       {selected.previousPath && <bdi>{selected.previousPath} →</bdi>}
       {selected.href ? <a className={linkStyle} href={selected.href}>{selected.path}</a> : <bdi>{selected.path}</bdi>}
@@ -123,8 +124,8 @@ function Snapshot({ repository, revision, files, directories, loadDirectory, loa
     <SourceInspector split inspection={open && source && selected ? { ...source, origin } : null}
       onSelect={activeId => setSource(current => current && { ...current, activeId })}
       onBack={() => setOpen(false)} backLabel={labels.back}>
-      <div className={cn("grid min-w-0 grid-cols-1 gap-3", className)}>
-        <div className="flex flex-wrap gap-1">
+      <div className={cn(css.snapshotLayoutGridMinW0, className)}>
+        <div className={css.snapshotLayoutFlexFlexWrap}>
           {(["all", "changed", "gaps"] as const).map(key => <button type="button" key={key}
             className={control} aria-pressed={filter === key} onClick={() => setFilter(key)}>{labels[key]}</button>)}
         </div>

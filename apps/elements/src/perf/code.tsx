@@ -1,3 +1,4 @@
+import { codeLinesClasses } from '@elide-dev/components/styles';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { CodeLines } from '@elide-dev/components/components/code-lines';
@@ -20,7 +21,7 @@ const lines: CodeLine[] = Array.from({ length: count }, (_, i) => ({ tokens: [
 let root: Root | undefined;
 function App({ ready }: { ready: () => void }) {
   React.useLayoutEffect(ready, [ready]);
-  return <pre className="eld-code-body"><CodeLines lines={lines} lineNumbers lang="typescript" /></pre>;
+  return <pre className={codeLinesClasses.codeBody}><CodeLines lines={lines} lineNumbers lang="typescript" /></pre>;
 }
 const driver = {
   mount() {

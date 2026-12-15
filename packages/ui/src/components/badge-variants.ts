@@ -1,3 +1,4 @@
+import { badgeClasses as css } from "../lib/styles/badge";
 import { cva } from "class-variance-authority";
 
 /**
@@ -5,19 +6,19 @@ import { cva } from "class-variance-authority";
  * components and Fast Refresh can preserve state on edit.
  */
 export const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-sm font-mono font-medium leading-none",
+  css.base,
   {
     variants: {
       variant: {
-        neutral: "border border-border text-muted-foreground",
-        primary: "text-[var(--primary-emphasis)] [background:var(--primary-soft)]",
-        supported: "text-[var(--success-emphasis)] [background:var(--success-soft)]",
-        partial: "text-[var(--warning-emphasis)] [background:var(--warning-soft)]",
-        missing: "text-muted-foreground [background:var(--muted)]",
+        neutral: css.variantNeutral,
+        primary: css.variantPrimary,
+        supported: css.variantSupported,
+        partial: css.variantPartial,
+        missing: css.variantMissing,
       },
       size: {
-        sm: "px-2 py-0.5 text-[10px]",
-        md: "px-2.5 py-1 text-xs",
+        sm: css.sizeSm,
+        md: css.sizeMd,
       },
     },
     defaultVariants: { variant: "neutral", size: "md" },

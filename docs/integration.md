@@ -18,8 +18,8 @@ The stylesheet requires Tailwind CSS 4. It includes light and dark defaults
 with system font fallbacks. Your app controls which fonts it loads.
 
 If your app owns the Tailwind entry point, use the following imports in place
-of `@elide-dev/components/styles.css`. Adjust `@source` relative to your stylesheet and
-include the component files your app uses. See the
+of `@elide-dev/components/styles.css`. The platform entry includes the
+compiled component styles and registers their runtime utilities. See the
 [default stylesheet](../packages/ui/src/styles.css) for base styles and forced colors.
 
 ```css
@@ -27,7 +27,6 @@ include the component files your app uses. See the
 @import "@elide-dev/components/theme.css";
 @import "tw-animate-css";
 @import "@elide-dev/components/platform.css";
-@source "./node_modules/@elide-dev/components/src/components";
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 

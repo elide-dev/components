@@ -1,3 +1,4 @@
+import { supportMatrixClasses as css } from "../lib/styles/support-matrix";
 import * as React from "react";
 import { Check, CircleDot, X, type LucideIcon } from "lucide-react";
 import { cn, keyed } from "../lib/utils";
@@ -51,18 +52,18 @@ export function SupportMatrix({
     { key: "notes", label: m.supportMatrix.notes },
   ];
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-border", className)} {...props}>
-      <table className="w-full border-collapse text-sm">
-        <caption className="sr-only">{caption ?? m.supportMatrix.caption}</caption>
-        <thead className="bg-[var(--muted)]">
+    <div className={cn(css.layout, className)} {...props}>
+      <table className={css.table}>
+        <caption className={css.srOnly}>{caption ?? m.supportMatrix.caption}</caption>
+        <thead className={css.thead}>
           <tr>
             {resolvedColumns.map((column) => (
               <th
                 key={column.key}
                 scope="col"
                 className={cn(
-                  "px-4 py-2.5 font-mono text-xs font-semibold tracking-normal text-[var(--subtle-foreground)]",
-                  column.align === "center" ? "text-center" : column.align === "left" ? "text-left" : "text-start",
+                  css.th,
+                  column.align === "center" ? css.textCenter : column.align === "left" ? css.textLeft : css.textStart,
                 )}
               >
                 {column.label}
@@ -79,17 +80,17 @@ export function SupportMatrix({
             const StatusIcon = status.icon;
             const statusLabel = m.supportMatrix[status.messageKey];
             return (
-              <tr key={key} className="border-t border-border">
-                <td className="px-4 py-2.5 font-mono text-[var(--primary-emphasis)]"><bdi dir="ltr">{row.method}</bdi></td>
-                <td className="px-4 py-2.5 text-center">
+              <tr key={key} className={css.tr}>
+                <td className={css.td}><bdi dir="ltr">{row.method}</bdi></td>
+                <td className={css.tdPx4Py25}>
                   <StatusIcon
                     role="img"
                     aria-label={statusLabel}
-                    className="inline-block h-4 w-4"
+                    className={css.statusIcon}
                     style={{ color: status.color }}
                   />
                 </td>
-                <td className="px-4 py-2.5 text-muted-foreground">{row.notes}</td>
+                <td className={css.tdPx4Py252}>{row.notes}</td>
               </tr>
             );
           })}

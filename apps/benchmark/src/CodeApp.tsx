@@ -1,3 +1,4 @@
+import { css } from "./classes.ts";
 import React from "react";
 import { CodeBlock } from "@elide-dev/components/components/code-block";
 import { CodeSample } from "@elide-dev/components/components/code-sample";
@@ -24,12 +25,12 @@ const run = `$ elide run app.ts\n${ESC}[32m✓${ESC}[0m Hello from ${ESC}[1;35mE
  */
 export function CodeApp({ highlighted }: { highlighted?: HighlightedCode }) {
   return <>
-    <a className="skip" href="#main">Skip to content</a>
-    <header><a href="/" className="wordmark">Elide</a></header>
+    <a className={css.skip} href="#main">Skip to content</a>
+    <header><a href="/" className={css.wordmark}>Elide</a></header>
     <main id="main">
-      <p className="eyebrow">Code samples</p>
+      <p className={css.eyebrow}>Code samples</p>
       <h1>Show the code,<br />then show it run.</h1>
-      <p className="intro">Highlighted source with line decorations, terminal sessions that read like a real shell, and runs that replay in place.</p>
+      <p className={css.intro}>Highlighted source with line decorations, terminal sessions that read like a real shell, and runs that replay in place.</p>
       <section aria-labelledby="sample-heading">
         <h2 id="sample-heading">Query SQLite from TypeScript</h2>
         <CodeSample layout="beside">

@@ -1,3 +1,4 @@
+import { accordionClasses as css } from "../lib/styles/accordion";
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 
 import { mergeClassName } from "../lib/utils"
@@ -7,7 +8,7 @@ function Accordion({ className, ...props }: AccordionPrimitive.Root.Props) {
   return (
     <AccordionPrimitive.Root
       data-slot="accordion"
-      className={mergeClassName("flex w-full flex-col", className)}
+      className={mergeClassName(css.root, className)}
       {...props}
     />
   )
@@ -17,7 +18,7 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
-      className={mergeClassName("not-last:border-b", className)}
+      className={mergeClassName(css.item, className)}
       {...props}
     />
   )
@@ -29,17 +30,17 @@ function AccordionTrigger({
   ...props
 }: AccordionPrimitive.Trigger.Props) {
   return (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header className={css.flex}>
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={mergeClassName(
-          "group/accordion-trigger relative flex flex-1 items-start justify-between rounded-lg border border-transparent py-2.5 text-start text-sm font-medium transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none outline-none hover:underline focus-visible:ring-1 focus-visible:ring-ring focus-visible:after:border-ring aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ms-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
+          css.trigger,
           className
         )}
         {...props}
       >
         {children}
-        <ChevronDownIcon data-slot="accordion-trigger-icon" className="pointer-events-none shrink-0 transition-transform duration-[var(--eld-motion-settle)] ease-[var(--eld-motion-ease-out)] group-aria-expanded/accordion-trigger:rotate-180 motion-reduce:transition-none" />
+        <ChevronDownIcon data-slot="accordion-trigger-icon" className={css.triggerIcon} />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )
@@ -53,12 +54,12 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
-      className="overflow-hidden text-sm data-open:animate-accordion-down data-closed:animate-accordion-up motion-reduce:animate-none!"
+      className={css.content}
       {...props}
     >
       <div
         className={mergeClassName(
-          "h-(--accordion-panel-height) pt-0 pb-2.5 data-ending-style:h-0 data-starting-style:h-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+          css.accordionContentLayout,
           className
         )}
       >

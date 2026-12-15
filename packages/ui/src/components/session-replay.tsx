@@ -1,3 +1,4 @@
+import { sessionReplayClasses as css } from "../lib/styles/session-replay";
 import { throughTime } from "@elide-dev/code-core/journal";
 import { useMemo, useRef, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
@@ -76,8 +77,8 @@ function Recording({ records, labels, className }: SessionReplayProps) {
   }
 
   return (
-    <div ref={viewport} className={cn("grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere tabular-nums", className)}>
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div ref={viewport} className={cn(css.recordingLayout, className)}>
+      <div className={css.recordingLayoutFlexFlexWrap}>
         <button type="button" className={control} disabled={!duration} onClick={() => {
           setPosition(undefined);
           playback.toggle();
@@ -88,11 +89,11 @@ function Recording({ records, labels, className }: SessionReplayProps) {
           onChange={event => playback.setSpeed(Number(event.target.value))}>
           {speeds.map(speed => <option value={speed} key={speed}>{speed}×</option>)}
         </select>
-        <button type="button" className={cn(control, "ms-auto")} disabled={failure < 0} onClick={() => step(failure + 1)}>{labels.failure}</button>
+        <button type="button" className={cn(control, css.msAuto)} disabled={failure < 0} onClick={() => step(failure + 1)}>{labels.failure}</button>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={css.recordingActions}>
         <span>{time.format(Math.round(state.time * 1000))} / {time.format(endMs)}</span>
-        <input type="range" className="min-h-6 min-w-20 flex-1 accent-primary" min={0} max={endMs} step="any"
+        <input type="range" className={css.input} min={0} max={endMs} step="any"
           disabled={!duration} aria-label={m.seek} value={state.time * 1000} onChange={event => {
             playback.pause();
             setPosition(undefined);
@@ -100,31 +101,31 @@ function Recording({ records, labels, className }: SessionReplayProps) {
           }} />
         <span>{count} / {records.length}</span>
       </div>
-      {current && <div className={cn(panel, "gap-2 text-xs")}>
+      {current && <div className={cn(panel, css.recordingLayoutGap2TextXs)}>
         <strong>{current.id} · {labels[current.kind]} {current.callId}</strong>
-        <code dir="ltr" className="whitespace-pre-wrap">{current.text}</code>
-        {source && <div className="grid gap-1 border-t border-border pt-2">
+        <code dir="ltr" className={css.whitespacePreWrap}>{current.text}</code>
+        {source && <div className={css.recordingLayoutGridGap1}>
           <code>{source.path}@{source.revision} · {"L" + source.startLine}</code>
-          <pre dir="ltr" className="rounded bg-muted p-2 whitespace-pre-wrap">{source.code}</pre>
+          <pre dir="ltr" className={css.pre}>{source.code}</pre>
         </div>}
       </div>}
       {!visible.length && <p>{labels.empty}</p>}
-      <ol aria-label={labels.transcript} className="max-h-96 divide-y divide-border overflow-auto">
+      <ol aria-label={labels.transcript} className={css.recordingList}>
         {visible.map((item, index) => {
           const pair = item.callId ? exchanges.get(item.callId) : undefined;
           const call = item.kind === "call" || item.kind === "partial";
           const result = item.kind === "result" || item.kind === "error";
           return <li key={item.id}>
-            <button type="button" className="grid min-h-10 w-full cursor-pointer grid-cols-1 gap-1 rounded-md p-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-info-soft"
+            <button type="button" className={css.recordingAction}
               aria-pressed={item === current} onClick={() => step(index + 1)}>
-              <span className="flex flex-wrap gap-x-2">
-                <span className="text-muted-foreground">{time.format(item.atMs)}</span>
-                <strong className={cn(item.kind === "error" && "text-danger-emphasis")}>{labels[item.kind]} {item.callId}</strong>
-                <span className="ms-auto">{item.id}</span>
+              <span className={css.recordingLabel}>
+                <span className={css.textMutedForeground}>{time.format(item.atMs)}</span>
+                <strong className={cn(item.kind === "error" && css.textDangerEmphasis)}>{labels[item.kind]} {item.callId}</strong>
+                <span className={css.msAuto}>{item.id}</span>
               </span>
-              <code dir="ltr" className="whitespace-pre-wrap">{item.text}</code>
-              {call && <span className="text-muted-foreground">{pair?.result ? "→ " + pair.result.id : labels.missingResult}</span>}
-              {result && <span className="text-muted-foreground">{pair?.call ? "← " + pair.call.id : labels.missingCall}</span>}
+              <code dir="ltr" className={css.whitespacePreWrap}>{item.text}</code>
+              {call && <span className={css.textMutedForeground}>{pair?.result ? "→ " + pair.result.id : labels.missingResult}</span>}
+              {result && <span className={css.textMutedForeground}>{pair?.call ? "← " + pair.call.id : labels.missingCall}</span>}
             </button>
           </li>;
         })}

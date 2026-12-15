@@ -1,3 +1,4 @@
+import { statStripClasses as css } from "../lib/styles/stat-strip";
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import { StatStrip } from "./stat-strip";
@@ -24,9 +25,9 @@ describe("StatStrip", () => {
 
   it("emphasizes only the flagged stat's value", () => {
     render(<StatStrip stats={stats} />);
-    expect(screen.getByText("94%")).toHaveClass("text-[var(--primary-emphasis)]");
-    expect(screen.getByText("24")).not.toHaveClass("text-[var(--primary-emphasis)]");
-    expect(screen.getByText("89%")).not.toHaveClass("text-[var(--primary-emphasis)]");
+    expect(screen.getByText("94%")).toHaveClass(css.emphasis);
+    expect(screen.getByText("24")).not.toHaveClass(css.emphasis);
+    expect(screen.getByText("89%")).not.toHaveClass(css.emphasis);
   });
 
   it("exposes an accessible label on the region", () => {

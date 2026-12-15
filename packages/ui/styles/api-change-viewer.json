@@ -1,0 +1,15 @@
+{
+  "layout": "grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere",
+  "layoutGridGridCols2": "grid grid-cols-2 gap-2",
+  "label": "grid gap-1",
+  "layoutFlexFlexWrap": "flex flex-wrap gap-1",
+  "list": "max-h-72 divide-y divide-border overflow-y-auto",
+  "action": "flex min-h-10 w-full cursor-pointer flex-wrap items-center gap-2 rounded-md p-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-info-soft",
+  "labelMeAutoMinW0": "me-auto min-w-0 font-mono",
+  "bdi": "block text-muted-foreground",
+  "labelRoundedBorder": "rounded border border-border px-2 py-1",
+  "layoutContainer": "@container",
+  "bdiMb2Block": "mb-2 block font-mono",
+  "layoutGridGridCols1": "grid grid-cols-1 gap-2 @xl:grid-cols-2",
+  "layoutGridContentStart": "grid content-start gap-1"
+}

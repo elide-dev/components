@@ -1,0 +1,11 @@
+{
+  "base": "inline-flex items-center gap-1.5 rounded-sm font-mono font-medium",
+  "variantNeutral": "border border-border text-muted-foreground",
+  "variantPrimary": "text-[var(--primary-emphasis)] [background:var(--primary-soft)]",
+  "variantSupported": "text-[var(--success-emphasis)] [background:var(--success-soft)]",
+  "variantPartial": "text-[var(--warning-emphasis)] [background:var(--warning-soft)]",
+  "variantMissing": "text-muted-foreground [background:var(--muted)]",
+  "sizeSm": "px-2 py-0.5 text-[10px]",
+  "sizeMd": "px-2.5 py-1 text-xs",
+  "dot": "h-1.5 w-1.5 rounded-full bg-current"
+}

@@ -1,7 +1,23 @@
+import { copyButtonClasses as css } from "../lib/styles/copy-button";
 import * as React from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "../lib/utils";
 import { useCodeMessages } from "../i18n/context";
+
+export type CopyAction = "attempt" | "success" | "denied" | "unavailable";
+
+export interface CopyButtonProps {
+  value: string;
+  className?: string;
+  /** Visible label; omit or pass "" for an icon-only button. Defaults to the localized "Copy". */
+  label?: string;
+  /** Accessible copy action and success text overrides for composed controls. */
+  copyLabel?: string;
+  copiedLabel?: string;
+  /** Reports the initiating control and outcome without passing clipboard contents or raw errors. */
+  onCopyAction?: (action: CopyAction, button: HTMLButtonElement) => void;
+  [attribute: `data-${string}`]: string | boolean | undefined;
+}
 
 /**
  * CopyButton — copies `value` to the clipboard, flips to a check for 1.5s.
@@ -13,15 +29,9 @@ export function CopyButton({
   label,
   copyLabel,
   copiedLabel,
-}: {
-  value: string;
-  className?: string;
-  /** Visible label; omit or pass "" for an icon-only button. Defaults to the localized "Copy". */
-  label?: string;
-  /** Accessible copy action and success text overrides for composed controls. */
-  copyLabel?: string;
-  copiedLabel?: string;
-}) {
+  onCopyAction,
+  ...attributes
+}: CopyButtonProps) {
   const m = useCodeMessages();
   const [copied, setCopied] = React.useState(false);
   const resetTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -32,28 +42,35 @@ export function CopyButton({
   }, []);
   return (
     <button
+      {...attributes}
       type="button"
       aria-label={copied ? copiedLabel ?? m.codeBlock.copied : label || copyLabel || m.codeBlock.copy}
-      onClick={async () => {
-        if (!navigator.clipboard) return;
+      onClick={async event => {
+        const button = event.currentTarget;
+        onCopyAction?.("attempt", button);
         try {
           await navigator.clipboard.writeText(value);
-          if (!mounted.current) return;
+        } catch (error) {
+          if (mounted.current) setCopied(false);
+          const denied = error instanceof DOMException && error.name === "NotAllowedError";
+          onCopyAction?.(denied ? "denied" : "unavailable", button);
+          return;
+        }
+        if (mounted.current) {
           clearTimeout(resetTimer.current);
           setCopied(true);
           resetTimer.current = setTimeout(() => setCopied(false), 1500);
-        } catch {
-          // Preserve the retry affordance; never announce an unsuccessful copy.
-          if (mounted.current) setCopied(false);
         }
+        onCopyAction?.("success", button);
       }}
       className={cn(
-        "inline-flex select-none touch-manipulation items-center gap-1.5 rounded-md border px-2 py-1 text-xs transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none",
-        "border-[var(--code-border)] text-[var(--code-control-foreground)] hover:bg-[var(--code-control-hover)] hover:text-[var(--code-syntax-default)] focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-[var(--code-prompt)]",
+        css.base,
+        css.padding,
+        css.tone,
         className,
       )}
     >
-      {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied ? <Check className={css.icon} /> : <Copy className={css.icon} />}
       {label ? <span>{copied ? copiedLabel ?? m.codeBlock.copied : label}</span> : null}
     </button>
   );

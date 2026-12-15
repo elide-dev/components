@@ -1,0 +1,8 @@
+{
+  "root": "text-sm",
+  "list": "flex items-center gap-1.5",
+  "current": "font-medium text-foreground",
+  "link": "text-muted-foreground transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none hover:text-foreground",
+  "separator": "text-muted-foreground",
+  "chevron": "h-4 w-4 text-muted-foreground/60 rtl:rotate-180"
+}

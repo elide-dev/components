@@ -1,0 +1,92 @@
+@layer components {
+  .tocLink, .pageCard {
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--eld-motion-hover);
+    transition-timing-function: var(--eld-motion-ease-out);
+  }
+
+  /* Preserve line wrapping while the active heading changes. */
+  .tocLink {
+    border-inline-start: 2px solid transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    text-decoration: none;
+  }
+
+  .tocMono {
+    font-family: var(--eld-font-mono);
+  }
+
+  .tocRail {
+    position: relative;
+    border-start-end-radius: var(--eld-radius-md);
+    border-end-end-radius: var(--eld-radius-md);
+    padding-block: 0.625rem;
+    padding-inline-end: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 40rem) {
+    .tocRail {
+      margin-inline-start: 0.25rem;
+      border-inline-start-color: var(--border);
+    }
+
+    .tocRail::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: -5px;
+      top: 1rem;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 100%;
+      border: 1px solid currentColor;
+      background-color: var(--background);
+    }
+
+    .tocRail[aria-current="location"]::before {
+      background-color: currentColor;
+    }
+  }
+
+  .tocLink[aria-current="location"] {
+    border-inline-start-color: var(--primary);
+    color: var(--primary-emphasis);
+  }
+
+  .tocRail[aria-current="location"] {
+    background-color: var(--primary-soft);
+  }
+
+  .pageCard {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-radius: var(--eld-radius-xl);
+    border: 1px solid var(--border);
+    padding: 1rem;
+  }
+
+  .pageNext {
+    align-items: end;
+    text-align: end;
+  }
+
+  @media (hover: hover) {
+    .tocLink:not([aria-current]):hover {
+      color: var(--foreground);
+    }
+
+    .pageCard:hover {
+      background-color: var(--hover);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tocLink, .pageCard {
+      transition: none;
+    }
+  }
+}

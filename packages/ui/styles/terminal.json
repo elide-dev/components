@@ -1,0 +1,5 @@
+{
+  "codeBody": "eld-code-body",
+  "px4": "px-4",
+  "rowAction": "eld-row-action override:px-1 override:py-0.5"
+}

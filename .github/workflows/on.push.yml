@@ -17,6 +17,7 @@ jobs:
     uses: ./.github/workflows/job.build.yml
     permissions:
       contents: read
+      id-token: write
     secrets: inherit
 
   lint:
@@ -24,6 +25,7 @@ jobs:
     uses: ./.github/workflows/check.lint.yml
     permissions:
       contents: read
+      id-token: write
     secrets: inherit
 
   test:
@@ -31,6 +33,7 @@ jobs:
     uses: ./.github/workflows/check.test.yml
     permissions:
       contents: read
+      id-token: write
     secrets: inherit
 
   storybook:
@@ -38,6 +41,7 @@ jobs:
     uses: ./.github/workflows/job.storybook.yml
     permissions:
       contents: read
+      id-token: write
     secrets: inherit
 
   chromatic:

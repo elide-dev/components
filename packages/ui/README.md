@@ -29,3 +29,29 @@ Set `data-eld-accent` on your app container and define `--eld-accent` and
   --eld-font-sans: system-ui, sans-serif;
 }
 ```
+
+### Typed styles
+
+Import a component's class map from `@elide-dev/components/styles`. The same
+keys work across SSR, React and Preact. Import `styles.css` once in the app,
+or include `platform.css` in your own Tailwind 4 pipeline.
+
+```ts
+import {
+  buttonClasses, componentClasses, type ComponentStyle, type ComponentClass,
+} from "@elide-dev/components/styles";
+
+const slot: ComponentStyle<"button"> = "variantOutline";
+const outline: ComponentClass<"button"> = buttonClasses[slot];
+const dot = componentClasses.badge.dot;
+```
+
+Use a named map for a single component or `componentClasses` for lookup by
+module. A slot can contain multiple class names. Pass the entire string to
+`className`. Use `buttonVariants` or `badgeVariants` for complete variant
+and size combinations. The original `navigationClasses`, `NavigationStyle`
+and `NavigationClass` exports remain available.
+
+Private class names can change between versions. Use the maps, public
+`data-slot` attributes or semantic roles in tests. Components accept consumer
+classes, and Tailwind utilities take precedence over the components layer.

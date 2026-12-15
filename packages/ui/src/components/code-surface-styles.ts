@@ -1,3 +1,4 @@
+import { codeSurfaceStylesClasses as css } from "../lib/styles/code-surface-styles";
 import type * as React from "react";
 
 /** Styles and constants shared by code surfaces (kept out of component files for Fast Refresh). */
@@ -28,4 +29,4 @@ export const codeChromeScript =
 
 /** Icon button styling shared by code-surface controls (copy, wrap, playback). */
 export const codeControlClassName =
-  "inline-flex shrink-0 touch-manipulation select-none items-center justify-center rounded-md p-1.5 text-sm text-[var(--code-control-foreground)] transition-[color,background-color,scale] duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] hover:bg-[var(--code-control-hover)] hover:text-[var(--code-syntax-default)] active:scale-[0.96] focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-[var(--code-prompt)] disabled:pointer-events-none disabled:opacity-40 aria-pressed:text-[var(--code-prompt)] motion-reduce:transition-none [&_svg]:size-[1em] [&_svg]:shrink-0";
+  css.codeControlClassName;

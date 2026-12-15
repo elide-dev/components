@@ -1,3 +1,4 @@
+import { parts } from './styles.js';
 import { LitElement, css, html } from 'lit';
 
 /** Single-choice picker. The actual control always owns its accessible name. */
@@ -79,7 +80,7 @@ export class SelectElement extends LitElement {
   `;
   render() {
     const options = Array.from(this.querySelectorAll<HTMLOptionElement>(':scope > option'));
-    return html`<select id="control" part="control" aria-label=${this.label}
+    return html`<select id="control" part=${parts.control} aria-label=${this.label}
       ?disabled=${this.disabled || this.inheritedDisabled} ?required=${this.required}
       @input=${this.select} @change=${this.select}>
       ${options.map(o => html`<option value=${o.value} ?disabled=${o.disabled}

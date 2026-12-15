@@ -1,3 +1,4 @@
+import { popoverClasses as css } from "../lib/styles/popover";
 import { IslandContext } from "./island-context";
 import { useLocale } from "../i18n/locale-context";
 import * as React from "react"
@@ -33,14 +34,14 @@ function PopoverContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="isolate z-50"
+        className={css.positioner}
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           lang={language} dir={direction}
           data-eld-motion="popup"
           className={mergeClassName(
-            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden",
+            css.content,
             className
           )}
           {...props}
@@ -54,7 +55,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="popover-header"
-      className={mergeClassName("flex flex-col gap-0.5 text-sm", className)}
+      className={mergeClassName(css.header, className)}
       {...props}
     />
   )
@@ -64,7 +65,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
-      className={mergeClassName("font-medium", className)}
+      className={mergeClassName(css.fontMedium, className)}
       {...props}
     />
   )
@@ -77,7 +78,7 @@ function PopoverDescription({
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"
-      className={mergeClassName("text-muted-foreground", className)}
+      className={mergeClassName(css.textMutedForeground, className)}
       {...props}
     />
   )

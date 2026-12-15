@@ -1,3 +1,4 @@
+import { apiSymbolDetailsClasses as css } from "../lib/styles/api-symbol-details";
 import { ApiSignature, AnnotationBadge, type ApiSignatureProps } from "./doclet";
 import { useId, useRef, useState } from "react";
 import { useMessages } from "../i18n/context";
@@ -56,21 +57,21 @@ export function ApiSymbolDetails({ symbol, previewLabel, className }: ApiSymbolD
           dismiss();
         }
       }}>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={css.layout}>
         {symbol.href ? (
-          <a ref={anchor} href={symbol.href} className={cn(linkStyle, "min-w-0 font-mono font-semibold")}
+          <a ref={anchor} href={symbol.href} className={cn(linkStyle, css.link)}
             onFocus={() => setOpen(true)} onMouseEnter={() => setOpen(true)}><bdi>{symbol.signature}</bdi></a>
-        ) : <bdi className="font-mono font-semibold">{symbol.signature}</bdi>}
-        {previewLabel && <button type="button" className={cn(control, "ms-auto")} ref={trigger}
+        ) : <bdi className={css.bdi}>{symbol.signature}</bdi>}
+        {previewLabel && <button type="button" className={cn(control, css.msAuto)} ref={trigger}
           aria-expanded={visible} aria-controls={id} onClick={() => {
             if (visible) dismiss();
             else setPinned(true);
           }}>{visible ? common.close : previewLabel}</button>}
       </div>
       <div id={id} hidden={!visible}>
-        <div className="grid gap-2 text-xs">
-          <p className="text-muted-foreground"><bdi>{symbol.module}</bdi> · <bdi>{symbol.revision}</bdi> · <bdi>{symbol.owner}</bdi></p>
-          <code dir="ltr" className="rounded-md bg-muted p-3 whitespace-pre-wrap">{symbol.richSignature ? <ApiSignature {...symbol.richSignature} /> : symbol.declaration ?? symbol.signature}</code>
+        <div className={css.layoutGridGap2}>
+          <p className={css.textMutedForeground}><bdi>{symbol.module}</bdi> · <bdi>{symbol.revision}</bdi> · <bdi>{symbol.owner}</bdi></p>
+          <code dir="ltr" className={css.code}>{symbol.richSignature ? <ApiSignature {...symbol.richSignature} /> : symbol.declaration ?? symbol.signature}</code>
           {symbol.annotations?.map(annotation => <p key={JSON.stringify(annotation)}>
             <AnnotationBadge label={annotation.name} origin={annotation.origin} />{annotation.origin && <> · <bdi>{annotation.origin}</bdi></>}
           </p>)}

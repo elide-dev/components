@@ -1,0 +1,16 @@
+{
+  "layout": "grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere",
+  "layoutFlexGap2": "flex gap-2",
+  "input": "min-h-9 min-w-0 flex-1 rounded-md border border-border px-3",
+  "layoutMaxH36OverflowAuto": "max-h-36 overflow-auto rounded-lg border border-border",
+  "p2": "p-2",
+  "action": "flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 px-3 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-info-soft",
+  "layoutGap1TextXs": "gap-1 text-xs",
+  "layoutFlexFlexWrap": "flex flex-wrap items-center gap-2",
+  "actionMinH9CursorPointer": "min-h-9 cursor-pointer font-mono",
+  "textWarningEmphasis": "text-warning-emphasis",
+  "msAuto": "ms-auto",
+  "layoutFlexFlexWrap2": "flex flex-wrap items-center gap-x-3",
+  "label": "me-auto text-muted-foreground",
+  "py2": "py-2"
+}

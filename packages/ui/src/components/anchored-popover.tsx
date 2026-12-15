@@ -1,3 +1,4 @@
+import { anchoredPopoverClasses as css } from "../lib/styles/anchored-popover";
 import { IslandContext } from "./island-context";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
@@ -92,13 +93,13 @@ export function AnchoredPopover({
   const Close = native ? DialogPrimitive.Close : PopoverPrimitive.Close;
   const contents = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <Title className="font-medium">{title}</Title>
-        <Close render={<Button variant="ghost" size="icon-sm" className="-mt-1 -me-1" />} aria-label={closeLabel ?? m.common.close}>
+      <div className={css.layout}>
+        <Title className={css.fontMedium}>{title}</Title>
+        <Close render={<Button variant="ghost" size="icon-sm" className={css.button} />} aria-label={closeLabel ?? m.common.close}>
           <XIcon />
         </Close>
       </div>
-      {description && <Description className="text-muted-foreground">{description}</Description>}
+      {description && <Description className={css.textMutedForeground}>{description}</Description>}
       {children}
     </>
   );
@@ -109,7 +110,7 @@ export function AnchoredPopover({
         <PopoverTrigger ref={triggerRef} render={trigger} />
         <PopoverContent data-slot="anchored-popover-content" lang={language} dir={direction} data-positioning="floating"
           side={side} sideOffset={sideOffset}
-          className={cn("max-h-[min(28rem,var(--available-height))] max-w-[calc(100vw-1rem)] overflow-y-auto", className)}>
+          className={cn(css.content, className)}>
           {contents}
         </PopoverContent>
       </Popover>
@@ -127,7 +128,7 @@ export function AnchoredPopover({
           data-side={side}
           style={{ positionAnchor: anchorName, "--eld-anchor-offset": `${sideOffset}px` } as React.CSSProperties}
           className={cn(
-            "z-50 flex w-72 flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none",
+            css.contentZ50Flex,
             className,
           )}
         >

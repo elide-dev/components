@@ -1,3 +1,4 @@
+import { benchmarkRegressionClasses as css } from "../lib/styles/benchmark-regression";
 import { scaleLinear } from "d3-scale";
 import { ArrowDown, ArrowUp, Cpu, GitCompare, TriangleAlert } from "lucide-react";
 import { useMessages } from "../i18n/context";
@@ -62,7 +63,7 @@ export function BenchmarkRegression({
   const delta = a && b && a.value > 0 ? (b.value - a.value) / a.value : 0;
   if (!Number.isFinite(delta)) reasons.push(m.unavailable);
   const improved = better === "lower" ? delta < 0 : delta > 0;
-  const tone = reasons.length ? "text-foreground" : improved ? "text-success-emphasis" : "text-danger-emphasis";
+  const tone = reasons.length ? css.textForeground : improved ? css.textSuccessEmphasis : css.textDangerEmphasis;
   const Arrow = delta > 0 ? ArrowUp : ArrowDown;
   const points = [a, b].flatMap(point => point ? point.bounds ?? [point.value] : []);
   const domain = points.length ? [Math.min(...points), Math.max(...points)] : [0, 1];
@@ -72,20 +73,20 @@ export function BenchmarkRegression({
   const endpointsOnly = ticks.some(tick => number.format(tick).length > 4);
   const rows = [[m.baseline, baseline, a], [m.candidate, candidate, b]] as const;
   return (
-    <figure className={cn("@container grid min-w-0 grid-cols-1 gap-4 text-sm wrap-anywhere tabular-nums", className)}>
-      <figcaption className="flex flex-wrap items-center justify-between gap-2">
+    <figure className={cn(css.figure, className)}>
+      <figcaption className={css.figcaption}>
         <div>
-          <strong className="font-display text-lg tracking-tight">{label}</strong>
-          <p className="text-xs text-muted-foreground">{labels[better]} · {labels.interval}</p>
+          <strong className={css.title}>{label}</strong>
+          <p className={css.description}>{labels[better]} · {labels.interval}</p>
         </div>
-        <div role="status" className="text-sm font-semibold">
+        <div role="status" className={css.layout}>
           {reasons.length ? (
-            <div className="flex items-start gap-2 text-warning-emphasis">
-              <TriangleAlert size={16} aria-hidden className="mt-0.5 shrink-0" />
+            <div className={css.layoutFlexItemsStart}>
+              <TriangleAlert size={16} aria-hidden className={css.triangleAlert} />
               <ul>{reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>
             </div>
           ) : (
-            <span className={cn("flex items-center gap-1 text-base", tone)}>
+            <span className={cn(css.label, tone)}>
               <Arrow size={18} aria-hidden />
               {formatMessage(improved ? m.improved : m.regressed, {
                 percent: new Intl.NumberFormat(locale, { style: "percent", maximumSignificantDigits: 3 }).format(Math.abs(delta)),
@@ -94,41 +95,41 @@ export function BenchmarkRegression({
           )}
         </div>
       </figcaption>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-4 gap-y-3 @lg:grid-cols-[minmax(0,1fr)_2fr_minmax(0,1fr)]">
+      <div className={css.plotGrid}>
         {rows.map(([role, run, point], index) => (
-          <div key={role} className="col-span-full grid grid-cols-subgrid items-center gap-y-2">
+          <div key={role} className={css.layoutColSpanFullGrid}>
             <div>
-              <span className="font-medium">{role}</span>
-              <bdi className="block font-mono text-xs text-muted-foreground">{run.revision}</bdi>
+              <span className={css.fontMedium}>{role}</span>
+              <bdi className={css.bdi}>{run.revision}</bdi>
               {run.samplesHref ? (
-                <a href={run.samplesHref} className="inline-block py-1 text-xs text-info-emphasis underline underline-offset-2">
-                  <span className="sr-only">{role} </span>{number.format(run.count)} {labels.samples}
+                <a href={run.samplesHref} className={css.link}>
+                  <span className={css.srOnly}>{role} </span>{number.format(run.count)} {labels.samples}
                 </a>
-              ) : <span className="block py-1 text-xs text-muted-foreground">{number.format(run.count)} {labels.samples}</span>}
+              ) : <span className={css.labelBlockPy1}>{number.format(run.count)} {labels.samples}</span>}
             </div>
-            <div aria-hidden dir="ltr" className="relative col-span-full row-start-2 mx-3 h-8 @lg:col-span-1 @lg:col-start-2 @lg:row-start-1">
-              <div className="absolute inset-x-0 top-1/2 border-t border-border" />
+            <div aria-hidden dir="ltr" className={css.layoutRelativeColSpanFull}>
+              <div className={css.layoutAbsoluteInsetX0} />
               {ticks.map(tick => (
-                <span key={tick} className="absolute top-0 h-full border-l border-dashed border-border"
+                <span key={tick} className={css.labelAbsoluteTop0}
                   style={{ left: `${extent(tick)}%` }} />
               ))}
               {point && (
-                <div className={index === 0 ? "text-muted-foreground" : tone}>
+                <div className={index === 0 ? css.textMutedForeground : tone}>
                   {point.bounds && (
-                    <div className="absolute top-1/2 h-4 -translate-y-1/2 border-x-2 border-current bg-current/10"
+                    <div className={css.layoutAbsoluteTop12}
                       style={{ left: `${extent(point.bounds[0])}%`, right: `${100 - extent(point.bounds[1])}%` }}>
-                      <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t-2 border-current" />
+                      <div className={css.layoutAbsoluteInsetX02} />
                     </div>
                   )}
-                  <span className={cn("absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-current",
-                    index === 0 ? "bg-card" : "bg-current")} style={{ left: `${extent(point.value)}%` }} />
+                  <span className={cn(css.labelAbsoluteTop12,
+                    index === 0 ? css.bgCard : css.bgCurrent)} style={{ left: `${extent(point.value)}%` }} />
                 </div>
               )}
             </div>
-            <div className="text-end">
-              <strong className="text-base">{point ? `${number.format(point.value)} ${unit}` : "—"}</strong>
+            <div className={css.textEnd}>
+              <strong className={css.textBase}>{point ? `${number.format(point.value)} ${unit}` : "—"}</strong>
               {point?.bounds && (
-                <bdi className="block text-xs text-muted-foreground">
+                <bdi className={css.bdiBlockTextXs}>
                   {number.format(point.bounds[0])}–{number.format(point.bounds[1])} {unit}
                 </bdi>
               )}
@@ -136,35 +137,35 @@ export function BenchmarkRegression({
           </div>
         ))}
         {ticks.length > 1 && (
-          <div aria-hidden dir="ltr" className="relative col-span-full mx-3 h-4 font-mono text-xs text-muted-foreground @lg:col-span-1 @lg:col-start-2">
+          <div aria-hidden dir="ltr" className={css.layoutRelativeColSpanFull2}>
             {ticks.map((tick, i) => !endpointsOnly || i === 0 || i === ticks.length - 1 ? (
-              <span key={tick} className={cn("absolute whitespace-nowrap", !endpointsOnly && "-translate-x-1/2",
-                endpointsOnly && i > 0 && "-translate-x-full")} style={{ left: `${extent(tick)}%` }}>
+              <span key={tick} className={cn(css.tickLabel, !endpointsOnly && css.labelTranslateX12,
+                endpointsOnly && i > 0 && css.labelTranslateXFull)} style={{ left: `${extent(tick)}%` }}>
                 {number.format(tick)}
               </span>
             ) : null)}
           </div>
         )}
       </div>
-      <div className="grid gap-3 border-t border-border pt-3 text-xs text-muted-foreground">
+      <div className={css.layoutGridGap3}>
         {sharedEnvironment ? (
-          <span className="flex items-center gap-2">
-            <Cpu aria-hidden size={15} className="shrink-0" />
+          <span className={css.labelFlexItemsCenter}>
+            <Cpu aria-hidden size={15} className={css.shrink0} />
             {baseline.platform} · {baseline.toolchain}
           </span>
         ) : rows.map(([role, run]) => (
           <span key={role}>
-            <strong className="text-foreground">{role}</strong> · {run.platform} · {run.toolchain}
+            <strong className={css.textForeground}>{role}</strong> · {run.platform} · {run.toolchain}
           </span>
         ))}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <strong className="text-foreground">{labels.reproduce}</strong>
-          <a href={rangeHref} className="inline-flex min-w-0 items-center gap-2 text-info-emphasis underline underline-offset-2">
-            <GitCompare aria-hidden size={14} className="shrink-0" />
-            <bdi className="font-mono">{baseline.revision}…{candidate.revision}</bdi>
+        <div className={css.layoutFlexFlexWrap}>
+          <strong className={css.textForeground}>{labels.reproduce}</strong>
+          <a href={rangeHref} className={css.linkInlineFlexMinW0}>
+            <GitCompare aria-hidden size={14} className={css.shrink0} />
+            <bdi className={css.fontMono}>{baseline.revision}…{candidate.revision}</bdi>
           </a>
         </div>
-        <CopyCommand key={command} command={command} className="rounded-lg py-2.5 [&_code]:whitespace-pre-wrap [&_code]:wrap-anywhere" />
+        <CopyCommand key={command} command={command} className={css.copyCommand} />
       </div>
     </figure>
   );

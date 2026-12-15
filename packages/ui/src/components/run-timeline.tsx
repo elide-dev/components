@@ -1,3 +1,4 @@
+import { runTimelineClasses as css } from "../lib/styles/run-timeline";
 import { useRef, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { formatChartValue } from "../lib/chart";
@@ -17,21 +18,21 @@ export interface RunTimelineProps {
 }
 
 const phases = ["queue", "work", "approval"] as const;
-const fill = { queue: "bg-muted-foreground", work: "bg-primary", approval: "bg-warning-emphasis" };
+const fill = { queue: css.bgMutedForeground, work: css.bgPrimary, approval: css.bgWarningEmphasis };
 
 function Evidence({ attempt, labels }: { attempt: RunAttempt; labels: RunTimelineProps["labels"] }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   return (
-    <div className={cn(panel, "gap-2 text-xs")}>
-      <div className="flex flex-wrap items-center justify-between gap-1">
+    <div className={cn(panel, css.evidenceLayout)}>
+      <div className={css.evidenceLayoutFlexFlexWrap}>
         <strong>{attempt.label} · {labels.status[attempt.status]}</strong>
         {attempt.log && <button type="button" ref={toggle} className={control} aria-expanded={open}
           onClick={() => { setOpen(!open); toggle.current?.focus(); }}>{open ? labels.back : labels.inspect}</button>}
       </div>
       {attempt.detail && <p>{attempt.detail}</p>}
-      {open && <pre dir="ltr" className="rounded-md bg-muted p-3 whitespace-pre-wrap">{attempt.log}</pre>}
-      {attempt.link && <a className={cn(linkStyle, "py-1")} href={attempt.link.href}>{attempt.link.label}</a>}
+      {open && <pre dir="ltr" className={css.pre}>{attempt.log}</pre>}
+      {attempt.link && <a className={cn(linkStyle, css.py1)} href={attempt.link.href}>{attempt.link.label}</a>}
     </div>
   );
 }
@@ -54,19 +55,19 @@ export function RunTimeline({ durationMs, steps, labels, metric, className }: Ru
   function row(attempt: RunAttempt) {
     return (
       <button key={attempt.id} type="button" aria-pressed={selected === attempt}
-        className="grid w-full min-w-0 cursor-pointer grid-cols-1 gap-1.5 rounded-md px-2 py-2 text-start hover:bg-muted aria-pressed:bg-info-soft"
+        className={css.rowAction}
         onClick={() => { setSelection(attempt.id); setCursor(attempt.intervals[0]?.startMs); }}>
-        <span className="flex flex-wrap justify-between gap-1">
+        <span className={css.rowLabel}>
           <span>{attempt.label}</span>
           <strong className={statusText[attempt.status]}>{labels.status[attempt.status]}</strong>
         </span>
-        <span aria-hidden className="relative block h-3 rounded-sm bg-muted">
+        <span aria-hidden className={css.rowLabelRelativeBlock}>
           {attempt.intervals.map(({ phase, startMs, endMs }) => <span key={phase + startMs}
-            className={cn("absolute h-full rounded-sm border border-card", fill[phase])}
+            className={cn(css.rowLabelAbsoluteHFull, fill[phase])}
             style={{ insetInlineStart: position(startMs), width: position(endMs - startMs) }} />)}
-          <span className="absolute -top-0.5 h-4 border-s-2 border-foreground" style={{ insetInlineStart: position(at) }} />
+          <span className={css.rowLabelAbsoluteTop05} style={{ insetInlineStart: position(at) }} />
         </span>
-        <span className="flex flex-wrap gap-x-3 text-muted-foreground">
+        <span className={css.rowLabelFlexFlexWrap}>
           {attempt.intervals.map(({ phase, startMs, endMs }) => <span key={phase + startMs}>
             {labels[phase]} {time(startMs)} – {time(endMs)}
           </span>)}
@@ -76,30 +77,30 @@ export function RunTimeline({ durationMs, steps, labels, metric, className }: Ru
   }
 
   return (
-    <div className={cn("grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere tabular-nums", className)}>
+    <div className={cn(css.layout, className)}>
       {metric && <MetricReadout {...metric} />}
-      <div className="flex flex-wrap justify-between gap-2 border-y border-border py-3">
+      <div className={css.layoutFlexFlexWrap}>
         <strong>{labels.elapsed} · {time(durationMs)}</strong>
         <strong>{labels.workers} · {time(work)}</strong>
       </div>
-      <label className="flex flex-wrap items-center gap-2">
+      <label className={css.label}>
         <span>{labels.cursor} · {time(at)}</span>
-        <input type="range" className="min-h-6 min-w-20 flex-1 accent-primary" min={0} max={durationMs} step="any"
+        <input type="range" className={css.input} min={0} max={durationMs} step="any"
           aria-label={labels.cursor} aria-valuetext={time(at)} value={at} onChange={event => setCursor(event.target.valueAsNumber)} />
       </label>
-      <div className="flex flex-wrap gap-3">
-        {phases.map(phase => <span key={phase} className="flex items-center gap-1">
-          <span aria-hidden className={cn("size-2 rounded-sm", fill[phase])} />{labels[phase]}
+      <div className={css.layoutFlexFlexWrap2}>
+        {phases.map(phase => <span key={phase} className={css.labelFlexItemsCenter}>
+          <span aria-hidden className={cn(css.labelSize2RoundedSm, fill[phase])} />{labels[phase]}
         </span>)}
       </div>
       {!steps.length && <p>{labels.empty}</p>}
-      <ol className="divide-y divide-border">
-        {steps.map(step => <li key={step.id} className="py-2">
-          <div className="flex flex-wrap justify-between gap-1 px-2 font-semibold">
+      <ol className={css.list}>
+        {steps.map(step => <li key={step.id} className={css.py2}>
+          <div className={css.layoutFlexFlexWrap3}>
             <bdi>{step.label}</bdi>
             <span className={statusText[step.status]}>{labels.status[step.status]}</span>
           </div>
-          {step.blockedBy && <p className="px-2 pt-1">{labels.status.blockedBy} · {names.get(step.blockedBy) ?? step.blockedBy}</p>}
+          {step.blockedBy && <p className={css.description}>{labels.status.blockedBy} · {names.get(step.blockedBy) ?? step.blockedBy}</p>}
           {step.attempts.map(row)}
         </li>)}
       </ol>

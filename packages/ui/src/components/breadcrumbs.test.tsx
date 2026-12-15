@@ -1,3 +1,4 @@
+import { breadcrumbsClasses as css } from "../lib/styles/breadcrumbs";
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import { Breadcrumbs } from "./breadcrumbs";
@@ -49,6 +50,6 @@ describe("Breadcrumbs", () => {
     render(<Breadcrumbs segments={segments} className="custom-x" />);
     const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
     expect(nav).toHaveClass("custom-x");
-    expect(nav).toHaveClass("text-sm");
+    expect(nav).toHaveClass(css.root);
   });
 });

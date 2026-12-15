@@ -1,3 +1,4 @@
+import { terminalRecordingClasses as css } from "../lib/styles/terminal-recording";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -225,7 +226,7 @@ describe("Terminal — recordings", () => {
       // Only the displayed poster is requested; no height-sampling timeline.
       expect(probe).toHaveBeenCalled();
       expect(probe.mock.calls.every(([time]) => time === 1)).toBe(true);
-      expect(container.querySelector("pre.sr-only")).toHaveTextContent("Hello from Elide!");
+      expect(container.querySelector(`pre.${css.transcript}`)).toHaveTextContent("Hello from Elide!");
     } finally { probe.mockRestore(); }
   });
 
@@ -234,8 +235,7 @@ describe("Terminal — recordings", () => {
     const screenPre = container.querySelector('[data-slot="terminal-recording"] pre[aria-hidden="true"]')!;
     expect(screenPre).toHaveTextContent("Hello from Elide!");
     // The transcript keeps its line breaks for screen readers.
-    expect(container.querySelector("pre.sr-only")!.textContent).toBe("$ elide run app.ts\nHello from Elide!\n$");
-    expect(container.querySelector("pre.sr-only")).toHaveClass("whitespace-pre");
+    expect(container.querySelector(`pre.${css.transcript}`)!.textContent).toBe("$ elide run app.ts\nHello from Elide!\n$");
     expect(screen.getByRole("group", { name: "Terminal recording" })).toBeInTheDocument();
     expect(screen.getByRole("slider", { name: "Playback position" })).toHaveAttribute("aria-valuetext", "0:01 of 0:01");
   });
@@ -270,8 +270,8 @@ describe("Terminal — recordings", () => {
     render(<Terminal code={"$ x"} recording={{ cast, poster: "first" }} />);
     // jsdom has no stylesheet: the target-less "previous" control carries `invisible`.
     const [previous, next] = screen.getAllByRole("button", { name: "Jump to run" });
-    expect(previous).toHaveClass("invisible");
-    expect(next).not.toHaveClass("invisible");
+    expect(previous).toHaveClass(css.invisible);
+    expect(next).not.toHaveClass(css.invisible);
     await user.click(next);
     expect(screen.getByRole("slider")).toHaveValue("0.2");
   });
@@ -280,7 +280,7 @@ describe("Terminal — recordings", () => {
     const { container } = render(
       <Terminal code={"$ elide run app.ts\nHello from Elide!"} recording={{ synthesize: { seed: 3 } }} />,
     );
-    expect(container.querySelector("pre.sr-only")).toHaveTextContent("$ elide run app.ts Hello from Elide!");
+    expect(container.querySelector(`pre.${css.transcript}`)).toHaveTextContent("$ elide run app.ts Hello from Elide!");
   });
 
   it("shows the static transcript until a remote recording loads", async () => {

@@ -34,9 +34,40 @@ and run a focused interaction test.
 | Docs and link previews | [API docs](./packages/apidocs/README.md) and [graphics](./packages/graphics/README.md) | Check generated pages, Markdown, and image metadata. |
 | Translated labels | [Locale data](./packages/ui/src/i18n) | Follow the [internationalization guide](./docs/internationalization.md) and verify a right-to-left layout. |
 
-Keep component-specific styles near the component. Use shared tokens for
+Use shared tokens for
 colors and spacing. Check [integration guidance](./docs/integration.md) before
 changing framework aliases or refreshing shadcn components.
+
+## Typed styles
+
+Add a slot to the matching [style module](./packages/ui/styles) for each
+component-owned class list. Use a semantic name such as `trigger` or
+`activeLink`. A JSON module holds Tailwind utility lists. A `.module.css`
+file holds authored rules with local class selectors. Give each module a
+unique kebab-case filename.
+
+```json
+{ "trigger": "inline-flex items-center gap-2", "icon": "size-4" }
+```
+
+Run `bun run styles:generate` at the repo root. In a component, import
+`{ exampleClasses as css }` from `../lib/styles/example` and use
+`className={cn(css.trigger, className)}`. Commit the inputs and generated
+files together. Run `bun run styles:check` to check for stale output,
+unknown utilities and untyped literal classes.
+
+Select conflicting variants explicitly. When one component styles another,
+`override:absolute` gives a slot priority over the child's default within
+the components layer. Use `global(h-6)` only for utilities that must remain
+visible to runtime Tailwind merging. Public `eld-*` hooks, group and peer
+anchors, and animation utilities keep their names automatically.
+
+The generator also reads API docs, Astro, benchmark and Lit stylesheets.
+Keep stable selectors in their generated maps. Web Component shadow parts
+live in [elements/src/styles.ts](./packages/elements/src/styles.ts) and
+supply both the templates and the custom elements manifest. Storybook
+examples can use consumer utilities directly. The workspace check validates
+literal utilities without shipping the examples in the library stylesheet.
 
 ## Verification
 
@@ -76,7 +107,23 @@ For remote reads, provide a short-lived Elide Cloud `BUILD_LEASE_TOKEN` for the
 Trusted builders with a writable lease can opt in with `BUILD_CACHE_PUSH=true`.
 Without a lease, the command uses the existing Turbo configuration.
 
-On pushes to main, the build, lint, test and Storybook jobs can exchange the
-optional `ELIDE_BUILD_CACHE_KEY` Actions secret for a 30-minute writer lease.
-Use a machine key with `build:read` and `build:write`. Pull requests and release
-packaging never receive this key. GitHub Actions still saves the local cache.
+For pushes to main, each Turbo job exchanges a fresh GitHub OIDC assertion
+for a five-minute lease immediately before invoking Turbo. Register one policy
+per reusable workflow with the [Cloud registration guide](https://github.com/elide-dev/cloud/blob/main/docs/operations/github-turbo-cache.md).
+Use the `on.push.yml` caller, `refs/heads/main`, and project `elide-dev-components`.
+
+| Workflow | Actions repository variable |
+| --- | --- |
+| `job.build.yml` | `ELIDE_CACHE_POLICY_ID` |
+| `check.lint.yml` | `ELIDE_CACHE_LINT_POLICY_ID` |
+| `check.test.yml` | `ELIDE_CACHE_TEST_POLICY_ID` |
+| `job.storybook.yml` | `ELIDE_CACHE_STORYBOOK_POLICY_ID` |
+
+Pull requests and manual runs skip the exchange. A missing policy or failed
+exchange leaves the local cache available. Release packaging runs separately.
+
+To check restoration, temporarily set the `ELIDE_CACHE_VERIFY` repository
+variable to `true` before a main push. Rerun the Packages job after five
+minutes. The extra renderer build uses the same run ID as a cache input and
+skips local cache reads. Compare the remote hits and output digest in the two
+logs, then remove the variable.

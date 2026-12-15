@@ -1,3 +1,4 @@
+import { elementParts } from './dist/styles.js';
 import { DocsCatalogSearchElement } from './dist/docs-catalog-search.js';
 import { DocsCatalogSwitcherElement } from './dist/docs-catalog-switcher.js';
 import { BuildAttachmentsElement } from './dist/build-attachments.js';
@@ -19,27 +20,27 @@ import { ElideLogoElement } from './dist/logo.js';
 import { CopyCommandElement } from './dist/copy-command.js';
 
 const entries = [
-  ['docs-catalog-search', 'eld-docs-catalog-search', DocsCatalogSearchElement, ['frame', 'input', 'results']],
-  ['docs-catalog-switcher', 'eld-docs-catalog-switcher', DocsCatalogSwitcherElement, ['frame']],
-  ['build-attachments', 'eld-build-attachments', BuildAttachmentsElement, ['frame']],
-  ['build-report-preview', 'eld-build-report-preview', BuildReportPreviewElement, ['frame']],
-  ['native-image-metadata', 'eld-native-image-metadata', NativeImageMetadataElement, ['frame']],
-  ['jvm-artifact-details', 'eld-jvm-artifact-details', JvmArtifactDetailsElement, ['frame']],
-  ['jvm-module-descriptor', 'eld-jvm-module-descriptor', JvmModuleDescriptorElement, ['frame']],
-  ['api-member', 'eld-api-member', ApiMemberElement, ['frame', 'member', 'signature', 'badge']],
-  ['api-signature', 'eld-api-signature', ApiSignatureElement, ['frame', 'signature']],
-  ['api-kind-glyph', 'eld-api-kind-glyph', ApiKindGlyphElement, ['frame', 'glyph']],
-  ['nullness-badge', 'eld-nullness-badge', NullnessBadgeElement, ['frame', 'badge']],
-  ['annotation-badge', 'eld-annotation-badge', AnnotationBadgeElement, ['frame', 'badge']],
-  ['select', 'eld-select', SelectElement, ['control']],
-  ['playback', 'eld-playback', PlaybackElement, ['frame', 'body']],
-  ['terminal', 'eld-terminal', TerminalElement, ['frame', 'body']],
-  ['code-block', 'eld-code-block', CodeBlockElement, ['frame', 'body']],
-  ['logo', 'eld-logo', ElideLogoElement, ['artwork']],
-  ['copy-command', 'eld-copy-command', CopyCommandElement, ['frame', 'button']],
+  ['docs-catalog-search', 'eld-docs-catalog-search', DocsCatalogSearchElement],
+  ['docs-catalog-switcher', 'eld-docs-catalog-switcher', DocsCatalogSwitcherElement],
+  ['build-attachments', 'eld-build-attachments', BuildAttachmentsElement],
+  ['build-report-preview', 'eld-build-report-preview', BuildReportPreviewElement],
+  ['native-image-metadata', 'eld-native-image-metadata', NativeImageMetadataElement],
+  ['jvm-artifact-details', 'eld-jvm-artifact-details', JvmArtifactDetailsElement],
+  ['jvm-module-descriptor', 'eld-jvm-module-descriptor', JvmModuleDescriptorElement],
+  ['api-member', 'eld-api-member', ApiMemberElement],
+  ['api-signature', 'eld-api-signature', ApiSignatureElement],
+  ['api-kind-glyph', 'eld-api-kind-glyph', ApiKindGlyphElement],
+  ['nullness-badge', 'eld-nullness-badge', NullnessBadgeElement],
+  ['annotation-badge', 'eld-annotation-badge', AnnotationBadgeElement],
+  ['select', 'eld-select', SelectElement],
+  ['playback', 'eld-playback', PlaybackElement],
+  ['terminal', 'eld-terminal', TerminalElement],
+  ['code-block', 'eld-code-block', CodeBlockElement],
+  ['logo', 'eld-logo', ElideLogoElement],
+  ['copy-command', 'eld-copy-command', CopyCommandElement],
 ];
 
-const modules = entries.map(([file, tagName, ctor, parts]) => {
+const modules = entries.map(([file, tagName, ctor]) => {
   ctor.finalize();
   const attributes = [];
   const members = [];
@@ -60,7 +61,7 @@ const modules = entries.map(([file, tagName, ctor, parts]) => {
   return {
     kind: 'javascript-module', path,
     declarations: [{ kind: 'class', name: ctor.name, customElement: true, tagName,
-      attributes, members, cssParts: parts.map(name => ({ name })) }],
+      attributes, members, cssParts: elementParts[tagName].map(name => ({ name })) }],
     exports: [{ kind: 'js', name: ctor.name, declaration: { name: ctor.name, module: path } }],
   };
 });

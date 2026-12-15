@@ -1,3 +1,5 @@
+import { css as classes } from './doclet-classes.js';
+import { parts } from './styles.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { LitElement, css, html, nothing } from 'lit';
 import type { CatalogLink, SignatureToken } from '@elide-dev/code-core/doclet';
@@ -24,16 +26,16 @@ export function link(item: CatalogLink) {
 }
 
 export function signature(tokens: readonly SignatureToken[] = [], compact = false) {
-  return html`<code dir="ltr" part="signature">${tokens.map(t =>
+  return html`<code dir="ltr" part=${parts.signature}>${tokens.map(t =>
     compact && t.hiddenInSummary ? nothing : !compact && t.href
       ? html`<a data-token=${t.kind} href=${url(t.href)}>${t.text}</a>`
       : html`<span data-token=${t.kind}>${t.text}</span>`)}</code>`;
 }
 
 export function badge(label: string, origin?: string, color?: string) {
-  return html`<span part="badge" title=${origin || nothing}>
+  return html`<span part=${parts.badge} title=${origin || nothing}>
     <span style=${styleMap({ color })}>${label}</span>
-    ${origin ? html`<span class="sr"> (${origin})</span>` : nothing}
+    ${origin ? html`<span class=${classes.sr}> (${origin})</span>` : nothing}
   </span>`;
 }
 
@@ -70,7 +72,7 @@ export abstract class DocletElement extends LitElement {
   protected abstract content(): unknown;
 
   render() {
-    return html`<span part="frame" @click=${this.navigate}>${this.content()}</span>`;
+    return html`<span part=${parts.frame} @click=${this.navigate}>${this.content()}</span>`;
   }
 
   protected emit(name: string, detail: object) {

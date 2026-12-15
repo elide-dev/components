@@ -1,3 +1,4 @@
+import { navigationClasses } from "../lib/navigation-styles";
 import { createRef } from "react";
 import { render, screen, act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -22,10 +23,20 @@ describe("TableOfContents", () => {
     render(<TableOfContents items={items} activeId="installation" />);
     const active = screen.getByRole("link", { name: "Installation" });
     expect(active).toHaveAttribute("aria-current", "location");
-    expect(active).toHaveClass("text-[var(--primary-emphasis)]");
+    expect(active).toHaveClass(navigationClasses.tocLink);
 
     const inactive = screen.getByRole("link", { name: "Overview" });
     expect(inactive).not.toHaveAttribute("aria-current");
+  });
+
+  it("shares private symbols across link states and scopes rail styles", () => {
+    const { rerender } = render(<TableOfContents items={items} variant="mono" activeId="overview" />);
+    const link = screen.getByRole("link", { name: "Overview" });
+    expect(link).toHaveClass(navigationClasses.tocLink, navigationClasses.tocMono);
+    rerender(<TableOfContents items={items} variant="release" activeId="installation" />);
+    expect(link).toHaveClass(navigationClasses.tocLink, navigationClasses.tocRail);
+    expect(link).not.toHaveClass(navigationClasses.tocMono);
+    expect(link).not.toHaveAttribute("aria-current");
   });
 
   it("indents nested items further than top-level ones", () => {

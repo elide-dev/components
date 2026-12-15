@@ -1,3 +1,4 @@
+import { traceWaterfallClasses as css } from "../lib/styles/trace-waterfall";
 import { useMemo, useState } from "react";
 import { useMessages } from "../i18n/context";
 import { chartColor } from "../lib/chart";
@@ -50,7 +51,7 @@ function flatten(spans: readonly TraceSpan[], collapsed: Set<string>) {
   return rows;
 }
 
-const button = "min-h-9 cursor-pointer rounded-md border border-border px-2 hover:bg-muted disabled:opacity-50";
+const button = css.button;
 
 /** Intervals share one scale. Parentage and log correlation come only from IDs. */
 export function TraceWaterfall({ endMs, spans, logs, labels, selectedId, onSelect, className }: TraceWaterfallProps) {
@@ -66,19 +67,19 @@ export function TraceWaterfall({ endMs, spans, logs, labels, selectedId, onSelec
   const start = target?.startMs ?? 0;
   const end = target?.durationMs ? start + target.durationMs : endMs;
   const position = (ms: number) => Math.max(0, Math.min(100, (ms - start) * 100 / (end - start || 1)));
-  const layout = "grid grid-cols-1 gap-2 @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]";
+  const layout = css.layout;
 
   return (
-    <div className={cn("@container grid min-w-0 grid-cols-1 gap-2 text-xs wrap-anywhere", className)}>
-      <div className={cn(layout, "sticky top-0 z-10 items-center bg-card py-1")}>
-        <button type="button" className={cn(button, "justify-self-start")} disabled={!target} onClick={() => setZoom(undefined)}>{labels.reset}</button>
-        <div dir="ltr" className="flex justify-between gap-1 font-mono text-muted-foreground">
+    <div className={cn(css.layoutContainerGrid, className)}>
+      <div className={cn(layout, css.layoutStickyTop0)}>
+        <button type="button" className={cn(button, css.justifySelfStart)} disabled={!target} onClick={() => setZoom(undefined)}>{labels.reset}</button>
+        <div dir="ltr" className={css.layoutFlexJustifyBetween}>
           <span>{start + " ms"}</span>
           <span>{Number(((start + end) / 2).toPrecision(10)) + " ms"}</span>
           <span>{Number(end.toPrecision(10)) + " ms"}</span>
         </div>
       </div>
-      <ol className="divide-y divide-border">
+      <ol className={css.list}>
         {rows.map(({ span, depth, hasChildren }) => {
           const { id, label, logIds, startMs, durationMs } = span;
           const left = position(startMs);
@@ -87,42 +88,42 @@ export function TraceWaterfall({ endMs, spans, logs, labels, selectedId, onSelec
           const closed = collapsed.has(id);
           const visible = startMs <= end && (durationMs === undefined || startMs + durationMs >= start);
           return (
-            <li key={id} aria-level={depth + 1} className="py-2">
-              <div className={cn(layout, "items-center")}>
-                <div className="flex min-w-0 items-center gap-1" style={{ paddingInlineStart: Math.min(depth * 12, 60) }}>
+            <li key={id} aria-level={depth + 1} className={css.py2}>
+              <div className={cn(layout, css.itemsCenter)}>
+                <div className={css.layoutFlexMinW0} style={{ paddingInlineStart: Math.min(depth * 12, 60) }}>
                   {hasChildren ? (
-                    <button type="button" className={cn(button, "min-w-9")} aria-expanded={!closed}
+                    <button type="button" className={cn(button, css.minW9)} aria-expanded={!closed}
                       aria-label={`${closed ? labels.expand : labels.collapse} ${label}`} onClick={() => {
                         const next = new Set(collapsed);
                         if (closed) next.delete(id);
                         else next.add(id);
                         setCollapsed(next);
                       }}>{closed ? "+" : "−"}</button>
-                  ) : <span aria-hidden className="w-9 shrink-0 text-center text-muted-foreground">{depth ? "↳" : "·"}</span>}
-                  <button type="button" aria-pressed={selected} className="min-w-0 cursor-pointer rounded-md p-1 text-start hover:bg-muted aria-pressed:bg-muted"
+                  ) : <span aria-hidden className={css.label}>{depth ? "↳" : "·"}</span>}
+                  <button type="button" aria-pressed={selected} className={css.action}
                     onClick={() => {
                       if (selectedId === undefined) setLocal(id);
                       setDetail(undefined);
                       onSelect?.(id);
                     }}>
-                    <bdi className="font-semibold">{label}</bdi>
-                    <span className="block text-muted-foreground">
+                    <bdi className={css.fontSemibold}>{label}</bdi>
+                    <span className={css.secondaryLabel}>
                       {labels.start}{" "}{startMs}{" ms · "}
                       {labels.duration}{" "}{durationMs === undefined ? labels.incomplete : durationMs + " ms"}
                     </span>
                   </button>
                 </div>
-                <div aria-hidden className="relative h-6 overflow-hidden rounded bg-muted">
-                  <div className="absolute inset-y-0 left-1/2 border-s border-border" />
-                  {visible && <div className={cn("absolute inset-y-1 min-w-0.5 rounded-sm", selected && "ring-1 ring-foreground",
-                    durationMs === undefined && "border-2 border-dashed border-foreground")}
+                <div aria-hidden className={css.layoutRelativeH6}>
+                  <div className={css.layoutAbsoluteInsetY0} />
+                  {visible && <div className={cn(css.layoutAbsoluteInsetY1, selected && css.layoutRing1RingForeground,
+                    durationMs === undefined && css.layoutBorder2BorderDashed)}
                     style={{ left: `min(${left}%, 100% - 2px)`, width: `${right - left}%`, backgroundColor: chartColor(undefined, depth) }} />}
                 </div>
               </div>
               {selected && (
-                <div className="mt-2 grid gap-2 rounded-lg border border-border p-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <bdi className="me-auto font-mono">{id}</bdi>
+                <div className={css.layoutMt2Grid}>
+                  <div className={css.layoutFlexFlexWrap}>
+                    <bdi className={css.bdi}>{id}</bdi>
                     <button type="button" className={button} disabled={!durationMs || target === span} onClick={() => setZoom(id)}>{labels.zoom}</button>
                     <button type="button" className={button} aria-expanded={detail === id}
                       onClick={() => setDetail(detail === id ? undefined : id)}>
@@ -130,13 +131,13 @@ export function TraceWaterfall({ endMs, spans, logs, labels, selectedId, onSelec
                     </button>
                   </div>
                   {detail === id && (
-                    <ul className="grid gap-1 font-mono">
+                    <ul className={css.listGridGap1}>
                       {!logIds.length && <li>{labels.missing}</li>}
                       {logIds.map(key => {
                         const log = byId.get(key);
                         return (
-                          <li key={key} className="rounded bg-muted p-2">
-                            <bdi>{key}</bdi> · {log?.href ? <a href={log.href} className="underline">{log.message}</a> : log?.message ?? labels.missing}
+                          <li key={key} className={css.item}>
+                            <bdi>{key}</bdi> · {log?.href ? <a href={log.href} className={css.underline}>{log.message}</a> : log?.message ?? labels.missing}
                           </li>
                         );
                       })}

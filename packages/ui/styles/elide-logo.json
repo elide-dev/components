@@ -1,0 +1,9 @@
+{
+  "darkImage": "hidden dark:block",
+  "lightImage": "dark:hidden",
+  "foreground": "text-foreground",
+  "mark": "h-[23px] w-auto",
+  "wordmark": "h-[14px] w-auto",
+  "defaultHeight": "global(h-6)",
+  "autoWidth": "w-auto"
+}

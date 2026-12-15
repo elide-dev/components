@@ -1,3 +1,4 @@
+import { docletSearchClasses as css } from "../lib/styles/doclet-search";
 import type { DocsCatalogSearchProps } from "@elide-dev/code-core/doclet";
 export type { DocsCatalogSearchProps } from "@elide-dev/code-core/doclet";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -44,7 +45,7 @@ export function DocsCatalogSearch({ label, empty, placeholder, entries, shortcut
     list.current?.children[row]?.scrollIntoView?.({ block: "nearest" });
   }
 
-  return <div className="eld-doc-search" role="search" onBlur={event => {
+  return <div className={css.docSearch} role="search" onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
   }}>
     <input ref={input} type="search" role="combobox" placeholder={placeholder ?? label}
@@ -81,7 +82,7 @@ export function DocsCatalogSearch({ label, empty, placeholder, entries, shortcut
           onMouseDown={event => { if (event.button === 0) event.preventDefault(); }}
           onClick={() => { input.current?.blur(); setFocused(false); }}>
           <code>{highlight(name, query)}</code><span>{kind}</span>
-          <span className="eld-doc-context">{owner}{owner && summary && ": "}{summary}</span>
+          <span className={css.docContext}>{owner}{owner && summary && ": "}{summary}</span>
           {details && i === active && <pre>{details}</pre>}
         </a>
       )}

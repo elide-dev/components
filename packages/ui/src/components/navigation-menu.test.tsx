@@ -1,3 +1,4 @@
+import { navigationMenuClasses as css } from "../lib/styles/navigation-menu";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, beforeAll } from "vitest";
@@ -54,7 +55,7 @@ describe("NavigationMenu", () => {
     const trigger = screen.getByRole("button", { name: /Products/ });
     expect(trigger).toHaveAttribute("data-slot", "navigation-menu-trigger");
     // From navigationMenuTriggerStyle (navigation-menu-variants.ts).
-    expect(trigger).toHaveClass("inline-flex");
+    expect(trigger).toHaveClass(...css.base.split(" "));
   });
 
   it("keeps the popup content out of the DOM until opened", () => {

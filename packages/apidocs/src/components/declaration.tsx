@@ -3,6 +3,7 @@
  * (FactTable) on every declaration, so readers find them in the same place.
  * Notes are visually distinct by kind; an API note is the most prominent.
  */
+import { css } from "../styles/classes";
 import type { ComponentChildren } from "preact";
 import { renderToString } from "preact-render-to-string";
 import { Ctx, type PageContext, usePage } from "../context";
@@ -47,7 +48,7 @@ export function DeprecationBanner({ deprecation }: { deprecation: Deprecation | 
   if (!deprecation) return null;
   const title = deprecation.forRemoval ? "Deprecated for removal" : "Deprecated";
   return (
-    <Callout kind="deprecated" label={<>{title}{deprecation.since && <span class="callout-aside"> since {deprecation.since}</span>}</>}>
+    <Callout kind="deprecated" label={<>{title}{deprecation.since && <span class={css["callout-aside"]}> since {deprecation.since}</span>}</>}>
       <Blocks nodes={deprecation.doc} offset={3} />
     </Callout>
   );
@@ -57,7 +58,7 @@ export function NullnessBadge({ nullness, source }: { nullness?: Nullness; sourc
   if (!nullness) return null;
   const label = nullness === "nullable" ? "nullable" : "non-null";
   return <Badge tone={label} title={source ? `Implied by ${source}` : nullness === "nullable" ? "May be null" : "Never null"}>
-    {label}{source && <> (implied)<span class="visually-hidden"> by {source}</span></>}
+    {label}{source && <> (implied)<span class={css["visually-hidden"]}> by {source}</span></>}
   </Badge>;
 }
 
@@ -103,14 +104,14 @@ export function FactTable({ title, facts: all, names = true, typed = true, level
   if (!facts.length) return null;
   const Heading = `h${level}` as "h4";
   return (
-    <div class="facts">
-      <Heading class="facts-title">{title}</Heading>
-      <dl class={names ? "facts-list" : "facts-list facts-unnamed"}>
+    <div class={css.facts}>
+      <Heading class={css["facts-title"]}>{title}</Heading>
+      <dl class={names ? css["facts-list"] : `${css["facts-list"]} ${css["facts-unnamed"]}`}>
         {facts.map((fact, i) => (
-          <div key={i} class="fact" id={fact.id}>
+          <div key={i} class={css.fact} id={fact.id}>
             <dt>
-              {names && <code class="fact-name">{fact.name}</code>}
-              {typed && fact.type && fact.type.length > 0 && <code class="fact-type"><TokenList tokens={fact.type} /></code>}
+              {names && <code class={css["fact-name"]}>{fact.name}</code>}
+              {typed && fact.type && fact.type.length > 0 && <code class={css["fact-type"]}><TokenList tokens={fact.type} /></code>}
               {fact.badges}
             </dt>
             <dd>{fact.doc && fact.doc.length > 0 && <Cell blocks={fact.doc} />}</dd>
@@ -137,7 +138,7 @@ export function Params({ params, title = "Parameters", ids, level }: { params: P
       facts={(params ?? []).map(p => ({
         id: ids ? `param-${p.name}` : undefined,
         name: p.name,
-        badges: <>{p.defaultValue && <code class="default-arg" title="Default argument">= {p.defaultValue}</code>}<NullnessBadge nullness={p.nullness} source={p.nullnessSource} /><AnnotationBadges annotations={p.annotations} /></>,
+        badges: <>{p.defaultValue && <code class={css["default-arg"]} title="Default argument">= {p.defaultValue}</code>}<NullnessBadge nullness={p.nullness} source={p.nullnessSource} /><AnnotationBadges annotations={p.annotations} /></>,
         marked: !!(p.defaultValue || p.nullness || hasAnnotationBadge(theme, p.annotations)),
         doc: p.doc,
       }))}
@@ -163,9 +164,9 @@ export function SeeAlso({ doc, level = 4 }: { doc: Doc | undefined; level?: numb
   if (!doc?.see?.length) return null;
   const Heading = `h${level}` as "h4";
   return (
-    <div class="see">
-      <Heading class="facts-title">See also</Heading>
-      <ul class="see-list">{doc.see.map((entry, i) => <li key={i}><Inlines nodes={entry} /></li>)}</ul>
+    <div class={css.see}>
+      <Heading class={css["facts-title"]}>See also</Heading>
+      <ul class={css["see-list"]}>{doc.see.map((entry, i) => <li key={i}><Inlines nodes={entry} /></li>)}</ul>
     </div>
   );
 }
@@ -180,7 +181,7 @@ export function RefLink({ refValue, children }: { refValue: Ref; children?: Comp
 export function SourceLink({ path, line }: { path: string; line: number }) {
   const { theme } = usePage();
   const url = safeUrl(sourceUrl(theme, path, line));
-  return url ? <a class="source-link" href={url}>Source</a> : null;
+  return url ? <a class={css["source-link"]} href={url}>Source</a> : null;
 }
 
 /** One member, in full: what a reader opens the page for. */
@@ -214,7 +215,7 @@ export function MemberDetail({ member, overload }: { member: Member; overload?: 
   ].filter(Boolean);
   return (
     // An overload of the row above it says so: the rows read as one name with its forms.
-    <details class={["member", member.deprecated && "is-deprecated", overload && "is-overload"].filter(Boolean).join(" ")} open={open}>
+    <details class={[css.member, member.deprecated && css["is-deprecated"], overload && css["is-overload"]].filter(Boolean).join(" ")} open={open}>
       {/* Its parts are known by their place in it (the stylesheet's details.member rules), not by classes. */}
       <summary>
         {/* The member's one signature, as a heading: closed, the row shows its short form; open, all of it. */}
@@ -227,8 +228,8 @@ export function MemberDetail({ member, overload }: { member: Member; overload?: 
         <span data-lead={describedElsewhere ? `Described in ${refLabel(ctx.site, member.overrides!)}.`.length : lead}
           data-brief={brief && lead === undefined ? brief : undefined} data-elsewhere={describedElsewhere ? "" : undefined} />
         {(noted || member.deprecated) && (
-          <span class="member-marks">
-            {noted && <span class="member-noted" title="Has an API note"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" /><path d="M8 4.6v3.9" /><path d="M8 11.1v.01" /></svg><span class="visually-hidden">Has an API note</span></span>}
+          <span class={css["member-marks"]}>
+            {noted && <span class={css["member-noted"]} title="Has an API note"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" /><path d="M8 4.6v3.9" /><path d="M8 11.1v.01" /></svg><span class={css["visually-hidden"]}>Has an API note</span></span>}
             {member.deprecated && <Badge tone="deprecated">{member.deprecated.forRemoval ? "for removal" : "deprecated"}</Badge>}
           </span>
         )}
@@ -237,22 +238,22 @@ export function MemberDetail({ member, overload }: { member: Member; overload?: 
       <header id={member.anchor}>
         {/* The member's address with its page's name, as an agent cites it: Page.html#anchor. */}
         <a href={member.anchor ? `${ctx.page.split("/").pop()}.html#${fragment(member.anchor)}` : resolve(ctx.site, ctx.page, ".html", member.id)}>#</a>
-        {badges.length > 0 && <span class="member-badges">{badges}</span>}
+        {badges.length > 0 && <span class={css["member-badges"]}>{badges}</span>}
       </header>
       {(origins.length > 0 || revision) && (
-        <div class="inherited-from">
+        <div class={css["inherited-from"]}>
           <code>{[name, revision, member.id].filter(Boolean).join(" · ")}</code>
           {origins.map(origin => <div key={origin}>{origin}</div>)}
         </div>
       )}
       <DeprecationBanner deprecation={member.deprecated} />
       {doc?.body && doc.body.length > 0
-        ? <div class="prose"><Blocks nodes={doc.body} offset={2} /></div>
+        ? <div class={css.prose}><Blocks nodes={doc.body} offset={2} /></div>
         : describedElsewhere
-          ? <p class="inherited-from">Described in <RefLink refValue={member.overrides!} />.</p>
-          : !member.implicit && <p class="undocumented" />}
+          ? <p class={css["inherited-from"]}>Described in <RefLink refValue={member.overrides!} />.</p>
+          : !member.implicit && <p class={css.undocumented} />}
       {doc?.inheritedFrom && (
-        <p class="inherited-from">Description copied from <RefLink refValue={doc.inheritedFrom} />.</p>
+        <p class={css["inherited-from"]}>Description copied from <RefLink refValue={doc.inheritedFrom} />.</p>
       )}
       <TypeParams params={member.typeParams} />
       {member.receiver && (
@@ -278,10 +279,10 @@ export function MemberDetail({ member, overload }: { member: Member; overload?: 
           }]}
         />
       )}
-      {member.defaultValue && <p class="default-value">Default: <code>{member.defaultValue}</code></p>}
+      {member.defaultValue && <p class={css["default-value"]}>Default: <code>{member.defaultValue}</code></p>}
       <Throws exceptions={member.throws} />
       <Notes notes={doc?.notes} />
-      {member.overrides && !describedElsewhere && <p class="overrides">Overrides <RefLink refValue={member.overrides} />.</p>}
+      {member.overrides && !describedElsewhere && <p class={css.overrides}>Overrides <RefLink refValue={member.overrides} />.</p>}
       <SeeAlso doc={doc} />
       </div>
     </details>
@@ -329,7 +330,7 @@ function RowSignature({ member }: { member: Member }) {
   }
   return (
     <code>
-      {(member.annotations ?? []).map((a, i) => <small key={`a${i}`} class="sig-annotation"><TokenList plain tokens={a} />{"\n"}</small>)}
+      {(member.annotations ?? []).map((a, i) => <small key={`a${i}`} class={css["sig-annotation"]}><TokenList plain tokens={a} />{"\n"}</small>)}
       {out}
     </code>
   );

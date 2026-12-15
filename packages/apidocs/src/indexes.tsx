@@ -3,6 +3,7 @@
  * is written only when it has content (site.ts indexPages). The module overview (index.html) stays the module
  * reference.
  */
+import { css } from "./styles/classes";
 import type { ComponentChildren } from "preact";
 import { Badge, Blocks, Inlines } from "./components/doc";
 import type { Crumb, TocItem } from "./components/chrome";
@@ -26,7 +27,7 @@ function IndexShell({ page, title, description, toc, children }: { page: string;
       meta={{ kind: "index", keywords }}
       jsonLd={{ "@context": "https://schema.org", "@type": "CollectionPage", name: `${title} of ${m.name}`, description }}
     >
-      <header class="page-head">
+      <header class={css["page-head"]}>
         <h1>{title}</h1>
       </header>
       {children}
@@ -49,7 +50,7 @@ function Glyph({ entry }: { entry: IndexEntry }) {
 function EntryList({ entries }: { entries: IndexEntry[] }) {
   return (
     // A row by its elements (.index-entries in the stylesheet): the name, where it is declared (<small>), and its summary (<p>).
-    <ul class="index-list index-entries">
+    <ul class={`${css["index-list"]} ${css["index-entries"]}`}>
       {entries.map(entry => (
         <li key={`${entry.id}|${entry.name}`}>
           <EntryLink entry={entry}><Glyph entry={entry} /><code>{entry.name}</code></EntryLink>{" "}
@@ -67,16 +68,16 @@ export function PackagesIndexPage() {
   const rows = packageRows(site);
   return (
     <IndexShell page={PACKAGES_PAGE} title="Packages" description={`Every package of ${site.model.module.name}.`} toc={[{ id: "packages", label: "Packages", depth: 1 }]}>
-      <section id="packages" class="section">
-        <div class="table-scroll">
-          <table class="summary">
+      <section id="packages" class={css.section}>
+        <div class={css["table-scroll"]}>
+          <table class={css.summary}>
             <thead><tr><th scope="col">Package</th><th scope="col">Types</th><th scope="col">Description</th></tr></thead>
             <tbody>
               {rows.map(({ pkg, counts }) => (
-                <tr key={pkg.id} class={pkg.deprecated ? "is-deprecated" : undefined}>
+                <tr key={pkg.id} class={pkg.deprecated ? css["is-deprecated"] : undefined}>
                   <th scope="row"><a href={relative(page, packagePage(pkg), ".html")}><code>{pkg.name || "(default package)"}</code></a></th>
-                  <td class="kind-cell">{counts.map(c => `${c.count} ${c.word}`).join(", ") || "none"}</td>
-                  <td>{pkg.doc?.summary?.length ? <Inlines nodes={pkg.doc.summary} /> : <span class="undocumented" />}</td>
+                  <td class={css["kind-cell"]}>{counts.map(c => `${c.count} ${c.word}`).join(", ") || "none"}</td>
+                  <td>{pkg.doc?.summary?.length ? <Inlines nodes={pkg.doc.summary} /> : <span class={css.undocumented} />}</td>
                 </tr>
               ))}
             </tbody>
@@ -91,7 +92,7 @@ export function TypesIndexPage() {
   const { site } = usePage();
   return (
     <IndexShell page={TYPES_PAGE} title="All types" description={`Every type of ${site.model.module.name}, nested ones too, by name.`} toc={[{ id: "all-types-list", label: "All types", depth: 1 }]}>
-      <section id="all-types-list" class="section">
+      <section id="all-types-list" class={css.section}>
         <EntryList entries={typeRows(site)} />
       </section>
     </IndexShell>
@@ -105,17 +106,17 @@ export function IndexAllPage() {
   const toc: TocItem[] = [...(guides.length ? [{ id: "index-guides", label: "Guides", depth: 1 }] : []), ...groups.map(g => ({ id: `index-${g.letter === "#" ? "other" : g.letter}`, label: g.letter, depth: 1 }))];
   return (
     <IndexShell page={INDEX_ALL_PAGE} title="Index" description={`Every declaration of ${site.model.module.name}, from A to Z.`} toc={toc}>
-      <nav class="letter-bar" aria-label="Letters">
+      <nav class={css["letter-bar"]} aria-label="Letters">
         {groups.map(g => <a key={g.letter} href={`${page.split("/").pop()}.html#index-${g.letter === "#" ? "other" : g.letter}`}>{g.letter}</a>)}
       </nav>
       {guides.length > 0 && (
-        <section id="index-guides" class="section index-letter">
+        <section id="index-guides" class={`${css.section} ${css["index-letter"]}`}>
           <h2>Guides</h2>
           <EntryList entries={guides} />
         </section>
       )}
       {groups.map(g => (
-        <section key={g.letter} id={`index-${g.letter === "#" ? "other" : g.letter}`} class="section index-letter">
+        <section key={g.letter} id={`index-${g.letter === "#" ? "other" : g.letter}`} class={`${css.section} ${css["index-letter"]}`}>
           <h2>{g.letter}</h2>
           <EntryList entries={g.entries} />
         </section>
@@ -130,9 +131,9 @@ export function DeprecatedPage() {
   return (
     <IndexShell page={DEPRECATED_PAGE} title="Deprecated" description={`Everything deprecated in ${site.model.module.name}, what to use instead, and what will be removed.`} toc={groups.map(g => ({ id: g.id, label: g.title, depth: 1 }))}>
       {groups.map(g => (
-        <section key={g.id} id={g.id} class="section">
+        <section key={g.id} id={g.id} class={css.section}>
           <h2>{g.title}</h2>
-          <ul class="index-list index-entries">
+          <ul class={`${css["index-list"]} ${css["index-entries"]}`}>
             {g.entries.map(entry => (
               <li key={entry.id}>
                 <EntryLink entry={entry}><Glyph entry={entry} /><code>{entry.name}</code></EntryLink>{" "}

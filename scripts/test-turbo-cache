@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Exercise the CI exchange without a GitHub identity or network access.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+export PATH="$work:$PATH" REQUESTS="$work/requests"
+cat >"$work/curl" <<'MOCK'
+#!/usr/bin/env bash
+set -euo pipefail
+echo request >>"$REQUESTS"
+audience="https://build.elide.cloud/v1/github/trust/01ARZ3NDEKTSV4RRFFQ69G5FAV/lease"
+case "$*" in
+  *"https://issuer.invalid/token"*"audience=$audience")
+    [[ "$(cat)" == 'Authorization: Bearer request-token' ]]
+    echo '{"value":"assertion"}' ;;
+  *"-X POST $audience "*)
+    [[ "$(cat)" == 'Authorization: Bearer assertion' ]]
+    [[ -z "${FAIL_EXCHANGE:-}" ]] || exit 22
+    echo '{"token":"lease"}' ;;
+  *) exit 1 ;;
+esac
+MOCK
+chmod +x "$work/curl"
+export GITHUB_ACTIONS=true GITHUB_REPOSITORY=elide-dev/components GITHUB_REF=refs/heads/main
+export ACTIONS_ID_TOKEN_REQUEST_URL=https://issuer.invalid/token ACTIONS_ID_TOKEN_REQUEST_TOKEN=request-token
+export ELIDE_CACHE_POLICY_ID=01ARZ3NDEKTSV4RRFFQ69G5FAV
+unset TURBO_TOKEN BUILD_LEASE_TOKEN BUILD_CACHE_PUSH
+
+check() {
+  # shellcheck disable=SC2016 # Check the child environment after the wrapper runs.
+  scripts/with-turbo-cache bash -ec '
+    [[ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}${BUILD_LEASE_TOKEN:-}" ]]
+    [[ "${TURBO_TOKEN:-}" == "$1" ]]
+    if [[ -n "$1" ]]; then
+      [[ "$TURBO_API" == https://build.elide.cloud/v1/cache/turbo && "$TURBO_TEAM" == elide-dev ]]
+      [[ "$TURBO_CACHE" == "$2" ]]
+    fi
+  ' bash "$@" >"$work/log" 2>&1
+}
+
+GITHUB_EVENT_NAME=pull_request check ''
+GITHUB_EVENT_NAME=push GITHUB_REF=refs/heads/topic check ''
+GITHUB_EVENT_NAME=push ELIDE_CACHE_POLICY_ID=invalid check ''
+[[ ! -e "$REQUESTS" ]]
+GITHUB_EVENT_NAME=push check lease local:rw,remote:rw
+[[ $(wc -l <"$REQUESTS") == 2 ]]
+GITHUB_EVENT_NAME=push FAIL_EXCHANGE=1 check ''
+[[ $(wc -l <"$REQUESTS") == 4 ]]
+GITHUB_ACTIONS=false BUILD_LEASE_TOKEN=local check local local:rw,remote:r

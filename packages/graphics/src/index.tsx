@@ -1,3 +1,4 @@
+import { codeLinesClasses } from '@elide-dev/components/styles';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -27,7 +28,7 @@ export function SocialCard({ card, code }: { card: Card; code?: HighlightedCode 
     <header><ElideLogo height={50} variant="blend" /><span>{card.kind}</span></header>
     <section style={{ '--characters': Math.max(1, Array.from(card.title).length) } as React.CSSProperties}>
       <h1 dir="auto">{card.title}</h1>
-      {code && <pre className="eld-lines">{code.lines.slice(0, 3).map((line, i) =>
+      {code && <pre className={codeLinesClasses.lines}>{code.lines.slice(0, 3).map((line, i) =>
         <div key={i}>{line.tokens.map((token, j) =>
           <span key={j} className={token.style?.className}>{token.text}</span>)}</div>)}</pre>}
     </section>

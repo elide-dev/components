@@ -1,3 +1,4 @@
+import { coverageTreemapClasses as css } from "../lib/styles/coverage-treemap";
 import { activateCoverage, coverageReport, type CoverageGroup, type CoverageViewer } from "@elide-dev/code-core/coverage";
 import { hierarchy, treemap, treemapBinary } from "d3-hierarchy";
 import { useMemo, useRef, useState } from "react";
@@ -56,27 +57,27 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
   }
 
   return (
-    <div className={cn("grid min-w-0 grid-cols-1 gap-4", className)}>
-      <nav ref={trail} tabIndex={-1} aria-label={m.breadcrumbs.navLabel} className="flex flex-wrap items-center gap-2 text-sm">
+    <div className={cn(css.layout, className)}>
+      <nav ref={trail} tabIndex={-1} aria-label={m.breadcrumbs.navLabel} className={css.nav}>
         {[label, ...parts].map((part, i) => {
           const path = i ? parts.slice(0, i).join("/") + "/" : "";
           return (
-            <span key={path} className="wrap-anywhere">
-              {i > 0 && <span aria-hidden className="me-2 text-muted-foreground">/</span>}
-              {path === prefix ? <bdi aria-current="location" className="font-semibold">{part}</bdi> :
-                <button type="button" className="cursor-pointer text-primary-emphasis underline"
+            <span key={path} className={css.wrapAnywhere}>
+              {i > 0 && <span aria-hidden className={css.label}>/</span>}
+              {path === prefix ? <bdi aria-current="location" className={css.fontSemibold}>{part}</bdi> :
+                <button type="button" className={css.action}
                   onClick={() => open(path)}>{part}</button>}
             </span>
           );
         })}
-        <span className="ms-auto font-mono text-xs font-medium tabular-nums" aria-live="polite">
+        <span className={css.labelMsAutoFontMono} aria-live="polite">
           {summary.kind === "value"
             ? `${number.format(summary.covered)} / ${number.format(summary.total)} (${percent.format(summary.fraction)})`
             : m.coverageMeter[summary.kind]}
         </span>
       </nav>
       {tiles.length > 0 && (
-        <div className="relative h-64 overflow-hidden rounded-lg">
+        <div className={css.layoutRelativeH64}>
           {tiles.map(({ data, x0, x1, y0, y1 }) => {
             const ratio = data.covered / data.total;
             const folder = data.path.endsWith("/");
@@ -86,38 +87,38 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
             return (
               <button type="button" key={data.path} title={title} aria-label={`${percent.format(ratio)} ${name} ${counts}`}
                 aria-pressed={folder ? undefined : selected === data.path} onClick={() => open(data.path)}
-                className="absolute grid cursor-pointer content-center overflow-hidden rounded-lg border-2 border-card text-foreground [container-type:size] hover:inset-ring-2 hover:inset-ring-foreground/50 focus-visible:z-10 focus-visible:-outline-offset-2 aria-pressed:inset-ring-2 aria-pressed:inset-ring-foreground"
+                className={css.actionAbsoluteGrid}
                 style={{
                   insetInlineStart: `${50 * x0}%`, top: `${100 * y0}%`,
                   width: `${50 * (x1 - x0)}%`, height: `${100 * (y1 - y0)}%`,
                   backgroundColor: coverageColor(ratio),
                 }}>
-                <span className="hidden truncate text-[clamp(0.75rem,min(15cqw,36cqh),1.75rem)] leading-tight font-semibold tracking-tight tabular-nums [@container(width>=44px)_and_(height>=32px)]:block">
+                <span className={css.labelHiddenTruncate}>
                   {percent.format(ratio)}
                 </span>{" "}
-                <bdi className="hidden truncate px-1 font-mono text-[clamp(0.6875rem,12cqw,0.8125rem)] font-medium [@container(width>=68px)_and_(height>=54px)]:block">{name}</bdi>{" "}
-                <span className="mt-2 hidden text-xs tabular-nums [@container(width>=112px)_and_(height>=104px)]:block">{counts}</span>
+                <bdi className={css.bdi}>{name}</bdi>{" "}
+                <span className={css.labelMt2Hidden}>{counts}</span>
               </button>
             );
           })}
         </div>
       )}
       {tiles.length > 0 && (
-        <div className="-mt-1 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-muted-foreground">
-          <span dir="ltr" aria-hidden className="flex items-center gap-2 font-mono">
+        <div className={css.layoutMt1Flex}>
+          <span dir="ltr" aria-hidden className={css.labelFlexItemsCenter}>
             {percent.format(0)}
-            <span className="h-2 w-32 rounded-full" style={{ background: coverageScale }} />
+            <span className={css.labelH2W32} style={{ background: coverageScale }} />
             {percent.format(1)}
           </span>
           {missing > 0 && <span>{m.coverageMeter.missing} · {number.format(missing)}</span>}
         </div>
       )}
-      <ul className="@container/files grid min-w-0 gap-0.5">
+      <ul className={css.list}>
         {rows.map(file => (
-          <li key={file.path} className="relative min-w-0 px-2 py-2.5">
+          <li key={file.path} className={css.item}>
             <CoverageMeter label={file.path} covered={file.covered} total={file.total} />
             <button type="button" aria-label={file.path} aria-pressed={selected === file.path}
-              className="absolute inset-0 cursor-pointer rounded-md hover:bg-foreground/5 aria-pressed:inset-ring aria-pressed:inset-ring-foreground/50"
+              className={css.actionAbsoluteInset0}
               onClick={() => open(file.path)} />
           </li>
         ))}

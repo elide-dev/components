@@ -1,0 +1,12 @@
+{
+  "changeLabel": "text-[var(--success-emphasis)]",
+  "regression": "text-[var(--danger-emphasis)]",
+  "layout": "@container grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 gap-y-5",
+  "figure": "col-span-full grid grid-cols-subgrid items-center gap-y-2 text-xs",
+  "figcaption": "col-span-full flex flex-wrap justify-between gap-x-3 text-sm font-semibold",
+  "wrapAnywhere": "wrap-anywhere",
+  "layoutColSpanFullGrid": "col-span-full grid grid-cols-subgrid items-center gap-y-1",
+  "bdi": "max-w-28 wrap-anywhere text-muted-foreground",
+  "layoutRelativeColSpanFull": "relative col-span-full row-start-2 h-2.5 rounded-sm bg-muted @sm:col-span-1 @sm:col-start-2 @sm:row-start-1",
+  "bdiColStart3TextEnd": "col-start-3 text-end font-mono wrap-anywhere"
+}

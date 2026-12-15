@@ -1,0 +1,15 @@
+{
+  "layout": "overflow-hidden rounded-xl border border-border",
+  "table": "w-full border-collapse text-sm",
+  "srOnly": "sr-only",
+  "thead": "bg-[var(--muted)]",
+  "th": "px-4 py-2.5 font-mono text-xs font-semibold tracking-normal text-[var(--subtle-foreground)]",
+  "textCenter": "text-center",
+  "textLeft": "text-left",
+  "textStart": "text-start",
+  "tr": "border-t border-border",
+  "td": "px-4 py-2.5 font-mono text-[var(--primary-emphasis)]",
+  "tdPx4Py25": "px-4 py-2.5 text-center",
+  "statusIcon": "inline-block h-4 w-4",
+  "tdPx4Py252": "px-4 py-2.5 text-muted-foreground"
+}

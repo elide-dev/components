@@ -1,0 +1,22 @@
+{
+  "columns": "grid grid-cols-[minmax(0,1fr)_minmax(0,22%)_minmax(0,22%)] items-center gap-2 px-2 py-2 text-end",
+  "layout": "grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere tabular-nums",
+  "layoutFlexFlexWrap": "flex flex-wrap items-center gap-2",
+  "meAuto": "me-auto",
+  "layoutFlexGap2": "flex gap-2",
+  "viewport": "relative overflow-hidden",
+  "action": "absolute h-[30px] cursor-pointer truncate rounded-sm border border-card text-start font-mono aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-foreground",
+  "px1": "px-1",
+  "layoutGap1TextXs": "gap-1 text-xs",
+  "layoutFlexFlexWrap2": "flex flex-wrap justify-between gap-1",
+  "layoutFlexFlexWrap3": "flex flex-wrap items-center gap-x-3",
+  "textMutedForeground": "text-muted-foreground",
+  "actionMinH8CursorPointer": "min-h-8 cursor-pointer",
+  "py2": "py-2",
+  "layoutRoundedLgBorder": "rounded-lg border border-border",
+  "secondaryHeading": "font-medium text-muted-foreground",
+  "textStart": "text-start",
+  "layoutMaxH64DivideY": "max-h-64 divide-y divide-border overflow-auto",
+  "actionMinH10WFull": "min-h-10 w-full cursor-pointer hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-info-soft",
+  "label": "text-start font-mono"
+}

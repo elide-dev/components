@@ -1,3 +1,5 @@
+import { tableOfContentsClasses as css } from "../lib/styles/table-of-contents";
+import { navigationClasses as styles } from "../lib/navigation-styles";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
 import { createFrameChannel, observeVisibility } from "../lib/timing";
@@ -145,10 +147,10 @@ export function TableOfContents({
       ref={nav}
       data-eld-landmark="table-of-contents"
       aria-label={landmarks.tableOfContents.navLabel}
-      className={cn("flex flex-col gap-[11px]", rail && "gap-0", className)}
+      className={cn(css.root, rail ? css.rail : css.spacing, className)}
       {...props}
     >
-      <div className={cn("font-mono text-[11px] font-semibold tracking-normal text-subtle-foreground", rail && "mb-3 font-sans text-sm text-foreground")}>
+      <div className={cn(css.title, rail ? css.railTitle : css.titleFont)}>
         {title ?? m.tableOfContents.title}
       </div>
       {items.map((item) => {
@@ -160,25 +162,15 @@ export function TableOfContents({
             aria-current={isActive ? "location" : undefined}
             onClick={onSelect ? () => onSelect(item.id) : undefined}
             style={{ paddingInlineStart: (rail ? 18 : 11) + (item.depth ?? 0) * 12 }}
-            className={cn(
-              // Keep text metrics stable when the active section changes;
-              // varying the font weight can rewrap the rail during scrolling.
-              "border-s-2 text-[13px] font-medium no-underline transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none",
-              variant === "mono" && "font-mono",
-              rail && "relative rounded-e-md py-2.5 pe-2 wrap-anywhere sm:ms-1 sm:before:absolute sm:before:start-[-5px] sm:before:top-4 sm:before:size-2 sm:before:rounded-full sm:before:border sm:before:border-current",
-              rail && (isActive ? "bg-primary-soft before:bg-current" : "border-transparent sm:border-border sm:before:bg-background"),
-              isActive
-                ? "border-[var(--primary)] text-[var(--primary-emphasis)]"
-                : "text-muted-foreground hover:text-foreground",
-              !rail && !isActive && "border-transparent",
-            )}
+            className={rail ? `${styles.tocLink} ${styles.tocRail}`
+              : variant === "mono" ? `${styles.tocLink} ${styles.tocMono}` : styles.tocLink}
           >
             {item.label}
             {variant === "release" && item.detail && (
-              <span className="block text-xs font-normal">{item.detail}</span>
+              <span className={css.detail}>{item.detail}</span>
             )}
             {variant === "release" && item.date && (
-              <time className="ms-2 font-mono text-xs sm:ms-0 sm:block" dateTime={item.date.dateTime}>
+              <time className={css.time} dateTime={item.date.dateTime}>
                 {item.date.label}
               </time>
             )}

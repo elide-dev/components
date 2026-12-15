@@ -1,3 +1,4 @@
+import { deferredContentClasses as css } from "../lib/styles/deferred-content";
 import * as React from "react";
 import { cn } from "../lib/utils";
 
@@ -31,7 +32,7 @@ export function DeferredContent({
     <div
       {...props}
       data-slot="deferred-content"
-      className={cn("eld-deferred-content", className)}
+      className={cn(css.deferredContent, className)}
       style={{
         "--eld-deferred-content-size": typeof intrinsicBlockSize === "number"
           ? `${intrinsicBlockSize}px`

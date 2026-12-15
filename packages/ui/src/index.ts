@@ -49,7 +49,7 @@ export {
   type CommandGroup,
   type CommandItem,
 } from "./components/command-palette";
-export { CopyButton } from "./components/copy-button";
+export { CopyButton, type CopyButtonProps, type CopyAction } from "./components/copy-button";
 export { cn } from "./lib/utils";
 export * from "./i18n/index";
 export { ThemeProvider, type ThemeProviderProps } from "./components/theme-provider";
@@ -93,6 +93,7 @@ export {
 } from "./components/select";
 
 // --- Tier-2 docs composites (cycle 2, ported from the Elide Docs mockup) ---
+export { navigationClasses, type NavigationStyle, type NavigationClass } from "./lib/navigation-styles";
 export { AppNav, type AppNavProps, type NavLink } from "./components/app-nav";
 export {
   ElideLogo, ElideMark, ElideWordmark,
@@ -183,3 +184,4 @@ export { RunTimeline, type RunTimelineProps } from "./components/run-timeline";
 export { SessionReplay, type SessionRecord, type SessionReplayProps } from "./components/session-replay";
 export { WorkflowDiagram, type WorkflowEdge, type WorkflowNode, type WorkflowEvent, type WorkflowDiagramProps } from "./components/workflow-diagram";
 export * from "./components/doclet";
+export { componentClasses, type StyleModule, type ComponentStyle, type ComponentClass } from "./styles";

@@ -1,3 +1,4 @@
+import { componentClasses } from "@elide-dev/components/styles";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { preview } from "vite";
@@ -17,7 +18,8 @@ try {
       const noJs = await browser.newPage({ javaScriptEnabled: false });
       await noJs.goto(url);
       const recording = noJs.getByTestId("code-recording");
-      assert.match(await recording.locator("pre.sr-only").textContent(), /elide run app\.ts\n✓ Hello from Elide!/);
+      assert.equal(await recording.locator(`pre.${componentClasses.terminalRecording.transcript}`).evaluate(el => getComputedStyle(el).whiteSpace), "pre");
+      assert.match(await recording.locator(`pre.${componentClasses.terminalRecording.transcript}`).textContent(), /elide run app\.ts\n✓ Hello from Elide!/);
       assert.equal(await noJs.locator("code.language-ts").count(), 1);
       assert.match(await noJs.getByTestId("code-session").locator("pre").textContent(), /elide test --update-snapshots/);
       await noJs.close();

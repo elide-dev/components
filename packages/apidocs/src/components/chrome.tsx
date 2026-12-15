@@ -7,6 +7,7 @@
  * client bundle, speculation rules), plus the attributes the client router persists elements by and named holes
  * where Astro puts its own content (a slot in the top bar, the search island, a notice above the page).
  */
+import { css } from "../styles/classes";
 import { buildPages, BUILD_PAGES } from "../build-data";
 import { createContext, Fragment, h, type ComponentChildren } from "preact";
 import { renderToString } from "preact-render-to-string";
@@ -160,7 +161,7 @@ export function bootScript(ctx: PageContext): string {
     'var def=function(n,f,g){customElements.define(n,class extends HTMLElement{connectedCallback(){if(!this.firstChild){var h=rel(f(this));this.innerHTML=g?g(this,h):h;if(this.ready)this.ready()}}})};' +
     'def("api-search",function(){return T.search});def("api-theme",function(){return T.theme});def("api-filter",function(){return T.filter});' +
     'def("api-toggle",function(e){e.ready=function(){' + NAV_STATE_BOOT +
-    'var b=document.createElement("div");b.className="loadbar";b.setAttribute("aria-hidden","true");document.body.prepend(b)};return T.toggle});' +
+    'var b=document.createElement("div");b.className="' + css.loadbar + '";b.setAttribute("aria-hidden","true");document.body.prepend(b)};return T.toggle});' +
     // The page's own name goes in after the root, as its Markdown is beside it.
     'var canon=document.querySelector("link[rel=canonical]");def("api-formats",function(){return canon&&T.ask||T.formats},function(e,h){h=h.replace(/#\\u0001/g,e.getAttribute("md"));' +
     'if(canon)h=h.replace(/%02/g,encodeURIComponent(canon.href.replace(/\\.html$/,".md"))).replace(/%03/g,encodeURIComponent(document.title));return h})' +
@@ -172,9 +173,9 @@ function NavToggle({ state }: { state?: boolean }) {
   const { outlined } = usePage();
   return (
     <>
-      <input type="checkbox" id="apidocs-nav-toggle" class="nav-toggle visually-hidden" aria-label="Hide the navigator" aria-keyshortcuts="[" autocomplete="off" />
+      <input type="checkbox" id="apidocs-nav-toggle" class={`${css["nav-toggle"]} ${css["visually-hidden"]}`} aria-label="Hide the navigator" aria-keyshortcuts="[" autocomplete="off" />
       {state && <script dangerouslySetInnerHTML={{ __html: NAV_STATE_BOOT }} />}
-      <label class="nav-button" for="apidocs-nav-toggle" title="Show or hide the navigator ([)" aria-hidden="true">
+      <label class={css["nav-button"]} for="apidocs-nav-toggle" title="Show or hide the navigator ([)" aria-hidden="true">
         {outlined ? <Icon name="panel" /> : <svg viewBox="0 0 16 16" width="16" height="16"><rect x="2" y="2.75" width="12" height="10.5" rx="2.25" /><path d="M6.25 2.75v10.5" /></svg>}
       </label>
     </>
@@ -184,9 +185,9 @@ function NavToggle({ state }: { state?: boolean }) {
 /** The color theme switch: the drawn icon everywhere; a sun or a moon where the platform's emoji are good (data-emoji). */
 function ThemeSwitch() {
   return (
-    <button type="button" class="theme-switch" data-theme-switch data-js-only aria-label="Color theme: system">
-      <span aria-hidden="true" class="theme-icon" />
-      <span aria-hidden="true" class="theme-emoji" />
+    <button type="button" class={css["theme-switch"]} data-theme-switch data-js-only aria-label="Color theme: system">
+      <span aria-hidden="true" class={css["theme-icon"]} />
+      <span aria-hidden="true" class={css["theme-emoji"]} />
     </button>
   );
 }
@@ -195,10 +196,10 @@ function ThemeSwitch() {
 function NavFilter() {
   const { site } = usePage();
   return (
-    <div class="nav-filter" data-nav-filter data-js-only>
-      <label class="visually-hidden" for="apidocs-nav-filter">{site.packages.length ? "Filter packages, types and guides" : "Filter guides"}</label>
+    <div class={css["nav-filter"]} data-nav-filter data-js-only>
+      <label class={css["visually-hidden"]} for="apidocs-nav-filter">{site.packages.length ? "Filter packages, types and guides" : "Filter guides"}</label>
       <input id="apidocs-nav-filter" type="search" placeholder="Filter" autocomplete="off" spellcheck={false} />
-      <button type="button" class="nav-fold-all" data-nav-fold-all aria-label="Expand all" title="Expand all" data-action="expand" />
+      <button type="button" class={css["nav-fold-all"]} data-nav-fold-all aria-label="Expand all" title="Expand all" data-action="expand" />
     </div>
   );
 }
@@ -495,16 +496,16 @@ export function Shell({ title, description, crumbs, heading, toc, jsonLd, meta, 
       </head>
       <body>
         {/* An outlined page's load bar comes with its navigator toggle (api-toggle). */}
-        {!ctx.outlined && <div class="loadbar" aria-hidden="true" />}
-        {meta?.kind === "guide" && <div class="readbar" aria-hidden="true" />}
+        {!ctx.outlined && <div class={css.loadbar} aria-hidden="true" />}
+        {meta?.kind === "guide" && <div class={css.readbar} aria-hidden="true" />}
         {/* The not-found page is served at whatever URL was missing, so its skip link names no file. */}
-        <a class="skip" href={meta?.kind === "notfound" ? "#content" : `${name}.html#content`}>Skip to content</a>
+        <a class={css.skip} href={meta?.kind === "notfound" ? "#content" : `${name}.html#content`}>Skip to content</a>
         <TopBar />
-        <div class="layout">
+        <div class={css.layout}>
           <Navigation />
           {/* An outlined page's assets/nav.js restores the navigator's place itself. */}
           {!(ctx.outlined && hasTree(ctx.site)) && <script dangerouslySetInnerHTML={{ __html: ctx.nav === "split" || ctx.nav === "outline" ? NAV_RESTORE : NAV_BOOT }} />}
-          <main id="content" class="content">
+          <main id="content" class={css.content}>
             <AgentNote formats={head.formats} />
             <PageTools crumbs={crumbs} heading={heading} canonical={head.canonical} title={title} />
             {astro && <HoleMark name="notice" />}
@@ -540,7 +541,7 @@ export function AgentNote({ formats }: { formats: Formats }) {
   ].filter(Boolean);
   if (!parts.length) return null;
   return (
-    <p class="visually-hidden" aria-hidden="true" data-agent-note>
+    <p class={css["visually-hidden"]} aria-hidden="true" data-agent-note>
       {`Machine-readable versions of this page. ${parts.join(" ")}`}
     </p>
   );
@@ -551,9 +552,9 @@ export function ModuleVersion() {
   const { site, theme } = usePage();
   const product = theme.productName ?? site.model.module.name;
   return (
-    <span class="module-version">
+    <span class={css["module-version"]}>
       {site.model.module.name !== product && <span>{site.model.module.name} </span>}
-      {site.model.module.version && <span class="version">{site.model.module.version}</span>}
+      {site.model.module.version && <span class={css.version}>{site.model.module.version}</span>}
     </span>
   );
 }
@@ -561,12 +562,12 @@ export function ModuleVersion() {
 /** The search field's markup. The static client script and the Astro search island both drive this markup. */
 export function SearchField({ apiLabel = true }: { apiLabel?: boolean }) {
   return (
-    <search class="search" data-search data-js-only>
-      <label class="visually-hidden" for="apidocs-search">{apiLabel ? "Search the API" : "Search the guides"}</label>
+    <search class={css.search} data-search data-js-only>
+      <label class={css["visually-hidden"]} for="apidocs-search">{apiLabel ? "Search the API" : "Search the guides"}</label>
       <input id="apidocs-search" type="search" placeholder={apiLabel ? "Search types and members" : "Search the guides"} autocomplete="off" spellcheck={false}
         role="combobox" list={undefined} aria-expanded="false" aria-controls="apidocs-results" aria-autocomplete="list" />
-      <kbd class="search-key" aria-hidden="true">/</kbd>
-      <ul id="apidocs-results" class="search-results" role="listbox" aria-label="Search results" hidden />
+      <kbd class={css["search-key"]} aria-hidden="true">/</kbd>
+      <ul id="apidocs-results" class={css["search-results"]} role="listbox" aria-label="Search results" hidden />
     </search>
   );
 }
@@ -587,28 +588,28 @@ export function TopBar() {
   const root = rootOf(page);
   const product = theme.productName ?? site.model.module.name;
   return (
-    <header class="topbar" {...persistAttr(variant, "apidocs-topbar")}>
+    <header class={css.topbar} {...persistAttr(variant, "apidocs-topbar")}>
       {/* An outlined page names its script-only controls; assets/boot.js expands each as it is parsed (bootScript). */}
       {outlined ? h("api-toggle", null) : <NavToggle state />}
       {/* A library brand follows its company's mark, which leads to the company. */}
       {theme.library && theme.company && (theme.company.mark || theme.company.logo?.light) && (
-        <a class="brand-company" href={theme.company.url ? hrefFor(page, theme.company.url) : relative(page, INDEX, ".html")} title={theme.company.name}>
-          <img class="brand-mark" src={`${root}assets/company-mark.svg`} alt={theme.company.name ?? ""} height={22} width={logoWidth(theme.company.mark ?? theme.company.logo!.light!, 22)} />
+        <a class={css["brand-company"]} href={theme.company.url ? hrefFor(page, theme.company.url) : relative(page, INDEX, ".html")} title={theme.company.name}>
+          <img class={css["brand-mark"]} src={`${root}assets/company-mark.svg`} alt={theme.company.name ?? ""} height={22} width={logoWidth(theme.company.mark ?? theme.company.logo!.light!, 22)} />
         </a>
       )}
-      <a class="brand" href={theme.homeUrl ? hrefFor(page, theme.homeUrl) : relative(page, INDEX, ".html")}>
+      <a class={css.brand} href={theme.homeUrl ? hrefFor(page, theme.homeUrl) : relative(page, INDEX, ".html")}>
         {theme.logo?.light && (
           <>
-            <img class="logo logo-light" src={`${root}assets/logo-light.svg`} alt={theme.logo.alt ?? ""} height={22} width={logoWidth(theme.logo.light, 22)} />
-            <img class="logo logo-dark" src={`${root}assets/logo-${theme.logo.dark ? "dark" : "light"}.svg`} alt={theme.logo.alt ?? ""} height={22} width={logoWidth(theme.logo.dark ?? theme.logo.light, 22)} />
+            <img class={`${css.logo} ${css["logo-light"]}`} src={`${root}assets/logo-light.svg`} alt={theme.logo.alt ?? ""} height={22} width={logoWidth(theme.logo.light, 22)} />
+            <img class={`${css.logo} ${css["logo-dark"]}`} src={`${root}assets/logo-${theme.logo.dark ? "dark" : "light"}.svg`} alt={theme.logo.alt ?? ""} height={22} width={logoWidth(theme.logo.dark ?? theme.logo.light, 22)} />
           </>
         )}
-        <span class="product" title={theme.brand ?? product}>{theme.brand ?? product}</span>
+        <span class={css.product} title={theme.brand ?? product}>{theme.brand ?? product}</span>
       </a>
       {astro ? <HoleMark name="topbar" /> : <ModuleVersion />}
-      <div class="topbar-tools">
+      <div class={css["topbar-tools"]}>
         <SuiteSwitcher />
-        {site.packages.length > 0 && <a class="search-fallback" href={`${relative(page, INDEX, ".html")}#all-types`}>All types</a>}
+        {site.packages.length > 0 && <a class={css["search-fallback"]} href={`${relative(page, INDEX, ".html")}#all-types`}>All types</a>}
         {astro ? <HoleMark name="search" /> : outlined ? h("api-search", null) : <SearchField apiLabel={site.packages.length > 0} />}
         {outlined ? h("api-theme", null) : <ThemeSwitch />}
       </div>
@@ -670,7 +671,7 @@ function currentSuiteLabel(list: Suite[]): string {
   return list.find(entry => entry.current)?.label ?? "Documentation";
 }
 
-const CHEVRON = <svg class="icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>;
+const CHEVRON = <svg class={css.icon} viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>;
 
 /**
  * The switcher between sibling documentation sites: a row of the sites with the current one marked when the bar
@@ -687,32 +688,32 @@ export function SuiteSwitcher() {
   if (!list.length) return null;
   const label = currentSuiteLabel(list);
   return (
-    <div class="suites">
-      <div class="suites-fit">
+    <div class={css.suites}>
+      <div class={css["suites-fit"]}>
         {/* Empty and zero-wide, so that even a first label wider than the switcher moves to a second line. */}
-        <span class="suites-probe" aria-hidden="true" />
-        {list.map((entry, i) => <span key={i} class="suites-ghost" data-current={entry.current ? "" : undefined} aria-hidden="true">{entry.label}{entry.children && CHEVRON}</span>)}
-        <nav class="suites-row" aria-label="Documentation">
+        <span class={css["suites-probe"]} aria-hidden="true" />
+        {list.map((entry, i) => <span key={i} class={css["suites-ghost"]} data-current={entry.current ? "" : undefined} aria-hidden="true">{entry.label}{entry.children && CHEVRON}</span>)}
+        <nav class={css["suites-row"]} aria-label="Documentation">
           {list.map((entry, i) => entry.children ? (
             // A menu of where the entry leads: a popover in the top layer, so the row's clipping does not cut it.
-            <span key={i} class="suite-group">
-              <button type="button" class="suite-group-button" popovertarget={`apidocs-suite-${i}`} aria-current={entry.current ? "true" : undefined}
+            <span key={i} class={css["suite-group"]}>
+              <button type="button" class={css["suite-group-button"]} popovertarget={`apidocs-suite-${i}`} aria-current={entry.current ? "true" : undefined}
                 style={`anchor-name: --apidocs-suite-${i}`}>{entry.label}{CHEVRON}</button>
-              <ul id={`apidocs-suite-${i}`} class="suite-list suite-popover" popover="auto" style={`position-anchor: --apidocs-suite-${i}`}>
+              <ul id={`apidocs-suite-${i}`} class={`${css["suite-list"]} ${css["suite-popover"]}`} popover="auto" style={`position-anchor: --apidocs-suite-${i}`}>
                 {entry.children.map((child, j) => <li key={j}><a href={child.href} aria-current={child.current ? "true" : undefined}>{child.label}</a></li>)}
               </ul>
             </span>
           ) : <a key={i} href={entry.href} data-suite={entry.key} aria-current={entry.current ? "true" : undefined}>{entry.label}</a>)}
         </nav>
-        <details class="suite-menu">
-          <summary class="suite-current" aria-label={`${label}: other documentation`} title="Other documentation">
-            <span class="suite-label">{label}</span>
+        <details class={css["suite-menu"]}>
+          <summary class={css["suite-current"]} aria-label={`${label}: other documentation`} title="Other documentation">
+            <span class={css["suite-label"]}>{label}</span>
             {CHEVRON}
           </summary>
-          <ul class="suite-list">
+          <ul class={css["suite-list"]}>
             {list.map((entry, i) => entry.children ? (
               <li key={i}>
-                <span class="suite-list-group">{entry.label}</span>
+                <span class={css["suite-list-group"]}>{entry.label}</span>
                 <ul>{entry.children.map((child, j) => <li key={j}><a href={child.href} aria-current={child.current ? "true" : undefined}>{child.label}</a></li>)}</ul>
               </li>
             ) : <li key={i}><a href={entry.href} data-suite={entry.key} aria-current={entry.current ? "true" : undefined}>{entry.label}</a></li>)}
@@ -720,7 +721,7 @@ export function SuiteSwitcher() {
         </details>
       </div>
       {/* The menu button's width, so the bar keeps room for it. */}
-      <span class="suites-floor" aria-hidden="true"><span>{label}</span>{CHEVRON}</span>
+      <span class={css["suites-floor"]} aria-hidden="true"><span>{label}</span>{CHEVRON}</span>
     </div>
   );
 }
@@ -729,7 +730,7 @@ export function SuiteSwitcher() {
 export function PageTools({ crumbs, heading, canonical, title }: { crumbs: Crumb[]; heading?: string; canonical: string | undefined; title: string }) {
   const { page, outlined } = usePage();
   return (
-    <div class="page-tools">
+    <div class={css["page-tools"]}>
       <Breadcrumbs crumbs={crumbs} heading={heading} />
       {outlined
         ? h("api-formats", { md: page.split("/").pop()! })
@@ -754,14 +755,14 @@ export function Footer() {
   ].filter(Boolean);
   if (ctx.outlined && !theme.footer && !(theme.links?.footer ?? []).length) return null;
   return (
-    <footer class="footer">
+    <footer class={css.footer}>
       <p>
         {theme.footer && <span>{theme.footer} </span>}
         {forms.map((link, i) => <Fragment key={i}>{i > 0 && ", "}{link}</Fragment>)}
-        {!ctx.outlined && <span data-js-only>{forms.length > 0 && ", "}<button type="button" class="footer-keys" data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></span>}
+        {!ctx.outlined && <span data-js-only>{forms.length > 0 && ", "}<button type="button" class={css["footer-keys"]} data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></span>}
       </p>
       {(theme.links?.footer ?? []).length > 0 && (
-        <p class="footer-links">{theme.links!.footer!.map(link => <a key={link.url} href={hrefFor(page, link.url)}>{link.label}</a>)}</p>
+        <p class={css["footer-links"]}>{theme.links!.footer!.map(link => <a key={link.url} href={hrefFor(page, link.url)}>{link.label}</a>)}</p>
       )}
     </footer>
   );
@@ -773,14 +774,14 @@ export function Footer() {
  */
 function Icon({ name, cls }: { name: "markdown" | "done" | "chevron" | "panel" | "java" | "kotlin"; cls?: string }) {
   // Empty, so assistive technology has nothing to read in it.
-  return <i class={`icon icon-${name}${cls ? ` ${cls}` : ""}`} />;
+  return <i class={`${css.icon} icon-${name}${cls ? ` ${cls}` : ""}`} />;
 }
 
 /** The Markdown mark (Dustin Curtis's, public domain), in the text color. */
 export function MarkdownIcon() {
   if (usePage().outlined) return <Icon name="markdown" />;
   return (
-    <svg class="icon icon-markdown" viewBox="0 0 208 128" width="19" height="12" aria-hidden="true">
+    <svg class={`${css.icon} ${css["icon-markdown"]}`} viewBox="0 0 208 128" width="19" height="12" aria-hidden="true">
       <rect x="5" y="5" width="198" height="118" rx="14" fill="none" stroke="currentColor" stroke-width="10" />
       <path fill="currentColor" d="M30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z" />
     </svg>
@@ -812,9 +813,9 @@ export function LanguageMark({ language, label }: { language: string; label?: bo
       )
       : null;
   return (
-    <span class="lang" data-lang={language} title={label ? undefined : name}>
-      {art && (outlined ? <Icon name={language as "java" | "kotlin"} /> : <svg class="icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">{art}</svg>)}
-      {label ? <span>{name}</span> : <span class="visually-hidden">{name}</span>}
+    <span class={css.lang} data-lang={language} title={label ? undefined : name}>
+      {art && (outlined ? <Icon name={language as "java" | "kotlin"} /> : <svg class={css.icon} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">{art}</svg>)}
+      {label ? <span>{name}</span> : <span class={css["visually-hidden"]}>{name}</span>}
     </span>
   );
 }
@@ -843,24 +844,24 @@ export function PageActions({ name, root, canonical, title }: { name: string; ro
   const ask = markdown ? encodeURIComponent(`Read ${markdown} so that I can ask questions about ${title}.`) : undefined;
   const out = sym("utf", "external");
   return (
-    <div class="formats">
-      <button type="button" class="formats-main" data-copy-markdown={`${name}.md`} data-js-only data-served-only
+    <div class={css.formats}>
+      <button type="button" class={css["formats-main"]} data-copy-markdown={`${name}.md`} data-js-only data-served-only
         aria-label="Copy this page as Markdown" title="Copy this page as Markdown">
         <MarkdownIcon />
-        {ctx.outlined ? <Icon name="done" cls="formats-done" /> : <svg class="icon formats-done" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>}
+        {ctx.outlined ? <Icon name="done" cls="formats-done" /> : <svg class={`${css.icon} ${css["formats-done"]}`} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>}
       </button>
-      <a class="formats-main" href={`${name}.md`} data-static-only aria-label="This page as Markdown" title="This page as Markdown">
+      <a class={css["formats-main"]} href={`${name}.md`} data-static-only aria-label="This page as Markdown" title="This page as Markdown">
         <MarkdownIcon />
       </a>
-      <details class="formats-menu">
+      <details class={css["formats-menu"]}>
         <summary aria-label={theme.footer === false ? menuLabel : "Other formats of this page"} title={menuLabel}>
-          {ctx.outlined ? <Icon name="chevron" /> : <svg class="icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>}
+          {ctx.outlined ? <Icon name="chevron" /> : <svg class={css.icon} viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>}
         </summary>
-        <ul class="formats-list">
+        <ul class={css["formats-list"]}>
           <li><a href={`${name}.md`}><code>{name.split("/").pop()}.md</code><small>this page as Markdown</small></a></li>
           <FormatItems root={root} has={has} />
-          {theme.footer === false && <li class="formats-sep" data-js-only><button type="button" data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></li>}
-          {ask && <li class="formats-sep"><a href={`https://claude.ai/new?q=${ask}`} rel="noopener"><span>Open in Claude</span><small>{out}</small></a></li>}
+          {theme.footer === false && <li class={css["formats-sep"]} data-js-only><button type="button" data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></li>}
+          {ask && <li class={css["formats-sep"]}><a href={`https://claude.ai/new?q=${ask}`} rel="noopener"><span>Open in Claude</span><small>{out}</small></a></li>}
           {ask && <li><a href={`https://chatgpt.com/?q=${ask}`} rel="noopener"><span>Open in ChatGPT</span><small>{out}</small></a></li>}
         </ul>
       </details>
@@ -889,12 +890,12 @@ function OtherFormats({ root, has }: { name: string; root: string; has: { llms: 
   if (!has.llms && !has.model && !keys) return null;
   const menuLabel = keys ? "Page options" : "Other formats";
   return (
-    <div class="formats">
-      <details class="formats-menu">
+    <div class={css.formats}>
+      <details class={css["formats-menu"]}>
         <summary aria-label={keys ? menuLabel : "Other formats of this page"} title={menuLabel}>{CHEVRON}</summary>
-        <ul class="formats-list">
+        <ul class={css["formats-list"]}>
           <FormatItems root={root} has={has} />
-          {keys && <li class={has.llms || has.model ? "formats-sep" : undefined} data-js-only><button type="button" data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></li>}
+          {keys && <li class={has.llms || has.model ? css["formats-sep"] : undefined} data-js-only><button type="button" data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></li>}
         </ul>
       </details>
     </div>
@@ -910,7 +911,7 @@ export function Breadcrumbs({ crumbs, heading }: { crumbs: Crumb[]; heading?: st
   const symbols = shown.every(crumb => crumb.symbol);
   const mark = (crumb: Crumb) => (crumb.symbol && !symbols ? "crumb-symbol" : undefined);
   return (
-    <nav class={symbols ? "crumbs crumbs-symbols" : "crumbs"} aria-label="Breadcrumbs">
+    <nav class={symbols ? `${css.crumbs} ${css["crumbs-symbols"]}` : css.crumbs} aria-label="Breadcrumbs">
       <ol>
         {shown.map((crumb, i) => (
           <li key={i}>
@@ -950,7 +951,7 @@ const TONE_LETTER: Record<string, string> = { class: "C", interface: "I", record
  */
 export function KindGlyph({ type, large }: { type: Type; large?: boolean }) {
   const { letter, tone } = kindGlyph(type);
-  return <i class={large ? "glyph-large" : undefined} data-tone={tone} data-g={TONE_LETTER[tone] === letter ? undefined : letter} />;
+  return <i class={large ? css["glyph-large"] : undefined} data-tone={tone} data-g={TONE_LETTER[tone] === letter ? undefined : letter} />;
 }
 
 export function kindGlyph(type: Type): { letter: string; tone: string } {
@@ -983,14 +984,14 @@ export function Navigation() {
   const split = (nav === "split" || nav === "outline") && tree;
   const outline = nav === "outline" && tree;
   return (
-    <nav class="sidebar" id="apidocs-nav" aria-label={build.length ? "Documentation" : site.packages.length ? "Packages and types" : "Guides"} {...persistAttr(useVariant(), "apidocs-nav")}>
+    <nav class={css.sidebar} id="apidocs-nav" aria-label={build.length ? "Documentation" : site.packages.length ? "Packages and types" : "Guides"} {...persistAttr(useVariant(), "apidocs-nav")}>
       {/* Shown only where the navigator is a drawer: there the top bar may have no room for the switcher. */}
       {sites.length > 0 && (
-        <section class="nav-section nav-suites">
-          <h2 class="nav-heading"><span>Documentation</span></h2>
-          <ul class="nav-list">
+        <section class={`${css["nav-section"]} ${css["nav-suites"]}`}>
+          <h2 class={css["nav-heading"]}><span>Documentation</span></h2>
+          <ul class={css["nav-list"]}>
             {sites.map((entry, i) => (
-              <li key={i}><a class="nav-row" href={entry.href} data-suite={entry.key} aria-current={entry.current ? "true" : undefined}><span class="nav-label">{entry.label}</span></a></li>
+              <li key={i}><a class={css["nav-row"]} href={entry.href} data-suite={entry.key} aria-current={entry.current ? "true" : undefined}><span class={css["nav-label"]}>{entry.label}</span></a></li>
             ))}
           </ul>
         </section>
@@ -998,13 +999,13 @@ export function Navigation() {
       {(site.packages.length > 0 || site.guides.length > 0) && (outlined ? h("api-filter", null) : <NavFilter />)}
       {outline
         // Without the script, the way to every package and type is the overview, which lists them.
-        ? <section class="nav-section" data-nav-filterable><a class="nav-row" href={relative(page, INDEX, ".html")}>{site.packages.length ? "All packages and types" : "All guides"}</a></section>
+        ? <section class={css["nav-section"]} data-nav-filterable><a class={css["nav-row"]} href={relative(page, INDEX, ".html")}>{site.packages.length ? "All packages and types" : "All guides"}</a></section>
         : <NavTree prune={split} />}
-      {build.length > 0 && <section class="nav-section">
-        <h2 class="nav-heading"><span>Build information</span></h2>
-        <ul class="nav-list">{build.map(item => <li class="nav-item" key={item}>
-          <a class="nav-row" href={relative(page, item, ".html")} aria-current={page === item ? "page" : undefined}>
-            <span class="nav-label">{BUILD_PAGES[item]}</span>
+      {build.length > 0 && <section class={css["nav-section"]}>
+        <h2 class={css["nav-heading"]}><span>Build information</span></h2>
+        <ul class={css["nav-list"]}>{build.map(item => <li class={css["nav-item"]} key={item}>
+          <a class={css["nav-row"]} href={relative(page, item, ".html")} aria-current={page === item ? "page" : undefined}>
+            <span class={css["nav-label"]}>{BUILD_PAGES[item]}</span>
           </a>
         </li>)}</ul>
       </section>}
@@ -1085,9 +1086,9 @@ export function NavTree({ shared = false, prune = false }: { shared?: boolean; p
   return (
     <>
       {guides.groups.length > 0 && (
-        <section class="nav-section nav-guides" data-nav-filterable>
-          <h2 class="nav-heading">{site.packages.length > 0 ? <span>Guides</span> : <a href={overview} aria-current={here === INDEX ? "page" : undefined}>Guides</a>}</h2>
-          <ul class="nav-list nav-tree">
+        <section class={`${css["nav-section"]} ${css["nav-guides"]}`} data-nav-filterable>
+          <h2 class={css["nav-heading"]}>{site.packages.length > 0 ? <span>Guides</span> : <a href={overview} aria-current={here === INDEX ? "page" : undefined}>Guides</a>}</h2>
+          <ul class={`${css["nav-list"]} ${css["nav-tree"]}`}>
             {guides.groups.map((group, i) => {
               // A section's row leads to its first guide. When that guide is the section's own page (its index), it is
               // not listed again under the row; any other first guide keeps its own row.
@@ -1095,10 +1096,10 @@ export function NavTree({ shared = false, prune = false }: { shared?: boolean; p
               const overview = !!group.title && /(^|\/)index$/.test(first!.slug);
               const rest = overview ? others : group.guides;
               const rows = (group.title ? rest : group.guides).map(guide => (
-                <li key={guide.id} class="nav-item">
-                  <a class="nav-row" href={guide.href} title={guide.summary || guide.title} aria-current={guide.current ? "page" : undefined}>
-                    <span class="glyph" data-tone="guide" aria-hidden="true">{guideIcon(theme, guide.slug, SYMBOLS.guide.utf)}</span>
-                    <span class="nav-label">{guide.label}</span>
+                <li key={guide.id} class={css["nav-item"]}>
+                  <a class={css["nav-row"]} href={guide.href} title={guide.summary || guide.title} aria-current={guide.current ? "page" : undefined}>
+                    <span class={css.glyph} data-tone="guide" aria-hidden="true">{guideIcon(theme, guide.slug, SYMBOLS.guide.utf)}</span>
+                    <span class={css["nav-label"]}>{guide.label}</span>
                   </a>
                 </li>
               ));
@@ -1106,10 +1107,10 @@ export function NavTree({ shared = false, prune = false }: { shared?: boolean; p
               const open = group.guides.some(guide => guide.current);
               return (
                 <NavBranch key={i} id={`g:${group.title}`} open={open} prune={prune} label={group.title} empty={rest.length === 0}
-                  row={<a class="nav-row nav-group-row" href={first!.href} title={first!.summary || group.title}
+                  row={<a class={`${css["nav-row"]} ${css["nav-group-row"]}`} href={first!.href} title={first!.summary || group.title}
                     aria-current={overview && first!.current ? "page" : undefined}>
-                    {theme.guideIcons && <span class="glyph" data-tone="guide" aria-hidden="true">{guideIcon(theme, first!.slug, SYMBOLS.guide.utf)}</span>}
-                    <span class="nav-label">{group.title}</span></a>}>
+                    {theme.guideIcons && <span class={css.glyph} data-tone="guide" aria-hidden="true">{guideIcon(theme, first!.slug, SYMBOLS.guide.utf)}</span>}
+                    <span class={css["nav-label"]}>{group.title}</span></a>}>
                   {rows}
                 </NavBranch>
               );
@@ -1118,8 +1119,8 @@ export function NavTree({ shared = false, prune = false }: { shared?: boolean; p
         </section>
       )}
       {site.packages.length > 0 && (
-        <section class="nav-section nav-packages" data-nav-filterable>
-          <h2 class="nav-heading nav-module">
+        <section class={`${css["nav-section"]} ${css["nav-packages"]}`} data-nav-filterable>
+          <h2 class={`${css["nav-heading"]} ${css["nav-module"]}`}>
             {/* The packages below show only what follows their shared prefix (".api"), so the heading shows that prefix,
                 which they continue; without one, the module's name. A package that is the prefix itself is the tree's
                 root: the heading is that package, leading to its page, and its types are the tree's top level. Else
@@ -1128,17 +1129,17 @@ export function NavTree({ shared = false, prune = false }: { shared?: boolean; p
               ? <a href={relative(page, packagePage(root), ".html")} aria-current={packagePage(root) === here ? "page" : undefined} title={root.name}>{prefix}</a>
               : <a href={overview} aria-current={here === INDEX ? "page" : undefined} title={`${site.model.module.name}: overview`}>{prefix || site.model.module.name}</a>}
             {indexes.length > 0 && (
-              <span class="nav-index">
+              <span class={css["nav-index"]}>
                 {indexes.map(entry => <a key={entry.page} href={entry.href} aria-current={entry.current ? "page" : undefined}>{entry.label}</a>)}
               </span>
             )}
           </h2>
-          <ul class="nav-list nav-tree">
+          <ul class={`${css["nav-list"]} ${css["nav-tree"]}`}>
             {/* The root's subpackages, then its types, as a folder lists folders before files. */}
             {[...site.packages.filter(pkg => pkg !== root), ...(root ? [root] : [])].map(pkg => {
               const tops = sortedTypes((pkg.types ?? []).filter(t => !t.enclosing));
               const types = <NavTypes types={tops} pkg={pkg} chain={chain} page={page} here={here} prune={prune} />;
-              if (single || pkg === root) return prune && pkg !== currentPkg ? null : <li key={pkg.id} class="nav-item nav-children-wrap">{types}</li>;
+              if (single || pkg === root) return prune && pkg !== currentPkg ? null : <li key={pkg.id} class={`${css["nav-item"]} ${css["nav-children-wrap"]}`}>{types}</li>;
               // The page's own copy keeps only the page's package: the overview, which the heading links, lists the rest.
               if (prune && pkg !== currentPkg) return null;
               const rooted = !!prefix;
@@ -1146,13 +1147,13 @@ export function NavTree({ shared = false, prune = false }: { shared?: boolean; p
               return (
                 <NavBranch key={pkg.id} id={`p:${pkg.id}`} open={pkg === currentPkg} prune={prune} label={pkg.name || label} empty={tops.length === 0}
                   row={
-                    <a class="nav-row nav-package" href={relative(page, packagePage(pkg), ".html")} title={pkg.name}
+                    <a class={`${css["nav-row"]} ${css["nav-package"]}`} href={relative(page, packagePage(pkg), ".html")} title={pkg.name}
                       aria-current={packagePage(pkg) === here ? "page" : undefined} data-open={pkg === currentPkg ? "" : undefined}>
-                      <span class="nav-label">{rooted && <span class="nav-dot" aria-hidden="true">.</span>}{label}</span>
-                      {tops.length > 0 && <span class="nav-count">{tops.length}</span>}
+                      <span class={css["nav-label"]}>{rooted && <span class={css["nav-dot"]} aria-hidden="true">.</span>}{label}</span>
+                      {tops.length > 0 && <span class={css["nav-count"]}>{tops.length}</span>}
                     </a>
                   }>
-                  {tops.length > 0 && <li class="nav-item nav-children-wrap">{types}</li>}
+                  {tops.length > 0 && <li class={`${css["nav-item"]} ${css["nav-children-wrap"]}`}>{types}</li>}
                 </NavBranch>
               );
             })}
@@ -1173,19 +1174,19 @@ function NavBranch({ id, open, prune, label, row, empty: none, children }: { id:
   // A pruned branch that is folded has no children in the page: assets/nav.js brings them, with its twisty.
   const empty = none || (prune && !open);
   return (
-    <li class="nav-item nav-branch" data-nav-key={id} data-folded={open ? undefined : ""} data-path={open ? "" : undefined}>
-      <div class="nav-branch-row">
+    <li class={`${css["nav-item"]} ${css["nav-branch"]}`} data-nav-key={id} data-folded={open ? undefined : ""} data-path={open ? "" : undefined}>
+      <div class={css["nav-branch-row"]}>
         {empty
           // A pruned branch's twisty holds its place for the script, which brings the real one; without the script,
           // it goes like every other twisty.
-          ? <span class="nav-twisty" aria-hidden="true" data-js-only={none ? undefined : true} />
+          ? <span class={css["nav-twisty"]} aria-hidden="true" data-js-only={none ? undefined : true} />
           : (
-            <button type="button" class="nav-twisty" data-js-only aria-expanded={open ? "true" : "false"} aria-controls={region} aria-label={`${label}: ${open ? "fold" : "unfold"}`}>
+            <button type="button" class={css["nav-twisty"]} data-js-only aria-expanded={open ? "true" : "false"} aria-controls={region} aria-label={`${label}: ${open ? "fold" : "unfold"}`}>
             </button>
           )}
         {row}
       </div>
-      {!empty && <ul class="nav-list nav-children" id={region}>{children}</ul>}
+      {!empty && <ul class={`${css["nav-list"]} ${css["nav-children"]}`} id={region}>{children}</ul>}
     </li>
   );
 }
@@ -1217,25 +1218,25 @@ function NavTypes({ types, pkg, chain, page, here, prune, depth = 0 }: { types: 
   const { site } = usePage();
   const mixed = (site.model.module.languages ?? []).length > 1;
   return (
-    <ul class="nav-list" data-depth={depth || undefined}>
+    <ul class={css["nav-list"]} data-depth={depth || undefined}>
       {types.map(type => {
         const target = typePage(pkg, type);
         const nested = sortedTypes(site.types.get(type.id)!.nested);
         const glyph = kindGlyph(type);
         const simple = type.name.split(".").pop()!;
         const row = (
-          <a class="nav-row nav-type" href={relative(page, target, ".html")} title={`${type.name} (${type.kind})`}
+          <a class={`${css["nav-row"]} ${css["nav-type"]}`} href={relative(page, target, ".html")} title={`${type.name} (${type.kind})`}
             aria-current={target === here ? "page" : undefined} data-open={chain.has(type.id) ? "" : undefined}>
             <KindGlyph type={type} />
             {/* A nested type reads as a member of its enclosing type's name: ".Inner" under "Outer". */}
-            <span class="nav-label">{depth > 0 && <span class="nav-dot" aria-hidden="true">.</span>}{simple}</span>
+            <span class={css["nav-label"]}>{depth > 0 && <span class={css["nav-dot"]} aria-hidden="true">.</span>}{simple}</span>
             {mixed && <LanguageMark language={type.language} />}
           </a>
         );
-        if (nested.length === 0) return <li key={type.id} class="nav-item">{row}</li>;
+        if (nested.length === 0) return <li key={type.id} class={css["nav-item"]}>{row}</li>;
         return (
           <NavBranch key={type.id} id={`t:${type.id}`} open={chain.has(type.id)} prune={prune} label={type.name} row={row}>
-            <li class="nav-item nav-children-wrap"><NavTypes types={nested} pkg={pkg} chain={chain} page={page} here={here} prune={prune} depth={depth + 1} /></li>
+            <li class={`${css["nav-item"]} ${css["nav-children-wrap"]}`}><NavTypes types={nested} pkg={pkg} chain={chain} page={page} here={here} prune={prune} depth={depth + 1} /></li>
           </NavBranch>
         );
       })}

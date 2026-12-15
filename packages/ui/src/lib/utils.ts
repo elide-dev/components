@@ -20,7 +20,7 @@ export function mergeClassName(defaults: string, className: ClassValue) {
  */
 export function variantClasses<V, S>(
   variants: (props: { variant: V; size: S }) => string,
-  resolveDefaults: (classes: string, variant: V, size: S) => string,
+  resolve?: (classes: string, size: S) => string,
 ) {
   let last: { variant: V; size: S; classes: string } | undefined;
   let previous: typeof last;
@@ -28,7 +28,8 @@ export function variantClasses<V, S>(
     if (className) return cn(variants({ variant, size }), className);
     if (last && last.variant === variant && last.size === size) return last.classes;
     if (previous && previous.variant === variant && previous.size === size) return previous.classes;
-    const classes = resolveDefaults(variants({ variant, size }), variant, size);
+    const stock = variants({ variant, size });
+    const classes = resolve ? resolve(stock, size) : stock;
     previous = last;
     last = { variant, size, classes };
     return classes;

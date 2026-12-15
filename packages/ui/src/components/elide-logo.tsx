@@ -1,3 +1,4 @@
+import { elideLogoClasses as css } from "../lib/styles/elide-logo";
 import * as React from "react";
 import {
   paths,
@@ -199,7 +200,7 @@ export function ElideLogo({
       viewBox={VIEWBOX[resolvedForm]}
       // text-foreground is what makes `mono` and `blend` invert with the theme;
       // callers can retarget it with any text-* utility.
-      className={cn(sized ? undefined : "h-6 w-auto", "text-foreground", className)}
+      className={cn(!sized && css.defaultHeight, !sized && css.autoWidth, css.foreground, className)}
       style={sized ? { ...sized, ...style } : style}
       {...a11y}
       {...(props as React.SVGProps<SVGSVGElement>)}
@@ -286,7 +287,7 @@ function RasterLogo({
       // hidden one would otherwise announce a duplicate.
       alt={decorative || theme === "dark" ? "" : title}
       aria-hidden={decorative || theme === "dark" ? true : undefined}
-      className={cn(sized ? undefined : "h-6 w-auto", themeClass, className)}
+      className={cn(!sized && css.defaultHeight, !sized && css.autoWidth, themeClass, className)}
       style={sized ? { ...sized, ...style } : style}
       {...(props as React.ImgHTMLAttributes<HTMLImageElement>)}
     />
@@ -295,8 +296,8 @@ function RasterLogo({
   if (!themed) return image("light");
   return (
     <>
-      {image("light", "dark:hidden")}
-      {image("dark", "hidden dark:block")}
+      {image("light", css.lightImage)}
+      {image("dark", css.darkImage)}
     </>
   );
 }
@@ -314,7 +315,7 @@ export function ElideMark({ className, ...props }: React.SVGProps<SVGSVGElement>
       viewBox={SQUARE_VIEWBOX}
       role="img"
       aria-label="Elide"
-      className={cn("h-[23px] w-auto", className)}
+      className={cn(css.mark, className)}
       {...props}
     >
       <defs>
@@ -342,7 +343,7 @@ export function ElideWordmark({ className, ...props }: React.SVGProps<SVGSVGElem
       viewBox="0 0 179.42 42.36"
       role="img"
       aria-label="Elide"
-      className={cn("h-[14px] w-auto", className)}
+      className={cn(css.wordmark, className)}
       {...props}
     >
       <path

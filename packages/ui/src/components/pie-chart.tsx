@@ -1,3 +1,4 @@
+import { pieChartClasses as css } from "../lib/styles/pie-chart";
 import { arc, pie, type PieArcDatum } from "d3-shape";
 import { useId, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
@@ -64,22 +65,22 @@ export function PieChart({ label, unit, slices, variant = "pie", selectedId, onS
   }
 
   return (
-    <figure aria-labelledby={heading} className={cn("@container/pie min-w-0 rounded-xl border border-border bg-card p-4 text-sm tabular-nums sm:px-6 sm:py-5", className)}>
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <span id={heading} className="font-display text-lg font-semibold tracking-tight wrap-anywhere">{label}</span>
+    <figure aria-labelledby={heading} className={cn(css.figure, className)}>
+      <figcaption className={css.figcaption}>
+        <span id={heading} className={css.label}>{label}</span>
         {complete && slices.length > 0 && (
-          <span className="flex flex-wrap items-baseline gap-2 text-xs text-muted-foreground">
-            {labels.total} <bdi className="font-mono font-medium wrap-anywhere text-foreground">{format(total)}</bdi>
+          <span className={css.labelFlexFlexWrap}>
+            {labels.total} <bdi className={css.bdi}>{format(total)}</bdi>
           </span>
         )}
       </figcaption>
-      <div className={cn("mt-4 grid min-w-0 grid-cols-1 items-center gap-3", drawable && "@xl/pie:grid-cols-[2fr_3fr] @xl/pie:gap-6")}>
+      <div className={cn(css.layout, drawable && css.chartGrid)}>
         {active ? (
-          <div aria-hidden className="relative mx-auto w-full max-w-[var(--pie-size,15rem)]">
-            <svg className="block w-full" viewBox="-105 -105 210 210">
+          <div aria-hidden className={css.layoutRelativeMxAuto}>
+            <svg className={css.svg} viewBox="-105 -105 210 210">
               {sectors.map(section => section.value > 0 && (
                 <path key={section.data.id} d={shape(section)!} fill={color(section.data)}
-                  className="cursor-pointer stroke-card forced-colors:fill-[Canvas] forced-colors:stroke-[CanvasText]"
+                  className={css.path}
                   strokeWidth={1.5} strokeLinejoin="round" onClick={() => select(section.data.id)}
                   onPointerLeave={() => setPreview(undefined)}
                   onPointerEnter={e => { if (e.pointerType === "mouse") setPreview(section.data.id); }}>
@@ -88,47 +89,47 @@ export function PieChart({ label, unit, slices, variant = "pie", selectedId, onS
               ))}
               {/* Pin a subpixel share on the selection rail without enlarging its wedge. */}
               {active.value > 0 && (active.value < 0.005
-                ? <circle className="pointer-events-none fill-foreground" r={2.5} transform={`translate(${outline.centroid(active)})`} />
-                : <path className="pointer-events-none fill-foreground" d={outline(active)!} />)}
+                ? <circle className={css.circle} r={2.5} transform={`translate(${outline.centroid(active)})`} />
+                : <path className={css.circle} d={outline(active)!} />)}
             </svg>
             {donut && (
-              <div className="pointer-events-none absolute inset-[24%] grid content-center justify-items-center">
-                <bdi className="max-w-full truncate font-display text-2xl font-semibold tracking-tight">{share(active.data)}</bdi>
-                <bdi className="mt-0.5 max-w-full truncate text-xs text-muted-foreground">{active.data.label}</bdi>
+              <div className={css.overlay}>
+                <bdi className={css.bdiMaxWFullTruncate}>{share(active.data)}</bdi>
+                <bdi className={css.bdiMt05MaxWFull}>{active.data.label}</bdi>
               </div>
             )}
           </div>
         ) : (
-          <p role="status" className="text-sm text-muted-foreground">{complete ? labels.empty : labels.incomplete}</p>
+          <p role="status" className={css.description}>{complete ? labels.empty : labels.incomplete}</p>
         )}
         {slices.length > 0 && (
-          <ul className="grid min-w-0 grid-cols-[minmax(0,1fr)_fit-content(40%)_fit-content(25%)] gap-x-3">
+          <ul className={css.list}>
             {slices.map((slice, i) => {
               const sector = sectors[i];
               const cells = (
                 <>
-                  <span className="flex min-w-0 items-center gap-2">
+                  <span className={css.labelFlexMinW0}>
                     {sector && (
-                      <svg aria-hidden viewBox="-11 -11 22 22" className="size-5 shrink-0">
-                        <circle r={10} className="fill-muted stroke-border forced-colors:stroke-[CanvasText]" />
+                      <svg aria-hidden viewBox="-11 -11 22 22" className={css.svgSize5Shrink0}>
+                        <circle r={10} className={css.circleFillMutedStrokeBorder} />
                         {sector.value > 0 && <path d={keyShape(sector)!} fill={color(slice)} />}
                       </svg>
                     )}
-                    <bdi className="wrap-anywhere">{slice.label}</bdi>
+                    <bdi className={css.wrapAnywhere}>{slice.label}</bdi>
                   </span>{" "}
-                  <bdi className="text-end font-mono text-xs wrap-anywhere">{format(slice.value)}</bdi>{" "}
-                  {sector && <bdi className="text-end text-xs font-medium wrap-anywhere text-muted-foreground">{share(slice)}</bdi>}
+                  <bdi className={css.bdiTextEndFontMono}>{format(slice.value)}</bdi>{" "}
+                  {sector && <bdi className={css.bdiTextEndTextXs}>{share(slice)}</bdi>}
                 </>
               );
-              const row = "col-span-full grid min-h-11 grid-cols-subgrid items-center rounded-md px-2 py-2 text-start";
+              const row = css.row;
               return (
-                <li key={slice.id} className="col-span-full grid grid-cols-subgrid">
+                <li key={slice.id} className={css.item}>
                   {sector ? (
                     <button type="button" aria-pressed={sector === selected} onClick={() => select(slice.id)}
                       onFocus={() => setPreview(undefined)}
                       onPointerEnter={e => { if (e.pointerType === "mouse") setPreview(slice.id); }}
                       onPointerLeave={() => setPreview(undefined)}
-                      className={cn(row, "cursor-pointer aria-pressed:font-semibold forced-colors:aria-pressed:outline", active === sector && "bg-muted")}>
+                      className={cn(row, css.action, active === sector && css.bgMuted)}>
                       {cells}
                     </button>
                   ) : <span className={row}>{cells}</span>}

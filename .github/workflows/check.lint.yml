@@ -4,15 +4,11 @@ name: Lint
   workflow_call:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
+# Inherit the caller’s permissions. Only on.push.yml grants the Turbo job id-token: write.
 jobs:
   lint:
     name: "ESLint"
     runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
-    permissions:
-      contents: read
     steps:
       - name: "Setup: Harden Runner"
         uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
@@ -30,9 +26,13 @@ jobs:
         run: bun run proto:check
         env:
           BUF_BASELINE: ${{ vars.BUF_BASELINE }}
+      - name: Check typed styles
+        run: bun run styles:check
       - name: Verify portable coverage behavior
         run: bun run test:coverage-model
+      - name: Test Turbo lease exchange
+        run: scripts/test-turbo-cache
       - name: "Lint: ESLint via Turbo"
         run: scripts/with-turbo-cache bunx turbo run lint
         env:
-          ELIDE_BUILD_CACHE_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.ELIDE_BUILD_CACHE_KEY || '' }}
+          ELIDE_CACHE_POLICY_ID: ${{ vars.ELIDE_CACHE_LINT_POLICY_ID }}

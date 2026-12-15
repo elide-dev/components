@@ -1,3 +1,4 @@
+import { parts } from './styles.js';
 import { LitElement, css, html, nothing } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { CodeLine, CodeToken } from '@elide-dev/code-core/code-model';
@@ -53,8 +54,8 @@ export class CodeBlockElement extends LitElement {
   }
   protected controls(): unknown { return nothing; }
   render() {
-    return html`<section part="frame" aria-label=${this.label}>
-      <pre dir="ltr" part="body" tabindex="0"><code>${this.content()}</code></pre>
+    return html`<section part=${parts.frame} aria-label=${this.label}>
+      <pre dir="ltr" part=${parts.body} tabindex="0"><code>${this.content()}</code></pre>
       ${this.controls()}
     </section>`;
   }
