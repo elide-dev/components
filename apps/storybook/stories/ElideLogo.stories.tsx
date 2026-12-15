@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { ElideLogo } from "@elide-dev/brand/logo";
+import { NavLogo } from "./NavLogo";
 import { AppNav } from "@elide-dev/components/components/app-nav";
 
 const meta = {
@@ -201,13 +202,13 @@ export const Sizes: Story = {
 };
 
 /**
- * AppNav leaves the logo slot empty unless the host provides artwork.
+ * Compare the docs navigation badge and wordmark with the full lockup.
  */
 export const InAppNav: Story = {
   parameters: { layout: "fullscreen" },
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <AppNav aria-label="Unbranded navigation" links={[{ label: "Docs", href: "#docs", active: true }, { label: "Blog", href: "#blog" }]} />
+      <AppNav aria-label="Docs navigation" logo={<NavLogo />} links={[{ label: "Docs", href: "#docs", active: true }, { label: "Blog", href: "#blog" }]} />
       <AppNav
         aria-label="Custom logo navigation"
         links={[{ label: "Docs", href: "#docs", active: true }, { label: "Blog", href: "#blog" }]}
