@@ -49,7 +49,7 @@ export {
   type CommandGroup,
   type CommandItem,
 } from "./components/command-palette";
-export { CopyButton } from "./components/copy-button";
+export { CopyButton, type CopyButtonProps, type CopyAction } from "./components/copy-button";
 export { cn } from "./lib/utils";
 export * from "./i18n/index";
 export { ThemeProvider, type ThemeProviderProps } from "./components/theme-provider";

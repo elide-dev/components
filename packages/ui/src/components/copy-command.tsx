@@ -2,7 +2,7 @@ import { copyCommandClasses as css } from "../lib/styles/copy-command";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
 import { cn } from "../lib/utils";
-import { CopyButton } from "./copy-button";
+import { CopyButton, type CopyButtonProps } from "./copy-button";
 
 /**
  * CopyCommand — the single-line install command (`$ curl elide.sh | bash`):
@@ -15,9 +15,10 @@ export interface CopyCommandProps extends React.HTMLAttributes<HTMLDivElement> {
   prompt?: string;
   /** Visible label next to the copy icon; icon-only (matching the mockup) when omitted. */
   label?: string;
+  onCopyAction?: CopyButtonProps["onCopyAction"];
 }
 
-export function CopyCommand({ command, prompt = "$", label = "", className, ...props }: CopyCommandProps) {
+export function CopyCommand({ command, prompt = "$", label = "", onCopyAction, className, ...props }: CopyCommandProps) {
   const m = useMessages();
   return (
     <div
@@ -41,7 +42,7 @@ export function CopyCommand({ command, prompt = "$", label = "", className, ...p
           {command}
         </code>
       </div>
-      <CopyButton value={command} label={label} copyLabel={m.copyCommand.copy} copiedLabel={m.copyCommand.copied} className={css.copyButton} />
+      <CopyButton onCopyAction={onCopyAction} value={command} label={label} copyLabel={m.copyCommand.copy} copiedLabel={m.copyCommand.copied} className={css.copyButton} />
     </div>
   );
 }
