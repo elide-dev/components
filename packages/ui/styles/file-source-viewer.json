@@ -1,0 +1,6 @@
+{
+  "layout": "@container min-w-0",
+  "snapshotLayout": "grid gap-1 font-mono text-xs wrap-anywhere",
+  "snapshotLayoutGridMinW0": "grid min-w-0 grid-cols-1 gap-3",
+  "snapshotLayoutFlexFlexWrap": "flex flex-wrap gap-1"
+}

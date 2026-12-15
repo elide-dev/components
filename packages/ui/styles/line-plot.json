@@ -1,0 +1,8 @@
+{
+  "svg": "absolute inset-0 size-full overflow-visible forced-color-adjust-none",
+  "label": "absolute -translate-x-1/2 -translate-y-1/2 forced-color-adjust-none",
+  "labelSize35": "size-3.5",
+  "size3": "size-3",
+  "labelAbsoluteInset0": "absolute inset-0 bg-card forced-colors:bg-[Canvas]",
+  "labelAbsoluteInset05": "absolute inset-0.5"
+}

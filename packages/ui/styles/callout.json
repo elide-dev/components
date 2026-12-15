@@ -1,0 +1,6 @@
+{
+  "root": "flex flex-col gap-2 py-2 ps-4 pe-2",
+  "header": "flex items-center gap-2 text-sm font-semibold leading-none",
+  "icon": "h-4 w-4 shrink-0",
+  "content": "text-sm leading-relaxed text-foreground [&_code]:font-mono [&_code]:text-[var(--primary-emphasis)]"
+}

@@ -1,3 +1,4 @@
+import { separatorClasses as css } from "../lib/styles/separator";
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator"
 import { mergeProps } from "@base-ui/react/merge-props"
 
@@ -11,7 +12,7 @@ function Separator({
   ...props
 }: SeparatorPrimitive.Props) {
   const classes = mergeClassName(
-    "shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch",
+    css.classes,
     className
   )
 

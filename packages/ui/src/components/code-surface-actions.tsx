@@ -1,3 +1,4 @@
+import { codeSurfaceActionsClasses as css } from "../lib/styles/code-surface-actions";
 import * as React from "react";
 import { WrapText } from "lucide-react";
 import { useCodeMessages } from "../i18n/context";
@@ -31,7 +32,7 @@ export function CodeSurfaceActions({ lang, children, wrapped, onWrapChange, copy
           <WrapText aria-hidden />
         </button>
       ) : null}
-      {copyValue ? <CopyButton value={copyValue} label="" copyLabel={copyLabel} className="px-1.5 py-1.5" /> : null}
+      {copyValue ? <CopyButton value={copyValue} label="" copyLabel={copyLabel} className={css.copyButton} /> : null}
     </>
   );
 }

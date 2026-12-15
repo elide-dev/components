@@ -1,0 +1,12 @@
+{
+  "bdi": "font-mono wrap-anywhere",
+  "row": "flex flex-wrap items-center justify-between gap-2 text-sm",
+  "textMutedForeground": "text-muted-foreground",
+  "layout": "min-w-0 @md/files:grid @md/files:grid-cols-[minmax(0,1fr)_30%_11rem] @md/files:items-center @md/files:gap-4",
+  "layoutMb2MdFilesContents": "mb-2 @md/files:contents",
+  "label": "text-end tabular-nums @md/files:col-start-3 @md/files:row-start-1",
+  "bdiMe3TextMutedForeground": "me-3 text-muted-foreground",
+  "title": "inline-block min-w-14 text-end",
+  "layoutH15OverflowHidden": "h-1.5 overflow-hidden rounded-full bg-muted @md/files:col-start-2 @md/files:row-start-1",
+  "layoutHFullRoundedFull": "h-full rounded-full"
+}

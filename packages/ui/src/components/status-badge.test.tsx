@@ -1,3 +1,4 @@
+import { badgeClasses as css } from "../lib/styles/badge";
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import { StatusBadge, type ApiStatus } from "./status-badge";
@@ -14,7 +15,7 @@ describe("StatusBadge", () => {
   it.each(cases)("renders the default label and a dot for status=%s", (status, label) => {
     const { container } = render(<StatusBadge status={status} />);
     expect(screen.getByText(label)).toBeInTheDocument();
-    expect(container.querySelector("span > span.bg-current")).toBeInTheDocument();
+    expect(container.querySelector(`span > span.${css.dot}`)).toBeInTheDocument();
   });
 
   it("allows overriding the label via the `label` prop", () => {

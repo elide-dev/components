@@ -258,3 +258,16 @@ shadow roots can still read the internal controls.
 - `eld-preview` bubbles across shadow roots with `detail.src` when the reader
   first expands a report. The frame allows scripts in an isolated origin and
   sends no referrer. Attachment links retain the download attribute.
+
+## Typed shadow parts
+
+Use the same part names as the published custom elements manifest.
+
+```ts
+import { elementParts, type ElementPart } from "@elide-dev/elements/styles";
+
+const part: ElementPart<"eld-code-block"> = "body";
+const allParts = elementParts["eld-code-block"];
+```
+
+Style the exposed part with `eld-code-block::part(body)`.

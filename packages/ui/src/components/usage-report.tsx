@@ -1,3 +1,4 @@
+import { usageReportClasses as css } from "../lib/styles/usage-report";
 import { useState } from "react";
 import { CalendarDays, TriangleAlert } from "lucide-react";
 import { useLocale } from "../i18n/locale-context";
@@ -81,43 +82,43 @@ export function UsageReport({ label, data, periods, labels, className }: UsageRe
   };
 
   return (
-    <section aria-label={label} className={cn("@container/usage min-w-0 text-sm tabular-nums", className)}>
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-2xl font-semibold tracking-tight wrap-anywhere">{label}</h2>
-        <label className="flex max-w-full items-center gap-2">
-          <CalendarDays size={16} aria-hidden className="shrink-0 text-muted-foreground" />
-          <span className="sr-only">{labels.range}</span>
+    <section aria-label={label} className={cn(css.section, className)}>
+      <header className={css.header}>
+        <h2 className={css.h2}>{label}</h2>
+        <label className={css.label}>
+          <CalendarDays size={16} aria-hidden className={css.calendarDays} />
+          <span className={css.srOnly}>{labels.range}</span>
           <NativeSelect value={selectedPeriod?.first ?? ""} onChange={event => {
             setRange(event.currentTarget.value);
             setSelection(active.id);
-          }} className="min-h-10 min-w-0 rounded-lg border border-border bg-card px-3 text-sm font-medium">
+          }} className={css.nativeSelect}>
             <option value="">{labels.all}</option>
             {periods.map(p => <option key={p.first} value={p.first}>{p.label}</option>)}
           </NativeSelect>
         </label>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 @4xl/usage:grid-cols-[minmax(0,1.85fr)_minmax(17rem,1fr)]">
-        <div className="min-w-0 space-y-4">
-          <BarChart className="@4xl/usage:[--chart-height:16rem]" label={labels.daily} labels={labels.chart}
+      <div className={css.layout}>
+        <div className={css.layoutMinW0SpaceY4}>
+          <BarChart className={css.barChart} label={labels.daily} labels={labels.chart}
             data={{ unit, categories: days, series: readings }} selectedId={active.id} onSelect={setSelection} />
           <TrendDetail label={labels.history} description={labels.history} labels={labels.trend}
             selectedId={active.id} onSelect={setSelection} samples={days} unit={unit} />
         </div>
-        <div className="min-w-0 space-y-4">
-          <div className="rounded-xl border border-border bg-card p-4">
+        <div className={css.layoutMinW0SpaceY4}>
+          <div className={css.layoutRoundedXlBorder}>
             <MetricReadout label={period.label} unit={unit} limit={limit}
               now={period.asOf} staleAfter={dayMs} state="active" labels={metricLabels}
               sample={total === null ? null : { value: total, at: period.asOf }} />
             {total !== null && limit !== undefined && limit > 0 && (
               <div role="meter" aria-label={labels.used} aria-valuemin={0} aria-valuemax={limit}
                 aria-valuenow={Math.min(total, limit)} aria-valuetext={formatChartValue(total, unit, locale)}
-                className="mt-4 h-2 overflow-hidden rounded-sm bg-muted">
-                <div className={cn("h-full rounded-sm forced-colors:bg-[CanvasText]!", exceeded ? "bg-[var(--chart-negative)]" : "bg-[var(--chart-primary)]")}
+                className={css.layoutMt4H2}>
+                <div className={cn(css.layoutHFullRoundedSm, exceeded ? css.layoutBgVarChartNegative : css.layoutBgVarChartPrimary)}
                   style={{ width: Math.min(100, total / limit * 100) + "%" }} />
               </div>
             )}
-            {!partial && <div className={cn("mt-2 flex items-center gap-2 text-xs font-medium", exceeded ? "text-danger-emphasis" : "text-muted-foreground")}>
+            {!partial && <div className={cn(css.layoutMt2Flex, exceeded ? css.textDangerEmphasis : css.textMutedForeground)}>
               {exceeded && <TriangleAlert size={14} aria-hidden />}
               {remaining === null ? labels.unknown : <>
                 {exceeded ? labels.exceeded : labels.remaining}
@@ -125,7 +126,7 @@ export function UsageReport({ label, data, periods, labels, className }: UsageRe
               </>}
             </div>}
           </div>
-          <PieChart className="@4xl/usage:[--pie-size:11rem]" label={labels.breakdown + " · " + active.label} labels={labels.shares} variant="donut" unit={unit}
+          <PieChart className={css.pieChart} label={labels.breakdown + " · " + active.label} labels={labels.shares} variant="donut" unit={unit}
             slices={series.map((row, i) => ({
               id: row.id, label: row.label, tone: row.tone ?? seriesTone(i),
               value: active.daily[i],

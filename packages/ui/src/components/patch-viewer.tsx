@@ -1,3 +1,4 @@
+import { patchViewerClasses as css } from "../lib/styles/patch-viewer";
 import { useRef, useState } from "react";
 import { control, linkStyle } from "../lib/explorer";
 import { lines, locationText, verdict, type ReviewObservation, type ReviewProposal, type ReviewRange } from "../lib/review";
@@ -78,7 +79,7 @@ export function PatchViewer({ proposal, files, labels, initialRange, observation
     const line = row[side];
     if (!line) return split ? <div key={side} /> : null;
     const range = locate(proposal, file, side, line);
-    if (row.context) return <code key={side} className="px-2 py-1 whitespace-pre-wrap text-muted-foreground">{lines(line)}  {line.text}</code>;
+    if (row.context) return <code key={side} className={css.code}>{lines(line)}  {line.text}</code>;
     const old = side === "base";
     return (
       <button type="button" key={side} aria-pressed={same(range, selected)}
@@ -94,10 +95,10 @@ export function PatchViewer({ proposal, files, labels, initialRange, observation
           const next = changes[at + (event.key === "ArrowDown" ? 1 : -1)];
           if (next) buttons.current.get(locationText(next.range))?.focus();
         }}
-        className={cn("grid min-h-10 min-w-0 cursor-pointer grid-cols-1 gap-1 p-2 text-start aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-foreground focus-visible:-outline-offset-4",
-          old ? "bg-danger-soft" : "bg-success-soft")}>
-        <span className="font-semibold">{old ? "−" : "+"} {labels[side]} {lines(line)}</span>
-        <code className="whitespace-pre-wrap">{line.text}</code>
+        className={cn(css.cellAction,
+          old ? css.bgDangerSoft : css.bgSuccessSoft)}>
+        <span className={css.fontSemibold}>{old ? "−" : "+"} {labels[side]} {lines(line)}</span>
+        <code className={css.whitespacePreWrap}>{line.text}</code>
       </button>
     );
   }
@@ -105,24 +106,24 @@ export function PatchViewer({ proposal, files, labels, initialRange, observation
   const line = changes[index]?.line;
 
   return (
-    <div className={cn("grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere", className)}>
-      <div className="grid gap-1 border-s-2 border-danger ps-3">
-        <strong className="text-danger-emphasis">{labels.failed} · {origin.mode} · {origin.environment}</strong>
+    <div className={cn(css.layout, className)}>
+      <div className={css.layoutGridGap1}>
+        <strong className={css.textDangerEmphasis}>{labels.failed} · {origin.mode} · {origin.environment}</strong>
         <code>{locationText(origin.source)}</code>
         <details>
-          <summary className="cursor-pointer py-1 font-mono"><bdi>{origin.artifact}</bdi></summary>
+          <summary className={css.summary}><bdi>{origin.artifact}</bdi></summary>
           <code dir="ltr">{origin.run}</code>
         </details>
       </div>
-      <div className="flex flex-wrap justify-between gap-1 font-medium">
+      <div className={css.layoutFlexFlexWrap}>
         <span>{labels.proposed} · {candidate.repository} · {base} → {candidate.revision}</span>
         <strong>{verified ? labels.verified : labels.unverified}</strong>
       </div>
-      <div className="flex flex-wrap items-center gap-1">
+      <div className={css.layoutFlexFlexWrap2}>
         {(["unified", "split"] as const).map(layout => <button type="button" key={layout} className={control}
           aria-pressed={split === (layout === "split")} onClick={() => setSplit(layout === "split")}>{labels[layout]}</button>)}
         <button type="button" className={control} aria-pressed={context} onClick={() => setContext(!context)}>{labels.context}</button>
-        <div className="ms-auto flex gap-1">
+        <div className={css.layoutMsAutoFlex}>
           {navigationButton(labels.previous, changes[index - 1]?.range)}
           {navigationButton(labels.next, changes[index + 1]?.range)}
         </div>
@@ -131,14 +132,14 @@ export function PatchViewer({ proposal, files, labels, initialRange, observation
         {!current && <strong>{labels.missing} · </strong>}
         {line?.href ? <a className={linkStyle} href={line.href}>{locationText(selected)}</a> : <code>{locationText(selected)}</code>}
       </div>
-      {files.map(file => <div key={file.path} className="overflow-hidden rounded-lg border border-border">
-        <div className={cn("p-3 font-mono font-semibold", file === current && "bg-info-soft")}>
+      {files.map(file => <div key={file.path} className={css.panel}>
+        <div className={cn(css.layoutP3FontMono, file === current && css.bgInfoSoft)}>
           {file.previousPath && file.previousPath + " → "}{file.path}
         </div>
         {file.hunks.map(hunk => <div key={hunk.id} dir="ltr">
-          <code className="block bg-muted px-2 py-2">{hunk.label}</code>
+          <code className={css.codeBlockBgMuted}>{hunk.label}</code>
           {hunk.rows.map((row, i) => !row.context || context ? (
-            <div key={i} className={cn("grid grid-cols-1", split && "grid-cols-2")}>
+            <div key={i} className={cn(css.row, split ? css.splitColumns : css.singleColumn)}>
               {row.context && !split ? cell(file, row, row.head ? "head" : "base") : sides.map(side => cell(file, row, side))}
             </div>
           ) : null)}

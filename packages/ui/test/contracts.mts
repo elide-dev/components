@@ -37,3 +37,14 @@ const linkClass: NavigationClass = navigationClasses[navigationKey];
 void linkClass;
 // @ts-expect-error Private symbols must be selected by a known name.
 navigationClasses.misspelled;
+
+import { buttonClasses, componentClasses, type ComponentClass, type ComponentStyle } from "@elide-dev/components/styles";
+
+const buttonSlot: ComponentStyle<"button"> = "variantOutline";
+const buttonClass: ComponentClass<"button"> = componentClasses.button[buttonSlot];
+const outline: typeof buttonClasses.variantOutline = buttonClass;
+void outline;
+// @ts-expect-error The badge dot does not belong to a button.
+componentClasses.button.dot;
+// @ts-expect-error Unknown modules have no style keys.
+type InvalidStyle = ComponentStyle<"missing">;

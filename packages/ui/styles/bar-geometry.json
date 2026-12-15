@@ -1,0 +1,10 @@
+{
+  "tag": "absolute forced-color-adjust-none",
+  "roundedTXs": "rounded-t-xs",
+  "roundedBXs": "rounded-b-xs",
+  "roundedSXs": "rounded-s-xs",
+  "roundedEXs": "rounded-e-xs",
+  "barMarkLabel": "absolute start-0 top-0 bg-card",
+  "barMarkLabelHPxMaxH13": "h-px max-h-1/3 w-full",
+  "barMarkLabelHFullWPx": "h-full w-px max-w-1/3"
+}

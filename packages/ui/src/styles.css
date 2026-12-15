@@ -18,15 +18,6 @@
  * `.dark` directly), which is why this stayed hidden. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tailwind v4 auto-detection roots at this file's location. When consumed via
- * the `node_modules/@elide-dev/components` symlink (Storybook, and any downstream app), that
- * tree is gitignored, so auto-detection finds nothing and no component utilities
- * are generated. Declaring the sources explicitly always scans them, regardless
- * of where this stylesheet is imported from. */
-@source "./components";
-@source "./lib";
-
-
 @layer base {
   * {
     border-color: var(--border);

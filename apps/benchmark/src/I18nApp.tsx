@@ -1,3 +1,4 @@
+import { css } from "./classes.ts";
 import React, { useState, useRef } from "react";
 import {
   I18nProvider, localeInfo, supportedLocales, type SupportedLocale, type Messages,
@@ -20,7 +21,7 @@ export function I18nApp() {
   const [error, setError] = useState("");
   const m = messages;
   return <I18nProvider locale={locale} messages={m} data-testid="locale-root">
-    <header><a href="/" className="wordmark">Elide</a>
+    <header><a href="/" className={css.wordmark}>Elide</a>
       <label>{m.appNav.language} <select data-testid="locale-select" value={locale} onChange={async event => {
         const next = event.target.value as SupportedLocale;
         const request = ++requestId.current;
@@ -34,7 +35,7 @@ export function I18nApp() {
       <h1>{m.appNav.docsBadge}</h1>
       {error && <p role="alert">{error}</p>}
       <Breadcrumbs segments={[{ label: "Elide", href: "/" }, { label: m.appNav.docsBadge }]} />
-      <section className="i18n-controls" aria-label={m.sectionTabs.navLabel}>
+      <section className={css["i18n-controls"]} aria-label={m.sectionTabs.navLabel}>
         <Dialog><DialogTrigger render={<Button data-testid="dialog-trigger" />}>{m.mobileNav.dialogLabel}</DialogTrigger>
           <DialogContent><DialogTitle>{m.mobileNav.dialogLabel}</DialogTitle><p>{m.tableOfContents.title}</p></DialogContent></Dialog>
         <Sheet><SheetTrigger render={<Button data-testid="sheet-trigger" />}>{m.mobileNav.openNavigation}</SheetTrigger>

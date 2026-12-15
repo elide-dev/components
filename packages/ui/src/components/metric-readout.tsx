@@ -1,3 +1,4 @@
+import { metricReadoutClasses as css } from "../lib/styles/metric-readout";
 import { Activity, Clock3, CircleDashed, Pause, Unplug, TimerOff } from "lucide-react";
 import { useLocale } from "../i18n/locale-context";
 import { cn } from "../lib/utils";
@@ -22,12 +23,12 @@ export interface MetricReadoutProps {
 }
 
 const states = {
-  idle: { icon: Pause, tone: "text-muted-foreground" },
-  active: { icon: Activity, tone: "text-info-emphasis" },
-  delayed: { icon: Clock3, tone: "text-warning-emphasis" },
-  stale: { icon: TimerOff, tone: "text-warning-emphasis" },
-  disconnected: { icon: Unplug, tone: "text-danger-emphasis" },
-  missing: { icon: CircleDashed, tone: "text-muted-foreground" },
+  idle: { icon: Pause, tone: css.textMutedForeground },
+  active: { icon: Activity, tone: css.textInfoEmphasis },
+  delayed: { icon: Clock3, tone: css.textWarningEmphasis },
+  stale: { icon: TimerOff, tone: css.textWarningEmphasis },
+  disconnected: { icon: Unplug, tone: css.textDangerEmphasis },
+  missing: { icon: CircleDashed, tone: css.textMutedForeground },
 };
 
 /** An observation at a specific point in time. No timers or inferred completion. */
@@ -49,32 +50,32 @@ export function MetricReadout({
 
   return (
     <div role="group" aria-label={label} data-state={status}
-      className={cn("grid min-w-0 grid-cols-1 gap-3 font-sans text-sm font-normal text-foreground", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <bdi className="font-medium wrap-anywhere">{label}</bdi>
-        <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium wrap-anywhere", tone)}>
+      className={cn(css.layout, className)}>
+      <div className={css.layoutFlexFlexWrap}>
+        <bdi className={css.bdi}>{label}</bdi>
+        <span className={cn(css.label, tone)}>
           <Icon aria-hidden size={14} />
           {labels[status]}
         </span>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0 tabular-nums">
-          <div className="flex flex-wrap items-baseline gap-x-1.5 wrap-anywhere">
-            <strong className="font-display text-3xl tracking-tight">{reading ? number.format(reading.value) : "—"}</strong>
+      <div className={css.layoutFlexFlexWrap}>
+        <div className={css.layoutMinW0TabularNums}>
+          <div className={css.layoutFlexFlexWrap2}>
+            <strong className={css.title}>{reading ? number.format(reading.value) : "—"}</strong>
             {limit !== undefined && Number.isFinite(limit) && <span>/ {number.format(limit)}</span>}
-            <bdi className="text-muted-foreground">{unit}</bdi>
+            <bdi className={css.textMutedForeground}>{unit}</bdi>
           </div>
         </div>
-        {trend && <Sparkline {...trend} className={cn("h-auto w-24 max-w-full", historical ? "text-muted-foreground" : tone)} />}
+        {trend && <Sparkline {...trend} className={cn(css.sparkline, historical ? css.textMutedForeground : tone)} />}
       </div>
       {reading ? (
-        <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-          {historical && <span className="font-medium text-foreground">{labels.lastKnown}</span>}
-          <time className="tabular-nums" dateTime={new Date(reading.at).toISOString()}>
+        <div className={css.layoutFlexFlexWrap3}>
+          {historical && <span className={css.valueLabel}>{labels.lastKnown}</span>}
+          <time className={css.tabularNums} dateTime={new Date(reading.at).toISOString()}>
             {time}
           </time>
         </div>
-      ) : status === "disconnected" && <span className="text-xs">{labels.missing}</span>}
+      ) : status === "disconnected" && <span className={css.textXs}>{labels.missing}</span>}
     </div>
   );
 }

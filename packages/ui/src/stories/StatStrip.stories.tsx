@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { StatStrip } from "../components/stat-strip";
+import { statStripClasses } from "../lib/styles/stat-strip";
 
 const meta = {
   title: "Composites/StatStrip",
@@ -25,7 +26,8 @@ export const ApiCompatibility: Story = {
     await expect(canvas.getByText("Node modules")).toBeInTheDocument();
     const testPassRate = canvas.getByText("94%");
     await expect(testPassRate).toBeInTheDocument();
-    await expect(testPassRate).toHaveClass("text-[var(--primary-emphasis)]");
+    await expect(testPassRate).toHaveClass(statStripClasses.emphasis);
+    await expect(getComputedStyle(testPassRate).color).not.toBe(getComputedStyle(canvas.getByText("24")).color);
   },
 };
 

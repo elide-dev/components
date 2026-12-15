@@ -1,3 +1,4 @@
+import { terminalRecordingClasses as css } from "../lib/styles/terminal-recording";
 import * as React from "react";
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import {
@@ -215,7 +216,7 @@ function MarkerButtons({ markers, time, label, onSeek }: { markers: readonly Cas
   const button = (marker: CastMarker | undefined, fallback: CastMarker, icon: React.ReactNode) => (
     <button
       type="button"
-      className={cn(codeControlClassName, !marker && "invisible")}
+      className={cn(codeControlClassName, !marker && css.invisible)}
       aria-label={formatMessage(label, { label: (marker ?? fallback).label })}
       onClick={() => marker && onSeek(marker.time)}
     >
@@ -237,7 +238,7 @@ const COMMIT_INTERVAL = 0.1;
 function Scrubber({ cast, markers, time, label, valueText, onSeek }: { cast?: Cast; markers: readonly CastMarker[]; time: number; label: string; valueText: string; onSeek: (time: number) => void }) {
   const duration = cast?.duration ?? 0;
   return (
-    <div dir="ltr" className="relative mx-1 flex h-7 min-w-0 flex-1 items-center">
+    <div dir="ltr" className={css.scrubber}>
       <input
         type="range"
         min={0}
@@ -248,7 +249,7 @@ function Scrubber({ cast, markers, time, label, valueText, onSeek }: { cast?: Ca
         aria-label={label}
         aria-valuetext={valueText}
         onChange={(event) => onSeek(Number(event.currentTarget.value))}
-        className="h-1 w-full cursor-pointer accent-[var(--code-prompt)] disabled:cursor-default"
+        className={css.range}
       />
       {duration > 0
         ? markers.map((marker) => (
@@ -257,7 +258,7 @@ function Scrubber({ cast, markers, time, label, valueText, onSeek }: { cast?: Ca
             <span
               key={`${marker.time}:${marker.label}`}
               aria-hidden
-              className="pointer-events-none absolute top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--code-syntax-line-number)]"
+              className={css.marker}
               style={{ left: `${(marker.time / duration) * 100}%` }}
             />
           ))
@@ -288,27 +289,27 @@ function RecordingControls({ state, cast, markers, failed, messages: m, locale, 
   const total = React.useMemo(() => format.time(duration), [format, duration]);
   const speedLabel = React.useMemo(() => `${format.number(state.speed)}×`, [format, state.speed]);
   return (
-    <div data-slot="terminal-controls" className="flex items-center gap-1 border-t px-2 py-1" style={codeSurfaceElevStyle}>
+    <div data-slot="terminal-controls" className={css.controls} style={codeSurfaceElevStyle}>
       <button type="button" className={codeControlClassName} aria-label={state.playing ? m.pause : m.play} onClick={onToggle} disabled={failed}>
-        {state.playing ? <Pause aria-hidden className="fill-current" /> : <Play aria-hidden className="fill-current" />}
+        {state.playing ? <Pause aria-hidden className={css.fill} /> : <Play aria-hidden className={css.fill} />}
       </button>
       <button type="button" className={codeControlClassName} aria-label={m.restart} onClick={onRestart} disabled={!cast}>
         <RotateCcw aria-hidden />
       </button>
       {markers.length ? <MarkerButtons markers={markers} time={state.time} label={m.jumpTo} onSeek={onSeek} /> : null}
       {failed ? (
-        <span role="status" className="flex-1 px-1 font-mono text-[0.6875rem] text-[var(--code-syntax-line-number)]">
+        <span role="status" className={css.label}>
           {m.unavailable}
         </span>
       ) : (
         <Scrubber cast={cast} markers={markers} time={state.time} label={m.seek} valueText={formatMessage(m.position, { elapsed, total })} onSeek={onSeek} />
       )}
-      <span aria-hidden className="shrink-0 font-mono text-[0.6875rem] tabular-nums text-[var(--code-syntax-line-number)]">
+      <span aria-hidden className={css.time}>
         {`${elapsed} / ${total}`}
       </span>
       <button
         type="button"
-        className={cn(codeControlClassName, "min-w-9 font-mono text-[0.6875rem] tabular-nums")}
+        className={cn(codeControlClassName, css.speed)}
         aria-label={formatMessage(m.speed, { speed: speedLabel })}
         onClick={onSpeed}
         disabled={!cast}
@@ -326,13 +327,13 @@ function RecordingControls({ state, cast, markers, failed, messages: m, locale, 
 function RecordingScreen({ lines, gridStyle, reserve, fallback }: { lines?: CodeLine[]; gridStyle: React.CSSProperties; reserve: boolean; fallback: React.ReactNode }) {
   if (lines) {
     return (
-      <pre dir="ltr" aria-hidden className="eld-code-body eld-terminal-screen" style={gridStyle}>
+      <pre dir="ltr" aria-hidden className={css.screen} style={gridStyle}>
         <CodeLines lines={lines} variant="terminal" links={false} positioned remountChangedRows />
       </pre>
     );
   }
   return (
-    <pre dir="ltr" className={cn("eld-code-body", reserve && "eld-terminal-screen")} style={reserve ? gridStyle : undefined}>
+    <pre dir="ltr" className={cn(css.body, reserve && css.screenHook)} style={reserve ? gridStyle : undefined}>
       {fallback}
     </pre>
   );
@@ -341,9 +342,9 @@ function RecordingScreen({ lines, gridStyle, reserve, fallback }: { lines?: Code
 /** Pointer affordance over the poster (keyboard and AT users have the controls bar). No scrim. */
 function PosterPlayButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" tabIndex={-1} aria-hidden onClick={onClick} className="absolute inset-0 flex touch-manipulation items-center justify-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-[var(--code-background-elev)] text-[var(--code-syntax-default)] shadow-lg ring-1 ring-[var(--code-border)] transition-transform duration-[var(--eld-motion-press)] ease-[var(--eld-motion-ease-out)] active:scale-95 motion-reduce:transition-none">
-        <Play aria-hidden className="size-5 translate-x-px fill-current" />
+    <button type="button" tabIndex={-1} aria-hidden onClick={onClick} className={css.poster}>
+      <span className={css.posterIcon}>
+        <Play aria-hidden className={css.play} />
       </span>
     </button>
   );
@@ -479,19 +480,19 @@ export function TerminalRecording({ source, script, prompt, fallback }: Terminal
   const gridStyle = { "--eld-cols": screen?.cols ?? cast?.cols ?? 80, "--eld-rows": rows } as React.CSSProperties;
 
   return (
-    <div ref={rootRef} data-slot="terminal-recording" data-playing={state.playing || undefined} className="eld-terminal-player">
+    <div ref={rootRef} data-slot="terminal-recording" data-playing={state.playing || undefined} className={css.player}>
       <div
         role="group"
         aria-label={m.recording}
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className="relative focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-[var(--code-prompt)]"
+        className={css.viewport}
       >
         <RecordingScreen lines={screen ? lines : undefined} gridStyle={gridStyle} reserve={!!options.rows} fallback={fallback} />
-        {measured ? <pre className="sr-only whitespace-pre">{measured.transcript}</pre> : null}
+        {measured ? <pre className={css.transcript}>{measured.transcript}</pre> : null}
         {showOverlay ? <PosterPlayButton onClick={toggle} /> : null}
         {loading ? (
-          <span role="status" className="sr-only">
+          <span role="status" className={css.srOnly}>
             {m.loading}
           </span>
         ) : null}

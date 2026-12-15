@@ -11,6 +11,7 @@
  * Uses Shiki's JavaScript regex engine (no WASM) and fine-grained grammars, and
  * a theme whose colors are `--code-syntax-*` variables (light or dark per surface), emitted as classes.
  */
+import { codeTokenClasses as css } from "../lib/styles/code-token";
 import {
   createHighlighterCore,
   type HighlighterCore,
@@ -126,13 +127,13 @@ export const elideTheme: ThemeRegistration = {
 
 /** Theme color → class (styled in code-surface.css), keeping server HTML small. */
 const COLOR_CLASS: Record<string, string> = {
-  [v("comment")]: "tk-comment",
-  [v("keyword")]: "tk-keyword",
-  [v("string")]: "tk-string",
-  [v("number")]: "tk-number",
-  [v("function")]: "tk-function",
-  [v("type")]: "tk-type",
-  [v("param")]: "tk-param",
+  [v("comment")]: css["tk-comment"],
+  [v("keyword")]: css["tk-keyword"],
+  [v("string")]: css["tk-string"],
+  [v("number")]: css["tk-number"],
+  [v("function")]: css["tk-function"],
+  [v("type")]: css["tk-type"],
+  [v("param")]: css["tk-param"],
 };
 
 /** Convert Shiki themed tokens into code-model lines. */
@@ -143,9 +144,9 @@ export function tokensToLines(tokens: ThemedToken[][]): CodeLine[] {
       const colorClass = token.color ? COLOR_CLASS[token.color.toLowerCase()] ?? COLOR_CLASS[token.color] : undefined;
       if (colorClass) classes.push(colorClass);
       const style = token.fontStyle ?? 0;
-      if (style & 1 && colorClass !== "tk-comment") classes.push("tk-italic");
-      if (style & 2) classes.push("tk-bold");
-      if (style & 4) classes.push("tk-underline");
+      if (style & 1 && colorClass !== css["tk-comment"]) classes.push(css["tk-italic"]);
+      if (style & 2) classes.push(css["tk-bold"]);
+      if (style & 4) classes.push(css["tk-underline"]);
       return classes.length ? { text: token.content, style: { className: classes.join(" ") } } : { text: token.content };
     }),
   }));

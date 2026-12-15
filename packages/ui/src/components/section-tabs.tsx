@@ -1,3 +1,4 @@
+import { sectionTabsClasses as css } from "../lib/styles/section-tabs";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
 import { cn } from "../lib/utils";
@@ -39,7 +40,7 @@ export function SectionTabs({ items, version, onSelect, className, ...props }: S
       data-eld-landmark="section-tabs"
       aria-label={landmarks.sectionTabs.navLabel}
       className={cn(
-        "flex h-[46px] items-center gap-1 border-b border-border bg-background px-[22px]",
+        css.root,
         className,
       )}
       {...props}
@@ -60,25 +61,25 @@ export function SectionTabs({ items, version, onSelect, className, ...props }: S
               : undefined
           }
           className={cn(
-            "relative px-3 py-3.5 text-[13.5px] text-muted-foreground transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none",
-            item.active && "font-semibold text-[var(--primary-emphasis)]",
+            css.link,
+            item.active ? css.activeLink : css.inactiveLink,
           )}
         >
           {item.label}
           {item.active ? (
             <span
               aria-hidden
-              className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-[var(--primary)]"
+              className={css.indicator}
             />
           ) : null}
         </a>
       ))}
-      <span className="flex-1" />
+      <span className={css.spacer} />
       {version ? (
-        <span className="flex items-center gap-1.5 font-mono text-xs font-medium text-muted-foreground/80">
+        <span className={css.status}>
           <span
             aria-hidden
-            className="h-[7px] w-[7px] rounded-full"
+            className={css.dot}
             style={{ background: dotColor[version.status ?? "ok"] }}
           />
           {version.label}

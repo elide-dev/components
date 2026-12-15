@@ -8,3 +8,7 @@
 @import "./native-select.css";
 @import "./doclet.css";
 @import "./navigation.css";
+@import "./component-styles.css";
+
+/* Runtime merge utilities and animation hooks are in the generated maps. */
+@source "./lib/styles";

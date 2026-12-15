@@ -1,3 +1,4 @@
+import { docletClasses as css } from "../lib/styles/doclet";
 import { kindGlyph } from "@elide-dev/code-core/doclet";
 import type {
   AnnotationBadgeProps, NullnessBadgeProps, ApiSignatureProps, ApiMemberProps, JvmModuleDescriptorProps,
@@ -13,8 +14,8 @@ import { useCodeMessages } from "../i18n/context";
 import { CopyButton } from "./copy-button";
 
 export function AnnotationBadge({ label, origin, color }: AnnotationBadgeProps) {
-  return <span className="eld-doc-badge" style={{ color }} title={origin}>
-    {label}{origin && <span className="sr-only"> ({origin})</span>}
+  return <span className={css.docBadge} style={{ color }} title={origin}>
+    {label}{origin && <span className={css.srOnly}> ({origin})</span>}
   </span>;
 }
 
@@ -25,18 +26,18 @@ export function NullnessBadge({ nullness, source }: NullnessBadgeProps) {
 
 export function ApiKindGlyph({ kind }: { kind: string }) {
   const { key, glyph, tone } = kindGlyph(kind);
-  return <span title={kind} className="eld-doc-glyph" style={{ color: "var(--" + tone + "-emphasis)" }}>
+  return <span title={kind} className={css.docGlyph} style={{ color: "var(--" + tone + "-emphasis)" }}>
     {key === "exception" ? (
       <svg aria-hidden width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor">
         <path d="M15 1 4 14h7l-2 9 11-13h-7z" />
       </svg>
     ) : <span aria-hidden>{glyph}</span>}
-    <span className="sr-only">{kind}</span>
+    <span className={css.srOnly}>{kind}</span>
   </span>;
 }
 
 export function ApiSignature({ tokens, compact }: ApiSignatureProps) {
-  return <code dir="ltr" className="eld-doc-signature" data-compact={compact || undefined}>{tokens.map((t, i) => {
+  return <code dir="ltr" className={css.docSignature} data-compact={compact || undefined}>{tokens.map((t, i) => {
     if (compact && t.hiddenInSummary) return null;
     if (!compact && t.href) return <a key={i} data-token={t.kind} href={t.href}>{t.text}</a>;
     return <span key={i} data-token={t.kind}>{t.text}</span>;
@@ -45,34 +46,34 @@ export function ApiSignature({ tokens, compact }: ApiSignatureProps) {
 
 export function ApiMember({ anchor, tokens, description, annotations, facts, notes, source, defaultOpen }: ApiMemberProps) {
   const messages = useCodeMessages();
-  return <details open={defaultOpen} className="eld-doc-member">
+  return <details open={defaultOpen} className={css.docMember}>
     <summary>
       <ChevronRight aria-hidden size={14} />
       <ApiSignature tokens={tokens} compact />
-      {description && <span className="eld-doc-brief">{description}</span>}
-      {notes?.length ? <CircleAlert aria-hidden size={14} className="text-primary-emphasis" /> : null}
+      {description && <span className={css.docBrief}>{description}</span>}
+      {notes?.length ? <CircleAlert aria-hidden size={14} className={css.textPrimaryEmphasis} /> : null}
     </summary>
-    <div id={anchor} className="eld-doc-body">
+    <div id={anchor} className={css.docBody}>
       <ApiSignature tokens={tokens} />
-      <div className="flex flex-wrap items-center gap-2">
-        <a className="text-primary-emphasis" href={"#" + encodeURIComponent(anchor)} aria-label={anchor}>#</a>
+      <div className={css.apiMemberLayout}>
+        <a className={css.textPrimaryEmphasis} href={"#" + encodeURIComponent(anchor)} aria-label={anchor}>#</a>
         {annotations.map((a, i) => <AnnotationBadge key={i} {...a} />)}
-        {source && <a className="text-sm text-muted-foreground hover:underline" href={source.href}>{source.label} ↗</a>}
+        {source && <a className={css.apiMemberLink} href={source.href}>{source.label} ↗</a>}
         <CopyButton value={tokens.map(t => t.text).join("")} label={messages.codeBlock.copy}
-          className="ms-auto rounded-xs border-border text-muted-foreground [&_svg]:hidden" />
+          className={css.copyButton} />
       </div>
       {description && <p>{description}</p>}
       {facts.map((f, i) => <div key={i}>
-        {facts[i - 1]?.label !== f.label && <strong className="mb-1 block text-sm text-muted-foreground">{f.label}</strong>}
-        <div className="eld-doc-fact">
-          <div>{f.name && <code className="me-2 font-semibold">{f.name}</code>}
+        {facts[i - 1]?.label !== f.label && <strong className={css.apiMemberTitle}>{f.label}</strong>}
+        <div className={css.docFact}>
+          <div>{f.name && <code className={css.code}>{f.name}</code>}
             {f.nullness && <NullnessBadge nullness={f.nullness} source={f.source} />}</div>
           <span>{f.value}</span>
         </div>
       </div>)}
       {notes?.map((note, i) => {
         const Icon = note.kind === "implSpec" ? SquareCheck : note.kind === "implNote" ? Code : CircleAlert;
-        return <div role="note" key={i} className="eld-doc-note" data-kind={note.kind}>
+        return <div role="note" key={i} className={css.docNote} data-kind={note.kind}>
           <Icon size={24} aria-hidden /><div><strong>{note.title}</strong><p>{note.text}</p></div>
         </div>;
       })}
@@ -83,7 +84,7 @@ export function ApiMember({ anchor, tokens, description, annotations, facts, not
 const directives = ["requires", "exports", "opens", "uses", "provides"] as const;
 
 export function JvmModuleDescriptor(props: JvmModuleDescriptorProps) {
-  return <details className="eld-doc-module">
+  return <details className={css.docModule}>
     <summary><code>{props.open && "open module "}{props.name}{props.version && "@" + props.version}
       {props.release && " · Java " + props.release}</code></summary>
     {props.mainClass && <p><code>{`Main-Class: ${props.mainClass}`}</code></p>}
@@ -98,16 +99,16 @@ const jvmSections = { nativeImage: "Native Image", jpms: "JPMS", multiRelease: "
 export function JvmArtifactDetails({
   name, format, modules, releases, multiRelease, bytecode, nativeSources, labels = jvmSections,
 }: JvmArtifactDetailsProps) {
-  return <section className="eld-doc-build">
+  return <section className={css.docBuild}>
     <h2><code>{name}</code> <small>{format} {bytecode}</small></h2>
-    {!!nativeSources?.length && <div className="eld-doc-panel">
+    {!!nativeSources?.length && <div className={css.docPanel}>
       <h3>{labels.nativeImage}</h3>
       <ul>{nativeSources.map(item => <li key={item.href}><a href={item.href}><code>{item.label}</code></a></li>)}</ul>
     </div>}
-    {!!modules.length && <div className="eld-doc-panel"><h3>{labels.jpms}</h3>
+    {!!modules.length && <div className={css.docPanel}><h3>{labels.jpms}</h3>
       {modules.map((m, i) => <JvmModuleDescriptor key={i} {...m} />)}
     </div>}
-    {(multiRelease || releases.length > 0) && <div className="eld-doc-panel">
+    {(multiRelease || releases.length > 0) && <div className={css.docPanel}>
       <h3>{labels.multiRelease}</h3>
       <code>{`Multi-Release: ${!!multiRelease}`}</code>
       <ul>{releases.map(n => <li key={n}><code>{`META-INF/versions/${n}/`}</code></li>)}</ul>
@@ -121,11 +122,11 @@ export function NativeImageMetadata({ name, entries, artifact, properties }: Nat
     if (!groups.has(entry.category)) groups.set(entry.category, []);
     groups.get(entry.category)!.push(entry);
   }
-  return <section className="eld-doc-build"><h2><code>{name}</code></h2>
-    {artifact && <a className="text-primary-emphasis hover:underline" href={artifact.href}>{artifact.label}</a>}
+  return <section className={css.docBuild}><h2><code>{name}</code></h2>
+    {artifact && <a className={css.nativeImageMetadataLink} href={artifact.href}>{artifact.label}</a>}
     {properties && <dl>{Object.entries(properties).map(([key, value]) =>
       <div key={key}><dt><code>{key}</code></dt><dd><code>{value}</code></dd></div>)}</dl>}
-    {Array.from(groups, ([category, items]) => <div className="eld-doc-panel" key={category}>
+    {Array.from(groups, ([category, items]) => <div className={css.docPanel} key={category}>
       <h3>{category} <small>({items.length})</small></h3>
       <ul>{items.map((e, i) => {
         const label = e.href ? <a href={e.href}><code>{e.name}</code></a> : <code>{e.name}</code>;
@@ -143,15 +144,15 @@ export function BuildReportPreview({ title, src, previewLabel, openLabel, subtit
   const [loaded, setLoaded] = useState(false);
   const totals = metrics?.filter(m => m.percentage == null);
   const segments = metrics?.filter(m => m.percentage != null);
-  return <section className="eld-doc-report">
+  return <section className={css.docReport}>
     <header>
       <ChartPie size={20} aria-hidden />
       <div><strong>{title}</strong>{subtitle && <small>{subtitle}</small>}</div>
       <a href={src} target="_blank" rel="noopener noreferrer">{openLabel}<ArrowUpRight aria-hidden size={15} /></a>
     </header>
-    {!!totals?.length && <dl className="eld-doc-metrics">{totals.map(m =>
+    {!!totals?.length && <dl className={css.docMetrics}>{totals.map(m =>
       <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>}
-    {!!segments?.length && <div className="eld-doc-distribution">
+    {!!segments?.length && <div className={css.docDistribution}>
       <div aria-hidden>{segments.map(m => <span key={m.label} style={{ flexGrow: Math.max(0, m.percentage!) }} />)}</div>
       <dl>{segments.map(m => <div key={m.label}><dt>{m.label}</dt><dd>{m.value} ({m.percentage}%)</dd></div>)}</dl>
     </div>}
@@ -163,23 +164,23 @@ export function BuildReportPreview({ title, src, previewLabel, openLabel, subtit
 }
 
 export function BuildAttachments({ attachments }: BuildAttachmentsProps) {
-  return <ul className="eld-doc-files">{attachments.map(a => <li key={a.file}>
+  return <ul className={css.docFiles}>{attachments.map(a => <li key={a.file}>
     <a href={a.file} download>
       <FileArchive size={18} aria-hidden />
       <span><strong>{a.kind}</strong><code>{a.name}</code></span>
       <Download size={16} aria-hidden />
     </a>
-    {a.summary && <dl className="eld-doc-metrics">{Object.entries(a.summary).map(([label, value]) =>
+    {a.summary && <dl className={css.docMetrics}>{Object.entries(a.summary).map(([label, value]) =>
       <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
     {a.report && <BuildReportPreview {...a.report} />}
   </li>)}</ul>;
 }
 
 export function DocsCatalogSwitcher({ label, versions, modules }: DocsCatalogSwitcherProps) {
-  return <details className="eld-doc-switcher"><summary className="cursor-pointer">{label}</summary>
+  return <details className={css.docSwitcher}><summary className={css.cursorPointer}>{label}</summary>
     <nav aria-label={label}>{[versions, modules].map((items, i) =>
-      <ul className="flex flex-wrap gap-3 py-1" key={i}>{items.map(item =>
-        <li key={item.href + item.label}><a className="text-primary-emphasis hover:underline" href={item.href}>{item.label}</a></li>)}</ul>)}</nav>
+      <ul className={css.docsCatalogSwitcherList} key={i}>{items.map(item =>
+        <li key={item.href + item.label}><a className={css.nativeImageMetadataLink} href={item.href}>{item.label}</a></li>)}</ul>)}</nav>
   </details>;
 }
 

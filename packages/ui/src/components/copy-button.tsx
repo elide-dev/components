@@ -1,3 +1,4 @@
+import { copyButtonClasses as css } from "../lib/styles/copy-button";
 import * as React from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -48,12 +49,13 @@ export function CopyButton({
         }
       }}
       className={cn(
-        "inline-flex select-none touch-manipulation items-center gap-1.5 rounded-md border px-2 py-1 text-xs transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none",
-        "border-[var(--code-border)] text-[var(--code-control-foreground)] hover:bg-[var(--code-control-hover)] hover:text-[var(--code-syntax-default)] focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-[var(--code-prompt)]",
+        css.base,
+        css.padding,
+        css.tone,
         className,
       )}
     >
-      {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied ? <Check className={css.icon} /> : <Copy className={css.icon} />}
       {label ? <span>{copied ? copiedLabel ?? m.codeBlock.copied : label}</span> : null}
     </button>
   );

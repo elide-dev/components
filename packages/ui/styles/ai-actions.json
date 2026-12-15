@@ -1,0 +1,11 @@
+{
+  "itemClass": "flex items-center gap-2 rounded-lg border border-border bg-muted px-2.5 py-2 text-start text-[12.5px] font-medium text-foreground no-underline transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none hover:bg-accent",
+  "layout": "flex flex-col gap-2 rounded-xl border border-border bg-card p-3.5",
+  "layoutMb05Flex": "mb-0.5 flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-normal text-subtle-foreground",
+  "sparkles": "h-[13px] w-[13px] text-[var(--primary-emphasis)]",
+  "check": "h-3.5 w-3.5 shrink-0",
+  "mark": "h-3.5 w-3.5 shrink-0 text-foreground",
+  "flex1": "flex-1",
+  "externalLink": "h-[13px] w-[13px] shrink-0 text-subtle-foreground",
+  "justifyBetween": "justify-between"
+}

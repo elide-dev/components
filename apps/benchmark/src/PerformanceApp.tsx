@@ -1,3 +1,4 @@
+import { css } from "./classes.ts";
 import React from "react";
 import { Button } from "@elide-dev/components/components/button";
 import { CommandPalette } from "@elide-dev/components/components/command-palette";
@@ -24,7 +25,7 @@ const commandActions = ["Open", "Inspect", "Configure", "Compare", "Review"];
 // page would be. Profiling a command should measure its component work.
 const PerformanceDocument = React.memo(function PerformanceDocument() {
   return (
-    <div className="performance-document">
+    <div className={css["performance-document"]}>
       <article aria-label="Operations handbook" data-testid="performance-article">
         {sections.map(section => (
           <section key={section.id} aria-labelledby={section.id}>
@@ -53,7 +54,7 @@ const PerformanceDocument = React.memo(function PerformanceDocument() {
           </section>
         ))}
       </article>
-      <aside className="performance-toc" aria-label="Handbook navigation">
+      <aside className={css["performance-toc"]} aria-label="Handbook navigation">
         <TableOfContents items={sections} data-testid="performance-toc" />
       </aside>
     </div>
@@ -83,19 +84,19 @@ export function PerformanceApp() {
 
   return (
     <>
-      <a className="skip" href="#main">Skip to content</a>
+      <a className={css.skip} href="#main">Skip to content</a>
       <header>
-        <a href="/" className="wordmark">Elide</a>
+        <a href="/" className={css.wordmark}>Elide</a>
         <a href="/platform.html">Platform examples</a>
       </header>
       <main id="main">
-        <p className="eyebrow">Performance examples</p>
+        <p className={css.eyebrow}>Performance examples</p>
         <h1>Room to grow.</h1>
-        <p className="intro">
+        <p className={css.intro}>
           An operations handbook with 80 sections and 250 searchable commands.
           Explore a longer document, change its layout, and move through a larger command list.
         </p>
-        <div className="actions">
+        <div className={css.actions}>
           <Button onClick={() => setCommandsOpen(true)} data-testid="performance-search">
             Search all commands
           </Button>
@@ -109,10 +110,10 @@ export function PerformanceApp() {
             {expanded ? "Collapse introduction" : "Expand introduction"}
           </Button>
         </div>
-        <p role="status" data-testid="performance-selection" className="performance-selection">
+        <p role="status" data-testid="performance-selection" className={css["performance-selection"]}>
           {selection}
         </p>
-        <div id="performance-introduction" hidden={!expanded} className="performance-introduction">
+        <div id="performance-introduction" hidden={!expanded} className={css["performance-introduction"]}>
           <h2>Before you begin</h2>
           <p>
             Confirm the workspace, environment, and access level for the task at hand. A change to a

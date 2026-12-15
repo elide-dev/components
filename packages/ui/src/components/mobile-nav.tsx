@@ -1,3 +1,4 @@
+import { mobileNavClasses as css } from "../lib/styles/mobile-nav";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import { formatMessage, isolateText } from "../i18n/format";
 import { useLocale } from "../i18n/locale-context";
@@ -76,8 +77,8 @@ export function MobileNav({
 
   return (
     <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-      <div className={cn("flex flex-col bg-background text-foreground", className)} {...props}>
-        <header className="flex h-[52px] shrink-0 items-center gap-3 border-b border-border px-4">
+      <div className={cn(css.root, className)} {...props}>
+        <header className={css.header}>
           <SheetTrigger
             render={
               <Button
@@ -85,30 +86,30 @@ export function MobileNav({
                 size="icon"
                 aria-label={m.mobileNav.openNavigation}
                 className={cn(
-                  drawerOpen && "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-emphasis)]",
+                  drawerOpen && css.menuButton,
                 )}
               />
             }
           >
-            <Menu aria-hidden className="h-[18px] w-[18px]" />
+            <Menu aria-hidden className={css.menuIcon} />
           </SheetTrigger>
-          <div className="flex flex-1 items-center gap-2 overflow-hidden">{logo}</div>
+          <div className={css.toolbar}>{logo}</div>
           <Button variant="outline" size="icon" aria-label={m.mobileNav.searchLabel} onClick={onSearch}>
-            <Search aria-hidden className="h-[17px] w-[17px]" />
+            <Search aria-hidden className={css.searchIcon} />
           </Button>
         </header>
 
         {children}
 
-        <div className="mt-auto shrink-0 border-t border-border bg-[var(--nav-background)] px-4 py-3">
+        <div className={css.footer}>
           <button
             type="button"
             onClick={onSearch}
-            className="flex h-11 w-full items-center gap-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--muted)] px-3.5 text-[var(--subtle-foreground)]"
+            className={css.searchButton}
           >
-            <Search aria-hidden className="h-4 w-4 text-[var(--primary-emphasis)]" />
-            <span className="flex-1 text-start text-sm">{searchPlaceholder ?? m.mobileNav.searchPlaceholder}</span>
-            <Sparkle aria-hidden className="h-[15px] w-[15px] text-[var(--primary-emphasis)]" />
+            <Search aria-hidden className={css.searchButtonIcon} />
+            <span className={css.searchLabel}>{searchPlaceholder ?? m.mobileNav.searchPlaceholder}</span>
+            <Sparkle aria-hidden className={css.sparkle} />
           </button>
         </div>
       </div>
@@ -117,39 +118,39 @@ export function MobileNav({
         side="start"
         showCloseButton={false}
         aria-label={section?.title ? formatMessage(m.mobileNav.sectionNavigation, { section: direction === "rtl" ? isolateText(section.title) : section.title }) : m.mobileNav.dialogLabel}
-        className="flex w-72 flex-col gap-5 p-4"
+        className={css.sheet}
       >
         {section ? (
-          <div className="flex items-center gap-2.5">
+          <div className={css.brand}>
             {section.icon ? (
               <span
                 aria-hidden
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary-emphasis)]"
+                className={css.brandIcon}
               >
                 {section.icon}
               </span>
             ) : null}
             <div>
-              <div className="text-sm font-semibold text-foreground">{section.title}</div>
+              <div className={css.title}>{section.title}</div>
               {section.subtitle ? (
-                <div className="text-xs text-[var(--subtle-foreground)]">{section.subtitle}</div>
+                <div className={css.subtitle}>{section.subtitle}</div>
               ) : null}
             </div>
           </div>
         ) : null}
 
-        <nav data-eld-landmark="mobile-nav" aria-label={landmarks.mobileNav.navLabel} className="flex flex-1 flex-col gap-4 overflow-y-auto">
+        <nav data-eld-landmark="mobile-nav" aria-label={landmarks.mobileNav.navLabel} className={css.nav}>
           {groups.map((group) => (
-            <div key={group.label} className="flex flex-col gap-1">
-              <div className="px-2.5 font-mono text-[10.5px] font-semibold tracking-normal text-[var(--subtle-foreground)]">
+            <div key={group.label} className={css.group}>
+              <div className={css.groupTitle}>
                 {group.label}
               </div>
               {group.items.map((item) => {
                 const linkClassName = cn(
-                  "rounded-lg px-2.5 py-2 text-sm",
+                  css.link,
                   item.active
-                    ? "font-semibold text-[var(--primary-emphasis)] bg-[var(--primary-soft)]"
-                    : "text-muted-foreground",
+                    ? css.activeLink
+                    : css.inactiveLink,
                 );
                 return item.href ? (
                   <a
@@ -176,12 +177,12 @@ export function MobileNav({
 
         <Button
           variant="changelog"
-          className="w-full justify-start"
+          className={css.historyButton}
           render={
             changelogHref ? <a href={changelogHref} aria-label={m.mobileNav.changelog} /> : undefined
           }
         >
-          <History aria-hidden className="h-[15px] w-[15px]" />
+          <History aria-hidden className={css.historyIcon} />
           {m.mobileNav.changelog}
         </Button>
       </SheetContent>

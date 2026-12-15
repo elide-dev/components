@@ -30,23 +30,28 @@ Set `data-eld-accent` on your app container and define `--eld-accent` and
 }
 ```
 
-### Typed navigation styles
+### Typed styles
 
-`TableOfContents` and `PageFooterNav` share compact class names across SSR,
-React and Preact. Both `styles.css` and `platform.css` include their rules.
-Use the public keys for styling or inspecting a rendered element. The emitted
-class strings are private to the installed version.
+Import a component's class map from `@elide-dev/components/styles`. The same
+keys work across SSR, React and Preact. Import `styles.css` once in the app,
+or include `platform.css` in your own Tailwind 4 pipeline.
 
 ```ts
-import { navigationClasses, type NavigationStyle, type NavigationClass } from "@elide-dev/components";
+import {
+  buttonClasses, componentClasses, type ComponentStyle, type ComponentClass,
+} from "@elide-dev/components/styles";
 
-const key: NavigationStyle = "tocLink";
-const className: NavigationClass = navigationClasses[key];
-const active = document.querySelector(`.${className}[aria-current="location"]`);
+const slot: ComponentStyle<"button"> = "variantOutline";
+const outline: ComponentClass<"button"> = buttonClasses[slot];
+const dot = componentClasses.badge.dot;
 ```
 
-Edit `scripts/navigation.module.css` and run `bun run styles:generate` in
-`packages/ui`. Lightning CSS rewrites the private class selectors and emits
-the TypeScript map from the same pass. Commit both outputs. The build checks
-for stale files. Keep consumer classes, landmark attributes and public data
-slots outside the private stylesheet.
+Use a named map for a single component or `componentClasses` for lookup by
+module. A slot can contain multiple class names. Pass the entire string to
+`className`. Use `buttonVariants` or `badgeVariants` for complete variant
+and size combinations. The original `navigationClasses`, `NavigationStyle`
+and `NavigationClass` exports remain available.
+
+Private class names can change between versions. Use the maps, public
+`data-slot` attributes or semantic roles in tests. Components accept consumer
+classes, and Tailwind utilities take precedence over the components layer.

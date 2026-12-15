@@ -1,3 +1,4 @@
+import { barGeometryClasses as css } from "./styles/bar-geometry";
 import { cn } from "./utils";
 
 interface BarMarkProps {
@@ -15,16 +16,16 @@ export function BarMark({ start = 0, end, color, vertical, stacked, as: Tag = "s
   const offset = `${Math.min(start, end)}%`;
   const size = `${Math.abs(end - start)}%`;
   return (
-    <Tag data-bar="" className={cn("absolute forced-color-adjust-none",
-      !stacked && (vertical ? end < start ? "rounded-t-xs" : "rounded-b-xs"
-        : end < start ? "rounded-s-xs" : "rounded-e-xs"))}
+    <Tag data-bar="" className={cn(css.tag,
+      !stacked && (vertical ? end < start ? css.roundedTXs : css.roundedBXs
+        : end < start ? css.roundedSXs : css.roundedEXs))}
       style={{
         backgroundColor: color,
         ...(vertical ? { top: offset, height: size, width: "100%" }
           : { insetInlineStart: offset, width: size, height: "100%" }),
       }}>
-      {stacked && <span className={cn("absolute start-0 top-0 bg-card",
-        vertical ? "h-px max-h-1/3 w-full" : "h-full w-px max-w-1/3")} />}
+      {stacked && <span className={cn(css.barMarkLabel,
+        vertical ? css.barMarkLabelHPxMaxH13 : css.barMarkLabelHFullWPx)} />}
     </Tag>
   );
 }

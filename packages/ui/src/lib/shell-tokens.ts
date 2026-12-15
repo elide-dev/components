@@ -5,6 +5,7 @@
  * operators. Positional, so it needs no hand-maintained list of command names,
  * unlike a regex grammar. Emits code-model tokens styled by `sh-*` classes.
  */
+import type { CodeTokenStyle } from "./styles/code-token";
 import type { CodeToken } from "./code-model";
 
 export type ShellTokenKind =
@@ -59,7 +60,7 @@ const OPERATOR = /^(?:\|\||\|&|&&|;;|\||;|&|\(|\))/;
 
 function token(text: string, kind: ShellTokenKind | undefined, href?: string): CodeToken {
   const out: CodeToken = { text };
-  if (kind) out.style = { className: `sh-${kind}` };
+  if (kind && kind !== "arg") out.style = { className: `sh-${kind}` satisfies CodeTokenStyle };
   if (href) out.href = href;
   return out;
 }

@@ -1,3 +1,4 @@
+import { breadcrumbsClasses as css } from "../lib/styles/breadcrumbs";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
@@ -20,28 +21,28 @@ export interface BreadcrumbsProps extends React.ComponentProps<"nav"> {
 export function Breadcrumbs({ segments, className, ...props }: BreadcrumbsProps) {
   const landmarks = useLandmarkMessages();
   return (
-    <nav data-eld-landmark="breadcrumbs" aria-label={landmarks.breadcrumbs.navLabel} className={cn("text-sm", className)} {...props}>
-      <ol className="flex items-center gap-1.5">
+    <nav data-eld-landmark="breadcrumbs" aria-label={landmarks.breadcrumbs.navLabel} className={cn(css.root, className)} {...props}>
+      <ol className={css.list}>
         {segments.map((segment, i) => {
           const isLast = i === segments.length - 1;
           return (
-            <li key={segment.href ?? segment.label} className="flex items-center gap-1.5">
+            <li key={segment.href ?? segment.label} className={css.list}>
               {isLast ? (
-                <span aria-current="page" className="font-medium text-foreground">
+                <span aria-current="page" className={css.current}>
                   {segment.label}
                 </span>
               ) : segment.href ? (
                 <a
                   href={segment.href}
-                  className="text-muted-foreground transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none hover:text-foreground"
+                  className={css.link}
                 >
                   {segment.label}
                 </a>
               ) : (
-                <span className="text-muted-foreground">{segment.label}</span>
+                <span className={css.separator}>{segment.label}</span>
               )}
               {isLast ? null : (
-                <ChevronRight aria-hidden className="h-4 w-4 text-muted-foreground/60 rtl:rotate-180" />
+                <ChevronRight aria-hidden className={css.chevron} />
               )}
             </li>
           );

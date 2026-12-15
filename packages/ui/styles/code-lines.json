@@ -1,0 +1,22 @@
+{
+  "glyph": "eld-glyph",
+  "codeLink": "eld-code-link",
+  "mark": "eld-mark",
+  "annotation": "eld-inline-annotation",
+  "flash": "eld-inline-flash",
+  "hover": "eld-hover",
+  "lineNumber": "eld-line-number",
+  "annotationBadges": "eld-annotation-badges",
+  "annotationBadge": "eld-annotation-badge",
+  "line": "eld-line",
+  "prompt": "eld-prompt",
+  "content": "eld-content",
+  "heat": "eld-heat",
+  "codeBody": "eld-code-body",
+  "lines": "eld-lines",
+  "foldRow": "eld-line eld-fold-row",
+  "fold": "eld-fold",
+  "cursor": "eld-terminal-cursor",
+  "cellBackground": "eld-cell-bg",
+  "cell": "eld-terminal-cell"
+}

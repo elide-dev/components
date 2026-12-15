@@ -1,3 +1,4 @@
+import { barChartClasses as css } from "../lib/styles/bar-chart";
 import { useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { BarMark } from "../lib/bar-geometry";
@@ -57,12 +58,12 @@ function Tracks({ bars, scale, stacked, vertical }: {
   vertical?: boolean;
 }) {
   return (
-    <span className={cn("flex", vertical ? "size-full justify-center" : "w-full flex-col gap-1")}
+    <span className={cn(css.flex, vertical ? css.verticalTracks : css.horizontalTracks)}
       style={vertical ? { columnGap: `min(3px, ${16 / bars.length}%)` } : undefined}>
       {(stacked ? [bars] : bars.map(bar => [bar])).map((track, i) => (
-        <span key={i} className={cn("relative", vertical ? "h-full min-w-0 max-w-12 flex-1" : "h-2.5 w-full rounded-xs bg-muted")}>
-          {!track[0] && <span className={cn("absolute border-dashed border-muted-foreground",
-            vertical ? "w-full border-t" : "h-full border-s")}
+        <span key={i} className={cn(css.relative, vertical ? css.columnTrack : css.rowTrack)}>
+          {!track[0] && <span className={cn(css.referenceLine,
+            vertical ? css.horizontalLine : css.verticalLine)}
             style={vertical ? { top: `${scale(0)}%` } : { insetInlineStart: `${scale(0)}%` }} />}
           {track.map(bar => bar && (
             <BarMark key={bar.id} color={bar.color} vertical={vertical} stacked={stacked}
@@ -83,43 +84,43 @@ function HorizontalBars({ props, chart }: { props: ChartProps; chart: ReturnType
   const active = rows.find(({ category }) => category.id === (selectedId ?? cursor)) ?? rows[0];
   const observed = rows.some((_, i) => data.series.some(series => measured(series.values[i])));
   return (
-    <figure className={cn("@container min-w-0 rounded-xl border border-border bg-card p-4 text-sm tabular-nums sm:px-6 sm:pt-5", className)}>
-      <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <span className="grid gap-1 wrap-anywhere">
-          <strong className="font-display text-lg font-semibold tracking-tight">{label}</strong>
-          {data.series.length === 1 && <span className="text-xs text-muted-foreground">{data.series[0].label}</span>}
+    <figure className={cn(css.figure, className)}>
+      <figcaption className={css.caption}>
+        <span className={css.heading}>
+          <strong className={css.title}>{label}</strong>
+          {data.series.length === 1 && <span className={css.subtitle}>{data.series[0].label}</span>}
         </span>
-        {measured(reference) && <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span aria-hidden className="w-5 border-t border-dashed border-foreground" />
+        {measured(reference) && <span className={css.legend}>
+          <span aria-hidden className={css.legendLine} />
           {labels.reference} <bdi>{formatChartValue(reference, data.unit, locale)}</bdi>
         </span>}
       </figcaption>
-      {!observed ? <p role="status" className="text-muted-foreground">{labels.empty}</p> : (
-        <ul className="grid grid-cols-[minmax(0,1fr)_fit-content(55%)] gap-y-1 @md:grid-cols-[minmax(0,25%)_minmax(0,1fr)_fit-content(35%)]">
+      {!observed ? <p role="status" className={css.muted}>{labels.empty}</p> : (
+        <ul className={css.list}>
           {rows.map(({ category, bars }, i) => (
-            <li key={category.id} className="col-span-full grid grid-cols-subgrid">
+            <li key={category.id} className={css.item}>
               <button type="button" aria-pressed={active.category.id === category.id}
-                className="col-span-full grid min-h-11 cursor-pointer grid-cols-subgrid items-center gap-x-4 gap-y-1 rounded-md px-2 py-2 text-start text-xs wrap-anywhere hover:bg-muted/60 aria-pressed:inset-ring aria-pressed:inset-ring-foreground"
+                className={css.action}
                 onClick={() => {
                   if (selectedId === undefined) setCursor(category.id);
                   onSelect?.(category.id);
                 }}>
-                <bdi className="font-medium">{category.label}</bdi>
-                <span aria-hidden className="relative col-span-full row-start-2 @md:col-span-1 @md:col-start-2 @md:row-start-1">
+                <bdi className={css.selected}>{category.label}</bdi>
+                <span aria-hidden className={css.plot}>
                   <Tracks bars={bars} scale={scale} stacked={stacked} />
-                  {low < 0 && <span className="absolute -inset-y-1 border-s border-foreground" style={{ insetInlineStart: `${scale(0)}%` }} />}
-                  {measured(reference) && <span className="absolute -inset-y-1 border-s border-dashed border-foreground"
+                  {low < 0 && <span className={css.baseline} style={{ insetInlineStart: `${scale(0)}%` }} />}
+                  {measured(reference) && <span className={css.reference}
                     style={{ insetInlineStart: `${scale(reference)}%` }} />}
                 </span>
-                <span className="col-start-2 row-start-1 grid gap-1 @md:col-start-3">
+                <span className={css.values}>
                   {data.series.map((series, j) => (
-                    <span key={series.id} className="flex items-center gap-1.5">
+                    <span key={series.id} className={css.series}>
                       {data.series.length > 1 && <>
-                        <span aria-hidden className={cn("size-2 shrink-0 forced-color-adjust-none", chartSymbols[j % chartSymbols.length])}
+                        <span aria-hidden className={cn(css.swatch, chartSymbols[j % chartSymbols.length])}
                           style={{ backgroundColor: chartColor(series.tone, j) }} />
-                        <bdi className="text-muted-foreground">{series.label}</bdi>
+                        <bdi className={css.muted}>{series.label}</bdi>
                       </>}
-                      <bdi className="ms-auto text-end font-mono">{formatChartValue(series.values[i], data.unit, locale)}</bdi>
+                      <bdi className={css.value}>{formatChartValue(series.values[i], data.unit, locale)}</bdi>
                     </span>
                   ))}
                 </span>
@@ -140,7 +141,7 @@ export function BarChart({ mode, orientation, ...props }: BarChartProps) {
   return (
     <ChartFrame {...props} domain={domain} position="band">
       {({ x, y }) => rows.map(({ category, bars }, i) => (
-        <span key={category.id} className="absolute inset-y-0 -translate-x-1/2"
+        <span key={category.id} className={css.marker}
           style={{ left: `${x(i)}%`, width: `${74 / rows.length}%` }}>
           <Tracks bars={bars} scale={y} stacked={stacked} vertical />
         </span>

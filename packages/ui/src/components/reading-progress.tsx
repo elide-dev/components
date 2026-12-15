@@ -1,3 +1,4 @@
+import { readingProgressClasses as css } from "../lib/styles/reading-progress";
 import * as React from "react";
 import { cn } from "../lib/utils";
 
@@ -21,7 +22,7 @@ export function ReadingProgress({ className, ...props }: ReadingProgressProps) {
       {...props}
       aria-hidden="true"
       data-slot="reading-progress"
-      className={cn("eld-reading-progress", className)}
+      className={cn(css.readingProgress, className)}
     />
   );
 }

@@ -1,3 +1,4 @@
+import { installInstructionsClasses as css } from "../lib/styles/install-instructions";
 import { ChevronRight, Folder, Package, FileLock2 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { CodeGroup } from "./code-group";
@@ -39,30 +40,30 @@ export function InstallInstructions({ name, version, directory, recipes, syncKey
   const managers = recipes.map(recipe => recipe.manager);
   const expand = (text: string) => text.replace(/\{\{(name|version)\}\}/g, (_, field) => field === "name" ? name : version);
   const command = (step: InstallStep) => (
-    <CopyCommand className="rounded-lg px-3 py-2.5 [&_code]:whitespace-pre-wrap [&_code]:wrap-anywhere"
+    <CopyCommand className={css.copyCommand}
       prompt={step.prompt} command={expand(step.command)} />
   );
   return (
     <section aria-label={`${name} ${version} · ${directory}`}
-      className={cn("grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-border bg-card p-4 text-sm shadow-xs sm:p-5", className)}>
-      <div className="flex flex-wrap items-center gap-2">
+      className={cn(css.section, className)}>
+      <div className={css.layout}>
         <Package aria-hidden size={20} />
-        <bdi className="font-mono text-lg font-semibold wrap-anywhere">{name}</bdi>
-        <bdi className="rounded-md bg-muted px-2 py-1 font-mono text-xs wrap-anywhere">{version}</bdi>
-        <code dir="ltr" className="ms-auto inline-flex min-w-0 items-center gap-1.5 text-xs wrap-anywhere text-muted-foreground">
-          <Folder aria-hidden size={14} className="shrink-0" />{directory}
+        <bdi className={css.bdi}>{name}</bdi>
+        <bdi className={css.bdiRoundedMdBgMuted}>{version}</bdi>
+        <code dir="ltr" className={css.code}>
+          <Folder aria-hidden size={14} className={css.shrink0} />{directory}
         </code>
       </div>
-      <CodeGroup className="[&_[role=tab]]:px-3 [&_[role=tablist]]:max-w-full [&_[role=tablist]]:flex-wrap [&_[role=tablist]]:h-auto" key={JSON.stringify(managers)} labels={managers} syncKey={syncKey}>
+      <CodeGroup className={css.codeGroup} key={JSON.stringify(managers)} labels={managers} syncKey={syncKey}>
         {recipes.map(recipe => (
-          <div key={recipe.manager} className="grid min-w-0 grid-cols-1 gap-4 pt-2">
-            <p className="text-muted-foreground">{expand(recipe.prerequisites)}</p>
-            <ol className="grid min-w-0 grid-cols-1">
+          <div key={recipe.manager} className={css.layoutGridMinW0}>
+            <p className={css.textMutedForeground}>{expand(recipe.prerequisites)}</p>
+            <ol className={css.list}>
               {recipe.steps.map((step, i) => (
-                <li key={i} className="relative min-w-0 pb-5 ps-9 last:pb-0 before:absolute before:inset-y-0 before:start-3 before:border-s before:border-border last:before:hidden">
+                <li key={i} className={css.item}>
                   <div role="group" aria-label={step.label}>
-                    <div className="mb-2 flex min-h-6 items-center font-medium">
-                      <span aria-hidden className="absolute start-0 grid size-6 place-items-center rounded-full border border-border bg-card font-mono text-xs">{i + 1}</span>
+                    <div className={css.layoutMb2Flex}>
+                      <span aria-hidden className={css.label}>{i + 1}</span>
                       {step.label}
                     </div>
                     {command(step)}
@@ -70,17 +71,17 @@ export function InstallInstructions({ name, version, directory, recipes, syncKey
                 </li>
               ))}
             </ol>
-            {recipe.lockfile && <p className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
-              <FileLock2 aria-hidden size={15} className="mt-0.5 shrink-0" />
+            {recipe.lockfile && <p className={css.description}>
+              <FileLock2 aria-hidden size={15} className={css.fileLock2} />
               {expand(recipe.lockfile)}
             </p>}
             {recipe.removal && (
-              <details className="group border-t border-border pt-3">
-                <summary className="flex cursor-pointer list-none items-center gap-2 text-muted-foreground hover:text-foreground">
-                  <ChevronRight aria-hidden size={15} className="group-open:rotate-90 rtl:-scale-x-100" />
+              <details className={css.details}>
+                <summary className={css.summary}>
+                  <ChevronRight aria-hidden size={15} className={css.chevronRight} />
                   {recipe.removal.label}
                 </summary>
-                <div role="group" aria-label={recipe.removal.label} className="pt-3">{command(recipe.removal)}</div>
+                <div role="group" aria-label={recipe.removal.label} className={css.pt3}>{command(recipe.removal)}</div>
               </details>
             )}
           </div>

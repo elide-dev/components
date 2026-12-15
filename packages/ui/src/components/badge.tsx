@@ -1,12 +1,10 @@
+import { badgeClasses as css } from "../lib/styles/badge";
 import * as React from "react";
 import { type VariantProps } from "class-variance-authority";
 import { variantClasses } from "../lib/utils";
 import { badgeVariants } from "./badge-variants";
 
-// Both stock font sizes supply their own line height. A null size opts out.
-const classesFor = variantClasses(badgeVariants, (classes, _variant, size = "md") =>
-  size === "sm" || size === "md" ? classes.replace(" leading-none ", " ") : classes,
-);
+const classesFor = variantClasses(badgeVariants);
 
 /**
  * Badge — leaf primitive. Includes the API-reference status tones
@@ -22,7 +20,7 @@ export interface BadgeProps
 export function Badge({ className, variant, size, dot, children, ...props }: BadgeProps) {
   return (
     <span className={classesFor(variant, size, className)} {...props}>
-      {dot ? <span className="h-1.5 w-1.5 rounded-full bg-current" /> : null}
+      {dot ? <span className={css.dot} /> : null}
       {children}
     </span>
   );

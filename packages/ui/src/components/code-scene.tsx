@@ -1,3 +1,4 @@
+import { codeSceneClasses as css } from "../lib/styles/code-scene";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
@@ -58,10 +59,10 @@ function DebugPanel({ frame, messages: m }: { frame: SceneFrame; messages: Messa
   const landmarks = useLandmarkMessages().codeScene;
   const locals = Object.entries(frame.locals);
   return (
-    <div className="eld-scene-debug" data-code-tone="adaptive">
+    <div className={css.sceneDebug} data-code-tone="adaptive">
       <section data-eld-landmark="code-locals" aria-label={landmarks.locals}>
-        <h3 className="eld-scene-heading">{m.locals}</h3>
-        <dl className="eld-scene-locals">
+        <h3 className={css.sceneHeading}>{m.locals}</h3>
+        <dl className={css.sceneLocals}>
           {locals.map(([name, value]) => (
             <div key={name}>
               <dt>{name}</dt>
@@ -71,15 +72,15 @@ function DebugPanel({ frame, messages: m }: { frame: SceneFrame; messages: Messa
         </dl>
       </section>
       <section data-eld-landmark="code-call-stack" aria-label={landmarks.callStack}>
-        <h3 className="eld-scene-heading">{m.callStack}</h3>
-        <ol className="eld-scene-stack">
+        <h3 className={css.sceneHeading}>{m.callStack}</h3>
+        <ol className={css.sceneStack}>
           {frame.stack.map((entry, depth) => (
             <li key={`${depth}:${entry.name}:${entry.file}:${entry.line}`} data-current={depth === 0 || undefined}>
-              <span className="eld-scene-frame">{entry.name}</span>
-              <span className="eld-scene-location">
+              <span className={css.sceneFrame}>{entry.name}</span>
+              <span className={css.sceneLocation}>
                 {entry.file}
                 {entry.line ? `:${entry.line}` : ""}
-                {entry.lang ? <span className="eld-scene-lang">{entry.lang}</span> : null}
+                {entry.lang ? <span className={css.sceneLang}>{entry.lang}</span> : null}
               </span>
             </li>
           ))}
@@ -157,15 +158,15 @@ export function CodeScene({ scene, terminalCommand, initialStep = 0, className }
       onKeyDown={onKeyDown}
       data-slot="code-scene"
       data-step={step}
-      className={cn("eld-code-scene", className)}
+      className={cn(css.codeScene, className)}
     >
       {code}
-      <div className="eld-scene-controls" data-code-tone="adaptive">
+      <div className={css.sceneControls} data-code-tone="adaptive">
         <button type="button" className={codeControlClassName} aria-label={m.previous} onClick={() => playback.step(-1)} disabled={step === 0}>
           <ChevronLeft aria-hidden />
         </button>
         <button type="button" className={codeControlClassName} aria-label={state.playing ? m.pause : m.play} onClick={playback.toggle} disabled={!scene.steps.length}>
-          {state.playing ? <Pause aria-hidden className="fill-current" /> : <Play aria-hidden className="fill-current" />}
+          {state.playing ? <Pause aria-hidden className={css.fillCurrent} /> : <Play aria-hidden className={css.fillCurrent} />}
         </button>
         <button
           type="button"
@@ -176,11 +177,11 @@ export function CodeScene({ scene, terminalCommand, initialStep = 0, className }
         >
           <ChevronRight aria-hidden />
         </button>
-        <p className="eld-scene-caption" aria-live="polite">
-          <span className="eld-scene-count">{formatMessage(m.step, { current: scene.steps.length ? step + 1 : 0, total: scene.steps.length })}</span>
+        <p className={css.sceneCaption} aria-live="polite">
+          <span className={css.sceneCount}>{formatMessage(m.step, { current: scene.steps.length ? step + 1 : 0, total: scene.steps.length })}</span>
           <span>{current.label}</span>
         </p>
-        {coverage !== undefined ? <span className="eld-scene-coverage">{formatMessage(m.coverage, { percent: `${coverage}%` })}</span> : null}
+        {coverage !== undefined ? <span className={css.sceneCoverage}>{formatMessage(m.coverage, { percent: `${coverage}%` })}</span> : null}
       </div>
       {debug}
       {terminal}

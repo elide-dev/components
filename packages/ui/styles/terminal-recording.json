@@ -1,0 +1,21 @@
+{
+  "invisible": "invisible",
+  "scrubber": "relative mx-1 flex h-7 min-w-0 flex-1 items-center",
+  "range": "h-1 w-full cursor-pointer accent-[var(--code-prompt)] disabled:cursor-default",
+  "marker": "pointer-events-none absolute top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--code-syntax-line-number)]",
+  "controls": "flex items-center gap-1 border-t px-2 py-1",
+  "fill": "fill-current",
+  "label": "flex-1 px-1 font-mono text-[0.6875rem] text-[var(--code-syntax-line-number)]",
+  "time": "shrink-0 font-mono text-[0.6875rem] leading-normal tabular-nums text-[var(--code-syntax-line-number)]",
+  "speed": "min-w-9 font-mono text-[0.6875rem] leading-normal tabular-nums",
+  "screen": "eld-code-body eld-terminal-screen",
+  "body": "eld-code-body",
+  "screenHook": "eld-terminal-screen",
+  "poster": "absolute inset-0 flex touch-manipulation items-center justify-center",
+  "posterIcon": "flex size-12 items-center justify-center rounded-full bg-[var(--code-background-elev)] text-[var(--code-syntax-default)] shadow-lg ring-1 ring-[var(--code-border)] transition-transform duration-[var(--eld-motion-press)] ease-[var(--eld-motion-ease-out)] active:scale-95 motion-reduce:transition-none",
+  "play": "size-5 translate-x-px fill-current",
+  "player": "eld-terminal-player",
+  "viewport": "relative focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-[var(--code-prompt)]",
+  "transcript": "sr-only whitespace-pre",
+  "srOnly": "sr-only"
+}

@@ -1,5 +1,6 @@
 "use client"
 
+import { scrollAreaClasses as css } from "../lib/styles/scroll-area";
 import * as React from "react"
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
 
@@ -13,12 +14,12 @@ function ScrollArea({
   return (
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
-      className={mergeClassName("relative", className)}
+      className={mergeClassName(css.relative, className)}
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
-        className="size-full rounded-[inherit] transition-colors motion-reduce:transition-none outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-1"
+        className={css.viewport}
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
@@ -39,14 +40,14 @@ function ScrollBar({
       data-orientation={orientation}
       orientation={orientation}
       className={mergeClassName(
-        "flex touch-none p-px transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none select-none data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-2.5 data-vertical:border-s data-vertical:border-s-transparent",
+        css.scrollbar,
         className
       )}
       {...props}
     >
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-border"
+        className={css.thumb}
       />
     </ScrollAreaPrimitive.Scrollbar>
   )

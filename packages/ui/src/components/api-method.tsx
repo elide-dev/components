@@ -1,3 +1,4 @@
+import { apiMethodClasses as css } from "../lib/styles/api-method";
 import { useLocale } from "../i18n/locale-context";
 import { formatMessage, isolateText } from "../i18n/format";
 import { useMessages } from "../i18n/context";
@@ -22,11 +23,11 @@ export interface ParamRowProps {
 
 export function ParamRow({ defaultValue, badges, name, type, description, className }: ParamRowProps) {
   return (
-    <div className={cn("flex flex-wrap items-baseline gap-3", className)}>
-      <code dir="ltr" className="w-24 shrink-0 font-mono text-[12.5px] text-[var(--primary-emphasis)]">{name}</code>
-      <span dir="ltr" className="shrink-0 font-mono text-xs text-muted-foreground">{type}{defaultValue !== undefined && " = " + defaultValue}</span>{badges}
+    <div className={cn(css.paramRowLayout, className)}>
+      <code dir="ltr" className={css.code}>{name}</code>
+      <span dir="ltr" className={css.paramRowLabel}>{type}{defaultValue !== undefined && " = " + defaultValue}</span>{badges}
       {description ? (
-        <span className="text-[13.5px] text-muted-foreground [&_code]:font-mono [&_code]:text-[var(--primary-emphasis)]">
+        <span className={css.paramDescription}>
           {description}
         </span>
       ) : null}
@@ -41,7 +42,7 @@ function emphasizeSignature(signature: string | React.ReactNode) {
   if (parenIndex === -1) return signature;
   return (
     <>
-      <span className="text-[var(--primary-emphasis)]">{signature.slice(0, parenIndex)}</span>
+      <span className={css.emphasizeSignatureLabel}>{signature.slice(0, parenIndex)}</span>
       {signature.slice(parenIndex)}
     </>
   );
@@ -80,9 +81,9 @@ export function ApiMethod({
   const m = useMessages();
   const { direction } = useLocale();
   return (
-    <div id={anchorId} className={cn("border-t border-border pt-6", className)} {...props}>
-      <div className="mb-3 flex flex-wrap items-center gap-2.5">
-        <code dir="ltr" className="font-mono text-[17px] font-medium leading-snug text-foreground">
+    <div id={anchorId} className={cn(css.layout, className)} {...props}>
+      <div className={css.layoutMb3Flex}>
+        <code dir="ltr" className={css.codeFontMonoText17px}>
           {emphasizeSignature(signature)}
         </code>
         {status ? <StatusBadge status={status} size="sm" /> : null}
@@ -90,27 +91,27 @@ export function ApiMethod({
           <a
             href={`#${anchorId}`}
             aria-label={formatMessage(m.apiMethod.linkTo, { name: typeof signature === "string" ? (direction === "rtl" ? isolateText(signature) : signature) : m.apiMethod.thisMethod })}
-            className="text-[var(--primary-emphasis)] opacity-55 transition-opacity hover:opacity-100"
+            className={css.link}
           >
-            <Hash aria-hidden className="h-3.5 w-3.5" />
+            <Hash aria-hidden className={css.hash} />
           </a>
         ) : null}
       </div>
       {description ? (
-        <p className="mb-4 max-w-[640px] text-[14.5px] leading-relaxed text-muted-foreground [&_code]:font-mono [&_code]:text-[var(--primary-emphasis)]">
+        <p className={css.description}>
           {description}
         </p>
       ) : null}
       {typeParameters}
       {params && params.length > 0 ? (
-        <div className="mb-4 flex flex-col gap-2">
+        <div className={css.layoutMb4Flex}>
           {params.map((param) => (
             <ParamRow key={param.name} {...param} />
           ))}
         </div>
       ) : null}
       {exceptions}
-      {example ? <div className="max-w-[640px]">{example}</div> : null}
+      {example ? <div className={css.layoutMaxW640px}>{example}</div> : null}
     </div>
   );
 }

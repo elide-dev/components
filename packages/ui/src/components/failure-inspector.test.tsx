@@ -1,3 +1,4 @@
+import { failureInspectorClasses as css } from "../lib/styles/failure-inspector";
 import { useState } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -46,7 +47,7 @@ it("retains the mode, focus and outcome filter across an inspector visit", async
   expect(screen.getAllByText("Assertion failed")).toHaveLength(1);
   const strict = screen.getByText("Case · strict").closest("button")!;
   await user.click(strict);
-  expect(screen.getByText("Case · strict", { selector: ".font-semibold" })).toBeVisible();
+  expect(screen.getByText("Case · strict", { selector: `.${css.bdi}` })).toBeVisible();
   await user.click(screen.getByText("Back"));
   expect(strict).toHaveFocus();
   expect(screen.getAllByRole("listitem")).toHaveLength(2);

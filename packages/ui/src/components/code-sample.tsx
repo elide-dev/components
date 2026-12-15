@@ -1,3 +1,4 @@
+import { codeSampleClasses as css } from "../lib/styles/code-sample";
 import * as React from "react";
 import { cn, keyed } from "../lib/utils";
 import { formatMessage } from "../i18n/format";
@@ -59,8 +60,8 @@ export function CodeSample({ layout = "below", labels, children, className, ...p
   }
 
   return (
-    <div data-slot="code-sample" data-layout={layout} className={cn("eld-code-sample", className)} {...props}>
-      <div className="eld-code-sample-grid">{items}</div>
+    <div data-slot="code-sample" data-layout={layout} className={cn(css.codeSample, className)} {...props}>
+      <div className={css.codeSampleGrid}>{items}</div>
     </div>
   );
 }

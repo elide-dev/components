@@ -1,3 +1,4 @@
+import { elideLogoClasses as css } from "../lib/styles/elide-logo";
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import { ElideLogo, ElideMark, ElideWordmark } from "./elide-logo";
@@ -190,10 +191,9 @@ describe("ElideLogo — raster light/dark", () => {
     const imgs = Array.from(container.querySelectorAll("img"));
     expect(imgs).toHaveLength(2);
     expect(imgs[0]).toHaveAttribute("src", "/brand/png/elide-full-mono-light.png");
-    expect(imgs[0].className).toContain("dark:hidden");
+    expect(imgs[0].className).toContain(css.lightImage);
     expect(imgs[1]).toHaveAttribute("src", "/brand/png/elide-full-mono-dark.png");
-    expect(imgs[1].className).toContain("hidden");
-    expect(imgs[1].className).toContain("dark:block");
+    expect(imgs[1].className).toContain(css.darkImage);
   });
 
   it("renders a light/dark pair for blend", () => {
@@ -235,13 +235,13 @@ describe("ElideLogo — sizing", () => {
 
   it("falls back to a utility class when height is omitted", () => {
     const { container } = render(<ElideLogo />);
-    expect(svg(container).className.baseVal).toContain("h-6");
+    expect(svg(container).className.baseVal).toContain(css.defaultHeight);
   });
 
   it("lets className override the default size", () => {
     const { container } = render(<ElideLogo className="h-10" />);
     expect(svg(container).className.baseVal).toContain("h-10");
-    expect(svg(container).className.baseVal).not.toContain("h-6");
+    expect(svg(container).className.baseVal).not.toContain(css.defaultHeight);
   });
 });
 
@@ -250,7 +250,7 @@ describe("back-compat", () => {
     const { container } = render(<ElideMark />);
     const el = svg(container);
     expect(el).toHaveAttribute("viewBox", SQUARE_VIEWBOX);
-    expect(el.className.baseVal).toContain("h-[23px]");
+    expect(el.className.baseVal).toContain(css.mark);
     expect(screen.getByRole("img", { name: "Elide" })).toBeInTheDocument();
   });
 

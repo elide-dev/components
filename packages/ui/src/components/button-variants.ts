@@ -1,3 +1,4 @@
+import { buttonClasses as css } from "../lib/styles/button";
 import { cva } from "class-variance-authority";
 
 /**
@@ -16,35 +17,22 @@ import { cva } from "class-variance-authority";
  * still on hover. Only a deliberate press scales the control.
  */
 export const buttonVariants = cva(
-  [
-    "relative isolate inline-flex shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent font-medium leading-none outline-none",
-    "transition-[scale] duration-[var(--eld-motion-settle)] ease-[var(--eld-motion-ease-out)] motion-safe:active:scale-[0.98] active:duration-[var(--eld-motion-press)] motion-reduce:transition-none",
-    "before:pointer-events-none before:absolute before:-inset-px before:-z-10 before:rounded-[inherit] before:border before:border-transparent before:opacity-0 before:content-['']",
-    "before:transition-opacity before:duration-[var(--eld-motion-hover)] before:ease-[var(--eld-motion-ease-out)] hover:before:opacity-100 active:before:opacity-100 active:before:duration-[var(--eld-motion-press)] motion-reduce:before:transition-none",
-    "focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    "disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none disabled:before:opacity-0",
-    "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-  ],
+  css.base,
   {
     variants: {
       variant: {
-        primary:
-          "[background:var(--button-primary-background)_border-box_padding-box,var(--button-border-background)_border-box] text-primary-foreground shadow-[var(--button-shadow)] before:[background:var(--button-primary-hover-background)_border-box_padding-box,var(--button-border-hover-background)_border-box] before:shadow-[var(--button-shadow-hover)] supports-[background-clip:border-area]:[background-clip:padding-box,border-area] supports-[background-clip:border-area]:before:[background-clip:padding-box,border-area]",
-        gradient:
-          "text-primary-foreground [background:var(--eld-gradient-brand)_border-box_padding-box,var(--button-border-background)_border-box] shadow-[var(--button-shadow)] before:[background:var(--eld-gradient-hover)_border-box_padding-box,var(--button-border-hover-background)_border-box] before:shadow-[var(--button-shadow-hover)] supports-[background-clip:border-area]:[background-clip:padding-box,border-area] supports-[background-clip:border-area]:before:[background-clip:padding-box,border-area]",
-        outline:
-          "border-foreground/40 bg-card text-foreground before:border-primary-emphasis/70 before:bg-primary-soft",
-        ghost:
-          "bg-transparent text-muted-foreground before:bg-primary-soft",
-        changelog:
-          "border-primary-emphasis/35 [background:var(--button-accent-background)] text-primary-emphasis before:border-primary-emphasis/60 before:bg-primary-soft before:shadow-xs",
+        primary: css.variantPrimary,
+        gradient: css.variantGradient,
+        outline: css.variantOutline,
+        ghost: css.variantGhost,
+        changelog: css.variantChangelog,
       },
       size: {
-        sm: "h-8 px-3 text-xs",
-        md: "h-9 px-4 text-sm",
-        lg: "h-11 gap-2.5 px-5 text-sm",
-        icon: "h-9 w-9 p-0",
-        "icon-sm": "h-8 w-8 p-0",
+        sm: css.sizeSm,
+        md: css.sizeMd,
+        lg: css.sizeLg,
+        icon: css.sizeIcon,
+        "icon-sm": css.sizeIconSm,
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

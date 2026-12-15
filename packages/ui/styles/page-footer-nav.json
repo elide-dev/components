@@ -1,0 +1,7 @@
+{
+  "root": "flex items-stretch justify-between gap-4",
+  "label": "flex items-center gap-1.5 text-xs text-muted-foreground",
+  "arrow": "h-3.5 w-3.5 rtl:rotate-180",
+  "title": "text-sm font-medium text-foreground",
+  "spacer": "flex-1"
+}

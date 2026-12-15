@@ -1,3 +1,4 @@
+import { trendDetailClasses as css } from "../lib/styles/trend-detail";
 import { scaleLinear } from "d3-scale";
 import { ArrowUpRight, ChevronDown, Clock3, Table2 } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
@@ -37,7 +38,7 @@ export interface TrendDetailProps {
   className?: string;
 }
 
-const linkStyle = "inline-flex items-center gap-1 font-medium underline decoration-muted-foreground/60 underline-offset-4 hover:decoration-current";
+const linkStyle = css.linkStyle;
 
 /** Scrubbing changes only the preview. Follow a real run link to commit navigation. */
 export function TrendDetail({
@@ -66,9 +67,9 @@ export function TrendDetail({
     Number.isFinite(new Date(sample.at).getTime()) ? date.format(sample.at) : labels.missing;
   const value = (n: TrendSample["value"]) => measured(n) ? `${number.format(n)} ${unit}` : labels.missing;
   const reading = (sample: TrendSample) => (
-    <span className="inline-flex flex-wrap items-center gap-2">
+    <span className={css.label}>
       <bdi>{value(sample.value)}</bdi>
-      {sample.stale && <span className="inline-flex items-center gap-1 text-xs font-medium text-warning-emphasis">
+      {sample.stale && <span className={css.labelInlineFlexItemsCenter}>
         <Clock3 size={13} aria-hidden />{labels.stale}
       </span>}
     </span>
@@ -83,7 +84,7 @@ export function TrendDetail({
   const path = linePath(values, x, y);
 
   return (
-    <details open={defaultExpanded} className={cn("group/trend min-w-0 rounded-xl border border-border bg-card text-sm tabular-nums", className)}
+    <details open={defaultExpanded} className={cn(css.details, className)}
       onKeyDown={event => {
         if (event.key === "Escape" && !event.defaultPrevented && event.currentTarget.open) {
           event.preventDefault();
@@ -93,61 +94,61 @@ export function TrendDetail({
       onToggle={event => {
         if (event.target === event.currentTarget && !event.currentTarget.open) summary.current?.focus();
       }}>
-      <summary ref={summary} className="flex cursor-pointer list-none flex-wrap items-center gap-3 rounded-xl px-4 py-3 [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 grow font-semibold wrap-anywhere">{label}</span>
-        {latest && <span className="font-mono group-open/trend:hidden">{reading(selectedId === undefined ? latest : active)}</span>}
+      <summary ref={summary} className={css.summary}>
+        <span className={css.labelMinW0Grow}>{label}</span>
+        {latest && <span className={css.collapsedValue}>{reading(selectedId === undefined ? latest : active)}</span>}
         <Sparkline values={values} label={description} reference={reference}
-          className="h-auto w-24 text-[var(--chart-primary)] group-open/trend:hidden" />
-        {measured(reference) && <span className="hidden items-center gap-2 text-xs text-muted-foreground group-open/trend:inline-flex">
-          <span aria-hidden className="w-5 border-t border-dashed border-muted-foreground" />{labels.reference} <bdi>{value(reference)}</bdi>
+          className={css.sparkline} />
+        {measured(reference) && <span className={css.labelHiddenItemsCenter}>
+          <span aria-hidden className={css.labelW5BorderT} />{labels.reference} <bdi>{value(reference)}</bdi>
         </span>}
-        <ChevronDown aria-hidden size={16} className="group-open/trend:rotate-180" />
+        <ChevronDown aria-hidden size={16} className={css.chevronDown} />
       </summary>
-      {!active ? <p className="px-4 pb-4 text-muted-foreground">{labels.empty}</p> : (
+      {!active ? <p className={css.description}>{labels.empty}</p> : (
         <>
-          <div className="mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-            <div className="min-w-0 wrap-anywhere">
-              <div className="flex flex-wrap items-baseline gap-x-3">
-                <strong className="font-display text-2xl tracking-tight">{reading(active)}</strong>
-                <bdi className="font-mono text-sm">{active.label}</bdi>
+          <div className={css.layout}>
+            <div className={css.layoutMinW0WrapAnywhere}>
+              <div className={css.layoutFlexFlexWrap}>
+                <strong className={css.title}>{reading(active)}</strong>
+                <bdi className={css.bdi}>{active.label}</bdi>
               </div>
-              <div className="mt-1 text-xs text-muted-foreground">{timestamp(active)}</div>
+              <div className={css.layoutMt1TextXs}>{timestamp(active)}</div>
             </div>
             {active.href && <a ref={runLink} className={linkStyle} href={active.href}>
               {labels.open}<ArrowUpRight size={15} aria-hidden />
             </a>}
           </div>
-          <div dir="ltr" className="relative mt-6 me-7 mb-10 ms-14 h-40 rounded-sm text-xs text-muted-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-8 has-[:focus-visible]:outline-foreground">
+          <div dir="ltr" className={css.layoutRelativeMt6}>
             <div aria-hidden>
               {domain && y.ticks(4).map(tick => (
-                <div key={tick} className="absolute w-full border-t border-border" style={{ top: `${y(tick)}%` }}>
-                  <span className="absolute end-full me-3 w-10 -translate-y-1/2 truncate text-end">{number.format(tick)}</span>
+                <div key={tick} className={css.layoutAbsoluteWFull} style={{ top: `${y(tick)}%` }}>
+                  <span className={css.labelAbsoluteEndFull}>{number.format(tick)}</span>
                 </div>
               ))}
-              {measured(reference) && <div className="absolute w-full border-t border-dashed border-muted-foreground"
+              {measured(reference) && <div className={css.layoutAbsoluteWFull2}
                 style={{ top: `${y(reference)}%` }} />}
-              <svg className="absolute inset-0 size-full overflow-visible text-[var(--chart-primary)]" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <svg className={css.svg} viewBox="0 0 100 100" preserveAspectRatio="none">
                 {path && <path d={path} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" fill="none" />}
               </svg>
-              <div className="absolute h-full border-s border-foreground" style={{ left: `${x(index)}%` }} />
+              <div className={css.layoutAbsoluteHFull} style={{ left: `${x(index)}%` }} />
               {samples.map((sample, i) => measured(sample.value) ? (
                 <span key={sample.id}
-                  className={cn("absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-card",
-                    sample.stale ? "border-warning-emphasis" : "border-[var(--chart-primary)]",
-                    index === i && "size-2.5 ring-2 ring-foreground ring-offset-2 ring-offset-card")}
+                  className={cn(css.labelAbsoluteSize2,
+                    sample.stale ? css.borderWarningEmphasis : css.labelBorderVarChartPrimary,
+                    index === i ? css.labelSize25Ring2 : css.pointSize)}
                   style={{ left: `${x(i)}%`, top: `${y(sample.value)}%` }} />
               ) : (
-                <span key={sample.id} className="absolute h-full -translate-x-1/2 border-x border-dashed border-muted-foreground/50"
+                <span key={sample.id} className={css.labelAbsoluteHFull}
                   style={{ left: `${x(i)}%`, width: `${Math.min(4, 75 / samples.length)}%` }} />
               ))}
-              <div className="absolute inset-x-0 top-full mt-3 flex justify-between gap-2 font-mono">
-                <bdi className="truncate">{samples[0].label}</bdi>
-                {samples.length > 1 && <bdi className="truncate">{latest?.label}</bdi>}
+              <div className={css.layoutAbsoluteInsetX0}>
+                <bdi className={css.truncate}>{samples[0].label}</bdi>
+                {samples.length > 1 && <bdi className={css.truncate}>{latest?.label}</bdi>}
               </div>
             </div>
             <input type="range" min={0} max={samples.length - 1} value={index}
               aria-label={label} aria-valuetext={[active.label, timestamp(active), value(active.value), active.stale && labels.stale].filter(Boolean).join(" · ")}
-              className="absolute -inset-x-2 -inset-y-2 h-[calc(100%+1rem)] w-[calc(100%+1rem)] cursor-crosshair opacity-0"
+              className={css.input}
               onChange={event => select(samples[event.currentTarget.valueAsNumber].id)}
               onKeyDown={event => {
                 if (event.key === "Enter" && runLink.current) {
@@ -167,32 +168,32 @@ export function TrendDetail({
                 select(samples[Math.max(0, Math.min(next, samples.length - 1))].id);
               }} />
           </div>
-          {actions && <div className="px-4 pb-3">{actions(active)}</div>}
-          <details className="group/rows border-t border-border">
-            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3 text-xs font-medium [&::-webkit-details-marker]:hidden">
+          {actions && <div className={css.layoutPx4Pb3}>{actions(active)}</div>}
+          <details className={css.detailsGroupRowsBorderT}>
+            <summary className={css.summaryFlexCursorPointer}>
               <Table2 size={15} aria-hidden />{labels.history}
-              <span className="text-muted-foreground">{number.format(samples.length)}</span>
-              <ChevronDown size={14} aria-hidden className="ms-auto group-open/rows:rotate-180" />
+              <span className={css.textMutedForeground}>{number.format(samples.length)}</span>
+              <ChevronDown size={14} aria-hidden className={css.rowsChevron} />
             </summary>
-            <table className="w-full table-fixed text-start text-xs wrap-anywhere" aria-label={label}>
-              <thead className="bg-muted text-muted-foreground">
+            <table className={css.table} aria-label={label}>
+              <thead className={css.thead}>
                 <tr>
-                  <th scope="col" className="w-1/4 py-2 ps-4 text-start font-medium">{labels.run}</th>
-                  <th scope="col" className="text-start font-medium">{labels.time}</th>
-                  <th scope="col" className="w-1/4 pe-4 text-end font-medium">{label}</th>
+                  <th scope="col" className={css.th}>{labels.run}</th>
+                  <th scope="col" className={css.thTextStartFontMedium}>{labels.time}</th>
+                  <th scope="col" className={css.thW14Pe4}>{label}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className={css.tbody}>
                 {samples.map(sample => (
                   <tr key={sample.id} aria-current={sample.id === active.id ? "true" : undefined}
-                    className="aria-current:bg-muted/50 aria-current:font-medium">
-                    <th scope="row" className="py-2 ps-4 text-start font-mono font-medium">
+                    className={css.tr}>
+                    <th scope="row" className={css.thPy2Ps4}>
                       {sample.href ? <a className={linkStyle} href={sample.href}>{sample.label}</a> : onSelect ? (
                         <button type="button" className={linkStyle} onClick={() => select(sample.id)}>{sample.label}</button>
                       ) : sample.label}
                     </th>
-                    <td className="pe-1 text-muted-foreground">{timestamp(sample)}</td>
-                    <td className="pe-4 text-end">{reading(sample)}</td>
+                    <td className={css.td}>{timestamp(sample)}</td>
+                    <td className={css.tdPe4TextEnd}>{reading(sample)}</td>
                   </tr>
                 ))}
               </tbody>

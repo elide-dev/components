@@ -1,3 +1,4 @@
+import { tableOfContentsClasses as css } from "../lib/styles/table-of-contents";
 import { navigationClasses as styles } from "../lib/navigation-styles";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
@@ -144,10 +145,10 @@ export function TableOfContents({
       ref={nav}
       data-eld-landmark="table-of-contents"
       aria-label={landmarks.tableOfContents.navLabel}
-      className={cn("flex flex-col gap-[11px]", rail && "gap-0", className)}
+      className={cn(css.root, rail ? css.rail : css.spacing, className)}
       {...props}
     >
-      <div className={cn("font-mono text-[11px] font-semibold tracking-normal text-subtle-foreground", rail && "mb-3 font-sans text-sm text-foreground")}>
+      <div className={cn(css.title, rail ? css.railTitle : css.titleFont)}>
         {title ?? m.tableOfContents.title}
       </div>
       {items.map((item) => {
@@ -164,7 +165,7 @@ export function TableOfContents({
           >
             {item.label}
             {variant === "release" && item.date && (
-              <time className="ms-2 font-mono text-xs sm:ms-0 sm:block" dateTime={item.date.dateTime}>
+              <time className={css.time} dateTime={item.date.dateTime}>
                 {item.date.label}
               </time>
             )}

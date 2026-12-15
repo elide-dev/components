@@ -11,6 +11,7 @@
  * expression, locally and on the service. Every settled search dispatches an `apidocs:search` event on the document
  * with counts and timings (never the query's text), for an app's analytics.
  */
+import { css } from "../styles/classes";
 import { navigate } from "astro:transitions/client";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { isShortcut, siteRoot } from "../client/behaviors";
@@ -258,8 +259,8 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
   const here = hosted?.scopes.find(s => s.id === hosted.scope);
   const placeholder = regex ? "Regular expression" : api ? "Search types and members" : "Search the guides";
   return (
-    <search class={regex ? "search search-regex" : "search"} data-search data-js-only ref={box}>
-      <label class="visually-hidden" for="apidocs-search">{api ? "Search the API" : "Search the guides"}</label>
+    <search class={regex ? `${css.search} ${css["search-regex"]}` : css.search} data-search data-js-only ref={box}>
+      <label class={css["visually-hidden"]} for="apidocs-search">{api ? "Search the API" : "Search the guides"}</label>
       <input ref={input} id="apidocs-search" type="search" placeholder={placeholder} autocomplete="off" spellcheck={false}
         role="combobox" list={undefined} aria-expanded={open ? "true" : "false"} aria-controls="apidocs-results" aria-autocomplete="list"
         aria-activedescendant={open && items.length ? `apidocs-result-${active}` : undefined}
@@ -267,18 +268,18 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
         onFocus={() => void loadIndex(siteRoot())}
         onInput={event => void run((event.target as HTMLInputElement).value)}
         onKeyDown={onKeyDown} />
-      <button type="button" class="search-mode" aria-pressed={regex ? "true" : "false"} title={regex ? "Regular expression: on" : "Regular expression: off"}
+      <button type="button" class={css["search-mode"]} aria-pressed={regex ? "true" : "false"} title={regex ? "Regular expression: on" : "Regular expression: off"}
         aria-label="Search by regular expression" onClick={toggleRegex}>.*</button>
-      <kbd class="search-key" aria-hidden="true">/</kbd>
-      <div class="search-panel" hidden={!open}>
+      <kbd class={css["search-key"]} aria-hidden="true">/</kbd>
+      <div class={css["search-panel"]} hidden={!open}>
         {hosted && here && (
-          <div class="search-scopes" role="group" aria-label="Where to search">
+          <div class={css["search-scopes"]} role="group" aria-label="Where to search">
             <button type="button" aria-pressed={scope === hosted.scope ? "true" : "false"} onClick={() => choose(hosted.scope)}>{here.label}</button>
             <button type="button" aria-pressed={scope === "all" ? "true" : "false"} onClick={() => choose("all")}>All docs</button>
-            {pending && <span class="search-pending" role="status">Searching…</span>}
+            {pending && <span class={css["search-pending"]} role="status">Searching…</span>}
           </div>
         )}
-        <ul id="apidocs-results" class="search-results" role="listbox" aria-label="Search results">
+        <ul id="apidocs-results" class={css["search-results"]} role="listbox" aria-label="Search results">
           {open && <HostedResults items={items} active={active} query={query} pending={pending} regex={regex} here={here?.label} onPick={go} />}
         </ul>
       </div>
@@ -288,13 +289,13 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
 
 function HostedResults({ items, active, query, pending, regex, here, onPick }: { items: Item[]; active: number; query: string; pending: boolean; regex: boolean; here: string | undefined; onPick: (item: Item) => void }) {
   if (!items.length) {
-    return <li class="search-empty" role="presentation">{pending ? "Searching…" : regex ? `Nothing matches /${query}/.` : `Nothing matches “${query}”.`}</li>;
+    return <li class={css["search-empty"]} role="presentation">{pending ? "Searching…" : regex ? `Nothing matches /${query}/.` : `Nothing matches “${query}”.`}</li>;
   }
   const rows: preact.JSX.Element[] = [];
   let group: Item["group"] | undefined;
   items.forEach((item, i) => {
     if (item.group !== group && item.group === "elsewhere") {
-      rows.push(<li key={`g-${i}`} class="search-group" role="presentation">{here ? `Nothing in ${here}; found in other docs` : "Found in other docs"}</li>);
+      rows.push(<li key={`g-${i}`} class={css["search-group"]} role="presentation">{here ? `Nothing in ${here}; found in other docs` : "Found in other docs"}</li>);
     }
     group = item.group;
     rows.push(
@@ -304,9 +305,9 @@ function HostedResults({ items, active, query, pending, regex, here, onPick }: {
           event.preventDefault();
           onPick(item);
         }}>
-          <span class="result-label">{regex ? item.label : <Highlight text={item.label} query={query} />}</span>
-          <span class="result-kind">{item.kind}</span>
-          {(item.context || item.summary || item.match) && <span class="result-context">{[item.context, item.match ?? item.summary].filter(Boolean).join(": ")}</span>}
+          <span class={css["result-label"]}>{regex ? item.label : <Highlight text={item.label} query={query} />}</span>
+          <span class={css["result-kind"]}>{item.kind}</span>
+          {(item.context || item.summary || item.match) && <span class={css["result-context"]}>{[item.context, item.match ?? item.summary].filter(Boolean).join(": ")}</span>}
         </a>
       </li>,
     );

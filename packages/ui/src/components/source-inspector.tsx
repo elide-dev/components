@@ -1,3 +1,4 @@
+import { sourceInspectorClasses as css } from "../lib/styles/source-inspector";
 import { formatMessage } from "../i18n/format";
 import { ArrowLeft, ChevronLeft, ChevronRight, GitCommitHorizontal } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -42,7 +43,7 @@ export interface SourceInspectorProps {
   children?: ReactNode;
 }
 
-const control = "inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium enabled:hover:bg-muted disabled:cursor-default disabled:opacity-40";
+const control = css.control;
 
 function Excerpt({ source, id, onSelect }: {
   source: SourceInspection;
@@ -65,35 +66,35 @@ function Excerpt({ source, id, onSelect }: {
   const last = mark.end + 4;
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p aria-live="polite" className="flex min-w-0 items-center gap-2 text-sm font-medium wrap-anywhere">
-          <bdi className={cn("shrink-0 rounded px-2 py-1 font-mono text-xs",
-            mark.severity === "error" || (!mark.severity && line?.hits === 0) ? "bg-danger-soft text-danger-emphasis" :
-            mark.severity === "warning" || partial ? "bg-warning-soft text-warning-emphasis" :
-            line && line.hits > 0 ? "bg-success-soft text-success-emphasis" : "bg-muted")}>
+      <div className={css.excerptLayout}>
+        <p aria-live="polite" className={css.excerptDescription}>
+          <bdi className={cn(css.bdi,
+            mark.severity === "error" || (!mark.severity && line?.hits === 0) ? css.danger :
+            mark.severity === "warning" || partial ? css.warning :
+            line && line.hits > 0 ? css.success : css.bgMuted)}>
             {formatMessage(m.codeBlock.line, { n: mark.start === mark.end ? mark.start : `${mark.start}–${mark.end}` })}
           </bdi>
           {mark.label}
         </p>
         {marks.length > 1 && (
-          <div className="ms-auto flex items-center gap-1 rounded-lg border border-border">
+          <div className={css.excerptLayoutMsAutoFlex}>
             <button type="button" className={control} disabled={index === 0}
               onClick={() => onSelect(marks[index - 1].id)}>
-              <ChevronLeft size={16} aria-hidden className="rtl:rotate-180" />
-              <span className="sr-only">{m.pageFooterNav.previous}</span>
+              <ChevronLeft size={16} aria-hidden className={css.chevronLeft} />
+              <span className={css.srOnly}>{m.pageFooterNav.previous}</span>
             </button>
-            <span className="font-mono text-xs tabular-nums">{index + 1} / {marks.length}</span>
+            <span className={css.excerptLabel}>{index + 1} / {marks.length}</span>
             <button type="button" className={control} disabled={index === marks.length - 1}
               onClick={() => onSelect(marks[index + 1].id)}>
-              <ChevronRight size={16} aria-hidden className="rtl:rotate-180" />
-              <span className="sr-only">{m.pageFooterNav.next}</span>
+              <ChevronRight size={16} aria-hidden className={css.chevronLeft} />
+              <span className={css.srOnly}>{m.pageFooterNav.next}</span>
             </button>
           </div>
         )}
       </div>
       <CodeBlock id={id} chrome="none" statusBar={false} filename={path} lang={lang} lineLinks lineNumbers notations={false}
         code={lines.slice(first - startLine, last - startLine + 1).join("\n")} startLine={first}
-        insights={insights} wrap className="[&_.eld-line[data-share]_.eld-content]:pe-16"
+        insights={insights} wrap className={css.codeBlock}
         decorations={[{ line: mark, kind: mark.severity ?? "highlight", label: mark.label }]} />
     </>
   );
@@ -122,27 +123,27 @@ export function SourceInspector({ inspection, onSelect, onBack, backLabel, split
   }, [open]);
 
   return (
-    <div className={cn("min-w-0", split && open && "@xl:grid @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @xl:gap-4")}>
-      <div ref={report} hidden={open && !split} className={split && open ? "hidden @xl:block" : undefined} tabIndex={-1} onClickCapture={event => {
+    <div className={cn(css.minW0, split && open && css.layout)}>
+      <div ref={report} hidden={open && !split} className={split && open ? css.layoutHiddenXlBlock : undefined} tabIndex={-1} onClickCapture={event => {
         const target = (event.target as Element).closest<HTMLElement>("button,a,[tabindex]") ?? event.currentTarget;
         position.current = { target, x: window.scrollX, y: window.scrollY };
       }}>
         {children}
       </div>
       {inspection && (
-        <div className="grid min-w-0 grid-cols-1 gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border pb-3">
-            <button type="button" ref={back} className={cn(control, "px-2")} onClick={onBack}>
-              <ArrowLeft size={15} aria-hidden className="rtl:rotate-180" />
+        <div className={css.layoutGridMinW0}>
+          <div className={css.layoutFlexFlexWrap}>
+            <button type="button" ref={back} className={cn(control, css.px2)} onClick={onBack}>
+              <ArrowLeft size={15} aria-hidden className={css.chevronLeft} />
               {backLabel ?? m.common.close}
             </button>
             {inspection.revision && (
-              <span className="flex min-w-0 items-center gap-2 font-mono text-xs wrap-anywhere text-muted-foreground">
-                <GitCommitHorizontal size={16} aria-hidden className="shrink-0" />
+              <span className={css.label}>
+                <GitCommitHorizontal size={16} aria-hidden className={css.shrink0} />
                 <bdi>{inspection.revision}</bdi>
               </span>
             )}
-            <div className="w-full text-sm wrap-anywhere text-muted-foreground">{inspection.origin}</div>
+            <div className={css.layoutWFullTextSm}>{inspection.origin}</div>
           </div>
           <Excerpt source={inspection} id={id ?? `source-${instance}`} onSelect={onSelect} />
         </div>

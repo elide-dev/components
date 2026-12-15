@@ -1,0 +1,23 @@
+{
+  "unreported": "border border-dashed border-border text-muted-foreground",
+  "passed": "bg-success-soft text-success-emphasis",
+  "failed": "bg-danger-soft text-danger-emphasis",
+  "errored": "bg-warning-soft text-warning-emphasis",
+  "skipped": "bg-muted text-muted-foreground",
+  "outcomeBadgeLabel": "rounded px-2 py-1 text-xs font-medium",
+  "control": "cursor-pointer rounded-md border border-border px-2.5 py-1.5 hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-muted disabled:cursor-default disabled:opacity-50",
+  "layout": "grid min-w-0 gap-4 text-xs tabular-nums",
+  "layoutFlexFlexWrap": "flex flex-wrap gap-2",
+  "label": "me-1 inline-block w-4 rounded-sm font-bold",
+  "action": "justify-self-start wrap-anywhere",
+  "layoutFlexFlexWrap2": "flex flex-wrap items-center justify-between gap-2",
+  "layoutFlexFlexWrap3": "flex flex-wrap gap-1",
+  "actionSize6CursorPointer": "size-6 cursor-pointer rounded-sm font-bold hover:outline aria-pressed:ring-2 aria-pressed:ring-foreground",
+  "list": "divide-y divide-border",
+  "layoutRoundedSmBgMuted": "rounded-sm bg-muted px-3 py-2.5 text-start text-sm font-semibold wrap-anywhere",
+  "actionFlexWFull": "flex w-full cursor-pointer flex-wrap items-center gap-2 rounded-sm p-2 text-start hover:inset-ring hover:inset-ring-border aria-pressed:inset-ring aria-pressed:inset-ring-foreground",
+  "bdi": "min-w-0 flex-1 basis-32 wrap-anywhere",
+  "bdiFontMonoTextXs": "font-mono text-xs",
+  "textSm": "text-sm",
+  "bdiMsAutoFontMono": "ms-auto font-mono wrap-anywhere text-muted-foreground"
+}

@@ -1,3 +1,4 @@
+import { parts } from './styles.js';
 import { search, type Entry } from '@elide-dev/code-core/doclet-search';
 import { nothing } from 'lit';
 import type { DocsCatalogSearchProps } from '@elide-dev/code-core/doclet';
@@ -86,7 +87,7 @@ export class DocsCatalogSearchElement extends DocletElement {
 
   content() {
     const label = this.label || 'Search';
-    return html`<div role="search"><input part="input" type="search" role="combobox" aria-label=${label}
+    return html`<div role="search"><input part=${parts.input} type="search" role="combobox" aria-label=${label}
       placeholder=${this.placeholder || label} autocomplete="off" aria-autocomplete="list"
       aria-controls="results" aria-expanded=${String(!!this.query)}
       aria-activedescendant=${this.results.length ? 'row-' + this.cursor : nothing}
@@ -94,7 +95,7 @@ export class DocsCatalogSearchElement extends DocletElement {
       @focus=${(e: FocusEvent) => this.filter((e.target as HTMLInputElement).value)}
       @blur=${() => { this.previous = undefined; this.filter(''); }}
       @keydown=${this.key}>
-      <div id="results" part="results" role="listbox" aria-label=${label} ?hidden=${!this.query}>
+      <div id="results" part=${parts.results} role="listbox" aria-label=${label} ?hidden=${!this.query}>
         ${this.results.map(([name, kind, href, owner, summary, details], i) =>
           html`<a href=${url(href)} role="option" tabindex="-1" id=${'row-' + i}
             aria-selected=${String(i === this.cursor)}

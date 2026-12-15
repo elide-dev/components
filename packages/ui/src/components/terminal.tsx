@@ -1,3 +1,4 @@
+import { terminalClasses as css } from "../lib/styles/terminal";
 import * as React from "react";
 import { linkify, type CodeLine } from "../lib/code-model";
 import { tokenizeShell, type ShellTokenizeOptions } from "../lib/shell-tokens";
@@ -203,7 +204,7 @@ function TerminalBody({
   return (
     <pre
       dir="ltr"
-      className={cn("eld-code-body", custom && "px-4")}
+      className={cn(css.codeBody, custom && css.px4)}
       tabIndex={scrollable ? 0 : undefined}
       role={scrollable ? "group" : undefined}
       aria-label={scrollable ? label : undefined}
@@ -249,7 +250,7 @@ export function Terminal({
     (_line: CodeLine, index: number) => {
       const command = perCommand?.get(index);
       return command ? (
-        <CopyButton value={command} label="" copyLabel={m.terminal.copyCommand} className="eld-row-action px-1 py-0.5" />
+        <CopyButton value={command} label="" copyLabel={m.terminal.copyCommand} className={css.rowAction} />
       ) : null;
     },
     [perCommand, m.terminal.copyCommand],

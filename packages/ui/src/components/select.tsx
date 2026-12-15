@@ -1,3 +1,4 @@
+import { selectClasses as css } from "../lib/styles/select";
 import { IslandContext } from "./island-context";
 import { useLocale } from "../i18n/locale-context";
 import * as React from "react"
@@ -12,7 +13,7 @@ function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
     <SelectPrimitive.Group
       data-slot="select-group"
-      className={mergeClassName("scroll-my-1 p-1", className)}
+      className={mergeClassName(css.group, className)}
       {...props}
     />
   )
@@ -22,7 +23,7 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
-      className={mergeClassName("flex flex-1 items-center gap-1.5 overflow-hidden text-start", className)}
+      className={mergeClassName(css.value, className)}
       {...props}
     />
   )
@@ -41,7 +42,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={mergeClassName(
-        "flex w-fit items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent py-2 pe-2 ps-2.5 text-sm whitespace-nowrap transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none outline-none select-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        css.trigger,
         className
       )}
       {...props}
@@ -49,7 +50,7 @@ function SelectTrigger({
       {children}
       <SelectPrimitive.Icon
         render={
-          <ChevronDownIcon className="size-4 text-muted-foreground" />
+          <ChevronDownIcon className={css.chevronDownIcon} />
         }
       />
     </SelectPrimitive.Trigger>
@@ -79,14 +80,14 @@ function SelectContent({
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-50"
+        className={css.positioner}
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
           lang={language} dir={direction}
           data-eld-motion="popup"
           data-align-trigger={alignItemWithTrigger}
-          className={mergeClassName("relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10", className )}
+          className={mergeClassName(css.content, className )}
           {...props}
         >
           <SelectScrollUpButton />
@@ -105,7 +106,7 @@ function SelectLabel({
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
-      className={mergeClassName("px-1.5 py-1 text-xs text-muted-foreground", className)}
+      className={mergeClassName(css.label, className)}
       {...props}
     />
   )
@@ -113,7 +114,7 @@ function SelectLabel({
 
 // A single element can read each option's selection through Base UI context.
 const indicator = (
-  <SelectPrimitive.ItemIndicator className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
+  <SelectPrimitive.ItemIndicator className={css.itemIndicator}>
     <CheckIcon />
   </SelectPrimitive.ItemIndicator>
 )
@@ -136,12 +137,12 @@ const SelectOption = React.memo(function SelectOption({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={mergeClassName(
-        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pe-8 ps-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        css.item,
         className
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
+      <SelectPrimitive.ItemText className={css.itemText}>
         {children}
       </SelectPrimitive.ItemText>
       {indicator}
@@ -156,13 +157,13 @@ function SelectSeparator({
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={mergeClassName("pointer-events-none -mx-1 my-1 h-px bg-border", className)}
+      className={mergeClassName(css.separator, className)}
       {...props}
     />
   )
 }
 
-const scrollArrow = "z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4"
+const scrollArrow = css.scrollArrow
 
 function SelectScrollUpButton({
   className,
@@ -171,10 +172,10 @@ function SelectScrollUpButton({
   return (
     <SelectPrimitive.ScrollUpArrow
       data-slot="select-scroll-up-button"
-      className={mergeClassName("top-0 " + scrollArrow, className)}
+      className={mergeClassName(css.top0 + " " + scrollArrow, className)}
       {...props}
     >
-      <ChevronDownIcon className="rotate-180" />
+      <ChevronDownIcon className={css.rotate180} />
     </SelectPrimitive.ScrollUpArrow>
   )
 }
@@ -186,7 +187,7 @@ function SelectScrollDownButton({
   return (
     <SelectPrimitive.ScrollDownArrow
       data-slot="select-scroll-down-button"
-      className={mergeClassName("bottom-0 " + scrollArrow, className)}
+      className={mergeClassName(css.bottom0 + " " + scrollArrow, className)}
       {...props}
     >
       <ChevronDownIcon />

@@ -1,3 +1,4 @@
+import { codeBlockClasses as css } from "../lib/styles/code-block";
 import * as React from "react";
 import type { CodeInsights, CodeLine, InlineDecoration, LineDecoration, LineRange } from "../lib/code-model";
 import { parseLineRanges, parseNotations } from "../lib/notations";
@@ -149,7 +150,7 @@ function CodeInput({ code, label, onCodeChange, onRun }: CodeInputProps) {
   }
   return (
     <textarea
-      className="eld-code-input"
+      className={css.codeInput}
       value={code}
       aria-label={label}
       spellCheck={false}
@@ -310,7 +311,7 @@ function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLin
       <pre
         id={preId}
         dir="ltr"
-        className={cn("eld-code-body", children ? "px-4" : undefined, collapsed && "eld-collapsed")}
+        className={cn(css.codeBody, children ? css.px4 : undefined, collapsed && css.collapsed)}
         style={collapsed ? ({ "--eld-visible-lines": maxLines } as React.CSSProperties) : undefined}
         tabIndex={scrollable ? 0 : undefined}
         role={scrollable ? "group" : undefined}
@@ -341,7 +342,7 @@ function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLin
       {collapsible ? (
         <button
           type="button"
-          className="eld-code-expand"
+          className={css.codeExpand}
           aria-expanded={expanded}
           aria-controls={preId}
           onClick={() => setExpanded((value) => !value)}
@@ -360,7 +361,7 @@ function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLin
         </div>
       ) : null}
       {annotations?.length ? (
-        <ol className="eld-annotations">
+        <ol className={css.annotations}>
           {keyed(annotations, (annotation) => `line-${annotation.line}`).map(({ item, key }, i) => (
             // Pointing at a note (or focusing something inside it) highlights its line.
             <li
@@ -479,9 +480,9 @@ function blockId(lineLinks: CodeBlockProps["lineLinks"], filename: string | unde
 function CodeFigure({ caption, className, children }: { caption?: React.ReactNode; className?: string; children: React.ReactElement }) {
   if (!caption) return children;
   return (
-    <figure className={cn("eld-code-figure", className)}>
+    <figure className={cn(css.codeFigure, className)}>
       {children}
-      <figcaption className="eld-code-caption">{caption}</figcaption>
+      <figcaption className={css.codeCaption}>{caption}</figcaption>
     </figure>
   );
 }
@@ -499,7 +500,7 @@ function FileTabs({ files, active, id, label, onSelect }: { files: PreparedFile[
     ref.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   }
   return (
-    <div ref={ref} role="tablist" aria-label={label} className="eld-file-tabs">
+    <div ref={ref} role="tablist" aria-label={label} className={css.fileTabs}>
       {keyed(files, (file) => file.name ?? "file").map(({ item: file, key }, index) => (
         <button
           key={key}
@@ -511,7 +512,7 @@ function FileTabs({ files, active, id, label, onSelect }: { files: PreparedFile[
           tabIndex={index === active ? 0 : -1}
           onClick={() => onSelect(index)}
           onKeyDown={(event) => onKeyDown(event, index)}
-          className="eld-file-tab"
+          className={css.fileTab}
         >
           <bdi dir="ltr">{file.name}</bdi>
         </button>
@@ -524,14 +525,14 @@ function FileTabs({ files, active, id, label, onSelect }: { files: PreparedFile[
 function StatusBar({ file }: { file: PreparedFile }) {
   const m = useCodeMessages().codeBlock;
   return (
-    <div data-slot="code-block-status" className="flex min-h-[1.875rem] flex-wrap items-center border-t font-mono text-[0.6875rem] font-semibold" style={codeSurfaceElevStyle}>
+    <div data-slot="code-block-status" className={css.status} style={codeSurfaceElevStyle}>
       {file.name ? (
-        <span className="whitespace-nowrap px-3 py-1 tracking-wide text-[var(--code-syntax-line-number)]">
+        <span className={css.statusBarLabel}>
           <bdi dir="ltr">{file.name}</bdi>
         </span>
       ) : null}
-      <span className="flex-1" />
-      <span className="whitespace-nowrap px-3.5 py-1 tracking-wide text-[var(--code-syntax-line-number)]">
+      <span className={css.flex1} />
+      <span className={css.statusItem}>
         {`utf-8 · ${file.lang ?? m.text} · ${formatMessage(m.lines, { count: file.code.split("\n").length })}`}
       </span>
     </div>

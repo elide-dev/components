@@ -1,3 +1,4 @@
+import { testHistoryMatrixClasses as css } from "../lib/styles/test-history-matrix";
 import { useMemo, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
@@ -22,7 +23,7 @@ export interface TestHistoryMatrixProps {
   className?: string;
 }
 
-const control = "min-h-9 cursor-pointer rounded-md border border-border px-2 hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-muted disabled:opacity-50";
+const control = css.control;
 
 function usePage(length: number, size: number, label: string) {
   const { pageFooterNav: m } = useMessages();
@@ -32,7 +33,7 @@ function usePage(length: number, size: number, label: string) {
   const start = current * size;
   const end = Math.min(start + size, length);
   return { start, end, controls: last > 0 && (
-    <div className="flex items-center gap-2" role="group" aria-label={label}>
+    <div className={css.usePageLayout} role="group" aria-label={label}>
       <button type="button" className={control} disabled={!current} onClick={() => setPage(current - 1)}>{m.previous}</button>
       <span>{label} {start + 1}–{end} / {length}</span>
       <button type="button" className={control} disabled={current === last} onClick={() => setPage(current + 1)}>{m.next}</button>
@@ -60,24 +61,24 @@ export function TestHistoryMatrix({ runs, cases, labels, inspectorLabels, classN
 
   return (
     <FailureInspector observation={open && observation ? observation : null} onBack={() => setOpen(false)} labels={inspectorLabels}>
-      <div className={cn("@container grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere", className)}>
-        <div className="flex flex-wrap items-center gap-2">
+      <div className={cn(css.layout, className)}>
+        <div className={css.layoutFlexFlexWrap}>
           {(["outcome", "timing"] as const).map(mode =>
             <button type="button" key={mode} className={control} aria-pressed={timing === (mode === "timing")}
               onClick={() => setTiming(mode === "timing")}>{labels[mode]}</button>)}
-          <label className="ms-auto flex min-w-0 items-center gap-2">{benchmarkComparison.baseline}
-            <select className={cn(control, "min-w-0 bg-card")} value={baseline} onChange={event => setBaseline(event.target.value)}>
+          <label className={css.label}>{benchmarkComparison.baseline}
+            <select className={cn(control, css.select)} value={baseline} onChange={event => setBaseline(event.target.value)}>
               {runs.map(run => <option key={run.id} value={run.id}>{run.label}</option>)}
             </select>
           </label>
         </div>
-        <p className="text-muted-foreground">{labels.policy}</p>
+        <p className={css.textMutedForeground}>{labels.policy}</p>
         {colPage.controls}
-        <div className="sticky top-0 z-10 hidden items-center gap-1 bg-card py-2 text-center font-semibold @lg:grid" style={grid}>
-          <span className="text-start">{labels.cases}</span>
-          {columns.map(run => <bdi key={run.id}>{run.label}{baseline === run.id && <span className="block text-primary-emphasis">{benchmarkComparison.baseline}</span>}</bdi>)}
+        <div className={css.layoutStickyTop0} style={grid}>
+          <span className={css.textStart}>{labels.cases}</span>
+          {columns.map(run => <bdi key={run.id}>{run.label}{baseline === run.id && <span className={css.highlight}>{benchmarkComparison.baseline}</span>}</bdi>)}
         </div>
-        <ul aria-label={labels.cases} className="divide-y divide-border">
+        <ul aria-label={labels.cases} className={css.list}>
           {cases.slice(rowPage.start, rowPage.end).map(row => {
             const byRun = new Map(row.observations.filter(item => runIds.has(item.runId)).map(item => [item.runId, item]));
             let samples = 0, flakes = 0;
@@ -88,10 +89,10 @@ export function TestHistoryMatrix({ runs, cases, labels, inspectorLabels, classN
               if (outcome !== "passed" && item.retries?.some(retry => retry.outcome === "passed")) flakes++;
             }
             return (
-              <li key={row.id} className="grid items-stretch gap-1 py-2 @max-lg:!grid-cols-1" style={grid}>
-                <div className="self-center py-1">
-                  <bdi className="font-semibold">{row.label}</bdi>
-                  <p className="mt-1 text-muted-foreground">{labels.flake} {samples ? percent.format(flakes / samples) : "—"} ({flakes}/{samples})</p>
+              <li key={row.id} className={css.item} style={grid}>
+                <div className={css.layoutSelfCenterPy1}>
+                  <bdi className={css.fontSemibold}>{row.label}</bdi>
+                  <p className={css.description}>{labels.flake} {samples ? percent.format(flakes / samples) : "—"} ({flakes}/{samples})</p>
                 </div>
                 {columns.map(run => {
                   const item = byRun.get(run.id);
@@ -105,21 +106,21 @@ export function TestHistoryMatrix({ runs, cases, labels, inspectorLabels, classN
                     <button key={run.id} type="button" title={title} disabled={!item}
                       aria-pressed={selected === row && selection?.runId === run.id}
                       onClick={() => setSelection({ caseId: row.id, runId: run.id })}
-                      className={cn("flex min-h-10 cursor-pointer flex-wrap items-center justify-end gap-1 rounded-md border border-transparent p-1 hover:border-foreground disabled:cursor-default aria-pressed:border-foreground @lg:justify-center", isBase && "border-dashed border-border")}>
-                      <span className="sr-only">{row.label} · </span>
-                      <bdi className="me-auto @lg:sr-only">{run.label}{isBase && " · " + benchmarkComparison.baseline}</bdi>
-                      {!original ? labels.absent : timing ? <span className="font-mono">{time}</span> : <OutcomeBadge outcome={original} />}
-                      {timing && original && <span className="sr-only">{testGrid[original]}</span>}
-                      {retry && <span>↻ {item?.retries?.length}<span className="sr-only"> {retry.label} {testGrid[retry.outcome]}</span></span>}
+                      className={cn(css.action, isBase ? css.emptyAction : css.normalBorder)}>
+                      <span className={css.srOnly}>{row.label} · </span>
+                      <bdi className={css.bdi}>{run.label}{isBase && " · " + benchmarkComparison.baseline}</bdi>
+                      {!original ? labels.absent : timing ? <span className={css.fontMono}>{time}</span> : <OutcomeBadge outcome={original} />}
+                      {timing && original && <span className={css.srOnly}>{testGrid[original]}</span>}
+                      {retry && <span>↻ {item?.retries?.length}<span className={css.srOnly}> {retry.label} {testGrid[retry.outcome]}</span></span>}
                     </button>
                   );
                 })}
                 {row === selected && observation && (
-                  <div className="col-span-full flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2" aria-live="polite">
+                  <div className={css.layoutColSpanFullFlex} aria-live="polite">
                     <bdi>{observation.runLabel}</bdi>
                     <OutcomeBadge outcome={observation.result.outcome} />
                     {observation.retries?.map(retry => <span key={retry.id}>{retry.label} <OutcomeBadge outcome={retry.outcome} /></span>)}
-                    <button type="button" className={cn(control, "ms-auto bg-card")} onClick={() => setOpen(true)}>{labels.inspect}</button>
+                    <button type="button" className={cn(control, css.actionMsAutoBgCard)} onClick={() => setOpen(true)}>{labels.inspect}</button>
                   </div>
                 )}
               </li>

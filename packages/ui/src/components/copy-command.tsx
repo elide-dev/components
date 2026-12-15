@@ -1,3 +1,4 @@
+import { copyCommandClasses as css } from "../lib/styles/copy-command";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
 import { cn } from "../lib/utils";
@@ -20,27 +21,27 @@ export function CopyCommand({ command, prompt = "$", label = "", className, ...p
   const m = useMessages();
   return (
     <div
-      className={cn("flex items-center gap-2.5 rounded-xl border px-3.5 py-3", className)}
+      className={cn(css.layout, className)}
       style={{ background: "var(--code-background)", borderColor: "var(--code-border)" }}
       {...props}
     >
-      <div dir="ltr" className="flex min-w-0 flex-1 items-center gap-2.5">
+      <div dir="ltr" className={css.layoutFlexMinW0}>
         <span
           aria-hidden
-          className="font-mono text-[12.5px]"
+          className={css.label}
           style={{ color: "var(--eld-syntax-comment)" }}
         >
           {prompt}
         </span>
         <code
           dir="ltr"
-          className="flex-1 overflow-x-auto font-mono text-[12.5px] whitespace-nowrap"
+          className={css.code}
           style={{ color: "var(--eld-syntax-default)" }}
         >
           {command}
         </code>
       </div>
-      <CopyButton value={command} label={label} copyLabel={m.copyCommand.copy} copiedLabel={m.copyCommand.copied} className="shrink-0 border-[var(--code-border)]" />
+      <CopyButton value={command} label={label} copyLabel={m.copyCommand.copy} copiedLabel={m.copyCommand.copied} className={css.copyButton} />
     </div>
   );
 }

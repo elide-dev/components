@@ -1,3 +1,4 @@
+import { sparklineClasses as css } from "../lib/styles/sparkline";
 import { scaleLinear } from "d3-scale";
 import type { ComponentProps } from "react";
 import { areaPath, linePath, valueExtent } from "../lib/line-geometry";
@@ -27,15 +28,15 @@ export function Sparkline({ values, label, reference, variant = "line", classNam
 
   return (
     <svg viewBox="0 0 120 32" width={120} height={32}
-      className={cn("inline-block align-middle text-[var(--chart-primary)]", className)}
+      className={cn(css.svg, className)}
       {...props} role="img" aria-label={label}>
       <title>{label}</title>
       {fill && <path d={fill} fill="currentColor" fillOpacity={0.16} />}
       {variant !== "line" && low < 0 && high > 0 &&
-        <line x1={0} x2={120} y1={y(0)} y2={y(0)} className="stroke-muted-foreground" />}
+        <line x1={0} x2={120} y1={y(0)} y2={y(0)} className={css.strokeMutedForeground} />}
       {measured(reference) && (
         <line x1={0} x2={120} y1={y(reference)} y2={y(reference)}
-          className="stroke-muted-foreground" strokeDasharray="3 3" />
+          className={css.strokeMutedForeground} strokeDasharray="3 3" />
       )}
       {path && <path d={path} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />}
       {values.map((value, i) => {

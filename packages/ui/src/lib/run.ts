@@ -1,3 +1,4 @@
+import { runClasses as css } from "./styles/run";
 export type RunStatus = "passed" | "failed" | "blocked" | "missing";
 export type RunPhase = "queue" | "work" | "approval";
 export type RunLabels = Record<RunStatus | "blockedBy", string>;
@@ -30,8 +31,8 @@ export interface RunStep {
 }
 
 export const statusText = {
-  passed: "text-success-emphasis",
-  failed: "text-danger-emphasis",
-  blocked: "text-warning-emphasis",
-  missing: "text-muted-foreground",
+  passed: css.textSuccessEmphasis,
+  failed: css.textDangerEmphasis,
+  blocked: css.textWarningEmphasis,
+  missing: css.textMutedForeground,
 };

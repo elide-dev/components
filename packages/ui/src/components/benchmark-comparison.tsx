@@ -1,3 +1,4 @@
+import { benchmarkComparisonClasses as css } from "../lib/styles/benchmark-comparison";
 import { BarMark } from "../lib/bar-geometry";
 import { chartColor } from "../lib/chart";
 import { comparisonScale } from "../lib/comparison-scale";
@@ -45,32 +46,32 @@ export function BenchmarkComparison({
     if (!Number.isFinite(ratio)) return m.unavailable;
     const improved = (candidate > baseline) === (better === "higher");
     return (
-      <span className={improved ? "text-[var(--success-emphasis)]" : "text-[var(--danger-emphasis)]"}>
+      <span className={improved ? css.changeLabel : css.regression}>
         {formatMessage(improved ? m.improved : m.regressed, { percent: percent.format(ratio) })}
       </span>
     );
   }
 
   return (
-    <div className={cn("@container grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 gap-y-5", className)}>
+    <div className={cn(css.layout, className)}>
       {keyed(rows, row => row.label).map(({ item: row, key }) => (
-        <figure key={key} className="col-span-full grid grid-cols-subgrid items-center gap-y-2 text-xs">
-          <figcaption className="col-span-full flex flex-wrap justify-between gap-x-3 text-sm font-semibold">
-            <bdi className="wrap-anywhere">{row.label}</bdi>
+        <figure key={key} className={css.figure}>
+          <figcaption className={css.figcaption}>
+            <bdi className={css.wrapAnywhere}>{row.label}</bdi>
             <span>{change(row)}</span>
           </figcaption>
           {(["baseline", "candidate"] as const).map(series => {
             const value = row[series];
             const base = series === "baseline";
             return (
-              <div key={series} className="col-span-full grid grid-cols-subgrid items-center gap-y-1">
-                <bdi className="max-w-28 wrap-anywhere text-muted-foreground">
+              <div key={series} className={css.layoutColSpanFullGrid}>
+                <bdi className={css.bdi}>
                   {base ? baselineLabel ?? m.baseline : candidateLabel ?? m.candidate}
                 </bdi>
-                <div aria-hidden className="relative col-span-full row-start-2 h-2.5 rounded-sm bg-muted @sm:col-span-1 @sm:col-start-2 @sm:row-start-1">
+                <div aria-hidden className={css.layoutRelativeColSpanFull}>
                   <BarMark as="div" end={width(value)} color={chartColor(base ? "neutral" : "primary", 0)} />
                 </div>
-                <bdi className="col-start-3 text-end font-mono wrap-anywhere">
+                <bdi className={css.bdiColStart3TextEnd}>
                   {measured(value) ? `${number.format(value)} ${unit}` : "—"}
                 </bdi>
               </div>

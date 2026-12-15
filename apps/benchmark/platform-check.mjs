@@ -74,6 +74,7 @@ try {
       // Nested overlays retain focus and dismissal order across native/floating paths.
       await page.getByRole("button", { name: "Review settings", exact: true }).click();
       const dialog = page.getByRole("dialog", { name: "Review settings" }); await dialog.waitFor();
+      assert.equal(await dialog.locator('[data-slot="dialog-close"]').last().evaluate(el => getComputedStyle(el).position), "absolute");
       const footer = dialog.locator('[data-slot="dialog-footer"]');
       assert.equal(await footer.evaluate(el => getComputedStyle(el).flexDirection), "row");
       await dialog.evaluate(el => el.style.width = "280px"); await frame(page);

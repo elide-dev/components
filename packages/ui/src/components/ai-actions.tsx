@@ -1,3 +1,4 @@
+import { aiActionsClasses as css } from "../lib/styles/ai-actions";
 import * as React from "react";
 import { Check, ExternalLink, Sparkles } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -32,7 +33,7 @@ export interface AiActionsProps extends Omit<React.HTMLAttributes<HTMLDivElement
 }
 
 const itemClass =
-  "flex items-center gap-2 rounded-lg border border-border bg-muted px-2.5 py-2 text-start text-[12.5px] font-medium text-foreground no-underline transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none hover:bg-accent";
+  css.itemClass;
 
 export function AiActions({
   title,
@@ -46,11 +47,11 @@ export function AiActions({
 
   return (
     <div
-      className={cn("flex flex-col gap-2 rounded-xl border border-border bg-card p-3.5", className)}
+      className={cn(css.layout, className)}
       {...props}
     >
-      <div className="mb-0.5 flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-normal text-subtle-foreground">
-        <Sparkles aria-hidden className="h-[13px] w-[13px] text-[var(--primary-emphasis)]" />
+      <div className={css.layoutMb05Flex}>
+        <Sparkles aria-hidden className={css.sparkles} />
         {title ?? m.aiActions.title}
       </div>
 
@@ -61,9 +62,9 @@ export function AiActions({
           className={itemClass}
         >
           {copied ? (
-            <Check aria-hidden className="h-3.5 w-3.5 shrink-0" />
+            <Check aria-hidden className={css.check} />
           ) : (
-            <MarkdownIcon className="h-3.5 w-3.5 shrink-0" />
+            <MarkdownIcon className={css.check} />
           )}
           {copied ? m.aiActions.copied : m.aiActions.copyAsMarkdown}
         </button>
@@ -75,12 +76,12 @@ export function AiActions({
           <>
             {action.mark ??
               (Mark ? (
-                <Mark data-assistant={action.assistant} className="h-3.5 w-3.5 shrink-0 text-foreground" />
+                <Mark data-assistant={action.assistant} className={css.mark} />
               ) : null)}
-            <span className="flex-1">{action.label}</span>
+            <span className={css.flex1}>{action.label}</span>
             {action.icon ??
               (action.external ? (
-                <ExternalLink aria-hidden className="h-[13px] w-[13px] shrink-0 text-subtle-foreground" />
+                <ExternalLink aria-hidden className={css.externalLink} />
               ) : null)}
           </>
         );
@@ -89,7 +90,7 @@ export function AiActions({
             key={action.label}
             href={action.href}
             onClick={action.onClick}
-            className={cn(itemClass, "justify-between")}
+            className={cn(itemClass, css.justifyBetween)}
             {...(action.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
             {content}
@@ -99,7 +100,7 @@ export function AiActions({
             key={action.label}
             type="button"
             onClick={action.onClick}
-            className={cn(itemClass, "justify-between")}
+            className={cn(itemClass, css.justifyBetween)}
           >
             {content}
           </button>

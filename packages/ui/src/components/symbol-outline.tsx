@@ -1,3 +1,4 @@
+import { symbolOutlineClasses as css } from "../lib/styles/symbol-outline";
 import { useState } from "react";
 import { Explorer, type ExplorerLabels } from "../lib/explorer";
 import { cn } from "../lib/utils";
@@ -17,7 +18,7 @@ export function SymbolOutline({ symbols, labels, selectedId, onSelect, className
   const id = selectedId === undefined ? local : selectedId;
   const active = symbols.find(symbol => symbol.id === id);
   return (
-    <div className={cn("grid min-w-0 grid-cols-1 gap-3", className)}>
+    <div className={cn(css.layout, className)}>
       <Explorer labels={labels} selectedId={id} onSelect={key => {
         if (selectedId === undefined) setLocal(key);
         onSelect?.(key);

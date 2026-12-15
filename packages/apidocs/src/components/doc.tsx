@@ -1,4 +1,5 @@
 /** Documentation trees, signatures and code blocks as static markup. */
+import { css } from "../styles/classes";
 import type { ComponentChildren, JSX } from "preact";
 import { annotationLabel } from "../theme";
 import { usePage } from "../context";
@@ -25,9 +26,9 @@ function InlineNode({ node }: { node: Inline }): JSX.Element {
     case "emphasis": return <em><Inlines nodes={node.children} /></em>;
     case "strong": return <strong><Inlines nodes={node.children} /></strong>;
     case "break": return <br />;
-    case "raw": return <span class="raw" dangerouslySetInnerHTML={{ __html: sanitize(node.html) }} />;
+    case "raw": return <span class={css.raw} dangerouslySetInnerHTML={{ __html: sanitize(node.html) }} />;
     case "strikethrough": return <del><Inlines nodes={node.children} /></del>;
-    case "check": return <input type="checkbox" class="task-check" disabled checked={!!node.checked} aria-label={node.checked ? "Done" : "Not done"} />;
+    case "check": return <input type="checkbox" class={css["task-check"]} disabled checked={!!node.checked} aria-label={node.checked ? "Done" : "Not done"} />;
     case "image": {
       // A relative source is a path from the site's root; an unsafe one renders as its alternative text.
       const src = resolve(ctx.site, ctx.page, ".html", undefined, node.src);
@@ -87,9 +88,9 @@ function BlockNode({ node, offset }: { node: Block; offset: number }): JSX.Eleme
       const svg = node.svg === undefined ? undefined : sanitizeSvg(node.svg);
       if (!svg?.ok) return <CodeBlock code={node.source} language={node.language} />;
       return (
-        <figure class="diagram">
-          <div class="diagram-scroll" dangerouslySetInnerHTML={{ __html: namespaceSvg(svg.svg) }} />
-          {node.title && <figcaption class="diagram-caption">{node.title}</figcaption>}
+        <figure class={css.diagram}>
+          <div class={css["diagram-scroll"]} dangerouslySetInnerHTML={{ __html: namespaceSvg(svg.svg) }} />
+          {node.title && <figcaption class={css["diagram-caption"]}>{node.title}</figcaption>}
         </figure>
       );
     }
@@ -101,13 +102,13 @@ function BlockNode({ node, offset }: { node: Block; offset: number }): JSX.Eleme
       );
     case "heading": {
       const Tag = `h${Math.min(6, Math.max(2, node.level) + offset)}` as "h3";
-      return <Tag class="doc-heading"><Inlines nodes={node.children} /></Tag>;
+      return <Tag class={css["doc-heading"]}><Inlines nodes={node.children} /></Tag>;
     }
     case "quote": return <blockquote><Blocks nodes={node.children} offset={offset} /></blockquote>;
-    case "raw": return <div class="raw" dangerouslySetInnerHTML={{ __html: sanitize(node.html) }} />;
+    case "raw": return <div class={css.raw} dangerouslySetInnerHTML={{ __html: sanitize(node.html) }} />;
     case "table": return (
-      <div class="table-scroll">
-        <table class="doc-table">
+      <div class={css["table-scroll"]}>
+        <table class={css["doc-table"]}>
           {node.caption && node.caption.length > 0 && <caption><Inlines nodes={node.caption} /></caption>}
           {node.head && node.head.length > 0 && (
             <thead>{node.head.map((row, r) => <tr key={r}>{row.map((cell, c) => <th key={c} scope="col"><Cell blocks={cell} /></th>)}</tr>)}</thead>
@@ -128,7 +129,7 @@ export function Cell({ blocks }: { blocks: Block[] | undefined }) {
 export function CodeBlock({ code, language }: { code: string; language: string | undefined }) {
   const { outlined } = usePage();
   return (
-    <div class="code-block">
+    <div class={css["code-block"]}>
       <pre data-lang={language}><code>{highlight(code, language).map((run, i) => run.cls ? <span key={i} class={`hl-${run.cls}`}>{run.text}</span> : run.text)}</code></pre>
       {/* An outlined page leaves the control to the script, which adds it (copyButtons in client/behaviors.tsx). */}
       {!outlined && <CopyButton label="Copy code" />}
@@ -139,7 +140,7 @@ export function CodeBlock({ code, language }: { code: string; language: string |
 /** A copy button: hidden until the client script shows it, so pages without JavaScript carry no dead control. */
 /** A copy button: it copies `text`, or without it the code block or signature it sits in. */
 export function CopyButton({ label, text }: { label: string; text?: string }) {
-  return <button type="button" class="copy" data-copy data-copy-text={text} hidden aria-label={label} title={label}>Copy</button>;
+  return <button type="button" class={css.copy} data-copy data-copy-text={text} hidden aria-label={label} title={label}>Copy</button>;
 }
 
 /** Tokens as code: types link to their pages, or to external documentation. */
@@ -200,7 +201,7 @@ export function TokenList({ tokens, plain, cardTitle, declared }: { tokens: Toke
       }
       // Code's parts by element, which the stylesheet colors in code: a keyword is <i> (visibility, which reads as
       // context, <i class="v">), a declaration's name <b>, a parameter <var>.
-      case "keyword": out.push(VISIBILITY.has(token.text) ? <i key={i} class="v">{token.text}</i> : <i key={i}>{token.text}</i>); break;
+      case "keyword": out.push(VISIBILITY.has(token.text) ? <i key={i} class={css.v}>{token.text}</i> : <i key={i}>{token.text}</i>); break;
       case "name": out.push(<b key={i}>{token.text}</b>); break;
       case "param": out.push(<var key={i}>{token.text}</var>); break;
       default: out.push(<span key={i} title={hint} class={TOKEN_CLASS[token.kind]}>{token.text}</span>);
@@ -237,9 +238,9 @@ export function Signature({ tokens, annotations, large }: { tokens: Token[]; ann
   const { theme, outlined } = usePage();
   const shown = large ? tokens : withoutImpliedVisibility(tokens, theme);
   return (
-    <div class={large ? "sig sig-large" : "sig"}>
+    <div class={large ? `${css.sig} ${css["sig-large"]}` : css.sig}>
       <pre><code>
-        {(annotations ?? []).map((a, i) => <span key={i} class="sig-annotation"><TokenList tokens={a} />{"\n"}</span>)}
+        {(annotations ?? []).map((a, i) => <span key={i} class={css["sig-annotation"]}><TokenList tokens={a} />{"\n"}</span>)}
         <TokenList tokens={layoutSignature(shown)} />
       </code></pre>
       {/* A page's own declaration is its title in code: it has neither a copy button nor selectable text. */}
@@ -249,5 +250,5 @@ export function Signature({ tokens, annotations, large }: { tokens: Token[]; ann
 }
 
 export function Badge({ tone, children, title, annotation }: { tone?: string; children: ComponentChildren; title?: string; annotation?: string }) {
-  return <span class={tone ? `badge badge-${tone}` : "badge"} title={title} data-annotation={annotation}>{children}</span>;
+  return <span class={tone ? `${css.badge} badge-${tone}` : css.badge} title={title} data-annotation={annotation}>{children}</span>;
 }

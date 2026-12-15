@@ -1,3 +1,4 @@
+import { cardGridClasses as css } from "../lib/styles/card-grid";
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -21,9 +22,9 @@ export interface FeatureCardProps extends Omit<React.HTMLAttributes<HTMLElement>
 }
 
 const cardBase =
-  "group flex flex-col gap-[var(--eld-card-gap,0.5rem)] rounded-xl border border-border bg-card p-[var(--eld-card-padding,1rem)] text-start no-underline transition-[background-color,border-color] duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none";
+  css.cardBase;
 const cardInteractive =
-  "cursor-pointer hover:border-primary-emphasis/50 hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  css.cardInteractive;
 
 export function FeatureCard({
   title,
@@ -42,19 +43,19 @@ export function FeatureCard({
   const content = (
     <>
       {icon ? (
-        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--primary-soft)] text-[var(--primary-emphasis)] [&_svg]:h-[17px] [&_svg]:w-[17px]">
+        <span className={css.icon}>
           {icon}
         </span>
       ) : null}
-      <div className="flex items-center gap-2">
-        <span className="text-[14.5px] font-semibold text-foreground">{title}</span>
+      <div className={css.header}>
+        <span className={css.title}>{title}</span>
         {external ? (
-          <ExternalLink aria-hidden className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <ExternalLink aria-hidden className={css.externalLink} />
         ) : null}
-        {badge ? <span className="ms-auto shrink-0">{badge}</span> : null}
+        {badge ? <span className={css.badge}>{badge}</span> : null}
       </div>
       {description ? (
-        <p className="text-[12.5px] leading-relaxed text-muted-foreground">{description}</p>
+        <p className={css.description}>{description}</p>
       ) : null}
     </>
   );
@@ -111,7 +112,7 @@ export interface CardGridProps extends React.HTMLAttributes<HTMLDivElement> {
 export function CardGrid({ columns = 3, className, style, children, ...props }: CardGridProps) {
   return (
     <div
-      className={cn("eld-card-grid grid gap-3.5", className)}
+      className={cn(css.grid, className)}
       style={{ "--eld-card-columns": columns, ...style } as React.CSSProperties}
       {...props}
     >

@@ -1,3 +1,4 @@
+import { tabsClasses as css } from "../lib/styles/tabs";
 import { cva } from "class-variance-authority"
 
 /**
@@ -5,12 +6,12 @@ import { cva } from "class-variance-authority"
  * components and Fast Refresh can preserve state on edit.
  */
 export const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-8 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none",
+  css.base,
   {
     variants: {
       variant: {
-        default: "bg-muted",
-        line: "gap-1 bg-transparent",
+        default: css.variantDefault,
+        line: css.variantLine,
       },
     },
     defaultVariants: {

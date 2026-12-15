@@ -34,9 +34,40 @@ and run a focused interaction test.
 | Docs and link previews | [API docs](./packages/apidocs/README.md) and [graphics](./packages/graphics/README.md) | Check generated pages, Markdown, and image metadata. |
 | Translated labels | [Locale data](./packages/ui/src/i18n) | Follow the [internationalization guide](./docs/internationalization.md) and verify a right-to-left layout. |
 
-Keep component-specific styles near the component. Use shared tokens for
+Use shared tokens for
 colors and spacing. Check [integration guidance](./docs/integration.md) before
 changing framework aliases or refreshing shadcn components.
+
+## Typed styles
+
+Add a slot to the matching [style module](./packages/ui/styles) for each
+component-owned class list. Use a semantic name such as `trigger` or
+`activeLink`. A JSON module holds Tailwind utility lists. A `.module.css`
+file holds authored rules with local class selectors. Give each module a
+unique kebab-case filename.
+
+```json
+{ "trigger": "inline-flex items-center gap-2", "icon": "size-4" }
+```
+
+Run `bun run styles:generate` at the repo root. In a component, import
+`{ exampleClasses as css }` from `../lib/styles/example` and use
+`className={cn(css.trigger, className)}`. Commit the inputs and generated
+files together. Run `bun run styles:check` to check for stale output,
+unknown utilities and untyped literal classes.
+
+Select conflicting variants explicitly. When one component styles another,
+`override:absolute` gives a slot priority over the child's default within
+the components layer. Use `global(h-6)` only for utilities that must remain
+visible to runtime Tailwind merging. Public `eld-*` hooks, group and peer
+anchors, and animation utilities keep their names automatically.
+
+The generator also reads API docs, Astro, benchmark and Lit stylesheets.
+Keep stable selectors in their generated maps. Web Component shadow parts
+live in [elements/src/styles.ts](./packages/elements/src/styles.ts) and
+supply both the templates and the custom elements manifest. Storybook
+examples can use consumer utilities directly. The workspace check validates
+literal utilities without shipping the examples in the library stylesheet.
 
 ## Verification
 

@@ -1,3 +1,4 @@
+import { calloutClasses as css } from "../lib/styles/callout";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
 import { Info, Lightbulb, MessageSquareWarning, TriangleAlert, OctagonAlert } from "lucide-react";
@@ -44,18 +45,18 @@ export function Callout({ tone = "note", title, className, children, ...props }:
   return (
     <div
       role="note"
-      className={cn("flex flex-col gap-2 py-2 ps-4 pe-2", className)}
+      className={cn(css.root, className)}
       style={{ borderInlineStart: `3px solid ${t.rule}` }}
       {...props}
     >
       <div
-        className="flex items-center gap-2 text-sm font-semibold leading-none"
+        className={css.header}
         style={{ color: t.color }}
       >
-        <Icon className="h-4 w-4 shrink-0" />
+        <Icon className={css.icon} />
         {title ?? m.callout[tone]}
       </div>
-      <div className="text-sm leading-relaxed text-foreground [&_code]:font-mono [&_code]:text-[var(--primary-emphasis)]">
+      <div className={css.content}>
         {children}
       </div>
     </div>

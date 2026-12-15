@@ -1,1 +1,9 @@
 packages/ui/src/contracts/gen/** linguist-generated=true whitespace=-blank-at-eof
+packages/ui/src/component-styles.css linguist-generated=true
+packages/ui/src/navigation.css linguist-generated=true
+packages/ui/src/styles.ts linguist-generated=true
+packages/ui/src/lib/styles/*.ts linguist-generated=true
+packages/ui/src/lib/navigation-styles.ts linguist-generated=true
+packages/apidocs/src/styles/classes.ts linguist-generated=true
+packages/elements/src/*-classes.ts linguist-generated=true
+apps/benchmark/src/classes.ts linguist-generated=true

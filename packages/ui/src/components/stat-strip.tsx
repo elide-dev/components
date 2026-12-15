@@ -1,3 +1,4 @@
+import { statStripClasses as css } from "../lib/styles/stat-strip";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
 import { cn } from "../lib/utils";
@@ -33,7 +34,7 @@ export function StatStrip({
   return (
     <dl
       aria-label={ariaLabel ?? m.statStrip.label}
-      className={cn("eld-stat-strip m-0 grid overflow-hidden rounded-xl border border-border bg-card", className)}
+      className={cn(css.root, className)}
       style={{ "--eld-stat-columns": cols, ...style } as React.CSSProperties}
       {...props}
     >
@@ -42,15 +43,15 @@ export function StatStrip({
           <div
             key={stat.label}
             data-slot="stat-cell"
-            className="flex min-w-0 flex-col gap-[var(--eld-stat-gap,0.375rem)] p-[var(--eld-stat-padding,1.25rem)]"
+            className={css.cell}
           >
             {/* Semantic order is <dt> (term/label) then <dd> (value); `order-*`
                 keeps the value visually on top per the mockup. */}
-            <dt className="order-2 text-xs text-muted-foreground">{stat.label}</dt>
+            <dt className={css.label}>{stat.label}</dt>
             <dd
               className={cn(
-                "order-1 m-0 font-display text-[28px] font-bold leading-none",
-                stat.emphasis ? "text-[var(--primary-emphasis)]" : "text-foreground",
+                css.value,
+                stat.emphasis ? css.emphasis : css.foreground,
               )}
             >
               {stat.value}

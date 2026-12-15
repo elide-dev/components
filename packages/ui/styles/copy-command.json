@@ -1,0 +1,7 @@
+{
+  "layout": "flex items-center gap-2.5 rounded-xl border px-3.5 py-3",
+  "layoutFlexMinW0": "flex min-w-0 flex-1 items-center gap-2.5",
+  "label": "font-mono text-[12.5px]",
+  "code": "flex-1 overflow-x-auto font-mono text-[12.5px] whitespace-nowrap",
+  "copyButton": "override:shrink-0 override:border-[var(--code-border)]"
+}

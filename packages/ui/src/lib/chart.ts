@@ -1,3 +1,4 @@
+import { chartClasses as css } from "./styles/chart";
 /** A categorical role identifies a series. Outcome roles require a domain judgment. */
 export type ChartTone = "primary" | "secondary" | "tertiary" | "quaternary" | "neutral" | "positive" | "negative";
 
@@ -37,7 +38,7 @@ export function measured(value: number | null | undefined): value is number {
 }
 
 /** Match plotted points to their legend markers independently of color. */
-export const chartSymbols = ["rounded-full", "rotate-45", "", "[clip-path:polygon(50%_0,100%_100%,0_100%)]"];
+export const chartSymbols = [css.roundedFull, css.diamond, "", css.chartSymbols];
 
 const seriesRoles = ["primary", "secondary", "tertiary", "quaternary"] as const;
 

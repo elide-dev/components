@@ -1,3 +1,4 @@
+import { explorerClasses as css } from "./styles/explorer";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Search } from "lucide-react";
 import { cn } from "./utils";
@@ -78,9 +79,9 @@ function ranked(items: readonly ExplorerItem[], query: string): Node[] {
   return buckets.flat();
 }
 
-export const control = "min-h-9 min-w-0 cursor-pointer rounded-md border border-border bg-card px-2 text-xs font-medium hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-muted disabled:opacity-50";
-export const linkStyle = "text-primary-emphasis underline underline-offset-4";
-export const panel = "grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-border bg-card p-3 text-sm wrap-anywhere";
+export const control = css.control;
+export const linkStyle = css.linkStyle;
+export const panel = css.panel;
 
 /** Tree expansion, search and keyboard focus are local. The parent owns the exact selected ID. */
 export function Explorer({ items, labels, selectedId, onSelect }: {
@@ -123,11 +124,11 @@ export function Explorer({ items, labels, selectedId, onSelect }: {
   }
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-2 text-xs wrap-anywhere">
-      <div className="flex flex-wrap gap-1.5">
-        <label className="flex min-w-0 flex-1 basis-44 items-center gap-2 rounded-md border border-border px-2">
+    <div className={css.layout}>
+      <div className={css.layoutFlexFlexWrap}>
+        <label className={css.label}>
           <Search size={14} aria-hidden />
-          <input type="search" className="min-h-9 min-w-0 flex-1" aria-label={labels.search} placeholder={labels.search}
+          <input type="search" className={css.input} aria-label={labels.search} placeholder={labels.search}
             value={query} onChange={event => { setCursor(undefined); setQuery(event.target.value); setSearching(!!event.target.value); }}
             onKeyDown={event => {
               if (!event.nativeEvent.isComposing && (event.key === "ArrowDown" || event.key === "Enter")) {
@@ -140,19 +141,19 @@ export function Explorer({ items, labels, selectedId, onSelect }: {
         <button type="button" className={control} aria-pressed={searching} onClick={() => setSearching(true)}>{labels.results}</button>
       </div>
       {selected ? (
-        <div className="flex flex-wrap items-center gap-x-1 text-muted-foreground">
+        <div className={css.layoutFlexFlexWrap2}>
           {selected.groups.map((part, i) => (
             <span key={groupKey(selected.groups.slice(0, i + 1))}>
-              <button type="button" className="cursor-pointer py-1 underline" onClick={() => reveal(selected, i + 1)}>{part}</button> /
+              <button type="button" className={css.action} onClick={() => reveal(selected, i + 1)}>{part}</button> /
             </span>
           ))}
-          <bdi className="font-mono text-foreground">{selected.label}</bdi>
-          <button type="button" className={cn(linkStyle, "ms-auto cursor-pointer py-2")} onClick={() => reveal(selected)}>{labels.reveal}</button>
+          <bdi className={css.bdi}>{selected.label}</bdi>
+          <button type="button" className={cn(linkStyle, css.actionMsAutoCursorPointer)} onClick={() => reveal(selected)}>{labels.reveal}</button>
         </div>
       ) : selectedId != null && <p role="status">{labels.missing} · <bdi>{selectedId}</bdi></p>}
       {!nodes.length ? <p role="status">{labels.empty}</p> : (
         <div role="tree" ref={list} aria-label={searching ? labels.results : labels.tree}
-          className="max-h-80 overflow-y-auto rounded-lg border border-border p-1">
+          className={css.layoutMaxH80OverflowYAuto}>
           {nodes.map((node, index) => {
             const { key, depth, item } = node;
             const open = expanded.has(key);
@@ -160,7 +161,7 @@ export function Explorer({ items, labels, selectedId, onSelect }: {
               <button type="button" role="treeitem" key={key} aria-level={depth + 1}
                 aria-expanded={item ? undefined : open} aria-selected={item && !item.action ? item.id === selectedId : undefined}
                 aria-disabled={item?.disabled} tabIndex={current === node ? 0 : -1}
-                className="flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pe-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-selected:bg-info-soft aria-disabled:cursor-default"
+                className={css.actionFlexMinH9}
                 style={{ paddingInlineStart: 8 + Math.min(48, depth * 14) }}
                 onFocus={() => setCursor(key)}
                 onClick={() => {
@@ -189,13 +190,13 @@ export function Explorer({ items, labels, selectedId, onSelect }: {
                   event.preventDefault();
                   (list.current?.children[next] as HTMLElement | undefined)?.focus();
                 }}>
-                {!item && <ChevronRight size={14} aria-hidden className={cn("shrink-0", open ? "rotate-90" : "rtl:rotate-180")} />}
-                <span className={cn("min-w-0 flex-1", item ? "font-mono" : "font-semibold")}>
+                {!item && <ChevronRight size={14} aria-hidden className={cn(css.shrink0, open ? css.rotate90 : css.chevronRight)} />}
+                <span className={cn(css.labelMinW0Flex1, item ? css.fontMono : css.fontSemibold)}>
                   <bdi>{node.label}</bdi>
-                  {searching && item && <bdi className="block text-muted-foreground">{item.groups.join(" / ")}</bdi>}
+                  {searching && item && <bdi className={css.bdiBlockTextMutedForeground}>{item.groups.join(" / ")}</bdi>}
                 </span>
-                {item?.kind && <span className="w-20 text-muted-foreground">{item.kind}</span>}
-                {(item?.kind || item?.stat) && <span className="w-10 text-end tabular-nums">{item.stat}</span>}
+                {item?.kind && <span className={css.labelW20TextMutedForeground}>{item.kind}</span>}
+                {(item?.kind || item?.stat) && <span className={css.labelW10TextEnd}>{item.stat}</span>}
               </button>
             );
           })}

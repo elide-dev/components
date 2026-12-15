@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./styles": { "types": "./dist/styles.d.ts", "import": "./dist/styles.js" },
     "./styles.css": "./src/styles.css",
     "./components/*": {
       "types": "./dist/components/*.d.ts",
@@ -71,8 +72,8 @@
     "!src/test-setup.ts"
   ],
   "scripts": {
-    "styles:generate": "node scripts/navigation-styles.mjs --write",
-    "styles:check": "node scripts/navigation-styles.mjs",
+    "styles:generate": "node scripts/styles.mjs --write",
+    "styles:check": "node scripts/styles.mjs",
     "build": "bun run styles:check && tsup && node ../build-defaults.mjs ui && node scripts/catalog.mjs && bun run contracts:check",
     "contracts:check": "tsc --ignoreConfig --noEmit --strict --target esnext --module nodenext --jsx react-jsx test/contracts.mts",
     "dev": "tsup --watch --onSuccess 'node ../build-defaults.mjs ui'",

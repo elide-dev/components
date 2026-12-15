@@ -1,3 +1,4 @@
+import { css } from "./classes.ts";
 import React from "react";
 import { Button } from "@elide-dev/components/components/button";
 import { CardGrid, FeatureCard } from "@elide-dev/components/components/card-grid";
@@ -35,13 +36,13 @@ export function PlatformApp() {
   React.useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
   return <>
     <ReadingProgress />
-    <a className="skip" href="#main">Skip to content</a>
-    <header><a href="/" className="wordmark">Elide</a><Button variant="outline" onClick={() => setDark(!dark)} aria-pressed={dark}>Dark theme</Button></header>
+    <a className={css.skip} href="#main">Skip to content</a>
+    <header><a href="/" className={css.wordmark}>Elide</a><Button variant="outline" onClick={() => setDark(!dark)} aria-pressed={dark}>Dark theme</Button></header>
     <main id="main">
-      <p className="eyebrow">Platform examples</p>
+      <p className={css.eyebrow}>Platform examples</p>
       <h1>Components in context.</h1>
-      <p className="intro">Responsive containers, native positioning, and rendering that follows the reader.</p>
-      <div className="actions">
+      <p className={css.intro}>Responsive containers, native positioning, and rendering that follows the reader.</p>
+      <div className={css.actions}>
         <AnchoredPopover trigger={<Button>Project details</Button>} title="Project details" description="This panel follows its trigger and remains inside the viewport."><Button variant="outline">Edit project</Button></AnchoredPopover>
         <AnchoredPopover positioning="floating" trigger={<Button variant="outline">Floating details</Button>} title="Floating details" description="The same accessible panel with the fallback positioning engine." />
         <Button variant="outline" onClick={() => setCommandsOpen(true)}>Search commands</Button>
@@ -50,15 +51,15 @@ export function PlatformApp() {
       <CommandPalette open={commandsOpen} onOpenChange={setCommandsOpen} groups={[{ heading: "Project", items: [{ id: "settings", title: "Open settings" }, { id: "deploy", title: "Deploy project" }] }]} />
       <section aria-labelledby="layout-heading"><h2 id="layout-heading">One system, different spaces</h2>
         <CardGrid data-testid="wide-grid"><Cards /></CardGrid>
-        <div className="platform-narrow" style={{ "--eld-density": "compact" } as React.CSSProperties}>
+        <div className={css["platform-narrow"]} style={{ "--eld-density": "compact" } as React.CSSProperties}>
           <CardGrid data-testid="narrow-grid"><Cards /></CardGrid>
           <StatStrip data-testid="narrow-stats" stats={[{ label: "Projects", value: "12" }, { label: "Builds", value: "248" }, { label: "Regions", value: "3" }]} />
         </div>
       </section>
-      <div className="platform-document">
+      <div className={css["platform-document"]}>
         <article>{sections.map(section => <section key={section.id} aria-labelledby={section.id}>
           <h2 id={section.id}>{section.label}</h2>
-          <DeferredContent intrinsicBlockSize="var(--platform-body-size, 59rem)"><dl className="platform-settings">{settings.map(([term, description]) => <div key={term}><dt>{term}</dt><dd>{description}</dd></div>)}</dl></DeferredContent>
+          <DeferredContent intrinsicBlockSize="var(--platform-body-size, 59rem)"><dl className={css["platform-settings"]}>{settings.map(([term, description]) => <div key={term}><dt>{term}</dt><dd>{description}</dd></div>)}</dl></DeferredContent>
         </section>)}</article>
         <aside><TableOfContents items={sections} /></aside>
       </div>

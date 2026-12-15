@@ -1,3 +1,4 @@
+import { failureInspectorClasses as css } from "../lib/styles/failure-inspector";
 import { useState, type ReactNode } from "react";
 import { cn } from "../lib/utils";
 import { SourceInspector, type SourceInspection } from "./source-inspector";
@@ -47,45 +48,45 @@ function Evidence({ observation, labels }: {
   const attempts = [{ ...original, outcome: result.outcome }, ...retries];
   const attempt = attempts.find(item => item.id === attemptId) ?? attempts[0];
   return (
-    <div className="grid min-w-0 gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className={css.evidenceLayout}>
+      <div className={css.evidenceLayoutFlexFlexWrap}>
         <OutcomeBadge outcome={result.outcome} />
-        <bdi className="font-semibold text-foreground">{result.label}{result.detail && ` · ${result.detail}`}</bdi>
-        <bdi className="font-mono text-xs">{runLabel}</bdi>
+        <bdi className={css.bdi}>{result.label}{result.detail && ` · ${result.detail}`}</bdi>
+        <bdi className={css.bdiFontMonoTextXs}>{runLabel}</bdi>
         {observation.durationMs != null && <span>{observation.durationMs + " ms"}</span>}
       </div>
       {observation.sourceHref && (
-        <a href={observation.sourceHref} className="font-mono text-xs underline underline-offset-2">
+        <a href={observation.sourceHref} className={css.evidenceLink}>
           <bdi>{observation.source?.path ?? result.label}</bdi>
         </a>
       )}
       {attempts.length > 1 && (
-        <div role="group" aria-label={labels.attempts} className="flex flex-wrap gap-2">
+        <div role="group" aria-label={labels.attempts} className={css.evidenceLayoutFlexFlexWrap2}>
           {attempts.map(item => (
             <button type="button" key={item.id} aria-pressed={attempt.id === item.id}
-              className="flex min-h-9 cursor-pointer items-center gap-2 rounded-md border border-border px-2 text-xs font-medium text-foreground hover:bg-muted aria-pressed:border-foreground"
+              className={css.evidenceAction}
               onClick={() => setAttemptId(item.id)}>
               {item.label} <OutcomeBadge outcome={item.outcome} />
             </button>
           ))}
         </div>
       )}
-      <div aria-live="polite" className="grid min-w-0 gap-2">
+      <div aria-live="polite" className={css.evidenceLayoutGridMinW0}>
         {(attempt.expected !== undefined || attempt.actual !== undefined) && (
-          <dl className="grid grid-cols-2 gap-3">
+          <dl className={css.dl}>
             {(["expected", "actual"] as const).map(key => (
-              <div key={key} className="min-w-0 border-s-2 border-border ps-3">
-                <dt className="text-xs">{labels[key]}</dt>
-                <dd className={cn("mt-1 font-mono font-semibold whitespace-pre-wrap text-foreground",
-                  key === "actual" && attempt.outcome === "failed" && "text-danger-emphasis")}>
+              <div key={key} className={css.evidenceLayoutMinW0BorderS2}>
+                <dt className={css.textXs}>{labels[key]}</dt>
+                <dd className={cn(css.dd,
+                  key === "actual" && attempt.outcome === "failed" ? css.textDangerEmphasis : css.normalValue)}>
                   {attempt[key] ?? "—"}
                 </dd>
               </div>
             ))}
           </dl>
         )}
-        {attempt.log && <pre dir="ltr" className="max-h-44 overflow-auto rounded-md bg-muted p-3 text-xs leading-5 whitespace-pre-wrap text-foreground" tabIndex={0}>{attempt.log}</pre>}
-        {attempt.logLink && <a className="text-primary-emphasis underline" href={attempt.logLink.href}>{attempt.logLink.label}</a>}
+        {attempt.log && <pre dir="ltr" className={css.pre} tabIndex={0}>{attempt.log}</pre>}
+        {attempt.logLink && <a className={css.sourceLink} href={attempt.logLink.href}>{attempt.logLink.label}</a>}
       </div>
     </div>
   );

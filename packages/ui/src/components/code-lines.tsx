@@ -1,3 +1,4 @@
+import { codeLinesClasses as css } from "../lib/styles/code-lines";
 import * as React from "react";
 import type { CodeInsights, CodeLine, CodeToken, InlineDecoration, LineDecoration, LineDecorationKind } from "../lib/code-model";
 import { decorationCovers } from "../lib/code-model";
@@ -18,7 +19,7 @@ function tokenText(text: string, draw: boolean): React.ReactNode {
     if (run) parts.push(run);
     run = "";
     parts.push(
-      <span key={parts.length} className="eld-glyph" data-glyph={ch}>
+      <span key={parts.length} className={css.glyph} data-glyph={ch}>
         {ch}
       </span>,
     );
@@ -32,13 +33,13 @@ function tokenText(text: string, draw: boolean): React.ReactNode {
 function renderToken(token: CodeToken, links: boolean, draw: boolean, key: number) {
   const style = tokenStyleToCss(token.style);
   // A terminal cell's background fills the whole row, as the grid does, not just the glyph box.
-  const own = token.cursor ? "eld-terminal-cursor" : token.style?.className;
-  const className = draw && token.style?.background && !token.cursor ? (own ? `${own} eld-cell-bg` : "eld-cell-bg") : own;
+  const own = token.cursor ? css.cursor : token.style?.className;
+  const className = draw && token.style?.background && !token.cursor ? (own ? `${own} ${css.cellBackground}` : css.cellBackground) : own;
   if (draw && token.column !== undefined && token.columns !== undefined) {
     const glyph = token.text.length === 1 && DRAWN.test(token.text);
     const positionedStyle = { ...style, insetInlineStart: `${token.column}ch`,
       inlineSize: glyph ? undefined : `${token.columns}ch` };
-    const positionedClass = `eld-terminal-cell${className ? ` ${className}` : ''}${glyph ? ' eld-glyph' : ''}`;
+    const positionedClass = `${css.cell}${className ? ` ${className}` : ''}${glyph ? ` ${css.glyph}` : ''}`;
     // The VT owns cell widths, including wide graphemes. Position runs at their
     // recorded columns so ANSI segmentation and glyph rounding cannot move art.
     return <span key={key} className={positionedClass} style={positionedStyle} data-glyph={glyph ? token.text : undefined}>{token.text}</span>;
@@ -46,7 +47,7 @@ function renderToken(token: CodeToken, links: boolean, draw: boolean, key: numbe
   const text = tokenText(token.text, draw);
   if (token.href && links) {
     return (
-      <a key={key} href={token.href} className={className ? `eld-code-link ${className}` : "eld-code-link"} style={style} rel="noreferrer">
+      <a key={key} href={token.href} className={className ? `${css.codeLink} ${className}` : css.codeLink} style={style} rel="noreferrer">
         {text}
       </a>
     );
@@ -63,23 +64,23 @@ function renderToken(token: CodeToken, links: boolean, draw: boolean, key: numbe
 function InlineWrapper({ decoration, id, children }: { decoration: InlineDecoration; id?: string; children: React.ReactNode }) {
   switch (decoration.kind) {
     case "mark":
-      return <mark className="eld-mark">{children}</mark>;
+      return <mark className={css.mark}>{children}</mark>;
     case "hover":
       // A tooltip trigger: the text is drawn by CSS from data-hover and the
       // accessible description lives outside the code, so neither is copied.
       return (
-        <button type="button" className="eld-hover" data-tone={decoration.tone} data-hover={String(decoration.payload ?? "")} aria-describedby={id}>
+        <button type="button" className={css.hover} data-tone={decoration.tone} data-hover={String(decoration.payload ?? "")} aria-describedby={id}>
           {children}
         </button>
       );
     case "link":
       return (
-        <a className="eld-code-link" href={String(decoration.payload ?? "")} rel="noreferrer">
+        <a className={css.codeLink} href={String(decoration.payload ?? "")} rel="noreferrer">
           {children}
         </a>
       );
     default:
-      return <span className={`eld-inline-${decoration.kind}`}>{children}</span>;
+      return <span className={css[decoration.kind]}>{children}</span>;
   }
 }
 
@@ -268,15 +269,15 @@ function rowAttributes(line: CodeLine, number: number, hottest: number, props: C
 
 /** Empty permalink: CSS draws the number, so it is never copied. */
 function LineNumberLink({ prefix, number, label }: { prefix: string; number: number; label: string }) {
-  return <a className="eld-line-number" id={`${prefix}L${number}`} href={`#${prefix}L${number}`} aria-label={label} data-n={number} />;
+  return <a className={css.lineNumber} id={`${prefix}L${number}`} href={`#${prefix}L${number}`} aria-label={label} data-n={number} />;
 }
 
 /** Numbered links from a line to its notes. */
 function RowBadges({ badges }: { badges: readonly CodeAnnotationBadge[] }) {
   return (
-    <span className="eld-annotation-badges">
+    <span className={css.annotationBadges}>
       {badges.map((badge) => (
-        <a key={badge.index} className="eld-annotation-badge" href={badge.href} aria-label={badge.label} data-n={badge.index} />
+        <a key={badge.index} className={css.annotationBadge} href={badge.href} aria-label={badge.label} data-n={badge.index} />
       ))}
     </span>
   );
@@ -300,18 +301,18 @@ function CodeRow({ line, index, number, hottest, props }: RowProps) {
   const badges = props.annotations?.filter((annotation) => annotation.line === number) ?? NO_BADGES;
   const lineInline = props.inline?.filter((decoration) => decoration.line === number) ?? NO_INLINE;
   return (
-    <span className="eld-line" {...attributes}>
+    <span className={css.line} {...attributes}>
       {props.lineNumbers && props.lineLinks ? <LineNumberLink prefix={props.lineLinks} number={number} label={props.lineLabel?.(number) ?? String(number)} /> : null}
       {line.prompt !== undefined ? (
         // Empty and hidden from AT: its pseudo-elements draw the cwd and glyph.
-        <span className="eld-prompt" aria-hidden data-prompt={line.prompt} data-cwd={line.cwd} />
+        <span className={css.prompt} aria-hidden data-prompt={line.prompt} data-cwd={line.cwd} />
       ) : null}
-      <span className="eld-content" key={props.remountChangedRows ? rowKey(line) : undefined}>
+      <span className={css.content} key={props.remountChangedRows ? rowKey(line) : undefined}>
         <LineTokens tokens={line.tokens} inline={lineInline} links={props.links ?? true} draw={props.variant === "terminal"} hoverId={props.hoverId} />
         {"\n"}
       </span>
       {/* Empty and hidden: CSS draws the share (the row's name carries it), so it is never copied. */}
-      {share ? <span className="eld-heat" aria-hidden data-share={share} /> : null}
+      {share ? <span className={css.heat} aria-hidden data-share={share} /> : null}
       {badges.length ? <RowBadges badges={badges} /> : null}
       {props.rowAction?.(line, index)}
     </span>
@@ -342,7 +343,7 @@ export const CodeLines = React.memo(function CodeLines(props: CodeLinesProps) {
   const hottest = Math.max(0, ...Object.values(props.insights?.profile?.lines ?? {}).map((line) => line.self));
   return (
     <code
-      className={lang ? `eld-lines language-${lang}` : "eld-lines"}
+      className={lang ? `${css.lines} language-${lang}` : css.lines}
       data-variant={variant}
       data-positioned={props.positioned || undefined}
       data-wrap={wrap || undefined}
@@ -358,8 +359,8 @@ export const CodeLines = React.memo(function CodeLines(props: CodeLinesProps) {
         if (!fold) return <Row key={number} line={line} index={index} number={number} hottest={hottest} props={rowOptions} />;
         if (number !== fold.start) return null;
         return (
-          <span key={number} className="eld-line eld-fold-row">
-            <button type="button" className="eld-fold" aria-expanded={false} aria-label={fold.label} data-label={fold.label} onClick={fold.onExpand} />
+          <span key={number} className={css.foldRow}>
+            <button type="button" className={css.fold} aria-expanded={false} aria-label={fold.label} data-label={fold.label} onClick={fold.onExpand} />
             {"\n"}
           </span>
         );
