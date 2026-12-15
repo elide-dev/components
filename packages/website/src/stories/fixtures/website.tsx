@@ -1,9 +1,9 @@
 import { Box, Braces, Coffee, FileCode, TerminalSquare } from "lucide-react";
-import { Button } from "../../components/button";
-import { CodeBlock } from "../../components/code-block";
-import { CodeSample } from "../../components/code-sample";
+import { Button } from "@elide-dev/components/components/button";
+import { CodeBlock } from "@elide-dev/components/components/code-block";
+import { CodeSample } from "@elide-dev/components/components/code-sample";
 import { ElideLogo } from "../../components/elide-logo";
-import { Terminal } from "../../components/terminal";
+import { Terminal } from "@elide-dev/components/components/terminal";
 
 export const brand = <a href="https://elide.dev"><ElideLogo form="full" variant="blend" height={30} /></a>;
 export const docs = <Button variant="outline" render={<a href="https://elide.help" />}>Docs</Button>;

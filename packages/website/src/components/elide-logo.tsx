@@ -19,8 +19,8 @@ import {
   type BrandVariant,
   type BrandFormat,
   type BrandTheme,
-} from "@elide-dev/elements/logo-artwork";
-import { cn } from "../lib/utils";
+} from "../../../brand/src/index.js";
+import { cn } from "@elide-dev/components";
 
 /**
  * ElideLogo — the brand mark, across the three axes the brand actually needs:

@@ -1,13 +1,13 @@
 import * as React from 'react';
 import { createComponent } from '@lit/react';
-import { ElideLogoElement, defineLogo } from '@elide-dev/elements/logo';
+import { ElideLogoElement, defineLogo } from './logo.js';
 import type { ElideLogoProps } from '../components/elide-logo';
 
 const Logo = createComponent({ react: React, tagName: 'eld-logo', elementClass: ElideLogoElement });
 
 /**
  * Additive browser adapter. Ref/className/style target eld-logo, not an SVG.
- * For static SSR use @elide-dev/elements/ssr or the existing React ElideLogo.
+ * For static SSR use @elide-dev/website/ssr or the existing React ElideLogo.
  */
 export const ElideLogo = React.forwardRef<ElideLogoElement, ElideLogoProps>(
   ({ title = 'Elide', form, markOnly, ...props }, ref) => {

@@ -1,9 +1,9 @@
 # Website
 
-Open **Website → Pages** in Storybook to try the [composed examples](../packages/ui/src/stories/Website.stories.tsx).
-Each component also has an individual story and a [portable contract](../proto/elide/components/v1/website.proto).
-The [inventory](../COMPONENTS.md#tier-3--website) lists the five module entry points.
-All components are available from the package root.
+Open **Website → Pages** in Storybook to try the [composed examples](../packages/website/src/stories/Website.stories.tsx).
+Each component also has an individual story and a [portable contract](../proto/elide/website/v1/website.proto).
+The [inventory](../COMPONENTS.md#tier-3--website) lists the private entry points.
+Use the [private package](../packages/website/README.md) for Elide applications.
 
 ## Rendering a section
 
@@ -11,8 +11,10 @@ Follow the [stylesheet and Preact setup](integration.md). Use the same locale,
 theme and initial selection on the server and client.
 
 ```tsx
-import { FeatureSection } from "@elide-dev/components/components/website-layout";
-import { InstallChooser } from "@elide-dev/components/components/website-demos";
+import "@elide-dev/components/styles.css";
+import "@elide-dev/website/styles.css";
+import { FeatureSection } from "@elide-dev/website/layout";
+import { InstallChooser } from "@elide-dev/website/demos";
 
 export function Setup() {
   return (
@@ -41,7 +43,7 @@ with server rendering, hydration and client rendering.
 - Give each deck panel and install method a unique stable ID. Use `value` and
   `onValueChange` together for controlled selection. Hidden panels stay mounted
   to preserve state and reserve height. Only attach recording playback to the
-  active panel. See [RecordedSequence](../packages/ui/src/stories/DemoDeck.stories.tsx)
+  active panel. See [RecordedSequence](../packages/website/src/stories/DemoDeck.stories.tsx)
   for advancing on `Terminal` recording completion via `onEnded`.
 - Select the initial install method in the host. An empty prompt works for
   agent instructions and workflow YAML. The copy callback receives the

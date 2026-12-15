@@ -1,0 +1,9 @@
+/* Inherit the local asset choice through shadow roots. */
+:root, [data-theme="light"] {
+  --eld-brand-light-display: block;
+  --eld-brand-dark-display: none;
+}
+.dark, [data-theme="dark"] {
+  --eld-brand-light-display: none;
+  --eld-brand-dark-display: block;
+}

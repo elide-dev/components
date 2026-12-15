@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { defineLogo } from '@elide-dev/elements/logo';
+import { defineLogo } from '@elide-dev/website/element';
 import { createReactIsland, ScopedElement } from '@elide-dev/islands/react';
 import { IslandContext } from '@elide-dev/components/components/island-context';
 import { ThemeProvider } from '@elide-dev/components/components/theme-provider';

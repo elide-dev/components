@@ -6,7 +6,7 @@ For example, for version `1.2.3` you would load the components with
 ```html
 <link rel="stylesheet" href="https://js.elide.dev/components/1.2.3/tokens.css">
 <script type="module" src="https://js.elide.dev/components/1.2.3/all-components.mjs"></script>
-<eld-logo height="40"></eld-logo>
+<eld-copy-command command="npm install @elide-dev/components"></eld-copy-command>
 ```
 
 Each version has its own immutable directory. Use the numeric version without the tag's `v`.
@@ -14,9 +14,9 @@ Each version has its own immutable directory. Use the numeric version without th
 | File | Contents |
 | --- | --- |
 | `all-components.mjs` | All native Web Components with Lit bundled |
-| `logo.mjs`, `copy-command.mjs`, `code-block.mjs`, `terminal.mjs`, `playback.mjs`, `select.mjs` | Standalone registration for one element |
+| `copy-command.mjs`, `code-block.mjs`, `terminal.mjs`, `playback.mjs`, `select.mjs` | Standalone registration for one element |
 | `api-member.mjs`, `docs-catalog-search.mjs` and [other Doclet modules](../packages/elements/README.md#doclet-elements) | Individual registrations using the tag name without `eld-` |
-| `brand.mjs`, `tokens.mjs`, `tokens.css` | Brand geometry, token exports and CSS custom properties |
+| `tokens.mjs`, `tokens.css` | Token exports and CSS custom properties |
 | `components.json`, `custom-elements.json` | UI and Web Component catalogs |
 | `ui.tgz`, `elements.tgz`, `code-core.tgz` | Bun package archives with compiled outputs and declarations |
 | `SHA256SUMS` | SHA-256 checksums for all distributions |

@@ -25,6 +25,8 @@
       ],
       "cache": false
     },
+    "@elide-dev/website#test": { "dependsOn": ["build"], "cache": false },
+    "@elide-dev/website#lint": { "dependsOn": ["^build"] },
     "@elide-dev/storybook#build": {
       "env": ["ELIDE_STORYBOOK_REFS", "GITHUB_SHA"],
       "dependsOn": ["^build", "//#doctor"],

@@ -28,6 +28,10 @@ jobs:
           ELIDE_CACHE_POLICY_ID: ${{ vars.ELIDE_CACHE_POLICY_ID }}
       - name: Test packed npm distributions
         run: bash scripts/check-npm.sh
+      - name: Check opt-in website archive
+        run: |
+          bun run pack:website
+          bash scripts/check-website.sh
       - name: Check Doclet elements in Chromium
         run: |
           bun apps/elements/node_modules/playwright/cli.js install --with-deps chromium --only-shell

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
-import { roundTrip } from "../contracts/test-helpers";
+import { roundTrip } from "../test-helpers";
 import { MarketingHero, MarketingNav, FeatureSection, Faq } from "./website-layout";
 import { DemoDeck, InstallChooser, StatCarousel } from "./website-demos";
 import { BenchmarkStripPlot, PassRateMeter } from "./website-evidence";
@@ -11,6 +11,16 @@ import { ReleaseTimeline } from "./website-editorial";
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+it("keeps React and Lit brand contracts in the website package", () => {
+  roundTrip("ElideLogo", {
+    form: "square", format: "webp", variant: "blend", linked: false, decorative: false,
+    assetBase: "/assets/", height: 32, title: "Elide",
+  });
+  roundTrip("ElideMark", { width: "1em", height: "1em" });
+  roundTrip("ElideWordmark", { width: 80, height: 20 });
+  roundTrip("eld-logo", { accessibleLabel: "", decorative: true });
 });
 
 it("renders the host's links, feature anchors and disclosures without script", () => {

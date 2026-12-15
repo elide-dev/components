@@ -10,6 +10,7 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@elide-dev/website": "workspace:*",
     "@elide-dev/components": "workspace:*",
     "@elide-dev/tokens": "workspace:*",
     "preact": "^11.3.0",

@@ -2,6 +2,8 @@
 /* Keep class scanning tied to component/story sources, not incidental files
    in the build working directory. The UI stylesheet declares components. */
 @import "@elide-dev/components/styles.css" source(none);
+@import "@elide-dev/website/styles.css";
+@source "../../../packages/website/src/stories";
 @source "../stories";
 @source "../../../packages/ui/src/stories";
 

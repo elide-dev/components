@@ -4,11 +4,11 @@ Build with `bun run build --filter=@elide-dev/islands`. Use the core from any re
 
 ```ts
 import { createIsland, supportsScopedRegistry } from '@elide-dev/islands';
-import { defineLogo } from '@elide-dev/elements/logo';
+import { defineCopyCommand } from '@elide-dev/elements/copy-command';
 
 if (supportsScopedRegistry()) {
-  const app = createIsland(host, { define: [defineLogo], theme: 'dark' });
-  app.mount.append(app.create('eld-logo'));
+  const app = createIsland(host, { define: [defineCopyCommand], theme: 'dark' });
+  app.mount.append(app.create('eld-copy-command'));
   // Call app.dispose() when the host is removed.
 }
 ```
@@ -23,17 +23,16 @@ the local theme and any compiled utilities the renderer uses.
 import { createReactIsland, ScopedElement } from '@elide-dev/islands/react';
 import { IslandContext } from '@elide-dev/components';
 
-const app = createReactIsland(host, { define: [defineLogo] });
+const app = createReactIsland(host, { define: [defineCopyCommand] });
 app.render(
   <IslandContext.Provider value={app}>
-    <ScopedElement island={app} tag="eld-logo"
-      bind={node => { node.setAttribute('height', '40'); }} />
+    <ScopedElement island={app} tag="eld-copy-command"
+      bind={node => { node.setAttribute('command', 'npm install'); }} />
   </IslandContext.Provider>
 );
 ```
 
-Use ScopedElement for local tags. Ordinary JSX and the existing logo adapter
-use the document registry. Bind can return a cleanup function. The UI context
+Use ScopedElement for local tags. Ordinary JSX uses the document registry. Bind can return a cleanup function. The UI context
 routes Base UI portals locally, scopes ThemeProvider to the surface and keeps
 CodeGroup synchronization in memory within the island. Configure locale messages
 through the existing UI provider. For other libraries supply app.portal to their

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Terminal } from "../components/terminal";
-import { elideRunCast, elideBuildCast } from "./fixtures/casts";
+import { Terminal } from "@elide-dev/components/components/terminal";
+import { elideRunCast, elideBuildCast } from "../../../ui/src/stories/fixtures/casts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { DemoDeck } from "../components/website-demos";

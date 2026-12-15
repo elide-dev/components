@@ -1,24 +1,24 @@
 syntax = "proto3";
 
-package elide.components.v1;
+package elide.website.v1;
 
 import "elide/components/v1/common.proto";
 
 // Website slots and event handlers resolve through the consumer's binding map.
 message FooterGroup {
   string title = 1;
-  Slot links = 2 [(required_prop) = true];
+  elide.components.v1.Slot links = 2 [(elide.components.v1.required_prop) = true];
 }
 
 message WebsiteLogo {
   string name = 1;
-  Slot logo = 2;
+  elide.components.v1.Slot logo = 2;
   optional string href = 3;
 }
 
 message FaqEntry {
   string question = 1;
-  Slot answer = 2 [(required_prop) = true];
+  elide.components.v1.Slot answer = 2 [(elide.components.v1.required_prop) = true];
 }
 
 message WebsiteRelease {
@@ -26,7 +26,7 @@ message WebsiteRelease {
   string version = 2;
   string date_time = 3;
   string date = 4;
-  Slot content = 5 [(required_prop) = true];
+  elide.components.v1.Slot content = 5 [(elide.components.v1.required_prop) = true];
 }
 
 message StripMeasurement {
@@ -39,7 +39,7 @@ message StripMeasurement {
 message DemoPanel {
   string id = 1;
   string label = 2;
-  Slot content = 3 [(required_prop) = true];
+  elide.components.v1.Slot content = 3 [(elide.components.v1.required_prop) = true];
 }
 
 message InstallMethod {
@@ -47,14 +47,14 @@ message InstallMethod {
   string label = 2;
   string command = 3;
   optional string prompt = 4;
-  Slot details = 5;
+  elide.components.v1.Slot details = 5;
 }
 
 message StatSlide {
   string id = 1;
   string label = 2;
-  Slot value = 3 [(required_prop) = true];
-  Slot detail = 4;
+  elide.components.v1.Slot value = 3 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot detail = 4;
 }
 
 message RadioOption {
@@ -64,44 +64,44 @@ message RadioOption {
 }
 
 message ContainerProps {
-  Slot children = 1 [(required_prop) = true];
+  elide.components.v1.Slot children = 1 [(elide.components.v1.required_prop) = true];
   optional string class_name = 2;
 }
 
 message MarketingNavProps {
   string label = 1;
-  Slot brand = 2 [(required_prop) = true];
-  Slot links = 3 [(required_prop) = true];
-  Slot actions = 4;
+  elide.components.v1.Slot brand = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot links = 3 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot actions = 4;
   string menu = 5;
   optional string class_name = 6;
 }
 
 message MarketingHeroProps {
-  Slot eyebrow = 1;
-  Slot heading = 2 [(required_prop) = true];
-  Slot description = 3;
-  Slot actions = 4;
-  Slot children = 5;
+  elide.components.v1.Slot eyebrow = 1;
+  elide.components.v1.Slot heading = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot description = 3;
+  elide.components.v1.Slot actions = 4;
+  elide.components.v1.Slot children = 5;
   optional string class_name = 6;
 }
 
 message FeatureSectionProps {
-  Slot eyebrow = 1;
-  Slot heading = 2 [(required_prop) = true];
-  Slot description = 3;
-  Slot actions = 4;
-  Slot children = 5;
+  elide.components.v1.Slot eyebrow = 1;
+  elide.components.v1.Slot heading = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot description = 3;
+  elide.components.v1.Slot actions = 4;
+  elide.components.v1.Slot children = 5;
   string id = 6;
   optional bool split = 7;
   optional string class_name = 8;
 }
 
 message MarketingFooterProps {
-  Slot brand = 1 [(required_prop) = true];
+  elide.components.v1.Slot brand = 1 [(elide.components.v1.required_prop) = true];
   repeated FooterGroup groups = 2;
-  Slot legal = 3 [(required_prop) = true];
-  Slot controls = 4;
+  elide.components.v1.Slot legal = 3 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot controls = 4;
   optional string class_name = 5;
 }
 
@@ -118,17 +118,17 @@ message FaqProps {
 
 message ArticleHeaderProps {
   string title = 1;
-  Slot meta = 2 [(required_prop) = true];
-  Slot summary = 3;
-  Slot artwork = 4;
+  elide.components.v1.Slot meta = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot summary = 3;
+  elide.components.v1.Slot artwork = 4;
   optional string class_name = 5;
 }
 
 message BlogCardProps {
   string title = 1;
-  Slot meta = 2 [(required_prop) = true];
-  Slot summary = 3;
-  Slot artwork = 4;
+  elide.components.v1.Slot meta = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot summary = 3;
+  elide.components.v1.Slot artwork = 4;
   string href = 5;
   optional string class_name = 6;
 }
@@ -152,9 +152,9 @@ message PassRateMeterProps {
 }
 
 message EvidencePanelProps {
-  Slot caption = 1 [(required_prop) = true];
-  Slot children = 2 [(required_prop) = true];
-  Slot sources = 3 [(required_prop) = true];
+  elide.components.v1.Slot caption = 1 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot children = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot sources = 3 [(elide.components.v1.required_prop) = true];
   optional string class_name = 4;
 }
 
@@ -162,7 +162,7 @@ message DemoDeckProps {
   string label = 1;
   repeated DemoPanel items = 2;
   optional string value = 3;
-  HostBinding on_value_change = 4;
+  elide.components.v1.HostBinding on_value_change = 4;
   optional string class_name = 5;
 }
 
@@ -170,23 +170,23 @@ message InstallChooserProps {
   string label = 1;
   repeated InstallMethod methods = 2;
   optional string value = 3;
-  HostBinding on_value_change = 4;
-  HostBinding on_copy_action = 5;
+  elide.components.v1.HostBinding on_value_change = 4;
+  elide.components.v1.HostBinding on_copy_action = 5;
   optional string class_name = 6;
 }
 
 message EditorFrameProps {
   string title = 1;
-  Slot tools = 2;
-  Slot children = 3 [(required_prop) = true];
-  Slot status = 4;
+  elide.components.v1.Slot tools = 2;
+  elide.components.v1.Slot children = 3 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot status = 4;
   optional string class_name = 5;
 }
 
 message MediaDialogProps {
   string title = 1;
-  Slot trigger = 2 [(required_prop) = true];
-  Slot children = 3 [(required_prop) = true];
+  elide.components.v1.Slot trigger = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot children = 3 [(elide.components.v1.required_prop) = true];
   optional string class_name = 4;
 }
 
@@ -202,10 +202,10 @@ message InputProps {
   optional string id = 2;
   optional bool disabled = 3;
   optional bool required = 4;
-  HostBinding on_change = 5;
+  elide.components.v1.HostBinding on_change = 5;
   optional string type = 6;
   optional string placeholder = 7;
-  TextOrNumber value = 8;
+  elide.components.v1.TextOrNumber value = 8;
   optional string class_name = 9;
 }
 
@@ -214,10 +214,10 @@ message TextareaProps {
   optional string id = 2;
   optional bool disabled = 3;
   optional bool required = 4;
-  HostBinding on_change = 5;
+  elide.components.v1.HostBinding on_change = 5;
   optional string placeholder = 6;
   optional uint32 rows = 7;
-  TextOrNumber value = 8;
+  elide.components.v1.TextOrNumber value = 8;
   optional string class_name = 9;
 }
 
@@ -226,7 +226,7 @@ message CheckboxProps {
   optional string id = 2;
   optional bool disabled = 3;
   optional bool required = 4;
-  HostBinding on_change = 5;
+  elide.components.v1.HostBinding on_change = 5;
   optional bool checked = 6;
   optional string class_name = 7;
 }
@@ -234,9 +234,9 @@ message CheckboxProps {
 message FieldProps {
   string id = 1;
   string label = 2;
-  Slot description = 3;
-  Slot error = 4;
-  Slot children = 5 [(required_prop) = true];
+  elide.components.v1.Slot description = 3;
+  elide.components.v1.Slot error = 4;
+  elide.components.v1.Slot children = 5 [(elide.components.v1.required_prop) = true];
   optional string class_name = 6;
 }
 
@@ -245,12 +245,12 @@ message RadioGroupProps {
   string name = 2;
   repeated RadioOption options = 3;
   optional string value = 4;
-  HostBinding on_value_change = 5;
+  elide.components.v1.HostBinding on_value_change = 5;
   optional string class_name = 6;
 }
 
 message FormStatusProps {
-  Slot children = 1;
+  elide.components.v1.Slot children = 1;
   optional bool error = 2;
   optional string class_name = 3;
 }
@@ -260,9 +260,9 @@ message NewsletterSignupProps {
   string submit = 2;
   optional string placeholder = 3;
   optional bool pending = 4;
-  Slot status = 5;
+  elide.components.v1.Slot status = 5;
   optional bool error = 6;
   optional string action = 7;
-  HostBinding on_submit = 8;
+  elide.components.v1.HostBinding on_submit = 8;
   optional string class_name = 9;
 }

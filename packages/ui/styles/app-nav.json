@@ -1,7 +1,4 @@
 {
-  "brand": "inline-flex items-center gap-[9px] text-foreground",
-  "mark": "h-[23px]",
-  "wordmark": "h-[14px]",
   "root": "flex h-14 items-center gap-[18px] border-b border-border px-[22px] backdrop-blur-xl [background:var(--nav-background)]",
   "brandGroup": "flex items-center gap-2",
   "version": "rounded-md border border-border-strong px-[7px] py-0.5 font-mono text-[10px] font-semibold tracking-normal text-muted-foreground",

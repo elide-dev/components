@@ -96,10 +96,6 @@ export {
 export { navigationClasses, type NavigationStyle, type NavigationClass } from "./lib/navigation-styles";
 export { AppNav, type AppNavProps, type NavLink } from "./components/app-nav";
 export {
-  ElideLogo, ElideMark, ElideWordmark,
-  type ElideLogoProps, type ElideLogoForm, type ElideLogoVariant, type ElideLogoFormat,
-} from "./components/elide-logo";
-export {
   SectionTabs, type SectionTabsProps, type SectionTabItem, type SectionTabsVersion,
 } from "./components/section-tabs";
 export {
@@ -188,10 +184,3 @@ export { componentClasses, type StyleModule, type ComponentStyle, type Component
 export { DataTable, type DataTableColumn, type DataTableRow, type DataTableDisclosure, type DataTableProps } from "./components/data-table";
 export { Pagination, type PaginationProps } from "./components/pagination";
 export { FilterBar, type FilterBarProps, type FilterBarOptions } from "./components/filter-bar";
-
-// Website
-export * from "./components/website-layout";
-export * from "./components/website-editorial";
-export * from "./components/website-evidence";
-export * from "./components/website-demos";
-export * from "./components/website-forms";

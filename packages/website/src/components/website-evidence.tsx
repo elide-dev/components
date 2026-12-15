@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { useLocale } from "../i18n/locale-context";
+import { useLocale } from "@elide-dev/components/i18n";
 import { websiteClasses as css } from "../lib/styles/website";
-import { cn } from "../lib/utils";
+import { cn } from "@elide-dev/components";
 
 export interface BenchmarkStripPlotProps {
   caption: string;

@@ -20,6 +20,7 @@
     "perf:widgets": "node perf/widgets-run.mjs"
   },
   "dependencies": {
+    "@elide-dev/website": "workspace:*",
     "@elide-dev/elements": "workspace:*",
     "@elide-dev/islands": "workspace:*",
     "@elide-dev/components": "workspace:*",

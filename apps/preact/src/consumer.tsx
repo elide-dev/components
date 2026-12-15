@@ -1,5 +1,5 @@
-import { InstallChooser } from "@elide-dev/components/components/website-demos";
-import { FeatureSection } from "@elide-dev/components/components/website-layout";
+import { InstallChooser } from "@elide-dev/website/demos";
+import { FeatureSection } from "@elide-dev/website/layout";
 import { I18nProvider } from "@elide-dev/components/i18n";
 import he from "@elide-dev/components/locales/he";
 import { DataTable } from "@elide-dev/components/components/data-table";
@@ -11,7 +11,7 @@ import { Button } from "@elide-dev/components/components/button";
 import { buttonVariants } from "@elide-dev/components/components/button-variants";
 import { Switch } from "@elide-dev/components/components/switch";
 import { Terminal } from "@elide-dev/components/components/terminal";
-import { ElideLogo } from "@elide-dev/components/elements/logo";
+import { ElideLogo } from "@elide-dev/website/react-element";
 import { App } from "../../benchmark/src/App";
 import { PlatformApp } from "../../benchmark/src/PlatformApp";
 

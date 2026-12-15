@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { websiteClasses as css } from "../lib/styles/website";
-import { cn } from "../lib/utils";
+import { cn } from "@elide-dev/components";
 import type { ContainerProps } from "./website-layout";
 
 export interface ArticleHeaderProps {

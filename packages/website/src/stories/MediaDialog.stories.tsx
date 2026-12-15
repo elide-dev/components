@@ -16,10 +16,19 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Watch demo" }));
-    const page = within(canvasElement.ownerDocument.body);
-    await waitFor(() => expect(page.getByRole("dialog")).toBeVisible());
+    const trigger = canvas.getByRole("button", { name: "Watch demo" });
+    const document = canvasElement.ownerDocument;
+    const page = within(document.body);
+    await userEvent.click(trigger);
+    // The portal mounts before Base UI moves focus and installs keyboard handling.
+    await waitFor(() => {
+      const dialog = page.getByRole("dialog", { name: "Runtime walkthrough" });
+      expect(dialog).toBeVisible();
+      expect(dialog).not.toHaveAttribute("data-starting-style");
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    });
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };

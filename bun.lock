@@ -67,6 +67,7 @@
         "@elide-dev/elements": "workspace:*",
         "@elide-dev/islands": "workspace:*",
         "@elide-dev/tokens": "workspace:*",
+        "@elide-dev/website": "workspace:*",
         "@lit-labs/ssr-client": "1.1.8",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -90,6 +91,7 @@
       "dependencies": {
         "@elide-dev/components": "workspace:*",
         "@elide-dev/tokens": "workspace:*",
+        "@elide-dev/website": "workspace:*",
         "preact": "^11.3.0",
         "preact-render-to-string": "^6.8.4",
         "react": "^19.3.1",
@@ -110,6 +112,7 @@
       "dependencies": {
         "@elide-dev/components": "workspace:*",
         "@elide-dev/tokens": "workspace:*",
+        "@elide-dev/website": "workspace:*",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
@@ -230,7 +233,6 @@
         "lit": "3.3.3",
       },
       "devDependencies": {
-        "@elide-dev/brand": "workspace:*",
         "@elide-dev/tokens": "workspace:*",
         "typescript": "^7.0.2",
       },
@@ -241,6 +243,7 @@
       "dependencies": {
         "@elide-dev/components": "workspace:*",
         "@elide-dev/tokens": "workspace:*",
+        "@elide-dev/website": "workspace:*",
         "@fontsource-variable/instrument-sans": "^5.3.1",
         "@fontsource-variable/jetbrains-mono": "^5.3.1",
         "playwright": "^1.66.0",
@@ -291,7 +294,6 @@
         "@base-ui/react": "1.9.0",
         "@elide-dev/code-core": "workspace:*",
         "@elide-dev/elements": "workspace:*",
-        "@lit/react": "1.0.8",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "d3-hierarchy": "^3.1.3",
@@ -348,6 +350,39 @@
         "tailwindcss",
         "twoslash",
       ],
+    },
+    "packages/website": {
+      "name": "@elide-dev/website",
+      "version": "0.0.0",
+      "dependencies": {
+        "@bufbuild/protobuf": "2.17.0",
+        "@lit-labs/ssr": "4.1.0",
+        "@lit/react": "1.0.8",
+        "lit": "3.3.3",
+      },
+      "devDependencies": {
+        "@elide-dev/brand": "workspace:*",
+        "@elide-dev/components": "workspace:*",
+        "@storybook/react-vite": "^11.0.5",
+        "@testing-library/jest-dom": "^8.0.0",
+        "@testing-library/react": "^16.3.3",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "@vitest/coverage-v8": "^5.1.2",
+        "jsdom": "^31.2.0",
+        "lucide-react": "^1.91.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "storybook": "^11.0.5",
+        "tsup": "^9.0.0",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2",
+      },
+      "peerDependencies": {
+        "@elide-dev/components": ">=0.7.0",
+        "react": ">=19.2.8",
+        "react-dom": ">=19.2.8",
+      },
     },
   },
   "patchedDependencies": {
@@ -659,6 +694,8 @@
     "@elide-dev/storybook": ["@elide-dev/storybook@workspace:apps/storybook"],
 
     "@elide-dev/tokens": ["@elide-dev/tokens@workspace:packages/tokens"],
+
+    "@elide-dev/website": ["@elide-dev/website@workspace:packages/website"],
 
     "@emnapi/core": ["@emnapi/core@2.0.0-beta.3", "", { "dependencies": { "@emnapi/wasi-threads": "2.2.0", "tslib": "^2.4.0" } }, "sha512-KA+gOBtbifRATmUa/Gpf5C2B2EJ0r4brHUT3XSgACeHREcuiObXH56xd+B3fFsEFbUT04VBEe6MuZiCtMp0tQg=="],
 

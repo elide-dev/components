@@ -13,5 +13,6 @@ fi
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 "$buf" generate --output "$scratch"
-generated=packages/ui/src/contracts/gen
-diff -ru "$generated" "$scratch/$generated"
+for generated in packages/ui/src/contracts/gen packages/website/src/gen; do
+  diff -ru "$generated" "$scratch/$generated"
+done

@@ -1,4 +1,4 @@
-import { ElideLogo } from '@elide-dev/components/elements/logo';
+import { ElideLogo } from '@elide-dev/website/react-element';
 import { startReact } from './react-driver';
 
 startReact(ElideLogo);

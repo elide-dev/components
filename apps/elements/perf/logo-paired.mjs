@@ -10,14 +10,18 @@ import { afterPaint, workload, diagnostics } from './browser.mjs';
 
 const baseline = process.argv[2];
 if (!baseline) throw new Error('Usage: node perf/logo-paired.mjs BASELINE_COMMIT');
-const source = resolve('../../packages/elements/src/logo.ts');
-const temporary = resolve(`../../packages/elements/src/.perf-${randomUUID()}.ts`);
-const old = execFileSync('git', ['show', `${baseline}:packages/elements/src/logo.ts`]);
+const source = resolve('../../packages/website/src/elements/logo.ts');
+const temporary = resolve(`../../packages/website/src/elements/.perf-${randomUUID()}.ts`);
+const path = 'packages/website/src/elements/logo.ts';
+const migrated = execFileSync('git', ['ls-tree', baseline, '--', path]).length > 0;
+const old = execFileSync('git', ['show', `${baseline}:${migrated ? path : 'packages/elements/src/logo.ts'}`], { encoding: 'utf8' })
+  .replace("'#logo-artwork'", "'../../../brand/src/index.js'")
+  .replace("import { parts } from './styles.js';", "const parts = { artwork: 'artwork' };");
 const current = await readFile(source);
 await writeFile(temporary, old, { flag: 'wx' });
 try {
   for (const revision of ['before', 'after']) {
-    await build({ configFile: false, resolve: { alias: { '@elide-dev/elements/logo': revision === 'before' ? temporary : source } },
+    await build({ configFile: false, resolve: { alias: { '@elide-dev/website/element': revision === 'before' ? temporary : source } },
       build: { target: 'es2022', outDir: `dist/logo-paired/${revision}`, emptyOutDir: true,
         rollupOptions: { input: 'src/perf/lit.ts', output: { entryFileNames: 'entry.js' } } },
     });

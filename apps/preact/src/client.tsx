@@ -1,3 +1,4 @@
+import "@elide-dev/website/styles.css";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { Consumer } from "./consumer";
 import "../../benchmark/src/style.css";

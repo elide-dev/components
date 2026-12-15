@@ -1,4 +1,3 @@
-export * from "./gen/elide/components/v1/website_pb";
 export * from "./gen/elide/components/v1/doclet_pb";
 export * from "./gen/elide/components/v1/common_pb";
 export * from "./gen/elide/components/v1/navigation_pb";
@@ -36,7 +35,6 @@ interface Elements {
   "eld-annotation-badge": import("@elide-dev/elements/annotation-badge").AnnotationBadgeElement;
   "eld-code-block": import("@elide-dev/elements/code-block").CodeBlockElement;
   "eld-copy-command": import("@elide-dev/elements/copy-command").CopyCommandElement;
-  "eld-logo": import("@elide-dev/elements/logo").ElideLogoElement;
   "eld-playback": import("@elide-dev/elements/playback").PlaybackElement;
   "eld-select": import("@elide-dev/elements/select").SelectElement;
   "eld-terminal": import("@elide-dev/elements/terminal").TerminalElement;

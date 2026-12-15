@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { websiteClasses as css } from "../lib/styles/website";
-import { cn } from "../lib/utils";
-import { useMessages } from "../i18n/context";
-import { CopyCommand } from "./copy-command";
-import type { CopyAction } from "./copy-button";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
-import { prefersReducedMotion } from "./use-playback";
+import { cn } from "@elide-dev/components";
+import { useMessages } from "@elide-dev/components/i18n";
+import { CopyCommand } from "@elide-dev/components/components/copy-command";
+import type { CopyAction } from "@elide-dev/components/components/copy-button";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@elide-dev/components/components/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@elide-dev/components/components/tabs";
+import { prefersReducedMotion } from "@elide-dev/components/components/use-playback";
 
 export interface DemoDeckProps {
   label: string;

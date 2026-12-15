@@ -41,7 +41,6 @@ import { dialogClasses } from "./lib/styles/dialog";
 import { docletSearchClasses } from "./lib/styles/doclet-search";
 import { docletClasses } from "./lib/styles/doclet";
 import { dropdownMenuClasses } from "./lib/styles/dropdown-menu";
-import { elideLogoClasses } from "./lib/styles/elide-logo";
 import { evidenceHandoffClasses } from "./lib/styles/evidence-handoff";
 import { explorerClasses } from "./lib/styles/explorer";
 import { failureInspectorClasses } from "./lib/styles/failure-inspector";
@@ -88,7 +87,6 @@ import { tooltipClasses } from "./lib/styles/tooltip";
 import { traceWaterfallClasses } from "./lib/styles/trace-waterfall";
 import { trendDetailClasses } from "./lib/styles/trend-detail";
 import { usageReportClasses } from "./lib/styles/usage-report";
-import { websiteClasses } from "./lib/styles/website";
 import { workflowDiagramClasses } from "./lib/styles/workflow-diagram";
 
 export {
@@ -134,7 +132,6 @@ export {
   docletSearchClasses,
   docletClasses,
   dropdownMenuClasses,
-  elideLogoClasses,
   evidenceHandoffClasses,
   explorerClasses,
   failureInspectorClasses,
@@ -181,7 +178,6 @@ export {
   traceWaterfallClasses,
   trendDetailClasses,
   usageReportClasses,
-  websiteClasses,
   workflowDiagramClasses,
 };
 
@@ -228,7 +224,6 @@ export const componentClasses = {
   docletSearch: docletSearchClasses,
   doclet: docletClasses,
   dropdownMenu: dropdownMenuClasses,
-  elideLogo: elideLogoClasses,
   evidenceHandoff: evidenceHandoffClasses,
   explorer: explorerClasses,
   failureInspector: failureInspectorClasses,
@@ -275,7 +270,6 @@ export const componentClasses = {
   traceWaterfall: traceWaterfallClasses,
   trendDetail: trendDetailClasses,
   usageReport: usageReportClasses,
-  website: websiteClasses,
   workflowDiagram: workflowDiagramClasses,
 } as const;
 

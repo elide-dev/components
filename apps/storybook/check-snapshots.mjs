@@ -106,6 +106,8 @@ try {
         assert.ok(overlays.length, suffix);
         for (const state of overlays) assert.deepEqual(state, ["1", "0s", 0, true], suffix);
       }
+      await story("website-demos-mediadialog--default", theme);
+      assert.equal(await page.getByRole("dialog").count(), 0);
       await story("composites-tableofcontents--release-timeline", theme);
       assert.equal(await page.locator("nav a[aria-current=location]").count(), 1);
       await story("foundations-design-tokens--semantic-colors", theme);

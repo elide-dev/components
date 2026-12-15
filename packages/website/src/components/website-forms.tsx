@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { websiteClasses as css } from "../lib/styles/website";
-import { cn } from "../lib/utils";
-import { Button } from "./button";
+import { cn } from "@elide-dev/components";
+import { Button } from "@elide-dev/components/components/button";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(css.input, className)} {...props} />;

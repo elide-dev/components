@@ -1,11 +1,24 @@
 #!/usr/bin/env bash
 # Exercise the exact archives in a consumer with no workspace links.
 set -euo pipefail
+# Check the actual archives and standalone CDN files, including the aggregate
+# registration bundle. Catch accidental source copies as well as entry points.
+private='@elide-dev/website|MarketingHero|DemoDeck|ElideLogo|ElideWordmark|eld-logo|eld-brand-light-display|102\.700292'
+for file in dist/cdn/*; do
+  case "$file" in *.tgz) continue ;; esac
+  if grep -aEq "$private" "$file"; then
+    echo "Website or brand content in $file" >&2
+    exit 1
+  fi
+done
+for file in brand.mjs logo.mjs website.tgz; do
+  test ! -e "dist/cdn/$file"
+done
 archives=("$PWD"/dist/cdn/{code-core,elements,ui}.tgz)
 for archive in "${archives[@]}"; do
   node_modules/.bin/publint --strict "$archive"
   # Check compiled imports, declarations and CSS as well as package.json.
-  if tar -xOf "$archive" | grep -aE '@elide/|@elide-dev/(brand|tokens)\b' >/dev/null; then
+  if tar -xOf "$archive" | grep -aE "$private|@elide/|@elide-dev/(brand|tokens)\b" >/dev/null; then
     echo "Private or obsolete package reference in $archive" >&2
     exit 1
   fi
@@ -21,7 +34,8 @@ import { readFileSync, statSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppNav, Button, TableOfContents, navigationClasses } from "@elide-dev/components";
-import { renderLogo } from "@elide-dev/elements/ssr";
+import * as elementsSSR from "@elide-dev/elements/ssr";
+import * as ui from "@elide-dev/components";
 import { componentClasses, buttonClasses } from "@elide-dev/components/styles";
 import { elementParts } from "@elide-dev/elements/styles";
 import "@elide-dev/code-core/playback";
@@ -59,10 +73,19 @@ const nav = renderToStaticMarkup(createElement(AppNav, {
 }));
 assert.match(nav, /alt="Acme"/);
 assert.doesNotMatch(nav, /aria-label="Elide"/);
-for (const pkg of ["@elide/brand", "@elide/tokens", "@elide-dev/brand", "@elide-dev/tokens"]) {
+for (const pkg of ["@elide/brand", "@elide/tokens", "@elide-dev/brand", "@elide-dev/tokens", "@elide-dev/website"]) {
   assert.throws(() => import.meta.resolve(pkg), { code: "ERR_MODULE_NOT_FOUND" });
 }
-assert.match(await renderLogo({ height: 40 }), /<eld-logo/);
+assert.ok(!("renderLogo" in elementsSSR));
+assert.ok(!("eld-logo" in elementParts));
+assert.ok(!("website" in componentClasses || "elideLogo" in componentClasses));
+for (const name of ["ElideLogo", "ElideMark", "ElideWordmark", "MarketingHero", "InstallChooser", "DemoDeck"]) {
+  assert.ok(!(name in ui), name);
+}
+assert.doesNotMatch(renderToStaticMarkup(createElement(AppNav, { links: [] })), /aria-label="Elide"/);
+for (const path of ["components/elements/logo", "elements/logo", "elements/logo-artwork", "elements/define/logo"]) {
+  assert.throws(() => import.meta.resolve("@elide-dev/" + path), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
+}
 for (const name of ["components/styles.css", "components/theme.css", "elements/tokens.css", "elements/custom-elements.json"]) {
   assert.ok(statSync(new URL(import.meta.resolve("@elide-dev/" + name))).isFile());
 }

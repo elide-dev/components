@@ -1,7 +1,7 @@
 {
   "name": "@elide-dev/elements",
   "version": "0.8.0",
-  "description": "Elide native Web Components, built with Lit and shared brand geometry.",
+  "description": "Native Web Components built with Lit.",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
   "engines": {
@@ -15,14 +15,6 @@
     "./styles": {
       "types": "./dist/styles.d.ts",
       "import": "./dist/styles.js"
-    },
-    "./logo": {
-      "types": "./dist/logo.d.ts",
-      "import": "./dist/logo.js"
-    },
-    "./define/logo": {
-      "types": "./dist/define/logo.d.ts",
-      "import": "./dist/define/logo.js"
     },
     "./ssr": {
       "types": "./dist/ssr.d.ts",
@@ -70,10 +62,6 @@
       "import": "./dist/define/select.js"
     },
     "./tokens.css": "./dist/tokens.css",
-    "./logo-artwork": {
-      "types": "./dist/artwork/index.d.ts",
-      "import": "./dist/artwork/index.js"
-    },
     "./annotation-badge": {
       "types": "./dist/annotation-badge.d.ts",
       "import": "./dist/annotation-badge.js"
@@ -187,8 +175,7 @@
   },
   "devDependencies": {
     "typescript": "^7.0.2",
-    "@elide-dev/tokens": "workspace:*",
-    "@elide-dev/brand": "workspace:*"
+    "@elide-dev/tokens": "workspace:*"
   },
   "repository": {
     "type": "git",
@@ -199,8 +186,5 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
-  },
-  "imports": {
-    "#logo-artwork": "./dist/artwork/index.js"
   }
 }
