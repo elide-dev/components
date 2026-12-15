@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { ElideLogo } from "../components/elide-logo";
+import { ElideLogo } from "@elide-dev/brand/logo";
 import { AppNav } from "@elide-dev/components/components/app-nav";
 
 const meta = {
-  title: "Website/Brand/ElideLogo",
+  title: "Brand/ElideLogo",
   id: "brand-elidelogo",
   component: ElideLogo,
   parameters: { layout: "centered" },

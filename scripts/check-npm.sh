@@ -3,7 +3,7 @@
 set -euo pipefail
 # Check the actual archives and standalone CDN files, including the aggregate
 # registration bundle. Catch accidental source copies as well as entry points.
-private='@elide-dev/website|MarketingHero|DemoDeck|ElideLogo|ElideWordmark|eld-logo|eld-brand-light-display|102\.700292'
+private='@elide-dev/brand|@elide-dev/website|MarketingHero|DemoDeck|ElideLogo|ElideWordmark|eld-logo|eld-brand-light-display|102\.700292'
 for file in dist/cdn/*; do
   case "$file" in *.tgz) continue ;; esac
   if grep -aEq "$private" "$file"; then
@@ -11,7 +11,7 @@ for file in dist/cdn/*; do
     exit 1
   fi
 done
-for file in brand.mjs logo.mjs website.tgz; do
+for file in brand.mjs logo.mjs brand.tgz website.tgz; do
   test ! -e "dist/cdn/$file"
 done
 archives=("$PWD"/dist/cdn/{code-core,elements,ui}.tgz)

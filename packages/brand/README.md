@@ -1,12 +1,60 @@
 # @elide-dev/brand
 
-Elide's brand artwork: the logo geometry, and every rendition generated from it.
+Private Elide artwork and logo renderers. The root export contains framework-free
+geometry and asset helpers. Applications can use the React, Lit, SSR and
+Protobuf entry points independently of Website and the public component library.
 
-Framework-agnostic by design — this package sits below the React line in
-[ARCHITECTURE.md](../../ARCHITECTURE.md), so the docs site, the marketing site,
-a native shell, or a build script can all consume it. React consumers should
-reach for [`<ElideLogo>`](../ui/src/components/elide-logo.tsx) in `@elide-dev/components`
-instead, which is built on top of this.
+## Install from Git
+
+From a clean components checkout pinned to the desired source revision, run
+
+```sh
+bun install --frozen-lockfile
+bun run pack:brand
+```
+
+The command creates a package-only Git repository in `dist/private/brand.git`
+and a matching npm archive. It prints a `git+file://` URL pinned to the built
+commit. Pass that URL to `npm install` in a local application. The package
+contains JavaScript, types, styles and assets with no install scripts. npm
+does not need to prepare the source monorepo or resolve Bun workspace links.
+
+For a shared lockfile, the release owner can make that package commit available
+on a Git remote under a separate ref. Use the remote URL and the **package
+commit** in the consuming application. For example, if the package ref is hosted
+in the components repository, use the following command.
+
+```sh
+npm install "git+https://github.com/elide-dev/components.git#${BRAND_COMMIT}"
+```
+
+The source and package commits differ. The build records the source revision
+in the package version. It never pushes a ref or publishes to npm. A Git ref
+on a public repository is publicly readable.
+
+## Usage
+
+```tsx
+import "@elide-dev/brand/styles.css";
+import { ElideLogo } from "@elide-dev/brand/logo";
+
+export function HomeLink() {
+  return <a href="/"><ElideLogo variant="blend" height={24} /></a>;
+}
+```
+
+Install React when using the React entry points. The full stylesheet
+includes theme variables. Lit-only surfaces can load `@elide-dev/brand/brand.css`
+for just those variables. See the [element and SSR guide](LOGO.md) for details.
+Logo schemas are available from `@elide-dev/brand/proto`.
+
+| Previous import | New import under @elide-dev/brand |
+| --- | --- |
+| ElideLogo, ElideMark, ElideWordmark from the components root or components/elide-logo | `/logo` |
+| components/elements/logo | `/react-element` |
+| elements/logo | `/element` |
+| elements/define/logo | `/define/logo` |
+| renderLogo from elements/ssr | `/ssr` |
 
 ## The artwork
 

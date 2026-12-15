@@ -2,7 +2,7 @@ import { build } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ElideLogo } from '@elide-dev/website/logo';
+import { ElideLogo } from '@elide-dev/brand/logo';
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { gzipSync, brotliCompressSync } from 'node:zlib';
 

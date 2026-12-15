@@ -11,7 +11,7 @@ import { Button } from "@elide-dev/components/components/button";
 import { buttonVariants } from "@elide-dev/components/components/button-variants";
 import { Switch } from "@elide-dev/components/components/switch";
 import { Terminal } from "@elide-dev/components/components/terminal";
-import { ElideLogo } from "@elide-dev/website/react-element";
+import { ElideLogo } from "@elide-dev/brand/react-element";
 import { App } from "../../benchmark/src/App";
 import { PlatformApp } from "../../benchmark/src/PlatformApp";
 

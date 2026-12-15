@@ -94,6 +94,12 @@ radii, type. See the package README.
 | `MobileNav` | **done** | top bar + `Sheet` drawer + bottom "Search or ask AI" bar | mobile screens |
 | `ThemeProvider` / `useTheme` | **done** | class/`data-theme` on `<html>`, persisted | system, dark and light preferences |
 
+## Brand
+
+The private [`@elide-dev/brand` package](packages/brand/README.md) provides
+ElideLogo, ElideMark, ElideWordmark, the Lit element, server rendering and
+artwork assets. Any Elide surface can install it independently.
+
 ## Tier 3 — Website
 
 The [Website stories](packages/website/src/stories/Website.stories.tsx) compose a homepage,
@@ -102,7 +108,6 @@ feature tour, enterprise form and right-to-left installation page. See the
 
 | Private module under `@elide-dev/website/` | Components |
 | --- | --- |
-| `logo`, `element`, `react-element`, `ssr` | ElideLogo, ElideMark, ElideWordmark, Lit element and server renderer |
 | `layout` | Container, MarketingNav, MarketingHero, AnnouncementBar, FeatureSection, LogoStrip, IntegrationGrid, Faq, MarketingFooter |
 | `demos` | DemoDeck, EditorFrame, InstallChooser, MediaDialog, StatCarousel |
 | `evidence` | BenchmarkStripPlot, PassRateMeter, EvidencePanel |

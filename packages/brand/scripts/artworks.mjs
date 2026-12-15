@@ -8,7 +8,7 @@
  * These files carry literal colors on purpose. librsvg renders `currentColor`
  * as black and cannot resolve `var(--background)`, so a standalone file has to
  * commit to a color — which is why mono and blend each ship a light and a dark
- * cut. The inlined React vector in @elide-dev/components uses `currentColor` instead and
+ * cut. The inlined React vector in @elide-dev/brand/logo uses `currentColor` instead and
  * needs no such split.
  */
 import {

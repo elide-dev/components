@@ -6,7 +6,7 @@ import {
   FULL_VIEWBOX, SQUARE_VIEWBOX, FULL_ASPECT, SQUARE_ASPECT,
   assetPath, resolveVariant, isThemed, SCALES, BASE_SIZE, DEFAULT_ASSET_BASE,
   type BrandForm, type BrandVariant, type BrandFormat, type BrandTheme,
-} from '../../../brand/src/index.js';
+} from '../index.js';
 
 const parts = { artwork: 'artwork' } as const;
 

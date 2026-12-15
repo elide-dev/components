@@ -15,6 +15,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@elide-dev/brand": "workspace:*",
     "@elide-dev/website": "workspace:*",
     "@elide-dev/tokens": "workspace:*",
     "@elide-dev/components": "workspace:*",

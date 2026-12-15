@@ -11,4 +11,8 @@ packages/website/src/gen/** linguist-generated=true whitespace=-blank-at-eof
 packages/website/src/component-styles.css linguist-generated=true
 packages/website/src/styles.ts linguist-generated=true
 packages/website/src/lib/styles/*.ts linguist-generated=true
-packages/website/src/elements/*-classes.ts linguist-generated=true
+packages/brand/src/elements/*-classes.ts linguist-generated=true
+packages/brand/src/gen/** linguist-generated=true whitespace=-blank-at-eof
+packages/brand/src/component-styles.css linguist-generated=true
+packages/brand/src/styles.ts linguist-generated=true
+packages/brand/src/lib/styles/*.ts linguist-generated=true

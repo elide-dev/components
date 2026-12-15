@@ -3,7 +3,8 @@
 Open **Website → Pages** in Storybook to try the [composed examples](../packages/website/src/stories/Website.stories.tsx).
 Each component also has an individual story and a [portable contract](../proto/elide/website/v1/website.proto).
 The [inventory](../COMPONENTS.md#tier-3--website) lists the private entry points.
-Use the [private package](../packages/website/README.md) for Elide applications.
+Use the [private Website package](../packages/website/README.md) with its
+[Brand dependency](../packages/brand/README.md). Other surfaces can install Brand alone.
 
 ## Rendering a section
 

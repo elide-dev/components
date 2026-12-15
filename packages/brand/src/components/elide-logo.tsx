@@ -19,8 +19,8 @@ import {
   type BrandVariant,
   type BrandFormat,
   type BrandTheme,
-} from "../../../brand/src/index.js";
-import { cn } from "@elide-dev/components";
+} from "../index.js";
+import { twMerge as cn } from "tailwind-merge";
 
 /**
  * ElideLogo — the brand mark, across the three axes the brand actually needs:

@@ -7,7 +7,7 @@ const Logo = createComponent({ react: React, tagName: 'eld-logo', elementClass: 
 
 /**
  * Additive browser adapter. Ref/className/style target eld-logo, not an SVG.
- * For static SSR use @elide-dev/website/ssr or the existing React ElideLogo.
+ * For static SSR use @elide-dev/brand/ssr or the existing React ElideLogo.
  */
 export const ElideLogo = React.forwardRef<ElideLogoElement, ElideLogoProps>(
   ({ title = 'Elide', form, markOnly, ...props }, ref) => {

@@ -2,7 +2,7 @@ import { html, nothing } from 'lit';
 import { render } from '@lit-labs/ssr';
 import { collectResultSync } from '@lit-labs/ssr/lib/render-result.js';
 import { defineLogo } from './logo.js';
-import type { BrandForm, BrandVariant, BrandFormat } from '../../../brand/src/index.js';
+import type { BrandForm, BrandVariant, BrandFormat } from '../index.js';
 
 export interface LogoOptions {
   form?: BrandForm;

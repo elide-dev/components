@@ -1,12 +1,12 @@
 # Elide logo
 
-Use the private website package for the React, Lit and server renderers.
+Use the private brand package for the React, Lit and server renderers.
 
 ## Browser usage
 
 ```ts
-import '@elide-dev/website/brand.css'; // theme variables; no Tailwind compilation
-import '@elide-dev/website/define/logo';
+import '@elide-dev/brand/brand.css'; // theme variables; no Tailwind compilation
+import '@elide-dev/brand/define/logo';
 ```
 
 ```html
@@ -14,7 +14,7 @@ import '@elide-dev/website/define/logo';
 <eld-logo form="square" variant="mono" decorative></eld-logo>
 ```
 
-The definition entry registers the tag; `@elide-dev/website/element` exports
+The definition entry registers the tag; `@elide-dev/brand/element` exports
 `ElideLogoElement` and `defineLogo()` without registering it. Use one version per
 document. Incompatible duplicate registrations throw rather than silently using
 the wrong constructor. Inputs can be set before upgrade through ordinary HTML
@@ -60,14 +60,14 @@ HTML meaning. Put the logo inside an ordinary link for navigation.
 ## React and Preact
 
 ```tsx
-import { ElideLogo } from '@elide-dev/website/react-element';
+import { ElideLogo } from '@elide-dev/brand/react-element';
 
 <ElideLogo variant="blend" height={40} title="Elide" />
 ```
 
 This additive adapter accepts the existing logo props, maps `title` to the
 accessible label and `markOnly` to square form, and forwards a ref to
-`ElideLogoElement`. It does not replace `@elide-dev/website/logo`.
+`ElideLogoElement`. It does not replace `@elide-dev/brand/logo`.
 Changing native SVG/image refs or descendant CSS is a consumer migration.
 Existing React HTML event props are attached to the host. Preact uses the same
 `preact/compat` [setup in the integration guide](../../docs/integration.md#preact).
@@ -81,7 +81,7 @@ is claimed by this pilot.
 
 ```ts
 // Node/server entry, deliberately unavailable through browser export conditions.
-import { renderLogo } from '@elide-dev/website/ssr';
+import { renderLogo } from '@elide-dev/brand/ssr';
 const markup = renderLogo({ variant: 'blend', height: 40 });
 ```
 
@@ -95,7 +95,7 @@ For later interactive updates, load hydration support **before any Lit import**:
 
 ```ts
 import '@lit-labs/ssr-client/lit-element-hydrate-support.js';
-await import('@elide-dev/website/define/logo');
+await import('@elide-dev/brand/define/logo');
 ```
 
 Install `@lit-labs/ssr-client` in the consumer if upgrading SSR markup. The fixture
@@ -115,7 +115,7 @@ most 0.1 mean absolute error per 8-bit channel for antialiasing differences.
 Run `BROWSERS=firefox,webkit node check.mjs` in `apps/elements` after building to
 exercise the other installed Playwright engines. `bun run test:preact` verifies
 adapter property updates in the existing Preact client/hydration fixture.
-Storybook's `Website/Brand/ElideLogoElement` stories provide the visual review surface.
+Storybook's `Brand/ElideLogoElement` stories provide the visual review surface.
 
 The [performance harness](../../apps/elements/perf/README.md) independently builds
 static SVG, React, Lit, and React-adapter consumers. It measures startup, local

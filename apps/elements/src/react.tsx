@@ -1,8 +1,8 @@
-import "@elide-dev/website/styles.css";
+import "@elide-dev/brand/styles.css";
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { ElideLogo as Legacy } from '@elide-dev/website/logo';
-import { ElideLogo } from '@elide-dev/website/react-element';
+import { ElideLogo as Legacy } from '@elide-dev/brand/logo';
+import { ElideLogo } from '@elide-dev/brand/react-element';
 import '@elide-dev/tokens/fonts.css';
 import '@elide-dev/components/styles.css';
 

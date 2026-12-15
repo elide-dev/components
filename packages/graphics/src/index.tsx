@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { chromium } from 'playwright';
-import { ElideLogo } from '@elide-dev/website/logo';
+import { ElideLogo } from '@elide-dev/brand/logo';
 import { highlightCode, type HighlightedCode } from '@elide-dev/components/components/shiki';
 
 export interface Card {

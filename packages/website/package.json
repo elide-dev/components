@@ -8,7 +8,6 @@
     "dist"
   ],
   "sideEffects": [
-    "./dist/elements/define/logo.js",
     "**/*.css"
   ],
   "exports": {
@@ -19,26 +18,6 @@
     "./proto": {
       "types": "./dist/proto.d.ts",
       "import": "./dist/proto.js"
-    },
-    "./logo": {
-      "types": "./dist/components/elide-logo.d.ts",
-      "import": "./dist/components/elide-logo.js"
-    },
-    "./element": {
-      "types": "./dist/elements/logo.d.ts",
-      "import": "./dist/elements/logo.js"
-    },
-    "./react-element": {
-      "types": "./dist/elements/react-logo.d.ts",
-      "import": "./dist/elements/react-logo.js"
-    },
-    "./define/logo": {
-      "types": "./dist/elements/define/logo.d.ts",
-      "import": "./dist/elements/define/logo.js"
-    },
-    "./ssr": {
-      "types": "./dist/elements/ssr.d.ts",
-      "import": "./dist/elements/ssr.js"
     },
     "./demos": {
       "types": "./dist/components/website-demos.d.ts",
@@ -60,13 +39,12 @@
       "types": "./dist/components/website-layout.d.ts",
       "import": "./dist/components/website-layout.js"
     },
-    "./styles.css": "./dist/styles.css",
-    "./brand.css": "./dist/brand.css"
+    "./styles.css": "./dist/styles.css"
   },
   "scripts": {
-    "build": "tsup && cat src/brand.css src/component-styles.css > dist/styles.css && cp src/brand.css dist/brand.css",
+    "build": "tsup && cp src/component-styles.css dist/styles.css",
     "lint": "tsc --noEmit",
-    "test": "node --test test/ssr.test.mjs && vitest run"
+    "test": "vitest run"
   },
   "peerDependencies": {
     "@elide-dev/components": ">=0.7.0",
@@ -75,9 +53,7 @@
   },
   "dependencies": {
     "@bufbuild/protobuf": "2.17.0",
-    "lit": "3.3.3",
-    "@lit/react": "1.0.8",
-    "@lit-labs/ssr": "4.1.0"
+    "@elide-dev/brand": "workspace:*"
   },
   "devDependencies": {
     "@storybook/react-vite": "^11.0.5",
@@ -93,7 +69,6 @@
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "@elide-dev/components": "workspace:*",
-    "@elide-dev/brand": "workspace:*",
     "lucide-react": "^1.91.0",
     "@vitest/coverage-v8": "^5.1.2"
   }

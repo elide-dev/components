@@ -31,13 +31,17 @@ const exceptions: Record<string, string> = {
   IntegrationGrid: "components/website-layout.tsx",
   Faq: "components/website-layout.tsx",
   Theme: "components/theme-provider.tsx",
-  ElideLogoElement: "elements/react-logo.tsx",
   Internationalization: "i18n/provider.tsx",
   DocumentTools: "components/deferred-content.tsx",
 };
 
 export function sources(importPath: string) {
-  if (importPath.startsWith("./stories/")) return { story: "apps/storybook/" + importPath.slice(2) };
+  if (importPath.startsWith("./stories/")) {
+    const story = "apps/storybook/" + importPath.slice(2);
+    if (importPath === "./stories/ElideLogo.stories.tsx") return { story, component: "packages/brand/src/components/elide-logo.tsx" };
+    if (importPath === "./stories/ElideLogoElement.stories.tsx") return { story, component: "packages/brand/src/elements/react-logo.tsx" };
+    return { story };
+  }
   const path = importPath.match(/(?:^|\/)(packages\/(?:ui|website)\/src\/stories\/(.+)\.stories\.tsx)$/);
   if (!path?.[1] || !path[2]) return {};
   const story = path[1], name = path[2];

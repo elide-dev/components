@@ -13,7 +13,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("keeps React and Lit brand contracts in the website package", () => {
+it("keeps React and Lit brand contracts available through the brand dependency", () => {
   roundTrip("ElideLogo", {
     form: "square", format: "webp", variant: "blend", linked: false, decorative: false,
     assetBase: "/assets/", height: 32, title: "Elide",

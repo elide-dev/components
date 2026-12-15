@@ -28,7 +28,7 @@ jobs:
           ELIDE_CACHE_POLICY_ID: ${{ vars.ELIDE_CACHE_POLICY_ID }}
       - name: Test packed npm distributions
         run: bash scripts/check-npm.sh
-      - name: Check opt-in website archive
+      - name: Check private Brand Git install and Website archive
         run: |
           bun run pack:website
           bash scripts/check-website.sh

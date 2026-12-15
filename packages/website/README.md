@@ -15,26 +15,28 @@ bun install --frozen-lockfile
 bun run pack:website
 ```
 
-Copy the resulting `dist/private/website-<commit>.tgz` into the consuming
-application's vendor directory. Install it with npm or Bun as a local file.
-Keep the Git revision in the filename and commit the lockfile. For example,
-with the release SHA in `REVISION` run the following in the application.
+This also builds the separate [Brand package](../brand/README.md). Website
+depends on its exact Git-derived version. Copy both archives from
+`dist/private/` into the consuming application's vendor directory. With
+`REVISION` set to the source commit, run
 
 ```sh
-npm install "./vendor/website-${REVISION}.tgz"
+npm install "./vendor/brand-${REVISION}.tgz" "./vendor/website-${REVISION}.tgz"
 ```
 
-The archive pins its public components peer to the checkout's version.
-It contains built JavaScript, declarations and CSS. It requires no install
-scripts or workspace links. Rebuild it when updating the Git pin.
+You can also install the matching Brand Git URL first and then install the
+Website archive. Commit the lockfile. The website archive pins the public
+components peer to the checkout's version and contains built JavaScript,
+declarations and CSS. It requires no install scripts or workspace links.
 
 ## Entry points
 
 ```tsx
 import "@elide-dev/components/styles.css";
+import "@elide-dev/brand/styles.css";
 import "@elide-dev/website/styles.css";
 import { AppNav } from "@elide-dev/components";
-import { ElideLogo } from "@elide-dev/website/logo";
+import { ElideLogo } from "@elide-dev/brand/logo";
 import { MarketingHero } from "@elide-dev/website/layout";
 
 export function Home() {
@@ -49,14 +51,6 @@ Use `/layout`, `/demos`, `/forms`, `/editorial` and `/evidence` for focused
 imports. The root exports the React and Preact components. Portable data
 contracts are available from `@elide-dev/website/proto`.
 
-| Previous import | New import under @elide-dev/website |
-| --- | --- |
-| ElideLogo, ElideMark, ElideWordmark from the components root or components/elide-logo | `/logo` |
-| components/elements/logo | `/react-element` |
-| elements/logo | `/element` |
-| elements/define/logo | `/define/logo` |
-| renderLogo from elements/ssr | `/ssr` |
-
-AppNav now leaves its logo slot empty by default. Lit-only consumers can
-import `/brand.css` for theme switching. The full website stylesheet includes
-these rules. Linked and raster formats still need a host-provided asset URL.
+AppNav leaves its logo slot empty by default. Import logos directly from
+Brand. See its [migration table](../brand/README.md#usage) for the React, Lit
+and server rendering paths.
