@@ -480,9 +480,10 @@ const MEMBERS_BOOT =
 function LinkedRow({ member, mark, inherited }: { member: Member; mark: string; inherited?: boolean }) {
   const { site, page } = usePage();
   const brief = summaryText(member.doc);
+  const href = resolve(site, page, ".html", member.id);
   return (
     <div className={inherited ? `${css.member} ${css["member-linked"]} ${css["member-inherited"]}` : `${css.member} ${css["member-linked"]}`}>
-      <a className={css["member-row"]} href={resolve(site, page, ".html", member.id) ?? "#"}>
+      <a className={css["member-row"]} {...(href && { href })}>
         <span className={css["member-sig"]}><MemberSummarySignature member={member} /></span>
         <span className={css["member-brief"]} data-brief={brief || undefined} />
         <span className={css["member-marks"]}><span className={css["member-from"]}>{mark}</span></span>

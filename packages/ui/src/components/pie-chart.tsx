@@ -57,7 +57,7 @@ export function PieChart({ label, unit, slices, variant = "pie", selectedId, onS
   const sectors = drawable ? pie<PieSlice>().sort(null).value(s => s.value! / total)([...slices]) : [];
   const shape = arc<PieArcDatum<PieSlice>>().innerRadius(donut ? 64 : 0).outerRadius(96);
   const selected = sectors.find(s => s.data.id === (selectedId ?? localId))
-    ?? sectors.reduce((best, s) => s.value > best.value ? s : best, sectors[0]!);
+    ?? sectors.reduce<PieArcDatum<PieSlice> | undefined>((best, s) => !best || s.value > best.value ? s : best, undefined);
   const active = sectors.find(s => s.data.id === preview) ?? selected;
   function select(id: string) {
     setPreview(undefined);

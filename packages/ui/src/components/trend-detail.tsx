@@ -65,7 +65,8 @@ export function TrendDetail({
   const found = samples.findIndex(sample => sample.id === (selectedId ?? cursor));
   const index = found < 0 ? samples.length - 1 : found;
   const active = samples[index];
-  function select(id: string) {
+  function select(id: string | undefined) {
+    if (id === undefined) return;
     if (selectedId === undefined) setCursor(id);
     onSelect?.(id);
   }
@@ -151,7 +152,7 @@ export function TrendDetail({
             <input type="range" min={0} max={samples.length - 1} value={index}
               aria-label={label} aria-valuetext={[active.label, timestamp(active), value(active.value), active.stale && labels.stale].filter(Boolean).join(" · ")}
               className={css.input}
-              onChange={event => select(samples[event.currentTarget.valueAsNumber]!.id)}
+              onChange={event => select(samples[event.currentTarget.valueAsNumber]?.id)}
               onKeyDown={event => {
                 if (event.key === "Enter" && runLink.current) {
                   event.preventDefault();
@@ -167,7 +168,7 @@ export function TrendDetail({
                   default: return;
                 }
                 event.preventDefault();
-                select(samples[Math.max(0, Math.min(next, samples.length - 1))]!.id);
+                select(samples[Math.max(0, Math.min(next, samples.length - 1))]?.id);
               }} />
           </div>
           {actions && <div className={css.layoutPx4Pb3}>{actions(active)}</div>}

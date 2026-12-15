@@ -58,7 +58,10 @@ export function SchemaFieldInspector({ before, after, labels, className }: Schem
   const [left, right] = [before, after].map(schema => schema.messages.find(message => message.id === id));
   const numbers = [...new Set([...(left?.fields ?? []), ...(right?.fields ?? [])].map(field => field.number))].sort((a, b) => a - b);
   const number = selection?.number ?? numbers[0];
-  const fields = [left, right].map(message => new Map(message?.fields.map(field => [field.number, field])));
+  const fields = [
+    new Map(left?.fields.map(field => [field.number, field])),
+    new Map(right?.fields.map(field => [field.number, field])),
+  ] as const;
   const selected = fields.map(side => number === undefined ? undefined : side.get(number));
   return (
     <div className={cn(css.layout, className)}>
@@ -70,8 +73,8 @@ export function SchemaFieldInspector({ before, after, labels, className }: Schem
       </label>
       <div className={css.layoutMaxH60DivideY}>
         {numbers.map(n => {
-          const old = fields[0]!.get(n);
-          const next = fields[1]!.get(n);
+          const old = fields[0].get(n);
+          const next = fields[1].get(n);
           const delta = change(old, next);
           return <button key={n} type="button" aria-pressed={number === n} onClick={() => id !== undefined && setSelection({ id, number: n })}
             className={css.action}>

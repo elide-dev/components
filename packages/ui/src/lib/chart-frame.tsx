@@ -43,7 +43,7 @@ function shareLabel(series: ChartProps["data"]["series"], index: number, locale:
     return measured(n) && n >= 0 ? sum + n : NaN;
   }, 0);
   const percent = shareFormat(locale);
-  return (n: number | null) => measured(n) && measured(total) && total > 0 ? " · " + percent.format(n / total) : "";
+  return (n: number | null | undefined) => measured(n) && measured(total) && total > 0 ? " · " + percent.format(n / total) : "";
 }
 
 // Only the old and new selected rows change when moving the cursor.
@@ -119,9 +119,9 @@ export function ChartFrame({
   }, [band, count, data, selectedId, onSelect]);
   useLayoutEffect(() => cancelMove, [cancelMove]);
 
-  const value = (n: number | null) => formatChartValue(n, unit, locale);
+  const value = (n: number | null | undefined) => formatChartValue(n, unit, locale);
   const share = shareLabel(series, index, locale, normalized);
-  const description = [active?.label, ...series.map(s => s.label + " " + value(s.values[index]!) + share(s.values[index]!))].join(", ");
+  const description = [active?.label, ...series.map(s => s.label + " " + value(s.values[index]) + share(s.values[index]))].join(", ");
   const [minimum, maximum] = domain;
   const { y, ticks, tickLabels } = useMemo(
     () => chartAxis([minimum, maximum], reference, locale, unit, normalized),
@@ -144,8 +144,8 @@ export function ChartFrame({
                   style={{ backgroundColor: chartColor(s.tone, i) }} />
                 {s.label}
               </dt>
-              <dd className={css.dd}><bdi>{value(s.values[index]!)}</bdi>
-                <span className={css.labelTextSmFontNormal}>{share(s.values[index]!)}</span>
+              <dd className={css.dd}><bdi>{value(s.values[index])}</bdi>
+                <span className={css.labelTextSmFontNormal}>{share(s.values[index])}</span>
               </dd>
             </div>
           ))}

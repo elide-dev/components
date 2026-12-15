@@ -7,8 +7,10 @@ import type { ApiMemberProps, DocsCatalogSearchProps } from "../../components/do
 const home = "https://elide-dev.github.io/doclet/";
 const catalog = home + "catalog/latest/";
 const site = home + "elide/";
-export const entries: DocsCatalogSearchProps["entries"] = runtime.catalog.map(([label = "", kind = "", path, module = "", owner = "", summary = ""]) =>
-  ({ label, kind, href: catalog + path, module, owner, summary }));
+export const entries: DocsCatalogSearchProps["entries"] = runtime.catalog.map(([label, kind, path, module, owner, summary]) => {
+  if (!label || !kind || !path || !module) throw new Error("Incomplete Doclet catalog fixture");
+  return { label, kind, href: catalog + path, module, ...(owner && { owner }), ...(summary && { summary }) };
+});
 export const switcher = {
   label: "Versions and modules",
   versions: [{ label: "Release", href: home + "catalog/release/index.html" }, { label: "Latest", href: catalog }],

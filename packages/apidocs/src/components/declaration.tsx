@@ -253,6 +253,7 @@ function MemberSummary({ member, describedElsewhere, brief }: { member: Member; 
 
 function MemberHeader({ member }: { member: Member }) {
   const ctx = usePage();
+  const href = member.anchor ? `${ctx.page.split("/").pop()}.html#${fragment(member.anchor)}` : resolve(ctx.site, ctx.page, ".html", member.id);
   const origins = memberOrigins(member);
   const { name, revision } = ctx.site.model.module;
   const field = member.kind === "field" || member.kind === "property";
@@ -267,7 +268,7 @@ function MemberHeader({ member }: { member: Member }) {
     <>
       <header id={member.anchor}>
         {/* The member's address with its page's name, as an agent cites it: Page.html#anchor. */}
-        <a aria-label={`Link to ${member.name}`} href={member.anchor ? `${ctx.page.split("/").pop()}.html#${fragment(member.anchor)}` : resolve(ctx.site, ctx.page, ".html", member.id) ?? "#"}>#</a>
+        <a aria-label={`Link to ${member.name}`} {...(href && { href })}>#</a>
         {badges.length > 0 && <span className={css["member-badges"]}>{badges}</span>}
       </header>
       {(origins.length > 0 || revision) && (

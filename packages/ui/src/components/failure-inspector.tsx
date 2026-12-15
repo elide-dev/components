@@ -45,8 +45,9 @@ function Evidence({ observation, labels }: {
 }) {
   const { runLabel, result, original, retries = [] } = observation;
   const [attemptId, setAttemptId] = useState(original.id);
-  const attempts = [{ ...original, outcome: result.outcome }, ...retries];
-  const attempt = attempts.find(item => item.id === attemptId) ?? attempts[0]!;
+  const first = { ...original, outcome: result.outcome };
+  const attempts = [first, ...retries];
+  const attempt = attempts.find(item => item.id === attemptId) ?? first;
   return (
     <div className={css.evidenceLayout}>
       <div className={css.evidenceLayoutFlexFlexWrap}>
