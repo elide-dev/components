@@ -25,7 +25,11 @@ jobs:
           const c=JSON.parse(body);
           console.log(JSON.parse(header).alg,c.iss,c.aud===audience,c.exp-c.iat,c.iat-c.nbf);
           for(const k of ['run_id','run_attempt','jti','sub','nbf','exp','iat','repository_id','repository_owner_id','environment','workflow_ref','job_workflow_ref']) console.log(k,typeof c[k]);
+          console.log("clock delta",Date.now()/1000-c.iat,"numeric dates",[c.iat,c.nbf,c.exp].every(Number.isSafeInteger),"numeric run",[c.run_id,c.run_attempt].every(s=>/^[1-9][0-9]*$/.test(s)));
+          const jwks=await (await fetch("https://token.actions.githubusercontent.com/.well-known/jwks")).json();
+          console.log("known key",jwks.keys.some(k=>k.kid===JSON.parse(header).kid));
+          await new Promise(r=>setTimeout(r,6000));
           const res=await fetch(audience,{method:"POST",headers:{Authorization:"Bearer "+value},redirect:"error"});
-          console.log("Cloud status",res.status);
+          console.log("Cloud status",res.status,"clock delta", Date.parse(res.headers.get("date"))/1000-c.iat);
           if (res.status!==403)process.exit(1);
           NODE
