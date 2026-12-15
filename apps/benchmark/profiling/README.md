@@ -27,7 +27,8 @@ additional Rust and Linux prerequisites.
 
 ## Chromium gates
 
-The performance workflow runs three independent checks. Reproduce each on
+The performance workflow runs each gate in sequence on the benchmark host
+and publishes three independent checks. Reproduce each on
 a quiet host with the pinned browser installed.
 
 ```sh
@@ -38,7 +39,7 @@ node --test apps/benchmark/profiling/gate-metrics.test.mjs
 ```
 
 Each command builds the fixtures. See `apps/benchmark/.profiles/<mode>/report.json`
-for the revision, hardware, Chromium version and samples. The `chromium-<mode>`
+for the revision, hardware, Chromium version and samples. The `chromium-gates`
 artifact includes compressed Chrome traces for out-of-budget samples for 14 days.
 Inspect them in DevTools Performance. The broader CodSpeed comparisons below
 remain informational.
