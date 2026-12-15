@@ -120,7 +120,10 @@ async function update() {
     } else {
       root.render(render());
     }
-    const now = await frame();
+    // Chromium can deliver two callbacks with the same frame timestamp.
+    // Measure through the next refresh without issuing another update.
+    const timestamp = await frame();
+    const now = timestamp === last ? await frame() : timestamp;
     intervals.push(now - last);
     last = now;
   }
