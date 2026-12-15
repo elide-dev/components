@@ -11,6 +11,7 @@ export type {
 import { useState } from "react";
 import { ArrowUpRight, ChartPie, ChevronRight, CircleAlert, Code, Download, FileArchive, SquareCheck } from "lucide-react";
 import { useCodeMessages } from "../i18n/context";
+import { keyed } from "../lib/utils";
 import { CopyButton } from "./copy-button";
 
 export function AnnotationBadge({ label, origin, color }: AnnotationBadgeProps) {
@@ -37,10 +38,11 @@ export function ApiKindGlyph({ kind }: { kind: string }) {
 }
 
 export function ApiSignature({ tokens, compact }: ApiSignatureProps) {
-  return <code dir="ltr" className={css.docSignature} data-compact={compact || undefined}>{tokens.map((t, i) => {
+  const parts = keyed(tokens, t => `${t.kind}:${t.text}`);
+  return <code dir="ltr" className={css.docSignature} data-compact={compact || undefined}>{parts.map(({ item: t, key }) => {
     if (compact && t.hiddenInSummary) return null;
-    if (!compact && t.href) return <a key={i} data-token={t.kind} href={t.href}>{t.text}</a>;
-    return <span key={i} data-token={t.kind}>{t.text}</span>;
+    if (!compact && t.href) return <a key={key} data-token={t.kind} href={t.href}>{t.text}</a>;
+    return <span key={key} data-token={t.kind}>{t.text}</span>;
   })}</code>;
 }
 
@@ -57,13 +59,13 @@ export function ApiMember({ anchor, tokens, description, annotations, facts, not
       <ApiSignature tokens={tokens} />
       <div className={css.apiMemberLayout}>
         <a className={css.textPrimaryEmphasis} href={"#" + encodeURIComponent(anchor)} aria-label={anchor}>#</a>
-        {annotations.map((a, i) => <AnnotationBadge key={i} {...a} />)}
+        {keyed(annotations, a => `${a.origin}:${a.label}`).map(({ item: a, key }) => <AnnotationBadge key={key} {...a} />)}
         {source && <a className={css.apiMemberLink} href={source.href}>{source.label} ↗</a>}
         <CopyButton value={tokens.map(t => t.text).join("")} label={messages.codeBlock.copy}
           className={css.copyButton} />
       </div>
       {description && <p>{description}</p>}
-      {facts.map((f, i) => <div key={i}>
+      {keyed(facts, f => `${f.label}:${f.name ?? f.value}`).map(({ item: f, key }, i) => <div key={key}>
         {facts[i - 1]?.label !== f.label && <strong className={css.apiMemberTitle}>{f.label}</strong>}
         <div className={css.docFact}>
           <div>{f.name && <code className={css.code}>{f.name}</code>}
@@ -71,9 +73,9 @@ export function ApiMember({ anchor, tokens, description, annotations, facts, not
           <span>{f.value}</span>
         </div>
       </div>)}
-      {notes?.map((note, i) => {
+      {keyed(notes ?? [], note => `${note.kind}:${note.text}`).map(({ item: note, key }) => {
         const Icon = note.kind === "implSpec" ? SquareCheck : note.kind === "implNote" ? Code : CircleAlert;
-        return <div role="note" key={i} className={css.docNote} data-kind={note.kind}>
+        return <div role="note" key={key} className={css.docNote} data-kind={note.kind}>
           <Icon size={24} aria-hidden /><div><strong>{note.title}</strong><p>{note.text}</p></div>
         </div>;
       })}
@@ -89,7 +91,7 @@ export function JvmModuleDescriptor(props: JvmModuleDescriptorProps) {
       {props.release && " · Java " + props.release}</code></summary>
     {props.mainClass && <p><code>{`Main-Class: ${props.mainClass}`}</code></p>}
     <dl>{directives.map(key => props[key]?.length ? <div key={key}>
-      <dt>{key}</dt><dd><ul>{props[key].map((s, i) => <li key={i}><code>{s}</code></li>)}</ul></dd>
+      <dt>{key}</dt><dd><ul>{props[key].map(s => <li key={s}><code>{s}</code></li>)}</ul></dd>
     </div> : null)}</dl>
   </details>;
 }
@@ -106,7 +108,7 @@ export function JvmArtifactDetails({
       <ul>{nativeSources.map(item => <li key={item.href}><a href={item.href}><code>{item.label}</code></a></li>)}</ul>
     </div>}
     {!!modules.length && <div className={css.docPanel}><h3>{labels.jpms}</h3>
-      {modules.map((m, i) => <JvmModuleDescriptor key={i} {...m} />)}
+      {modules.map(m => <JvmModuleDescriptor key={`${m.name}:${m.version}:${m.release}`} {...m} />)}
     </div>}
     {(multiRelease || releases.length > 0) && <div className={css.docPanel}>
       <h3>{labels.multiRelease}</h3>
@@ -128,9 +130,9 @@ export function NativeImageMetadata({ name, entries, artifact, properties }: Nat
       <div key={key}><dt><code>{key}</code></dt><dd><code>{value}</code></dd></div>)}</dl>}
     {Array.from(groups, ([category, items]) => <div className={css.docPanel} key={category}>
       <h3>{category} <small>({items.length})</small></h3>
-      <ul>{items.map((e, i) => {
+      <ul>{keyed(items, e => `${e.name}:${e.details ?? ""}`).map(({ item: e, key }) => {
         const label = e.href ? <a href={e.href}><code>{e.name}</code></a> : <code>{e.name}</code>;
-        return <li key={i}>{e.details ? <details>
+        return <li key={key}>{e.details ? <details>
           <summary><code>{e.name}</code></summary>
           {e.href && label}
           <pre tabIndex={0}>{e.details}</pre>
@@ -178,8 +180,8 @@ export function BuildAttachments({ attachments }: BuildAttachmentsProps) {
 
 export function DocsCatalogSwitcher({ label, versions, modules }: DocsCatalogSwitcherProps) {
   return <details className={css.docSwitcher}><summary className={css.cursorPointer}>{label}</summary>
-    <nav aria-label={label}>{[versions, modules].map((items, i) =>
-      <ul className={css.docsCatalogSwitcherList} key={i}>{items.map(item =>
+    <nav aria-label={label}>{Object.entries({ versions, modules }).map(([group, items]) =>
+      <ul className={css.docsCatalogSwitcherList} key={group}>{items.map(item =>
         <li key={item.href + item.label}><a className={css.nativeImageMetadataLink} href={item.href}>{item.label}</a></li>)}</ul>)}</nav>
   </details>;
 }

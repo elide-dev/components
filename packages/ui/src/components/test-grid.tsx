@@ -1,3 +1,4 @@
+import { countFormat } from "../i18n/formatters";
 import { testGridClasses as css } from "../lib/styles/test-grid";
 import { testGroups, testPage, testViewer, updateTestViewer, type TestIntent } from "@elide-dev/code-core/test-report";
 import { useMemo, useState } from "react";
@@ -47,7 +48,7 @@ const control = css.control;
 export function TestGrid({ results, label, selectedId, initialFilter, onSelect, className }: TestGridProps) {
   const { testGrid: m, pageFooterNav } = useMessages();
   const { locale } = useLocale();
-  const number = new Intl.NumberFormat(locale);
+  const number = countFormat(locale);
   const groups = useMemo(() => testGroups(results), [results]);
   const [viewer, setViewer] = useState(() => testViewer(groups, initialFilter));
   const page = testPage(groups, viewer, selectedId);

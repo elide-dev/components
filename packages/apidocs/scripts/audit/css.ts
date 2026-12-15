@@ -186,8 +186,11 @@ const said = (list: Decl[], what: string) => (list.length ? `${what} (${list.len
 const ENTRIES: Entry[] = [
   { slug: "the-reset", title: "The reset", applies: "every page", signal: d => {
     const parts = [["box-sizing", /border-box/], ["min-width", /^0/], ["text-wrap", /pretty/], ["font-synthesis", /none/], ["scrollbar-gutter", /stable/], ["overflow-wrap", /break-word/], ["-webkit-text-size-adjust", /100%/], ["touch-action", /manipulation/]] as const;
-    const found = parts.filter(([p, v]) => has(d, new RegExp(`^${p}$`), v).length).map(([p]) => p);
-    return `${found.length}/${parts.length} reset declarations present (${found.join(", ") || "none"}); missing: ${parts.filter(([p]) => !found.includes(p)).map(([p]) => p).join(", ") || "none"}`;
+    const found: string[] = [], missing: string[] = [];
+    for (const [p, v] of parts) {
+      (has(d, new RegExp(`^${p}$`), v).length ? found : missing).push(p);
+    }
+    return `${found.length}/${parts.length} reset declarations present (${found.join(", ") || "none"}); missing: ${missing.join(", ") || "none"}`;
   } },
   { slug: "logical-properties", title: "Logical properties", applies: "every page", signal: d => said(has(d, /-(inline|block)(-start|-end)?$|^inset-/), "logical properties used") },
   { slug: "oklch-color", title: "OKLCH color", applies: "every page", signal: d => said(d.filter(x => /oklch\(|color-mix\(in oklch/.test(x.value)), "oklch()/color-mix used") },

@@ -9,6 +9,7 @@
 import { mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pageUrl } from "../../src/astro/urls";
+import { pool } from "../../src/pool";
 import { relative } from "../../src/site";
 import type { Site } from "./types";
 
@@ -44,17 +45,17 @@ export async function mirrorSite(name: string, url: string, dir: string): Promis
     const link = file.endsWith(".html") ? relative(page, file.slice(0, -".html".length), ".html") : relative(page, file, "");
     return link + (cut < 0 ? "" : full.slice(cut));
   };
-  for (const page of pages) {
-    const html = await text(url + pageUrl(page));
+  await pool([...pages], 4, async page => {
+    const [html, md] = await Promise.all([text(url + pageUrl(page)), text(`${url}${page}.md`)]);
     if (!html) throw new Error(`${url}${pageUrl(page)} did not load`);
     write(`${page}.html`, html.replace(/(\s(?:href|src)=")([^"]*)(")/g, (_, a: string, href: string, b: string) => a + toStatic(page, href.replace(/&amp;/g, "&")).replace(/&/g, "&amp;") + b));
-    const md = await text(`${url}${page}.md`);
     if (md !== undefined) write(`${page}.md`, md);
-  }
-  for (const file of ["llms.txt", "llms-full.txt", "api.json", "element-list", "sitemap.xml", "robots.txt"]) {
+  });
+  write("llms.txt", llms);
+  await pool(["llms-full.txt", "api.json", "element-list", "sitemap.xml", "robots.txt"], 4, async file => {
     const body = await text(url + file);
     if (body !== undefined) write(file, body);
-  }
+  });
   const all = [...pages].map(p => `${p}.html`);
   const size = (f: string) => statSync(join(dir, f)).size;
   const types = all.filter(f => !f.endsWith("index.html") && !f.startsWith("guides/") && !["packages.html", "types.html", "index-all.html", "deprecated.html"].includes(f));

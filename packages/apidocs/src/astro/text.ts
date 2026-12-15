@@ -5,7 +5,7 @@
  * Astro form.
  */
 import type { Model } from "../model";
-import { render, safeTheme, searchIndex, sitemap } from "../render";
+import { render, safeTheme, searchIndex, searchRows, sitemap } from "../render";
 import { resolveTheme, type Theme, themeCss } from "../theme";
 import type { Entry } from "../client/search";
 import { linkIndex } from "../site";
@@ -68,14 +68,13 @@ function wholeSite(model: Model, theme: Theme): Record<string, string> {
 
 /** The search index's entries with their paths in the Astro form: what assets/search-index.json holds. */
 export function searchEntries(model: Model): Entry[] {
-  const script = searchIndex(siteOf(model).site);
-  const json = script.slice(script.indexOf("=") + 1, script.lastIndexOf(";"));
-  return (JSON.parse(json) as Entry[]).map(entry => {
+  const entries = searchRows(siteOf(model).site);
+  for (const entry of entries) {
     const at = entry[2].indexOf("#");
     const file = at < 0 ? entry[2] : entry[2].slice(0, at);
     entry[2] = fileUrl(file) + (at < 0 ? "" : entry[2].slice(at));
-    return entry;
-  });
+  }
+  return entries;
 }
 
 /**

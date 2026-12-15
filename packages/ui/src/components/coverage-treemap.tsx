@@ -1,3 +1,4 @@
+import { countFormat, percentFormat } from "../i18n/formatters";
 import { coverageTreemapClasses as css } from "../lib/styles/coverage-treemap";
 import { activateCoverage, coverageReport, type CoverageGroup, type CoverageViewer } from "@elide-dev/code-core/coverage";
 import { hierarchy, treemap, treemapBinary } from "d3-hierarchy";
@@ -37,8 +38,8 @@ function layout({ prefix, covered, total, groups }: ReturnType<typeof coverageRe
 export function CoverageTreemap({ label, files, selectedPath, onSelect, className }: CoverageTreemapProps) {
   const m = useMessages();
   const { locale } = useLocale();
-  const number = new Intl.NumberFormat(locale);
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
+  const number = countFormat(locale);
+  const percent = percentFormat(locale);
   const trail = useRef<HTMLElement>(null);
   const [viewer, setViewer] = useState<CoverageViewer>({ directory: "", localPath: null });
   const selected = selectedPath === undefined ? viewer.localPath : selectedPath;

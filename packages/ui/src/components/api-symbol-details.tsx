@@ -2,7 +2,7 @@ import { apiSymbolDetailsClasses as css } from "../lib/styles/api-symbol-details
 import { ApiSignature, AnnotationBadge, type ApiSignatureProps } from "./doclet";
 import { useId, useRef, useState } from "react";
 import { useMessages } from "../i18n/context";
-import { control, linkStyle, panel } from "../lib/explorer";
+import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { cn } from "../lib/utils";
 
 export interface ApiSymbol {

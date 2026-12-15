@@ -79,10 +79,6 @@ function ranked(items: readonly ExplorerItem[], query: string): Node[] {
   return buckets.flat();
 }
 
-export const control = css.control;
-export const linkStyle = css.linkStyle;
-export const panel = css.panel;
-
 /** Tree expansion, search and keyboard focus are local. The parent owns the exact selected ID. */
 export function Explorer({ items, labels, selectedId, onSelect }: {
   items: readonly ExplorerItem[];
@@ -137,8 +133,8 @@ export function Explorer({ items, labels, selectedId, onSelect }: {
               }
             }} />
         </label>
-        <button type="button" className={control} aria-pressed={!searching} onClick={() => setSearching(false)}>{labels.tree}</button>
-        <button type="button" className={control} aria-pressed={searching} onClick={() => setSearching(true)}>{labels.results}</button>
+        <button type="button" className={css.control} aria-pressed={!searching} onClick={() => setSearching(false)}>{labels.tree}</button>
+        <button type="button" className={css.control} aria-pressed={searching} onClick={() => setSearching(true)}>{labels.results}</button>
       </div>
       {selected ? (
         <div className={css.layoutFlexFlexWrap2}>
@@ -148,7 +144,7 @@ export function Explorer({ items, labels, selectedId, onSelect }: {
             </span>
           ))}
           <bdi className={css.bdi}>{selected.label}</bdi>
-          <button type="button" className={cn(linkStyle, css.actionMsAutoCursorPointer)} onClick={() => reveal(selected)}>{labels.reveal}</button>
+          <button type="button" className={cn(css.linkStyle, css.actionMsAutoCursorPointer)} onClick={() => reveal(selected)}>{labels.reveal}</button>
         </div>
       ) : selectedId != null && <p role="status">{labels.missing} · <bdi>{selectedId}</bdi></p>}
       {!nodes.length ? <p role="status">{labels.empty}</p> : (

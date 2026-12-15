@@ -9,7 +9,7 @@ export function BuildLinks() {
   const { site, page } = usePage();
   const pages = buildPages(site.model);
   if (!pages.length) return null;
-  return <section class={css.section} id="build-information">
+  return <section className={css.section} id="build-information">
     <h2>Build information</h2>
     <ul>{pages.map(p => <li key={p}><a href={relative(page, p, ".html")}>{BUILD_PAGES[p]}</a></li>)}</ul>
   </section>;
@@ -17,8 +17,8 @@ export function BuildLinks() {
 
 export function TypeBuildInfo({ type }: { type: Type }) {
   const { site, page } = usePage();
-  return <>{classFiles(site, type).map(({ artifact, file }, i) =>
-    <span key={i} class={css["build-type-meta"]}>
+  return <>{classFiles(site, type).map(({ artifact, file }) =>
+    <span key={`${artifact.id}:${file.release ?? "base"}`} className={css["build-type-meta"]}>
       <a href={relative(page, ARTIFACTS_PAGE, ".html") + "#" + encodeURIComponent(artifact.id)}>{artifactLabel(artifact)}</a>
       {file.release && <> · Java {file.release} entry</>} · {bytecodeLabel(file)}
     </span>)}</>;
@@ -32,13 +32,13 @@ export function BuildInfoPage({ kind }: { kind: BuildPage }) {
   return <Shell title={`${title} (${site.model.module.name})`} description={title}
     crumbs={[{ label: site.model.module.name, page: INDEX, symbol: true }]} heading={title} toc={[]}
     jsonLd={{ "@context": "https://schema.org", "@type": "WebPage", name: title }} meta={{ kind: "index" }}>
-    <header class={css["page-head"]}><h1>{title}</h1></header>
+    <header className={css["page-head"]}><h1>{title}</h1></header>
     {kind === NATIVE_PAGE && <>
-      {!!reports?.length && <section class={css.section} id="build-reports">
+      {!!reports?.length && <section className={css.section} id="build-reports">
         <h2>Build reports</h2>
         <AttachmentList attachments={reports} />
       </section>}
-      {(build.nativeConfigs ?? []).map((config, i) => <NativeSource key={i} id={`native-source-${i}`} config={config} />)}
+      {(build.nativeConfigs ?? []).map((config, i) => <NativeSource key={`${config.artifact}:${config.name}`} id={`native-source-${i}`} config={config} />)}
     </>}
     {kind === ARTIFACTS_PAGE && (build.artifacts ?? []).map(artifact =>
       <ArtifactSection key={artifact.id} artifact={artifact} />)}
@@ -49,21 +49,21 @@ export function BuildInfoPage({ kind }: { kind: BuildPage }) {
 function AttachmentList({ attachments }: { attachments: Attachment[] }) {
   const { page } = usePage();
   if (!attachments.length) return null;
-  return <ul class={css["build-attachment-list"]}>
-    {attachments.map((a, i) => {
+  return <ul className={css["build-attachment-list"]}>
+    {attachments.map(a => {
       const path = attachmentPath(a);
       const preview = page === NATIVE_PAGE ? reportPreviewPath(a) : undefined;
-      return <li class={css["build-attachment"]} key={i}>
+      return <li className={css["build-attachment"]} key={a.file}>
         <strong>{attachmentLabel(a.kind)}</strong>
         {path ? <a href={rootOf(page) + path} download={a.name + ".zip"}>{a.name} (ZIP)</a> : <span>{a.name}</span>}
-        {preview && <div class={css["build-report"]}>
+        {preview && <div className={css["build-report"]}>
           <a href={rootOf(page) + preview} data-no-prerender>Open full report</a>
           <details data-report-preview hidden>
             <summary>Preview report</summary>
-            <template><iframe src={rootOf(page) + preview} title={a.name} class={css["build-report-frame"]} sandbox="allow-scripts" referrerpolicy="no-referrer" /></template>
+            <template><iframe src={rootOf(page) + preview} title={a.name} className={css["build-report-frame"]} sandbox="allow-scripts" referrerPolicy="no-referrer" /></template>
           </details>
         </div>}
-        {a.summary && <dl class={css["build-metrics"]}>
+        {a.summary && <dl className={css["build-metrics"]}>
           {Object.entries(a.summary).map(([label, value]) =>
             <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>}
@@ -84,17 +84,17 @@ function ArtifactSection({ artifact }: { artifact: Artifact }) {
   const roots = releaseRoots(artifact);
   const sources = (site.model.build?.nativeConfigs ?? []).flatMap((config, index) =>
     config.artifact === artifact.id ? [{ name: config.name, index }] : []);
-  return <section class={`${css.section} ${css["build-artifact"]}`} id={artifact.id}>
+  return <section className={`${css.section} ${css["build-artifact"]}`} id={artifact.id}>
     <h2><code>{artifactLabel(artifact)}</code></h2>
-    {sources.length > 0 && <div class={css["build-panel"]}>
+    {sources.length > 0 && <div className={css["build-panel"]}>
       <h3>Native Image</h3>
       <ul>{sources.map(source => <li key={source.index}>
         <a href={relative(page, NATIVE_PAGE, ".html") + "#native-source-" + source.index}><code>{source.name}</code></a>
       </li>)}</ul>
     </div>}
-    {!!artifact.modules?.length && <div class={css["build-panel"]}>
+    {!!artifact.modules?.length && <div className={css["build-panel"]}>
       <h3>JPMS</h3>
-      {artifact.modules.map((module, i) => <details key={i}>
+      {artifact.modules.map(module => <details key={moduleTitle(module)}>
         <summary><code>{moduleTitle(module)}</code></summary>
         <dl>{module.mainClass && <div><dt>Main class</dt><dd><TypeLink name={module.mainClass} /></dd></div>}
         {MODULE_FIELDS.map(field => module[field]?.length
@@ -102,7 +102,7 @@ function ArtifactSection({ artifact }: { artifact: Artifact }) {
           : null)}</dl>
       </details>)}
     </div>}
-    {(roots.length > 0 || artifact.multiRelease) && <div class={css["build-panel"]}>
+    {(roots.length > 0 || artifact.multiRelease) && <div className={css["build-panel"]}>
       <h3>Multi-release JAR</h3>
       <p>{releaseStatus(artifact)}</p>
       {!!roots.length && <ul>{roots.map(root => <li key={root}><code>{root}</code></li>)}</ul>}
@@ -195,27 +195,27 @@ function NativeSource({ config, id }: { config: NativeConfig; id: string }) {
   const { site, page } = usePage();
   const artifact = site.model.build?.artifacts?.find(a => a.id === config.artifact);
   const groups = registrations(config);
-  return <section class={`${css.section} ${css["build-native"]}`} id={id}>
+  return <section className={`${css.section} ${css["build-native"]}`} id={id}>
     <h2><code>{config.name}</code></h2>
     {artifact && <p>From <a href={relative(page, ARTIFACTS_PAGE, ".html") + "#" + encodeURIComponent(artifact.id)}>{artifactLabel(artifact)}</a></p>}
-    {!!config.features?.length && <div class={css["build-panel"]}>
+    {!!config.features?.length && <div className={css["build-panel"]}>
       <h3>Native Image features</h3>
       <ul>{config.features.map(feature => <li key={feature}><TypeLink name={feature} /></li>)}</ul>
     </div>}
-    {!!config.featureProviders?.length && <div class={css["build-panel"]}>
+    {!!config.featureProviders?.length && <div className={css["build-panel"]}>
       <h3>Automatic feature service providers</h3>
       <ul>{config.featureProviders.map(provider => <li key={provider}><TypeLink name={provider} /></li>)}</ul>
     </div>}
-    {config.properties && <dl class={css["build-properties"]}>
+    {config.properties && <dl className={css["build-properties"]}>
       {Object.entries(config.properties).map(([name, value]) =>
         <div key={name}><dt><code>{name}</code></dt><dd><code>{value}</code></dd></div>)}
     </dl>}
-    {groups.map(g => <div key={g.label} class={css["build-panel"]}>
-      <h3>{g.label} <span class={css["build-type-meta"]}>({g.entries.length})</span></h3>
-      <ul>{g.entries.map((entry, i) => {
+    {groups.map(g => <div key={g.label} className={css["build-panel"]}>
+      <h3>{g.label} <span className={css["build-type-meta"]}>({g.entries.length})</span></h3>
+      <ul>{g.entries.map(entry => {
         const title = entry.types.length ? entry.types.map((name, j) =>
           <span key={j}>{j > 0 && ", "}<TypeLink name={name} /></span>) : <code>{entry.label}</code>;
-        return <li key={i}>{entry.details
+        return <li key={`${entry.label}:${entry.details ?? ""}`}>{entry.details
           ? <details><summary>{title}</summary><pre>{entry.details}</pre></details>
           : title}</li>;
       })}</ul>
@@ -252,9 +252,10 @@ export function buildMarkdown(site: Site, page: BuildPage, dest: Destination): s
   if (page === NATIVE_PAGE) {
     const reports = (build.attachments ?? []).filter(a => a.kind === "native-image");
     if (reports.length) lines.push("## Build reports", "", ...attachmentMarkdown(reports, page, dest), "");
+    const artifacts = new Map(build.artifacts?.map(a => [a.id, a]));
     for (const config of build.nativeConfigs ?? []) {
       lines.push(`## ${code(config.name)}`, "");
-      const artifact = build.artifacts?.find(a => a.id === config.artifact);
+      const artifact = config.artifact && artifacts.get(config.artifact);
       if (artifact) lines.push(`From [${code(artifactLabel(artifact))}](${dest(relative(page, ARTIFACTS_PAGE, ".html") + "#" + encodeURIComponent(artifact.id))})`, "");
       if (config.features?.length) lines.push("### Native Image features", "", ...config.features.map(f => `- ${typeLink(f)}`), "");
       if (config.featureProviders?.length) lines.push("### Automatic feature service providers", "", ...config.featureProviders.map(f => `- ${typeLink(f)}`), "");

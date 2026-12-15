@@ -1,7 +1,7 @@
 import { apiChangeViewerClasses as css } from "../lib/styles/api-change-viewer";
 import { useState } from "react";
 import { useMessages } from "../i18n/context";
-import { control, panel } from "../lib/explorer";
+import { control, panel } from "../lib/explorer-styles";
 import { cn } from "../lib/utils";
 import { ApiSymbolDetails, type ApiSymbol } from "./api-symbol-details";
 

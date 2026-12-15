@@ -339,7 +339,7 @@ table, .nav-count, .members-count, .package-count, .version { font-variant-numer
 }
 @media (hover: hover) and (pointer: fine) { .search-results li a:hover { text-decoration: none; } }
 .search-results li a:active { text-decoration: none; }
-.search-results li[aria-selected="true"] a { background: var(--apidocs-accent-soft); }
+.search-results a[aria-selected="true"] { background: var(--apidocs-accent-soft); }
 .result-label { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-sm); overflow-wrap: anywhere; }
 .result-label mark { background: none; color: var(--apidocs-accent); font-weight: 700; }
 .result-kind { color: var(--apidocs-faint); font-size: var(--apidocs-size-sm); text-align: end; }

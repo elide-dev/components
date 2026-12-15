@@ -1,3 +1,4 @@
+import { changeFormat, preciseFormat } from "../i18n/formatters";
 import { benchmarkRegressionClasses as css } from "../lib/styles/benchmark-regression";
 import { scaleLinear } from "d3-scale";
 import { ArrowDown, ArrowUp, Cpu, GitCompare, TriangleAlert } from "lucide-react";
@@ -42,27 +43,34 @@ function measurement(run: BenchmarkRun) {
   return { value, bounds };
 }
 
+function compareRuns(baseline: BenchmarkRun, candidate: BenchmarkRun, better: BenchmarkRegressionProps["better"],
+  labels: BenchmarkRegressionProps["labels"], unavailable: string) {
+  const a = measurement(baseline), b = measurement(candidate);
+  const sharedEnvironment = baseline.platform === candidate.platform && baseline.toolchain === candidate.toolchain;
+  const reasons = new Map<string, string>();
+  if (!baseline.platform.trim() || baseline.platform !== candidate.platform) reasons.set("platform", labels.platform);
+  if (!baseline.toolchain.trim() || baseline.toolchain !== candidate.toolchain) reasons.set("toolchain", labels.toolchain);
+  if (!a || !b) reasons.set("missing", labels.missing);
+  if (a?.value === 0) reasons.set("unavailable", unavailable);
+  if (a && b) {
+    if (!a.bounds || !b.bounds || baseline.count < 2 || candidate.count < 2) reasons.set("uncertain", labels.uncertain);
+    else if (a.bounds[0] <= b.bounds[1] && b.bounds[0] <= a.bounds[1]) reasons.set("overlap", labels.overlap);
+  }
+  const delta = a && b && a.value > 0 ? (b.value - a.value) / a.value : 0;
+  if (!Number.isFinite(delta)) reasons.set("unavailable", unavailable);
+  const improved = better === "lower" ? delta < 0 : delta > 0;
+  return { a, b, delta, improved, sharedEnvironment, reasons: Array.from(reasons) };
+}
+
 /** Compare observed ranges conservatively. Separation alone does not establish statistical significance. */
 export function BenchmarkRegression({
   label, unit, better, baseline, candidate, rangeHref, command, labels, className,
 }: BenchmarkRegressionProps) {
   const { locale } = useLocale();
   const m = useMessages().benchmarkComparison;
-  const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 });
-  const a = measurement(baseline), b = measurement(candidate);
-  const sharedEnvironment = baseline.platform === candidate.platform && baseline.toolchain === candidate.toolchain;
-  const reasons: string[] = [];
-  if (!baseline.platform.trim() || baseline.platform !== candidate.platform) reasons.push(labels.platform);
-  if (!baseline.toolchain.trim() || baseline.toolchain !== candidate.toolchain) reasons.push(labels.toolchain);
-  if (!a || !b) reasons.push(labels.missing);
-  if (a?.value === 0) reasons.push(m.unavailable);
-  if (a && b) {
-    if (!a.bounds || !b.bounds || baseline.count < 2 || candidate.count < 2) reasons.push(labels.uncertain);
-    else if (a.bounds[0] <= b.bounds[1] && b.bounds[0] <= a.bounds[1]) reasons.push(labels.overlap);
-  }
-  const delta = a && b && a.value > 0 ? (b.value - a.value) / a.value : 0;
-  if (!Number.isFinite(delta)) reasons.push(m.unavailable);
-  const improved = better === "lower" ? delta < 0 : delta > 0;
+  const number = preciseFormat(locale);
+  const { a, b, reasons, delta, improved, sharedEnvironment } =
+    compareRuns(baseline, candidate, better, labels, m.unavailable);
   const tone = reasons.length ? css.textForeground : improved ? css.textSuccessEmphasis : css.textDangerEmphasis;
   const Arrow = delta > 0 ? ArrowUp : ArrowDown;
   const points = [a, b].flatMap(point => point ? point.bounds ?? [point.value] : []);
@@ -83,13 +91,13 @@ export function BenchmarkRegression({
           {reasons.length ? (
             <div className={css.layoutFlexItemsStart}>
               <TriangleAlert size={16} aria-hidden className={css.triangleAlert} />
-              <ul>{reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>
+              <ul>{reasons.map(([key, reason]) => <li key={key}>{reason}</li>)}</ul>
             </div>
           ) : (
             <span className={cn(css.label, tone)}>
               <Arrow size={18} aria-hidden />
               {formatMessage(improved ? m.improved : m.regressed, {
-                percent: new Intl.NumberFormat(locale, { style: "percent", maximumSignificantDigits: 3 }).format(Math.abs(delta)),
+                percent: changeFormat(locale).format(Math.abs(delta)),
               })}
             </span>
           )}

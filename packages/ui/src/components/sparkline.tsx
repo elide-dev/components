@@ -44,13 +44,14 @@ export function Sparkline({ values, label, reference, variant = "line", classNam
         if (variant === "bar") {
           const left = 3 + slot * (i + 0.5) - width / 2;
           return value === 0
-            ? <line key={i} x1={left} x2={left + width} y1={y(0)} y2={y(0)} stroke="currentColor" />
-            : <rect key={i} x={left} y={Math.min(y(0), y(value))} width={width}
+            ? <line key={left} x1={left} x2={left + width} y1={y(0)} y2={y(0)} stroke="currentColor" />
+            : <rect key={left} x={left} y={Math.min(y(0), y(value))} width={width}
               height={Math.abs(y(0) - y(value))} rx={0.7} fill="currentColor" />;
         }
         // Mark the current sample and any isolated observations, never a stale endpoint.
         if (i === values.length - 1 || (!measured(values[i - 1]) && !measured(values[i + 1]))) {
-          return <circle key={i} cx={x(i)} cy={y(value)} r={2.5} fill="currentColor" />;
+          const cx = x(i);
+          return <circle key={cx} cx={cx} cy={y(value)} r={2.5} fill="currentColor" />;
         }
         return null;
       })}

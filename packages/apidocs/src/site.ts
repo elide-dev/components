@@ -340,7 +340,7 @@ export function hasDeprecated(site: Site): boolean {
   return site.packages.some(pkg =>
     !!pkg.deprecated ||
     (pkg.types ?? []).some(t => !!t.deprecated || (t.members ?? []).some(m => !!m.deprecated)) ||
-    [...(pkg.functions ?? []), ...(pkg.properties ?? [])].some(m => !!m.deprecated) ||
+    pkg.functions?.some(m => !!m.deprecated) || pkg.properties?.some(m => !!m.deprecated) ||
     (pkg.typeAliases ?? []).some(a => !!a.deprecated));
 }
 
@@ -362,10 +362,20 @@ export function indexPages(site: Site): { page: string; label: string }[] {
  * (index-all/E.md has encodeHex): the first one, in package and declaration order, whose name starts with a letter.
  */
 export function exampleMember(site: Site): { name: string; letter: string } | undefined {
+  const eligible = (m: Member) => (m.kind === "method" || m.kind === "function") && /^[A-Za-z]/.test(m.name);
   for (const pkg of site.packages) {
-    const members = [...(pkg.types ?? []).flatMap(type => type.members ?? []), ...(pkg.functions ?? [])];
-    const member = members.find(m => (m.kind === "method" || m.kind === "function") && /^[A-Za-z]/.test(m.name));
+    let member: Member | undefined;
+    for (const type of pkg.types ?? []) {
+      member = type.members?.find(eligible);
+      if (member) break;
+    }
+    member ??= pkg.functions?.find(eligible);
     if (member) return { name: member.name, letter: member.name[0]!.toUpperCase() };
   }
   return undefined;
+}
+
+/** The module name and optional version used in page titles. */
+export function moduleTitle({ name, version }: Model["module"]): string {
+  return version ? `${name} ${version}` : name;
 }

@@ -1,3 +1,4 @@
+import { countFormat, percentFormat } from "../i18n/formatters";
 import { coverageMeterClasses as css } from "../lib/styles/coverage-meter";
 import { lineCoverage } from "@elide-dev/code-core/coverage";
 import { coverageColor } from "../lib/coverage-color";
@@ -32,9 +33,9 @@ export function CoverageMeter({ label, covered, total, className }: CoverageMete
     );
   }
 
-  const number = new Intl.NumberFormat(locale);
+  const number = countFormat(locale);
   const { fraction } = measurement;
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }).format(fraction);
+  const percent = percentFormat(locale).format(fraction);
   const counts = { covered: number.format(measurement.covered), total: number.format(measurement.total), percent };
   return (
     <div className={cn(css.layout, className)} role={measurement.role} aria-label={label}

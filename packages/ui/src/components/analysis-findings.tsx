@@ -1,3 +1,4 @@
+import { countFormat, numericCollator } from "../i18n/formatters";
 import { analysisFindingsClasses as css } from "../lib/styles/analysis-findings";
 import { ChevronRight, CircleAlert, Info, TriangleAlert } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -66,7 +67,7 @@ export function AnalysisFindings({
   findings, partial, total, labels, selectedId, onSelect, className,
 }: AnalysisFindingsProps) {
   const { locale } = useLocale();
-  const number = new Intl.NumberFormat(locale);
+  const number = countFormat(locale);
   const [status, setStatus] = useState<AnalysisFinding["status"] | "all">("all");
   const [severity, setSeverity] = useState("");
   const [tool, setTool] = useState("");
@@ -93,7 +94,7 @@ export function AnalysisFindings({
   const { files, rules, tools } = summarize(rows);
   const matches = (row: AnalysisFinding) => row.path === cell?.path && row.rule === cell.rule && row.tool === cell.tool;
   const narrowed = rows.some(matches);
-  const collator = new Intl.Collator(locale, { numeric: true });
+  const collator = numericCollator(locale);
   const visible = (narrowed ? rows.filter(matches) : rows).sort((a, b) => {
     if (sort === "severity") return levels[a.severity].rank - levels[b.severity].rank;
     if (sort === "rule") return collator.compare(a.rule, b.rule);

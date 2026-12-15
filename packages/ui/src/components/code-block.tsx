@@ -260,15 +260,18 @@ function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLin
   /** Line of the note under the pointer or focus. */
   const [activeLine, setActiveLine] = React.useState<number>();
 
-  const foldRanges = file.decorations.filter((d) => d.kind === "fold");
-  const decorations = foldRanges.length ? file.decorations.filter((d) => d.kind !== "fold") : file.decorations;
-  const folds: CodeFold[] = foldRanges.flatMap((d) => {
-    const range: LineRange = typeof d.line === "number" ? { start: d.line, end: d.line } : d.line;
-    const key = `${range.start}-${range.end}`;
-    if (expandedFolds.has(key)) return [];
-    const count = range.end - range.start + 1;
-    return [{ ...range, label: d.label ?? formatMessage(m.folded, { count }), onExpand: () => setExpandedFolds((open) => new Set(open).add(key)) }];
-  });
+  const { decorations, folds } = React.useMemo(() => {
+    const foldRanges = file.decorations.filter((d) => d.kind === "fold");
+    const decorations = foldRanges.length ? file.decorations.filter((d) => d.kind !== "fold") : file.decorations;
+    const folds: CodeFold[] = foldRanges.flatMap((d) => {
+      const range: LineRange = typeof d.line === "number" ? { start: d.line, end: d.line } : d.line;
+      const key = `${range.start}-${range.end}`;
+      if (expandedFolds.has(key)) return [];
+      const count = range.end - range.start + 1;
+      return [{ ...range, label: d.label ?? formatMessage(m.folded, { count }), onExpand: () => setExpandedFolds((open) => new Set(open).add(key)) }];
+    });
+    return { decorations, folds };
+  }, [file.decorations, expandedFolds, m.folded]);
   const decorationLabels = React.useMemo(
     () => ({
       add: m.added,
@@ -290,14 +293,14 @@ function CodeBody({ file, id, lineNumbers, startLine, wrapped, lineLinks, maxLin
     }),
     [m],
   );
-  const hovers = file.inline.filter((d) => d.kind === "hover");
+  const hovers = React.useMemo(() => file.inline.filter((d) => d.kind === "hover"), [file.inline]);
   const hoverId = React.useCallback((d: InlineDecoration) => `${id}-hover-${d.line}-${d.start}`, [id]);
-  const badges: CodeAnnotationBadge[] | undefined = annotations?.map((annotation, i) => ({
+  const badges = React.useMemo<CodeAnnotationBadge[] | undefined>(() => annotations?.map((annotation, i) => ({
     line: annotation.line,
     index: i + 1,
     href: `#${id}-note-${i + 1}`,
     label: formatMessage(m.note, { n: i + 1 }),
-  }));
+  })), [annotations, id, m.note]);
   // Rows actually rendered: each collapsed fold shows as a single row.
   const rows = lines.length - folds.reduce((sum, fold) => sum + (fold.end - fold.start), 0);
   const collapsible = maxLines !== undefined && rows > maxLines + 1;
@@ -539,6 +542,18 @@ function StatusBar({ file }: { file: PreparedFile }) {
   );
 }
 
+function useActiveFile(prepared: PreparedFile[], activeFile: CodeBlockProps["activeFile"]) {
+  const [chosen, setActive] = React.useState(0);
+  const controlled = activeFile === undefined ? -1 : prepared.findIndex((file) => file.name === activeFile);
+  const active = controlled >= 0 ? controlled : Math.min(chosen, prepared.length - 1);
+  const current = prepared[active];
+  return { active, current, setActive, multiFile: prepared.length > 1 };
+}
+
+function isEditable(editable: boolean, files: CodeBlockProps["files"], lines: CodeBlockProps["lines"], children: React.ReactNode) {
+  return editable && !files?.length && !lines && children == null;
+}
+
 export function CodeBlock({
   id: idProp,
   variant = "editor",
@@ -576,7 +591,7 @@ export function CodeBlock({
   const wrapped = wrap === "toggle" ? wrapChoice : wrap === true;
 
   // An editable block shows exactly what the reader typed: one file, highlighted live, no notations.
-  const editing = editable && !files?.length && !linesProp && children == null;
+  const editing = isEditable(editable, files, linesProp, children);
   const prepared = usePreparedFiles({
     files,
     notations: notations && !editing,
@@ -590,21 +605,18 @@ export function CodeBlock({
     insights,
     exact: editing,
   });
-  const [chosen, setActive] = React.useState(0);
-  const controlled = activeFile === undefined ? -1 : prepared.findIndex((file) => file.name === activeFile);
-  const active = controlled >= 0 ? controlled : Math.min(chosen, prepared.length - 1);
-  const current = prepared[active];
+  const { active, current, setActive, multiFile } = useActiveFile(prepared, activeFile);
   const id = blockId(lineLinks, filename, reactId, idProp);
   const linkPrefix = lineLinks ? `${id}-` : undefined;
 
   // A single file is just a titled block; tabs start at two.
-  const multiFile = (files?.length ?? 0) > 1;
   const title = multiFile ? (
     <FileTabs files={prepared} active={active} id={id} label={m.codeBlock.files} onSelect={setActive} />
   ) : (
     (files?.[0]?.name ?? filename) ?? (legacyTerminal ? m.codeBlock.terminal : undefined)
   );
 
+  const codeLabel = filename ?? m.codeSample.code;
   const surface = (
     <CodeSurface raised chrome={chrome} tone={legacyTerminal ? "dark" : "adaptive"} data-slot="code-block" className={caption ? undefined : className}>
       <CodeSurfaceTitleBar
@@ -629,8 +641,8 @@ export function CodeBlock({
         id={id}
         linkPrefix={linkPrefix}
         bodyProps={{ lineNumbers, startLine, wrapped, maxLines, annotations }}
-        label={filename ?? m.codeSample.code}
-        editor={editing ? <CodeInput code={code} label={filename ?? m.codeSample.code} onCodeChange={onCodeChange} onRun={onRun} /> : undefined}
+        label={codeLabel}
+        editor={editing ? <CodeInput code={code} label={codeLabel} onCodeChange={onCodeChange} onRun={onRun} /> : undefined}
       >
         {children}
       </CodeBodies>

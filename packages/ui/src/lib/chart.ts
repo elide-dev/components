@@ -1,3 +1,4 @@
+import { preciseFormat } from "../i18n/formatters";
 import { chartClasses as css } from "./styles/chart";
 /** A categorical role identifies a series. Outcome roles require a domain judgment. */
 export type ChartTone = "primary" | "secondary" | "tertiary" | "quaternary" | "neutral" | "positive" | "negative";
@@ -53,6 +54,6 @@ export function chartColor(tone: ChartTone | undefined, index: number) {
 /** Keep precision in readouts and tables. Compact notation is reserved for axes. */
 export function formatChartValue(value: number | null | undefined, unit: string, locale: string) {
   if (!measured(value)) return "—";
-  const text = new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 }).format(value);
+  const text = preciseFormat(locale).format(value);
   return unit ? text + (unit === "%" ? "" : "\u00a0") + unit : text;
 }

@@ -152,7 +152,7 @@ function sidebarItem({ label, href, active, external, comingSoon, onSelect }: Si
 /** Standalone item; groups share one localization subscription for their rows. */
 export function SidebarItem(props: SidebarItemProps) {
   const m = useMessages();
-  return sidebarItem(props, m.sidebar.comingSoon);
+  return <>{sidebarItem(props, m.sidebar.comingSoon)}</>;
 }
 
 export interface SidebarGroupProps extends React.ComponentProps<"div"> {

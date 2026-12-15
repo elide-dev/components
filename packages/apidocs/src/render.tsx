@@ -7,6 +7,7 @@
  */
 import { BUILD_PAGES, buildPages } from "./build-data";
 import { BuildInfoPage, buildMarkdown } from "./build-pages";
+import type { Entry } from "./client/search";
 import { declarationContracts } from "./contracts";
 import { renderToString } from "preact-render-to-string";
 import { DeprecatedPage, IndexAllPage, PackagesIndexPage, TypesIndexPage } from "./indexes";
@@ -309,7 +310,11 @@ interface ListedPage {
  * file://). Entries: [label, kind, path from the root, context, summary, optional overload details].
  */
 export function searchIndex(site: Site): string {
-  const items: string[][] = buildPages(site.model).map(page => [BUILD_PAGES[page], "section", `${page}.html`, "Build information", ""]);
+  return `window.apidocsSearch=${JSON.stringify(searchRows(site)).replace(/</g, "\\u003c")};\n`;
+}
+
+export function searchRows(site: Site): Entry[] {
+  const items: Entry[] = buildPages(site.model).map(page => [BUILD_PAGES[page], "section", `${page}.html`, "Build information", ""]);
   for (const entry of site.guides) {
     const file = `${entry.page}.html`;
     items.push([entry.guide.title, "guide", file, entry.group ?? "Guides", oneLine(inlineText(entry.guide.summary))]);
@@ -334,7 +339,7 @@ export function searchIndex(site: Site): string {
       }
     }
   }
-  return `window.apidocsSearch=${JSON.stringify(items).replace(/</g, "\\u003c")};\n`;
+  return items;
 }
 
 /** sitemap.xml: each URL (relative to base), with the theme's lastModified as every entry's lastmod when there is one. */

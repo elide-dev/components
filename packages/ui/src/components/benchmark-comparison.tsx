@@ -1,3 +1,4 @@
+import { benchmarkFormat, changeFormat } from "../i18n/formatters";
 import { benchmarkComparisonClasses as css } from "../lib/styles/benchmark-comparison";
 import { BarMark } from "../lib/bar-geometry";
 import { chartColor } from "../lib/chart";
@@ -33,8 +34,8 @@ export function BenchmarkComparison({
 }: BenchmarkComparisonProps) {
   const { locale } = useLocale();
   const m = useMessages().benchmarkComparison;
-  const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 15 });
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumSignificantDigits: 3 });
+  const number = benchmarkFormat(locale);
+  const percent = changeFormat(locale);
   const max = rows.reduce((high, { baseline, candidate }) =>
     Math.max(high, measured(baseline) ? baseline : 0, measured(candidate) ? candidate : 0), 0);
   const width = comparisonScale(max);

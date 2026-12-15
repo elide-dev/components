@@ -10,7 +10,7 @@ import { SourceInspector } from "../../../packages/ui/src/components/source-insp
 import { OutcomeBadge } from "../../../packages/ui/src/components/test-grid";
 import { InstallRecording } from "../../../packages/ui/src/stories/software-engineering/InstallRecording";
 import { useReportSource } from "../../../packages/ui/src/stories/software-engineering/use-report-source";
-import { control } from "../../../packages/ui/src/lib/explorer";
+import { control } from "../../../packages/ui/src/lib/explorer-styles";
 
 // The preview owns interactions. The manager requests a fresh snapshot whenever
 // a panel mounts, the story changes or Controls replaces the fixture.

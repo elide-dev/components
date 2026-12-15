@@ -1,3 +1,4 @@
+import { compactFormat, preciseFormat, shareFormat } from "../i18n/formatters";
 import { chartFrameClasses as css } from "./styles/chart-frame";
 import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { scaleLinear } from "d3-scale";
@@ -21,6 +22,30 @@ interface FrameProps extends ChartProps {
   children: (plot: Plot) => ReactNode;
 }
 
+function chartAxis(domain: FrameProps["domain"], reference: FrameProps["reference"], locale: string, unit: string, normalized?: boolean) {
+  const low = Math.min(domain[0], measured(reference) ? reference : Infinity);
+  const high = Math.max(domain[1], measured(reference) ? reference : -Infinity);
+  const pad = low === high ? Math.abs(low) * 0.1 : 0;
+  const y = scaleLinear([low - pad, low === 0 && high === 0 ? 1 : high + pad], [100, 0]).nice(4);
+  const ticks = y.ticks(4);
+  const compact = compactFormat(locale);
+  // A narrow domain can round every compact tick to the same number.
+  const compactLabels = ticks.map(compact.format);
+  const labels = new Set(compactLabels).size === ticks.length ? compactLabels : ticks.map(preciseFormat(locale).format);
+  const suffix = normalized || unit === "%" ? "%" : "";
+  return { y, ticks, tickLabels: labels.map(label => label + suffix) };
+}
+
+function shareLabel(series: ChartProps["data"]["series"], index: number, locale: string, normalized?: boolean) {
+  if (!normalized) return () => "";
+  const total = series.reduce((sum, s) => {
+    const n = s.values[index];
+    return measured(n) && n >= 0 ? sum + n : NaN;
+  }, 0);
+  const percent = shareFormat(locale);
+  return (n: number | null) => measured(n) && measured(total) && total > 0 ? " · " + percent.format(n / total) : "";
+}
+
 /** Coordinates in percentages keep labels and line weights independent of the host width. */
 export function ChartFrame({
   data, label, labels, selectedId, onSelect, reference, className, domain, position, normalized, children,
@@ -29,8 +54,11 @@ export function ChartFrame({
   const { locale } = useLocale();
   const { categories, series, unit } = data;
   const [cursor, setCursor] = useState<string>();
-  let last = categories.length - 1;
-  while (last >= 0 && !series.some(s => measured(s.values[last]))) last--;
+  const last = useMemo(() => {
+    let i = categories.length - 1;
+    while (i >= 0 && !series.some(s => measured(s.values[i]))) i--;
+    return i;
+  }, [categories.length, series]);
   const selected = categories.findIndex(c => c.id === (selectedId ?? cursor));
   const index = selected < 0 ? last : selected;
   const active = categories[index];
@@ -71,23 +99,13 @@ export function ChartFrame({
   useLayoutEffect(() => cancelMove, [cancelMove]);
 
   const value = (n: number | null) => formatChartValue(n, unit, locale);
-  const total = normalized ? series.reduce((sum, s) => {
-    const n = s.values[index];
-    return measured(n) && n >= 0 ? sum + n : NaN;
-  }, 0) : 0;
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
-  const share = (n: number | null) => measured(n) && measured(total) && total > 0 ? " · " + percent.format(n / total) : "";
+  const share = shareLabel(series, index, locale, normalized);
   const description = [active?.label, ...series.map(s => s.label + " " + value(s.values[index]) + share(s.values[index]))].join(", ");
-  const low = Math.min(domain[0], measured(reference) ? reference : Infinity);
-  const high = Math.max(domain[1], measured(reference) ? reference : -Infinity);
-  const pad = low === high ? Math.abs(low) * 0.1 : 0;
-  const y = scaleLinear([low - pad, low === 0 && high === 0 ? 1 : high + pad], [100, 0]).nice(4);
-  const ticks = y.ticks(4);
-  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumSignificantDigits: 4 });
-  // A narrow domain can round every compact tick to the same number.
-  const tickFormat = new Set(ticks.map(compact.format)).size === ticks.length
-    ? compact : new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 });
-  const axis = (n: number) => tickFormat.format(n) + (normalized || unit === "%" ? "%" : "");
+  const [minimum, maximum] = domain;
+  const { y, ticks, tickLabels } = useMemo(
+    () => chartAxis([minimum, maximum], reference, locale, unit, normalized),
+    [minimum, maximum, reference, locale, unit, normalized],
+  );
   const slots = count <= 5 ? categories.map((_, i) => i) : [0, Math.floor((count - 1) / 2), count - 1];
 
   return (
@@ -116,9 +134,9 @@ export function ChartFrame({
           </div>}
         </dl>
         <div dir="ltr" className={css.layoutMt8Mr2}>
-          {ticks.map(tick => <span key={tick} aria-hidden
+          {ticks.map((tick, i) => <span key={tick} aria-hidden
             className={css.labelRelativeColStart1}
-            style={{ top: y(tick) + "%" }}>{axis(tick)}</span>)}
+            style={{ top: y(tick) + "%" }}>{tickLabels[i]}</span>)}
           <div aria-hidden className={css.layoutRelativeColStart2}>
             {ticks.map(tick => <div key={tick} className={cn(css.layoutAbsoluteWFull, tick ? css.borderBorder : css.guideLine)}
               style={{ top: y(tick) + "%" }} />)}

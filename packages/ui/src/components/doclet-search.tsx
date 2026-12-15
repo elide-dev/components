@@ -45,7 +45,7 @@ export function DocsCatalogSearch({ label, empty, placeholder, entries, shortcut
     list.current?.children[row]?.scrollIntoView?.({ block: "nearest" });
   }
 
-  return <div className={css.docSearch} role="search" onBlur={event => {
+  return <search className={css.docSearch} onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
   }}>
     <input ref={input} type="search" role="combobox" placeholder={placeholder ?? label}
@@ -88,5 +88,5 @@ export function DocsCatalogSearch({ label, empty, placeholder, entries, shortcut
       )}
     </div>
     {open && !items.length && <div role="status">{empty}</div>}
-  </div>;
+  </search>;
 }

@@ -13,9 +13,9 @@
  */
 import { css } from "../styles/classes";
 import { navigate } from "astro:transitions/client";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { isShortcut, siteRoot } from "../client/behaviors";
-import { type Entry, search, textFragment } from "../client/search";
+import { type Entry, search, searchInputProps, textFragment } from "../client/search";
 import { loadIndex } from "./search-index";
 
 /** A search service, as an app configures it. */
@@ -59,17 +59,29 @@ const HOSTED_LIMIT = 15;
 /** Keystrokes closer together than this share one request to the service. */
 const DEBOUNCE_MS = 140;
 
-/** The local index filtered by a regular expression over names and their context; invalid input finds nothing. */
-function regexSearch(entries: Entry[], query: string): Entry[] {
-  let pattern: RegExp;
+/** Only the explicit regex mode accepts a pattern. Invalid expressions produce no hits. */
+function compilePattern(source: string): RegExp | undefined {
   try {
-    pattern = new RegExp(query, "iu");
+    return new RegExp(source, "iu");
   } catch {
-    return [];
+    return undefined;
   }
-  const named = entries.filter(e => pattern.test(e[0]));
-  const rest = entries.filter(e => !pattern.test(e[0]) && pattern.test(`${e[3]} ${e[4]}`));
-  return [...named, ...rest].slice(0, LIMIT);
+}
+
+function regexSearch(entries: Entry[], query: string): Entry[] {
+  const pattern = compilePattern(query);
+  if (!pattern) return [];
+  const named: Entry[] = [];
+  const rest: Entry[] = [];
+  for (const entry of entries) {
+    if (pattern.test(entry[0])) {
+      named.push(entry);
+      if (named.length === LIMIT) return named;
+    } else if (rest.length + named.length < LIMIT && pattern.test(`${entry[3]} ${entry[4]}`)) {
+      rest.push(entry);
+    }
+  }
+  return named.concat(rest.slice(0, LIMIT - named.length));
 }
 
 function localItems(entries: Entry[], query: string, regex: boolean, root: string): Item[] {
@@ -108,6 +120,17 @@ function emit(detail: Record<string, unknown>) {
   document.dispatchEvent(new CustomEvent("apidocs:search", { detail }));
 }
 
+async function ask(hosted: HostedSearch, value: string, wanted: string, mode: string, signal: AbortSignal): Promise<Hit[] | undefined> {
+  const url = new URL(hosted.endpoint, location.href);
+  url.searchParams.set("q", value);
+  url.searchParams.set("scope", wanted);
+  url.searchParams.set("mode", mode);
+  url.searchParams.set("limit", String(HOSTED_LIMIT));
+  const response = await fetch(url, { signal, headers: { accept: "application/json" } });
+  if (!response.ok) return undefined;
+  return ((await response.json()) as { hits?: Hit[] }).hits ?? [];
+}
+
 export default function Search({ api, hosted }: { api: boolean; hosted?: HostedSearch }) {
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<Item[]>([]);
@@ -120,35 +143,33 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
   const input = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inflight = useRef<AbortController | undefined>(undefined);
-  const labels = new Map((hosted?.scopes ?? []).map(s => [s.id, s.label]));
+  const labels = useMemo(() => new Map(hosted?.scopes.map(s => [s.id, s.label])), [hosted?.scopes]);
 
-  const ask = async (value: string, wanted: string, mode: string, signal: AbortSignal): Promise<Hit[] | undefined> => {
-    if (!hosted) return undefined;
-    const url = new URL(hosted.endpoint, location.href);
-    url.searchParams.set("q", value);
-    url.searchParams.set("scope", wanted);
-    url.searchParams.set("mode", mode);
-    url.searchParams.set("limit", String(HOSTED_LIMIT));
-    const response = await fetch(url, { signal, headers: { accept: "application/json" } });
-    if (!response.ok) return undefined;
-    return ((await response.json()) as { hits?: Hit[] }).hits ?? [];
-  };
+  const cancel = useCallback(() => {
+    clearTimeout(timer.current);
+    inflight.current?.abort();
+  }, []);
 
   const run = async (value: string, wantedScope = scope, useRegex = regex) => {
+    cancel();
     setQuery(value);
+    setActive(0);
+    if (!value.trim()) {
+      setOpen(false);
+      setItems([]);
+      setPending(false);
+      return;
+    }
+    const controller = new AbortController();
+    inflight.current = controller;
     const started = performance.now();
     const root = siteRoot();
     const entries = await loadIndex(root);
-    // The local index is this site's: in the "all" scope it still answers first, as this site's share.
-    const local = value.trim() ? localItems(entries, value, useRegex, root) : [];
+    if (controller.signal.aborted) return;
+    const local = localItems(entries, value, useRegex, root);
     setItems(local);
-    setActive(0);
-    setOpen(value.trim().length > 0);
-    clearTimeout(timer.current);
-    inflight.current?.abort();
-    if (!hosted || !value.trim()) return;
-    const controller = new AbortController();
-    inflight.current = controller;
+    setOpen(true);
+    if (!hosted) return;
     setPending(true);
     timer.current = setTimeout(() => {
       void (async () => {
@@ -158,14 +179,14 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
         let failed = false;
         try {
           const all = wantedScope === "all";
-          const hits = await ask(value, wantedScope, mode, controller.signal);
+          const hits = await ask(hosted, value, wantedScope, mode, controller.signal);
           if (hits === undefined) failed = true;
           hostedCount = hits?.length ?? 0;
           const remote = hostedItems(hits ?? [], hosted.base, labels, "here", all);
           let merged = all ? merge(remote, local) : merge(local, remote);
           // Nothing in this site: what the other sites have, under its own heading.
           if (!merged.length && !all && !failed) {
-            const others = (await ask(value, "all", mode, controller.signal)) ?? [];
+            const others = (await ask(hosted, value, "all", mode, controller.signal)) ?? [];
             elsewhere = others.length;
             merged = hostedItems(others, hosted.base, labels, "elsewhere", true);
           }
@@ -184,13 +205,18 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
     }, DEBOUNCE_MS);
   };
 
+  // Replay text typed before hydration once, with the initial scope and mode.
+  const initialSearch = useRef(run);
   useEffect(() => {
-    // Text typed before hydration searches at once.
-    if (input.current?.value) void run(input.current.value);
+    if (input.current?.value) void initialSearch.current(input.current.value);
     const controller = new AbortController();
     const { signal } = controller;
     document.addEventListener("click", event => {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
+      if (!box.current?.contains(event.target as Node)) {
+        cancel();
+        setPending(false);
+        setOpen(false);
+      }
     }, { signal });
     document.addEventListener("keydown", event => {
       if (isShortcut(event, "/")) {
@@ -200,7 +226,7 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
     }, { signal });
     // A new page starts with an empty search, as a full page load would.
     document.addEventListener("astro:after-swap", () => {
-      inflight.current?.abort();
+      cancel();
       setQuery("");
       setItems([]);
       setOpen(false);
@@ -208,16 +234,17 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
     }, { signal });
     return () => {
       controller.abort();
-      inflight.current?.abort();
-      clearTimeout(timer.current);
+      cancel();
     };
-  }, []);
+  }, [cancel]);
 
   useEffect(() => {
     if (open) document.getElementById(`apidocs-result-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [open, active]);
 
   const go = (item: Item) => {
+    cancel();
+    setPending(false);
     setOpen(false);
     // A browser opens a text fragment only on a page load, so a result at a sentence loads its page; the rest swap.
     if (item.match) window.location.assign(item.href);
@@ -225,6 +252,8 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
+    if (!open && event.key !== "Escape") return;
+    if (event.isComposing) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (!items.length) return;
       event.preventDefault();
@@ -236,9 +265,7 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
         go(item);
       }
     } else if (event.key === "Escape") {
-      setQuery("");
-      setItems([]);
-      setOpen(false);
+      void run("");
       input.current?.blur();
     }
   };
@@ -259,27 +286,21 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
   const here = hosted?.scopes.find(s => s.id === hosted.scope);
   const placeholder = regex ? "Regular expression" : api ? "Search types and members" : "Search the guides";
   return (
-    <search class={regex ? `${css.search} ${css["search-regex"]}` : css.search} data-search data-js-only ref={box}>
-      <label class={css["visually-hidden"]} for="apidocs-search">{api ? "Search the API" : "Search the guides"}</label>
-      <input ref={input} id="apidocs-search" type="search" placeholder={placeholder} autocomplete="off" spellcheck={false}
+    <search className={regex ? `${css.search} ${css["search-regex"]}` : css.search} data-search data-js-only ref={box}>
+      <label className={css["visually-hidden"]} htmlFor="apidocs-search">{api ? "Search the API" : "Search the guides"}</label>
+      <input ref={input} id="apidocs-search" type="search" placeholder={placeholder} {...searchInputProps}
         role="combobox" list={undefined} aria-expanded={open ? "true" : "false"} aria-controls="apidocs-results" aria-autocomplete="list"
         aria-activedescendant={open && items.length ? `apidocs-result-${active}` : undefined}
         value={query}
         onFocus={() => void loadIndex(siteRoot())}
         onInput={event => void run((event.target as HTMLInputElement).value)}
         onKeyDown={onKeyDown} />
-      <button type="button" class={css["search-mode"]} aria-pressed={regex ? "true" : "false"} title={regex ? "Regular expression: on" : "Regular expression: off"}
+      <button type="button" className={css["search-mode"]} aria-pressed={regex ? "true" : "false"} title={regex ? "Regular expression: on" : "Regular expression: off"}
         aria-label="Search by regular expression" onClick={toggleRegex}>.*</button>
-      <kbd class={css["search-key"]} aria-hidden="true">/</kbd>
-      <div class={css["search-panel"]} hidden={!open}>
-        {hosted && here && (
-          <div class={css["search-scopes"]} role="group" aria-label="Where to search">
-            <button type="button" aria-pressed={scope === hosted.scope ? "true" : "false"} onClick={() => choose(hosted.scope)}>{here.label}</button>
-            <button type="button" aria-pressed={scope === "all" ? "true" : "false"} onClick={() => choose("all")}>All docs</button>
-            {pending && <span class={css["search-pending"]} role="status">Searching…</span>}
-          </div>
-        )}
-        <ul id="apidocs-results" class={css["search-results"]} role="listbox" aria-label="Search results">
+      <kbd className={css["search-key"]} aria-hidden="true">/</kbd>
+      <div className={css["search-panel"]} hidden={!open}>
+        {hosted && here && <SearchScopes scope={scope} here={here} pending={pending} choose={choose} />}
+        <ul id="apidocs-results" className={css["search-results"]} role="listbox" aria-label="Search results">
           {open && <HostedResults items={items} active={active} query={query} pending={pending} regex={regex} here={here?.label} onPick={go} />}
         </ul>
       </div>
@@ -287,27 +308,42 @@ export default function Search({ api, hosted }: { api: boolean; hosted?: HostedS
   );
 }
 
+function SearchScopes({ scope, here, pending, choose }: {
+  scope: string;
+  here: HostedSearch["scopes"][number];
+  pending: boolean;
+  choose: (scope: string) => void;
+}) {
+  return (
+    <div className={css["search-scopes"]} role="group" aria-label="Where to search">
+      <button type="button" aria-pressed={scope === here.id ? "true" : "false"} onClick={() => choose(here.id)}>{here.label}</button>
+      <button type="button" aria-pressed={scope === "all" ? "true" : "false"} onClick={() => choose("all")}>All docs</button>
+      {pending && <span className={css["search-pending"]} role="status">Searching…</span>}
+    </div>
+  );
+}
+
 function HostedResults({ items, active, query, pending, regex, here, onPick }: { items: Item[]; active: number; query: string; pending: boolean; regex: boolean; here: string | undefined; onPick: (item: Item) => void }) {
   if (!items.length) {
-    return <li class={css["search-empty"]} role="presentation">{pending ? "Searching…" : regex ? `Nothing matches /${query}/.` : `Nothing matches “${query}”.`}</li>;
+    return <li className={css["search-empty"]} role="presentation">{pending ? "Searching…" : regex ? `Nothing matches /${query}/.` : `Nothing matches “${query}”.`}</li>;
   }
   const rows: preact.JSX.Element[] = [];
   let group: Item["group"] | undefined;
   items.forEach((item, i) => {
     if (item.group !== group && item.group === "elsewhere") {
-      rows.push(<li key={`g-${i}`} class={css["search-group"]} role="presentation">{here ? `Nothing in ${here}; found in other docs` : "Found in other docs"}</li>);
+      rows.push(<li key={`g-${i}`} className={css["search-group"]} role="presentation">{here ? `Nothing in ${here}; found in other docs` : "Found in other docs"}</li>);
     }
     group = item.group;
     rows.push(
-      <li key={item.href} id={`apidocs-result-${i}`} role="option" aria-selected={i === active ? "true" : "false"}>
-        <a href={item.href} tabIndex={-1} onClick={event => {
+      <li key={item.href} role="presentation">
+        <a id={`apidocs-result-${i}`} role="option" aria-selected={i === active ? "true" : "false"} href={item.href} tabIndex={-1} onClick={event => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
           event.preventDefault();
           onPick(item);
         }}>
-          <span class={css["result-label"]}>{regex ? item.label : <Highlight text={item.label} query={query} />}</span>
-          <span class={css["result-kind"]}>{item.kind}</span>
-          {(item.context || item.summary || item.match) && <span class={css["result-context"]}>{[item.context, item.match ?? item.summary].filter(Boolean).join(": ")}</span>}
+          <span className={css["result-label"]}>{regex ? item.label : <Highlight text={item.label} query={query} />}</span>
+          <span className={css["result-kind"]}>{item.kind}</span>
+          {(item.context || item.summary || item.match) && <span className={css["result-context"]}>{[item.context, item.match ?? item.summary].filter(Boolean).join(": ")}</span>}
         </a>
       </li>,
     );

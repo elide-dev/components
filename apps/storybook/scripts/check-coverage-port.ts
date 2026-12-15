@@ -21,7 +21,8 @@ const generated = Array.from({ length: 24 }, (_, n) => {
 
 const valid = [...inputs.map(input => input.bytes), ...generated];
 const requests = [...valid, ...invalid, valid[0]];
-const expected = requests.map(bytes => invalid.includes(bytes) ? null : decode(reference(bytes)));
+const rejected = new Set(invalid);
+const expected = requests.map(bytes => rejected.has(bytes) ? null : decode(reference(bytes)));
 
 await withRuntime("coverage", async ({ native, guest, target: runtime }) => {
   for (const [target, outputs] of [["native", requests.map(native)], [runtime, await guest(requests)]] as const) {

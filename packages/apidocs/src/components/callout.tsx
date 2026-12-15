@@ -25,12 +25,12 @@ const CALLOUT_ICON: Record<string, preact.ComponentChildren> = {
  */
 export function Callout({ kind, label, children }: { kind: string; label: preact.ComponentChildren; children: preact.ComponentChildren }) {
   return (
-    <div class={`${css.callout} callout-${kind}`} role="note">
-      <span class={css["callout-icon"]} aria-hidden="true">
+    <div className={`${css.callout} callout-${kind}`} role="note">
+      <span className={css["callout-icon"]} aria-hidden="true">
         <svg viewBox="0 0 16 16" width="16" height="16">{CALLOUT_ICON[kind]}</svg>
       </span>
-      <div class={css["callout-body"]}>
-        <p class={css["callout-label"]}>{label}</p>
+      <div className={css["callout-body"]}>
+        <p className={css["callout-label"]}>{label}</p>
         {children}
       </div>
     </div>

@@ -24,12 +24,16 @@ async function font(id: string, family: string) {
 }
 
 export function SocialCard({ card, code }: { card: Card; code?: HighlightedCode }) {
+  const preview = code?.lines.slice(0, 3).map((line, index) => ({
+    number: line.number ?? index + 1,
+    tokens: line.tokens,
+  }));
   return <main>
     <header><ElideLogo height={50} variant="blend" /><span>{card.kind}</span></header>
     <section style={{ '--characters': Math.max(1, Array.from(card.title).length) } as React.CSSProperties}>
       <h1 dir="auto">{card.title}</h1>
-      {code && <pre className={codeLinesClasses.lines}>{code.lines.slice(0, 3).map((line, i) =>
-        <div key={i}>{line.tokens.map((token, j) =>
+      {preview && <pre className={codeLinesClasses.lines}>{preview.map(line =>
+        <div key={line.number}>{line.tokens.map((token, j) =>
           <span key={j} className={token.style?.className}>{token.text}</span>)}</div>)}</pre>}
     </section>
     <footer>ELIDE / {card.language?.toUpperCase() || 'DOCUMENTATION'}</footer>

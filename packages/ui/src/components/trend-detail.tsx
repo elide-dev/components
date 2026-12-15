@@ -1,7 +1,8 @@
+import { millisecondFormat, preciseFormat, timestampFormat } from "../i18n/formatters";
 import { trendDetailClasses as css } from "../lib/styles/trend-detail";
 import { scaleLinear } from "d3-scale";
 import { ArrowUpRight, ChevronDown, Clock3, Table2 } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { linePath, valueExtent } from "../lib/line-geometry";
 import { measured } from "../lib/chart";
@@ -40,6 +41,18 @@ export interface TrendDetailProps {
 
 const linkStyle = css.linkStyle;
 
+function trendPlot(samples: readonly TrendSample[], reference?: number) {
+  const values = samples.map(sample => sample.value);
+  // Percentage coordinates keep the plot responsive while text and markers retain their size.
+  const domain = valueExtent([values], reference);
+  const [low, high] = domain ?? [0, 1];
+  const pad = low === high ? Math.abs(low) * 0.1 || 1 : 0;
+  const x = scaleLinear([0, samples.length - 1], [0, 100]);
+  const y = scaleLinear([low - pad, high + pad], [100, 0]).nice(4);
+  const path = linePath(values, x, y);
+  return { domain, x, y, path, values };
+}
+
 /** Scrubbing changes only the preview. Follow a real run link to commit navigation. */
 export function TrendDetail({
   label, description, unit, samples, reference, labels, defaultExpanded, actions, selectedId, onSelect, className,
@@ -56,13 +69,8 @@ export function TrendDetail({
     if (selectedId === undefined) setCursor(id);
     onSelect?.(id);
   }
-  const values = samples.map(sample => sample.value);
-  const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 });
-  const date = new Intl.DateTimeFormat(locale, {
-    month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit",
-    timeZone: "UTC", timeZoneName: "short",
-    fractionalSecondDigits: samples.some(sample => sample.at % 1000) ? 3 : undefined,
-  });
+  const number = preciseFormat(locale);
+  const date = samples.some(sample => sample.at % 1000) ? millisecondFormat(locale) : timestampFormat(locale);
   const timestamp = (sample: TrendSample) =>
     Number.isFinite(new Date(sample.at).getTime()) ? date.format(sample.at) : labels.missing;
   const value = (n: TrendSample["value"]) => measured(n) ? `${number.format(n)} ${unit}` : labels.missing;
@@ -75,13 +83,7 @@ export function TrendDetail({
     </span>
   );
 
-  // Percentage coordinates keep the plot responsive while text and markers retain their size.
-  const domain = valueExtent([values], reference);
-  const [low, high] = domain ?? [0, 1];
-  const pad = low === high ? Math.abs(low) * 0.1 || 1 : 0;
-  const x = scaleLinear([0, samples.length - 1], [0, 100]);
-  const y = scaleLinear([low - pad, high + pad], [100, 0]).nice(4);
-  const path = linePath(values, x, y);
+  const { domain, x, y, path, values } = useMemo(() => trendPlot(samples, reference), [samples, reference]);
 
   return (
     <details open={defaultExpanded} className={cn(css.details, className)}

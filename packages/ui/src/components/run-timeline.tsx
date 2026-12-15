@@ -2,7 +2,7 @@ import { runTimelineClasses as css } from "../lib/styles/run-timeline";
 import { useRef, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { formatChartValue } from "../lib/chart";
-import { control, linkStyle, panel } from "../lib/explorer";
+import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { statusText, type RunAttempt, type RunLabels, type RunPhase, type RunStep } from "../lib/run";
 import { cn } from "../lib/utils";
 import { MetricReadout, type MetricReadoutProps } from "./metric-readout";

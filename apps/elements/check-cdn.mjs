@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = new URL('../../dist/cdn/', import.meta.url);
-const { elements } = JSON.parse(await readFile(new URL('components.json', root)));
+const manifest = JSON.parse(await readFile(new URL('components.json', root), 'utf8'));
+assert.ok(manifest?.elements && typeof manifest.elements === 'object' && !Array.isArray(manifest.elements));
+const { elements } = manifest;
 const tags = Object.keys(elements);
 assert.ok(tags.length);
 const browser = await chromium.launch();

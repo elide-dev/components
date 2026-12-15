@@ -1,6 +1,6 @@
 import { workflowDiagramClasses as css } from "../lib/styles/workflow-diagram";
 import { useId, useState } from "react";
-import { control, linkStyle, panel } from "../lib/explorer";
+import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { statusText, type RunLabels, type RunStep } from "../lib/run";
 import { cn } from "../lib/utils";
 
