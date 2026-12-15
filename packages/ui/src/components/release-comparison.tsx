@@ -1,3 +1,4 @@
+import { countFormat, percentFormat, rateFormat, signedFormat } from "../i18n/formatters";
 import { releaseComparisonClasses as css } from "../lib/styles/release-comparison";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -104,10 +105,10 @@ export function ReleaseComparison({
   const list = rows[selected];
   const current = Math.min(page, Math.max(0, Math.ceil(list.length / pageSize) - 1));
   const start = current * pageSize;
-  const count = new Intl.NumberFormat(locale);
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
-  const rateLabel = new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: 2 });
-  const points = new Intl.NumberFormat(locale, { signDisplay: "exceptZero", maximumFractionDigits: 3 });
+  const count = countFormat(locale);
+  const percent = percentFormat(locale);
+  const rateLabel = rateFormat(locale);
+  const points = signedFormat(locale);
   const delta = candidate.rate === null || baseline.rate === null ? null : 100 * (candidate.rate - baseline.rate);
   const width = comparisonScale(Math.max(rows.new.length, rows.fixed.length));
   const sides = ["baseline", "candidate"] as const;

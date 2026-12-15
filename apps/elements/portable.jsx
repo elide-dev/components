@@ -1,26 +1,32 @@
 import React from 'react';
-import { flushSync, createPortal } from 'react-dom';
+import { createPortal } from 'react-dom';
 import { defineLogo } from '@elide-dev/elements/logo';
 import { createReactIsland, ScopedElement } from '@elide-dev/islands/react';
 import { IslandContext } from '@elide-dev/components/components/island-context';
 import { ThemeProvider } from '@elide-dev/components/components/theme-provider';
 
-export function mount(theme) {
+function Committed({ done }) {
+  React.useLayoutEffect(() => { done(); }, [done]);
+  return null;
+}
+
+export async function mount(theme) {
   const island = createReactIsland(document.body, {
     theme, define: [defineLogo, registry => registry.define('vendor-widget', class extends HTMLElement {
       connectedCallback() { this.textContent = theme; }
     })],
   });
-  const update = height => flushSync(() => island.render(
+  const update = height => new Promise(resolve => island.render(
     <IslandContext.Provider value={island}>
       <ThemeProvider defaultTheme={theme}>
         <ScopedElement island={island} tag="eld-logo" bind={node => { node.height = height; }} />
         <ScopedElement island={island} tag="vendor-widget" />
         {createPortal(<button>Overlay</button>, island.portal)}
+        <Committed done={resolve} />
       </ThemeProvider>
     </IslandContext.Provider>
   ));
-  update(32);
+  await update(32);
   return { island, update };
 }
 

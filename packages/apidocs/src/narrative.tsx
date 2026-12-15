@@ -18,7 +18,7 @@ import { css } from "./styles/classes";
 import type { ComponentChildren } from "preact";
 import { usePage } from "./context";
 import type { Block, Heading } from "./model";
-import { type GuideEntry, type GuideGroup, guideCrumbs, guideNav, INDEX } from "./site";
+import { moduleTitle, type GuideEntry, type GuideGroup, guideCrumbs, guideNav, INDEX } from "./site";
 import { ADMONITION_LABEL, guideHeadingLevel, summaryText } from "./structure";
 import { Callout } from "./components/callout";
 import type { PageMeta, TocItem } from "./components/chrome";
@@ -30,11 +30,6 @@ import { guideIcon } from "./theme";
 
 export { ADMONITION_LABEL, guideCrumbs, guideNav };
 export type { GuideGroup, GuideLink, GuideNav } from "./site";
-
-function moduleTitle(): string {
-  const m = usePage().site.model.module;
-  return m.version ? `${m.name} ${m.version}` : m.name;
-}
 
 /** The "On this page" entries of a guide: its sections, with subsections under them. */
 export function guideToc(entry: GuideEntry): TocItem[] {
@@ -62,39 +57,44 @@ export function GuidePage({ entry, children, extraToc = [] }: { entry: GuideEntr
   };
   const nav = guideNav(site, page);
   const meta: PageMeta = { kind: overview ? "module" : "guide", id: g.id, keywords: [g.title, ...(entry.group ? [entry.group] : []), ...entry.sections.map(s => s.text)] };
-  const title = overview && g.title === m.name ? moduleTitle() : `${g.title} (${moduleTitle()})`;
+  const title = overview && g.title === m.name ? moduleTitle(m) : `${g.title} (${moduleTitle(m)})`;
   return (
     <Shell title={title} description={description} crumbs={crumbs} heading={g.title} toc={[...guideToc(entry), ...extraToc]} jsonLd={jsonLd} meta={meta}>
-      <article class={css.guide} data-guide-id={g.id} data-reading-progress>
-        <header class={`${css["page-head"]} ${css["guide-head"]}`}>
+      <article className={css.guide} data-guide-id={g.id} data-reading-progress>
+        <header className={`${css["page-head"]} ${css["guide-head"]}`}>
           {/* The section's name, unless this is the section's own page, whose title already says it. */}
-          {!overview && entry.group !== g.title && <p class={css["guide-kicker"]}>{entry.group ?? "Guide"}</p>}
+          {!overview && entry.group !== g.title && <p className={css["guide-kicker"]}>{entry.group ?? "Guide"}</p>}
           <h1>{g.title}</h1>
-          {g.summary?.length ? <p class={`${css.lede} ${css["guide-summary"]}`}><Inlines nodes={g.summary} /></p> : null}
-          {g.source && <p class={css["page-meta"]}><SourceLink path={g.source.path} line={g.source.line} /></p>}
+          {g.summary?.length ? <p className={`${css.lede} ${css["guide-summary"]}`}><Inlines nodes={g.summary} /></p> : null}
+          {g.source && <p className={css["page-meta"]}><SourceLink path={g.source.path} line={g.source.line} /></p>}
         </header>
-        <div id="guide-body" class={`${css.prose} ${css["guide-body"]}`}>
+        <div id="guide-body" className={`${css.prose} ${css["guide-body"]}`}>
           <GuideSections entry={entry} />
         </div>
         {children}
-        {(nav.prev || nav.next) && (
-          <nav class={css["guide-pager"]} aria-label="Previous and next guides">
-            {nav.prev && (
-              <a class={`${css["guide-pager-link"]} ${css["guide-prev"]}`} rel="prev" href={nav.prev.href}>
-                <span class={css["guide-pager-dir"]}>Previous</span>
-                <span class={css["guide-pager-title"]}>{nav.prev.title}</span>
-              </a>
-            )}
-            {nav.next && (
-              <a class={`${css["guide-pager-link"]} ${css["guide-next"]}`} rel="next" href={nav.next.href}>
-                <span class={css["guide-pager-dir"]}>Next</span>
-                <span class={css["guide-pager-title"]}>{nav.next.title}</span>
-              </a>
-            )}
-          </nav>
-        )}
+        <GuidePager nav={nav} />
       </article>
     </Shell>
+  );
+}
+
+function GuidePager({ nav }: { nav: ReturnType<typeof guideNav> }) {
+  if (!nav.prev && !nav.next) return null;
+  return (
+    <nav className={css["guide-pager"]} aria-label="Previous and next guides">
+      {nav.prev && (
+        <a className={`${css["guide-pager-link"]} ${css["guide-prev"]}`} rel="prev" href={nav.prev.href}>
+          <span className={css["guide-pager-dir"]}>Previous</span>
+          <span className={css["guide-pager-title"]}>{nav.prev.title}</span>
+        </a>
+      )}
+      {nav.next && (
+        <a className={`${css["guide-pager-link"]} ${css["guide-next"]}`} rel="next" href={nav.next.href}>
+          <span className={css["guide-pager-dir"]}>Next</span>
+          <span className={css["guide-pager-title"]}>{nav.next.title}</span>
+        </a>
+      )}
+    </nav>
   );
 }
 
@@ -109,9 +109,9 @@ function GuideSections({ entry }: { entry: GuideEntry }) {
   }
   return (
     <>
-      {intro.length > 0 && <div class={css["guide-intro"]}><GuideBlocks entry={entry} nodes={intro} /></div>}
-      {sections.map((section, i) => (
-        <section key={i} class={css["guide-section"]} aria-labelledby={entry.anchors.get(section.heading)}>
+      {intro.length > 0 && <div className={css["guide-intro"]}><GuideBlocks entry={entry} nodes={intro} /></div>}
+      {sections.map(section => (
+        <section key={entry.anchors.get(section.heading)} className={css["guide-section"]} aria-labelledby={entry.anchors.get(section.heading)}>
           <GuideBlocks entry={entry} nodes={[section.heading, ...section.blocks]} />
         </section>
       ))}
@@ -124,7 +124,9 @@ function GuideSections({ entry }: { entry: GuideEntry }) {
  * do too. Every other block renders as in a documentation comment.
  */
 function GuideBlocks({ entry, nodes }: { entry: GuideEntry; nodes: Block[] | undefined }) {
-  return <>{(nodes ?? []).map((node, i) => <GuideBlock key={i} entry={entry} node={node} />)}</>;
+  const blocks = [];
+  for (const node of nodes ?? []) blocks.push(<GuideBlock entry={entry} node={node} />);
+  return <>{blocks}</>;
 }
 
 function GuideBlock({ entry, node }: { entry: GuideEntry; node: Block }) {
@@ -135,9 +137,9 @@ function GuideBlock({ entry, node }: { entry: GuideEntry; node: Block }) {
       const Tag = `h${guideHeadingLevel(node)}` as "h2";
       const name = page.split("/").pop()!;
       return (
-        <Tag id={anchor} class={`${css["doc-heading"]} ${css["guide-heading"]}`}>
+        <Tag id={anchor} className={`${css["doc-heading"]} ${css["guide-heading"]}`}>
           <Inlines nodes={node.children} />
-          <a class={css["heading-anchor"]} href={`${name}.html#${anchor}`} aria-label="Link to this section"><span aria-hidden="true">#</span></a>
+          <a className={css["heading-anchor"]} href={`${name}.html#${anchor}`} aria-label="Link to this section"><span aria-hidden="true">#</span></a>
         </Tag>
       );
     }
@@ -149,7 +151,8 @@ function GuideBlock({ entry, node }: { entry: GuideEntry; node: Block }) {
       );
     case "quote": return <blockquote><GuideBlocks entry={entry} nodes={node.children} /></blockquote>;
     case "list": {
-      const items = (node.items ?? []).map((item, i) => <li key={i}><GuideBlocks entry={entry} nodes={item} /></li>);
+      const items = [];
+      for (const item of node.items ?? []) items.push(<li><GuideBlocks entry={entry} nodes={item} /></li>);
       return node.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
     }
     default: return <Blocks nodes={[node]} offset={0} />;
@@ -167,18 +170,18 @@ export function GuideIndex({ level = 2 }: { level?: number }) {
   const Heading = `h${level}` as "h2";
   const GroupHeading = `h${Math.min(6, level + 1)}` as "h3";
   return (
-    <section id="guides" class={`${css.section} ${css["guide-index"]}`}>
+    <section id="guides" className={`${css.section} ${css["guide-index"]}`}>
       <Heading>Guides</Heading>
       {groups.map(group => (
-        <div key={group.title ?? ""} class={css["guide-group"]}>
-          {group.title && <GroupHeading class={css["guide-group-title"]}>{group.title}</GroupHeading>}
-          <ul class={css["guide-cards"]}>
+        <div key={group.title ?? ""} className={css["guide-group"]}>
+          {group.title && <GroupHeading className={css["guide-group-title"]}>{group.title}</GroupHeading>}
+          <ul className={css["guide-cards"]}>
             {group.guides.map(guide => (
-              <li key={guide.id} class={css["guide-card"]}>
-                <a class={css["guide-card-link"]} href={guide.href}>
-                  {theme.guideIcons && <span class={css.glyph} data-tone="guide" aria-hidden="true">{guideIcon(theme, guide.slug, SYMBOLS.guide.utf)}</span>}
-                  <span class={css["guide-card-title"]}>{guide.title}</span></a>
-                {guide.summary && <p class={css["guide-card-summary"]}>{guide.summary}</p>}
+              <li key={guide.id} className={css["guide-card"]}>
+                <a className={css["guide-card-link"]} href={guide.href}>
+                  {theme.guideIcons && <span className={css.glyph} data-tone="guide" aria-hidden="true">{guideIcon(theme, guide.slug, SYMBOLS.guide.utf)}</span>}
+                  <span className={css["guide-card-title"]}>{guide.title}</span></a>
+                {guide.summary && <p className={css["guide-card-summary"]}>{guide.summary}</p>}
               </li>
             ))}
           </ul>

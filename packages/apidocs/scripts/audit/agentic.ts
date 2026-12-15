@@ -19,6 +19,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pool } from "../../src/pool";
 import { readPage, type PageFacts } from "./html";
 import type { Finding, Owner, Site, Status } from "./types";
 
@@ -348,13 +349,14 @@ export async function agenticAudit(site: Site, options: AgenticOptions = {}): Pr
   // Accessibility-tree checks, from raw HTML.
   {
     const rows = pages.map(p => ({ page: p, f: facts.get(p)! }));
-    const structureOk = rows.filter(({ f }) => f.landmarks.main === 1 && f.h1 === 1 && f.maxHeadingSkip <= 1);
+    const invalidStructure = rows.filter(({ f }) => f.landmarks.main !== 1 || f.h1 !== 1 || f.maxHeadingSkip > 1);
+    const validCount = rows.length - invalidStructure.length;
     const landmarkAvg = rows.reduce((a, { f }) => a + ["header", "nav", "main", "footer"].filter(k => f.landmarks[k as keyof typeof f.landmarks] > 0).length, 0) / rows.length;
-    const s1 = 3 * structureOk.length / rows.length;
+    const s1 = 3 * validCount / rows.length;
     set("ax-document-structure", {
       score: s1, max: 3, status: statusOf(s1, 3),
-      evidence: `${structureOk.length}/${rows.length} pages have one main, one h1 and no heading skip over 1. Landmarks (header, nav, main, footer) present on average: ${landmarkAvg.toFixed(1)}/4.`,
-      where: rows.filter(r => !structureOk.includes(r)).slice(0, 5).map(({ page, f }) => `${page}: main ${f.landmarks.main}, h1 ${f.h1}, skip ${f.maxHeadingSkip}`),
+      evidence: `${validCount}/${rows.length} pages have one main, one h1 and no heading skip over 1. Landmarks (header, nav, main, footer) present on average: ${landmarkAvg.toFixed(1)}/4.`,
+      where: invalidStructure.slice(0, 5).map(({ page, f }) => `${page}: main ${f.landmarks.main}, h1 ${f.h1}, skip ${f.maxHeadingSkip}`),
     });
     const controls = rows.flatMap(({ page, f }) => f.controls.map(c => ({ page, c })));
     const nonNative = controls.filter(x => !x.c.native);
@@ -498,17 +500,17 @@ interface Got {
 async function get(url: string, headers: Record<string, string> = {}): Promise<Got> {
   try {
     const r = await fetch(url, { headers, redirect: "manual" });
-    return { status: r.status, type: r.headers.get("content-type") ?? undefined, text: await r.text(), headers: r.headers };
+    const meta = { status: r.status, type: r.headers.get("content-type") ?? undefined, headers: r.headers };
+    if (!r.ok) {
+      // The missing-page check scores the negotiated Markdown body of a real 404 or 410.
+      if (r.status === 404 || r.status === 410) return { ...meta, text: await r.text() };
+      await r.body?.cancel();
+      return { ...meta, text: "" };
+    }
+    return { ...meta, text: await r.text() };
   } catch (e) {
     return { status: 0, text: String(e), headers: new Headers() };
   }
-}
-
-async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void>): Promise<void> {
-  let next = 0;
-  await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => {
-    while (next < items.length) await work(items[next++]!);
-  }));
 }
 
 function statusOf(score: number, max: number): Status {

@@ -1,6 +1,6 @@
 import { schemaFieldInspectorClasses as css } from "../lib/styles/schema-field-inspector";
 import { useState } from "react";
-import { control, linkStyle, panel } from "../lib/explorer";
+import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { cn } from "../lib/utils";
 
 export interface InspectedField {

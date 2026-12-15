@@ -74,6 +74,18 @@ describe("agent readiness over the Java sample", () => {
     if (dir) rmSync(dir, { recursive: true, force: true });
   });
 
+  test("the agent host serves a Markdown body even for a missing page", async () => {
+    const out = join(dir, "out");
+    const agent = serve(out, "agent");
+    try {
+      const report = await agenticAudit({ name: "java", dir: out, url: agent.url, pages: representativePages(out) });
+      const missing = report.findings.find(f => f.rule === "agent-friendly-404");
+      expect(missing?.status).toBe("pass");
+    } finally {
+      agent.stop();
+    }
+  }, 30_000);
+
   test("every rule reports, and the output basics pass", async () => {
     const out = join(dir, "out");
     const report = await agenticAudit({ name: "java", dir: out, url: server.url, pages: representativePages(out) });

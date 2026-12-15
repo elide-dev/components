@@ -29,7 +29,7 @@ function Comparison() {
   const [manifest, setManifest] = React.useState<Manifest>();
   const [failed, setFailed] = React.useState(false);
   const [data, setData] = React.useState<{ token: string; frame: Frame }>();
-  const token = React.useMemo(() => Math.random().toString(36).slice(2), [storyId, args.fixture, theme]);
+  const token = React.useMemo(() => crypto.randomUUID(), [storyId, args.fixture, theme]);
   const send = useChannel({
     "elide/surfaces/ready": (id: string, fixture: string) => {
       if (storyId === id && fixture === args.fixture) send(request, storyId, token, args.fixture);
@@ -53,6 +53,9 @@ function Comparison() {
   if (!frame || frame.fixture !== args.fixture) return <p style={{ padding: 16 }}>Waiting for the current Canvas…</p>;
   const entry = manifest?.[captureKey(frame, theme, width)];
   const terminal = terminalFrame(frame, cols);
+  const lines = terminal.screen.lines.map((line, row) => ({
+    ...line, row, id: frame.rows[row - 1]?.id ?? `line-${row + 1}`,
+  }));
   const dark = theme === "dark";
   const options = ["Compare", "Tern", "TUI"];
   if (frame.fixture === "coverage") options.push("Reference", "Diff");
@@ -88,10 +91,10 @@ function Comparison() {
         <div style={{ overflow: "auto", marginTop: 8 }}>
           <div style={{ font: "13px/18px monospace", fontVariantLigatures: "none", whiteSpace: "pre",
             width: cols + "ch", height: 18 * terminal.rows, color: dark ? "#e5edf5" : "#18242d", background: dark ? "#101820" : "#f0f4f7" }}>
-            {terminal.screen.lines.map(({ tokens }, i) => <div key={i} style={{ position: "relative", height: 18,
-              ...(i === terminal.cursor && { background: "#31557b", color: "white" }) }}>
-              {tokens.map((t, j) => <span key={j} style={{ position: "absolute", left: t.column + "ch", width: t.columns + "ch" }}>{t.text}</span>)}
-              {i === terminal.cursor && <span style={{ position: "absolute", left: 0, width: "1ch", bottom: 0, borderBottom: "2px solid" }} />}
+            {lines.map(({ tokens, row, id }) => <div key={id} style={{ position: "relative", height: 18,
+              ...(row === terminal.cursor && { background: "#31557b", color: "white" }) }}>
+              {tokens.map(t => <span key={t.column} style={{ position: "absolute", left: t.column + "ch", width: t.columns + "ch" }}>{t.text}</span>)}
+              {row === terminal.cursor && <span style={{ position: "absolute", left: 0, width: "1ch", bottom: 0, borderBottom: "2px solid" }} />}
             </div>)}
           </div>
         </div>

@@ -150,7 +150,7 @@ export function results(items: Entry[], active: number, query: string, root: str
   if (!items.length) return `<li class="${css["search-empty"]}" role="presentation">No declarations match “${esc(query)}”.</li>`;
   return items.map((item, i) => {
     const context = [item[3], item[4]].filter(Boolean).join(": ");
-    return `<li id="apidocs-result-${i}" role="option" aria-selected="${i === active}"><a href="${esc(root + item[2])}" tabindex="-1">` +
+    return `<li role="presentation"><a id="apidocs-result-${i}" role="option" aria-selected="${i === active}" href="${esc(root + item[2])}" tabindex="-1">` +
       `<span class="${css["result-label"]}">${highlight(item[0], query)}</span><span class="${css["result-kind"]}">${esc(item[1])}</span>` +
       (context ? `<span class="${css["result-context"]}">${esc(context)}</span>` : "") + "</a></li>";
   }).join("");

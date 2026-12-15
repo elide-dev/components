@@ -1,5 +1,5 @@
 import { barChartClasses as css } from "../lib/styles/bar-chart";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { BarMark } from "../lib/bar-geometry";
 import { type ChartProps, chartColor, chartSymbols, formatChartValue, measured } from "../lib/chart";
@@ -21,7 +21,7 @@ interface Interval {
   color: string;
 }
 
-function layout({ data, mode = "grouped", reference }: BarChartProps) {
+function layout({ data, mode = "grouped", reference }: Pick<BarChartProps, "data" | "mode" | "reference">) {
   const stacked = mode !== "grouped";
   const guide = measured(reference) ? reference : 0;
   let low = Math.min(0, guide);
@@ -51,7 +51,8 @@ function layout({ data, mode = "grouped", reference }: BarChartProps) {
   return { rows, domain, stacked };
 }
 
-function Tracks({ bars, scale, stacked, vertical }: {
+function Tracks({ bars, series, scale, stacked, vertical }: {
+  series: ChartProps["data"]["series"];
   bars: (Interval | null)[];
   scale: (value: number) => number;
   stacked: boolean;
@@ -61,7 +62,7 @@ function Tracks({ bars, scale, stacked, vertical }: {
     <span className={cn(css.flex, vertical ? css.verticalTracks : css.horizontalTracks)}
       style={vertical ? { columnGap: `min(3px, ${16 / bars.length}%)` } : undefined}>
       {(stacked ? [bars] : bars.map(bar => [bar])).map((track, i) => (
-        <span key={i} className={cn(css.relative, vertical ? css.columnTrack : css.rowTrack)}>
+        <span key={stacked ? "stack" : series[i].id} className={cn(css.relative, vertical ? css.columnTrack : css.rowTrack)}>
           {!track[0] && <span className={cn(css.referenceLine,
             vertical ? css.horizontalLine : css.verticalLine)}
             style={vertical ? { top: `${scale(0)}%` } : { insetInlineStart: `${scale(0)}%` }} />}
@@ -107,7 +108,7 @@ function HorizontalBars({ props, chart }: { props: ChartProps; chart: ReturnType
                 }}>
                 <bdi className={css.selected}>{category.label}</bdi>
                 <span aria-hidden className={css.plot}>
-                  <Tracks bars={bars} scale={scale} stacked={stacked} />
+                  <Tracks series={data.series} bars={bars} scale={scale} stacked={stacked} />
                   {low < 0 && <span className={css.baseline} style={{ insetInlineStart: `${scale(0)}%` }} />}
                   {measured(reference) && <span className={css.reference}
                     style={{ insetInlineStart: `${scale(reference)}%` }} />}
@@ -135,7 +136,8 @@ function HorizontalBars({ props, chart }: { props: ChartProps; chart: ReturnType
 
 /** Compare categories on a common zero-based scale. Signed changes keep their supplied semantic tones. */
 export function BarChart({ mode, orientation, ...props }: BarChartProps) {
-  const chart = layout({ mode, ...props });
+  const { data, reference } = props;
+  const chart = useMemo(() => layout({ mode, data, reference }), [mode, data, reference]);
   if (orientation === "horizontal") return <HorizontalBars props={props} chart={chart} />;
   const { domain, rows, stacked } = chart;
   return (
@@ -143,7 +145,7 @@ export function BarChart({ mode, orientation, ...props }: BarChartProps) {
       {({ x, y }) => rows.map(({ category, bars }, i) => (
         <span key={category.id} className={css.marker}
           style={{ left: `${x(i)}%`, width: `${74 / rows.length}%` }}>
-          <Tracks bars={bars} scale={y} stacked={stacked} vertical />
+          <Tracks series={data.series} bars={bars} scale={y} stacked={stacked} vertical />
         </span>
       ))}
     </ChartFrame>

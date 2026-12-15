@@ -1,6 +1,6 @@
 import { dependencyPathViewerClasses as css } from "../lib/styles/dependency-path-viewer";
 import { useLayoutEffect, useRef, useState } from "react";
-import { control, linkStyle, panel } from "../lib/explorer";
+import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { cn } from "../lib/utils";
 import { PackageCoordinate, type PackageCoordinateProps } from "./package-coordinate";
 

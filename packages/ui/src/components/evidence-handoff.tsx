@@ -1,6 +1,6 @@
 import { evidenceHandoffClasses as css } from "../lib/styles/evidence-handoff";
 import { useState } from "react";
-import { control, panel } from "../lib/explorer";
+import { control, panel } from "../lib/explorer-styles";
 import { locationText, verdict, type ReviewObservation, type ReviewProposal, type ReviewRange } from "../lib/review";
 import { cn } from "../lib/utils";
 

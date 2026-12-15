@@ -22,6 +22,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { pool } from "../src/pool";
 import { samples } from "../samples";
 import { agenticAudit } from "./audit/agentic";
 import { mirrorSite } from "./audit/remote";
@@ -79,12 +80,14 @@ const inputs = remote
       if (!samples[sample as keyof typeof samples]) throw new Error(`No sample named ${sample}; use ${Object.keys(samples).join(" or ")}`);
       return presets.map(preset => ({ name: `${sample}-${preset}`, preset, model: { json: JSON.stringify(samples[sample as keyof typeof samples]) } }));
     });
+const noBaseUrl = args.includes("--no-base-url");
+const lastModified = new Date().toISOString().slice(0, 10);
 for (const input of inputs) {
   const dir = join(reportDir, "sites", input.name);
   const server = serve(dir, host);
   servers.push(server);
   // The build's date, as the doclet passes it (--last-modified): the audit may read the clock; the renderer never does.
-  const theme = { lastModified: new Date().toISOString().slice(0, 10), ...extraTheme, extends: extraTheme.extends ?? input.preset, ...(args.includes("--no-base-url") ? {} : { baseUrl: server.url }) };
+  const theme = { lastModified, ...extraTheme, extends: extraTheme.extends ?? input.preset, ...(noBaseUrl ? {} : { baseUrl: server.url }) };
   const stats = renderSite({ model: input.model, theme, out: dir, work: join(reportDir, "work", input.name) });
   const prefer = flag("page") ?? (modelPath ? "dev/elide/kotlin/api/Ir.html" : undefined);
   sites.push({ name: input.name, dir, url: server.url, pages: representativePages(dir, prefer) });
@@ -94,7 +97,7 @@ for (const input of inputs) {
 const results: AuditResult[] = [];
 let exitCode = 0;
 try {
-  for (const site of sites) {
+  await pool(sites, 1, async site => {
     if (only.has("css")) {
       const sheets: Stylesheet[] = [
         { path: "assets/apidocs.css", css: readFileSync(join(site.dir, "assets/apidocs.css"), "utf8"), source: "src/styles/apidocs.css" },
@@ -112,7 +115,7 @@ try {
       const scored = agentic.findings.filter(f => f.status === "fail" || f.status === "partial");
       results.push({ audit: "agentic", target: `${site.name} (${agentic.pages.length} pages, host ${host})`, score: agentic.score, threshold: threshold.agentic, failures: scored.map(f => `${f.rule}${f.evidence.startsWith("[") ? "*" : ""} ${fmt(f.score)}/${f.max}`), findings: agentic.findings, report });
     }
-  }
+  });
 
   if (only.has("lighthouse")) {
     const which = flag("lighthouse-sites") ?? "first";
@@ -121,34 +124,35 @@ try {
     console.log(`  lighthouse: ${lhSites.length} site(s) x 5 pages x ${formFactors.length} form factors ...`);
     const lh = await startLighthouse();
     try {
-      for (const site of lhSites) {
+      // Runs share one Chrome process. Overlap would skew the measurements.
+      const jobs = lhSites.flatMap(site => {
         const { overview, package: pkg, smallType, largestType, guide } = site.pages;
-        for (const page of [...new Set([overview, pkg, smallType, largestType, ...(guide ? [guide] : [])])]) {
-          for (const formFactor of formFactors) {
-            const base = reportPath(reportDir, site.name, page, formFactor);
-            const t = Date.now();
-            let run: LighthouseRun;
-            try {
-              run = await lh.run(at(site, page), formFactor, base);
-            } catch (e) {
-              results.push({ audit: "lighthouse", target: `${site.name} ${page} ${formFactor}`, score: 0, threshold: threshold.lighthouse, failures: [`did not run: ${(e as Error).message.slice(0, 120)}`], findings: [] });
-              continue;
-            }
-            const cats = ["performance", "accessibility", "best-practices", "seo", "agentic-browsing"];
-            const scores = cats.map(c => run.categories[c]);
-            const gated = scores.slice(0, 4).filter((s): s is number => s !== null && s !== undefined);
-            writeFileSync(`${base}.summary.json`, JSON.stringify(run, null, 2));
-            results.push({
-              audit: "lighthouse", target: `${site.name} ${page} ${formFactor}`,
-              score: Math.min(...gated), threshold: threshold.lighthouse,
-              failures: [`P${scores[0]} A${scores[1]} BP${scores[2]} S${scores[3]} AG${scores[4] ?? "-"}`, ...run.failing.map(f => `${f.rule} ${f.score}`)],
-              findings: [...run.failing, ...run.advisories],
-              report: `${base.slice(reportDir.length + 1)}.html`,
-            });
-            console.log(`    ${site.name} ${page} ${formFactor}: P${scores[0]} A${scores[1]} BP${scores[2]} S${scores[3]} AG${scores[4] ?? "-"} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
-          }
+        const pages = new Set([overview, pkg, smallType, largestType, ...(guide ? [guide] : [])]);
+        return [...pages].flatMap(page => formFactors.map(formFactor => ({ site, page, formFactor })));
+      });
+      await pool(jobs, 1, async ({ site, page, formFactor }) => {
+        const base = reportPath(reportDir, site.name, page, formFactor);
+        const t = Date.now();
+        let run: LighthouseRun;
+        try {
+          run = await lh.run(at(site, page), formFactor, base);
+        } catch (e) {
+          results.push({ audit: "lighthouse", target: `${site.name} ${page} ${formFactor}`, score: 0, threshold: threshold.lighthouse, failures: [`did not run: ${(e as Error).message.slice(0, 120)}`], findings: [] });
+          return;
         }
-      }
+        const cats = ["performance", "accessibility", "best-practices", "seo", "agentic-browsing"];
+        const scores = cats.map(c => run.categories[c]);
+        const gated = scores.slice(0, 4).filter((s): s is number => s !== null && s !== undefined);
+        writeFileSync(`${base}.summary.json`, JSON.stringify(run, null, 2));
+        results.push({
+          audit: "lighthouse", target: `${site.name} ${page} ${formFactor}`,
+          score: Math.min(...gated), threshold: threshold.lighthouse,
+          failures: [`P${scores[0]} A${scores[1]} BP${scores[2]} S${scores[3]} AG${scores[4] ?? "-"}`, ...run.failing.map(f => `${f.rule} ${f.score}`)],
+          findings: [...run.failing, ...run.advisories],
+          report: `${base.slice(reportDir.length + 1)}.html`,
+        });
+        console.log(`    ${site.name} ${page} ${formFactor}: P${scores[0]} A${scores[1]} BP${scores[2]} S${scores[3]} AG${scores[4] ?? "-"} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
+      });
     } finally {
       await lh.close();
     }

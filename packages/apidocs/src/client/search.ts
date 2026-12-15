@@ -16,3 +16,6 @@ export function textFragment(sentence: string, afterAnchor: boolean): string {
   const directive = words.length <= 8 ? term(words.join(" ")) : `${term(words.slice(0, 4).join(" "))},${term(words.slice(-4).join(" "))}`;
   return `${afterAnchor ? "" : "#"}:~:text=${directive}`;
 }
+
+/** Keep code identifiers intact in both the static and hydrated search fields. */
+export const searchInputProps = { autoComplete: "off", spellcheck: false } as const;

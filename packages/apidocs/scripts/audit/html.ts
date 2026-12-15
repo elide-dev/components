@@ -114,7 +114,7 @@ export function readPage(html: string): PageFacts {
     const ariaControl = !nativeControl && (/^(button|link|tab|menuitem|checkbox|switch|option|radio|combobox|slider)$/.test(role ?? "") || focusableBox || el.hasAttribute("onclick"));
     if (nativeControl || ariaControl) controls.push({ tag, name: nameOf(el), native: nativeControl, label });
     if ((tag === "input" && el.getAttribute("type") !== "hidden") || tag === "select" || tag === "textarea") {
-      const labelled = !!(el.getAttribute("aria-label")?.trim() || el.getAttribute("aria-labelledby") || (el.id && labelFor.has(el.id)) || closest(el, "label"));
+      const labelled = !!(el.getAttribute("aria-label")?.trim() || el.getAttribute("aria-labelledby") || (el.id && labelFor.has(el.id)) || closest(el, LABEL));
       fields.push({ label, labelled });
     }
   }
@@ -131,10 +131,10 @@ export function readPage(html: string): PageFacts {
     h1: headings.filter(h => h.level === 1).length,
     maxHeadingSkip,
     landmarks: {
-      header: body.querySelectorAll('header, [role="banner"]').filter(e => !closest(e, "main, article, section, aside, nav")).length,
+      header: body.querySelectorAll('header, [role="banner"]').filter(e => !closest(e, SECTIONING)).length,
       nav: body.querySelectorAll('nav, [role="navigation"]').length,
       main: body.querySelectorAll('main, [role="main"]').length,
-      footer: body.querySelectorAll('footer, [role="contentinfo"]').filter(e => !closest(e, "main, article, section, aside, nav")).length,
+      footer: body.querySelectorAll('footer, [role="contentinfo"]').filter(e => !closest(e, SECTIONING)).length,
     },
     jsonLd,
     inlineScripts,
@@ -157,9 +157,11 @@ export function textOf(node: Node): string {
   return /^(p|div|li|tr|td|th|dd|dt|h[1-6]|pre|section|article|br|table|ul|ol|dl)$/i.test(el.rawTagName ?? "") ? out + " " : out;
 }
 
-function closest(el: HTMLElement, selector: string): HTMLElement | null {
-  const tags = selector.split(",").map(s => s.trim().toUpperCase());
-  for (let p = el.parentNode as HTMLElement | null; p && p.tagName; p = p.parentNode as HTMLElement | null) if (tags.includes(p.tagName)) return p;
+const LABEL = new Set(["LABEL"]);
+const SECTIONING = new Set(["MAIN", "ARTICLE", "SECTION", "ASIDE", "NAV"]);
+
+function closest(el: HTMLElement, tags: ReadonlySet<string>): HTMLElement | null {
+  for (let p = el.parentNode as HTMLElement | null; p && p.tagName; p = p.parentNode as HTMLElement | null) if (tags.has(p.tagName)) return p;
   return null;
 }
 

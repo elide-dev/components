@@ -65,10 +65,11 @@ export function renderPage(model: Model, page: string, themeInput: Theme | strin
   const imageAt = image?.asset && !image.url && options.assetUrl ? options.assetUrl(image.asset) : undefined;
   const theme = imageAt && image ? { ...prepared, socialImage: { ...image, url: prepared.baseUrl ? new URL(imageAt, prepared.baseUrl).href : imageAt } } : prepared;
   const ctx: PageContext = { site, theme, page, language: entry.language };
+  const variant = { kind: "astro", persist: base } as const;
   const render = (node: preact.VNode) =>
     rewriteHtml(
       renderToString(
-        <ShellVariantContext.Provider value={{ kind: "astro", persist: base }}>
+        <ShellVariantContext.Provider value={variant}>
           <Ctx.Provider value={ctx}>{node}</Ctx.Provider>
         </ShellVariantContext.Provider>,
       ),

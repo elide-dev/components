@@ -188,7 +188,7 @@ function guideSuites(version, manifest, work) {
     scan(src, (file) => {
       if (
         !file.endsWith(".md") ||
-        (!version.includeDrafts && file.split("/").includes("drafts"))
+        (!version.includeDrafts && /(^|\/)drafts(\/|$)/.test(file))
       )
         return;
       const dest = path.join(input, file);

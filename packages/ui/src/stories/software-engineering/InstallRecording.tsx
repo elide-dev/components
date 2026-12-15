@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import { createJournalReader } from "@elide-dev/code-core/journal";
 import { emptyInstall, reduceInstall, type InstallRecord } from "@elide-dev/code-core/install-journal";
-import { control } from "../../lib/explorer";
+import { control } from "../../lib/explorer-styles";
 
 /** Story-only inspector. Remount with a new key when switching recordings. */
 export function InstallRecording({ records, onFrame }: { records: readonly InstallRecord[]; onFrame?: (position: number, timeMs: number) => void }) {

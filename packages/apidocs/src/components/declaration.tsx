@@ -8,14 +8,14 @@ import type { ComponentChildren } from "preact";
 import { renderToString } from "preact-render-to-string";
 import { Ctx, type PageContext, usePage } from "../context";
 import type { Block, Deprecation, Doc, Member, Note, Nullness, Param, Ref, Thrown, Token, TypeParam } from "../model";
-import { fragment, refLabel, resolve, resolveRef } from "../site";
+import { tokenText, fragment, refLabel, resolve, resolveRef } from "../site";
 import { annotationLabel, annotationName, NULL_MARKED, sourceUrl, type Theme } from "../theme";
 import { safeUrl } from "../url";
 import { Badge, Blocks, Cell, Inlines, TokenList, withoutImpliedVisibility } from "./doc";
 import { rowView } from "../row";
 import { layoutSignature } from "../signature";
 import { Callout } from "./callout";
-import { blockText, memberOrigins, summaryText } from "../structure";
+import { inlineText, blockText, memberOrigins, summaryText } from "../structure";
 
 export { Callout };
 
@@ -35,8 +35,8 @@ export function Notes({ notes }: { notes: Note[] | undefined }) {
   if (!notes?.length) return null;
   return (
     <>
-      {sortedNotes(notes).map((note, i) => (
-        <Callout key={i} kind={note.kind} label={NOTE_LABEL[note.kind]}>
+      {sortedNotes(notes).map(note => (
+        <Callout key={`${note.kind}:${blockText(note.body)}`} kind={note.kind} label={NOTE_LABEL[note.kind]}>
           <Blocks nodes={note.body} offset={3} />
         </Callout>
       ))}
@@ -48,7 +48,7 @@ export function DeprecationBanner({ deprecation }: { deprecation: Deprecation | 
   if (!deprecation) return null;
   const title = deprecation.forRemoval ? "Deprecated for removal" : "Deprecated";
   return (
-    <Callout kind="deprecated" label={<>{title}{deprecation.since && <span class={css["callout-aside"]}> since {deprecation.since}</span>}</>}>
+    <Callout kind="deprecated" label={<>{title}{deprecation.since && <span className={css["callout-aside"]}> since {deprecation.since}</span>}</>}>
       <Blocks nodes={deprecation.doc} offset={3} />
     </Callout>
   );
@@ -58,7 +58,7 @@ export function NullnessBadge({ nullness, source }: { nullness?: Nullness; sourc
   if (!nullness) return null;
   const label = nullness === "nullable" ? "nullable" : "non-null";
   return <Badge tone={label} title={source ? `Implied by ${source}` : nullness === "nullable" ? "May be null" : "Never null"}>
-    {label}{source && <> (implied)<span class={css["visually-hidden"]}> by {source}</span></>}
+    {label}{source && <> (implied)<span className={css["visually-hidden"]}> by {source}</span></>}
   </Badge>;
 }
 
@@ -76,8 +76,10 @@ export function NullMarkedBadge() {
 }
 
 export function AnnotationBadges({ annotations }: { annotations?: Token[][] }) {
-  return <>{annotations?.map((tokens, i) => tokens[0] &&
-    <AnnotationBadge key={i} token={tokens[0]} title={tokens.map(t => t.text).join("")} />)}</>;
+  return <>{annotations?.map(tokens => {
+    const title = tokenText(tokens);
+    return tokens[0] && <AnnotationBadge key={title} token={tokens[0]} title={title} />;
+  })}</>;
 }
 
 function hasAnnotationBadge(theme: Theme, annotations?: Token[][]): boolean {
@@ -86,7 +88,7 @@ function hasAnnotationBadge(theme: Theme, annotations?: Token[][]): boolean {
 
 interface Fact {
   id?: string;
-  name?: ComponentChildren;
+  name?: string;
   type?: Token[];
   badges?: ComponentChildren;
   /** Whether the badges say something: a fact with no documentation is shown only for them. */
@@ -104,14 +106,14 @@ export function FactTable({ title, facts: all, names = true, typed = true, level
   if (!facts.length) return null;
   const Heading = `h${level}` as "h4";
   return (
-    <div class={css.facts}>
-      <Heading class={css["facts-title"]}>{title}</Heading>
-      <dl class={names ? css["facts-list"] : `${css["facts-list"]} ${css["facts-unnamed"]}`}>
-        {facts.map((fact, i) => (
-          <div key={i} class={css.fact} id={fact.id}>
+    <div className={css.facts}>
+      <Heading className={css["facts-title"]}>{title}</Heading>
+      <dl className={names ? css["facts-list"] : `${css["facts-list"]} ${css["facts-unnamed"]}`}>
+        {facts.map(fact => (
+          <div key={fact.id ?? fact.name ?? tokenText(fact.type)} className={css.fact} id={fact.id}>
             <dt>
-              {names && <code class={css["fact-name"]}>{fact.name}</code>}
-              {typed && fact.type && fact.type.length > 0 && <code class={css["fact-type"]}><TokenList tokens={fact.type} /></code>}
+              {names && <code className={css["fact-name"]}>{fact.name}</code>}
+              {typed && fact.type && fact.type.length > 0 && <code className={css["fact-type"]}><TokenList tokens={fact.type} /></code>}
               {fact.badges}
             </dt>
             <dd>{fact.doc && fact.doc.length > 0 && <Cell blocks={fact.doc} />}</dd>
@@ -138,7 +140,7 @@ export function Params({ params, title = "Parameters", ids, level }: { params: P
       facts={(params ?? []).map(p => ({
         id: ids ? `param-${p.name}` : undefined,
         name: p.name,
-        badges: <>{p.defaultValue && <code class={css["default-arg"]} title="Default argument">= {p.defaultValue}</code>}<NullnessBadge nullness={p.nullness} source={p.nullnessSource} /><AnnotationBadges annotations={p.annotations} /></>,
+        badges: <>{p.defaultValue && <code className={css["default-arg"]} title="Default argument">= {p.defaultValue}</code>}<NullnessBadge nullness={p.nullness} source={p.nullnessSource} /><AnnotationBadges annotations={p.annotations} /></>,
         marked: !!(p.defaultValue || p.nullness || hasAnnotationBadge(theme, p.annotations)),
         doc: p.doc,
       }))}
@@ -164,9 +166,9 @@ export function SeeAlso({ doc, level = 4 }: { doc: Doc | undefined; level?: numb
   if (!doc?.see?.length) return null;
   const Heading = `h${level}` as "h4";
   return (
-    <div class={css.see}>
-      <Heading class={css["facts-title"]}>See also</Heading>
-      <ul class={css["see-list"]}>{doc.see.map((entry, i) => <li key={i}><Inlines nodes={entry} /></li>)}</ul>
+    <div className={css.see}>
+      <Heading className={css["facts-title"]}>See also</Heading>
+      <ul className={css["see-list"]}>{doc.see.map(entry => <li key={inlineText(entry)}><Inlines nodes={entry} /></li>)}</ul>
     </div>
   );
 }
@@ -181,7 +183,7 @@ export function RefLink({ refValue, children }: { refValue: Ref; children?: Comp
 export function SourceLink({ path, line }: { path: string; line: number }) {
   const { theme } = usePage();
   const url = safeUrl(sourceUrl(theme, path, line));
-  return url ? <a class={css["source-link"]} href={url}>Source</a> : null;
+  return url ? <a className={css["source-link"]} href={url}>Source</a> : null;
 }
 
 /** One member, in full: what a reader opens the page for. */
@@ -193,19 +195,67 @@ export function SourceLink({ path, line }: { path: string; line: number }) {
 export function MemberDetail({ member, overload }: { member: Member; overload?: boolean }) {
   const ctx = usePage();
   const doc = member.doc;
-  const origins = memberOrigins(member);
-  const { name, revision } = ctx.site.model.module;
-  const field = member.kind === "field" || member.kind === "property";
-  const open = ctx.theme.memberDetails === "expanded";
-  const noted = (doc?.notes ?? []).some(note => note.kind === "apiNote");
-  // Text only: the row is a disclosure's summary, which may hold no links. The entry inside has the linked text.
   const brief = summaryText(doc);
+  const open = ctx.theme.memberDetails === "expanded";
   // An override with no description of its own is described where it is declared: say so, with the link, rather
   // than "No description."
   const describedElsewhere = !brief && !doc?.body?.length && !!member.overrides;
+  return (
+    // An overload of the row above it says so: the rows read as one name with its forms.
+    <details className={[css.member, member.deprecated && css["is-deprecated"], overload && css["is-overload"]].filter(Boolean).join(" ")} open={open}>
+      {/* Its parts are known by their place in it (the stylesheet's details.member rules), not by classes. */}
+      <MemberSummary member={member} describedElsewhere={describedElsewhere} brief={brief} />
+      <div>
+        <MemberHeader member={member} />
+        <DeprecationBanner deprecation={member.deprecated} />
+        {doc?.body && doc.body.length > 0
+          ? <div className={css.prose}><Blocks nodes={doc.body} offset={2} /></div>
+          : describedElsewhere
+            ? <p className={css["inherited-from"]}>Described in <RefLink refValue={member.overrides!} />.</p>
+            : !member.implicit && <p className={css.undocumented} />}
+        {doc?.inheritedFrom && (
+          <p className={css["inherited-from"]}>Description copied from <RefLink refValue={doc.inheritedFrom} />.</p>
+        )}
+        <MemberFacts member={member} />
+        <Notes notes={doc?.notes} />
+        {member.overrides && !describedElsewhere && <p className={css.overrides}>Overrides <RefLink refValue={member.overrides} />.</p>}
+        <SeeAlso doc={doc} />
+      </div>
+    </details>
+  );
+}
+
+function MemberSummary({ member, describedElsewhere, brief }: { member: Member; describedElsewhere: boolean; brief: string }) {
+  const ctx = usePage();
+  const doc = member.doc;
+  const noted = (doc?.notes ?? []).some(note => note.kind === "apiNote");
   const lead = brief ? leadLength(ctx, doc!, brief) : undefined;
-  // A result described in the words of the description says nothing more.
-  const returnsDoc = member.returns?.doc?.length && squash(blockText(member.returns.doc)) !== squash(blockText(doc?.body)) ? member.returns.doc : undefined;
+  return (
+    <summary>
+      {/* The member's one signature, as a heading: closed, the row shows its short form; open, all of it. */}
+      <h3><RowSignature member={member} /></h3>
+      {/* The summary sentence is the first sentence of the entry inside, which holds it once: the row says how long
+          it is (data-lead), and the script draws it from the entry (client/behaviors.tsx). Only a sentence the entry
+          does not begin with is written here (data-brief). "No description." is the stylesheet's, as the entry
+          says it too. */}
+      {/* "No description." is the stylesheet's, where the entry inside says there is none (p.undocumented). */}
+      <span data-lead={describedElsewhere ? `Described in ${refLabel(ctx.site, member.overrides!)}.`.length : lead}
+        data-brief={brief && lead === undefined ? brief : undefined} data-elsewhere={describedElsewhere ? "" : undefined} />
+      {(noted || member.deprecated) && (
+        <span className={css["member-marks"]}>
+          {noted && <span className={css["member-noted"]} title="Has an API note"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" /><path d="M8 4.6v3.9" /><path d="M8 11.1v.01" /></svg><span className={css["visually-hidden"]}>Has an API note</span></span>}
+          {member.deprecated && <Badge tone="deprecated">{member.deprecated.forRemoval ? "for removal" : "deprecated"}</Badge>}
+        </span>
+      )}
+    </summary>
+  );
+}
+
+function MemberHeader({ member }: { member: Member }) {
+  const ctx = usePage();
+  const origins = memberOrigins(member);
+  const { name, revision } = ctx.site.model.module;
+  const field = member.kind === "field" || member.kind === "property";
   const badges = [
     hasAnnotationBadge(ctx.theme, member.annotations) && <AnnotationBadges key="a" annotations={member.annotations} />,
     field && member.constant === undefined && member.nullness && <NullnessBadge key="n" nullness={member.nullness} source={member.nullnessSource} />,
@@ -214,47 +264,29 @@ export function MemberDetail({ member, overload }: { member: Member; overload?: 
     member.source && sourceUrl(ctx.theme, member.source.path, member.source.line) && <SourceLink key="l" path={member.source.path} line={member.source.line} />,
   ].filter(Boolean);
   return (
-    // An overload of the row above it says so: the rows read as one name with its forms.
-    <details class={[css.member, member.deprecated && css["is-deprecated"], overload && css["is-overload"]].filter(Boolean).join(" ")} open={open}>
-      {/* Its parts are known by their place in it (the stylesheet's details.member rules), not by classes. */}
-      <summary>
-        {/* The member's one signature, as a heading: closed, the row shows its short form; open, all of it. */}
-        <h3><RowSignature member={member} /></h3>
-        {/* The summary sentence is the first sentence of the entry inside, which holds it once: the row says how long
-            it is (data-lead), and the script draws it from the entry (client/behaviors.tsx). Only a sentence the entry
-            does not begin with is written here (data-brief). "No description." is the stylesheet's, as the entry
-            says it too. */}
-        {/* "No description." is the stylesheet's, where the entry inside says there is none (p.undocumented). */}
-        <span data-lead={describedElsewhere ? `Described in ${refLabel(ctx.site, member.overrides!)}.`.length : lead}
-          data-brief={brief && lead === undefined ? brief : undefined} data-elsewhere={describedElsewhere ? "" : undefined} />
-        {(noted || member.deprecated) && (
-          <span class={css["member-marks"]}>
-            {noted && <span class={css["member-noted"]} title="Has an API note"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" /><path d="M8 4.6v3.9" /><path d="M8 11.1v.01" /></svg><span class={css["visually-hidden"]}>Has an API note</span></span>}
-            {member.deprecated && <Badge tone="deprecated">{member.deprecated.forRemoval ? "for removal" : "deprecated"}</Badge>}
-          </span>
-        )}
-      </summary>
-      <div>
+    <>
       <header id={member.anchor}>
         {/* The member's address with its page's name, as an agent cites it: Page.html#anchor. */}
-        <a href={member.anchor ? `${ctx.page.split("/").pop()}.html#${fragment(member.anchor)}` : resolve(ctx.site, ctx.page, ".html", member.id)}>#</a>
-        {badges.length > 0 && <span class={css["member-badges"]}>{badges}</span>}
+        <a aria-label={`Link to ${member.name}`} href={member.anchor ? `${ctx.page.split("/").pop()}.html#${fragment(member.anchor)}` : resolve(ctx.site, ctx.page, ".html", member.id)}>#</a>
+        {badges.length > 0 && <span className={css["member-badges"]}>{badges}</span>}
       </header>
       {(origins.length > 0 || revision) && (
-        <div class={css["inherited-from"]}>
+        <div className={css["inherited-from"]}>
           <code>{[name, revision, member.id].filter(Boolean).join(" · ")}</code>
           {origins.map(origin => <div key={origin}>{origin}</div>)}
         </div>
       )}
-      <DeprecationBanner deprecation={member.deprecated} />
-      {doc?.body && doc.body.length > 0
-        ? <div class={css.prose}><Blocks nodes={doc.body} offset={2} /></div>
-        : describedElsewhere
-          ? <p class={css["inherited-from"]}>Described in <RefLink refValue={member.overrides!} />.</p>
-          : !member.implicit && <p class={css.undocumented} />}
-      {doc?.inheritedFrom && (
-        <p class={css["inherited-from"]}>Description copied from <RefLink refValue={doc.inheritedFrom} />.</p>
-      )}
+    </>
+  );
+}
+
+function MemberFacts({ member }: { member: Member }) {
+  const doc = member.doc;
+  const field = member.kind === "field" || member.kind === "property";
+  // A result described in the words of the description says nothing more.
+  const returnsDoc = member.returns?.doc?.length && squash(blockText(member.returns.doc)) !== squash(blockText(doc?.body)) ? member.returns.doc : undefined;
+  return (
+    <>
       <TypeParams params={member.typeParams} />
       {member.receiver && (
         <FactTable title="Receiver" names={false} facts={[{ type: member.receiver.type, badges: <NullnessBadge nullness={member.receiver.nullness} />, doc: member.receiver.doc }]} />
@@ -279,13 +311,9 @@ export function MemberDetail({ member, overload }: { member: Member; overload?: 
           }]}
         />
       )}
-      {member.defaultValue && <p class={css["default-value"]}>Default: <code>{member.defaultValue}</code></p>}
+      {member.defaultValue && <p className={css["default-value"]}>Default: <code>{member.defaultValue}</code></p>}
       <Throws exceptions={member.throws} />
-      <Notes notes={doc?.notes} />
-      {member.overrides && !describedElsewhere && <p class={css.overrides}>Overrides <RefLink refValue={member.overrides} />.</p>}
-      <SeeAlso doc={doc} />
-      </div>
-    </details>
+    </>
   );
 }
 
@@ -317,20 +345,20 @@ function RowSignature({ member }: { member: Member }) {
   for (let i = 0; i < pieces.length;) {
     const { hidden } = pieces[i]!;
     if (pieces[i]!.token.kind === "name") {
-      const name = <b key={i}>{pieces[i]!.token.text}</b>;
-      out.push(hidden ? <small key={i}>{name}</small> : name);
+      const name = <b>{pieces[i]!.token.text}</b>;
+      out.push(hidden ? <small>{name}</small> : name);
       i++;
       continue;
     }
     let j = i;
     while (j < pieces.length && pieces[j]!.hidden === hidden && pieces[j]!.token.kind !== "name") j++;
-    const run = <TokenList key={i} plain declared tokens={pieces.slice(i, j).map(p => p.token)} />;
-    out.push(hidden ? <small key={i}>{run}</small> : run);
+    const run = <TokenList plain declared tokens={pieces.slice(i, j).map(p => p.token)} />;
+    out.push(hidden ? <small>{run}</small> : run);
     i = j;
   }
   return (
     <code>
-      {(member.annotations ?? []).map((a, i) => <small key={`a${i}`} class={css["sig-annotation"]}><TokenList plain tokens={a} />{"\n"}</small>)}
+      {(member.annotations ?? []).map(a => <small key={tokenText(a)} className={css["sig-annotation"]}><TokenList plain tokens={a} />{"\n"}</small>)}
       {out}
     </code>
   );

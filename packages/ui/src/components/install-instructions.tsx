@@ -1,6 +1,6 @@
 import { installInstructionsClasses as css } from "../lib/styles/install-instructions";
 import { ChevronRight, Folder, Package, FileLock2 } from "lucide-react";
-import { cn } from "../lib/utils";
+import { cn, keyed } from "../lib/utils";
 import { CodeGroup } from "./code-group";
 import { CopyCommand } from "./copy-command";
 
@@ -59,8 +59,8 @@ export function InstallInstructions({ name, version, directory, recipes, syncKey
           <div key={recipe.manager} className={css.layoutGridMinW0}>
             <p className={css.textMutedForeground}>{expand(recipe.prerequisites)}</p>
             <ol className={css.list}>
-              {recipe.steps.map((step, i) => (
-                <li key={i} className={css.item}>
+              {keyed(recipe.steps, step => `${step.label}:${step.command}`).map(({ item: step, key }, i) => (
+                <li key={key} className={css.item}>
                   <div role="group" aria-label={step.label}>
                     <div className={css.layoutMb2Flex}>
                       <span aria-hidden className={css.label}>{i + 1}</span>

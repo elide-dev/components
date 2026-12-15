@@ -3,6 +3,7 @@
  * its WebAssembly build, so the same files run on every platform. The caller passes the module's bytes, as each finds
  * them differently: the runner beside its bundle (dist/social/takumi.wasm), the CLI from the package.
  */
+import { pool } from "./pool";
 import { initSync, Renderer } from "@takumi-rs/wasm";
 
 export interface Card {
@@ -25,12 +26,13 @@ export async function rasterize(wasm: Uint8Array, cards: Card[]): Promise<Uint8A
     renderer = new Renderer();
   }
   const out: Uint8Array[] = [];
-  for (const card of cards) {
+  const active = renderer;
+  await pool(cards, 1, async card => {
     if (!families.has(card.family)) {
-      await renderer.registerFont({ name: card.family, data: card.font });
+      await active.registerFont({ name: card.family, data: card.font });
       families.add(card.family);
     }
-    out.push(await renderer.render(card.card, { width: card.width, height: card.height }));
-  }
+    out.push(await active.render(card.card, { width: card.width, height: card.height }));
+  });
   return out;
 }

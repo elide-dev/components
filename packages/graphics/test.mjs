@@ -13,12 +13,13 @@ try {
     api: { kind: 'API', title: 'org.example.Shapes', source: 'public class Shapes {}', language: 'java' },
   }, dir, new URL('https://example.org/cards/'));
   assert.deepEqual(cards.index, cards.duplicate);
-  assert.equal(new Set(Object.values(cards).map(c => c.url)).size, 3);
-  for (const image of Object.values(cards)) {
-    const png = await readFile(join(dir, image.url.split('/').pop()));
+  const urls = new Set(Object.values(cards).map(image => image.url));
+  assert.equal(urls.size, 3);
+  await Promise.all([...urls].map(async url => {
+    const png = await readFile(join(dir, url.split('/').pop()));
     assert.equal(png.readUInt32BE(16), 1200);
     assert.equal(png.readUInt32BE(20), 630);
-  }
+  }));
 } finally {
   await rm(dir, { recursive: true });
 }

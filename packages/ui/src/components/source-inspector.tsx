@@ -2,7 +2,7 @@ import { sourceInspectorClasses as css } from "../lib/styles/source-inspector";
 import { formatMessage } from "../i18n/format";
 import { ArrowLeft, ChevronLeft, ChevronRight, GitCommitHorizontal } from "lucide-react";
 import { cn } from "../lib/utils";
-import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
 import { useMessages } from "../i18n/context";
 import type { CodeInsights, LineRange } from "../lib/code-model";
 import { CodeBlock } from "./code-block";
@@ -45,6 +45,17 @@ export interface SourceInspectorProps {
 
 const control = css.control;
 
+function validRange(mark: SourceMark, startLine: number, count: number) {
+  return Number.isSafeInteger(startLine) && startLine > 0 && Number.isSafeInteger(mark.start) &&
+    Number.isSafeInteger(mark.end) && mark.start >= startLine && mark.end >= mark.start && mark.end < startLine + count;
+}
+
+function markTone(severity: SourceMark["severity"], hits: number | undefined, partial: boolean | undefined) {
+  if (severity === "error" || (!severity && hits === 0)) return css.danger;
+  if (severity === "warning" || partial) return css.warning;
+  return hits !== undefined && hits > 0 ? css.success : css.bgMuted;
+}
+
 function Excerpt({ source, id, onSelect }: {
   source: SourceInspection;
   id: string;
@@ -55,9 +66,7 @@ function Excerpt({ source, id, onSelect }: {
   const index = marks.findIndex(mark => mark.id === activeId);
   const mark = marks[index];
   const lines = code?.split(/\r?\n/);
-  if (!revision?.trim() || !code || !lines || !mark || !Number.isSafeInteger(startLine) || startLine < 1 ||
-    !Number.isSafeInteger(mark.start) || !Number.isSafeInteger(mark.end) ||
-    mark.start < startLine || mark.end < mark.start || mark.end >= startLine + lines.length) {
+  if (!revision?.trim() || !code || !lines || !mark || !validRange(mark, startLine, lines.length)) {
     return <p role="status">{m.sourceInspector.unavailable} · <bdi>{path}</bdi></p>;
   }
   const line = mark.start === mark.end ? insights?.coverage?.[mark.start] : undefined;
@@ -68,10 +77,7 @@ function Excerpt({ source, id, onSelect }: {
     <>
       <div className={css.excerptLayout}>
         <p aria-live="polite" className={css.excerptDescription}>
-          <bdi className={cn(css.bdi,
-            mark.severity === "error" || (!mark.severity && line?.hits === 0) ? css.danger :
-            mark.severity === "warning" || partial ? css.warning :
-            line && line.hits > 0 ? css.success : css.bgMuted)}>
+          <bdi className={cn(css.bdi, markTone(mark.severity, line?.hits, partial))}>
             {formatMessage(m.codeBlock.line, { n: mark.start === mark.end ? mark.start : `${mark.start}–${mark.end}` })}
           </bdi>
           {mark.label}
@@ -109,6 +115,11 @@ export function SourceInspector({ inspection, onSelect, onBack, backLabel, split
   const position = useRef<{ target: HTMLElement; x: number; y: number } | null>(null);
   const open = inspection !== null;
 
+  function rememberOrigin(event: SyntheticEvent<HTMLDivElement>) {
+    const target = (event.target as Element).closest<HTMLElement>("button,a,[tabindex]") ?? event.currentTarget;
+    position.current = { target, x: window.scrollX, y: window.scrollY };
+  }
+
   useLayoutEffect(() => {
     if (open) {
       back.current?.focus();
@@ -124,10 +135,10 @@ export function SourceInspector({ inspection, onSelect, onBack, backLabel, split
 
   return (
     <div className={cn(css.minW0, split && open && css.layout)}>
-      <div ref={report} hidden={open && !split} className={split && open ? css.layoutHiddenXlBlock : undefined} tabIndex={-1} onClickCapture={event => {
-        const target = (event.target as Element).closest<HTMLElement>("button,a,[tabindex]") ?? event.currentTarget;
-        position.current = { target, x: window.scrollX, y: window.scrollY };
-      }}>
+      <div ref={report} hidden={open && !split} className={split && open ? css.layoutHiddenXlBlock : undefined} tabIndex={-1}
+        onClickCapture={rememberOrigin} onKeyDownCapture={event => {
+          if (event.key === "Enter" || event.key === " ") rememberOrigin(event);
+        }}>
         {children}
       </div>
       {inspection && (

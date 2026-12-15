@@ -1,3 +1,4 @@
+import { shareFormat } from "../i18n/formatters";
 import { pieChartClasses as css } from "../lib/styles/pie-chart";
 import { arc, pie, type PieArcDatum } from "d3-shape";
 import { useId, useState } from "react";
@@ -42,7 +43,7 @@ export function PieChart({ label, unit, slices, variant = "pie", selectedId, onS
   const drawable = complete && total > 0;
   const donut = variant === "donut";
   const format = (value: number | null) => formatChartValue(value, unit, locale);
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+  const percent = shareFormat(locale);
   const share = (slice: PieSlice) => {
     const ratio = (slice.value ?? 0) / total;
     if (slice.value && ratio < 0.001) return `<${percent.format(0.001)}`;

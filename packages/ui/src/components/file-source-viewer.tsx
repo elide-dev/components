@@ -1,6 +1,7 @@
 import { fileSourceViewerClasses as css } from "../lib/styles/file-source-viewer";
-import { useRef, useState } from "react";
-import { Explorer, control, linkStyle, panel, type ExplorerLabels } from "../lib/explorer";
+import { useMemo, useRef, useState } from "react";
+import { Explorer, type ExplorerLabels } from "../lib/explorer";
+import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { cn } from "../lib/utils";
 import { SourceInspector, type SourceInspection } from "./source-inspector";
 
@@ -76,6 +77,16 @@ export function FileSourceViewer(props: FileSourceViewerProps) {
   return <div className={css.layout}><Snapshot key={JSON.stringify([props.repository, props.revision])} {...props} /></div>;
 }
 
+function FileOrigin({ repository, revision, selected }: { repository: string; revision: string; selected: RepositoryFile }) {
+  return (
+    <div className={css.snapshotLayout}>
+      <bdi>{repository} · {revision}</bdi>
+      {selected.previousPath && <bdi>{selected.previousPath} →</bdi>}
+      {selected.href ? <a className={linkStyle} href={selected.href}>{selected.path}</a> : <bdi>{selected.path}</bdi>}
+    </div>
+  );
+}
+
 function Snapshot({ repository, revision, files, directories, loadDirectory, loadSource, labels, className }: FileSourceViewerProps) {
   const { pages, actions, more } = useDirectoryPages({ directories, loadDirectory, revision, labels });
   const [filter, setFilter] = useState<"all" | "changed" | "gaps">("all");
@@ -83,18 +94,22 @@ function Snapshot({ repository, revision, files, directories, loadDirectory, loa
   const [source, setSource] = useState<Excerpt | null>();
   const [open, setOpen] = useState(false);
   const request = useRef(0);
-  const byPath = new Map(files.map(file => [file.path, file]));
-  for (const page of pages.values()) {
-    for (const file of page.files) byPath.set(file.path, file);
-  }
+  const byPath = useMemo(() => {
+    const index = new Map(files.map(file => [file.path, file]));
+    for (const page of pages.values()) {
+      for (const file of page.files) index.set(file.path, file);
+    }
+    return index;
+  }, [files, pages]);
   const selected = path === undefined ? undefined : byPath.get(path);
-  const visible = [...byPath.values()].filter(file => filter === "all" ||
-    (filter === "changed" ? file.changed || file.previousPath : file.coverageGap));
-  const items = visible.map(file => {
+  const visible = useMemo(() => [...byPath.values()].filter(file => filter === "all" ||
+    (filter === "changed" ? file.changed || file.previousPath : file.coverageGap)), [byPath, filter]);
+  const items = useMemo(() => visible.map(file => {
     const parts = file.path.split("/");
     const label = parts.pop()!;
     return { id: file.path, groups: parts, label };
-  });
+  }), [visible]);
+
   async function select(id: string) {
     if (id.startsWith("\0")) return more(id.slice(1));
     const file = byPath.get(id);
@@ -112,13 +127,7 @@ function Snapshot({ repository, revision, files, directories, loadDirectory, loa
     }
   }
 
-  const origin = selected && (
-    <div className={css.snapshotLayout}>
-      <bdi>{repository} · {revision}</bdi>
-      {selected.previousPath && <bdi>{selected.previousPath} →</bdi>}
-      {selected.href ? <a className={linkStyle} href={selected.href}>{selected.path}</a> : <bdi>{selected.path}</bdi>}
-    </div>
-  );
+  const origin = selected && <FileOrigin repository={repository} revision={revision} selected={selected} />;
   const included = selected && visible.includes(selected);
   return (
     <SourceInspector split inspection={open && source && selected ? { ...source, origin } : null}

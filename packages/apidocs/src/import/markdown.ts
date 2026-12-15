@@ -204,8 +204,7 @@ export function importMarkdown(files: SuiteFile[], options: ImportOptions = {}):
       case "suite": {
         const target = targetPage(at.path, page, line);
         if (target === "asset") {
-          const to = copy(at.path, page, line);
-          if (to) link.url = fromPage(page, to) + (at.fragment !== undefined ? `#${encodeURIComponent(at.fragment)}` : "");
+          if (copy(at.path, page, line)) link.url = fromPage(page, urlOf(at.path)) + (at.fragment !== undefined ? `#${encodeURIComponent(at.fragment)}` : "");
           break;
         }
         if (!target) break;
@@ -263,13 +262,13 @@ export function importMarkdown(files: SuiteFile[], options: ImportOptions = {}):
   }
 
   /**
-   * Copies an asset into the site and returns its URL from the site's root; undefined (reported) for a file the site
+   * Copies an asset into the site and returns the sanitized file; undefined (reported) for a file the site
    * must not serve. Only the image types in COPYABLE are copied, an SVG rebuilt by sanitizeSvg; the bytes are the
    * ones read with the suite, never read again.
    */
-  function copy(path: string, from: Page, line: number): string | undefined {
+  function copy(path: string, from: Page, line: number): CopiedFile | undefined {
     const done = copied.get(path);
-    if (done) return urlOf(path);
+    if (done) return done;
     const refused = refusal(path);
     if (refused) {
       report(from.path, line, "error", `${path} is not copied into the site: ${refused}`);
@@ -285,8 +284,9 @@ export function importMarkdown(files: SuiteFile[], options: ImportOptions = {}):
       }
       data = new TextEncoder().encode(clean.svg);
     }
-    copied.set(path, { from: path, to: SUITE_FILES + path, data });
-    return urlOf(path);
+    const file = { from: path, to: SUITE_FILES + path, data };
+    copied.set(path, file);
+    return file;
   }
 
   function image(url: string, alt: string, title: string | null | undefined, line: number, page: Page): Inline {
@@ -314,9 +314,9 @@ export function importMarkdown(files: SuiteFile[], options: ImportOptions = {}):
           report(page.path, line, "error", `the image ${at.path} is not in the suite`);
           return { kind: "text", text };
         }
-        const src = copy(at.path, page, line);
-        if (!src) return { kind: "text", text };
-        return node(src, imageSize(copied.get(at.path)!.data));
+        const file = copy(at.path, page, line);
+        if (!file) return { kind: "text", text };
+        return node(urlOf(at.path), imageSize(file.data));
       }
     }
   }

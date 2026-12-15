@@ -19,11 +19,11 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await page.goto('https://fixture.test/');
     await page.addScriptTag({ content: script });
     assert.deepEqual(await page.evaluate(async () => {
-      const pair = ['dark', 'light'].map(theme => fixture.mount(theme));
+      const pair = await Promise.all(['dark', 'light'].map(theme => fixture.mount(theme)));
       const details = [];
       for (const { island, update } of pair) {
         const logo = island.mount.querySelector('eld-logo');
-        update(48);
+        await update(48);
         await logo.updateComplete;
         details.push([island.surface.dataset.theme, island.mount.textContent,
           logo.shadowRoot.querySelector('svg').getAttribute('height'), island.portal.textContent]);

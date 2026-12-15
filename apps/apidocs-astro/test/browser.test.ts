@@ -83,6 +83,33 @@ async function afterLoad(page: Page, action: () => Promise<unknown>): Promise<vo
   await loaded;
 }
 
+describe("search", () => {
+  test("regex mode handles invalid patterns and keeps the active option on the link", async () => {
+    const { page, errors } = await open(TYPE);
+    try {
+      const input = page.locator("#apidocs-search");
+      await page.locator("astro-island:not([ssr]) #apidocs-search").waitFor();
+      await page.getByRole("button", { name: "Search by regular expression" }).click();
+      await input.fill("[");
+      await page.getByText("Nothing matches /[/.", { exact: true }).waitFor();
+      await input.fill("^Shape(Catalog)?$");
+      const active = page.locator('#apidocs-results a[role=option][aria-selected="true"]');
+      await active.waitFor();
+      expect(await active.getAttribute("id")).toBe(await input.getAttribute("aria-activedescendant"));
+      const first = await active.getAttribute("href");
+      await input.press("ArrowDown");
+      await page.locator('#apidocs-result-1[aria-selected="true"]').waitFor();
+      expect(await active.getAttribute("href")).not.toBe(first);
+      await input.press("Escape");
+      expect(await input.inputValue()).toBe("");
+      expect(await input.getAttribute("aria-expanded")).toBe("false");
+      expect(errors).toEqual([]);
+    } finally {
+      await page.context().close();
+    }
+  }, 30_000);
+});
+
 describe("client router", () => {
   test("links, back and forward swap pages without a document load", async () => {
     const { page, errors, documents } = await open(TYPE);

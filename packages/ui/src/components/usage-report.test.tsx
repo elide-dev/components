@@ -13,7 +13,9 @@ it("synchronizes daily readings and switches the quota at the billing boundary",
   const daily = screen.getByRole("slider", { name: "Daily transfers" });
   expect(screen.queryByText("Incomplete usage")).toBeNull();
   expect(screen.getByRole("group", { name: "Oct 12 – 18" })).toHaveAttribute("data-state", "active");
-  expect(screen.getByRole("meter")).toHaveAttribute("aria-valuenow", "747");
+  const meter = screen.getByRole("meter");
+  expect(meter).toHaveAttribute("value", "747");
+  expect(meter).toHaveAttribute("max", "1000");
   expect(screen.getByText("Remaining")).toHaveTextContent("253 GiB");
   await user.click(screen.getByText("Daily breakdown"));
   const rows = within(screen.getByRole("table", { name: "Daily transfers" }));

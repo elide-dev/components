@@ -1,7 +1,8 @@
 import { buildArtifactBrowserClasses as css } from "../lib/styles/build-artifact-browser";
 import { BuildAttachments, JvmArtifactDetails, type BuildAttachmentsProps, type JvmArtifactDetailsProps } from "./doclet";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Explorer, control, linkStyle, panel, type ExplorerLabels } from "../lib/explorer";
+import { Explorer, type ExplorerLabels } from "../lib/explorer";
+import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { cn } from "../lib/utils";
 
 interface Link { label: string; href: string }

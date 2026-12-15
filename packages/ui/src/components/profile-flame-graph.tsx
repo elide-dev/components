@@ -2,7 +2,7 @@ import { profileFlameGraphClasses as css } from "../lib/styles/profile-flame-gra
 import { useMemo, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { chartColor, formatChartValue } from "../lib/chart";
-import { control, linkStyle, panel } from "../lib/explorer";
+import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { cn } from "../lib/utils";
 
 interface Link { label: string; href: string }

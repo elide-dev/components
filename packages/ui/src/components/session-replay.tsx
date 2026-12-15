@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
-import { control, panel } from "../lib/explorer";
+import { control, panel } from "../lib/explorer-styles";
 import { cn } from "../lib/utils";
 import { usePlayback } from "./use-playback";
 

@@ -1,6 +1,6 @@
 import { patchViewerClasses as css } from "../lib/styles/patch-viewer";
 import { useRef, useState } from "react";
-import { control, linkStyle } from "../lib/explorer";
+import { control, linkStyle } from "../lib/explorer-styles";
 import { lines, locationText, verdict, type ReviewObservation, type ReviewProposal, type ReviewRange } from "../lib/review";
 import { cn } from "../lib/utils";
 

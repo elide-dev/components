@@ -1,4 +1,3 @@
-import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { batch, fixtures } from "./primitive-fixtures";
 import { steps, type Primitive } from "./primitive-names";
@@ -86,7 +85,7 @@ async function run(name: Primitive) {
     const active = Math.floor(step / 4) % 2 === 1;
     if (step % 4 === 0) {
       if (step && workload.interact) workload.interact(active);
-      else flushSync(() => root.render(fixtures[name](active)));
+      else root.render(fixtures[name](active));
     }
     const now = await frame();
     intervals.push(now - last);
@@ -100,7 +99,7 @@ async function run(name: Primitive) {
 }
 
 async function reset() {
-  flushSync(() => root.render(null));
+  root.render(null);
   performance.clearMarks();
   await document.fonts.ready;
   await frame();

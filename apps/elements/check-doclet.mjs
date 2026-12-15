@@ -76,7 +76,7 @@ try {
     assert.equal(await body.innerHTML(), before.replace('anchor="defaults()"', 'anchor="defaults()" id="defaults()"'));
     const upgraded = await body.ariaSnapshot();
     for (const label of ['defaults(String mainClass)', 'BuildPlan', 'Nullable', '@Safe', 'record', 'runtime.jar', 'GraalVM', 'Archive', 'Search runtime']) {
-      assert.ok(upgraded.includes(label), label);
+      assert.notEqual(upgraded.indexOf(label), -1, label);
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.equal(await page.locator('eld-api-member details[open]').count(), 1);

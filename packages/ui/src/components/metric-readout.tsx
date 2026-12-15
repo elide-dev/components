@@ -1,3 +1,4 @@
+import { preciseFormat, timestampFormat } from "../i18n/formatters";
 import { metricReadoutClasses as css } from "../lib/styles/metric-readout";
 import { Activity, Clock3, CircleDashed, Pause, Unplug, TimerOff } from "lucide-react";
 import { useLocale } from "../i18n/locale-context";
@@ -31,22 +32,24 @@ const states = {
   missing: { icon: CircleDashed, tone: css.textMutedForeground },
 };
 
+function observation(sample: MetricReadoutProps["sample"], now: number, staleAfter: number, state: MetricReadoutProps["state"]) {
+  const reading = sample && Number.isFinite(sample.value) && Number.isFinite(now) &&
+    sample.at <= now && Number.isFinite(new Date(sample.at).getTime()) ? sample : null;
+  const status: MetricState = state === "disconnected" ? state : !reading ? "missing"
+    : now - reading.at >= staleAfter ? "stale" : state;
+  return { reading, status };
+}
+
 /** An observation at a specific point in time. No timers or inferred completion. */
 export function MetricReadout({
   label, unit, sample, limit, state, now, staleAfter, labels, trend, className,
 }: MetricReadoutProps) {
   const { locale } = useLocale();
-  const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 });
-  const reading = sample && Number.isFinite(sample.value) && Number.isFinite(now) &&
-    sample.at <= now && Number.isFinite(new Date(sample.at).getTime()) ? sample : null;
-  const status = state === "disconnected" ? state : !reading ? "missing"
-    : now - reading.at >= staleAfter ? "stale" : state;
+  const number = preciseFormat(locale);
+  const { reading, status } = observation(sample, now, staleAfter, state);
   const { icon: Icon, tone } = states[status];
   const historical = status === "stale" || status === "disconnected";
-  const time = reading && new Intl.DateTimeFormat(locale, {
-    year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
-    second: "2-digit", timeZone: "UTC", timeZoneName: "short",
-  }).format(reading.at);
+  const time = reading && timestampFormat(locale).format(reading.at);
 
   return (
     <div role="group" aria-label={label} data-state={status}

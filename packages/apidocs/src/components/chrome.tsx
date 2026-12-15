@@ -7,6 +7,7 @@
  * client bundle, speculation rules), plus the attributes the client router persists elements by and named holes
  * where Astro puts its own content (a slot in the top bar, the search island, a notice above the page).
  */
+import { searchInputProps } from "../client/search";
 import { css } from "../styles/classes";
 import { buildPages, BUILD_PAGES } from "../build-data";
 import { createContext, Fragment, h, type ComponentChildren } from "preact";
@@ -16,7 +17,7 @@ import { Ctx, outputsOf, type PageContext, usePage } from "../context";
 import type { Package, Type } from "../model";
 import { SPECULATION } from "../speculation";
 import { CARD_HEIGHT, CARD_WIDTH, cardPath, hasCard } from "../social";
-import { exampleMember, INDEX, INDEX_ALL_PAGE, PACKAGES_PAGE, TYPES_PAGE, guideNav, indexPages, isAbsolute, isThrowable, packagePage, relative, rootOf, type Site, typePage } from "../site";
+import { type GuideGroup, exampleMember, INDEX, INDEX_ALL_PAGE, PACKAGES_PAGE, TYPES_PAGE, guideNav, indexPages, isAbsolute, isThrowable, packagePage, relative, rootOf, type Site, typePage } from "../site";
 import { guideIcon, type Theme } from "../theme";
 import { kotlinKind } from "../structure";
 import { SYMBOLS, sym } from "../symbols";
@@ -173,9 +174,9 @@ function NavToggle({ state }: { state?: boolean }) {
   const { outlined } = usePage();
   return (
     <>
-      <input type="checkbox" id="apidocs-nav-toggle" class={`${css["nav-toggle"]} ${css["visually-hidden"]}`} aria-label="Hide the navigator" aria-keyshortcuts="[" autocomplete="off" />
+      <input type="checkbox" id="apidocs-nav-toggle" className={`${css["nav-toggle"]} ${css["visually-hidden"]}`} aria-label="Hide the navigator" aria-keyshortcuts="[" autoComplete="off" />
       {state && <script dangerouslySetInnerHTML={{ __html: NAV_STATE_BOOT }} />}
-      <label class={css["nav-button"]} for="apidocs-nav-toggle" title="Show or hide the navigator ([)" aria-hidden="true">
+      <label className={css["nav-button"]} htmlFor="apidocs-nav-toggle" title="Show or hide the navigator ([)" aria-hidden="true">
         {outlined ? <Icon name="panel" /> : <svg viewBox="0 0 16 16" width="16" height="16"><rect x="2" y="2.75" width="12" height="10.5" rx="2.25" /><path d="M6.25 2.75v10.5" /></svg>}
       </label>
     </>
@@ -185,9 +186,9 @@ function NavToggle({ state }: { state?: boolean }) {
 /** The color theme switch: the drawn icon everywhere; a sun or a moon where the platform's emoji are good (data-emoji). */
 function ThemeSwitch() {
   return (
-    <button type="button" class={css["theme-switch"]} data-theme-switch data-js-only aria-label="Color theme: system">
-      <span aria-hidden="true" class={css["theme-icon"]} />
-      <span aria-hidden="true" class={css["theme-emoji"]} />
+    <button type="button" className={css["theme-switch"]} data-theme-switch data-js-only aria-label="Color theme: system">
+      <span aria-hidden="true" className={css["theme-icon"]} />
+      <span aria-hidden="true" className={css["theme-emoji"]} />
     </button>
   );
 }
@@ -196,10 +197,10 @@ function ThemeSwitch() {
 function NavFilter() {
   const { site } = usePage();
   return (
-    <div class={css["nav-filter"]} data-nav-filter data-js-only>
-      <label class={css["visually-hidden"]} for="apidocs-nav-filter">{site.packages.length ? "Filter packages, types and guides" : "Filter guides"}</label>
-      <input id="apidocs-nav-filter" type="search" placeholder="Filter" autocomplete="off" spellcheck={false} />
-      <button type="button" class={css["nav-fold-all"]} data-nav-fold-all aria-label="Expand all" title="Expand all" data-action="expand" />
+    <div className={css["nav-filter"]} data-nav-filter data-js-only>
+      <label className={css["visually-hidden"]} htmlFor="apidocs-nav-filter">{site.packages.length ? "Filter packages, types and guides" : "Filter guides"}</label>
+      <input id="apidocs-nav-filter" type="search" placeholder="Filter" {...searchInputProps} />
+      <button type="button" className={css["nav-fold-all"]} data-nav-fold-all aria-label="Expand all" title="Expand all" data-action="expand" />
     </div>
   );
 }
@@ -460,52 +461,82 @@ export function JsonLd({ head, compact }: { head: HeadData; compact?: boolean })
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(head.jsonLd, null, compact ? undefined : 1).replace(/</g, "\\u003c") }} />;
 }
 
+// These two local scripts are parser-ordered, even on file://. Boot sets the theme and registers
+// controls before the body is parsed. The shared nav must exist before the inline scroll restore.
+function firstPaintScript(root: string, file: "boot.js" | typeof NAV_SCRIPT) {
+  return h("script", { src: `${root}assets/${file}` });
+}
+
+function PageAssets({ astro, root }: { astro: boolean; root: string }) {
+  const ctx = usePage();
+  const { theme } = ctx;
+  return (
+    <>
+      {/* Astro bundles the stylesheet and inlines the theme's tokens itself. */}
+      {!astro && <link rel="stylesheet" href={`${root}assets/apidocs.css`} />}
+      {/* An outlined site's theme is the end of apidocs.css. */}
+      {!astro && !ctx.outlined && <link rel="stylesheet" href={`${root}assets/theme.css`} />}
+      {theme.favicon && <link rel="icon" type="image/svg+xml" href={`${root}assets/favicon.svg`} />}
+      {/* Astro preloads the fonts with link elements: its pages are always served. */}
+      {ctx.outlined
+        ? firstPaintScript(root, "boot.js")
+        : <script dangerouslySetInnerHTML={{ __html: astro ? THEME_BOOT : THEME_BOOT + fontPreload(theme.fonts, root) + fontSheets(theme.fontStylesheets) }} />}
+      {!astro && <script defer src={`${root}assets/apidocs.js`} />}
+    </>
+  );
+}
+
+function PageHead({ head, astro, root, content, notFound }: {
+  head: HeadData; astro: boolean; root: string; content: string; notFound: boolean;
+}) {
+  const ctx = usePage();
+  const { theme } = ctx;
+  return (
+    <>
+      {/* A host serves the not-found page at any depth: with the site's address known, its links resolve from the root. */}
+      {notFound && theme.baseUrl && !astro && <base href={theme.baseUrl} />}
+      <HeadMeta head={head} lean={ctx.outlined} />
+      <PageAssets astro={astro} root={root} />
+      {/* Hold first paint until the content element is parsed, so a page transition starts from real content. */}
+      <link rel="expect" href={content} {...({ blocking: "render" } as object)} />
+      {/* On a server, start loading and rendering a page of this site when a link to it is hovered or pressed.
+          Astro pages navigate with its client router and prefetch instead. */}
+      {/* An outlined page leaves them to assets/apidocs.js, which adds them. */}
+      {!astro && !ctx.outlined && <script type="speculationrules" dangerouslySetInnerHTML={{ __html: SPECULATION }} />}
+      {/* Structured data is for search engines, which index a site at its address: an outlined page without one
+          leaves it out. */}
+      {!(ctx.outlined && !theme.baseUrl) && <JsonLd head={head} compact={ctx.outlined} />}
+    </>
+  );
+}
+
 export function Shell({ title, description, crumbs, heading, toc, jsonLd, meta, children }: ShellProps) {
   const ctx = usePage();
   const variant = useVariant();
   const { theme, page } = ctx;
   const root = rootOf(page);
   const name = page.split("/").pop()!;
+  const notFound = meta?.kind === "notfound";
+  const content = notFound ? "#content" : `${name}.html#content`;
   const head = headData(ctx, { title, description, crumbs, jsonLd, meta });
   const astro = variant.kind === "astro";
   return (
     <html lang="en" data-root={root || "./"}>
       <head>
-        {/* A host serves the not-found page at any depth: with the site's address known, its links resolve from the root. */}
-        {meta?.kind === "notfound" && theme.baseUrl && !astro && <base href={theme.baseUrl} />}
-        <HeadMeta head={head} lean={ctx.outlined} />
-        {/* Astro bundles the stylesheet and inlines the theme's tokens itself. */}
-        {!astro && <link rel="stylesheet" href={`${root}assets/apidocs.css`} />}
-        {/* An outlined site's theme is the end of apidocs.css. */}
-        {!astro && !ctx.outlined && <link rel="stylesheet" href={`${root}assets/theme.css`} />}
-        {theme.favicon && <link rel="icon" type="image/svg+xml" href={`${root}assets/favicon.svg`} />}
-        {/* Astro preloads the fonts with link elements: its pages are always served. */}
-        {ctx.outlined
-          ? <script src={`${root}assets/boot.js`} />
-          : <script dangerouslySetInnerHTML={{ __html: astro ? THEME_BOOT : THEME_BOOT + fontPreload(theme.fonts, root) + fontSheets(theme.fontStylesheets) }} />}
-        {!astro && <script defer src={`${root}assets/apidocs.js`} />}
-        {/* Hold first paint until the content element is parsed, so a page transition starts from real content. */}
-        <link rel="expect" href={meta?.kind === "notfound" ? "#content" : `${name}.html#content`} {...({ blocking: "render" } as object)} />
-        {/* On a server, start loading and rendering a page of this site when a link to it is hovered or pressed.
-            Astro pages navigate with its client router and prefetch instead. */}
-        {/* An outlined page leaves them to assets/apidocs.js, which adds them. */}
-        {!astro && !ctx.outlined && <script type="speculationrules" dangerouslySetInnerHTML={{ __html: SPECULATION }} />}
-        {/* Structured data is for search engines, which index a site at its address: an outlined page without one
-            leaves it out. */}
-        {!(ctx.outlined && !theme.baseUrl) && <JsonLd head={head} compact={ctx.outlined} />}
+        <PageHead head={head} astro={astro} root={root} content={content} notFound={notFound} />
       </head>
       <body>
         {/* An outlined page's load bar comes with its navigator toggle (api-toggle). */}
-        {!ctx.outlined && <div class={css.loadbar} aria-hidden="true" />}
-        {meta?.kind === "guide" && <div class={css.readbar} aria-hidden="true" />}
+        {!ctx.outlined && <div className={css.loadbar} aria-hidden="true" />}
+        {meta?.kind === "guide" && <div className={css.readbar} aria-hidden="true" />}
         {/* The not-found page is served at whatever URL was missing, so its skip link names no file. */}
-        <a class={css.skip} href={meta?.kind === "notfound" ? "#content" : `${name}.html#content`}>Skip to content</a>
+        <a className={css.skip} href={content}>Skip to content</a>
         <TopBar />
-        <div class={css.layout}>
+        <div className={css.layout}>
           <Navigation />
           {/* An outlined page's assets/nav.js restores the navigator's place itself. */}
           {!(ctx.outlined && hasTree(ctx.site)) && <script dangerouslySetInnerHTML={{ __html: ctx.nav === "split" || ctx.nav === "outline" ? NAV_RESTORE : NAV_BOOT }} />}
-          <main id="content" class={css.content}>
+          <main id="content" className={css.content}>
             <AgentNote formats={head.formats} />
             <PageTools crumbs={crumbs} heading={heading} canonical={head.canonical} title={title} />
             {astro && <HoleMark name="notice" />}
@@ -519,21 +550,27 @@ export function Shell({ title, description, crumbs, heading, toc, jsonLd, meta, 
   );
 }
 
+function declarationHints(site: Site, page: string, outputs: PageContext["outputs"]) {
+  const example = exampleMember(site);
+  const index = indexPages(site).some(e => e.page === INDEX_ALL_PAGE)
+    ? `${rootOf(page)}${INDEX_ALL_PAGE}${outputsOf({ outputs }).markdown ? ".md" : ".html"}` : undefined;
+  return [
+    index && (index.endsWith(".md")
+      ? `Find a declaration by its name's first letter, with the address to cite: ${index.replace(/\.md$/, "")}/<LETTER>.md${example ? ` (${example.name}: ${example.letter}.md)` : ""} .`
+      : `Find a declaration (Type.member, with the address to cite): ${index} .`),
+    page === INDEX && site.packages.length > 0 && "A type's page is its package's directory and its name: org/example/Type.html, and Type.md beside it. One declaration: grep -A10 'id=." + (example?.name ?? "method") + "(' Type.md .",
+  ];
+}
+
 /** For programs that read the page as text: where the other forms are. Not shown, not read aloud. */
 export function AgentNote({ formats }: { formats: Formats }) {
   // An outlined page names its Markdown twin and the declaration index; the entry page, where a cold agent starts,
   // also names llms.txt and the declaration contracts. llms.txt lists the rest.
   const { outlined, page, site, outputs } = usePage();
   const entry = !outlined || page === INDEX;
-  const example = exampleMember(site);
-  const index = outlined && indexPages(site).some(e => e.page === INDEX_ALL_PAGE)
-    ? `${rootOf(page)}${INDEX_ALL_PAGE}${outputsOf({ outputs }).markdown ? ".md" : ".html"}` : undefined;
   const parts = [
     formats.markdown && `Markdown: ${formats.markdown} .`,
-    index && (index.endsWith(".md")
-      ? `Find a declaration by its name's first letter, with the address to cite: ${index.replace(/\.md$/, "")}/<LETTER>.md${example ? ` (${example.name}: ${example.letter}.md)` : ""} .`
-      : `Find a declaration (Type.member, with the address to cite): ${index} .`),
-    entry && outlined && site.packages.length > 0 && "A type's page is its package's directory and its name: org/example/Type.html, and Type.md beside it. One declaration: grep -A10 'id=." + (example?.name ?? "method") + "(' Type.md .",
+    ...(outlined ? declarationHints(site, page, outputs) : []),
     entry && formats.llms && `Index of every page (llms.txt): ${formats.llms} .`,
     !outlined && formats.full && `The whole reference in one Markdown file: ${formats.full} .`,
     entry && formats.contracts && `Declaration contracts: ${formats.contracts} .`,
@@ -541,7 +578,7 @@ export function AgentNote({ formats }: { formats: Formats }) {
   ].filter(Boolean);
   if (!parts.length) return null;
   return (
-    <p class={css["visually-hidden"]} aria-hidden="true" data-agent-note>
+    <p className={css["visually-hidden"]} aria-hidden="true" data-agent-note>
       {`Machine-readable versions of this page. ${parts.join(" ")}`}
     </p>
   );
@@ -552,9 +589,9 @@ export function ModuleVersion() {
   const { site, theme } = usePage();
   const product = theme.productName ?? site.model.module.name;
   return (
-    <span class={css["module-version"]}>
+    <span className={css["module-version"]}>
       {site.model.module.name !== product && <span>{site.model.module.name} </span>}
-      {site.model.module.version && <span class={css.version}>{site.model.module.version}</span>}
+      {site.model.module.version && <span className={css.version}>{site.model.module.version}</span>}
     </span>
   );
 }
@@ -562,13 +599,40 @@ export function ModuleVersion() {
 /** The search field's markup. The static client script and the Astro search island both drive this markup. */
 export function SearchField({ apiLabel = true }: { apiLabel?: boolean }) {
   return (
-    <search class={css.search} data-search data-js-only>
-      <label class={css["visually-hidden"]} for="apidocs-search">{apiLabel ? "Search the API" : "Search the guides"}</label>
-      <input id="apidocs-search" type="search" placeholder={apiLabel ? "Search types and members" : "Search the guides"} autocomplete="off" spellcheck={false}
+    <search className={css.search} data-search data-js-only>
+      <label className={css["visually-hidden"]} htmlFor="apidocs-search">{apiLabel ? "Search the API" : "Search the guides"}</label>
+      <input id="apidocs-search" type="search" placeholder={apiLabel ? "Search types and members" : "Search the guides"} {...searchInputProps}
         role="combobox" list={undefined} aria-expanded="false" aria-controls="apidocs-results" aria-autocomplete="list" />
-      <kbd class={css["search-key"]} aria-hidden="true">/</kbd>
-      <ul id="apidocs-results" class={css["search-results"]} role="listbox" aria-label="Search results" hidden />
+      <kbd className={css["search-key"]} aria-hidden="true">/</kbd>
+      <ul id="apidocs-results" className={css["search-results"]} role="listbox" aria-label="Search results" hidden />
     </search>
+  );
+}
+
+function Brand() {
+  const { theme, site, page } = usePage();
+  const root = rootOf(page);
+  const brand = theme.brand ?? theme.productName ?? site.model.module.name;
+  const company = theme.library ? theme.company : undefined;
+  const mark = company?.mark ?? company?.logo?.light;
+  return (
+    <>
+      {/* A library brand follows its company's mark, which leads to the company. */}
+      {company && mark && (
+        <a className={css["brand-company"]} href={company.url ? hrefFor(page, company.url) : relative(page, INDEX, ".html")} title={company.name}>
+          <img className={css["brand-mark"]} src={`${root}assets/company-mark.svg`} alt={company.name ?? ""} height={22} width={logoWidth(mark, 22)} />
+        </a>
+      )}
+      <a className={css.brand} href={theme.homeUrl ? hrefFor(page, theme.homeUrl) : relative(page, INDEX, ".html")}>
+        {theme.logo?.light && (
+          <>
+            <img className={`${css.logo} ${css["logo-light"]}`} src={`${root}assets/logo-light.svg`} alt={theme.logo.alt ?? ""} height={22} width={logoWidth(theme.logo.light, 22)} />
+            <img className={`${css.logo} ${css["logo-dark"]}`} src={`${root}assets/logo-${theme.logo.dark ? "dark" : "light"}.svg`} alt={theme.logo.alt ?? ""} height={22} width={logoWidth(theme.logo.dark ?? theme.logo.light, 22)} />
+          </>
+        )}
+        <span className={css.product} title={brand}>{brand}</span>
+      </a>
+    </>
   );
 }
 
@@ -585,35 +649,20 @@ export function TopBar() {
   const { site, theme, page, outlined } = usePage();
   const variant = useVariant();
   const astro = variant.kind === "astro";
-  const root = rootOf(page);
-  const product = theme.productName ?? site.model.module.name;
+  const list = suites(theme, page);
   return (
-    <header class={css.topbar} {...persistAttr(variant, "apidocs-topbar")}>
+    <header className={css.topbar} {...persistAttr(variant, "apidocs-topbar")}>
       {/* An outlined page names its script-only controls; assets/boot.js expands each as it is parsed (bootScript). */}
       {outlined ? h("api-toggle", null) : <NavToggle state />}
-      {/* A library brand follows its company's mark, which leads to the company. */}
-      {theme.library && theme.company && (theme.company.mark || theme.company.logo?.light) && (
-        <a class={css["brand-company"]} href={theme.company.url ? hrefFor(page, theme.company.url) : relative(page, INDEX, ".html")} title={theme.company.name}>
-          <img class={css["brand-mark"]} src={`${root}assets/company-mark.svg`} alt={theme.company.name ?? ""} height={22} width={logoWidth(theme.company.mark ?? theme.company.logo!.light!, 22)} />
-        </a>
-      )}
-      <a class={css.brand} href={theme.homeUrl ? hrefFor(page, theme.homeUrl) : relative(page, INDEX, ".html")}>
-        {theme.logo?.light && (
-          <>
-            <img class={`${css.logo} ${css["logo-light"]}`} src={`${root}assets/logo-light.svg`} alt={theme.logo.alt ?? ""} height={22} width={logoWidth(theme.logo.light, 22)} />
-            <img class={`${css.logo} ${css["logo-dark"]}`} src={`${root}assets/logo-${theme.logo.dark ? "dark" : "light"}.svg`} alt={theme.logo.alt ?? ""} height={22} width={logoWidth(theme.logo.dark ?? theme.logo.light, 22)} />
-          </>
-        )}
-        <span class={css.product} title={theme.brand ?? product}>{theme.brand ?? product}</span>
-      </a>
+      <Brand />
       {astro ? <HoleMark name="topbar" /> : <ModuleVersion />}
-      <div class={css["topbar-tools"]}>
-        <SuiteSwitcher />
-        {site.packages.length > 0 && <a class={css["search-fallback"]} href={`${relative(page, INDEX, ".html")}#all-types`}>All types</a>}
+      <div className={css["topbar-tools"]}>
+        <SuiteSwitcher list={list} />
+        {site.packages.length > 0 && <a className={css["search-fallback"]} href={`${relative(page, INDEX, ".html")}#all-types`}>All types</a>}
         {astro ? <HoleMark name="search" /> : outlined ? h("api-search", null) : <SearchField apiLabel={site.packages.length > 0} />}
         {outlined ? h("api-theme", null) : <ThemeSwitch />}
       </div>
-      {suites(theme, page).length > 0 && <script dangerouslySetInnerHTML={{ __html: SUITES_BOOT }} />}
+      {list.length > 0 && <script dangerouslySetInnerHTML={{ __html: SUITES_BOOT }} />}
     </header>
   );
 }
@@ -671,7 +720,7 @@ function currentSuiteLabel(list: Suite[]): string {
   return list.find(entry => entry.current)?.label ?? "Documentation";
 }
 
-const CHEVRON = <svg class={css.icon} viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>;
+const CHEVRON = <svg className={css.icon} viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>;
 
 /**
  * The switcher between sibling documentation sites: a row of the sites with the current one marked when the bar
@@ -682,46 +731,44 @@ const CHEVRON = <svg class={css.icon} viewBox="0 0 16 16" width="12" height="12"
  * technology and the keyboard. Where the navigator is a drawer, the drawer lists the sites first, and the bar shows
  * the row only when it fits.
  */
-export function SuiteSwitcher() {
-  const { theme, page } = usePage();
-  const list = suites(theme, page);
+export function SuiteSwitcher({ list }: { list: Suite[] }) {
   if (!list.length) return null;
   const label = currentSuiteLabel(list);
   return (
-    <div class={css.suites}>
-      <div class={css["suites-fit"]}>
+    <div className={css.suites}>
+      <div className={css["suites-fit"]}>
         {/* Empty and zero-wide, so that even a first label wider than the switcher moves to a second line. */}
-        <span class={css["suites-probe"]} aria-hidden="true" />
-        {list.map((entry, i) => <span key={i} class={css["suites-ghost"]} data-current={entry.current ? "" : undefined} aria-hidden="true">{entry.label}{entry.children && CHEVRON}</span>)}
-        <nav class={css["suites-row"]} aria-label="Documentation">
+        <span className={css["suites-probe"]} aria-hidden="true" />
+        {list.map(entry => <span key={entry.key} className={css["suites-ghost"]} data-current={entry.current ? "" : undefined} aria-hidden="true">{entry.label}{entry.children && CHEVRON}</span>)}
+        <nav className={css["suites-row"]} aria-label="Documentation">
           {list.map((entry, i) => entry.children ? (
             // A menu of where the entry leads: a popover in the top layer, so the row's clipping does not cut it.
-            <span key={i} class={css["suite-group"]}>
-              <button type="button" class={css["suite-group-button"]} popovertarget={`apidocs-suite-${i}`} aria-current={entry.current ? "true" : undefined}
-                style={`anchor-name: --apidocs-suite-${i}`}>{entry.label}{CHEVRON}</button>
-              <ul id={`apidocs-suite-${i}`} class={`${css["suite-list"]} ${css["suite-popover"]}`} popover="auto" style={`position-anchor: --apidocs-suite-${i}`}>
-                {entry.children.map((child, j) => <li key={j}><a href={child.href} aria-current={child.current ? "true" : undefined}>{child.label}</a></li>)}
+            <span key={entry.key} className={css["suite-group"]}>
+              <button type="button" className={css["suite-group-button"]} popoverTarget={`apidocs-suite-${i}`} aria-current={entry.current ? "true" : undefined}
+                style={{ anchorName: `--apidocs-suite-${i}` }}>{entry.label}{CHEVRON}</button>
+              <ul id={`apidocs-suite-${i}`} className={`${css["suite-list"]} ${css["suite-popover"]}`} popover="auto" style={{ positionAnchor: `--apidocs-suite-${i}` }}>
+                {entry.children.map(child => <li key={child.href}><a href={child.href} aria-current={child.current ? "true" : undefined}>{child.label}</a></li>)}
               </ul>
             </span>
-          ) : <a key={i} href={entry.href} data-suite={entry.key} aria-current={entry.current ? "true" : undefined}>{entry.label}</a>)}
+          ) : <a key={entry.key} href={entry.href} data-suite={entry.key} aria-current={entry.current ? "true" : undefined}>{entry.label}</a>)}
         </nav>
-        <details class={css["suite-menu"]}>
-          <summary class={css["suite-current"]} aria-label={`${label}: other documentation`} title="Other documentation">
-            <span class={css["suite-label"]}>{label}</span>
+        <details className={css["suite-menu"]}>
+          <summary className={css["suite-current"]} aria-label={`${label}: other documentation`} title="Other documentation">
+            <span className={css["suite-label"]}>{label}</span>
             {CHEVRON}
           </summary>
-          <ul class={css["suite-list"]}>
-            {list.map((entry, i) => entry.children ? (
-              <li key={i}>
-                <span class={css["suite-list-group"]}>{entry.label}</span>
-                <ul>{entry.children.map((child, j) => <li key={j}><a href={child.href} aria-current={child.current ? "true" : undefined}>{child.label}</a></li>)}</ul>
+          <ul className={css["suite-list"]}>
+            {list.map(entry => entry.children ? (
+              <li key={entry.key}>
+                <span className={css["suite-list-group"]}>{entry.label}</span>
+                <ul>{entry.children.map(child => <li key={child.href}><a href={child.href} aria-current={child.current ? "true" : undefined}>{child.label}</a></li>)}</ul>
               </li>
-            ) : <li key={i}><a href={entry.href} data-suite={entry.key} aria-current={entry.current ? "true" : undefined}>{entry.label}</a></li>)}
+            ) : <li key={entry.key}><a href={entry.href} data-suite={entry.key} aria-current={entry.current ? "true" : undefined}>{entry.label}</a></li>)}
           </ul>
         </details>
       </div>
       {/* The menu button's width, so the bar keeps room for it. */}
-      <span class={css["suites-floor"]} aria-hidden="true"><span>{label}</span>{CHEVRON}</span>
+      <span className={css["suites-floor"]} aria-hidden="true"><span>{label}</span>{CHEVRON}</span>
     </div>
   );
 }
@@ -730,7 +777,7 @@ export function SuiteSwitcher() {
 export function PageTools({ crumbs, heading, canonical, title }: { crumbs: Crumb[]; heading?: string; canonical: string | undefined; title: string }) {
   const { page, outlined } = usePage();
   return (
-    <div class={css["page-tools"]}>
+    <div className={css["page-tools"]}>
       <Breadcrumbs crumbs={crumbs} heading={heading} />
       {outlined
         ? h("api-formats", { md: page.split("/").pop()! })
@@ -749,20 +796,20 @@ export function Footer() {
   // An outlined page's forms are in its formats menu and, for agents, in its first lines (AgentNote); the footer
   // keeps only the theme's own text and links, and is left out without them.
   const forms = ctx.outlined ? [] : [
-    has.markdown && <a href={`${name}.md`}>This page as Markdown</a>,
-    has.llms && <a href={`${root}llms.txt`}>llms.txt</a>,
-    has.model && <a href={`${root}api.json`}>api.json</a>,
+    has.markdown && <a key="markdown" href={`${name}.md`}>This page as Markdown</a>,
+    has.llms && <a key="llms" href={`${root}llms.txt`}>llms.txt</a>,
+    has.model && <a key="model" href={`${root}api.json`}>api.json</a>,
   ].filter(Boolean);
   if (ctx.outlined && !theme.footer && !(theme.links?.footer ?? []).length) return null;
   return (
-    <footer class={css.footer}>
+    <footer className={css.footer}>
       <p>
         {theme.footer && <span>{theme.footer} </span>}
-        {forms.map((link, i) => <Fragment key={i}>{i > 0 && ", "}{link}</Fragment>)}
-        {!ctx.outlined && <span data-js-only>{forms.length > 0 && ", "}<button type="button" class={css["footer-keys"]} data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></span>}
+        {forms.map((link, i) => <Fragment key={link && link.key}>{i > 0 && ", "}{link}</Fragment>)}
+        {!ctx.outlined && <span data-js-only>{forms.length > 0 && ", "}<button type="button" className={css["footer-keys"]} data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></span>}
       </p>
       {(theme.links?.footer ?? []).length > 0 && (
-        <p class={css["footer-links"]}>{theme.links!.footer!.map(link => <a key={link.url} href={hrefFor(page, link.url)}>{link.label}</a>)}</p>
+        <p className={css["footer-links"]}>{theme.links!.footer!.map(link => <a key={link.url} href={hrefFor(page, link.url)}>{link.label}</a>)}</p>
       )}
     </footer>
   );
@@ -774,14 +821,14 @@ export function Footer() {
  */
 function Icon({ name, cls }: { name: "markdown" | "done" | "chevron" | "panel" | "java" | "kotlin"; cls?: string }) {
   // Empty, so assistive technology has nothing to read in it.
-  return <i class={`${css.icon} icon-${name}${cls ? ` ${cls}` : ""}`} />;
+  return <i className={`${css.icon} icon-${name}${cls ? ` ${cls}` : ""}`} />;
 }
 
 /** The Markdown mark (Dustin Curtis's, public domain), in the text color. */
 export function MarkdownIcon() {
   if (usePage().outlined) return <Icon name="markdown" />;
   return (
-    <svg class={`${css.icon} ${css["icon-markdown"]}`} viewBox="0 0 208 128" width="19" height="12" aria-hidden="true">
+    <svg className={`${css.icon} ${css["icon-markdown"]}`} viewBox="0 0 208 128" width="19" height="12" aria-hidden="true">
       <rect x="5" y="5" width="198" height="118" rx="14" fill="none" stroke="currentColor" stroke-width="10" />
       <path fill="currentColor" d="M30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z" />
     </svg>
@@ -813,9 +860,9 @@ export function LanguageMark({ language, label }: { language: string; label?: bo
       )
       : null;
   return (
-    <span class={css.lang} data-lang={language} title={label ? undefined : name}>
-      {art && (outlined ? <Icon name={language as "java" | "kotlin"} /> : <svg class={css.icon} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">{art}</svg>)}
-      {label ? <span>{name}</span> : <span class={css["visually-hidden"]}>{name}</span>}
+    <span className={css.lang} data-lang={language} title={label ? undefined : name}>
+      {art && (outlined ? <Icon name={language as "java" | "kotlin"} /> : <svg className={css.icon} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">{art}</svg>)}
+      {label ? <span>{name}</span> : <span className={css["visually-hidden"]}>{name}</span>}
     </span>
   );
 }
@@ -844,24 +891,24 @@ export function PageActions({ name, root, canonical, title }: { name: string; ro
   const ask = markdown ? encodeURIComponent(`Read ${markdown} so that I can ask questions about ${title}.`) : undefined;
   const out = sym("utf", "external");
   return (
-    <div class={css.formats}>
-      <button type="button" class={css["formats-main"]} data-copy-markdown={`${name}.md`} data-js-only data-served-only
+    <div className={css.formats}>
+      <button type="button" className={css["formats-main"]} data-copy-markdown={`${name}.md`} data-js-only data-served-only
         aria-label="Copy this page as Markdown" title="Copy this page as Markdown">
         <MarkdownIcon />
-        {ctx.outlined ? <Icon name="done" cls="formats-done" /> : <svg class={`${css.icon} ${css["formats-done"]}`} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>}
+        {ctx.outlined ? <Icon name="done" cls="formats-done" /> : <svg className={`${css.icon} ${css["formats-done"]}`} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>}
       </button>
-      <a class={css["formats-main"]} href={`${name}.md`} data-static-only aria-label="This page as Markdown" title="This page as Markdown">
+      <a className={css["formats-main"]} href={`${name}.md`} data-static-only aria-label="This page as Markdown" title="This page as Markdown">
         <MarkdownIcon />
       </a>
-      <details class={css["formats-menu"]}>
+      <details className={css["formats-menu"]}>
         <summary aria-label={theme.footer === false ? menuLabel : "Other formats of this page"} title={menuLabel}>
-          {ctx.outlined ? <Icon name="chevron" /> : <svg class={css.icon} viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>}
+          {ctx.outlined ? <Icon name="chevron" /> : <svg className={css.icon} viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>}
         </summary>
-        <ul class={css["formats-list"]}>
+        <ul className={css["formats-list"]}>
           <li><a href={`${name}.md`}><code>{name.split("/").pop()}.md</code><small>this page as Markdown</small></a></li>
           <FormatItems root={root} has={has} />
-          {theme.footer === false && <li class={css["formats-sep"]} data-js-only><button type="button" data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></li>}
-          {ask && <li class={css["formats-sep"]}><a href={`https://claude.ai/new?q=${ask}`} rel="noopener"><span>Open in Claude</span><small>{out}</small></a></li>}
+          {theme.footer === false && <li className={css["formats-sep"]} data-js-only><button type="button" data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></li>}
+          {ask && <li className={css["formats-sep"]}><a href={`https://claude.ai/new?q=${ask}`} rel="noopener"><span>Open in Claude</span><small>{out}</small></a></li>}
           {ask && <li><a href={`https://chatgpt.com/?q=${ask}`} rel="noopener"><span>Open in ChatGPT</span><small>{out}</small></a></li>}
         </ul>
       </details>
@@ -890,12 +937,12 @@ function OtherFormats({ root, has }: { name: string; root: string; has: { llms: 
   if (!has.llms && !has.model && !keys) return null;
   const menuLabel = keys ? "Page options" : "Other formats";
   return (
-    <div class={css.formats}>
-      <details class={css["formats-menu"]}>
+    <div className={css.formats}>
+      <details className={css["formats-menu"]}>
         <summary aria-label={keys ? menuLabel : "Other formats of this page"} title={menuLabel}>{CHEVRON}</summary>
-        <ul class={css["formats-list"]}>
+        <ul className={css["formats-list"]}>
           <FormatItems root={root} has={has} />
-          {keys && <li class={has.llms || has.model ? css["formats-sep"] : undefined} data-js-only><button type="button" data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></li>}
+          {keys && <li className={has.llms || has.model ? css["formats-sep"] : undefined} data-js-only><button type="button" data-keys-open aria-keyshortcuts="?">Keyboard shortcuts</button></li>}
         </ul>
       </details>
     </div>
@@ -911,13 +958,13 @@ export function Breadcrumbs({ crumbs, heading }: { crumbs: Crumb[]; heading?: st
   const symbols = shown.every(crumb => crumb.symbol);
   const mark = (crumb: Crumb) => (crumb.symbol && !symbols ? "crumb-symbol" : undefined);
   return (
-    <nav class={symbols ? `${css.crumbs} ${css["crumbs-symbols"]}` : css.crumbs} aria-label="Breadcrumbs">
+    <nav className={symbols ? `${css.crumbs} ${css["crumbs-symbols"]}` : css.crumbs} aria-label="Breadcrumbs">
       <ol>
         {shown.map((crumb, i) => (
-          <li key={i}>
+          <li key={crumb.page ?? crumb.label}>
             {crumb.page && i < crumbs.length - 1
-              ? <a class={mark(crumb)} href={relative(page, crumb.page, ".html")}>{crumb.label}</a>
-              : <span class={mark(crumb)} aria-current={i === crumbs.length - 1 ? "page" : undefined}>{crumb.label}</span>}
+              ? <a className={mark(crumb)} href={relative(page, crumb.page, ".html")}>{crumb.label}</a>
+              : <span className={mark(crumb)} aria-current={i === crumbs.length - 1 ? "page" : undefined}>{crumb.label}</span>}
           </li>
         ))}
       </ol>
@@ -951,7 +998,7 @@ const TONE_LETTER: Record<string, string> = { class: "C", interface: "I", record
  */
 export function KindGlyph({ type, large }: { type: Type; large?: boolean }) {
   const { letter, tone } = kindGlyph(type);
-  return <i class={large ? css["glyph-large"] : undefined} data-tone={tone} data-g={TONE_LETTER[tone] === letter ? undefined : letter} />;
+  return <i className={large ? css["glyph-large"] : undefined} data-tone={tone} data-g={TONE_LETTER[tone] === letter ? undefined : letter} />;
 }
 
 export function kindGlyph(type: Type): { letter: string; tone: string } {
@@ -980,37 +1027,37 @@ export function Navigation() {
   const { site, theme, page, nav, outlined } = usePage();
   const sites = suites(theme, page);
   const build = buildPages(site.model);
-  const tree = site.packages.length > 0 || site.guides.length > 0;
+  const tree = hasTree(site);
   const split = (nav === "split" || nav === "outline") && tree;
   const outline = nav === "outline" && tree;
   return (
-    <nav class={css.sidebar} id="apidocs-nav" aria-label={build.length ? "Documentation" : site.packages.length ? "Packages and types" : "Guides"} {...persistAttr(useVariant(), "apidocs-nav")}>
+    <nav className={css.sidebar} id="apidocs-nav" aria-label={build.length ? "Documentation" : site.packages.length ? "Packages and types" : "Guides"} {...persistAttr(useVariant(), "apidocs-nav")}>
       {/* Shown only where the navigator is a drawer: there the top bar may have no room for the switcher. */}
       {sites.length > 0 && (
-        <section class={`${css["nav-section"]} ${css["nav-suites"]}`}>
-          <h2 class={css["nav-heading"]}><span>Documentation</span></h2>
-          <ul class={css["nav-list"]}>
-            {sites.map((entry, i) => (
-              <li key={i}><a class={css["nav-row"]} href={entry.href} data-suite={entry.key} aria-current={entry.current ? "true" : undefined}><span class={css["nav-label"]}>{entry.label}</span></a></li>
+        <section className={`${css["nav-section"]} ${css["nav-suites"]}`}>
+          <h2 className={css["nav-heading"]}><span>Documentation</span></h2>
+          <ul className={css["nav-list"]}>
+            {sites.map(entry => (
+              <li key={entry.key}><a className={css["nav-row"]} href={entry.href} data-suite={entry.key} aria-current={entry.current ? "true" : undefined}><span className={css["nav-label"]}>{entry.label}</span></a></li>
             ))}
           </ul>
         </section>
       )}
-      {(site.packages.length > 0 || site.guides.length > 0) && (outlined ? h("api-filter", null) : <NavFilter />)}
+      {tree && (outlined ? h("api-filter", null) : <NavFilter />)}
       {outline
         // Without the script, the way to every package and type is the overview, which lists them.
-        ? <section class={css["nav-section"]} data-nav-filterable><a class={css["nav-row"]} href={relative(page, INDEX, ".html")}>{site.packages.length ? "All packages and types" : "All guides"}</a></section>
+        ? <section className={css["nav-section"]} data-nav-filterable><a className={css["nav-row"]} href={relative(page, INDEX, ".html")}>{site.packages.length ? "All packages and types" : "All guides"}</a></section>
         : <NavTree prune={split} />}
-      {build.length > 0 && <section class={css["nav-section"]}>
-        <h2 class={css["nav-heading"]}><span>Build information</span></h2>
-        <ul class={css["nav-list"]}>{build.map(item => <li class={css["nav-item"]} key={item}>
-          <a class={css["nav-row"]} href={relative(page, item, ".html")} aria-current={page === item ? "page" : undefined}>
-            <span class={css["nav-label"]}>{BUILD_PAGES[item]}</span>
+      {build.length > 0 && <section className={css["nav-section"]}>
+        <h2 className={css["nav-heading"]}><span>Build information</span></h2>
+        <ul className={css["nav-list"]}>{build.map(item => <li className={css["nav-item"]} key={item}>
+          <a className={css["nav-row"]} href={relative(page, item, ".html")} aria-current={page === item ? "page" : undefined}>
+            <span className={css["nav-label"]}>{BUILD_PAGES[item]}</span>
           </a>
         </li>)}</ul>
       </section>}
       {/* The whole tree, shared by every page: it replaces the branches above, keeping which are open and current. */}
-      {split && <script src={`${rootOf(page)}assets/${NAV_SCRIPT}`} />}
+      {split && firstPaintScript(rootOf(page), NAV_SCRIPT)}
     </nav>
   );
 }
@@ -1066,101 +1113,118 @@ const NAV_HYDRATE =
  * current type's nested types); the other packages and the children of folded branches are left out.
  */
 export function NavTree({ shared = false, prune = false }: { shared?: boolean; prune?: boolean }) {
-  const { site, theme, page: at } = usePage();
+  const { site, page: at } = usePage();
   // The shared tree links from the root, as the overview does, and marks nothing as current.
   const page = shared ? INDEX : at;
   const here = shared ? undefined : at;
-  const current = here === undefined ? undefined : currentType(site.types, here);
-  const currentPkg = current ? site.types.get(current.id)!.pkg : site.packages.find(pkg => packagePage(pkg) === here);
-  const prefix = sharedPrefix(site.packages.map(pkg => pkg.name));
-  // The package named by the prefix, when there is one: the tree's root (dev.app, beside dev.app.spi).
-  const root = prefix ? site.packages.find(pkg => pkg.name === prefix) : undefined;
-  const chain = new Set<string>();
-  for (let t: Type | undefined = current; t; t = t.enclosing ? site.types.get(t.enclosing)?.type : undefined) chain.add(t.id);
   const guides = guideNav(site, page);
   if (shared) for (const group of guides.groups) for (const guide of group.guides) guide.current = false;
-  const indexes = navIndexes(site, page).map(entry => (shared ? { ...entry, current: false } : entry));
   const overview = relative(page, INDEX, ".html");
-  // One package needs no fold of its own: its types are the tree.
-  const single = site.packages.length === 1;
   return (
     <>
       {guides.groups.length > 0 && (
-        <section class={`${css["nav-section"]} ${css["nav-guides"]}`} data-nav-filterable>
-          <h2 class={css["nav-heading"]}>{site.packages.length > 0 ? <span>Guides</span> : <a href={overview} aria-current={here === INDEX ? "page" : undefined}>Guides</a>}</h2>
-          <ul class={`${css["nav-list"]} ${css["nav-tree"]}`}>
-            {guides.groups.map((group, i) => {
-              // A section's row leads to its first guide. When that guide is the section's own page (its index), it is
-              // not listed again under the row; any other first guide keeps its own row.
-              const [first, ...others] = group.guides;
-              const overview = !!group.title && /(^|\/)index$/.test(first!.slug);
-              const rest = overview ? others : group.guides;
-              const rows = (group.title ? rest : group.guides).map(guide => (
-                <li key={guide.id} class={css["nav-item"]}>
-                  <a class={css["nav-row"]} href={guide.href} title={guide.summary || guide.title} aria-current={guide.current ? "page" : undefined}>
-                    <span class={css.glyph} data-tone="guide" aria-hidden="true">{guideIcon(theme, guide.slug, SYMBOLS.guide.utf)}</span>
-                    <span class={css["nav-label"]}>{guide.label}</span>
-                  </a>
-                </li>
-              ));
-              if (!group.title) return rows;
-              const open = group.guides.some(guide => guide.current);
-              return (
-                <NavBranch key={i} id={`g:${group.title}`} open={open} prune={prune} label={group.title} empty={rest.length === 0}
-                  row={<a class={`${css["nav-row"]} ${css["nav-group-row"]}`} href={first!.href} title={first!.summary || group.title}
-                    aria-current={overview && first!.current ? "page" : undefined}>
-                    {theme.guideIcons && <span class={css.glyph} data-tone="guide" aria-hidden="true">{guideIcon(theme, first!.slug, SYMBOLS.guide.utf)}</span>}
-                    <span class={css["nav-label"]}>{group.title}</span></a>}>
-                  {rows}
-                </NavBranch>
-              );
-            })}
+        <section className={`${css["nav-section"]} ${css["nav-guides"]}`} data-nav-filterable>
+          <h2 className={css["nav-heading"]}>{site.packages.length > 0 ? <span>Guides</span> : <a href={overview} aria-current={here === INDEX ? "page" : undefined}>Guides</a>}</h2>
+          <ul className={`${css["nav-list"]} ${css["nav-tree"]}`}>
+            {guides.groups.map(group => <GuideBranch key={group.guides[0]!.id} group={group} prune={prune} />)}
           </ul>
         </section>
       )}
       {site.packages.length > 0 && (
-        <section class={`${css["nav-section"]} ${css["nav-packages"]}`} data-nav-filterable>
-          <h2 class={`${css["nav-heading"]} ${css["nav-module"]}`}>
-            {/* The packages below show only what follows their shared prefix (".api"), so the heading shows that prefix,
-                which they continue; without one, the module's name. A package that is the prefix itself is the tree's
-                root: the heading is that package, leading to its page, and its types are the tree's top level. Else
-                the heading leads to the module's overview. */}
-            {root
-              ? <a href={relative(page, packagePage(root), ".html")} aria-current={packagePage(root) === here ? "page" : undefined} title={root.name}>{prefix}</a>
-              : <a href={overview} aria-current={here === INDEX ? "page" : undefined} title={`${site.model.module.name}: overview`}>{prefix || site.model.module.name}</a>}
-            {indexes.length > 0 && (
-              <span class={css["nav-index"]}>
-                {indexes.map(entry => <a key={entry.page} href={entry.href} aria-current={entry.current ? "page" : undefined}>{entry.label}</a>)}
-              </span>
-            )}
-          </h2>
-          <ul class={`${css["nav-list"]} ${css["nav-tree"]}`}>
-            {/* The root's subpackages, then its types, as a folder lists folders before files. */}
-            {[...site.packages.filter(pkg => pkg !== root), ...(root ? [root] : [])].map(pkg => {
-              const tops = sortedTypes((pkg.types ?? []).filter(t => !t.enclosing));
-              const types = <NavTypes types={tops} pkg={pkg} chain={chain} page={page} here={here} prune={prune} />;
-              if (single || pkg === root) return prune && pkg !== currentPkg ? null : <li key={pkg.id} class={`${css["nav-item"]} ${css["nav-children-wrap"]}`}>{types}</li>;
-              // The page's own copy keeps only the page's package: the overview, which the heading links, lists the rest.
-              if (prune && pkg !== currentPkg) return null;
-              const rooted = !!prefix;
-              const label = pkg.name ? (rooted ? pkg.name.slice(prefix.length + 1) : pkg.name) : "(default package)";
-              return (
-                <NavBranch key={pkg.id} id={`p:${pkg.id}`} open={pkg === currentPkg} prune={prune} label={pkg.name || label} empty={tops.length === 0}
-                  row={
-                    <a class={`${css["nav-row"]} ${css["nav-package"]}`} href={relative(page, packagePage(pkg), ".html")} title={pkg.name}
-                      aria-current={packagePage(pkg) === here ? "page" : undefined} data-open={pkg === currentPkg ? "" : undefined}>
-                      <span class={css["nav-label"]}>{rooted && <span class={css["nav-dot"]} aria-hidden="true">.</span>}{label}</span>
-                      {tops.length > 0 && <span class={css["nav-count"]}>{tops.length}</span>}
-                    </a>
-                  }>
-                  {tops.length > 0 && <li class={`${css["nav-item"]} ${css["nav-children-wrap"]}`}>{types}</li>}
-                </NavBranch>
-              );
-            })}
-          </ul>
-        </section>
+        <PackageTree page={page} here={here} prune={prune} />
       )}
     </>
+  );
+}
+
+function packagePath(site: Site, here?: string) {
+  const chain = new Set<string>();
+  if (here === undefined) return { chain, currentPkg: undefined };
+  const current = currentType(site.types, here);
+  const currentPkg = current ? site.types.get(current.id)!.pkg : site.packages.find(pkg => packagePage(pkg) === here);
+  for (let t = current; t; t = t.enclosing ? site.types.get(t.enclosing)?.type : undefined) chain.add(t.id);
+  return { chain, currentPkg };
+}
+
+function PackageTree({ page, here, prune }: { page: string; here?: string; prune: boolean }) {
+  const { site } = usePage();
+  const { currentPkg, chain } = packagePath(site, here);
+  const prefix = sharedPrefix(site.packages.map(pkg => pkg.name));
+  // The package named by the prefix, when there is one: the tree's root (dev.app, beside dev.app.spi).
+  const root = prefix ? site.packages.find(pkg => pkg.name === prefix) : undefined;
+  const indexes = navIndexes(site, page);
+  const overview = relative(page, INDEX, ".html");
+  const single = site.packages.length === 1;
+  // Prune before collecting and sorting top-level types for every package on every page.
+  const packages = prune ? (currentPkg ? [currentPkg] : [])
+    : root ? [...site.packages.filter(pkg => pkg !== root), root] : site.packages;
+  return (
+    <section className={`${css["nav-section"]} ${css["nav-packages"]}`} data-nav-filterable>
+      <h2 className={`${css["nav-heading"]} ${css["nav-module"]}`}>
+        {/* The packages below show only what follows their shared prefix (".api"), so the heading shows that prefix,
+            which they continue; without one, the module's name. A package that is the prefix itself is the tree's
+            root: the heading is that package, leading to its page, and its types are the tree's top level. Else
+            the heading leads to the module's overview. */}
+        {root
+          ? <a href={relative(page, packagePage(root), ".html")} aria-current={packagePage(root) === here ? "page" : undefined} title={root.name}>{prefix}</a>
+          : <a href={overview} aria-current={here === INDEX ? "page" : undefined} title={`${site.model.module.name}: overview`}>{prefix || site.model.module.name}</a>}
+        {indexes.length > 0 && (
+          <span className={css["nav-index"]}>
+            {indexes.map(entry => <a key={entry.page} href={entry.href} aria-current={here !== undefined && entry.current ? "page" : undefined}>{entry.label}</a>)}
+          </span>
+        )}
+      </h2>
+      <ul className={`${css["nav-list"]} ${css["nav-tree"]}`}>
+        {/* The root's subpackages, then its types, as a folder lists folders before files. */}
+        {packages.map(pkg => {
+          const tops = sortedTypes((pkg.types ?? []).filter(t => !t.enclosing));
+          const types = <NavTypes types={tops} pkg={pkg} chain={chain} page={page} here={here} prune={prune} />;
+          if (single || pkg === root) return <li key={pkg.id} className={`${css["nav-item"]} ${css["nav-children-wrap"]}`}>{types}</li>;
+          const rooted = !!prefix;
+          const label = pkg.name ? (rooted ? pkg.name.slice(prefix.length + 1) : pkg.name) : "(default package)";
+          return (
+            <NavBranch key={pkg.id} id={`p:${pkg.id}`} open={pkg === currentPkg} prune={prune} label={pkg.name || label} empty={tops.length === 0}
+              row={
+                <a className={`${css["nav-row"]} ${css["nav-package"]}`} href={relative(page, packagePage(pkg), ".html")} title={pkg.name}
+                  aria-current={packagePage(pkg) === here ? "page" : undefined} data-open={pkg === currentPkg ? "" : undefined}>
+                  <span className={css["nav-label"]}>{rooted && <span className={css["nav-dot"]} aria-hidden="true">.</span>}{label}</span>
+                  {tops.length > 0 && <span className={css["nav-count"]}>{tops.length}</span>}
+                </a>
+              }>
+              {tops.length > 0 && <li className={`${css["nav-item"]} ${css["nav-children-wrap"]}`}>{types}</li>}
+            </NavBranch>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function GuideBranch({ group, prune }: { group: GuideGroup; prune: boolean }) {
+  const { theme } = usePage();
+  // A section's row leads to its first guide. When that guide is the section's own page (its index), it is
+  // not listed again under the row; any other first guide keeps its own row.
+  const [first, ...others] = group.guides;
+  const overview = !!group.title && /(^|\/)index$/.test(first!.slug);
+  const rest = overview ? others : group.guides;
+  const rows = (group.title ? rest : group.guides).map(guide => (
+    <li key={guide.id} className={css["nav-item"]}>
+      <a className={css["nav-row"]} href={guide.href} title={guide.summary || guide.title} aria-current={guide.current ? "page" : undefined}>
+        <span className={css.glyph} data-tone="guide" aria-hidden="true">{guideIcon(theme, guide.slug, SYMBOLS.guide.utf)}</span>
+        <span className={css["nav-label"]}>{guide.label}</span>
+      </a>
+    </li>
+  ));
+  if (!group.title) return <>{rows}</>;
+  const open = group.guides.some(guide => guide.current);
+  return (
+    <NavBranch id={`g:${group.title}`} open={open} prune={prune} label={group.title} empty={rest.length === 0}
+      row={<a className={`${css["nav-row"]} ${css["nav-group-row"]}`} href={first!.href} title={first!.summary || group.title}
+        aria-current={overview && first!.current ? "page" : undefined}>
+        {theme.guideIcons && <span className={css.glyph} data-tone="guide" aria-hidden="true">{guideIcon(theme, first!.slug, SYMBOLS.guide.utf)}</span>}
+        <span className={css["nav-label"]}>{group.title}</span></a>}>
+      {rows}
+    </NavBranch>
   );
 }
 
@@ -1174,19 +1238,19 @@ function NavBranch({ id, open, prune, label, row, empty: none, children }: { id:
   // A pruned branch that is folded has no children in the page: assets/nav.js brings them, with its twisty.
   const empty = none || (prune && !open);
   return (
-    <li class={`${css["nav-item"]} ${css["nav-branch"]}`} data-nav-key={id} data-folded={open ? undefined : ""} data-path={open ? "" : undefined}>
-      <div class={css["nav-branch-row"]}>
+    <li className={`${css["nav-item"]} ${css["nav-branch"]}`} data-nav-key={id} data-folded={open ? undefined : ""} data-path={open ? "" : undefined}>
+      <div className={css["nav-branch-row"]}>
         {empty
           // A pruned branch's twisty holds its place for the script, which brings the real one; without the script,
           // it goes like every other twisty.
-          ? <span class={css["nav-twisty"]} aria-hidden="true" data-js-only={none ? undefined : true} />
+          ? <span className={css["nav-twisty"]} aria-hidden="true" data-js-only={none ? undefined : true} />
           : (
-            <button type="button" class={css["nav-twisty"]} data-js-only aria-expanded={open ? "true" : "false"} aria-controls={region} aria-label={`${label}: ${open ? "fold" : "unfold"}`}>
+            <button type="button" className={css["nav-twisty"]} data-js-only aria-expanded={open ? "true" : "false"} aria-controls={region} aria-label={`${label}: ${open ? "fold" : "unfold"}`}>
             </button>
           )}
         {row}
       </div>
-      {!empty && <ul class={`${css["nav-list"]} ${css["nav-children"]}`} id={region}>{children}</ul>}
+      {!empty && <ul className={`${css["nav-list"]} ${css["nav-children"]}`} id={region}>{children}</ul>}
     </li>
   );
 }
@@ -1218,25 +1282,25 @@ function NavTypes({ types, pkg, chain, page, here, prune, depth = 0 }: { types: 
   const { site } = usePage();
   const mixed = (site.model.module.languages ?? []).length > 1;
   return (
-    <ul class={css["nav-list"]} data-depth={depth || undefined}>
+    <ul className={css["nav-list"]} data-depth={depth || undefined}>
       {types.map(type => {
         const target = typePage(pkg, type);
         const nested = sortedTypes(site.types.get(type.id)!.nested);
         const glyph = kindGlyph(type);
         const simple = type.name.split(".").pop()!;
         const row = (
-          <a class={`${css["nav-row"]} ${css["nav-type"]}`} href={relative(page, target, ".html")} title={`${type.name} (${type.kind})`}
+          <a className={`${css["nav-row"]} ${css["nav-type"]}`} href={relative(page, target, ".html")} title={`${type.name} (${type.kind})`}
             aria-current={target === here ? "page" : undefined} data-open={chain.has(type.id) ? "" : undefined}>
             <KindGlyph type={type} />
             {/* A nested type reads as a member of its enclosing type's name: ".Inner" under "Outer". */}
-            <span class={css["nav-label"]}>{depth > 0 && <span class={css["nav-dot"]} aria-hidden="true">.</span>}{simple}</span>
+            <span className={css["nav-label"]}>{depth > 0 && <span className={css["nav-dot"]} aria-hidden="true">.</span>}{simple}</span>
             {mixed && <LanguageMark language={type.language} />}
           </a>
         );
-        if (nested.length === 0) return <li key={type.id} class={css["nav-item"]}>{row}</li>;
+        if (nested.length === 0) return <li key={type.id} className={css["nav-item"]}>{row}</li>;
         return (
           <NavBranch key={type.id} id={`t:${type.id}`} open={chain.has(type.id)} prune={prune} label={type.name} row={row}>
-            <li class={`${css["nav-item"]} ${css["nav-children-wrap"]}`}><NavTypes types={nested} pkg={pkg} chain={chain} page={page} here={here} prune={prune} depth={depth + 1} /></li>
+            <li className={`${css["nav-item"]} ${css["nav-children-wrap"]}`}><NavTypes types={nested} pkg={pkg} chain={chain} page={page} here={here} prune={prune} depth={depth + 1} /></li>
           </NavBranch>
         );
       })}
