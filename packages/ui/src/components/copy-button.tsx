@@ -1,5 +1,5 @@
 import { copyButtonClasses as css } from "../lib/styles/copy-button";
-import * as React from "react";
+import { useCopy } from "../lib/use-copy";
 import { Check, Copy } from "lucide-react";
 import { cn } from "../lib/utils";
 import { useCodeMessages } from "../i18n/context";
@@ -33,36 +33,13 @@ export function CopyButton({
   ...attributes
 }: CopyButtonProps) {
   const m = useCodeMessages();
-  const [copied, setCopied] = React.useState(false);
-  const resetTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const mounted = React.useRef(false);
-  React.useEffect(() => {
-    mounted.current = true;
-    return () => { mounted.current = false; clearTimeout(resetTimer.current); };
-  }, []);
+  const { copied, copy } = useCopy(onCopyAction);
   return (
     <button
       {...attributes}
       type="button"
       aria-label={copied ? copiedLabel ?? m.codeBlock.copied : label || copyLabel || m.codeBlock.copy}
-      onClick={async event => {
-        const button = event.currentTarget;
-        onCopyAction?.("attempt", button);
-        try {
-          await navigator.clipboard.writeText(value);
-        } catch (error) {
-          if (mounted.current) setCopied(false);
-          const denied = error instanceof DOMException && error.name === "NotAllowedError";
-          onCopyAction?.(denied ? "denied" : "unavailable", button);
-          return;
-        }
-        if (mounted.current) {
-          clearTimeout(resetTimer.current);
-          setCopied(true);
-          resetTimer.current = setTimeout(() => setCopied(false), 1500);
-        }
-        onCopyAction?.("success", button);
-      }}
+      onClick={event => copy(event.currentTarget, value)}
       className={cn(
         css.base,
         css.padding,

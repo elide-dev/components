@@ -150,6 +150,36 @@ describe("from file:// with JavaScript on", () => {
     await page.context().close();
   });
 
+  test("search moves selection without replacing results, including wraparound", async () => {
+    const { page, errors } = await open("index.html");
+    const input = page.getByRole("combobox", { name: "Search the API" });
+    await input.fill("shape");
+    const rows = page.locator("#apidocs-results [role=option]");
+    await rows.first().waitFor();
+    const first = await rows.first().elementHandle();
+    await input.press("ArrowUp");
+    expect(await input.getAttribute("aria-activedescendant")).toBe(await rows.last().getAttribute("id"));
+    expect(await rows.last().getAttribute("aria-selected")).toBe("true");
+    await input.press("ArrowDown");
+    expect(await first.evaluate(row => row.isConnected && row.getAttribute("aria-selected"))).toBe("true");
+    expect(await page.locator("#apidocs-results [aria-selected=true]").count()).toBe(1);
+    await input.press("Escape");
+    expect(await input.getAttribute("aria-expanded")).toBe("false");
+    expect(errors).toEqual([]);
+    await page.context().close();
+  });
+
+  test("copying a member signature uses the full declaration from its own row", async () => {
+    const { page } = await open("com/example/geo/Shapes.html", { http: true });
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    const member = page.locator("details.member", { has: page.locator('[id="parse(java.lang.String)"]') });
+    await member.locator("summary").click();
+    await member.locator("header button[data-copy]").click();
+    await member.locator("button[data-copied]").waitFor();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await member.locator("summary code").textContent());
+    await page.context().close();
+  });
+
   test("the theme switch cycles and persists", async () => {
     const { page } = await open("com/example/geo/Shape.html");
     const button = page.locator("[data-theme-switch]");

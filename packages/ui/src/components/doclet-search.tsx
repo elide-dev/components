@@ -1,7 +1,7 @@
 import { docletSearchClasses as css } from "../lib/styles/doclet-search";
 import type { DocsCatalogSearchProps } from "@elide-dev/code-core/doclet";
 export type { DocsCatalogSearchProps } from "@elide-dev/code-core/doclet";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { search, type Entry } from "@elide-dev/code-core/doclet-search";
 
 function highlight(text: string, query: string) {
@@ -38,6 +38,11 @@ export function DocsCatalogSearch({ label, empty, placeholder, entries, shortcut
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [shortcut]);
+
+  const dismiss = useCallback(() => {
+    input.current?.blur();
+    setFocused(false);
+  }, []);
 
   function move(next: number) {
     const row = (next + items.length) % items.length;
@@ -76,17 +81,32 @@ export function DocsCatalogSearch({ label, empty, placeholder, entries, shortcut
       }} />
     {shortcut && <kbd aria-hidden>/</kbd>}
     <div ref={list} id={id} role="listbox" aria-label={label} hidden={!open}>
-      {open && items.map(([name, kind, href, owner, summary, details], i) =>
-        <a href={href} tabIndex={-1} key={href + i} id={id + "-" + i} role="option" aria-selected={active === i}
-          onPointerMove={event => { if (event.pointerType === "mouse") setCursor(i); }}
-          onMouseDown={event => { if (event.button === 0) event.preventDefault(); }}
-          onClick={() => { input.current?.blur(); setFocused(false); }}>
-          <code>{highlight(name, query)}</code><span>{kind}</span>
-          <span className={css.docContext}>{owner}{owner && summary && ": "}{summary}</span>
-          {details && i === active && <pre>{details}</pre>}
-        </a>
+      {open && items.map((entry, i) =>
+        <SearchRow key={entry[2] + i} entry={entry} id={id + "-" + i} index={i} selected={active === i}
+          query={query} onMove={setCursor} dismiss={dismiss} />
       )}
     </div>
     {open && !items.length && <div role="status">{empty}</div>}
   </search>;
 }
+
+// Keep highlighting and context formatting off the cursor movement path.
+const SearchRow = memo(function SearchRow({ entry, id, index, selected, query, onMove, dismiss }: {
+  entry: Entry;
+  id: string;
+  index: number;
+  selected: boolean;
+  query: string;
+  onMove: (index: number) => void;
+  dismiss: () => void;
+}) {
+  const [name, kind, href, owner, summary, details] = entry;
+  return <a href={href} tabIndex={-1} id={id} role="option" aria-selected={selected}
+    onPointerMove={event => { if (event.pointerType === "mouse" && !selected) onMove(index); }}
+    onMouseDown={event => { if (event.button === 0) event.preventDefault(); }}
+    onClick={dismiss}>
+    <code>{highlight(name, query)}</code><span>{kind}</span>
+    <span className={css.docContext}>{owner}{owner && summary && ": "}{summary}</span>
+    {details && selected && <pre>{details}</pre>}
+  </a>;
+});

@@ -88,44 +88,45 @@ export function copyButtons(signal?: AbortSignal) {
     name.append(button);
   }
   for (const [selector, label] of [[".sig", "Copy signature"], [".code-block", "Copy code"], ["details.member > div > header", "Copy signature"]] as const) {
+    const template = control(`<button type="button" class="${css.copy}" data-copy aria-label="${label}" title="${label}">Copy</button>`);
     for (const box of document.querySelectorAll<HTMLElement>(selector)) {
-      if (box.querySelector(":scope > .copy")) continue;
-      box.append(control(`<button type="button" class="${css.copy}" data-copy hidden aria-label="${label}" title="${label}">Copy</button>`));
+      if (!box.querySelector(":scope > .copy")) box.append(template.cloneNode(true));
     }
   }
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-    button.hidden = false;
-    button.addEventListener("click", async () => {
-      // A member's signature is its row's, whole: the parts its closed row hides are in the text.
-      const text = button.dataset.copyText ?? button.parentElement?.querySelector("pre")?.textContent
-        ?? button.closest("details")?.querySelector(":scope > summary code")?.textContent ?? "";
-      let ok = false;
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy][hidden]")) button.hidden = false;
+  // A large reference page can have hundreds of member signatures.
+  document.addEventListener("click", async event => {
+    const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-copy]") : null;
+    if (!button) return;
+    // A member's signature is its row's, whole: the parts its closed row hides are in the text.
+    const text = button.dataset.copyText ?? button.parentElement?.querySelector("pre")?.textContent
+      ?? button.closest("details")?.querySelector(":scope > summary code")?.textContent ?? "";
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
       try {
-        await navigator.clipboard.writeText(text);
-        ok = true;
+        ok = document.execCommand("copy");
       } catch {
-        const area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        try {
-          ok = document.execCommand("copy");
-        } catch {
-          ok = false;
-        }
-        area.remove();
+        ok = false;
       }
-      button.textContent = ok ? "Copied" : "Copy failed";
-      button.dataset.copied = "";
-      setTimeout(() => {
-        button.textContent = "Copy";
-        delete button.dataset.copied;
-      }, 1500);
-    }, { signal });
-  }
+      area.remove();
+    }
+    button.textContent = ok ? "Copied" : "Copy failed";
+    button.dataset.copied = "";
+    setTimeout(() => {
+      button.textContent = "Copy";
+      delete button.dataset.copied;
+    }, 1500);
+  }, { signal });
 }
 
 // ---- Search over the lazily loaded index.
@@ -193,14 +194,20 @@ export function searchBox(signal?: AbortSignal) {
   let active = 0;
   let entries: Entry[] | undefined;
 
-  const show = () => {
+  const show = (previous?: number) => {
     const open = input.value.trim().length > 0;
     list.hidden = !open;
     input.setAttribute("aria-expanded", String(open));
     if (open) {
-      list.innerHTML = results(items, active, input.value, siteRoot());
-      input.setAttribute("aria-activedescendant", items.length ? `apidocs-result-${active}` : "");
-      document.getElementById(`apidocs-result-${active}`)?.scrollIntoView({ block: "nearest" });
+      if (previous === undefined) {
+        list.innerHTML = results(items, active, input.value, siteRoot());
+      } else {
+        document.getElementById(`apidocs-result-${previous}`)?.setAttribute("aria-selected", "false");
+      }
+      const row = items.length ? document.getElementById(`apidocs-result-${active}`) : null;
+      if (previous !== undefined) row?.setAttribute("aria-selected", "true");
+      input.setAttribute("aria-activedescendant", row?.id ?? "");
+      row?.scrollIntoView({ block: "nearest" });
     }
   };
   const update = async () => {
@@ -219,8 +226,9 @@ export function searchBox(signal?: AbortSignal) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (!items.length) return;
       event.preventDefault();
+      const previous = active;
       active = (active + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;
-      show();
+      show(previous);
     } else if (event.key === "Enter") {
       const item = items[active];
       if (item) {
