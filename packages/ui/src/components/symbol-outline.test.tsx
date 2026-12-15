@@ -34,3 +34,19 @@ it("preserves a deep link and caller links without reporting a new navigation", 
   expect(screen.getByRole("link", { name: /Caller/ })).toHaveAttribute("href", find.callers![0].href);
   expect(onSelect).not.toHaveBeenCalled();
 });
+
+it("routes nested row clicks and keyboard activation to the latest selection handler", async () => {
+  const user = userEvent.setup();
+  const before = vi.fn();
+  const after = vi.fn();
+  const view = render(<SymbolOutline symbols={symbols} labels={explorer} onSelect={before} />);
+  await user.type(screen.getByRole("searchbox"), "find(int)");
+  const row = screen.getByRole("treeitem", { name: /find\(int\)/ });
+  view.rerender(<SymbolOutline symbols={symbols} labels={explorer} onSelect={after} />);
+  await user.click(within(row).getByText("find(int)"));
+  expect(row).toHaveFocus();
+  await user.keyboard("{Enter}");
+  expect(before).not.toHaveBeenCalled();
+  expect(after).toHaveBeenCalledTimes(2);
+  expect(after).toHaveBeenLastCalledWith(numeric.id);
+});

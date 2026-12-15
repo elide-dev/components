@@ -2,7 +2,7 @@ import { sourceInspectorClasses as css } from "../lib/styles/source-inspector";
 import { formatMessage } from "../i18n/format";
 import { ArrowLeft, ChevronLeft, ChevronRight, GitCommitHorizontal } from "lucide-react";
 import { cn } from "../lib/utils";
-import { useId, useLayoutEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, type ReactNode, type SyntheticEvent } from "react";
 import { useMessages } from "../i18n/context";
 import type { CodeInsights, LineRange } from "../lib/code-model";
 import { CodeBlock } from "./code-block";
@@ -56,6 +56,24 @@ function markTone(severity: SourceMark["severity"], hits: number | undefined, pa
   return hits !== undefined && hits > 0 ? css.success : css.bgMuted;
 }
 
+// Store one offset per block of lines, so a large source needs neither a
+// string per line nor a full rescan for each previous/next action.
+const blockSize = 128;
+function indexLines(code: string) {
+  const blocks = [0];
+  let count = 1;
+  for (let i = code.indexOf("\n"); i !== -1; i = code.indexOf("\n", i + 1)) {
+    if (count % blockSize === 0) blocks.push(i + 1);
+    count++;
+  }
+  function offset(line: number) {
+    let start = blocks[Math.floor(line / blockSize)];
+    for (let i = line % blockSize; i > 0; i--) start = code.indexOf("\n", start) + 1;
+    return start;
+  }
+  return { count, offset };
+}
+
 function Excerpt({ source, id, onSelect }: {
   source: SourceInspection;
   id: string;
@@ -65,14 +83,16 @@ function Excerpt({ source, id, onSelect }: {
   const { path, revision, code, lang, startLine = 1, marks, activeId, insights } = source;
   const index = marks.findIndex(mark => mark.id === activeId);
   const mark = marks[index];
-  const lines = code?.split(/\r?\n/);
-  if (!revision?.trim() || !code || !lines || !mark || !validRange(mark, startLine, lines.length)) {
+  const lines = useMemo(() => code && indexLines(code), [code]);
+  if (!revision?.trim() || !code || !lines || !mark || !validRange(mark, startLine, lines.count)) {
     return <p role="status">{m.sourceInspector.unavailable} · <bdi>{path}</bdi></p>;
   }
   const line = mark.start === mark.end ? insights?.coverage?.[mark.start] : undefined;
   const partial = line?.branches && line.branches.covered < line.branches.total;
   const first = Math.max(startLine, mark.start - 4);
-  const last = mark.end + 4;
+  const after = mark.end - startLine + 5;
+  const end = after < lines.count ? lines.offset(after) : undefined;
+  const excerpt = code.slice(lines.offset(first - startLine), end).replace(/\r\n/g, "\n");
   return (
     <>
       <div className={css.excerptLayout}>
@@ -99,7 +119,7 @@ function Excerpt({ source, id, onSelect }: {
         )}
       </div>
       <CodeBlock id={id} chrome="none" statusBar={false} filename={path} lang={lang} lineLinks lineNumbers notations={false}
-        code={lines.slice(first - startLine, last - startLine + 1).join("\n")} startLine={first}
+        code={end === undefined ? excerpt : excerpt.slice(0, -1)} startLine={first}
         insights={insights} wrap className={css.codeBlock}
         decorations={[{ line: mark, kind: mark.severity ?? "highlight", label: mark.label }]} />
     </>

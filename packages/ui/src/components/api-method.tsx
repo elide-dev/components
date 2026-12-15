@@ -4,7 +4,7 @@ import { formatMessage, isolateText } from "../i18n/format";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
 import { Hash } from "lucide-react";
-import { cn } from "../lib/utils";
+import { mergeClassName } from "../lib/utils";
 import { StatusBadge, type ApiStatus } from "./status-badge";
 
 /**
@@ -21,9 +21,9 @@ export interface ParamRowProps {
   className?: string;
 }
 
-export function ParamRow({ defaultValue, badges, name, type, description, className }: ParamRowProps) {
+export const ParamRow = React.memo(function ParamRow({ defaultValue, badges, name, type, description, className }: ParamRowProps) {
   return (
-    <div className={cn(css.paramRowLayout, className)}>
+    <div className={mergeClassName(css.paramRowLayout, className)}>
       <code dir="ltr" className={css.code}>{name}</code>
       <span dir="ltr" className={css.paramRowLabel}>{type}{defaultValue !== undefined && " = " + defaultValue}</span>{badges}
       {description ? (
@@ -33,7 +33,7 @@ export function ParamRow({ defaultValue, badges, name, type, description, classN
       ) : null}
     </div>
   );
-}
+});
 
 /** Emphasize the function-name portion of a plain-string signature (up to the first `(`). */
 function emphasizeSignature(signature: string | React.ReactNode) {
@@ -47,6 +47,8 @@ function emphasizeSignature(signature: string | React.ReactNode) {
     </>
   );
 }
+
+const anchorIcon = <Hash aria-hidden className={css.hash} />;
 
 /**
  * ApiMethod — a single method entry in a node:-compatibility reference page
@@ -66,7 +68,7 @@ export interface ApiMethodProps extends Omit<React.HTMLAttributes<HTMLDivElement
   anchorId?: string;
 }
 
-export function ApiMethod({
+export const ApiMethod = React.memo(function ApiMethod({
   signature,
   status,
   description,
@@ -81,7 +83,7 @@ export function ApiMethod({
   const m = useMessages();
   const { direction } = useLocale();
   return (
-    <div id={anchorId} className={cn(css.layout, className)} {...props}>
+    <div id={anchorId} className={mergeClassName(css.layout, className)} {...props}>
       <div className={css.layoutMb3Flex}>
         <code dir="ltr" className={css.codeFontMonoText17px}>
           {emphasizeSignature(signature)}
@@ -93,7 +95,7 @@ export function ApiMethod({
             aria-label={formatMessage(m.apiMethod.linkTo, { name: typeof signature === "string" ? (direction === "rtl" ? isolateText(signature) : signature) : m.apiMethod.thisMethod })}
             className={css.link}
           >
-            <Hash aria-hidden className={css.hash} />
+            {anchorIcon}
           </a>
         ) : null}
       </div>
@@ -114,4 +116,4 @@ export function ApiMethod({
       {example ? <div className={css.layoutMaxW640px}>{example}</div> : null}
     </div>
   );
-}
+});

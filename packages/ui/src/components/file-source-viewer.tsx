@@ -1,6 +1,6 @@
 import { fileSourceViewerClasses as css } from "../lib/styles/file-source-viewer";
 import { useMemo, useRef, useState } from "react";
-import { Explorer, type ExplorerLabels } from "../lib/explorer";
+import { Explorer, type ExplorerItem, type ExplorerLabels } from "../lib/explorer";
 import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { cn } from "../lib/utils";
 import { SourceInspector, type SourceInspection } from "./source-inspector";
@@ -45,13 +45,13 @@ interface LoadedPage extends DirectoryPage {
 
 function useDirectoryPages({ directories, loadDirectory, revision, labels }:
   Pick<FileSourceViewerProps, "directories" | "loadDirectory" | "revision" | "labels">) {
-  const [pages, setPages] = useState(new Map<string, LoadedPage>());
-  const actions = (directories ?? []).flatMap(directory => {
+  const [pages, setPages] = useState(() => new Map<string, LoadedPage>());
+  const actions = useMemo(() => (directories ?? []).flatMap(directory => {
     const page = pages.get(directory);
     if (!loadDirectory || (page && !page.pending && !page.failed && page.next === undefined)) return [];
     return [{ id: "\0" + directory, groups: directory.split("/"), action: true, disabled: page?.pending,
       label: page?.pending ? labels.loading : page?.failed ? labels.missing + " · " + labels.load : labels.load }];
-  });
+  }), [directories, loadDirectory, pages, labels.loading, labels.missing, labels.load]);
 
   async function more(directory: string) {
     if (!loadDirectory) return;
@@ -87,28 +87,38 @@ function FileOrigin({ repository, revision, selected }: { repository: string; re
   );
 }
 
+type FileFilter = "all" | "changed" | "gaps";
+
+function matchesFilter(file: RepositoryFile, filter: FileFilter) {
+  return filter === "all" || (filter === "changed" ? file.changed || file.previousPath : file.coverageGap);
+}
+
 function Snapshot({ repository, revision, files, directories, loadDirectory, loadSource, labels, className }: FileSourceViewerProps) {
   const { pages, actions, more } = useDirectoryPages({ directories, loadDirectory, revision, labels });
-  const [filter, setFilter] = useState<"all" | "changed" | "gaps">("all");
+  const [filter, setFilter] = useState<FileFilter>("all");
   const [path, setPath] = useState<string>();
   const [source, setSource] = useState<Excerpt | null>();
   const [open, setOpen] = useState(false);
   const request = useRef(0);
   const byPath = useMemo(() => {
-    const index = new Map(files.map(file => [file.path, file]));
+    const index = new Map<string, RepositoryFile>();
+    for (const file of files) index.set(file.path, file);
     for (const page of pages.values()) {
       for (const file of page.files) index.set(file.path, file);
     }
     return index;
   }, [files, pages]);
   const selected = path === undefined ? undefined : byPath.get(path);
-  const visible = useMemo(() => [...byPath.values()].filter(file => filter === "all" ||
-    (filter === "changed" ? file.changed || file.previousPath : file.coverageGap)), [byPath, filter]);
-  const items = useMemo(() => visible.map(file => {
-    const parts = file.path.split("/");
-    const label = parts.pop()!;
-    return { id: file.path, groups: parts, label };
-  }), [visible]);
+  const items = useMemo(() => {
+    const rows: ExplorerItem[] = [];
+    for (const file of byPath.values()) {
+      if (!matchesFilter(file, filter)) continue;
+      const parts = file.path.split("/");
+      const label = parts.pop()!;
+      rows.push({ id: file.path, groups: parts, label });
+    }
+    return rows.concat(actions);
+  }, [byPath, filter, actions]);
 
   async function select(id: string) {
     if (id.startsWith("\0")) return more(id.slice(1));
@@ -128,7 +138,7 @@ function Snapshot({ repository, revision, files, directories, loadDirectory, loa
   }
 
   const origin = selected && <FileOrigin repository={repository} revision={revision} selected={selected} />;
-  const included = selected && visible.includes(selected);
+  const included = selected && matchesFilter(selected, filter);
   return (
     <SourceInspector split inspection={open && source && selected ? { ...source, origin } : null}
       onSelect={activeId => setSource(current => current && { ...current, activeId })}
@@ -138,7 +148,7 @@ function Snapshot({ repository, revision, files, directories, loadDirectory, loa
           {(["all", "changed", "gaps"] as const).map(key => <button type="button" key={key}
             className={control} aria-pressed={filter === key} onClick={() => setFilter(key)}>{labels[key]}</button>)}
         </div>
-        <Explorer items={[...items, ...actions]} labels={labels} selectedId={included ? path : undefined} onSelect={select} />
+        <Explorer items={items} labels={labels} selectedId={included ? path : undefined} onSelect={select} />
         {selected && <div className={panel}>
           {!open && origin}
           {!included && <button className={control} type="button" onClick={() => setFilter("all")}>{labels.reveal}</button>}
