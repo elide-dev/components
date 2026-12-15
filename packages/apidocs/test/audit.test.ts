@@ -13,6 +13,7 @@ import { agenticAudit, fencesBalanced, robotsAllows } from "../scripts/audit/age
 import { packageRoot, renderSite, representativePages } from "../scripts/audit/build";
 import { cssAudit } from "../scripts/audit/css";
 import { type AuditServer, prefersMarkdown, serve } from "../scripts/audit/server";
+import { pool } from "../src/pool";
 
 describe("good-css rules", () => {
   const status = (css: string, rule: string) => cssAudit([{ path: "a.css", css, source: "a.css" }]).rules.find(r => r.rule === rule)!.status;
@@ -42,6 +43,17 @@ describe("good-css rules", () => {
 });
 
 describe("helpers", () => {
+  test("a failed audit stops queued work and waits for active workers", async () => {
+    const finished: string[] = [];
+    const run = pool(["missing", "active", "queued"], 2, async page => {
+      if (page === "missing") throw new Error("page not found");
+      await Bun.sleep(1);
+      finished.push(page);
+    });
+    await expect(run).rejects.toThrow("page not found");
+    expect(finished).toEqual(["active"]);
+  });
+
   test("robots.txt matching", () => {
     const robots = "User-agent: *\nDisallow: /private/\n\nUser-agent: GPTBot\nDisallow: /\n";
     expect(robotsAllows(robots, "Claude-User", "/index.html")).toBe(true);
