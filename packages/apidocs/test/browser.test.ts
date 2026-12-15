@@ -280,7 +280,15 @@ describe("from file:// with JavaScript on", () => {
     expect(await page.locator("#apidocs-nav .nav-row[tabindex='0']").count()).toBe(1);
     await page.locator("#apidocs-nav .nav-row[aria-current='page']").focus();
     expect(await focused()).toContain("Shapes");
-    await page.keyboard.press("ArrowDown");
+    const writes = await page.evaluate(() => {
+      const observer = new MutationObserver(() => {});
+      observer.observe(document.getElementById("apidocs-nav")!, { subtree: true, attributeFilter: ["tabindex"] });
+      document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+      const count = observer.takeRecords().length;
+      observer.disconnect();
+      return count;
+    });
+    expect(writes).toBe(2);
     const below = await focused();
     expect(below).not.toContain("Shapes");
     await page.keyboard.press("ArrowUp");
@@ -297,6 +305,21 @@ describe("from file:// with JavaScript on", () => {
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => !!document.activeElement?.closest("#apidocs-nav"))).toBe(false);
     expect(errors).toEqual([]);
+    await page.context().close();
+  });
+
+  test("member shortcuts skip hidden rows in both directions and respect visibility changes", async () => {
+    const { page } = await open("com/example/geo/registry/ShapeCatalog.html");
+    const rows = page.locator("details.member > summary");
+    await rows.first().focus();
+    await rows.nth(1).evaluate(row => { row.parentElement!.hidden = true; });
+    await page.keyboard.press("j");
+    expect(await rows.nth(2).evaluate(row => row === document.activeElement)).toBe(true);
+    await page.keyboard.press("k");
+    expect(await rows.first().evaluate(row => row === document.activeElement)).toBe(true);
+    await rows.nth(1).evaluate(row => { row.parentElement!.hidden = false; });
+    await page.keyboard.press("j");
+    expect(await rows.nth(1).evaluate(row => row === document.activeElement)).toBe(true);
     await page.context().close();
   });
 

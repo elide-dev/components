@@ -305,13 +305,17 @@ export function saveNavigatorScroll(signal?: AbortSignal) {
 export function filterTree(scope: Element, rawQuery: string) {
   const query = rawQuery.trim().toLowerCase();
   const visit = (item: HTMLElement, inherited: boolean): boolean => {
-    const own = item.querySelector<HTMLElement>(":scope > .nav-branch-row, :scope > .nav-row");
-    const hit = inherited || !query || (own ? (own.textContent ?? "").toLowerCase().includes(query) : false);
+    // A branch (and the grouping wrappers around nested types) owns a direct
+    // list. Walk each edge once instead of rescanning all descendants per level.
+    const own = item.firstElementChild;
+    const hit = inherited || !query || (!!own?.matches(".nav-branch-row, .nav-row") &&
+      (own.textContent ?? "").toLowerCase().includes(query));
     let below = false;
-    // The list items whose nearest enclosing item is this one: its children, through the wrapper that holds a list.
-    for (const child of item.querySelectorAll<HTMLElement>("li")) {
-      if (child.parentElement?.closest("li") !== item) continue;
-      if (visit(child, hit && !!query)) below = true;
+    const list = item.lastElementChild;
+    if (list?.tagName === "UL") {
+      for (const child of list.children) {
+        if (child instanceof HTMLElement && visit(child, hit)) below = true;
+      }
     }
     const shown = hit || below;
     item.toggleAttribute("data-filtered-out", !shown);
@@ -704,9 +708,13 @@ export const SHORTCUTS: readonly { keys: string[]; what: string }[] = [
   { keys: ["?"], what: "This list" },
 ];
 
-/** The rows a reader can reach in the navigator now: shown, not filtered out, not inside a folded branch. */
-function visibleRows(nav: Element): HTMLElement[] {
-  return [...nav.querySelectorAll<HTMLElement>(".nav-tree .nav-row, .nav-list .nav-row")].filter(row => row.offsetParent !== null || row.getClientRects().length > 0);
+// Check visibility only as far as the next reachable row. Folding, filtering
+// and the inherited-member switch can all change visibility between keys.
+function reachable(rows: readonly HTMLElement[], from: number, step: 1 | -1) {
+  for (let i = from; i >= 0 && i < rows.length; i += step) {
+    const row = rows[i]!;
+    if (row.getClientRects().length) return row;
+  }
 }
 
 /**
@@ -717,21 +725,33 @@ function visibleRows(nav: Element): HTMLElement[] {
 export function navigatorKeys(signal?: AbortSignal) {
   const nav = document.getElementById("apidocs-nav");
   if (!nav) return;
-  const tree = (): HTMLElement[] => [...nav.querySelectorAll<HTMLElement>(".nav-row")];
-  for (const twisty of nav.querySelectorAll<HTMLElement>("button.nav-twisty")) twisty.tabIndex = -1;
+  let rows: HTMLElement[] = [];
   let active: HTMLElement | undefined;
-  const settle = (row?: HTMLElement) => {
-    const shown = visibleRows(nav);
-    const next = row && shown.includes(row) ? row
-      : active && shown.includes(active) ? active
-      : shown.find(r => r.hasAttribute("aria-current")) ?? shown[0];
-    for (const r of tree()) r.tabIndex = r === next ? 0 : -1;
-    active = next;
+  const activate = (row?: HTMLElement) => {
+    if (active === row) return;
+    if (active) active.tabIndex = -1;
+    active = row;
+    if (active) active.tabIndex = 0;
   };
-  settle();
-  // Folding and filtering change which rows are shown; the stop moves to one that is.
-  const observer = new MutationObserver(() => settle());
-  observer.observe(nav, { subtree: true, attributes: true, attributeFilter: ["data-folded", "data-filtered-out", "data-filter-open", "hidden"] });
+  const settle = () => {
+    if (active?.getClientRects().length) return;
+    const current = rows.find(row => row.hasAttribute("aria-current") && row.getClientRects().length);
+    activate(current ?? reachable(rows, 0, 1));
+  };
+  const refresh = () => {
+    rows = [...nav.querySelectorAll<HTMLElement>(".nav-list .nav-row, .nav-tree .nav-row")];
+    if (active && !rows.includes(active)) active = undefined;
+    for (const row of nav.querySelectorAll<HTMLElement>(".nav-row, button.nav-twisty")) {
+      if (row !== active && row.tabIndex !== -1) row.tabIndex = -1;
+    }
+    settle();
+  };
+  refresh();
+  const observer = new MutationObserver(records => {
+    if (records.some(record => record.type === "childList")) refresh();
+    else settle();
+  });
+  observer.observe(nav, { subtree: true, childList: true, attributeFilter: ["data-folded", "data-filtered-out", "data-filter-open", "hidden"] });
   signal?.addEventListener("abort", () => observer.disconnect());
   const branchOf = (row: HTMLElement) => {
     const branch = row.closest<HTMLElement>(".nav-branch");
@@ -739,32 +759,31 @@ export function navigatorKeys(signal?: AbortSignal) {
   };
   const go = (row: HTMLElement | undefined) => {
     if (!row) return;
-    settle(row);
     row.focus();
   };
   nav.addEventListener("focusin", event => {
     const row = (event.target as HTMLElement).closest?.<HTMLElement>(".nav-row");
-    if (row) settle(row);
+    if (row && rows.includes(row)) activate(row);
   }, { signal });
   nav.addEventListener("keydown", event => {
     const row = (event.target as HTMLElement).closest?.<HTMLElement>(".nav-row");
     if (!row || event.altKey || event.ctrlKey || event.metaKey) return;
-    const shown = visibleRows(nav);
-    const at = shown.indexOf(row);
+    const at = rows.indexOf(row);
+    if (at < 0) return;
     const branch = branchOf(row);
     const folded = branch?.hasAttribute("data-folded") && !branch.hasAttribute("data-filter-open");
-    const rtl = getComputedStyle(nav).direction === "rtl";
+    const rtl = (event.key === "ArrowLeft" || event.key === "ArrowRight") && getComputedStyle(nav).direction === "rtl";
     const key = rtl && event.key === "ArrowRight" ? "ArrowLeft" : rtl && event.key === "ArrowLeft" ? "ArrowRight" : event.key;
     switch (key) {
-      case "ArrowDown": go(shown[at + 1]); break;
-      case "ArrowUp": go(shown[at - 1]); break;
-      case "Home": go(shown[0]); break;
-      case "End": go(shown[shown.length - 1]); break;
+      case "ArrowDown": go(reachable(rows, at + 1, 1)); break;
+      case "ArrowUp": go(reachable(rows, at - 1, -1)); break;
+      case "Home": go(reachable(rows, 0, 1)); break;
+      case "End": go(reachable(rows, rows.length - 1, -1)); break;
       case "ArrowRight":
         if (branch && folded) {
           setFolded(branch, false);
           syncFoldAll(nav);
-        } else if (branch) go(shown[at + 1]);
+        } else if (branch) go(reachable(rows, at + 1, 1));
         else return;
         break;
       case "ArrowLeft": {
@@ -822,19 +841,27 @@ export function openShortcuts() {
 }
 
 /** The next or previous member: the one after (or before) the focused member, or the first below the top bar. */
-function memberStep(dir: 1 | -1) {
-  // The rows shown: inherited ones are hidden while the page shows declared members only.
-  const rows = [...document.querySelectorAll<HTMLElement>(".members > .member > :is(.member-row, summary)")].filter(r => r.getClientRects().length > 0);
-  if (!rows.length) return;
-  const focused = rows.findIndex(r => r === document.activeElement);
-  let at: number;
-  if (focused >= 0) at = focused + dir;
-  else {
+function memberStep(rows: readonly HTMLElement[], dir: 1 | -1) {
+  const focused = document.activeElement;
+  const at = focused instanceof HTMLElement ? rows.indexOf(focused) : -1;
+  let row: HTMLElement | undefined;
+  if (at >= 0) {
+    row = reachable(rows, at + dir, dir) ?? rows[at];
+  } else {
     const top = document.querySelector<HTMLElement>(".topbar")?.offsetHeight ?? 0;
-    const below = rows.findIndex(r => r.getBoundingClientRect().top > top + 1);
-    at = below < 0 ? (dir > 0 ? rows.length : rows.length - 1) : dir > 0 ? below : below - 1;
+    // First use starts at the viewport. Skip hidden inherited declarations.
+    let previous: HTMLElement | undefined;
+    for (const candidate of rows) {
+      const box = candidate.getClientRects()[0];
+      if (!box) continue;
+      if (box.top > top + 1) {
+        row = dir === 1 ? candidate : previous ?? candidate;
+        break;
+      }
+      previous = candidate;
+    }
+    row ??= previous;
   }
-  const row = rows[Math.max(0, Math.min(rows.length - 1, at))];
   row?.focus();
   row?.scrollIntoView({ block: "nearest" });
 }
@@ -855,14 +882,17 @@ function up() {
 
 export function shortcuts(signal?: AbortSignal) {
   navigatorKeys(signal);
+  // Static for the lifetime of this page. Astro installs new handlers on swap.
+  let members: HTMLElement[] | undefined;
   document.addEventListener("click", event => {
     if ((event.target as HTMLElement).closest?.("[data-keys-open]")) openShortcuts();
   }, { signal });
   document.addEventListener("keydown", event => {
     if (isShortcut(event, "?")) openShortcuts();
-    else if (isShortcut(event, "j")) memberStep(1);
-    else if (isShortcut(event, "k")) memberStep(-1);
-    else if (isShortcut(event, "n")) pageStep(1);
+    else if (isShortcut(event, "j") || isShortcut(event, "k")) {
+      members ??= [...document.querySelectorAll<HTMLElement>(".members > .member > :is(.member-row, summary)")];
+      memberStep(members, event.key === "j" ? 1 : -1);
+    } else if (isShortcut(event, "n")) pageStep(1);
     else if (isShortcut(event, "p")) pageStep(-1);
     else if (isShortcut(event, "u")) up();
     else return;

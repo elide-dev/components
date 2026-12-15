@@ -111,6 +111,26 @@ describe("search", () => {
 });
 
 describe("client router", () => {
+  test("bare type previews survive reusing the same index across page swaps", async () => {
+    const { page, errors, documents } = await open(TYPE);
+    try {
+      const preview = async () => {
+        const type = page.locator("summary code a:not([href])").filter({ hasText: /^Circle$/ }).first();
+        await type.hover();
+        await page.locator("#apidocs-card:popover-open").waitFor({ timeout: 5000 });
+        expect(await type.getAttribute("aria-describedby")).toBe("apidocs-card");
+        await page.keyboard.press("Escape");
+      };
+      await preview();
+      await follow(page, `.sidebar a[href="${OTHER}"]`);
+      await preview();
+      expect(documents).toEqual([]);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.context().close();
+    }
+  });
+
   test("links, back and forward swap pages without a document load", async () => {
     const { page, errors, documents } = await open(TYPE);
     await page.evaluate(() => ((window as unknown as { marker: number }).marker = 1));

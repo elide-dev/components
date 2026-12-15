@@ -26,21 +26,32 @@ function key(url: URL, root: URL): string | undefined {
   }
 }
 
-/** Types by name, for a type in a member's row (an <a> with no href): only a name one type has. */
-const byName = new Map<string, Entry | null>();
+// Astro reuses the same entry array between pages of one site. Keep both
+// lookups scoped to that array, including the ambiguity marker for duplicates.
+interface CardIndex {
+  /** A bare type in a member row must resolve to exactly one declaration. */
+  byName: Map<string, Entry | null>;
+  byPath: Map<string, Entry>;
+}
+const indexes = new WeakMap<Entry[], CardIndex>();
 const NOT_TYPES = new Set(["package", "guide", "section", ...Object.keys({ method: 0, function: 0, field: 0, property: 0, constructor: 0, enumConstant: 0, annotationElement: 0 })]);
 
-function indexByPath(entries: Entry[]): Map<string, Entry> {
-  const map = new Map<string, Entry>();
+function cardIndex(entries: Entry[]): CardIndex {
+  const previous = indexes.get(entries);
+  if (previous) return previous;
+  const byName = new Map<string, Entry | null>();
+  const byPath = new Map<string, Entry>();
   for (const entry of entries) {
     if (!NOT_TYPES.has(entry[1]) && !entry[2].includes("#")) byName.set(entry[0], byName.has(entry[0]) ? null : entry);
     try {
-      map.set(decodeURIComponent(entry[2]), entry);
+      byPath.set(decodeURIComponent(entry[2]), entry);
     } catch {
-      map.set(entry[2], entry);
+      byPath.set(entry[2], entry);
     }
   }
-  return map;
+  const index = { byName, byPath };
+  indexes.set(entries, index);
+  return index;
 }
 
 /** The words for an index entry's kind, as a card's first line says them. */
@@ -76,9 +87,9 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
   if (!content) return;
   const base = new URL(root, location.href);
   const here = key(new URL(location.href.split("#")[0]!), base);
-  let index: Map<string, Entry> | undefined;
+  let index: CardIndex | undefined;
   let loading: Promise<void> | undefined;
-  const ensure = () => (loading ??= load().then(entries => void (index = indexByPath(entries))).catch(() => void (index = new Map())));
+  const ensure = () => (loading ??= load().then(entries => void (index = cardIndex(entries))).catch(() => undefined));
 
   const anchored = CSS.supports?.("anchor-name", ANCHOR) ?? false;
   const card = document.createElement("div");
@@ -101,7 +112,6 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
   const details = card.appendChild(document.createElement("p"));
   details.className = "card-details";
   document.body.append(card);
-  signal?.addEventListener("abort", () => card.remove());
 
   let current: HTMLElement | undefined;
   let pending: HTMLElement | undefined;
@@ -114,12 +124,12 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
   const entryFor = (link: HTMLElement): Entry | undefined => {
     if (!index) return undefined;
     // A type in a member's row names no target: it is found by its name.
-    if (!link.hasAttribute("href") && !link.dataset.cardHref) return byName.get(link.textContent ?? "") ?? undefined;
+    if (!link.hasAttribute("href") && !link.dataset.cardHref) return index.byName.get(link.textContent ?? "") ?? undefined;
     const at = key(target(link), base);
     if (!at || at === here) return undefined;
     // The static site's index names pages with .html and an Astro site's without; a data-card-href keeps the
     // static form either way, since the Astro rewrite reaches only real links.
-    return index.get(at) ?? index.get(at.replace(/\.html(?=#|$)/, "")) ?? index.get(at.replace(/(?=#|$)/, ".html"));
+    return index.byPath.get(at) ?? index.byPath.get(at.replace(/\.html(?=#|$)/, "")) ?? index.byPath.get(at.replace(/(?=#|$)/, ".html"));
   };
   const hide = () => {
     pending = undefined;
@@ -130,6 +140,11 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
     current = undefined;
     if (card.matches(":popover-open")) card.hidePopover();
   };
+  signal?.addEventListener("abort", () => {
+    clearTimeout(hideTimer);
+    hide();
+    card.remove();
+  });
   const show = (link: HTMLElement) => {
     const entry = entryFor(link);
     if (!entry) return;
@@ -190,6 +205,7 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
     const go = (url: string) => (event.metaKey || event.ctrlKey ? window.open(url, "_blank", "noopener") : location.assign(url));
     if (type.dataset.href) return go(type.dataset.href);
     void ensure().then(() => {
+      if (signal?.aborted) return;
       const entry = entryFor(type);
       if (entry) go(new URL(entry[2], base).href);
     });
