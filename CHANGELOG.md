@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/elide-dev/components/compare/v0.5.0...v0.6.0) (2026-12-15)
+
+
+### Features
+
+* extend typed CSS across components and workspace renderers ([31eaca2](https://github.com/elide-dev/components/commit/31eaca2349403fb73250c02e76670e1ecc9783d8))
+* **ui:** compile typed CSS symbols for documentation navigation ([#175](https://github.com/elide-dev/components/issues/175)) ([e447f45](https://github.com/elide-dev/components/commit/e447f45036ae0f8f719f9a3c95a88fa827f5e01d))
+
+
+### Performance Improvements
+
+* **ui:** let browsers index each typed class selector directly ([57a3c04](https://github.com/elide-dev/components/commit/57a3c0479a136e77e694c6eb9ee07c053c2cc995))
+
 ## [0.5.0](https://github.com/elide-dev/components/compare/v0.4.0...v0.5.0) (2026-12-14)
 
 
