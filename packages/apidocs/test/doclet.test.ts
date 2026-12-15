@@ -51,12 +51,22 @@ test("catalog combines local search with sibling modules and compares versions",
       mkdirSync(join(dest, ".."), { recursive: true });
       writeFileSync(dest, text);
     }
+    for (const asset of ["apidocs.css", "favicon.svg", "logo-light.svg", "logo-dark.svg"]) {
+      writeFileSync(join(root, "site/assets", asset), "");
+    }
     const manifest = join(root, "catalog.json");
     writeFileSync(manifest, JSON.stringify({ latest: "v2", versions: [
       { id: "v2", modules: { core: "site", sdk: "site" } }, { id: "v1", modules: { core: "site" } },
     ] }));
     execFileSync(process.execPath, ["dist/catalog.mjs", "build", manifest, join(root, "out")]);
     const read = (file: string) => readFileSync(join(root, "out/latest", file), "utf8");
+    for (const [file, prefix] of [["../index.html", "latest/"], ["index.html", ""], ["changes/v1.html", "../"]] as const) {
+      const html = read(file);
+      expect(html).toContain(`href="${prefix}api/core/assets/apidocs.css"`);
+      expect(html).toContain(`href="${prefix}api/core/assets/favicon.svg"`);
+      expect(html).toContain(`src="${prefix}api/core/assets/logo-dark.svg"`);
+      expect(html).toContain(`href="${prefix}api/core/assets/theme.css"`);
+    }
     expect(read("changes/v1.html")).toContain("Added module sdk");
     expect(read("api/core/index.html")).toContain("Versions and modules");
     expect(read("api/core/assets/search-index.js")).toContain("../sdk/");
