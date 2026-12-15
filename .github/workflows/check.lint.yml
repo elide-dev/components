@@ -26,6 +26,8 @@ jobs:
         run: bun run proto:check
         env:
           BUF_BASELINE: ${{ vars.BUF_BASELINE }}
+      - name: Require strict TypeScript coverage across workspaces
+        run: node scripts/check-strictness.mjs
       - name: Check typed styles
         run: bun run styles:check
       - name: Verify portable coverage behavior

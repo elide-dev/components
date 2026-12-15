@@ -26,8 +26,10 @@ it("preserves the window and selection and never infers log correlation from ove
 });
 
 it("distinguishes instant events from open spans even with unsorted input", () => {
+  const unfinished = { ...request.spans[2]! };
+  delete unfinished.durationMs;
   render(<TraceWaterfall {...request} spans={[
-    request.spans[3], { ...request.spans[2], durationMs: undefined },
+    request.spans[3]!, unfinished,
   ]} />);
   expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Unfinished");
   expect(screen.getAllByRole("listitem")[1]).toHaveTextContent("Duration 0 ms");

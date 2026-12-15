@@ -39,13 +39,13 @@ it("ignores late responses, rejects mismatched revisions and skips binary fetche
   const pending = Promise.withResolvers<RepositoryFile["source"]>();
   const loadSource = vi.fn(async (path: string) => {
     if (path === "first.ts") return await pending.promise ?? null;
-    if (path === "other.ts") return { ...files.files[0].source!, path, revision: "old" };
+    if (path === "other.ts") return { ...files.files[0]!.source!, path, revision: "old" };
     return null;
   });
   render(<FileSourceViewer {...files} files={[{ path: "first.ts" }, { path: "gone.ts" }, { path: "other.ts" }, { path: "file.jar", binary: true }]} loadSource={loadSource} />);
   await user.click(screen.getByText("first.ts"));
   await user.click(screen.getByText("gone.ts"));
-  await act(async () => pending.resolve({ ...files.files[0].source!, path: "first.ts" }));
+  await act(async () => pending.resolve({ ...files.files[0]!.source!, path: "first.ts" }));
   expect(screen.getByRole("status")).toHaveTextContent("Source unavailable");
   await user.click(screen.getByText("other.ts"));
   expect(screen.getByRole("status")).toHaveTextContent("Source unavailable");

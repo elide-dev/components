@@ -23,7 +23,7 @@ async function font(id: string, family: string) {
   return `@font-face{font-family:"${family} Variable";font-weight:100 900;src:url(data:font/woff2;base64,${bytes.toString('base64')})}`;
 }
 
-export function SocialCard({ card, code }: { card: Card; code?: HighlightedCode }) {
+export function SocialCard({ card, code }: { card: Card; code?: HighlightedCode | undefined }) {
   const preview = code?.lines.slice(0, 3).map((line, index) => ({
     number: line.number ?? index + 1,
     tokens: line.tokens,

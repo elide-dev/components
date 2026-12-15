@@ -10,6 +10,6 @@ export function invalidPeriod(periods: readonly { first: string; last: string; a
   return periods.findIndex(({ first, last, asOf }, i) => {
     const length = (calendarDay(last) - calendarDay(first)) / dayMs + 1;
     return !Number.isInteger(length) || length < 1 || length > 366 ||
-      !Number.isFinite(new Date(asOf).getTime()) || (i > 0 && first <= periods[i - 1].last);
+      !Number.isFinite(new Date(asOf).getTime()) || (i > 0 && first <= periods[i - 1]!.last);
   });
 }

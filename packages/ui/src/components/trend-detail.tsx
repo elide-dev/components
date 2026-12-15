@@ -16,7 +16,7 @@ export interface TrendSample {
   /** UTC timestamp in Unix milliseconds. */
   at: number;
   value: number | null;
-  href?: string;
+  href?: string | undefined;
   /** Freshness at the host's chosen observation time. */
   stale?: boolean;
 }
@@ -28,7 +28,7 @@ export interface TrendDetailProps {
   unit: string;
   /** Ordered runs with equal spacing by run. Preserve missing slots with a null value. */
   samples: readonly TrendSample[];
-  reference?: number;
+  reference?: number | undefined;
   labels: Record<"run" | "time" | "missing" | "empty" | "stale" | "reference" | "open" | "history", string>;
   defaultExpanded?: boolean;
   /** Synchronize inspection across charts without activating the run link. */
@@ -65,7 +65,8 @@ export function TrendDetail({
   const found = samples.findIndex(sample => sample.id === (selectedId ?? cursor));
   const index = found < 0 ? samples.length - 1 : found;
   const active = samples[index];
-  function select(id: string) {
+  function select(id: string | undefined) {
+    if (id === undefined) return;
     if (selectedId === undefined) setCursor(id);
     onSelect?.(id);
   }
@@ -98,7 +99,7 @@ export function TrendDetail({
       }}>
       <summary ref={summary} className={css.summary}>
         <span className={css.labelMinW0Grow}>{label}</span>
-        {latest && <span className={css.collapsedValue}>{reading(selectedId === undefined ? latest : active)}</span>}
+        {latest && <span className={css.collapsedValue}>{reading(selectedId === undefined ? latest : active ?? latest)}</span>}
         <Sparkline values={values} label={description} reference={reference}
           className={css.sparkline} />
         {measured(reference) && <span className={css.labelHiddenItemsCenter}>
@@ -144,14 +145,14 @@ export function TrendDetail({
                   style={{ left: `${x(i)}%`, width: `${Math.min(4, 75 / samples.length)}%` }} />
               ))}
               <div className={css.layoutAbsoluteInsetX0}>
-                <bdi className={css.truncate}>{samples[0].label}</bdi>
+                <bdi className={css.truncate}>{samples[0]!.label}</bdi>
                 {samples.length > 1 && <bdi className={css.truncate}>{latest?.label}</bdi>}
               </div>
             </div>
             <input type="range" min={0} max={samples.length - 1} value={index}
               aria-label={label} aria-valuetext={[active.label, timestamp(active), value(active.value), active.stale && labels.stale].filter(Boolean).join(" · ")}
               className={css.input}
-              onChange={event => select(samples[event.currentTarget.valueAsNumber].id)}
+              onChange={event => select(samples[event.currentTarget.valueAsNumber]?.id)}
               onKeyDown={event => {
                 if (event.key === "Enter" && runLink.current) {
                   event.preventDefault();
@@ -167,7 +168,7 @@ export function TrendDetail({
                   default: return;
                 }
                 event.preventDefault();
-                select(samples[Math.max(0, Math.min(next, samples.length - 1))].id);
+                select(samples[Math.max(0, Math.min(next, samples.length - 1))]?.id);
               }} />
           </div>
           {actions && <div className={css.layoutPx4Pb3}>{actions(active)}</div>}

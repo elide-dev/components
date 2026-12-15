@@ -1,7 +1,7 @@
 /** Portable Doclet inputs shared by the UI and custom elements. */
-export interface AnnotationBadgeProps { label: string; origin?: string; color?: string }
+export interface AnnotationBadgeProps { label: string; origin?: string | undefined; color?: string }
 
-export interface NullnessBadgeProps { nullness: string; source?: string }
+export interface NullnessBadgeProps { nullness: string; source?: string | undefined }
 
 export interface SignatureToken { kind: string; text: string; href?: string; hiddenInSummary?: boolean }
 
@@ -12,15 +12,15 @@ export interface ApiMemberProps {
   tokens: readonly SignatureToken[];
   description?: string;
   annotations: readonly AnnotationBadgeProps[];
-  facts: readonly { label: string; value: string; name?: string; nullness?: string; source?: string }[];
+  facts: readonly { label: string; value: string; name?: string; nullness?: string; source?: string | undefined }[];
   notes?: readonly { title: string; text: string; kind?: string }[];
   source?: CatalogLink;
   defaultOpen?: boolean;
 }
 
 export type JvmModuleDescriptorProps = {
-  name: string; version?: string; release?: number; open?: boolean; mainClass?: string;
-} & Partial<Record<"requires" | "exports" | "opens" | "uses" | "provides", readonly string[]>>;
+  name: string; version?: string | undefined; release?: number | undefined; open?: boolean | undefined; mainClass?: string | undefined;
+} & Partial<Record<"requires" | "exports" | "opens" | "uses" | "provides", readonly string[] | undefined>>;
 
 export interface JvmArtifactDetailsProps {
   name: string; format: string; modules: readonly JvmModuleDescriptorProps[];
@@ -41,9 +41,9 @@ export interface BuildReportPreviewProps {
   src: string;
   previewLabel: string;
   openLabel: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   /** Entries with a percentage form the segments of a single breakdown. */
-  metrics?: readonly { label: string; value: string; percentage?: number }[];
+  metrics?: readonly { label: string; value: string; percentage?: number }[] | undefined;
 }
 
 export interface BuildAttachmentsProps {
@@ -75,6 +75,6 @@ const kinds: Record<string, [string, string]> = {
 };
 export function kindGlyph(kind: string) {
   const key = kind.toLowerCase().split(" ").pop()!;
-  const [glyph, tone] = Object.hasOwn(kinds, key) ? kinds[key] : [kind.slice(0, 1).toUpperCase(), "primary"];
+  const [glyph, tone] = Object.hasOwn(kinds, key) ? kinds[key]! : [kind.slice(0, 1).toUpperCase(), "primary"];
   return { key, glyph, tone };
 }

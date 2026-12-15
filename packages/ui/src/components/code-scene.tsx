@@ -39,7 +39,7 @@ function usePauseOnBreakpoint(playback: Playback, scene: Scene, cues: readonly n
       for (let step = previous + 1; step <= index; step++) {
         if (!scene.steps[step]?.actions.some((action) => action.type === "breakpoint" && action.state === "hit")) continue;
         playback.pause();
-        playback.seek(cues[step]);
+        playback.seek(cues[step]!);
         break;
       }
     });

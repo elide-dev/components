@@ -50,7 +50,7 @@ export interface UrlContext {
   /** The site's base path, ending with a slash: "/api/komodo/main/". */
   base: string;
   /** The site's absolute URL (theme.baseUrl when the page was rendered), ending with a slash. */
-  baseUrl?: string;
+  baseUrl?: string | undefined;
 }
 
 /** A backslash, or a control character (which browsers strip from URLs, joining what was around it). */

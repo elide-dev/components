@@ -45,9 +45,9 @@ function usePageTheme(choice: unknown, inline = false) {
 
 const withTheme: Decorator = (Story, context) => {
   const inline = context.viewMode === "docs";
-  const theme = usePageTheme(context.globals.theme, inline);
+  const theme = usePageTheme(context.globals["theme"], inline);
   // Isolation fixtures exercise actual body inheritance, including the addon’s CSS.
-  if (context.parameters.inheritHost) return <Story />;
+  if (context.parameters["inheritHost"]) return <Story />;
   return (
     <div
       className={inline && theme === "dark" ? "dark" : undefined}
@@ -55,7 +55,7 @@ const withTheme: Decorator = (Story, context) => {
         background: "var(--background)",
         color: "var(--foreground)",
         fontFamily: "var(--eld-font-sans)",
-        textAlign: inline && context.parameters.layout === "centered" ? "center" : undefined,
+        textAlign: inline && context.parameters["layout"] === "centered" ? "center" : undefined,
         minHeight: inline ? undefined : "100vh",
         padding: 32,
       }}
@@ -74,7 +74,7 @@ function ThemedDocs({ context, ...props }: React.ComponentProps<typeof SourceDoc
       context.channel.on(GLOBALS_UPDATED, listener);
       return () => context.channel.off(GLOBALS_UPDATED, listener);
     },
-    () => context.getStoryContext(context.storyById()).globals.theme,
+    () => context.getStoryContext(context.storyById())["globals"].theme,
   );
   const theme = usePageTheme(choice);
   return <SourceDocs {...props} context={context} theme={elideTheme(theme === "dark")} />;

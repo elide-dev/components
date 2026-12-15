@@ -41,7 +41,7 @@ export function ThemeProvider({
   React.useEffect(() => {
     const root = island?.surface ?? document.documentElement;
     root.classList.toggle("dark", theme === "dark");
-    root.dataset.theme = theme;
+    root.dataset["theme"] = theme;
     if (island) root.style.colorScheme = theme;
     else localStorage.setItem(storageKey, theme);
   }, [theme, storageKey, island]);

@@ -234,7 +234,7 @@ function importOptional(...parts: string[]): Promise<unknown> {
 interface CompilerApi {
   module: unknown;
   /** Directory containing the compiler's `lib.*.d.ts` files. */
-  libDirectory?: string;
+  libDirectory?: string | undefined;
 }
 
 /**
@@ -286,7 +286,7 @@ export interface HighlightOptions {
 export interface HighlightedCode {
   /** Source with notation comments and Twoslash markup removed. */
   code: string;
-  lang?: string;
+  lang?: string | undefined;
   lines: CodeLine[];
   decorations: LineDecoration[];
   inline: InlineDecoration[];
@@ -313,7 +313,7 @@ export async function highlightCode(code: string, lang?: string, options: Highli
     const { typescript, tsLibDirectory, ...twoslashOptions } = options.twoslash === true ? ({} as TwoslashOptions) : options.twoslash;
     // `twoslash/core` takes the compiler as an argument instead of importing `typescript` itself.
     const { createTwoslasher } = (await importOptional("two", "slash/core")) as {
-      createTwoslasher: (options: { tsModule: unknown; tsLibDirectory?: string; vfsRoot: string }) => (code: string, extension: string, options?: object) => { code: string; nodes: TwoslashNode[] };
+      createTwoslasher: (options: { tsModule: unknown; tsLibDirectory?: string | undefined; vfsRoot: string }) => (code: string, extension: string, options?: object) => { code: string; nodes: TwoslashNode[] };
     };
     const extension = lang === "tsx" ? "tsx" : lang === "js" || lang === "javascript" ? "js" : "ts";
     const compiler = await compilerApi(typescript, tsLibDirectory);

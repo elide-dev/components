@@ -23,9 +23,9 @@ export interface CastMarker {
 }
 
 export interface CastTheme {
-  foreground?: string;
-  background?: string;
-  palette?: string[];
+  foreground?: string | undefined;
+  background?: string | undefined;
+  palette?: string[] | undefined;
 }
 
 export interface Cast {
@@ -34,9 +34,9 @@ export interface Cast {
   rows: number;
   /** Time of the last event, in seconds. */
   duration: number;
-  idleTimeLimit?: number;
-  title?: string;
-  theme?: CastTheme;
+  idleTimeLimit?: number | undefined;
+  title?: string | undefined;
+  theme?: CastTheme | undefined;
   events: CastEvent[];
   markers: CastMarker[];
 }
@@ -61,15 +61,15 @@ function str(value: unknown): string | undefined {
 function parseTheme(raw: unknown): CastTheme | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const theme = raw as Record<string, unknown>;
-  const palette = str(theme.palette)?.split(":");
-  return { foreground: str(theme.fg), background: str(theme.bg), palette };
+  const palette = str(theme["palette"])?.split(":");
+  return { foreground: str(theme["fg"]), background: str(theme["bg"]), palette };
 }
 
 function finish(header: Omit<Cast, "duration" | "markers">): Cast {
   const markers = header.events
     .filter((event) => event.kind === "m")
     .map((event) => ({ time: event.time, label: event.data }));
-  const duration = header.events.length ? header.events[header.events.length - 1].time : 0;
+  const duration = header.events.length ? header.events[header.events.length - 1]!.time : 0;
   return { ...header, duration, markers };
 }
 
@@ -103,29 +103,29 @@ export function parseAsciicast(input: string | object): Cast {
   // v1 is a single JSON document; v2/v3 are newline-delimited JSON.
   try {
     const whole = JSON.parse(text) as Header;
-    if (whole && typeof whole === "object" && whole.version === 1) return parseV1(whole);
+    if (whole && typeof whole === "object" && whole["version"] === 1) return parseV1(whole);
   } catch {
     // newline-delimited: fall through
   }
   const [header, ...rows] = parseLines(text) as [Header, ...unknown[]];
   if (!header || typeof header !== "object") throw new AsciicastError("Missing asciicast header");
-  if (header.version === 2) {
+  if (header["version"] === 2) {
     const events = rows
       .map((row) => toEvent(row, Array.isArray(row) ? Number(row[0]) : NaN))
       .filter((event): event is CastEvent => !!event && Number.isFinite(event.time));
     events.sort((a, b) => a.time - b.time);
     return finish({
       version: 2,
-      cols: num(header.width) ?? 80,
-      rows: num(header.height) ?? 24,
-      idleTimeLimit: num(header.idle_time_limit),
-      title: str(header.title),
-      theme: parseTheme(header.theme),
+      cols: num(header["width"]) ?? 80,
+      rows: num(header["height"]) ?? 24,
+      idleTimeLimit: num(header["idle_time_limit"]),
+      title: str(header["title"]),
+      theme: parseTheme(header["theme"]),
       events,
     });
   }
-  if (header.version === 3) {
-    const term = (header.term ?? {}) as Header;
+  if (header["version"] === 3) {
+    const term = (header["term"] ?? {}) as Header;
     let time = 0;
     const events: CastEvent[] = [];
     for (const row of rows) {
@@ -138,38 +138,38 @@ export function parseAsciicast(input: string | object): Cast {
     }
     return finish({
       version: 3,
-      cols: num(term.cols) ?? 80,
-      rows: num(term.rows) ?? 24,
-      idleTimeLimit: num(header.idle_time_limit),
-      title: str(header.title),
-      theme: parseTheme(term.theme),
+      cols: num(term["cols"]) ?? 80,
+      rows: num(term["rows"]) ?? 24,
+      idleTimeLimit: num(header["idle_time_limit"]),
+      title: str(header["title"]),
+      theme: parseTheme(term["theme"]),
       events,
     });
   }
-  throw new AsciicastError(`Unsupported asciicast version ${String(header.version)}`);
+  throw new AsciicastError(`Unsupported asciicast version ${String(header["version"])}`);
 }
 
 function parseV1(header: Header): Cast {
-  if (header.version !== 1 || !Array.isArray(header.stdout)) throw new AsciicastError("Invalid asciicast v1 document");
+  if (header["version"] !== 1 || !Array.isArray(header["stdout"])) throw new AsciicastError("Invalid asciicast v1 document");
   let time = 0;
   const events: CastEvent[] = [];
-  for (const frame of header.stdout as unknown[]) {
+  for (const frame of header["stdout"] as unknown[]) {
     if (!Array.isArray(frame)) continue;
     time += Math.max(0, Number(frame[0]) || 0);
     events.push({ time, kind: "o", data: String(frame[1]) });
   }
   return finish({
     version: 1,
-    cols: num(header.width) ?? 80,
-    rows: num(header.height) ?? 24,
-    title: str(header.title),
+    cols: num(header["width"]) ?? 80,
+    rows: num(header["height"]) ?? 24,
+    title: str(header["title"]),
     events,
   });
 }
 
 export interface NormalizeOptions {
   /** Cap every pause at this many seconds (asciinema `idle_time_limit`). */
-  idleTimeLimit?: number;
+  idleTimeLimit?: number | undefined;
   /** Drop leading silence before the first output. */
   trimStart?: boolean;
 }
@@ -222,9 +222,9 @@ export class CastRenderer {
   /** Terminal state after every event at or before `time`. */
   at(time: number): VirtualTerminal {
     const events = this.cast.events;
-    const appliedTime = this.index > 0 ? events[this.index - 1].time : 0;
+    const appliedTime = this.index > 0 ? events[this.index - 1]!.time : 0;
     if (time < appliedTime) {
-      let keyframe = this.keyframes[0];
+      let keyframe = this.keyframes[0]!;
       for (const candidate of this.keyframes) {
         if (candidate.time <= time) keyframe = candidate;
         else break;
@@ -232,14 +232,14 @@ export class CastRenderer {
       this.terminal = keyframe.terminal.clone();
       this.index = keyframe.index;
     }
-    while (this.index < events.length && events[this.index].time <= time) {
-      const event = events[this.index++];
+    while (this.index < events.length && events[this.index]!.time <= time) {
+      const event = events[this.index++]!;
       if (event.kind === "o") this.terminal.write(event.data);
       else if (event.kind === "r") {
         const match = /^(\d+)x(\d+)$/.exec(event.data.trim());
         if (match) this.terminal.resize(Number(match[1]), Number(match[2]));
       }
-      const last = this.keyframes[this.keyframes.length - 1];
+      const last = this.keyframes[this.keyframes.length - 1]!;
       if (event.time - last.time >= KEYFRAME_INTERVAL && this.index > last.index) {
         this.keyframes.push({ index: this.index, time: event.time, terminal: this.terminal.clone() });
       }
@@ -270,7 +270,7 @@ export type ScriptLine = TerminalLine;
 
 export interface SynthesizeOptions {
   /** Prompt printed before each command (may contain SGR). */
-  prompt?: string;
+  prompt?: string | undefined;
   /** Prompt for continuation lines. */
   continuationPrompt?: string;
   cols?: number;

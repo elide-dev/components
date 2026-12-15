@@ -43,7 +43,7 @@ function shareLabel(series: ChartProps["data"]["series"], index: number, locale:
     return measured(n) && n >= 0 ? sum + n : NaN;
   }, 0);
   const percent = shareFormat(locale);
-  return (n: number | null) => measured(n) && measured(total) && total > 0 ? " · " + percent.format(n / total) : "";
+  return (n: number | null | undefined) => measured(n) && measured(total) && total > 0 ? " · " + percent.format(n / total) : "";
 }
 
 // Only the old and new selected rows change when moving the cursor.
@@ -57,7 +57,7 @@ const ChartRow = memo(function ChartRow({ data, locale, index, current, select }
   return (
     <tr aria-current={current || undefined} className={css.tr}>
       <th scope="row" className={css.thTextStartFontMedium}>
-        <button type="button" className={css.action} onClick={() => select(index)}>{data.categories[index].label}</button>
+        <button type="button" className={css.action} onClick={() => select(index)}>{data.categories[index]!.label}</button>
       </th>
       {data.series.map(s => <td key={s.id} className={css.td}><bdi>{formatChartValue(s.values[index], data.unit, locale)}</bdi></td>)}
     </tr>
@@ -119,7 +119,7 @@ export function ChartFrame({
   }, [band, count, data, selectedId, onSelect]);
   useLayoutEffect(() => cancelMove, [cancelMove]);
 
-  const value = (n: number | null) => formatChartValue(n, unit, locale);
+  const value = (n: number | null | undefined) => formatChartValue(n, unit, locale);
   const share = shareLabel(series, index, locale, normalized);
   const description = [active?.label, ...series.map(s => s.label + " " + value(s.values[index]) + share(s.values[index]))].join(", ");
   const [minimum, maximum] = domain;
@@ -166,10 +166,10 @@ export function ChartFrame({
             {children({ x, y, index, select })}
             {measured(reference) && <div className={css.layoutAbsoluteWFull2} style={{ top: y(reference) + "%" }} />}
             {slots.map(i => (
-              <bdi key={categories[i].id} className={cn(css.bdiAbsoluteTopFull, count > 5 && i > 0 && i < count - 1 && css.bdiHiddenMdBlock)}
+              <bdi key={categories[i]!.id} className={cn(css.bdiAbsoluteTopFull, count > 5 && i > 0 && i < count - 1 && css.bdiHiddenMdBlock)}
                 style={{ left: x(i) + "%", maxWidth: 96 / slots.length + "%",
                   transform: (!band || count > 5) && i === 0 && count > 1 ? undefined : (!band || count > 5) && i === count - 1 && count > 1 ? "translateX(-100%)" : "translateX(-50%)" }}>
-                {categories[i].label}
+                {categories[i]!.label}
               </bdi>
             ))}
           </div>

@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 import { preview } from "vite";
 import { scenarios, trace } from "./browser.mjs";
 import { jitMetrics, motionMetrics, passes, renderMetrics, rounds } from "./gate-metrics.mjs";
-import { prepareJit, runJit } from "./jit.mjs";
+import { engines, prepareJit, runJit } from "./jit.mjs";
 
 const mode = process.argv[2];
 assert.ok(["rendering", "animation", "jit"].includes(mode), "Expected rendering, animation or jit");
@@ -61,9 +61,10 @@ async function terminal() {
 const workloads = {
   chart: { ...scenarios.chart, draws: 119 },
   scroll: { ...scenarios.scroll, draws: 180 },
+  commands: scenarios.commands,
   terminal: { page: "code", frames: 60 },
-  dialog: { page: "primitives", frames: 48 },
-  sheet: { page: "primitives", frames: 48 },
+  ...Object.fromEntries(["dialog", "sheet", "popover", "anchored-popover", "dropdown-menu", "tooltip", "navigation-menu"]
+    .map(name => [name, { page: "primitives", frames: 48 }])),
 };
 
 async function measure(base, name, spec) {
@@ -79,7 +80,7 @@ async function measure(base, name, spec) {
     await page.locator("code.language-ts .tk-keyword").first().waitFor();
   }
   const driver = popup ? key => window.primitive.transition(key) : name === "terminal" ? terminal :
-    (await readFile(new URL(name + ".js", import.meta.url), "utf8")).trim() + "()";
+    (await readFile(new URL(name + ".js", import.meta.url), "utf8")).trim() + (name === "commands" ? "(true)" : "()");
   async function run() {
     if (popup) await page.evaluate(() => window.primitive.reset());
     const result = popup ? await page.evaluate(driver, name) : await page.evaluate(driver);
@@ -135,11 +136,14 @@ async function measure(base, name, spec) {
 let server;
 try {
   if (mode === "jit") {
-    const page = await browser.newPage();
-    await prepareJit(page);
-    report.results.playback = await capture(page, "blink.user_timing,v8,disabled-by-default-v8.compile",
-      "playback", () => page.evaluate(runJit, rounds), jitMetrics);
-    console.log(report.results.playback);
+    for (const engine of engines) {
+      const page = await browser.newPage();
+      await prepareJit(page, engine);
+      report.results[engine] = await capture(page, "blink.user_timing,v8,disabled-by-default-v8.compile",
+        engine, () => page.evaluate(runJit, rounds), jitMetrics);
+      console.log(engine, report.results[engine]);
+      await page.close();
+    }
   } else {
     server = await preview({ configFile: false, preview: { host: "127.0.0.1", port: 0 } });
     for (const [name, spec] of Object.entries(workloads)) {

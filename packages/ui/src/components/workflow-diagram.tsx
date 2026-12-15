@@ -114,7 +114,7 @@ export function WorkflowDiagram({ nodes, edges, events, labels, className }: Wor
   }
   const known = new Set(edges.map(edge => edge.id));
   const unlinked = events.filter(event => !known.has(event.edgeId));
-  if (!nodes.length) return <p role="status">{labels.empty}</p>;
+  if (!nodes.length || selected === undefined) return <p role="status">{labels.empty}</p>;
 
   return (
     <div className={cn(css.layout, className)}>

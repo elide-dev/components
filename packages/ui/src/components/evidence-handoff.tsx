@@ -9,7 +9,7 @@ export interface HandoffRequest {
   /** Reviewed, shareable text. Local logs and drafts belong outside this request. */
   question: string;
   constraints: readonly string[];
-  excerpt?: string;
+  excerpt?: string | undefined;
 }
 
 export interface EvidenceHandoffProps {
@@ -20,7 +20,7 @@ export interface EvidenceHandoffProps {
   /** Receiver's access check. Blocks excerpt display and export. */
   unavailable?: "expired" | "denied";
   /** Receives the exact JSON shown in the preview. No transport or execution is implied. */
-  onApprove?: (json: string) => void;
+  onApprove?: ((json: string) => void) | undefined;
   className?: string;
 }
 

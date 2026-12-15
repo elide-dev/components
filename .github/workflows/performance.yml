@@ -48,7 +48,7 @@ jobs:
     runs-on: >-
       ${{ (github.ref == 'refs/heads/main' || github.event.pull_request.head.repo.full_name == github.repository)
           && (vars.COMPONENT_PERF_RUNNER || 'linux-amd64-bench') || 'ubuntu-latest' }}
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: read
       actions: read
@@ -93,7 +93,7 @@ jobs:
             echo "::notice::No main performance baseline available"
           fi
       - name: Test measurement and reporting
-        run: node --test apps/benchmark/profiling/{metrics,gate-metrics}.test.mjs
+        run: node --test apps/benchmark/profiling/*.test.mjs
       - name: Build production consumers and measure Chromium
         id: profile
         timeout-minutes: 5
@@ -136,6 +136,14 @@ jobs:
         if: ${{ !cancelled() && steps.profile.outcome == 'success' }}
         working-directory: apps/benchmark
         run: node profiling/gates.mjs animation
+      - name: Enforce interaction CPU, heap and retention budgets
+        if: ${{ !cancelled() && steps.profile.outcome == 'success' }}
+        working-directory: apps/benchmark
+        run: node profiling/budgets.mjs
+      - name: Measure the full React and custom element catalog
+        if: ${{ !cancelled() && steps.profile.outcome == 'success' }}
+        working-directory: apps/benchmark
+        run: node profiling/catalog.mjs
       - name: Upload distributions and failing traces
         if: ${{ !cancelled() && steps.profile.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -145,6 +153,7 @@ jobs:
             apps/benchmark/.profiles/jit/
             apps/benchmark/.profiles/rendering/
             apps/benchmark/.profiles/animation/
+            apps/benchmark/.profiles/catalog.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14

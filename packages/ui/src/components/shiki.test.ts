@@ -20,7 +20,7 @@ describe("shiki", () => {
     registerLanguage("go", () => import("shiki/langs/go.mjs"), ["golang"]);
     expect(resolveLanguage("golang")).toBe("go");
     const result = await highlightCode("package main", "golang");
-    expect(result.lines[0].tokens[0]).toEqual({ text: "package", style: { className: "tk-keyword" } });
+    expect(result.lines[0]!.tokens[0]).toEqual({ text: "package", style: { className: "tk-keyword" } });
   });
 
   it("maps theme colors and font styles to classes", () => {
@@ -33,7 +33,7 @@ describe("shiki", () => {
     const result = await highlightCode('const name = "elide"; // [!code ++]', "ts");
     expect(result.code).toBe('const name = "elide";');
     expect(result.decorations).toEqual([{ line: 1, kind: "add" }]);
-    const classes = result.lines[0].tokens.map((token) => token.style?.className);
+    const classes = result.lines[0]!.tokens.map((token) => token.style?.className);
     expect(classes).toContain("tk-keyword");
     expect(classes).toContain("tk-string");
     // Serializable, so a build step can hand it to the client as data.
@@ -44,7 +44,7 @@ describe("shiki", () => {
   it("registers a synchronous highlighter once languages are preloaded", async () => {
     await preloadHighlighter(["python"]);
     const lines = getSyncHighlighter()!.highlight("def f(): pass", "py");
-    expect(lines?.[0].tokens.some((token) => token.style?.className === "tk-keyword")).toBe(true);
+    expect(lines?.[0]!.tokens.some((token) => token.style?.className === "tk-keyword")).toBe(true);
     expect(getSyncHighlighter()!.highlight("x", "rust")).toBeUndefined();
   });
 

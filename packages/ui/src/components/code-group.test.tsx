@@ -49,7 +49,7 @@ describe("CodeGroup", () => {
         {group({ syncKey: "pm" })}
       </>,
     );
-    await user.click(screen.getAllByRole("tab", { name: "npm" })[0]);
+    await user.click(screen.getAllByRole("tab", { name: "npm" })[0]!);
     for (const tab of screen.getAllByRole("tab", { name: "npm" })) expect(tab).toHaveAttribute("aria-selected", "true");
     expect(localStorage.getItem("elide:code-group:pm")).toBe("npm");
   });

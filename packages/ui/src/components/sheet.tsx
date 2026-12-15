@@ -39,8 +39,8 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
 }
 
 type SheetContentProps = SheetPrimitive.Popup.Props & {
-  side?: "top" | "right" | "bottom" | "left" | "start" | "end"
-  showCloseButton?: boolean
+  side?: "top" | "right" | "bottom" | "left" | "start" | "end" | undefined
+  showCloseButton?: boolean | undefined
 }
 
 function SheetContent(props: SheetContentProps) {

@@ -17,7 +17,7 @@ const runs = startupTrend.samples.map(sample => {
   return {
     revision: sample.id, platform: "Linux · AMD EPYC 7543", toolchain: "GraalVM 25",
     count: values.length, value: sample.value, values,
-    interval: values.length ? [values[0], values[values.length - 1]] as const : undefined,
+    interval: values.length ? [values[0]!, values[values.length - 1]!] as const : undefined,
     samplesHref: values.length ? `#samples-${sample.id}` : undefined,
   };
 });
@@ -49,7 +49,7 @@ function Evidence({ rangeHref, baseline, candidate, unit }: BenchmarkRegressionP
 const meta = {
   title: "Software Engineering/Benchmarking/Regression",
   component: BenchmarkRegression,
-  args: pair(runs[10], runs[11]),
+  args: pair(runs[10]!, runs[11]!),
   decorators: [Story => (
     <div className="mx-auto max-w-2xl rounded-xl border border-border bg-card p-4 shadow-xs sm:p-5">
       <Story />
@@ -63,8 +63,8 @@ type Story = StoryObj<typeof meta>;
 export const Startup: Story = {};
 
 function Pinned() {
-  const [base, setBase] = useState(runs[10]);
-  const [head, setHead] = useState(runs[11]);
+  const [base, setBase] = useState(runs[10]!);
+  const [head, setHead] = useState(runs[11]!);
   const comparison = pair(base, head);
   const button = "min-h-9 cursor-pointer rounded-md border border-border px-2 text-xs font-medium hover:bg-muted disabled:cursor-default disabled:opacity-50";
   return (
@@ -99,8 +99,8 @@ export const PinRuns: Story = {
 };
 
 export const Incompatible: Story = {
-  args: pair(runs[10], { ...runs[11], platform: "macOS · Apple M4", toolchain: "GraalVM 24" }),
+  args: pair(runs[10]!, { ...runs[11]!, platform: "macOS · Apple M4", toolchain: "GraalVM 24" }),
 };
 
-export const Overlap: Story = { args: pair(runs[10], runs[9]) };
-export const Missing: Story = { args: pair(runs[10], runs[7]) };
+export const Overlap: Story = { args: pair(runs[10]!, runs[9]!) };
+export const Missing: Story = { args: pair(runs[10]!, runs[7]!) };

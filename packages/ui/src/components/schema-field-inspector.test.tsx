@@ -19,7 +19,7 @@ it("preserves explicit default presence in both the wire payload and example pre
 it("follows references and compares by field number even across a reorder or deletion", async () => {
   const user = userEvent.setup();
   const { rerender } = render(<SchemaFieldInspector {...schemas} />);
-  await user.click(screen.getAllByRole("button", { name: "ChartValue" })[0]);
+  await user.click(screen.getAllByRole("button", { name: "ChartValue" })[0]!);
   expect(screen.getByRole("combobox")).toHaveValue("ChartValue");
   await user.selectOptions(screen.getByRole("combobox"), "SparklineProps");
   await user.click(screen.getByRole("button", { name: /variant/ }));
@@ -45,14 +45,14 @@ it("does not round large integer literals in the serialized example", () => {
 
 it("isolates malformed JSON to the affected revision and keeps new fields selectable", async () => {
   const user = userEvent.setup();
-  const message = schemas.after.messages[0];
+  const message = schemas.after.messages[0]!;
   const added = { number: 7, name: "precision", type: "double", valueJson: "1e" };
   const after = { revision: "experimental", messages: [{ ...message, fields: [...message.fields, added] }] };
   const { container } = render(<SchemaFieldInspector {...schemas} after={after} />);
   await user.click(screen.getByRole("button", { name: /precision.*Added/ }));
   expect(screen.getByRole("status")).toHaveTextContent("#7 · precision");
   const [original, invalid] = container.querySelectorAll("pre");
-  expect(JSON.parse(original.textContent!)).toMatchObject({ label: "Startup" });
+  expect(JSON.parse(original!.textContent!)).toMatchObject({ label: "Startup" });
   expect(invalid).toHaveTextContent(schemas.labels.missing);
 });
 

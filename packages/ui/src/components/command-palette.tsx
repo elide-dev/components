@@ -20,7 +20,7 @@ export interface CommandItem {
   icon?: React.ReactNode;
   /** Plain text used for filtering (falls back to `title` when it's a string). */
   keywords?: string;
-  onSelect?: () => void;
+  onSelect?: (() => void) | undefined;
 }
 
 export interface CommandGroup {
@@ -131,7 +131,7 @@ export function CommandPalette({
     if (!labels) return groups;
     const q = query.normalize("NFC").toLocaleLowerCase(language);
     return groups
-      .map((g, i) => ({ ...g, items: g.items.filter((_, j) => labels[i][j].includes(q)) }))
+      .map((g, i) => ({ ...g, items: g.items.filter((_, j) => labels[i]![j]!.includes(q)) }))
       .filter((g) => g.items.length > 0);
   }, [groups, query, labels, language]);
 
@@ -148,14 +148,14 @@ export function CommandPalette({
   // The active row belongs to one query and open state: a new query or a reopen
   // starts from the first row, derived during render rather than reset by an effect.
   const [activeState, setActiveState] = React.useState({ index: 0, query, open });
-  const active = activeState.query === query && activeState.open === open ? activeState.index : 0;
+  if (activeState.query !== query || activeState.open !== open) {
+    setActiveState({ index: 0, query, open });
+  }
+  const active = activeState.index;
   const setActive = React.useCallback(
     (next: number | ((index: number) => number)) =>
-      setActiveState((state) => {
-        const current = state.query === query && state.open === open ? state.index : 0;
-        return { index: typeof next === "function" ? next(current) : next, query, open };
-      }),
-    [query, open],
+      setActiveState(state => ({ ...state, index: typeof next === "function" ? next(state.index) : next })),
+    [],
   );
 
   const select = React.useCallback((item: CommandItem | undefined) => {

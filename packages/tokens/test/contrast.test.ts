@@ -16,7 +16,7 @@ function block(selector: RegExp): Map<string, string> {
   const m = selector.exec(css);
   if (!m) throw new Error(`no block for ${selector}`);
   const body = css.slice(m.index + m[0].length, css.indexOf("}", m.index));
-  return new Map([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, k, v]) => [k, v.trim()]));
+  return new Map([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, k, v]) => [k!, v!.trim()]));
 }
 
 const light = block(/:root\s*\{/);
@@ -36,14 +36,14 @@ function resolve(theme: Theme, value: string): RGBA {
   const v = value.trim();
   const ref = /^var\((--[\w-]+)\)$/.exec(v);
   if (ref) {
-    const next = themes[theme].get(ref[1]);
+    const next = themes[theme].get(ref[1]!);
     if (next === undefined) throw new Error(`undefined token ${ref[1]} (${theme})`);
     return resolve(theme, next);
   }
   // color-mix with transparent keeps the color and scales alpha in any space.
   const mix = /^color-mix\(in \w+,\s*(.+?)\s+([\d.]+)%,\s*transparent\)$/.exec(v);
   if (mix) {
-    const [r, g, b, a] = resolve(theme, mix[1]);
+    const [r, g, b, a] = resolve(theme, mix[1]!);
     return [r, g, b, (a * Number(mix[2])) / 100];
   }
   return hex(v);
@@ -62,7 +62,8 @@ const luminance = ([r, g, b]: RGBA) => {
 };
 
 const ratio = (a: RGBA, b: RGBA) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  const x = luminance(a), y = luminance(b);
+  const hi = Math.max(x, y), lo = Math.min(x, y);
   return (hi + 0.05) / (lo + 0.05);
 };
 
@@ -78,12 +79,12 @@ const OPAQUE = ["--background", "--card", "--popover", "--muted"];
 const BASES = ["--background", "--card", "--popover"];
 const NEUTRAL_TEXT = ["--foreground", "--muted-foreground", "--subtle-foreground", "--primary-emphasis"];
 const STATUS = ["info", "success", "warning", "danger"];
-const SYNTAX = [...css.matchAll(/(--eld-syntax-(?!light-)[\w-]+)\s*:/g)].map(([, k]) => k);
-const SYNTAX_LIGHT = [...css.matchAll(/(--eld-syntax-light-[\w-]+)\s*:/g)].map(([, k]) => k);
+const SYNTAX = [...css.matchAll(/(--eld-syntax-(?!light-)[\w-]+)\s*:/g)].map(([, k]) => k!);
+const SYNTAX_LIGHT = [...css.matchAll(/(--eld-syntax-light-[\w-]+)\s*:/g)].map(([, k]) => k!);
 /** Gutter marks on light editor surfaces (diff, exit status, warnings, insights). */
 const MARKS_LIGHT = ["--eld-success-deep", "--eld-danger-deep", "--eld-warning-deep", "--eld-magenta-750", "--eld-purple-700"];
 /** ANSI black is a background hue; every other palette entry is used as text. */
-const ANSI = [...css.matchAll(/(--eld-ansi-[\w-]+)\s*:/g)].map(([, k]) => k).filter((k) => k !== "--eld-ansi-black");
+const ANSI = [...css.matchAll(/(--eld-ansi-[\w-]+)\s*:/g)].map(([, k]) => k!).filter((k) => k !== "--eld-ansi-black");
 
 type Case = [text: string, surface: string, base: string];
 const on = (text: string, tints: string[]): Case[] => [
@@ -105,7 +106,7 @@ const cases: Case[] = [
   ...[...SYNTAX, ...ANSI, "--code-prompt", "--code-title-foreground", "--code-control-foreground"].flatMap((t) => ["--code-background", "--code-background-elev"].map((s): Case => [t, s, s])),
 ];
 
-if (process.env.CONTRAST_REPORT) {
+if (process.env["CONTRAST_REPORT"]) {
   for (const theme of Object.keys(themes) as Theme[]) {
     const worst = new Map<string, [number, string]>();
     for (const [t, s, b] of cases) {
@@ -128,8 +129,8 @@ for (const theme of Object.keys(themes) as Theme[]) {
     for (let segment = 0; segment < stops.length - 1; segment++) {
       for (let step = 0; step <= 20; step++) {
         const amount = step / 20;
-        const mixed = stops[segment].map((c, channel) =>
-          c * (1 - amount) + stops[segment + 1][channel] * amount,
+        const mixed = stops[segment]!.map((c, channel) =>
+          c * (1 - amount) + stops[segment + 1]![channel]! * amount,
         ) as RGBA;
         expect(ratio(resolve(theme, "var(--primary-foreground)"), mixed)).toBeGreaterThanOrEqual(AA);
       }

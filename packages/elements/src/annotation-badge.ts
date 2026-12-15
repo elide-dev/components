@@ -3,7 +3,7 @@ import { html } from 'lit';
 import { DocletElement, register, badge } from './doclet.js';
 
 export class AnnotationBadgeElement extends DocletElement {
-  static properties = {
+  static override properties = {
     label: { type: String },
     origin: { type: String },
     color: { type: String },

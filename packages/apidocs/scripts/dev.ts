@@ -26,8 +26,8 @@ const flag = (name: string) => {
 };
 const port = Number(flag("port") ?? 5180);
 const host = flag("host") ?? "127.0.0.1";
-const modelPath = flag("model") ? resolve(process.env.INIT_CWD ?? process.cwd(), flag("model")!) : undefined;
-const guidesPath = flag("guides") ? resolve(process.env.INIT_CWD ?? process.cwd(), flag("guides")!) : undefined;
+const modelPath = flag("model") ? resolve(process.env["INIT_CWD"] ?? process.cwd(), flag("model")!) : undefined;
+const guidesPath = flag("guides") ? resolve(process.env["INIT_CWD"] ?? process.cwd(), flag("guides")!) : undefined;
 const open = !args.includes("--no-open");
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -202,7 +202,7 @@ const server = await createServer({
       dev.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url ?? "/", "http://localhost");
         if (url.pathname === "/") {
-          res.setHeader("content-type", TYPES.html!);
+          res.setHeader("content-type", TYPES["html"]!);
           res.end(shell());
           return;
         }

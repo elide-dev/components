@@ -21,7 +21,7 @@ it("exports only the previewed fields, with separate opt-in per snapshot", async
   expect(request.execute).not.toHaveBeenCalled();
   await user.click(screen.getByRole("checkbox"));
   await user.click(screen.getByText("Open approved copy"));
-  expect(JSON.parse(onApprove.mock.calls[1][0])).toStrictEqual(handoff.request);
+  expect(JSON.parse(onApprove.mock.calls[1]![0])).toStrictEqual(handoff.request);
   rerender(<EvidenceHandoff {...props} request={{ ...request, excerpt: "new excerpt" }} />);
   expect(screen.getByRole("checkbox")).not.toBeChecked();
   expect(screen.getByRole("region", { hidden: true }).textContent).not.toContain("new excerpt");

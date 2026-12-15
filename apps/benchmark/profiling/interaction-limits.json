@@ -1,0 +1,21 @@
+{
+  "button": {"cpuMs": 12, "heapBytes": 2490368, "heapDelta": 229376, "ssrBytes": 76800},
+  "badge": {"cpuMs": 12, "heapBytes": 2555904, "heapDelta": 229376, "ssrBytes": 78848},
+  "separator": {"cpuMs": 9, "heapBytes": 2424832, "heapDelta": 163840, "ssrBytes": 93184},
+  "switch": {"cpuMs": 10, "heapBytes": 2686976, "heapDelta": 163840, "ssrBytes": 35840},
+  "native-select": {"cpuMs": 10, "heapBytes": 2424832, "heapDelta": 163840, "ssrBytes": 40960},
+  "select": {"cpuMs": 30, "heapBytes": 5439488, "heapDelta": 786432, "ssrBytes": 148480},
+  "accordion": {"cpuMs": 13, "heapBytes": 3276800, "heapDelta": 262144, "ssrBytes": 247808},
+  "tabs": {"cpuMs": 14, "heapBytes": 3276800, "heapDelta": 294912, "ssrBytes": 162816},
+  "scroll-area": {"cpuMs": 12, "heapBytes": 3080192, "heapDelta": 294912, "ssrBytes": 244736},
+  "tooltip": {"cpuMs": 17, "heapBytes": 3801088, "heapDelta": 327680, "ssrBytes": 57344},
+  "popover": {"cpuMs": 18, "heapBytes": 4259840, "heapDelta": 360448, "ssrBytes": 59392},
+  "anchored-popover": {"cpuMs": 17, "heapBytes": 4063232, "heapDelta": 327680, "ssrBytes": 63488},
+  "dropdown-menu": {"cpuMs": 23, "heapBytes": 5111808, "heapDelta": 491520, "ssrBytes": 111616},
+  "navigation-menu": {"cpuMs": 21, "heapBytes": 4390912, "heapDelta": 360448, "ssrBytes": 135168},
+  "dialog": {"cpuMs": 17, "heapBytes": 3735552, "heapDelta": 327680, "ssrBytes": 50176},
+  "sheet": {"cpuMs": 17, "heapBytes": 3735552, "heapDelta": 327680, "ssrBytes": 50176},
+  "scroll": {"cpuMs": 144, "heapBytes": 3211264, "heapDelta": 557056},
+  "commands": {"cpuMs": 173, "heapBytes": 4194304, "heapDelta": 1343488},
+  "chart": {"cpuMs": 106, "heapBytes": 3670016, "heapDelta": 1081344}
+}

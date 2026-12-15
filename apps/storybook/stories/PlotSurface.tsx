@@ -9,7 +9,7 @@ type Props = {
 
 export function PlotSurface({ image = key => "./plot/" + key + ".png", onSelect }: Props) {
   const group = useId();
-  const [selected, setSelected] = useState(buildPhases[0].id);
+  const [selected, setSelected] = useState(buildPhases[0]!.id);
   const [lang, setLang] = useState<"en" | "ar">("en");
   const [dark, setDark] = useState(false);
   const strings = labels[lang];

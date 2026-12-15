@@ -4,7 +4,7 @@ import { LitElement, css, html } from 'lit';
 /** Single-choice picker. The actual control always owns its accessible name. */
 export class SelectElement extends LitElement {
   static formAssociated = true;
-  static properties = {
+  static override properties = {
     label: { type: String },
     value: { type: String },
     required: { type: Boolean },
@@ -12,7 +12,7 @@ export class SelectElement extends LitElement {
     inheritedDisabled: { state: true },
   };
   declare label: string;
-  private requested?: string;
+  private requested: string | undefined;
   get value(): string {
     return this.shadowRoot?.querySelector('select')?.value ?? this.requested ?? '';
   }
@@ -31,13 +31,13 @@ export class SelectElement extends LitElement {
     this.label = '';
     this.required = this.disabled = this.inheritedDisabled = false;
   }
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback();
     if ('referenceTarget' in this.shadowRoot!) this.shadowRoot.referenceTarget = 'control';
     this.observer.observe(this, { subtree: true, childList: true, characterData: true, attributes: true });
     this.requestUpdate();
   }
-  disconnectedCallback() {
+  override disconnectedCallback() {
     this.observer.disconnect();
     super.disconnectedCallback();
   }
@@ -59,13 +59,13 @@ export class SelectElement extends LitElement {
       this.internals.setValidity({ valueMissing: true }, control.validationMessage, control);
     } else this.internals.setValidity({});
   }
-  protected updated() { this.sync(); }
+  protected override updated() { this.sync(); }
   private select(event: Event) {
     this.value = (event.target as HTMLSelectElement).value;
     if (!event.composed) this.dispatchEvent(new Event(event.type, { bubbles: true, composed: true }));
   }
 
-  static styles = css`
+  static override styles = css`
     :host { display:inline-block; max-inline-size:100% }
     select { font:inherit; max-inline-size:100%; min-block-size:2.25rem; padding:.375rem .75rem;
       border-radius:var(--radius-md,.5rem); border:1px solid var(--input,currentColor);
@@ -78,7 +78,7 @@ export class SelectElement extends LitElement {
       option { padding:.5rem }
     }
   `;
-  render() {
+  override render() {
     const options = Array.from(this.querySelectorAll<HTMLOptionElement>(':scope > option'));
     return html`<select id="control" part=${parts.control} aria-label=${this.label}
       ?disabled=${this.disabled || this.inheritedDisabled} ?required=${this.required}

@@ -13,7 +13,7 @@ export function withColumns(tokens: readonly CodeToken[]): { token: CodeToken; c
 export interface LineSegment {
   column: number;
   pieces: { token: CodeToken; column: number }[];
-  decoration?: InlineDecoration;
+  decoration?: InlineDecoration | undefined;
 }
 
 /**
@@ -22,7 +22,7 @@ export interface LineSegment {
  * Overlapping decorations are dropped in favor of the earlier one.
  */
 export function segmentLine(tokens: readonly CodeToken[], inline: readonly InlineDecoration[]): LineSegment[] {
-  const ranges = [...inline].sort((a, b) => a.start - b.start).filter((d, i, all) => i === 0 || d.start >= all[i - 1].end);
+  const ranges = [...inline].sort((a, b) => a.start - b.start).filter((d, i, all) => i === 0 || d.start >= all[i - 1]!.end);
   const cuts = new Set(ranges.flatMap((d) => [d.start, d.end]));
   const segments: LineSegment[] = [];
   for (const { token, column } of withColumns(tokens)) {

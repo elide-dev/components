@@ -17,7 +17,7 @@ it("preserves explicit zero, gaps, IDs and callback identity through binary and 
   const message = contractProps("Chart", input, bindings);
   const schema = chartSchemas.Chart;
   expect(message.onSelect).toBe("inspect");
-  expect(message.data?.series[0].values.map(v => v.value)).toEqual([0, undefined]);
+  expect(message.data?.series[0]!.values.map(v => v.value)).toEqual([0, undefined]);
   const binary = fromBinary(schema, toBinary(schema, message));
   expect(expandProps("Chart", binary, bindings)).toStrictEqual(input);
   expect(expandProps("Chart", fromJson(schema, toJson(schema, binary)), bindings)).toStrictEqual(input);
@@ -29,9 +29,9 @@ it("reports field paths for unsupported props, misaligned columns, unknown enums
   const unknown = { ...props, children: 1 };
   expect(() => contractProps("Chart", unknown)).toThrow("Chart.children");
   const wire = contractProps("Chart", props);
-  wire.data!.series[0].values.pop();
+  wire.data!.series[0]!.values.pop();
   expect(() => expandProps("Chart", wire)).toThrow("Chart.data.series[0].values");
-  wire.data!.series[0].tone = 999 as never;
+  wire.data!.series[0]!.tone = 999 as never;
   expect(() => expandProps("Chart", wire)).toThrow("Chart.data.series[0].tone");
 });
 
@@ -98,7 +98,7 @@ it("uses the same generated records for typed JSON, JSON text and binary", () =>
   expect(expandProps("UsageReport", fromBinary(schema, toBinary(schema, message)))).toStrictEqual(decoded);
   const bars: BarChartPropsJson = toChartJson("BarChart", { ...props, mode: "stacked" });
   expect(bars.mode).toBe("BAR_MODE_STACKED");
-  expect(bars.chart?.data?.series?.[0].values).toEqual([{ value: 0 }, {}]);
+  expect(bars.chart?.data?.series?.[0]!.values).toEqual([{ value: 0 }, {}]);
   expect(fromChartJson("BarChart", bars)).toStrictEqual({ ...props, mode: "stacked" });
 });
 
@@ -110,7 +110,7 @@ it("rejects unknown JSON fields, enum typos and ambiguous selections", () => {
 });
 
 it("rejects invalid UTC keys and overlapping billing windows before rendering", () => {
-  const day = fixture.periods[0];
+  const day = fixture.periods[0]!;
   expect(() => fromChartJson("UsageReport", { ...fixture, periods: [day, day] })).toThrow("periods[1]");
   expect(() => fromChartJson("UsageReport", { ...fixture, periods: [{ ...day, first: "2026-02-30" }] })).toThrow("periods[0]");
 });

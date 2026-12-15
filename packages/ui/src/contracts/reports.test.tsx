@@ -11,9 +11,9 @@ it("distinguishes absent, clean and partial analysis reports with linked locatio
   roundTrip("AnalysisFindings", { ...base, findings: null }, bindings);
   roundTrip("AnalysisFindings", { ...base, findings: [], total: 0, partial: false, selectedId: null }, bindings);
   const report = roundTrip("AnalysisFindings", {
-    ...base, findings: diagnostics, selectedId: diagnostics[0].id, partial: true,
+    ...base, findings: diagnostics, selectedId: diagnostics[0]!.id, partial: true,
   }, bindings);
-  report.onSelect(report.findings![0].id);
+  report.onSelect(report.findings![0]!.id);
   expect(bindings.inspect).toHaveBeenCalledWith("port-type");
 });
 

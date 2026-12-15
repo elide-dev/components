@@ -11,7 +11,7 @@ export interface BarChartProps extends ChartProps {
   /** Vertical columns by default. Horizontal rows retain the supplied order, with exact values alongside. */
   orientation?: "vertical" | "horizontal";
   /** Grouped by default. Stacks accumulate each sign separately. Diverging also balances the axis around zero. */
-  mode?: "grouped" | "stacked" | "diverging";
+  mode?: "grouped" | "stacked" | "diverging" | undefined;
 }
 
 interface Interval {
@@ -62,7 +62,7 @@ function Tracks({ bars, series, scale, stacked, vertical }: {
     <span className={cn(css.flex, vertical ? css.verticalTracks : css.horizontalTracks)}
       style={vertical ? { columnGap: `min(3px, ${16 / bars.length}%)` } : undefined}>
       {(stacked ? [bars] : bars.map(bar => [bar])).map((track, i) => (
-        <span key={stacked ? "stack" : series[i].id} className={cn(css.relative, vertical ? css.columnTrack : css.rowTrack)}>
+        <span key={stacked ? "stack" : series[i]!.id} className={cn(css.relative, vertical ? css.columnTrack : css.rowTrack)}>
           {!track[0] && <span className={cn(css.referenceLine,
             vertical ? css.horizontalLine : css.verticalLine)}
             style={vertical ? { top: `${scale(0)}%` } : { insetInlineStart: `${scale(0)}%` }} />}
@@ -89,7 +89,7 @@ function HorizontalBars({ props, chart }: { props: ChartProps; chart: ReturnType
       <figcaption className={css.caption}>
         <span className={css.heading}>
           <strong className={css.title}>{label}</strong>
-          {data.series.length === 1 && <span className={css.subtitle}>{data.series[0].label}</span>}
+          {data.series.length === 1 && <span className={css.subtitle}>{data.series[0]!.label}</span>}
         </span>
         {measured(reference) && <span className={css.legend}>
           <span aria-hidden className={css.legendLine} />
@@ -100,7 +100,7 @@ function HorizontalBars({ props, chart }: { props: ChartProps; chart: ReturnType
         <ul className={css.list}>
           {rows.map(({ category, bars }, i) => (
             <li key={category.id} className={css.item}>
-              <button type="button" aria-pressed={active.category.id === category.id}
+              <button type="button" aria-pressed={active?.category.id === category.id}
                 className={css.action}
                 onClick={() => {
                   if (selectedId === undefined) setCursor(category.id);

@@ -66,8 +66,8 @@ describe("scenes", () => {
 
   it("accumulates coverage (with branches) and profile samples", () => {
     const state = sceneStateAt(scene, 3);
-    expect(state.insights["app.ts"].coverage).toEqual({ 1: { hits: 1 }, 2: { hits: 1, branches: { covered: 1, total: 2 } }, 3: { hits: 2 } });
-    expect(state.insights["greet.kt"].profile).toEqual({ total: 5, lines: { 1: { self: 4, total: 4 }, 2: { self: 1, total: 1 } } });
+    expect(state.insights["app.ts"]!.coverage).toEqual({ 1: { hits: 1 }, 2: { hits: 1, branches: { covered: 1, total: 2 } }, 3: { hits: 2 } });
+    expect(state.insights["greet.kt"]!.profile).toEqual({ total: 5, lines: { 1: { self: 4, total: 4 }, 2: { self: 1, total: 1 } } });
     expect(coveragePercent(sceneStateAt(scene, 1).insights["app.ts"])).toBe(67);
     expect(coveragePercent(state.insights["app.ts"])).toBe(100);
     expect(coveragePercent(state.insights["greet.kt"])).toBeUndefined();

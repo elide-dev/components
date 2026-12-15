@@ -18,7 +18,7 @@ import { css } from "./styles/classes";
 import type { ComponentChildren } from "preact";
 import { usePage } from "./context";
 import type { Block, Heading } from "./model";
-import { moduleTitle, type GuideEntry, type GuideGroup, guideCrumbs, guideNav, INDEX } from "./site";
+import { moduleTitle, type GuideEntry, guideCrumbs, guideNav, INDEX } from "./site";
 import { ADMONITION_LABEL, guideHeadingLevel, summaryText } from "./structure";
 import { Callout } from "./components/callout";
 import type { PageMeta, TocItem } from "./components/chrome";
@@ -41,11 +41,11 @@ export function guideToc(entry: GuideEntry): TocItem[] {
  * follow its text: the package and type lists when the model also has an API reference.
  */
 export function GuidePage({ entry, children, extraToc = [] }: { entry: GuideEntry; children?: ComponentChildren; extraToc?: TocItem[] }) {
-  const { site, theme, page } = usePage();
+  const { site, page } = usePage();
   const g = entry.guide;
   const m = site.model.module;
   const overview = entry.page === INDEX;
-  const description = summaryText({ summary: g.summary }) || `${g.title}: a guide to ${m.name}.`;
+  const description = summaryText(g.summary ? { summary: g.summary } : {}) || `${g.title}: a guide to ${m.name}.`;
   const crumbs = guideCrumbs(site, entry);
   const jsonLd = {
     "@context": "https://schema.org",

@@ -74,9 +74,7 @@ export function PerformanceApp() {
         id: `performance-command-${groupIndex}-${itemIndex}`,
         title,
         keywords: `${title} production preview staging`,
-        subtitle: itemIndex % 3 === 0
-          ? `Review configuration and recent activity for workspace ${number}.`
-          : undefined,
+        ...(itemIndex % 3 === 0 && { subtitle: `Review configuration and recent activity for workspace ${number}.` }),
         onSelect: () => setSelection(`Selected: ${title}`),
       };
     }),

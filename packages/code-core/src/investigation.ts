@@ -37,6 +37,7 @@ export function inspectedSource<T extends SourceTarget>(report: Investigation<T>
   const source = report.sources.get(current.id);
   if (source && source.revision === current.revision && source.path === current.path
     && source.marks.some(mark => mark.id === current.activeId)) return source;
+  return undefined;
 }
 
 /** Selection and focus movement alone never open a source. The host may
@@ -50,7 +51,7 @@ export function updateInspection(report: Investigation, current: Inspection | nu
   if (intent.kind === "open") {
     const source = sources.get(origin.id);
     if (inspection || !source?.revision.trim() || !source.path || !source.marks.length) return { inspection };
-    const target = { reportId, id: origin.id, path: source.path, revision: source.revision, activeId: source.marks[0].id };
+    const target = { reportId, id: origin.id, path: source.path, revision: source.revision, activeId: source.marks[0]!.id };
     return { inspection: target, effect: { kind: "reveal", target } };
   }
   if (!inspection || inspection.id !== origin.id) return { inspection };

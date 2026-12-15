@@ -37,7 +37,7 @@ export const symbols: ApiSymbol[] = [
 
 export const apiChanges: ApiChangeViewerProps = {
   versions: [
-    { id: "v1", label: "1.0", symbols: [find, numeric, symbols[2]] },
+    { id: "v1", label: "1.0", symbols: [find, numeric, symbols[2]!] },
     { id: "v1.1", label: "1.1", symbols: [
       { ...numeric, revision: "1.1", href: "./examples/runtime-kit.html#1.1-find(int)" },
     ] },
@@ -81,7 +81,7 @@ export const files: FileSourceViewerProps = {
     { path: "assets/runtime.jar", binary: true },
   ],
   directories: ["generated"],
-  async loadDirectory(directory, revision, cursor) {
+  async loadDirectory(directory, _revision, cursor) {
     const start = Number(cursor ?? 0);
     const files = Array.from({ length: 32 }, (_, i) => {
       const path = directory + "/Plan" + (start + i) + ".java";

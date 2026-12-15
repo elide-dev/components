@@ -12,10 +12,10 @@ export interface CopyButtonProps {
   /** Visible label; omit or pass "" for an icon-only button. Defaults to the localized "Copy". */
   label?: string;
   /** Accessible copy action and success text overrides for composed controls. */
-  copyLabel?: string;
+  copyLabel?: string | undefined;
   copiedLabel?: string;
   /** Reports the initiating control and outcome without passing clipboard contents or raw errors. */
-  onCopyAction?: (action: CopyAction, button: HTMLButtonElement) => void;
+  onCopyAction?: ((action: CopyAction, button: HTMLButtonElement) => void) | undefined;
   [attribute: `data-${string}`]: string | boolean | undefined;
 }
 

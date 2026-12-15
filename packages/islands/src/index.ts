@@ -27,7 +27,7 @@ export function createIsland(host: HTMLElement, options: IslandOptions = {}) {
   surface.lang = options.locale ?? host.lang;
   surface.dir = options.direction ?? 'auto';
   if (options.theme) {
-    surface.dataset.theme = options.theme;
+    surface.dataset["theme"] = options.theme;
     surface.classList.toggle('dark', options.theme === 'dark');
     surface.style.colorScheme = options.theme;
   }

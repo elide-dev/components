@@ -17,8 +17,8 @@ export interface BenchmarkRun {
   count: number;
   value: number | null;
   /** Supplied bounds in the same unit as value. Never inferred from sample count. */
-  interval?: readonly [number, number];
-  samplesHref?: string;
+  interval?: readonly [number, number] | undefined;
+  samplesHref?: string | undefined;
 }
 
 export interface BenchmarkRegressionProps extends Pick<BenchmarkComparisonProps, "unit" | "better"> {

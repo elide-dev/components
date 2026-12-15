@@ -73,7 +73,7 @@ describe("Accordion", () => {
     await user.click(screen.getByRole("button", { name: "Second" }));
 
     expect(onValueChange).toHaveBeenCalled();
-    expect(onValueChange.mock.calls[0][0]).toContain("b");
+    expect(onValueChange.mock.calls[0]![0]).toContain("b");
   });
 
   it("carries data-slot attributes", () => {

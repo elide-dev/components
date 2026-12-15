@@ -16,8 +16,8 @@ function record(input: unknown, path: string): Record<string, unknown> {
 // A scene records additions as [covered, total] pairs. A rendered CodeInsights
 // snapshot uses named fields for these same counts.
 function sceneBranches(action: Record<string, unknown>, path: string, encode: boolean) {
-  if (action.branches === undefined) return action;
-  const entries = Object.entries(record(action.branches, path + ".branches")).map(([line, pair]) => {
+  if (action["branches"] === undefined) return action;
+  const entries = Object.entries(record(action["branches"], path + ".branches")).map(([line, pair]) => {
     const at = path + ".branches[" + line + "]";
     if (encode) {
       if (!Array.isArray(pair) || pair.length !== 2) invalid(at, "expected [covered, total]");
@@ -56,9 +56,9 @@ export function convertCode(schema: DescMessage, input: unknown, path: string, e
   if (encode) {
     [key, value] = choose(schema.name, input, path);
   } else {
-    const choice = record(record(input, path).choice, path);
-    key = choice.case;
-    value = choice.value;
+    const choice = record(record(input, path)["choice"], path);
+    key = choice["case"];
+    value = choice["value"];
   }
   const field = schema.fields.find(f => f.localName === key);
   if (!field) invalid(path, "expected a valid " + schema.name + " variant");

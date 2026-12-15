@@ -1,4 +1,5 @@
 {
+  "extends": "../../tsconfig.strict.json",
   "compilerOptions": {
     "target": "ES2022",
     "lib": [
@@ -11,7 +12,6 @@
     "declaration": true,
     "outDir": "dist",
     "rootDir": "src",
-    "strict": true,
     "skipLibCheck": true
   },
   "include": [

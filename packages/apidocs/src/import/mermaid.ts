@@ -128,7 +128,7 @@ async function drawInPage({ source, seed, themeVariables, palette, roles }: Draw
   mermaid.initialize({
     startOnLoad: false, securityLevel: "strict", deterministicIds: true, deterministicIDSeed: seed, htmlLabels: false,
     look: "classic", markdownAutoWrap: false, flowchart: { htmlLabels: false, wrappingWidth: 400 }, class: { htmlLabels: false }, state: { htmlLabels: false }, theme: "base",
-    themeVariables, fontFamily: themeVariables.fontFamily,
+    themeVariables, fontFamily: themeVariables["fontFamily"],
   });
   let markup: string;
   try {

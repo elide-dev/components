@@ -3,7 +3,7 @@ import { html } from 'lit';
 import { DocletElement, register, link } from './doclet.js';
 
 export class DocsCatalogSwitcherElement extends DocletElement {
-  static properties = {
+  static override properties = {
     label: { type: String },
     versions: { attribute: false },
     modules: { attribute: false },
@@ -25,7 +25,7 @@ export class DocsCatalogSwitcherElement extends DocletElement {
       const i = links.indexOf(event.target as HTMLAnchorElement);
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? links.length-1 :
         event.key === 'ArrowDown' ? i+1 : i <= 0 ? links.length-1 : i-1;
-      links[next % links.length].focus();
+      links[next % links.length]!.focus();
     } else return;
     event.preventDefault();
   }

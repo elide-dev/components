@@ -25,6 +25,20 @@ function makeGroups(overrides?: {
 }
 
 describe("CommandPalette", () => {
+  it("starts at the first command after closing and reopening", async () => {
+    const user = userEvent.setup();
+    const home = vi.fn();
+    const groups = makeGroups({ home });
+    const { rerender } = render(<CommandPalette open groups={groups} />);
+    await user.click(screen.getByRole("textbox"));
+    await user.keyboard("{ArrowDown}");
+    rerender(<CommandPalette open={false} groups={groups} />);
+    rerender(<CommandPalette open groups={groups} />);
+    await user.click(screen.getByRole("textbox"));
+    await user.keyboard("{Enter}");
+    expect(home).toHaveBeenCalledOnce();
+  });
+
   it("renders nothing while closed", () => {
     render(<CommandPalette open={false} groups={makeGroups()} />);
     expect(screen.queryByRole("button", { name: /Home/ })).not.toBeInTheDocument();

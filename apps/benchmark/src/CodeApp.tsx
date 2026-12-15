@@ -1,5 +1,4 @@
 import { css } from "./classes.ts";
-import React from "react";
 import { CodeBlock } from "@elide-dev/components/components/code-block";
 import { CodeSample } from "@elide-dev/components/components/code-sample";
 import { Terminal } from "@elide-dev/components/components/terminal";
@@ -23,7 +22,7 @@ const run = `$ elide run app.ts\n${ESC}[32m✓${ESC}[0m Hello from ${ESC}[1;35mE
  * `highlighted` comes from `highlightCode()` at build time (see vite.config.ts)
  * and is serialized into the page for hydration, so the client never loads Shiki.
  */
-export function CodeApp({ highlighted }: { highlighted?: HighlightedCode }) {
+export function CodeApp({ highlighted }: { highlighted?: HighlightedCode | undefined }) {
   return <>
     <a className={css.skip} href="#main">Skip to content</a>
     <header><a href="/" className={css.wordmark}>Elide</a></header>

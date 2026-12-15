@@ -24,9 +24,9 @@ export interface IndexEntry {
   id: string;
   /** A page without an anchor, for entries without a model id (guides). */
   page?: string;
-  summary?: Inline[];
+  summary?: Inline[] | undefined;
   type?: Type;
-  deprecation?: Deprecation;
+  deprecation?: Deprecation | undefined;
 }
 
 const MEMBER_WORD: Record<Member["kind"], string> = {
@@ -104,20 +104,20 @@ export function guideEntries(site: Site): IndexEntry[] {
 export function deprecatedGroups(site: Site): { id: string; title: string; entries: IndexEntry[] }[] {
   const groups: Record<string, IndexEntry[]> = { packages: [], types: [], members: [] };
   for (const pkg of site.packages) {
-    if (pkg.deprecated) groups.packages!.push({ name: pkg.name, where: "package", id: pkg.id, summary: pkg.doc?.summary, deprecation: pkg.deprecated });
+    if (pkg.deprecated) groups["packages"]!.push({ name: pkg.name, where: "package", id: pkg.id, summary: pkg.doc?.summary, deprecation: pkg.deprecated });
     for (const type of pkg.types ?? []) {
-      if (type.deprecated) groups.types!.push({ name: type.name, where: `${typeKindWord(type)} in ${pkg.name}`, id: type.id, summary: type.doc?.summary, type, deprecation: type.deprecated });
-      for (const member of type.members ?? []) if (member.deprecated) groups.members!.push(memberEntry(member, type.name));
+      if (type.deprecated) groups["types"]!.push({ name: type.name, where: `${typeKindWord(type)} in ${pkg.name}`, id: type.id, summary: type.doc?.summary, type, deprecation: type.deprecated });
+      for (const member of type.members ?? []) if (member.deprecated) groups["members"]!.push(memberEntry(member, type.name));
     }
-    for (const member of [...(pkg.functions ?? []), ...(pkg.properties ?? [])]) if (member.deprecated) groups.members!.push(memberEntry(member, pkg.name));
-    for (const alias of pkg.typeAliases ?? []) if (alias.deprecated) groups.types!.push(aliasEntry(alias, pkg));
+    for (const member of [...(pkg.functions ?? []), ...(pkg.properties ?? [])]) if (member.deprecated) groups["members"]!.push(memberEntry(member, pkg.name));
+    for (const alias of pkg.typeAliases ?? []) if (alias.deprecated) groups["types"]!.push(aliasEntry(alias, pkg));
   }
   const order = (a: IndexEntry, b: IndexEntry) =>
     Number(!a.deprecation?.forRemoval) - Number(!b.deprecation?.forRemoval) || compareNames(a.name, b.name) || compareNames(a.id, b.id);
   return [
-    { id: "deprecated-packages", title: "Packages", entries: groups.packages!.sort(order) },
-    { id: "deprecated-types", title: "Types", entries: groups.types!.sort(order) },
-    { id: "deprecated-members", title: "Members", entries: groups.members!.sort(order) },
+    { id: "deprecated-packages", title: "Packages", entries: groups["packages"]!.sort(order) },
+    { id: "deprecated-types", title: "Types", entries: groups["types"]!.sort(order) },
+    { id: "deprecated-members", title: "Members", entries: groups["members"]!.sort(order) },
   ].filter(g => g.entries.length > 0);
 }
 

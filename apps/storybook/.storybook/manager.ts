@@ -22,7 +22,7 @@ let active = resolveTheme("system");
 addons.setConfig({ theme: elideTheme(active === "dark"), tagBadges });
 
 addons.register("elide/appearance", api => {
-  const current = () => resolveTheme(api.getUserGlobals()?.theme);
+  const current = () => resolveTheme(api.getUserGlobals()?.["theme"]);
   const apply = () => {
     const next = current();
     if (active === next) return;

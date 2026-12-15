@@ -48,7 +48,7 @@ export function themeSwitch(signal?: AbortSignal) {
   const apply = () => {
     if (mode === "system") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", mode);
-    button.dataset.mode = mode;
+    button.dataset["mode"] = mode;
     button.setAttribute("aria-label", `Color theme: ${mode}. Change`);
     button.title = `Theme: ${mode}`;
   };
@@ -63,7 +63,7 @@ export function themeSwitch(signal?: AbortSignal) {
       /* not persisted */
     }
     apply();
-  }, { signal });
+  }, signal ? { signal } : undefined);
 }
 
 // ---- Copy buttons on signatures and code blocks.
@@ -84,7 +84,7 @@ export function copyButtons(signal?: AbortSignal) {
   if (id && name && (kind === "type" || kind === "package") && !name.querySelector(".copy")) {
     const label = kind === "type" ? "Copy the qualified name" : "Copy the package name";
     const button = control(`<button type="button" class="${css.copy}" data-copy hidden aria-label="${label}" title="${label}">Copy</button>`);
-    button.dataset.copyText = id.replace(/\$/g, ".");
+    button.dataset["copyText"] = id.replace(/\$/g, ".");
     name.append(button);
   }
   for (const [selector, label] of [[".sig", "Copy signature"], [".code-block", "Copy code"], ["details.member > div > header", "Copy signature"]] as const) {
@@ -99,7 +99,7 @@ export function copyButtons(signal?: AbortSignal) {
     const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-copy]") : null;
     if (!button) return;
     // A member's signature is its row's, whole: the parts its closed row hides are in the text.
-    const text = button.dataset.copyText ?? button.parentElement?.querySelector("pre")?.textContent
+    const text = button.dataset["copyText"] ?? button.parentElement?.querySelector("pre")?.textContent
       ?? button.closest("details")?.querySelector(":scope > summary code")?.textContent ?? "";
     let ok = false;
     try {
@@ -121,12 +121,12 @@ export function copyButtons(signal?: AbortSignal) {
       area.remove();
     }
     button.textContent = ok ? "Copied" : "Copy failed";
-    button.dataset.copied = "";
+    button.dataset["copied"] = "";
     setTimeout(() => {
       button.textContent = "Copy";
-      delete button.dataset.copied;
+      delete button.dataset["copied"];
     }, 1500);
-  }, { signal });
+  }, signal ? { signal } : undefined);
 }
 
 // ---- Search over the lazily loaded index.
@@ -220,8 +220,8 @@ export function searchBox(signal?: AbortSignal) {
     active = 0;
     show();
   };
-  input.addEventListener("focus", () => void loadIndex().then(e => (entries = e)).catch(() => undefined), { signal });
-  input.addEventListener("input", () => void update(), { signal });
+  input.addEventListener("focus", () => void loadIndex().then(e => (entries = e)).catch(() => undefined), signal ? { signal } : undefined);
+  input.addEventListener("input", () => void update(), signal ? { signal } : undefined);
   input.addEventListener("keydown", event => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (!items.length) return;
@@ -241,19 +241,19 @@ export function searchBox(signal?: AbortSignal) {
       show();
       input.blur();
     }
-  }, { signal });
+  }, signal ? { signal } : undefined);
   document.addEventListener("click", event => {
     if (!box.contains(event.target as Node)) {
       list.hidden = true;
       input.setAttribute("aria-expanded", "false");
     }
-  }, { signal });
+  }, signal ? { signal } : undefined);
   document.addEventListener("keydown", event => {
     if (isShortcut(event, "/")) {
       event.preventDefault();
       input.focus();
     }
-  }, { signal });
+  }, signal ? { signal } : undefined);
 }
 
 // ---- The navigator's scroll position across full page loads: saved when the page goes, restored on load.
@@ -292,7 +292,7 @@ export function saveNavigatorScroll(signal?: AbortSignal) {
     } catch {
       /* storage blocked */
     }
-  }, { signal });
+  }, signal ? { signal } : undefined);
 }
 
 // ---- The navigator's filter: narrow the tree to rows that match, with the branches that lead to them.
@@ -337,13 +337,13 @@ export function navigatorFilter(signal?: AbortSignal) {
   if (!box || !input || !nav) return;
   box.hidden = false;
   const apply = () => filterTree(nav, input.value);
-  input.addEventListener("input", apply, { signal });
+  input.addEventListener("input", apply, signal ? { signal } : undefined);
   input.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       input.value = "";
       apply();
     }
-  }, { signal });
+  }, signal ? { signal } : undefined);
   // A filter that kept its text across a client-side navigation applies to the new page's rows at once.
   if (input.value.trim()) apply();
 }
@@ -368,7 +368,7 @@ const foldLabels = { collapse: "Collapse all", expand: "Expand all", restore: "R
 const priorFolds = new WeakMap<Element, Set<string>>();
 
 function foldAction(button: HTMLButtonElement, action: FoldAction) {
-  button.dataset.action = action;
+  button.dataset["action"] = action;
   button.setAttribute("aria-label", foldLabels[action]);
   button.title = foldLabels[action];
 }
@@ -398,18 +398,18 @@ export function navigatorFolds(signal?: AbortSignal) {
     const all = target.closest?.<HTMLButtonElement>("[data-nav-fold-all]");
     if (!all) return;
     const branches = [...nav.querySelectorAll<HTMLElement>(".nav-branch")];
-    const action = all.dataset.action;
+    const action = all.dataset["action"];
     if (action === "collapse") {
       const folded = branches.filter(branch => branch.hasAttribute("data-folded"));
-      if (folded.length) priorFolds.set(nav, new Set(folded.map(branch => branch.dataset.navKey!)));
+      if (folded.length) priorFolds.set(nav, new Set(folded.map(branch => branch.dataset["navKey"]!)));
     }
     for (const branch of branches) {
-      setFolded(branch, action === "collapse" || (action === "restore" && !!priorFolds.get(nav)?.has(branch.dataset.navKey!)));
+      setFolded(branch, action === "collapse" || (action === "restore" && !!priorFolds.get(nav)?.has(branch.dataset["navKey"]!)));
     }
     if (action === "expand" && priorFolds.has(nav)) foldAction(all, "restore");
     else if (action === "collapse") foldAction(all, "expand");
     else syncFoldAll(nav);
-  }, { signal });
+  }, signal ? { signal } : undefined);
 }
 
 function navigatorScrollbar(signal?: AbortSignal) {
@@ -424,7 +424,7 @@ function navigatorScrollbar(signal?: AbortSignal) {
     clearTimeout(timer);
     nav.setAttribute("data-scrolling", "");
     timer = setTimeout(idle, 180);
-  }, { passive: true, signal });
+  }, { passive: true, ...(signal && { signal }) });
   signal?.addEventListener("abort", idle, { once: true });
 }
 
@@ -433,7 +433,7 @@ function navigatorScrollbar(signal?: AbortSignal) {
 export function copyMarkdown(signal?: AbortSignal) {
   const button = document.querySelector<HTMLButtonElement>("[data-copy-markdown]");
   if (!button) return;
-  const url = button.dataset.copyMarkdown!;
+  const url = button.dataset["copyMarkdown"]!;
   button.addEventListener("click", () => {
     // XMLHttpRequest, not the newer API: the control exists only on a served page (data-served-only), and the
     // output check forbids the newer call everywhere so that no page can come to depend on it from file://.
@@ -452,15 +452,15 @@ export function copyMarkdown(signal?: AbortSignal) {
       } catch {
         return fail();
       }
-      button.dataset.copied = "";
+      button.dataset["copied"] = "";
       button.setAttribute("aria-label", "Copied");
       setTimeout(() => {
-        delete button.dataset.copied;
+        delete button.dataset["copied"];
         button.setAttribute("aria-label", "Copy this page as Markdown");
       }, 1600);
     };
     request.send();
-  }, { signal });
+  }, signal ? { signal } : undefined);
 }
 
 // ---- Menus built on <details>: close on Escape and on a click elsewhere.
@@ -481,19 +481,19 @@ export function menus(signal?: AbortSignal) {
       menu.style.position = "fixed";
       menu.style.top = `${box.bottom + 6}px`;
       menu.style.left = `${Math.max(8, Math.min(box.left, window.innerWidth - menu.offsetWidth - 8))}px`;
-    }, { capture: true, signal });
+    }, { capture: true, ...(signal && { signal }) });
   }
   const open = () => document.querySelectorAll<HTMLDetailsElement>(MENUS);
   document.addEventListener("click", event => {
     for (const menu of open()) if (!menu.contains(event.target as Node)) menu.open = false;
-  }, { signal });
+  }, signal ? { signal } : undefined);
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
     for (const menu of open()) {
       menu.open = false;
       menu.querySelector<HTMLElement>("summary")?.focus();
     }
-  }, { signal });
+  }, signal ? { signal } : undefined);
 }
 
 // ---- The suite switcher: the layout alone shows its row or its menu (SuiteSwitcher in chrome.tsx). The top bar's
@@ -515,13 +515,13 @@ export function suiteSwitcher(signal?: AbortSignal) {
   const fit = () => {
     window.apidocsFitSuites?.();
     const menu = box.querySelector<HTMLDetailsElement>("details.suite-menu");
-    if (menu?.open && box.dataset.fit !== "menu") menu.open = false;
+    if (menu?.open && box.dataset["fit"] !== "menu") menu.open = false;
   };
   // At once, for a top bar the client router has just put in place, and then whenever the tools' width changes.
   fit();
   const observer = new ResizeObserver(fit);
   observer.observe(tools);
-  document.fonts?.addEventListener("loadingdone", fit, { signal });
+  document.fonts?.addEventListener("loadingdone", fit, signal ? { signal } : undefined);
   signal?.addEventListener("abort", () => observer.disconnect(), { once: true });
 }
 
@@ -529,7 +529,7 @@ export function suiteSwitcher(signal?: AbortSignal) {
 
 /** The session key for the last page read in the site an entry names. */
 function suiteKey(link: HTMLAnchorElement): string {
-  return `apidocs-suite:${new URL(link.dataset.suite!, window.location.href).pathname}`;
+  return `apidocs-suite:${new URL(link.dataset["suite"]!, window.location.href).pathname}`;
 }
 
 export function suiteMemory(signal?: AbortSignal) {
@@ -551,7 +551,7 @@ export function suiteMemory(signal?: AbortSignal) {
     }
   };
   update();
-  window.addEventListener("hashchange", update, { signal });
+  window.addEventListener("hashchange", update, signal ? { signal } : undefined);
 }
 
 // ---- Folded descriptions: a long description shows its first lines and a control that shows the rest.
@@ -609,8 +609,8 @@ export function folds(signal?: AbortSignal) {
         else rest.setAttribute("hidden", "until-found");
       }
     };
-    button.addEventListener("click", () => set(!fold.hasAttribute("data-open")), { signal });
-    rest?.addEventListener("beforematch", () => set(true), { signal });
+    button.addEventListener("click", () => set(!fold.hasAttribute("data-open")), signal ? { signal } : undefined);
+    rest?.addEventListener("beforematch", () => set(true), signal ? { signal } : undefined);
     // A match in the clipped lines of the block the fold cuts through: find in page scrolls the folded body (a scroll container,
     // overflow: hidden) to show it. Open the fold there instead, and move the page by as much, so the match stays
     // where the reader saw it.
@@ -620,14 +620,14 @@ export function folds(signal?: AbortSignal) {
       body.scrollTop = 0;
       set(true);
       window.scrollBy(0, by);
-    }, { signal, passive: true });
+    }, { passive: true, ...(signal && { signal }) });
   }
   // A link into a folded description opens it.
   const reveal = () => {
     const fold = fragmentTarget()?.closest<HTMLElement>("[data-fold]");
     if (fold && !fold.hasAttribute("data-open")) fold.querySelector<HTMLButtonElement>(":scope > .fold-toggle")?.click();
   };
-  window.addEventListener("hashchange", reveal, { signal });
+  window.addEventListener("hashchange", reveal, signal ? { signal } : undefined);
   reveal();
 }
 
@@ -647,9 +647,9 @@ export function leaving(signal?: AbortSignal) {
     } catch {
       /* storage blocked: the next page simply does not finish the bar */
     }
-  }, { signal });
+  }, signal ? { signal } : undefined);
   // Back from the page cache: this page never unloaded, so clear what the click left.
-  window.addEventListener("pageshow", () => document.documentElement.removeAttribute("data-leaving"), { signal });
+  window.addEventListener("pageshow", () => document.documentElement.removeAttribute("data-leaving"), signal ? { signal } : undefined);
 }
 
 // ---- Folded members: open or fold a whole group; open the member a link points at.
@@ -661,8 +661,8 @@ export function leaving(signal?: AbortSignal) {
 export function briefs() {
   for (const brief of document.querySelectorAll<HTMLElement>("details.member > summary > [data-lead]")) {
     const first = brief.closest("details")?.querySelector(":scope > div > .prose > p, :scope > div > p.inherited-from");
-    const text = (first?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, Number(brief.dataset.lead));
-    if (text) brief.dataset.brief = text;
+    const text = (first?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, Number(brief.dataset["lead"]));
+    if (text) brief.dataset["brief"] = text;
   }
 }
 
@@ -679,7 +679,7 @@ export function members(signal?: AbortSignal) {
       for (const member of button.closest("section")!.querySelectorAll<HTMLDetailsElement>("details.member")) member.open = open;
       button.setAttribute("aria-expanded", String(open));
       button.textContent = open ? "Collapse all" : "Expand all";
-    }, { signal });
+    }, signal ? { signal } : undefined);
   }
   // Browsers open a closed disclosure when a link lands inside it; this covers the ones that do not.
   const reveal = () => {
@@ -690,7 +690,7 @@ export function members(signal?: AbortSignal) {
       target?.scrollIntoView();
     }
   };
-  window.addEventListener("hashchange", reveal, { signal });
+  window.addEventListener("hashchange", reveal, signal ? { signal } : undefined);
   reveal();
 }
 
@@ -715,6 +715,7 @@ function reachable(rows: readonly HTMLElement[], from: number, step: 1 | -1) {
     const row = rows[i]!;
     if (row.getClientRects().length) return row;
   }
+  return undefined;
 }
 
 /**
@@ -764,7 +765,7 @@ export function navigatorKeys(signal?: AbortSignal) {
   nav.addEventListener("focusin", event => {
     const row = (event.target as HTMLElement).closest?.<HTMLElement>(".nav-row");
     if (row && rows.includes(row)) activate(row);
-  }, { signal });
+  }, signal ? { signal } : undefined);
   nav.addEventListener("keydown", event => {
     const row = (event.target as HTMLElement).closest?.<HTMLElement>(".nav-row");
     if (!row || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -801,7 +802,7 @@ export function navigatorKeys(signal?: AbortSignal) {
       default: return;
     }
     event.preventDefault();
-  }, { signal });
+  }, signal ? { signal } : undefined);
 }
 
 /** The shortcut list: a dialog made the first time it is asked for. */
@@ -886,7 +887,7 @@ export function shortcuts(signal?: AbortSignal) {
   let members: HTMLElement[] | undefined;
   document.addEventListener("click", event => {
     if ((event.target as HTMLElement).closest?.("[data-keys-open]")) openShortcuts();
-  }, { signal });
+  }, signal ? { signal } : undefined);
   document.addEventListener("keydown", event => {
     if (isShortcut(event, "?")) openShortcuts();
     else if (isShortcut(event, "j") || isShortcut(event, "k")) {
@@ -897,7 +898,7 @@ export function shortcuts(signal?: AbortSignal) {
     else if (isShortcut(event, "u")) up();
     else return;
     event.preventDefault();
-  }, { signal });
+  }, signal ? { signal } : undefined);
 }
 
 // ---- Declared or all members: the type page's switch, kept across pages and in the URL (?members=all), so a link
@@ -932,7 +933,7 @@ export function membersFilter(signal?: AbortSignal) {
       if (radio.value === "all") url.searchParams.set("members", "all");
       else url.searchParams.delete("members");
       history.replaceState(history.state, "", url);
-    }, { signal });
+    }, signal ? { signal } : undefined);
   }
 }
 
@@ -949,7 +950,7 @@ export function navigatorToggle(signal?: AbortSignal) {
     } catch {
       /* storage blocked */
     }
-  }, { signal });
+  }, signal ? { signal } : undefined);
   // A narrow screen's open panel must not become a hidden navigator when the window grows, or the reverse.
   wide.addEventListener("change", () => {
     let closed = false;
@@ -959,13 +960,13 @@ export function navigatorToggle(signal?: AbortSignal) {
       /* storage blocked */
     }
     toggle.checked = wide.matches && closed;
-  }, { signal });
+  }, signal ? { signal } : undefined);
   document.addEventListener("keydown", event => {
     if (isShortcut(event, "[")) {
       toggle.checked = !toggle.checked;
       toggle.dispatchEvent(new Event("change"));
     }
-  }, { signal });
+  }, signal ? { signal } : undefined);
 }
 
 /** The behaviors every page has, whichever renderer wrote it. Search and the load bar differ, so callers add those. */
@@ -975,7 +976,7 @@ export function typeLinks() {
     for (const item of list.children) {
       if (item.firstElementChild) continue;
       const link = document.createElement("a");
-      link.href = list.dataset.dir + (item.textContent ?? "") + ".html";
+      link.href = list.dataset["dir"] + (item.textContent ?? "") + ".html";
       link.textContent = item.textContent;
       item.replaceChildren(link);
     }
@@ -991,7 +992,7 @@ function reportPreviews(signal?: AbortSignal) {
     const load = () => {
       if (details.open && template.isConnected) template.replaceWith(template.content);
     };
-    details.addEventListener("toggle", load, { signal });
+    details.addEventListener("toggle", load, signal ? { signal } : undefined);
     load();
   }
 }

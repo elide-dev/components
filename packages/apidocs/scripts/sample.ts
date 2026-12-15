@@ -21,7 +21,7 @@ const flag = (name: string) => {
   const at = args.indexOf(`--${name}`);
   return at < 0 ? undefined : args[at + 1];
 };
-const cwd = process.env.INIT_CWD ?? process.cwd();
+const cwd = process.env["INIT_CWD"] ?? process.cwd();
 const root = fileURLToPath(new URL("..", import.meta.url));
 const preset = flag("preset") ?? "neutral";
 const modelArg = flag("model");

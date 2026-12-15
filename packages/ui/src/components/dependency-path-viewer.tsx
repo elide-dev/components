@@ -30,7 +30,7 @@ export interface DependencyPathViewerProps {
   edges: readonly DependencyEdge[];
   labels: Record<"search" | "paths" | "direct" | "transitive" | "cycle" | "unknown" | "back" | "empty" |
     "requested" | "selected" | "root", string>;
-  initialId?: string;
+  initialId?: string | undefined;
   className?: string;
 }
 
@@ -89,8 +89,8 @@ export function DependencyPathViewer({ nodes, edges, labels, initialId, classNam
   const [expanded, setExpanded] = useState(new Map<string, boolean>());
   const byId = new Map(nodes.map(node => [node.id, node]));
   const id = trail.at(-1) ?? initialId ?? nodes[0]?.id;
-  const selected = byId.get(id);
-  const rows = routes(byId, edges, id, expanded);
+  const selected = id === undefined ? undefined : byId.get(id);
+  const rows = id === undefined ? [] : routes(byId, edges, id, expanded);
   const focus = useRef<string | undefined>(undefined);
   const origins = useRef<string[]>([]);
   const links = useRef(new Map<string, HTMLButtonElement>());

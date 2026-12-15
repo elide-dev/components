@@ -32,7 +32,7 @@ it("keeps raw files, tokenized source, range expressions, annotations and runtim
     decorations: [{ line: { start: 1, end: 2 }, kind: "fold", label: "Hide" }],
     statusBar: false, notations: false, chrome: "mac",
   }, bindings);
-  expect(block.annotations?.[0].content).toBe(bindings.note);
+  expect(block.annotations?.[0]!.content).toBe(bindings.note);
 });
 
 it("keeps editor actions local and distinguishes disabled options from defaults", () => {
@@ -61,7 +61,7 @@ it("restores positioned tokens, status codes, folds and localized line bindings"
     insightLabels: { covered: "Hit", notCovered: "Miss", partiallyCovered: "Partial", samples: bindings.samples },
     links: false, activeLine: 1, remountChangedRows: true,
   }, bindings);
-  lines.folds?.[0].onExpand();
+  lines.folds?.[0]!.onExpand();
   expect(bindings.open).toHaveBeenCalledOnce();
 });
 

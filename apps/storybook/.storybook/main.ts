@@ -3,11 +3,11 @@ import "../../../scripts/compiler-api.mjs";
 import { catalogRefs } from "./refs.ts";
 
 // Keep profiling and authoring tools out of captures, CI tests and static sites.
-const authoring = process.env.NODE_ENV === "development" && !process.env.VITEST;
+const authoring = process.env["NODE_ENV"] === "development" && !process.env["VITEST"];
 
 const config: StorybookConfig = {
-  env: (env) => ({ ...env, STORYBOOK_REVISION: process.env.GITHUB_SHA || "main" }),
-  refs: catalogRefs(process.env.ELIDE_STORYBOOK_REFS),
+  env: (env) => ({ ...env, STORYBOOK_REVISION: process.env["GITHUB_SHA"] || "main" }),
+  refs: catalogRefs(process.env["ELIDE_STORYBOOK_REFS"]),
   stories: ["../stories/**/*.stories.tsx", "../../../packages/ui/src/**/*.stories.@(ts|tsx|mdx)"],
   storySorts: [{
     method: "alphabetical",
@@ -18,7 +18,7 @@ const config: StorybookConfig = {
   }],
   addons: [
     ...(authoring ? ["@github-ui/storybook-addon-performance-panel/react", "storybook-addon-test-codegen"] : []),
-    ...(authoring && process.env.ELIDE_STORYBOOK_REVIEW === "1"
+    ...(authoring && process.env["ELIDE_STORYBOOK_REVIEW"] === "1"
       ? [{ name: "storybook-addon-colab", options: { publishCollections: false } }]
       : []),
     "@storybook/addon-docs",
@@ -44,7 +44,7 @@ const config: StorybookConfig = {
   staticDirs: [
     "../public",
     { from: "../../../packages/brand/assets", to: "/brand" },
-    ...(process.env.VITEST ? [] : ["../dist/workshop"]),
+    ...(process.env["VITEST"] ? [] : ["../dist/workshop"]),
   ],
   core: { disableTelemetry: true },
   async viteFinal(cfg) {
@@ -60,9 +60,9 @@ const config: StorybookConfig = {
     const { codecovVitePlugin } = await import("@codecov/vite-plugin");
     cfg.plugins.push(
       codecovVitePlugin({
-        enableBundleAnalysis: Boolean(process.env.CODECOV_TOKEN),
+        enableBundleAnalysis: Boolean(process.env["CODECOV_TOKEN"]),
         bundleName: "elide-storybook",
-        uploadToken: process.env.CODECOV_TOKEN,
+        ...(process.env["CODECOV_TOKEN"] && { uploadToken: process.env["CODECOV_TOKEN"] }),
       }),
     );
     return cfg;

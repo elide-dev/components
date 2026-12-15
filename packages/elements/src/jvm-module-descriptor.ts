@@ -3,7 +3,7 @@ import { html } from 'lit';
 import { DocletElement, register } from './doclet.js';
 
 export class JvmModuleDescriptorElement extends DocletElement {
-  static properties = {
+  static override properties = {
     name: { type: String },
     version: { type: String },
     release: { type: Number },

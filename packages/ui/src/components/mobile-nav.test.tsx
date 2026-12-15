@@ -59,13 +59,13 @@ describe("MobileNav", () => {
 });
 
 it("reads drawer links only when opened and reflects updates while open", async () => {
-  const read = vi.fn(() => groups[0].items);
+  const read = vi.fn(() => groups[0]!.items);
   const initial = [{ label: "Guide", get items() { return read(); } }];
   const view = render(<MobileNav groups={initial} />);
   expect(read).not.toHaveBeenCalled();
   await userEvent.click(screen.getByRole("button", { name: "Open navigation" }));
   expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
-  view.rerender(<MobileNav groups={[groups[1]]} />);
+  view.rerender(<MobileNav groups={[groups[1]!]} />);
   expect(screen.queryByRole("link", { name: "Overview" })).toBeNull();
   expect(screen.getByRole("link", { name: "Python" })).toHaveAttribute("href", "#python");
 });

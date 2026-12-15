@@ -21,17 +21,17 @@ export function catalogRefs(raw?: string): Record<string, Catalog> {
     if (!/^[a-z][a-z0-9-]*$/.test(id) || id === "local" || id in refs) {
       throw new Error("Use a unique lowercase Storybook ID other than 'local' (letters, digits and hyphens)");
     }
-    if (!isRecord(entry) || typeof entry.title !== "string" || !entry.title.trim() ||
-        /[<>]/.test(entry.title) || typeof entry.url !== "string" || !URL.canParse(entry.url)) {
+    if (!isRecord(entry) || typeof entry["title"] !== "string" || !entry["title"].trim() ||
+        /[<>]/.test(entry["title"]) || typeof entry["url"] !== "string" || !URL.canParse(entry["url"])) {
       throw new Error(`Storybook ${id} needs a plain-text title and an absolute URL`);
     }
-    const url = new URL(entry.url);
+    const url = new URL(entry["url"]);
     const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     if ((url.protocol !== "https:" && !(loopback && url.protocol === "http:")) ||
         url.username || url.password || /[?#]/.test(url.href)) {
       throw new Error(`Storybook ${id} needs a public HTTPS or local HTTP base URL without credentials, query or fragment`);
     }
-    refs[id] = { title: entry.title.trim(), url: url.href.replace(/\/+$/, "") };
+    refs[id] = { title: entry["title"].trim(), url: url.href.replace(/\/+$/, "") };
   }
   return refs;
 }

@@ -38,7 +38,7 @@ it("normalizes complete columns only while showing raw units in the readout and 
 });
 
 it.each([null, -1, NaN, Infinity])("leaves a gap in every boundary if one value is %s", value => {
-  const data = { ...props.data, series: [props.data.series[0], { ...props.data.series[1], values: [3, value, 1] }] };
+  const data = { ...props.data, series: [props.data.series[0]!, { ...props.data.series[1]!, values: [3, value, 1] }] };
   const { container } = render(<AreaChart {...props} data={data} mode="stacked" />);
   const lines = container.querySelectorAll("path[vector-effect]");
   expect(lines[0]).toHaveAttribute("d", "M0,75ZM100,25Z");

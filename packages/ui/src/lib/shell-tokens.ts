@@ -29,11 +29,11 @@ export type ShellTokenKind =
 
 export interface ShellTokenizeOptions {
   /** The line continues a previous command (after a trailing `\`), so it starts with arguments. */
-  continuation?: boolean;
+  continuation?: boolean | undefined;
   /** Known subcommands per command, e.g. `{ elide: ["run", "build"] }`. */
-  subcommands?: Readonly<Record<string, readonly string[]>>;
+  subcommands?: Readonly<Record<string, readonly string[]>> | undefined;
   /** Link command words (e.g. to CLI reference docs). */
-  commandHref?: (command: string) => string | undefined;
+  commandHref?: ((command: string) => string | undefined) | undefined;
 }
 
 const PRECOMMANDS = new Set(["sudo", "doas", "env", "command", "exec", "nohup", "nice", "time", "xargs", "builtin", "noglob", "nocorrect", "watch", "npx", "bunx"]);
@@ -112,7 +112,7 @@ export function tokenizeShell(line: string, options: ShellTokenizeOptions = {}):
   };
 
   while (i < line.length) {
-    const ch = line[i];
+    const ch = line[i]!;
     const rest = line.slice(i);
 
     if (/\s/.test(ch)) {
@@ -126,7 +126,7 @@ export function tokenizeShell(line: string, options: ShellTokenizeOptions = {}):
       push(rest, "continuation");
       break;
     }
-    if (ch === "#" && (i === 0 || /\s/.test(line[i - 1]))) {
+    if (ch === "#" && (i === 0 || /\s/.test(line[i - 1]!))) {
       push(rest, "comment");
       break;
     }
@@ -181,7 +181,7 @@ export function tokenizeShell(line: string, options: ShellTokenizeOptions = {}):
       literal = "";
     };
     while (i < line.length) {
-      const c = line[i];
+      const c = line[i]!;
       if (/\s/.test(c) || /[|&;()<>`]/.test(c)) break;
       if (c === "\\") {
         // A trailing backslash is a continuation (handled by the outer loop).
@@ -240,11 +240,11 @@ export function tokenizeShell(line: string, options: ShellTokenizeOptions = {}):
     const word = line.slice(wordStart, i);
     if (!word) {
       // Unconsumed metacharacter: emit as-is so text is never lost.
-      push(line[i]);
+      push(line[i]!);
       i += 1;
       continue;
     }
-    const plain = parts.length === 1 && parts[0].kind === undefined;
+    const plain = parts.length === 1 && parts[0]!.kind === undefined;
 
     if (redirectTarget) {
       redirectTarget = false;
@@ -255,7 +255,7 @@ export function tokenizeShell(line: string, options: ShellTokenizeOptions = {}):
     if (expectCommand && plain) {
       const assignment = /^([A-Za-z_][A-Za-z0-9_]*)(=)(.*)$/.exec(word);
       if (assignment) {
-        push(assignment[1], "assignment");
+        push(assignment[1]!, "assignment");
         push("=", "operator");
         if (assignment[3]) push(assignment[3], classifyArgument(assignment[3]) === "path" ? "path" : undefined);
         continue;

@@ -100,8 +100,8 @@ function convert(schema: DescMessage, input: unknown, path: string, encode: bool
         fields.add(localName);
         nested[localName] = source[localName];
       }
-      const shared = convert(field.message, encode ? nested : source.chart, at, encode, bindings);
-      if (encode) result.chart = shared;
+      const shared = convert(field.message, encode ? nested : source["chart"], at, encode, bindings);
+      if (encode) result["chart"] = shared;
       else Object.assign(result, shared);
       continue;
     }

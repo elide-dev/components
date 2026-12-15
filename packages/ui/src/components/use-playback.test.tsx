@@ -9,7 +9,7 @@ describe("usePlayback commit", () => {
   afterEach(() => vi.useRealTimers());
 
   function Probe({ commit, onRender, onPlayback }: {
-    commit?: (committed: PlaybackState, next: PlaybackState) => boolean;
+    commit?: ((committed: PlaybackState, next: PlaybackState) => boolean) | undefined;
     onRender: (state: PlaybackState) => void;
     onPlayback: (playback: Playback) => void;
   }) {

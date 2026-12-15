@@ -44,7 +44,7 @@ const workloads: Record<Primitive, Workload> = {
     check: active => slot("accordion-trigger")?.getAttribute("aria-expanded") === String(active),
   },
   tabs: {
-    interact: active => container.querySelectorAll<HTMLElement>('[role="tab"]')[active ? 3 : 0].click(),
+    interact: active => container.querySelectorAll<HTMLElement>('[role="tab"]')[active ? 3 : 0]!.click(),
     check: active => container.querySelector('[role="tab"][aria-selected="true"]')?.textContent === (active ? "Deploy" : "Setup"),
   },
   "scroll-area": {
@@ -108,7 +108,7 @@ async function reset() {
 }
 
 // Allow both enter and exit transitions to finish with normal motion enabled.
-async function transition(name: "dialog" | "sheet") {
+async function transition(name: Primitive) {
   const intervals = [];
   root.render(fixtures[name](false));
   await frame();

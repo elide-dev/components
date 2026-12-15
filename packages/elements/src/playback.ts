@@ -5,7 +5,7 @@ import { createPlayback, type Playback } from '@elide-dev/code-core/playback';
 import { CodeBlockElement, defineElement } from './code-block.js';
 
 export class PlaybackElement extends CodeBlockElement {
-  static properties = {
+  static override properties = {
     ...CodeBlockElement.properties,
     cast: { attribute: false },
     playLabel: { type: String, attribute: 'play-label' },
@@ -16,9 +16,9 @@ export class PlaybackElement extends CodeBlockElement {
   declare playLabel: string;
   declare pauseLabel: string;
   declare restartLabel: string;
-  private clock?: Playback;
+  private clock: Playback | undefined;
   private playing = false;
-  private stopObserving?: () => void;
+  private stopObserving: (() => void) | undefined;
 
   constructor() {
     super();
@@ -27,18 +27,18 @@ export class PlaybackElement extends CodeBlockElement {
     this.pauseLabel = 'Pause';
     this.restartLabel = 'Restart';
   }
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback();
     this.requestUpdate();
   }
-  disconnectedCallback() {
+  override disconnectedCallback() {
     this.stopObserving?.();
     this.stopObserving = undefined;
     this.clock?.dispose();
     this.clock = undefined;
     super.disconnectedCallback();
   }
-  protected willUpdate(changes: Map<PropertyKey, unknown>) {
+  protected override willUpdate(changes: Map<PropertyKey, unknown>) {
     if (!changes.has('cast') && this.clock) return;
     this.stopObserving?.();
     this.stopObserving = undefined;
@@ -62,7 +62,7 @@ export class PlaybackElement extends CodeBlockElement {
       }
     });
   }
-  protected controls() {
+  protected override controls() {
     if (!this.clock || !this.cast?.duration) return nothing;
     return html`<button type="button" @click=${() => this.clock?.toggle()}>
       ${this.playing ? this.pauseLabel : this.playLabel}</button>

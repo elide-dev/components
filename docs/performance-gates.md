@@ -10,7 +10,10 @@ Use [the production consumer benchmarks](../apps/benchmark/profiling/README.md)
 to establish baselines before optimizing. The
 [memory benchmarks](../apps/benchmark/profiling/README.md#memory) track
 Chromium retention across primitive unmounts and Node allocations during
-server rendering separately. Their CI results are informational.
+server rendering separately. CI enforces the checked-in limits for CPU time,
+heap usage, retention and allocations. Every catalog export must mount in
+a measured workload. See the [catalog procedure](../apps/benchmark/profiling/README.md#catalog-coverage)
+for the scope of the frame, memory and JIT checks.
 
 The [Chromium gates](../apps/benchmark/profiling/README.md#chromium-gates)
 enforce absolute rendering, animation and V8 budgets on fixed workloads.

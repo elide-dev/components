@@ -1,4 +1,5 @@
 {
+  "extends": "../../tsconfig.strict.json",
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
@@ -8,7 +9,6 @@
     "jsx": "react-jsx",
     "declaration": true,
     "outDir": "dist",
-    "strict": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "types": ["react"],

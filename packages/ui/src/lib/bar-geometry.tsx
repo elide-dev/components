@@ -6,7 +6,7 @@ interface BarMarkProps {
   start?: number;
   end: number;
   color: string;
-  vertical?: boolean;
+  vertical?: boolean | undefined;
   stacked?: boolean;
   as?: "span" | "div";
 }

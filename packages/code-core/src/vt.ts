@@ -15,8 +15,8 @@ import { DRAWN } from "./terminal-glyphs.js";
 type Color = number | string;
 
 interface Attr {
-  readonly fg?: Color;
-  readonly bg?: Color;
+  readonly fg?: Color | undefined;
+  readonly bg?: Color | undefined;
   readonly bold?: boolean;
   readonly dim?: boolean;
   readonly italic?: boolean;
@@ -33,7 +33,7 @@ interface Cell {
   /** Grapheme text; "" marks the trailing half of a wide character. */
   readonly ch: string;
   readonly attr: Attr;
-  readonly wide?: boolean;
+  readonly wide?: boolean | undefined;
 }
 
 type Row = Cell[];
@@ -50,7 +50,7 @@ export interface TerminalScreen {
   cursor: TerminalCursor;
   cols: number;
   rows: number;
-  title?: string;
+  title?: string | undefined;
 }
 
 export interface SnapshotOptions {
@@ -141,7 +141,7 @@ export function ansiColor(color: Color): string {
   if (color < 232) {
     const levels = [0, 95, 135, 175, 215, 255];
     const i = color - 16;
-    return hex(levels[Math.floor(i / 36)], levels[Math.floor(i / 6) % 6], levels[i % 6]);
+    return hex(levels[Math.floor(i / 36)]!, levels[Math.floor(i / 6) % 6]!, levels[i % 6]!);
   }
   const gray = 8 + (color - 232) * 10;
   return hex(gray, gray, gray);
@@ -260,7 +260,7 @@ function fromState(s: TerminalState): VirtualTerminal {
   // One rendered variant per live row. Weak keys release scrolled-away rows;
   // edits invalidate only the rows they touch, and cursor/options are part of
   // the lookup so a moving cursor never leaves stale cell markup behind.
-  const renderedRows = new WeakMap<Row, { cursorCol?: number; positioned: boolean; line: CodeLine }>();
+  const renderedRows = new WeakMap<Row, { cursorCol?: number | undefined; positioned: boolean; line: CodeLine }>();
 
   let invalidatedRow: Row | undefined;
   function invalidate(row: Row) {
@@ -312,7 +312,7 @@ function fromState(s: TerminalState): VirtualTerminal {
     for (let n = 0; n < count; n++) {
       const [removed] = rows.splice(s.top, 1);
       if (!s.usingAlt && s.top === 0) {
-        s.scrollback.push(removed);
+        s.scrollback.push(removed!);
         if (s.scrollback.length > s.scrollbackLimit) s.scrollback.shift();
       }
       rows.splice(s.bottom, 0, blankRow());
@@ -348,9 +348,9 @@ function fromState(s: TerminalState): VirtualTerminal {
     // Combining marks, variation selectors, ZWJ sequences and flag pairs extend
     // the previous cell instead of taking a new one.
     const prevX = s.wrapPending ? s.x : s.x - 1;
-    const prev = prevX >= 0 ? rows[s.y][prevX] : undefined;
+    const prev = prevX >= 0 ? rows[s.y]![prevX] : undefined;
     const target = prev?.ch === "" && prevX > 0 ? prevX - 1 : prevX;
-    const targetCell = rows[s.y][target];
+    const targetCell = rows[s.y]![target];
     const joins =
       targetCell &&
       targetCell.ch !== "" &&
@@ -358,8 +358,8 @@ function fromState(s: TerminalState): VirtualTerminal {
         isZeroWidth(ch) ||
         (REGIONAL_INDICATOR.test(ch) && [...targetCell.ch].length === 1 && REGIONAL_INDICATOR.test(targetCell.ch)));
     if (joins) {
-      invalidate(rows[s.y]);
-      rows[s.y][target] = { ...targetCell, ch: targetCell.ch + ch };
+      invalidate(rows[s.y]!);
+      rows[s.y]![target] = { ...targetCell, ch: targetCell.ch + ch };
       s.joinNext = ch === "\u200d";
       return;
     }
@@ -377,12 +377,12 @@ function fromState(s: TerminalState): VirtualTerminal {
     if (width === 2 && s.x === s.cols - 1) {
       // A wide char never splits across lines.
       if (s.autowrap) {
-        setCell(rows[s.y], s.x, BLANK);
+        setCell(rows[s.y]!, s.x, BLANK);
         s.x = 0;
         lineFeed();
       } else return;
     }
-    const row = screen()[s.y];
+    const row = screen()[s.y]!;
     setCell(row, s.x, { ch, attr: s.attr, wide: width === 2 || undefined });
     if (width === 2) setCell(row, s.x + 1, { ch: "", attr: s.attr });
     s.lastPrinted = ch;
@@ -444,7 +444,7 @@ function fromState(s: TerminalState): VirtualTerminal {
   }
 
   // ---- SGR ----------------------------------------------------------------
-  function extendedColor(params: Param[], index: number): { color?: Color; consumed: number } {
+  function extendedColor(params: Param[], index: number): { color?: Color | undefined; consumed: number } {
     const param = params[index];
     if (Array.isArray(param)) {
       // Colon form: 38:5:n or 38:2:[colorspace]:r:g:b
@@ -542,8 +542,8 @@ function fromState(s: TerminalState): VirtualTerminal {
   function csi(raw: string, final: string) {
     let privateMarker = "";
     let body = raw;
-    if (body && "<=>?".includes(body[0])) {
-      privateMarker = body[0];
+    if (body && "<=>?".includes(body.charAt(0))) {
+      privateMarker = body.charAt(0);
       body = body.slice(1);
     }
     const intermediates = body.match(/[\x20-\x2f]+$/)?.[0] ?? "";
@@ -570,11 +570,11 @@ function fromState(s: TerminalState): VirtualTerminal {
       case "J": {
         s.wrapPending = false;
         if (raw0 === 0) {
-          eraseCells(rows[s.y], s.x, s.cols);
+          eraseCells(rows[s.y]!, s.x, s.cols);
           for (let y = s.y + 1; y < s.rows; y++) rows[y] = blankRow();
         } else if (raw0 === 1) {
           for (let y = 0; y < s.y; y++) rows[y] = blankRow();
-          eraseCells(rows[s.y], 0, s.x + 1);
+          eraseCells(rows[s.y]!, 0, s.x + 1);
         } else if (raw0 === 2) {
           for (let y = 0; y < s.rows; y++) rows[y] = blankRow();
         } else if (raw0 === 3) {
@@ -584,14 +584,14 @@ function fromState(s: TerminalState): VirtualTerminal {
       }
       case "K": {
         s.wrapPending = false;
-        if (raw0 === 0) eraseCells(rows[s.y], s.x, s.cols);
-        else if (raw0 === 1) eraseCells(rows[s.y], 0, s.x + 1);
+        if (raw0 === 0) eraseCells(rows[s.y]!, s.x, s.cols);
+        else if (raw0 === 1) eraseCells(rows[s.y]!, 0, s.x + 1);
         else if (raw0 === 2) rows[s.y] = blankRow();
         break;
       }
-      case "X": eraseCells(rows[s.y], s.x, s.x + n(0)); break;
+      case "X": eraseCells(rows[s.y]!, s.x, s.x + n(0)); break;
       case "@": {
-        const row = rows[s.y];
+        const row = rows[s.y]!;
         if (s.x < row.length) {
           invalidate(row);
           row.splice(s.x, 0, ...Array.from({ length: n(0) }, () => BLANK));
@@ -600,7 +600,7 @@ function fromState(s: TerminalState): VirtualTerminal {
         break;
       }
       case "P": {
-        const row = rows[s.y];
+        const row = rows[s.y]!;
         if (s.x < row.length) {
           invalidate(row);
           row.splice(s.x, n(0));
@@ -844,9 +844,9 @@ function fromState(s: TerminalState): VirtualTerminal {
     const cursorRow = above.length + s.y;
     if (options.trim) {
       let last = lines.length - 1;
-      while (last > cursorRow && lines[last].tokens.length === 0) last--;
+      while (last > cursorRow && lines[last]!.tokens.length === 0) last--;
       // Without a visible cursor, trailing empty rows up to the cursor go too.
-      if (!showCursor) while (last >= 0 && lines[last].tokens.length === 0) last--;
+      if (!showCursor) while (last >= 0 && lines[last]!.tokens.length === 0) last--;
       lines.length = last + 1;
     }
     return {

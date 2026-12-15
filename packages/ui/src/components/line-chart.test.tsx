@@ -50,7 +50,7 @@ it("moves the same marker and refreshes paths and table cells when data changes"
   expect(svg.nextElementSibling).toBe(marker);
   expect(marker).toHaveStyle({ left: "0%" });
   await user.click(screen.getByText("Inspect requests"));
-  const series = [{ ...props.data.series[0], values: [15, 20, null, 10, 40] }, props.data.series[1]];
+  const series = [{ ...props.data.series[0]!, values: [15, 20, null, 10, 40] }, props.data.series[1]!];
   rerender(<LineChart {...props} data={{ ...props.data, series }} />);
   expect(path.getAttribute("d")).not.toBe(original);
   const table = within(screen.getByRole("table"));

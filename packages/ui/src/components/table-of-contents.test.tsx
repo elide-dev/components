@@ -253,7 +253,7 @@ describe("release and tour navigation", () => {
   it("uses half-open bounds, clears gaps and leaves the tour at its end", () => {
     let y = 0;
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-      const top = [100, 300, 600][items.findIndex(item => item.id === this.id)] - y;
+      const top = [100, 300, 600][items.findIndex(item => item.id === this.id)]! - y;
       return { top, bottom: top + 200 } as DOMRect;
     });
     const { container } = render(<>
@@ -282,7 +282,7 @@ describe("release and tour navigation", () => {
   });
 
   it("renders a dated real link and permits an explicitly empty controlled selection", () => {
-    const item = { ...items[0], date: { label: "May 1", dateTime: "2026-05-01" } };
+    const item = { ...items[0]!, date: { label: "May 1", dateTime: "2026-05-01" } };
     render(<TableOfContents variant="release" activeId={null} items={[item]} />);
     const anchor = screen.getByRole("link");
     expect(anchor).toHaveAttribute("href", "#overview");

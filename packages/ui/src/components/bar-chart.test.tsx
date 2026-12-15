@@ -52,7 +52,7 @@ it("balances a diverging scale and stacks both signs from the center, respecting
   expect(bars.slice(0, 4).map(bar => [bar.style.insetInlineStart, bar.style.width])).toEqual([
     ["50%", "15%"], ["45%", "5%"], ["65%", "35%"], ["25%", "20%"],
   ]);
-  expect(bars[0].style.backgroundColor).toBe("var(--chart-neutral)");
+  expect(bars[0]!.style.backgroundColor).toBe("var(--chart-neutral)");
 });
 
 it("shows every ranked value and lets a host select by stable ID while comparing to a shared limit", async () => {

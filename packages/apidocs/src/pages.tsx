@@ -8,7 +8,7 @@ import { INDEX, moduleTitle, indexPages, overviewGuide, packagePage, refLabel, r
 import { compactTokens, memberGroups, rowTokens, memberTitle, summaryText, typeGroups, typeKindWord } from "./structure";
 import { Badge, CopyButton, Blocks, Inlines, Signature, TokenList, withoutImpliedVisibility } from "./components/doc";
 import type { Crumb, TocItem } from "./components/chrome";
-import { KindGlyph, LanguageMark, Shell, kindGlyph, packageLanguages } from "./components/chrome";
+import { KindGlyph, LanguageMark, Shell, packageLanguages } from "./components/chrome";
 import { GuideIndex, GuidePage } from "./narrative";
 import { AnnotationBadges, NullMarkedBadge, DeprecationBanner, MemberDetail, Notes, Params, RefLink, SeeAlso, SourceLink, TypeParams } from "./components/declaration";
 
@@ -480,9 +480,10 @@ const MEMBERS_BOOT =
 function LinkedRow({ member, mark, inherited }: { member: Member; mark: string; inherited?: boolean }) {
   const { site, page } = usePage();
   const brief = summaryText(member.doc);
+  const href = resolve(site, page, ".html", member.id);
   return (
     <div className={inherited ? `${css.member} ${css["member-linked"]} ${css["member-inherited"]}` : `${css.member} ${css["member-linked"]}`}>
-      <a className={css["member-row"]} href={resolve(site, page, ".html", member.id)}>
+      <a className={css["member-row"]} {...(href && { href })}>
         <span className={css["member-sig"]}><MemberSummarySignature member={member} /></span>
         <span className={css["member-brief"]} data-brief={brief || undefined} />
         <span className={css["member-marks"]}><span className={css["member-from"]}>{mark}</span></span>
@@ -493,7 +494,7 @@ function LinkedRow({ member, mark, inherited }: { member: Member; mark: string; 
 
 /** Superclass chain, interfaces, permitted and known subtypes, enclosing type. */
 function Lineage({ type }: { type: Type }) {
-  const { site, outlined } = usePage();
+  const { site } = usePage();
   const entry = site.types.get(type.id)!;
   const rows: { label: string; value: preact.ComponentChildren }[] = [];
   if (type.ancestors?.length) {
@@ -620,7 +621,6 @@ function DeclList({ types, pkg, within }: { types: Type[]; pkg: Package; within?
       {types.map(type => {
         const head = declHead(type, within);
         const nested = within ? [] : site.types.get(type.id)!.nested;
-        const glyph = kindGlyph(type);
         return (
           <li key={type.id} className={type.deprecated ? `${css["decl-item"]} ${css["is-deprecated"]}` : css["decl-item"]}>
             <a className={css.decl} href={relative(page, typePage(pkg, type), ".html")} title={tokensText(compactTokens(type.signature))}>

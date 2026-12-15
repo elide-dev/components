@@ -235,7 +235,7 @@ interface RasterLogoProps extends React.HTMLAttributes<HTMLElement> {
   variant: ElideLogoVariant;
   format: ElideLogoFormat;
   assetBase: string;
-  sized?: { width: number; height: number };
+  sized?: { width: number; height: number } | undefined;
   title: string;
   decorative: boolean;
 }

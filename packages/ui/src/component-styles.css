@@ -2503,6 +2503,12 @@
     transition-duration: var(--tw-duration, var(--default-transition-duration, .15s));
   }
 
+  .e_jQ2Dt2 {
+    transition-property: color;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function, cubic-bezier(.4, 0, .2, 1)));
+    transition-duration: var(--tw-duration, var(--default-transition-duration, .15s));
+  }
+
   .e_eMLEa0 {
     transition-property: opacity, transform, scale, translate;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function, cubic-bezier(.4, 0, .2, 1)));
@@ -2527,7 +2533,7 @@
     transition-duration: var(--tw-duration, var(--default-transition-duration, .15s));
   }
 
-  .e_ibf1bE, .e_Fr02-z, .e_QXAECg, .e_TQ8Lgc, .e_jhjTmG, .e_Nu3bAN, .e_XVUYaN, .e_KXrndK, .e_jQ2Dt2, .e_qQZt6e, .e_bQ0BLF, .e_LgnC8O, .e_uXx2dl, .e_DPyA6p, .e_eXYRth, .e_pfVpS0, .e_caTf9X, .e_82AxLZ {
+  .e_ibf1bE, .e_Fr02-z, .e_QXAECg, .e_TQ8Lgc, .e_jhjTmG, .e_Nu3bAN, .e_XVUYaN, .e_KXrndK, .e_qQZt6e, .e_bQ0BLF, .e_LgnC8O, .e_uXx2dl, .e_DPyA6p, .e_eXYRth, .e_pfVpS0, .e_caTf9X, .e_82AxLZ {
     transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function, cubic-bezier(.4, 0, .2, 1)));
     transition-duration: var(--tw-duration, var(--default-transition-duration, .15s));
@@ -3687,18 +3693,6 @@
 
   .e_XiQYCD[data-variant="line"] {
     border-radius: 0;
-  }
-
-  @supports (backdrop-filter: var(--tw)) {
-    .e_RW8voM {
-      --tw-backdrop-blur: blur(2px);
-      backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
-    }
-
-    .e_DOFmFn, .e_SkQYUk {
-      --tw-backdrop-blur: blur(var(--blur-xs, 4px));
-      backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
-    }
   }
 
   @supports (background-clip: border-area) {

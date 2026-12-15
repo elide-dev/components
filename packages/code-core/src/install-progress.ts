@@ -14,7 +14,7 @@ export function createProgressProducer(sessionId: string, producerId: string,
   let ended = false;
   let closed = false;
   let tasks: number | undefined;
-  const operations = new Map<string, { id: string; attempt: string; total?: number; bytes: boolean }>();
+  const operations = new Map<string, { id: string; attempt: string; total?: number | undefined; bytes: boolean }>();
   const root = { id: producerId + "/install", attempt: producerId + "/install:1" };
   const attempts = new Map<string, { id: string; count: number }>();
   function emit(payload: Payload, op = root, sourceMs?: number) {
@@ -29,7 +29,7 @@ export function createProgressProducer(sessionId: string, producerId: string,
     try { raw = JSON.parse(input); } catch { return false; }
     if (!raw || typeof raw !== "object" || !("type" in raw) || typeof raw.type !== "string") return false;
     const event = raw as Record<string, unknown>;
-    const time = event.time;
+    const time = event["time"];
     const type = raw.type;
     if (!/^(build|task|step)-/.test(type) || !numeric(time)) return false;
     const loss = () => { emit({ kind: "loss" }, root, time); return true; };
@@ -41,25 +41,25 @@ export function createProgressProducer(sessionId: string, producerId: string,
     } else if (!started) return loss();
     else if (type === "build-configured" || type === "build-progress") {
       if (type === "build-configured") {
-        if (!numeric(event.totalTasks)) return loss();
-        tasks = event.totalTasks;
+        if (!numeric(event["totalTasks"])) return loss();
+        tasks = event["totalTasks"];
       }
-      const value = type === "build-configured" ? 0 : event.completedTasks;
+      const value = type === "build-configured" ? 0 : event["completedTasks"];
       if (!numeric(value) || (tasks !== undefined && value > tasks)) return loss();
       emit({ kind: "progress", unit: "tasks", value, total: tasks }, root, time);
     } else if (type === "build-finished") {
-      if (event.outcome !== "success" && event.outcome !== "failure") return loss();
+      if (event["outcome"] !== "success" && event["outcome"] !== "failure") return loss();
       if (operations.size) emit({ kind: "truncated" }, root, time);
-      emit({ kind: "finish", outcome: event.outcome === "success" ? "passed" : "failed" }, root, time);
+      emit({ kind: "finish", outcome: event["outcome"] === "success" ? "passed" : "failed" }, root, time);
       ended = true;
     } else {
       const step = type.startsWith("step-");
-      if (typeof event.task !== "string" || (step && typeof event.step !== "string")
-        || (event.project !== undefined && typeof event.project !== "string")) return loss();
-      if ([event.task, event.project, event.step].some(field => typeof field === "string" && field.length > 1024)) return loss();
-      if (event.total !== undefined && !numeric(event.total)) return loss();
-      const taskKey = JSON.stringify([event.project, event.task]);
-      const key = step ? JSON.stringify([event.project, event.task, event.step]) : taskKey;
+      if (typeof event["task"] !== "string" || (step && typeof event["step"] !== "string")
+        || (event["project"] !== undefined && typeof event["project"] !== "string")) return loss();
+      if ([event["task"], event["project"], event["step"]].some(field => typeof field === "string" && field.length > 1024)) return loss();
+      if (event["total"] !== undefined && !numeric(event["total"])) return loss();
+      const taskKey = JSON.stringify([event["project"], event["task"]]);
+      const key = step ? JSON.stringify([event["project"], event["task"], event["step"]]) : taskKey;
       const current = operations.get(key);
       if (type === "task-started" || type === "step-started") {
         const parent = step ? operations.get(taskKey) : root;
@@ -70,17 +70,17 @@ export function createProgressProducer(sessionId: string, producerId: string,
         attempts.set(key, attempt);
         attempt.count++;
         const id = attempt.id;
-        const maven = event.task === "maven-dependencies";
-        const bytes = step && maven && typeof event.message === "string" && event.message.startsWith("Fetch ");
+        const maven = event["task"] === "maven-dependencies";
+        const bytes = step && maven && typeof event["message"] === "string" && event["message"].startsWith("Fetch ");
         const label = step ? (bytes ? "Maven transfer" : maven ? "Resolver step" : "Step")
-          : maven ? "Maven dependencies" : event.task === "write-classpath-files" ? "Write classpath" : "Task";
-        const op = { id, attempt: id + ":" + attempt.count, bytes, total: numeric(event.total) ? event.total : undefined };
+          : maven ? "Maven dependencies" : event["task"] === "write-classpath-files" ? "Write classpath" : "Task";
+        const op = { id, attempt: id + ":" + attempt.count, bytes, total: numeric(event["total"]) ? event["total"] : undefined };
         operations.set(key, op);
         emit({ kind: "start", label, parentId: parent.id }, op, time);
       } else if (!current) return loss();
       else if (type === "step-progress" || type === "task-progress") {
-        const value = event.progress;
-        const total = numeric(event.total) ? event.total : current.total;
+        const value = event["progress"];
+        const total = numeric(event["total"]) ? event["total"] : current.total;
         const unit = current.bytes ? "bytes" : "units";
         current.total = total;
         if (value === undefined) emit({ kind: "activity" }, current, time);
@@ -88,8 +88,8 @@ export function createProgressProducer(sessionId: string, producerId: string,
         else if (total !== undefined && value > total) emit({ kind: "inconsistent", unit, value, total }, current, time);
         else emit({ kind: "progress", value, total, unit }, current, time);
       } else if (type === "step-finished" || type === "task-finished") {
-        const outcome = step ? "ended" : event.outcome === "success" ? "passed"
-          : event.outcome === "failure" ? "failed" : event.outcome === "skipped" ? "skipped" : undefined;
+        const outcome = step ? "ended" : event["outcome"] === "success" ? "passed"
+          : event["outcome"] === "failure" ? "failed" : event["outcome"] === "skipped" ? "skipped" : undefined;
         if (!outcome) return loss();
         emit({ kind: "finish", outcome }, current, time);
         operations.delete(key);

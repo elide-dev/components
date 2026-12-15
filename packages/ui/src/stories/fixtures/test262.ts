@@ -14,7 +14,7 @@ export function resultOf([id, status, message]: Entry): TestResult {
   const separator = id.lastIndexOf(".js ") + 3;
   const label = id.slice(status === "fail" ? id.lastIndexOf("/") + 1 : 0, separator);
   const detail = id.slice(separator + 1);
-  return { id, label, detail, outcome: outcomes[status], group: message ?? undefined };
+  return { id, label, detail, outcome: outcomes[status], ...(message === null ? {} : { group: message }) };
 }
 
 // See scripts/test262-fixture.mjs. Avoid serializing the entire dataset as story args.
@@ -43,7 +43,7 @@ const locations = new Map([
 ]);
 
 export function observe(result: TestResult, version = build, image = digest): TestObservation {
-  const path = result.id.split(" ")[0];
+  const path = result.id.split(" ")[0]!;
   const file = path.slice(path.lastIndexOf("/") + 1);
   const location = path.startsWith("test/language/expressions/dynamic-import/namespace/") ? locations.get(file) : undefined;
   const failed = result.outcome === "failed";

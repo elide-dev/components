@@ -50,7 +50,7 @@ const meta = {
   component: FailureInspector,
   args: { observation: null, labels, onBack: () => {} },
   loaders: [async () => ({ rows: await results() })],
-  render: (_, { loaded }) => <Test262 rows={loaded.rows} />,
+  render: (_, { loaded }) => <Test262 rows={loaded["rows"]} />,
 } satisfies Meta<typeof FailureInspector>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -74,7 +74,7 @@ export const FullRun: Story = {
 };
 
 export const Retry: Story = {
-  render: (_, { loaded }) => <Test262 rows={loaded.rows} withRetry />,
+  render: (_, { loaded }) => <Test262 rows={loaded["rows"]} withRetry />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Failed default-property-not-set-own.js strict mode" }));

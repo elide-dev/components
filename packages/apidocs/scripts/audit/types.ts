@@ -26,11 +26,11 @@ export interface Finding {
   /** What was measured, with numbers. */
   evidence: string;
   /** Pages or selectors the evidence came from, capped for the table. */
-  where?: string[];
+  where?: string[] | undefined;
   /** The source file most likely to need the change. */
-  file?: string;
+  file?: string | undefined;
   /** What to change. */
-  fix?: string;
+  fix?: string | undefined;
   /** Where the rule comes from. */
   source?: string;
 }

@@ -49,9 +49,10 @@ warm each workload once, then require at least four of seven rounds to meet
 all budgets for each workload. This limits the effect of isolated scheduling
 noise. Missing signals and broken interactions fail the job immediately.
 
-- At 1440 × 1000, move across the line chart, scroll the handbook and play
+- At 1440 × 1000, move across the line chart, scroll the handbook, navigate 90 commands and play
   the first second of the terminal recording alongside highlighted code.
-- At 390 × 640, open and close Dialog and Sheet. Both transitions must start,
+- At 390 × 640, open and close Dialog, Sheet, Popover, AnchoredPopover,
+  DropdownMenu, Tooltip and NavigationMenu. Both transitions must start,
   complete and reach the expected state. Full-size overlays are outside this budget.
 - Rendering requires p95 at most 8 ms for complete main-thread
   `AnimationFrame::Render` slices. The remaining 60 Hz frame time is shared
@@ -68,14 +69,48 @@ noise. Missing signals and broken interactions fail the job immediately.
 These headless checks identify regressions in the tested workloads. Confirm
 physical presentation and GPU performance separately on reference devices.
 
-**Chromium V8 optimization** runs the built code-core frame clock, channel
-and looping playback in a fresh page with a manual clock. Ten warmup batches
-must show V8 optimizing activity. Each of seven measured batches must deliver
-12,000 updates with zero `V8.DeoptimizeCode` events on the marked renderer
-thread. A deliberate shape change after measurement must produce a deopt.
-Warmup and control counts are reported separately. Chromium supplies no
-function identity on these events, so the driver is included and React,
-third-party scripts and other components are outside this check.
+**Chromium V8 optimization** runs each shipped code-core workload in a
+fresh renderer. The drivers exercise playback with the frame clock and channel,
+API catalog ranking and glyph lookup, terminal writes and snapshots, test and
+coverage reports, and journal replay. Each runs 24 warmup batches that must show
+optimization activity. Each of seven measured batches must complete its work
+with zero `V8.DeoptimizeCode` events on the marked renderer thread. A deliberate
+shape change after measurement must produce a deopt. Chromium supplies no
+function identity on these events. The test includes the driver and excludes
+React and third-party scripts. It makes no claim about JIT behavior outside
+these measured paths.
+
+## Catalog coverage
+
+Run `bun run perf:catalog` after installing Chromium. Add a representative
+story to `src/catalog-stories.json` or compose a fixture in `src/catalog.tsx`
+for each new public component. The production build uses story arguments and
+loaders without Storybook decorators or play functions. The driver traverses
+committed React fibers by export identity and checks upgraded Lit elements after
+their first update. An import alone cannot satisfy the catalog check.
+
+The `measure` job saves `catalog.json` in the Chromium artifact. Each workload
+warms once before seven mount, six-update and unmount cycles. Chromium runs with
+reduced motion here to isolate lifecycle work. At least four cycles must deliver
+every update interval within 1% of the 60 Hz period. Full motion and compositor
+checks run separately on the workloads listed above. The post-GC unmounted DOM,
+document and listener counts cannot grow. Allow up to 768 KiB of retained JS
+heap for warmed caches per workload. Measure sampled JS allocations separately
+with a 1 KiB interval, including collected objects. This estimate excludes native
+and GPU memory.
+
+`catalog-limits.json` sets per-fixture CPU, mounted heap growth and allocation
+ceilings. The initial limits use p75 CPU and heap from the production catalog
+run, with the greater of 15% or a noise allowance (12 ms CPU, 128 KiB heap,
+192 KiB sampled allocations), rounded up to 4 ms, 64 KiB and 128 KiB respectively.
+`interaction-limits.json` covers the 19 interaction scenarios from `bun run perf`
+and the 16 SSR fixtures. Run `cd apps/benchmark && node profiling/budgets.mjs`
+after the full profile. Interaction limits use main run 49642350897 with the
+greater of 15% or 6 ms CPU, 256 KiB heap and 128 KiB heap growth. Primitive
+unmounts permit 512 KiB heap growth and no additional DOM nodes, listeners or
+documents. Server renders use a p75 ceiling based on the warmed Node allocation
+run with 15% or 4 KiB headroom. Review new baseline evidence before changing
+limits. Missing samples, fixtures or limits fail CI.
 
 ## Consumer sizes
 
@@ -168,7 +203,7 @@ JIT tiering, garbage collection and coalesced input can change the work per run.
 
 Browser deltas require matching CPU model, platform, Chromium version and round
 count. Bump the report version when changing workloads or metric definitions.
-These results are informational. Render phases and callback intervals exclude
+The relative deltas are informational. Render phases and callback intervals exclude
 parts of the display pipeline. Heap changes can include one-time caches.
 For performance decisions follow the [acceptance contract](../../../docs/performance-gates.md)
 and reproduce on a quiet host with the same browser and hardware.
@@ -210,7 +245,7 @@ The SSR job summary also reports V8 bytes allocated per render. A separate
 Node process uses the default young-generation collector and reads
 [V8's cumulative allocation counter](https://nodejs.org/api/v8.html#v8getheapstatistics)
 before and after each batch. It warms up once, collects garbage before
-each sample, and reports the median and range of five batches of 512 renders.
+each sample, and reports the median and range of seven batches of 512 renders.
 Fixed seeds, a fixed 32 MiB semi-space and disabled optimizing compilation
 reduce changes in GC and JIT behavior between runs. Use this to cross-check
 a CodSpeed peak change. A stable allocation rate can coexist with a higher

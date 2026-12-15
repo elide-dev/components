@@ -42,7 +42,7 @@ const flag = (name: string) => {
   return at < 0 ? undefined : args[at + 1];
 };
 const list = (name: string, fallback: string[]) => flag(name)?.split(",").map(s => s.trim()).filter(Boolean) ?? fallback;
-const cwd = process.env.INIT_CWD ?? process.cwd();
+const cwd = process.env["INIT_CWD"] ?? process.cwd();
 const AUDITS = ["lighthouse", "agentic", "css"] as const;
 const remote = flag("url") ? (flag("url")!.endsWith("/") ? flag("url")! : `${flag("url")}/`) : undefined;
 // A served site has no stylesheet files to read; the CSS audit runs on the static build.

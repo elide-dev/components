@@ -35,7 +35,7 @@ it("copies exact commands for the chosen manager, excluding the prompt and direc
       ["Import", "import '@example/math';"],
       ["Verify", `${manager} run check -- 'with spaces'`],
       ["Remove", `${manager} remove '@example/math'`],
-    ]) {
+    ] as const) {
       await user.click(within(panel.getByRole("group", { name: label })).getByRole("button"));
       expect(await navigator.clipboard.readText()).toBe(expected);
     }
@@ -44,7 +44,7 @@ it("copies exact commands for the chosen manager, excluding the prompt and direc
 
 it("isolates unrelated projects and drops unsupported options on recipe changes", async () => {
   const { rerender } = render(<><InstallInstructions {...props} /><InstallInstructions {...props} /></>);
-  await userEvent.click(screen.getAllByRole("tab", { name: "bun" })[0]);
+  await userEvent.click(screen.getAllByRole("tab", { name: "bun" })[0]!);
   expect(screen.getAllByRole("tab", { selected: true }).map(t => t.textContent)).toEqual(["bun", "npm"]);
   rerender(<><InstallInstructions {...props} recipes={recipes.slice(0, 1)} /></>);
   expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("npm");

@@ -31,7 +31,7 @@ it("preserves a deep link and caller links without reporting a new navigation", 
   const onSelect = vi.fn();
   render(<SymbolOutline symbols={symbols} labels={explorer} selectedId={find.id} onSelect={onSelect} />);
   expect(within(screen.getByRole("tree")).getByRole("treeitem", { selected: true })).toHaveTextContent("find(String)");
-  expect(screen.getByRole("link", { name: /Caller/ })).toHaveAttribute("href", find.callers![0].href);
+  expect(screen.getByRole("link", { name: /Caller/ })).toHaveAttribute("href", find.callers![0]!.href);
   expect(onSelect).not.toHaveBeenCalled();
 });
 

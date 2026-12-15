@@ -125,16 +125,16 @@ export const ContainerWidths: Story = {
     const wide = canvas.getByLabelText("Wide feature panel");
     const compact = canvas.getByLabelText("Compact feature panel");
     const narrowCells = [...narrow.children].map((node) => node.getBoundingClientRect());
-    await expect(narrowCells[1].top).toBeGreaterThan(narrowCells[0].bottom);
+    await expect(narrowCells[1]!.top).toBeGreaterThan(narrowCells[0]!.bottom);
     await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth);
     await expect(getComputedStyle(narrow.firstElementChild!).paddingTop).toBe("14px");
     await expect(getComputedStyle(compact.firstElementChild!).paddingTop).toBe("12px");
     if (wide.clientWidth >= 796) {
       const wideCells = [...wide.children].map((node) => node.getBoundingClientRect());
-      await expect(wideCells[2].top).toBe(wideCells[0].top);
+      await expect(wideCells[2]!.top).toBe(wideCells[0]!.top);
       const compactCells = [...compact.children].map((node) => node.getBoundingClientRect());
-      await expect(compactCells[1].top).toBe(compactCells[0].top);
-      await expect(compactCells[2].top).toBeGreaterThan(compactCells[0].bottom);
+      await expect(compactCells[1]!.top).toBe(compactCells[0]!.top);
+      await expect(compactCells[2]!.top).toBeGreaterThan(compactCells[0]!.bottom);
     }
   },
 };

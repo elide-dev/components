@@ -46,8 +46,8 @@ it("follows the exact mode and host-mapped identity on each side of a rename", a
   await user.click(screen.getByRole("button", { name: /Baseline · Failed · module default/ }));
   await user.click(screen.getByRole("button", { name: "Fixed 1" }));
   const buttons = within(screen.getByRole("list")).getAllByRole("button");
-  await user.click(buttons[0]);
-  await user.click(buttons[1]);
+  await user.click(buttons[0]!);
+  await user.click(buttons[1]!);
   expect(onOpen.mock.calls).toEqual([["b", "strict"], ["a", "default"], ["a", "before"], ["b", "after"]]);
 });
 
@@ -66,7 +66,7 @@ it("does not report a zero rate on an empty or unknown release", async () => {
 
 it("keeps paged rows bounded and never merges cases by display label", async () => {
   const user = userEvent.setup();
-  const results = Array.from({ length: 12 }, (_, index) => ({ ...b.results[0], id: String(index) }));
+  const results = Array.from({ length: 12 }, (_, index) => ({ ...b.results[0]!, id: String(index) }));
   render(<ReleaseComparison {...props} releases={[{ ...a, results: [] }, { ...b, results }]} />);
   expect(screen.getAllByRole("listitem")).toHaveLength(10);
   await user.click(screen.getByRole("button", { name: "Next" }));

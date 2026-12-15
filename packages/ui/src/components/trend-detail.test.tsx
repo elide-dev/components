@@ -9,7 +9,7 @@ it("retains missing slots and uses the same samples, reference and run links in 
   const { container } = render(<TrendDetail {...startupTrend} />);
   const slider = screen.getByRole("slider");
   const paths = container.querySelectorAll("svg path[vector-effect]");
-  expect(paths[0].getAttribute("d")?.match(/M/g)).toHaveLength(2);
+  expect(paths[0]!.getAttribute("d")?.match(/M/g)).toHaveLength(2);
   const open = screen.getByRole("link", { name: "Open run" });
   const visit = vi.fn((event: Event) => event.preventDefault());
   open.addEventListener("click", visit);
@@ -44,7 +44,7 @@ it("preserves the observed run on reorder and handles a flat series, zero, stale
   expect(slider).toHaveAttribute("aria-valuetext", expect.stringContaining("0 ms · Stale"));
   rerender(<TrendDetail {...props} samples={[...samples].reverse()} />);
   expect(slider).toHaveValue("2");
-  rerender(<TrendDetail {...props} samples={[samples[0]]} />);
+  rerender(<TrendDetail {...props} samples={[samples[0]!]} />);
   expect(container.querySelector("path[vector-effect]")).toHaveAttribute("d", "M50,50Z");
   rerender(<TrendDetail {...props} samples={[]} />);
   expect(screen.getByText("No builds in this interval")).toBeVisible();

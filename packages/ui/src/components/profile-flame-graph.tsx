@@ -29,9 +29,9 @@ export interface ProfileFlameGraphProps {
 
 interface Branch {
   key: string;
-  frame?: ProfileFrame;
+  frame?: ProfileFrame | undefined;
   label: string;
-  parent?: Branch;
+  parent?: Branch | undefined;
   children: Map<string | null, Branch>;
   self: number;
   inclusive: number;
@@ -113,7 +113,7 @@ export function ProfileFlameGraph({ unit, frames, samples, labels, className }: 
         <strong className={css.meAuto}>{labels.total} · {cost(capture.root.inclusive)}</strong>
         <div className={css.layoutFlexGap2}>
           <button type="button" className={control} disabled={!current?.inclusive || current === scope}
-            onClick={() => setZoom(current.key)}>{labels.zoom}</button>
+            onClick={() => current && setZoom(current.key)}>{labels.zoom}</button>
           <button type="button" className={control} disabled={!scope.key} onClick={() => setZoom("")}>{labels.reset}</button>
         </div>
       </div>

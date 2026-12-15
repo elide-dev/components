@@ -7,8 +7,10 @@ import type { ApiMemberProps, DocsCatalogSearchProps } from "../../components/do
 const home = "https://elide-dev.github.io/doclet/";
 const catalog = home + "catalog/latest/";
 const site = home + "elide/";
-export const entries: DocsCatalogSearchProps["entries"] = runtime.catalog.map(([label, kind, path, module, owner, summary]) =>
-  ({ label, kind, href: catalog + path, module, owner, summary }));
+export const entries: DocsCatalogSearchProps["entries"] = runtime.catalog.map(([label, kind, path, module, owner, summary]) => {
+  if (!label || !kind || !path || !module) throw new Error("Incomplete Doclet catalog fixture");
+  return { label, kind, href: catalog + path, module, ...(owner && { owner }), ...(summary && { summary }) };
+});
 export const switcher = {
   label: "Versions and modules",
   versions: [{ label: "Release", href: home + "catalog/release/index.html" }, { label: "Latest", href: catalog }],
@@ -35,12 +37,12 @@ export const member: ApiMemberProps = {
 };
 const { artifacts, attachments, nativeConfigs } = runtime.build;
 export const jar = {
-  ...artifacts[0], releases: [21], bytecode: "Java 17 · 61.0 / Java 21 · 65.0",
+  ...artifacts[0]!, releases: [21], bytecode: "Java 17 · 61.0 / Java 21 · 65.0",
   nativeSources: nativeConfigs.map((c, i) => ({ label: c.name, href: site + "build-info/native-image.html#native-source-" + i })),
 };
-const metadata = JSON.parse(nativeConfigs[1].json!);
+const metadata = JSON.parse(nativeConfigs[1]!.json!);
 export const native = {
-  name: nativeConfigs[1].name,
+  name: nativeConfigs[1]!.name,
   artifact: { label: jar.name, href: site + "build-info/jvm-artifacts.html#artifact-1" },
   entries: [
     { name: metadata.reflection[0].type, category: "Reflection", href: site + "example/runtime/BuildPlan.html",
@@ -59,7 +61,7 @@ export const report = {
     { label: "Image heap", value: "2.94 MiB", percentage: 54.5 },
     { label: "Other data", value: "162.59 KiB", percentage: 2.9 },
   ],
-  src: site + attachments[0].preview,
+  src: site + attachments[0]!.preview,
   openLabel: "Open full report", previewLabel: "Preview report",
 };
 const kinds: Record<string, string> = {
@@ -67,7 +69,7 @@ const kinds: Record<string, string> = {
   coverage: "JaCoCo coverage", mapping: "Obfuscation mapping", manifest: "JAR manifest",
 };
 export const files = attachments.map(a => ({
-  kind: kinds[a.kind], name: a.name + " (ZIP)", file: site + a.file,
-  summary: a.summary ? Object.fromEntries(Object.entries(a.summary).map(([key, value]) => [key, String(value)])) : undefined,
-  report: a.preview ? report : undefined,
+  kind: kinds[a.kind] ?? a.kind, name: a.name + " (ZIP)", file: site + a.file,
+  ...(a.summary && { summary: Object.fromEntries(Object.entries(a.summary).map(([key, value]) => [key, String(value)])) }),
+  ...(a.preview && { report }),
 }));

@@ -22,5 +22,5 @@ it("keeps missing provenance unknown and preserves supplied destinations", async
   render(<PackageCoordinate {...gson} />);
   await user.click(screen.getByText(gson.coordinate));
   expect(screen.getAllByText("Unknown")).toHaveLength(4);
-  expect(screen.getByRole("link", { name: "Manifest" })).toHaveAttribute("href", gson.links[0].href);
+  expect(screen.getByRole("link", { name: "Manifest" })).toHaveAttribute("href", gson.links[0]!.href);
 });

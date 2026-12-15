@@ -6,7 +6,7 @@ import { html } from 'lit';
 import { DocletElement, register, url } from './doclet.js';
 
 export class DocsCatalogSearchElement extends DocletElement {
-  static properties = {
+  static override properties = {
     label: { type: String },
     empty: { type: String },
     placeholder: { type: String },
@@ -23,7 +23,7 @@ export class DocsCatalogSearchElement extends DocletElement {
   private results: Entry[] = [];
   private cursor = 0;
   private query = '';
-  private previous?: HTMLElement;
+  private previous: HTMLElement | undefined;
 
   private shortcutKey = (event: KeyboardEvent) => {
     if (!this.shortcut || event.key !== '/' || event.defaultPrevented || event.ctrlKey ||
@@ -36,19 +36,19 @@ export class DocsCatalogSearchElement extends DocletElement {
     this.shadowRoot?.querySelector('input')?.focus();
   };
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback();
     this.ownerDocument.addEventListener('keydown', this.shortcutKey);
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     this.ownerDocument.removeEventListener('keydown', this.shortcutKey);
     this.previous = undefined;
     this.filter('');
     super.disconnectedCallback();
   }
 
-  willUpdate(changes: Map<PropertyKey, unknown>) {
+  override willUpdate(changes: Map<PropertyKey, unknown>) {
     if (changes.has('entries')) {
       this.index = (this.entries ?? []).map(e => [e.label, e.kind, e.href,
         [e.module, e.owner].filter(Boolean).join(' · '), e.summary ?? '', e.details]);

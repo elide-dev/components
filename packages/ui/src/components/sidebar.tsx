@@ -28,7 +28,7 @@ export interface SidebarSection {
 export interface SectionSwitcherProps extends React.ComponentProps<"button"> {
   sections: SidebarSection[];
   activeId: string;
-  onSectionChange?: (id: string) => void;
+  onSectionChange?: ((id: string) => void) | undefined;
 }
 
 export function SectionSwitcher({

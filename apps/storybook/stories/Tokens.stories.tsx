@@ -98,7 +98,7 @@ export const Colors: Story = {
 // The pairs below use opaque sRGB colors. Read the rendered pair so light-dark()
 // and the active Storybook theme are both resolved by the browser.
 function luminance(rgb: string) {
-  const [r, g, b] = rgb.match(/\d+/g)!.map(channel => {
+  const [r = 0, g = 0, b = 0] = rgb.match(/\d+/g)!.map(channel => {
     const x = Number(channel) / 255;
     return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
   });
@@ -134,7 +134,7 @@ function Role({ name, background, theme }: {
 
 export const SemanticColors: Story = {
   render: function Roles(_, { globals }) {
-    const theme = useResolvedTheme(globals.theme);
+    const theme = useResolvedTheme(globals["theme"]);
     return (
       <Sheet title="Text contrast">
         <p className="text-sm text-muted-foreground">Switch the toolbar theme to check each pair. WCAG AA for normal text starts at 4.5:1.</p>
@@ -157,7 +157,7 @@ export const Typography: Story = {
       {Object.entries(tokens.font).map(([key, family]) => (
         <section key={key} className="grid items-center gap-5 rounded-xl border border-border bg-card p-5 md:grid-cols-2">
           <div>
-            <h2 className="text-sm text-muted-foreground">{family.split(",")[0].replaceAll('"', "")}</h2>
+            <h2 className="text-sm text-muted-foreground">{family.split(",")[0]!.replaceAll('"', "")}</h2>
             <p className="mt-2 text-2xl" style={{ fontFamily: family }}>Build 0123 → Ready.</p>
           </div>
           <Reference css={`--eld-font-${key}`} ts={`tokens.font.${key}`} />

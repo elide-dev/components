@@ -16,7 +16,7 @@ export interface FilterBarProps {
   placeholder?: string;
   /** Always-visible filters, such as a repository selector. */
   children?: ReactNode;
-  options?: FilterBarOptions;
+  options?: FilterBarOptions | undefined;
   /** Host actions such as resetting filters or saving a view. */
   actions?: ReactNode;
   className?: string;

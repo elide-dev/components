@@ -64,15 +64,15 @@ export const ContainerWidths: Story = {
     const wide = canvas.getByLabelText("Wide statistics");
     const capped = canvas.getByLabelText("Two column statistics");
     const narrowCells = [...narrow.children].map((node) => node.getBoundingClientRect());
-    await expect(narrowCells[1].top).toBeGreaterThan(narrowCells[0].bottom);
+    await expect(narrowCells[1]!.top).toBeGreaterThan(narrowCells[0]!.bottom);
     await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth);
     await expect(getComputedStyle(narrow.firstElementChild!).paddingTop).toBe("16px");
     if (wide.clientWidth >= 530) {
       const wideCells = [...wide.children].map((node) => node.getBoundingClientRect());
-      await expect(wideCells[2].top).toBe(wideCells[0].top);
+      await expect(wideCells[2]!.top).toBe(wideCells[0]!.top);
       const cappedCells = [...capped.children].map((node) => node.getBoundingClientRect());
-      await expect(cappedCells[1].top).toBe(cappedCells[0].top);
-      await expect(cappedCells[2].top).toBeGreaterThan(cappedCells[0].bottom);
+      await expect(cappedCells[1]!.top).toBe(cappedCells[0]!.top);
+      await expect(cappedCells[2]!.top).toBeGreaterThan(cappedCells[0]!.bottom);
     }
   },
 };

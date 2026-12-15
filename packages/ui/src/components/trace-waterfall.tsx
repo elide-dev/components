@@ -45,7 +45,7 @@ function flatten(spans: readonly TraceSpan[], collapsed: Set<string>) {
     const group = children.get(span.id);
     rows.push({ span, depth, hasChildren: !!group });
     if (group && !collapsed.has(span.id)) {
-      for (let i = group.length - 1; i >= 0; i--) stack.push({ span: group[i], depth: depth + 1 });
+      for (let i = group.length - 1; i >= 0; i--) stack.push({ span: group[i]!, depth: depth + 1 });
     }
   }
   return rows;

@@ -2,7 +2,7 @@ import { parts } from './styles.js';
 import { LitElement, css, html } from 'lit';
 
 export class CopyCommandElement extends LitElement {
-  static properties = {
+  static override properties = {
     command: { type: String },
     prompt: { type: String },
     label: { type: String },
@@ -31,7 +31,7 @@ export class CopyCommandElement extends LitElement {
     this.status = '';
   }
 
-  static styles = css`
+  static override styles = css`
     :host { display: block; }
     div { display:flex; align-items:center; gap:.75rem; padding:.75rem;
       background:var(--code-background,#18181b); color:var(--code-syntax-default,#fafafa);
@@ -43,14 +43,14 @@ export class CopyCommandElement extends LitElement {
     [aria-hidden] { user-select:none }
   `;
 
-  protected firstUpdated() { this.ready = true; }
-  protected willUpdate(changes: Map<PropertyKey, unknown>) {
+  protected override firstUpdated() { this.ready = true; }
+  protected override willUpdate(changes: Map<PropertyKey, unknown>) {
     if (changes.has('command')) {
       this.attempt++;
       this.status = '';
     }
   }
-  disconnectedCallback() {
+  override disconnectedCallback() {
     this.attempt++;
     super.disconnectedCallback();
   }
@@ -64,7 +64,7 @@ export class CopyCommandElement extends LitElement {
       if (id === this.attempt) this.status = this.failure;
     }
   }
-  render() {
+  override render() {
     return html`<div part=${parts.frame}>
       <span aria-hidden="true">${this.prompt}</span><code dir="ltr">${this.command}</code>
       <button type="button" part=${parts.button} ?disabled=${!this.ready || !this.command}

@@ -236,7 +236,7 @@ export interface ShellProps {
   toc: TocItem[];
   jsonLd: object;
   /** What the page documents, for machine-readable metadata. */
-  meta?: PageMeta;
+  meta?: PageMeta | undefined;
   children: ComponentChildren;
 }
 
@@ -273,7 +273,7 @@ export interface HeadData {
   keywords: string[];
   /** The product the pages belong to: the theme's productName, else the module's name. */
   product: string;
-  canonical?: string;
+  canonical?: string | undefined;
   /** name or property, and content, in document order. */
   meta: { name?: string; property?: string; content: string }[];
   /** The alternate and index links, in document order. */
@@ -439,7 +439,7 @@ export function socialImageUrl(theme: Theme, _root: string): string | undefined 
 }
 
 /** The head's metadata elements: charset and viewport, title, meta tags, canonical, alternates and index. */
-export function HeadMeta({ head, lean }: { head: HeadData; lean?: boolean }) {
+export function HeadMeta({ head, lean }: { head: HeadData; lean?: boolean | undefined }) {
   return (
     <>
       <meta charset="utf-8" />
@@ -455,7 +455,7 @@ export function HeadMeta({ head, lean }: { head: HeadData; lean?: boolean }) {
 }
 
 /** The JSON-LD graph as a script element; the head's last element. */
-export function JsonLd({ head, compact }: { head: HeadData; compact?: boolean }) {
+export function JsonLd({ head, compact }: { head: HeadData; compact?: boolean | undefined }) {
   // One property per line: a text search for the page's name returns those properties, not the whole graph. An
   // outlined page's graph is small enough to be one line.
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(head.jsonLd, null, compact ? undefined : 1).replace(/</g, "\\u003c") }} />;
@@ -510,7 +510,7 @@ function PageHead({ head, astro, root, content, notFound }: {
   );
 }
 
-export function Shell({ title, description, crumbs, heading, toc, jsonLd, meta, children }: ShellProps) {
+export function Shell({ title, description, crumbs, heading, jsonLd, meta, children }: ShellProps) {
   const ctx = usePage();
   const variant = useVariant();
   const { theme, page } = ctx;
@@ -774,7 +774,7 @@ export function SuiteSwitcher({ list }: { list: Suite[] }) {
 }
 
 /** The row above the page's title: where the page is, and its other forms. */
-export function PageTools({ crumbs, heading, canonical, title }: { crumbs: Crumb[]; heading?: string; canonical: string | undefined; title: string }) {
+export function PageTools({ crumbs, heading, canonical, title }: { crumbs: Crumb[]; heading?: string | undefined; canonical: string | undefined; title: string }) {
   const { page, outlined } = usePage();
   return (
     <div className={css["page-tools"]}>
@@ -949,7 +949,7 @@ function OtherFormats({ root, has }: { name: string; root: string; has: { llms: 
   );
 }
 
-export function Breadcrumbs({ crumbs, heading }: { crumbs: Crumb[]; heading?: string }) {
+export function Breadcrumbs({ crumbs, heading }: { crumbs: Crumb[]; heading?: string | undefined }) {
   const { page } = usePage();
   if (crumbs.length < 2) return null;
   // The last crumb is this page. When the heading below says the same, the heading stands for it.
@@ -1146,7 +1146,7 @@ function packagePath(site: Site, here?: string) {
   return { chain, currentPkg };
 }
 
-function PackageTree({ page, here, prune }: { page: string; here?: string; prune: boolean }) {
+function PackageTree({ page, here, prune }: { page: string; here?: string | undefined; prune: boolean }) {
   const { site } = usePage();
   const { currentPkg, chain } = packagePath(site, here);
   const prefix = sharedPrefix(site.packages.map(pkg => pkg.name));
@@ -1278,7 +1278,7 @@ export function navIndexes(site: Site, page: string): NavIndex[] {
   return entries.map(entry => ({ ...entry, href: relative(page, entry.page, ".html"), current: entry.page === page }));
 }
 
-function NavTypes({ types, pkg, chain, page, here, prune, depth = 0 }: { types: Type[]; pkg: Package; chain: Set<string>; page: string; here?: string; prune: boolean; depth?: number }) {
+function NavTypes({ types, pkg, chain, page, here, prune, depth = 0 }: { types: Type[]; pkg: Package; chain: Set<string>; page: string; here?: string | undefined; prune: boolean; depth?: number }) {
   const { site } = usePage();
   const mixed = (site.model.module.languages ?? []).length > 1;
   return (
@@ -1286,7 +1286,6 @@ function NavTypes({ types, pkg, chain, page, here, prune, depth = 0 }: { types: 
       {types.map(type => {
         const target = typePage(pkg, type);
         const nested = sortedTypes(site.types.get(type.id)!.nested);
-        const glyph = kindGlyph(type);
         const simple = type.name.split(".").pop()!;
         const row = (
           <a className={`${css["nav-row"]} ${css["nav-type"]}`} href={relative(page, target, ".html")} title={`${type.name} (${type.kind})`}
