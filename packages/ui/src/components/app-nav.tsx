@@ -3,10 +3,13 @@ import { useLandmarkMessages } from "../i18n/landmarks";
 import { useLocale } from "../i18n/locale-context";
 import * as React from "react";
 import { ChevronDown, Globe, History, Search, Sparkles, Sun } from "lucide-react";
-import { cn } from "../lib/utils";
+import { mergeClassName } from "../lib/utils";
 import { Button } from "./button";
 import { ElideMark, ElideWordmark } from "./elide-logo";
 import { useMessages } from "../i18n/context";
+
+const activeLink = css.link + " " + css.activeLink;
+const inactiveLink = css.link + " " + css.inactiveLink;
 
 /**
  * AppNav — the 56px top nav bar present on every docs page: brand + "DOCS"
@@ -54,7 +57,7 @@ const defaultLogo = (
   </span>
 );
 
-export function AppNav({
+export const AppNav = React.memo(function AppNav({
   links,
   logo,
   searchPlaceholder,
@@ -75,10 +78,7 @@ export function AppNav({
     <nav
       data-eld-landmark="app-nav"
       aria-label={landmarks.appNav.navLabel}
-      className={cn(
-        css.root,
-        className,
-      )}
+      className={mergeClassName(css.root, className)}
       {...props}
     >
       <div className={css.brandGroup}>
@@ -96,12 +96,7 @@ export function AppNav({
             key={link.href}
             href={link.href}
             aria-current={link.active ? "page" : undefined}
-            className={cn(
-              css.link,
-              link.active
-                ? css.activeLink
-                : css.inactiveLink,
-            )}
+            className={link.active ? activeLink : inactiveLink}
           >
             {link.label}
           </a>
@@ -164,4 +159,4 @@ export function AppNav({
       </Button>
     </nav>
   );
-}
+});

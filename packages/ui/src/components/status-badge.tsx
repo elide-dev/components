@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Badge, type BadgeProps } from "./badge";
 import { useMessages } from "../i18n/context";
 
@@ -22,11 +23,11 @@ export interface StatusBadgeProps extends Omit<BadgeProps, "variant" | "dot"> {
   label?: string;
 }
 
-export function StatusBadge({ status, label, children, ...props }: StatusBadgeProps) {
+export const StatusBadge = memo(function StatusBadge({ status, label, children, ...props }: StatusBadgeProps) {
   const m = useMessages();
   return (
     <Badge dot variant={STATUS_VARIANT[status]} {...props}>
       {children ?? label ?? m.statusBadge[status]}
     </Badge>
   );
-}
+});

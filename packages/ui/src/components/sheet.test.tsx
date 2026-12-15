@@ -1,3 +1,4 @@
+import { MessagesProvider } from "../i18n/provider";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
@@ -161,4 +162,25 @@ describe("Sheet", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+});
+
+it("resolves the current language and logical side at open and on locale changes", async () => {
+  const user = userEvent.setup();
+  const menu = (locale: string) => (
+    <MessagesProvider locale={locale}>
+      <Sheet>
+        <SheetTrigger>Show</SheetTrigger>
+        <SheetContent side="start"><SheetTitle>Navigation</SheetTitle></SheetContent>
+      </Sheet>
+    </MessagesProvider>
+  );
+  const view = render(menu("en"));
+  view.rerender(menu("ar"));
+  await user.click(screen.getByRole("button", { name: "Show" }));
+  const dialog = screen.getByRole("dialog");
+  expect(dialog).toHaveAttribute("lang", "ar");
+  expect(dialog).toHaveAttribute("data-side", "right");
+  view.rerender(menu("en"));
+  expect(dialog).toHaveAttribute("dir", "ltr");
+  expect(dialog).toHaveAttribute("data-side", "left");
 });

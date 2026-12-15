@@ -5,23 +5,23 @@ import { useMessages } from "../i18n/context";
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
-import { cn } from "../lib/utils"
+import { mergeClassName } from "../lib/utils"
 import { Button } from "./button"
 import { XIcon } from "lucide-react"
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
+function Dialog(props: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
-function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
+function DialogTrigger(props: DialogPrimitive.Trigger.Props) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
+function DialogPortal(props: DialogPrimitive.Portal.Props) {
   return <DialogPrimitive.Portal container={React.useContext(IslandContext)?.portal} data-slot="dialog-portal" {...props} />
 }
 
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
+function DialogClose(props: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
@@ -33,36 +33,40 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       data-eld-motion="backdrop"
-      className={cn(
-        css.overlay,
-        className
-      )}
+      className={mergeClassName(css.overlay, className)}
       {...props}
     />
   )
 }
 
-function DialogContent({
+type DialogContentProps = DialogPrimitive.Popup.Props & {
+  showCloseButton?: boolean
+}
+
+function DialogContent(props: DialogContentProps) {
+  return (
+    <DialogPortal>
+      <MountedDialogContent {...props} />
+    </DialogPortal>
+  )
+}
+
+function MountedDialogContent({
   className,
   children,
   showCloseButton = true,
   ...props
-}: DialogPrimitive.Popup.Props & {
-  showCloseButton?: boolean
-}) {
+}: DialogContentProps) {
   const m = useMessages();
   const { locale: language, direction } = useLocale();
   return (
-    <DialogPortal>
+    <>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
-          lang={language} dir={direction}
+        lang={language} dir={direction}
         data-eld-motion="popup"
-        className={cn(
-          css.content,
-          className
-        )}
+        className={mergeClassName(css.content, className)}
         {...props}
       >
         {children}
@@ -77,13 +81,12 @@ function DialogContent({
               />
             }
           >
-            <XIcon
-            />
+            <XIcon />
             <span className={css.srOnly}>{m.common.close}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
-    </DialogPortal>
+    </>
   )
 }
 
@@ -91,7 +94,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn(css.header, className)}
+      className={mergeClassName(css.header, className)}
       {...props}
     />
   )
@@ -109,10 +112,7 @@ function DialogFooter({
   return (
     <div
       data-slot="dialog-footer"
-      className={cn(
-        css.footer,
-        className
-      )}
+      className={mergeClassName(css.footer, className)}
       {...props}
     >
       {children}
@@ -129,10 +129,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn(
-        css.title,
-        className
-      )}
+      className={mergeClassName(css.title, className)}
       {...props}
     />
   )
@@ -145,10 +142,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn(
-        css.description,
-        className
-      )}
+      className={mergeClassName(css.description, className)}
       {...props}
     />
   )

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cn, keyed } from "./utils";
+import { cn, keyed, mergeClassName, variantClasses } from "./utils";
 
 describe("cn", () => {
   it("merges conditional classes, dropping falsy ones", () => {
@@ -44,4 +44,13 @@ describe("keyed", () => {
   it("returns an empty array for an empty input", () => {
     expect(keyed([], (x) => String(x))).toEqual([]);
   });
+});
+
+it("composes generated recipe classes without skipping real utility overrides", () => {
+  const stock = "px-2 text-sm";
+  const variants = variantClasses(() => "px-1 " + stock, () => stock);
+  for (const extra of ["e_a1B-3_", "e_a1B-3_ px-4", "px-3", undefined]) {
+    expect(mergeClassName(stock, extra)).toBe(cn(stock, extra));
+    expect(variants("outline", "sm", extra)).toBe(cn(stock, extra));
+  }
 });

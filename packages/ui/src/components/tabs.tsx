@@ -4,6 +4,7 @@ import { tabsClasses as css } from "../lib/styles/tabs";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import { type VariantProps } from "class-variance-authority"
 
+import { memo } from "react"
 import { mergeClassName } from "../lib/utils"
 import { tabsListVariants } from "./tabs-variants"
 
@@ -25,6 +26,11 @@ function Tabs({
   )
 }
 
+const listStyles = {
+  default: tabsListVariants({ variant: "default" }),
+  line: tabsListVariants({ variant: "line" }),
+}
+
 function TabsList({
   className,
   variant = "default",
@@ -34,13 +40,13 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
-      className={mergeClassName(tabsListVariants({ variant }), className)}
+      className={mergeClassName(variant === null ? css.base : listStyles[variant], className)}
       {...props}
     />
   )
 }
 
-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+const TabsTrigger = memo(function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
@@ -48,9 +54,9 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
       {...props}
     />
   )
-}
+})
 
-function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+const TabsContent = memo(function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
@@ -58,6 +64,6 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
       {...props}
     />
   )
-}
+})
 
 export { Tabs, TabsList, TabsTrigger, TabsContent }

@@ -1,9 +1,9 @@
 import { apiSymbolDetailsClasses as css } from "../lib/styles/api-symbol-details";
 import { ApiSignature, AnnotationBadge, type ApiSignatureProps } from "./doclet";
-import { useId, useRef, useState } from "react";
+import { memo, useId, useRef, useState } from "react";
 import { useMessages } from "../i18n/context";
 import { control, linkStyle, panel } from "../lib/explorer-styles";
-import { cn } from "../lib/utils";
+import { mergeClassName } from "../lib/utils";
 
 export interface ApiSymbol {
   /** Producer key for one overload. Retain across versions only for a confirmed match. */
@@ -32,6 +32,9 @@ export interface ApiSymbolDetailsProps {
   className?: string;
 }
 
+const linkClass = linkStyle + " " + css.link;
+const buttonClass = control + " " + css.msAuto;
+
 /** Both preview and expanded forms refer to the very same versioned overload. */
 export function ApiSymbolDetails({ symbol, previewLabel, className }: ApiSymbolDetailsProps) {
   const [open, setOpen] = useState(false);
@@ -41,12 +44,13 @@ export function ApiSymbolDetails({ symbol, previewLabel, className }: ApiSymbolD
   const id = useId();
   const { common } = useMessages();
   const visible = !previewLabel || open || pinned;
+  function reveal() { setOpen(true); }
   function dismiss() {
     setOpen(false);
     setPinned(false);
   }
   return (
-    <div className={cn(panel, className)}
+    <div className={mergeClassName(panel, className)}
       onMouseLeave={event => { if (!event.currentTarget.contains(document.activeElement)) setOpen(false); }}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) dismiss(); }}
       onKeyDown={event => {
@@ -59,27 +63,35 @@ export function ApiSymbolDetails({ symbol, previewLabel, className }: ApiSymbolD
       }}>
       <div className={css.layout}>
         {symbol.href ? (
-          <a ref={anchor} href={symbol.href} className={cn(linkStyle, css.link)}
-            onFocus={() => setOpen(true)} onMouseEnter={() => setOpen(true)}><bdi>{symbol.signature}</bdi></a>
+          <a ref={anchor} href={symbol.href} className={linkClass}
+            onFocus={previewLabel ? reveal : undefined} onMouseEnter={previewLabel ? reveal : undefined}><bdi>{symbol.signature}</bdi></a>
         ) : <bdi className={css.bdi}>{symbol.signature}</bdi>}
-        {previewLabel && <button type="button" className={cn(control, css.msAuto)} ref={trigger}
+        {previewLabel && <button type="button" className={buttonClass} ref={trigger}
           aria-expanded={visible} aria-controls={id} onClick={() => {
             if (visible) dismiss();
             else setPinned(true);
           }}>{visible ? common.close : previewLabel}</button>}
       </div>
       <div id={id} hidden={!visible}>
-        <div className={css.layoutGridGap2}>
-          <p className={css.textMutedForeground}><bdi>{symbol.module}</bdi> · <bdi>{symbol.revision}</bdi> · <bdi>{symbol.owner}</bdi></p>
-          <code dir="ltr" className={css.code}>{symbol.richSignature ? <ApiSignature {...symbol.richSignature} /> : symbol.declaration ?? symbol.signature}</code>
-          {symbol.annotations?.map(annotation => <p key={JSON.stringify(annotation)}>
-            <AnnotationBadge label={annotation.name} origin={annotation.origin} />{annotation.origin && <> · <bdi>{annotation.origin}</bdi></>}
-          </p>)}
-          {symbol.contracts?.map(text => <p key={text}>{text}</p>)}
-          {symbol.callers?.map(caller => <a className={linkStyle} key={caller.href} href={caller.href}>{caller.label}</a>)}
-          {symbol.markdownHref && <a className={linkStyle} href={symbol.markdownHref}>{symbol.markdownHref.split("#")[0].split("/").at(-1)}</a>}
-        </div>
+        <Declaration symbol={symbol} />
       </div>
     </div>
   );
 }
+
+// Keep the declaration in the document while a preview is collapsed. Opening
+// or pinning it only changes the container and trigger.
+const Declaration = memo(function Declaration({ symbol }: { symbol: ApiSymbol }) {
+  return (
+    <div className={css.layoutGridGap2}>
+      <p className={css.textMutedForeground}><bdi>{symbol.module}</bdi> · <bdi>{symbol.revision}</bdi> · <bdi>{symbol.owner}</bdi></p>
+      <code dir="ltr" className={css.code}>{symbol.richSignature ? <ApiSignature {...symbol.richSignature} /> : symbol.declaration ?? symbol.signature}</code>
+      {symbol.annotations?.map(annotation => <p key={JSON.stringify(annotation)}>
+        <AnnotationBadge label={annotation.name} origin={annotation.origin} />{annotation.origin && <> · <bdi>{annotation.origin}</bdi></>}
+      </p>)}
+      {symbol.contracts?.map(text => <p key={text}>{text}</p>)}
+      {symbol.callers?.map(caller => <a className={linkStyle} key={caller.href} href={caller.href}>{caller.label}</a>)}
+      {symbol.markdownHref && <a className={linkStyle} href={symbol.markdownHref}>{symbol.markdownHref.split("#")[0].split("/").at(-1)}</a>}
+    </div>
+  );
+});

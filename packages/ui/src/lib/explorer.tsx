@@ -1,7 +1,6 @@
 import { explorerClasses as css } from "./styles/explorer";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Search } from "lucide-react";
-import { cn } from "./utils";
 
 export interface ExplorerLabels {
   search: string;
@@ -38,7 +37,7 @@ function tree(items: readonly ExplorerItem[], expanded: Set<string>) {
   const groups = new Map<string, Node[]>();
   const roots: Node[] = [];
   for (const item of items) {
-    let parent = groupKey([]);
+    let parent: string | undefined;
     let siblings = roots;
     item.groups.forEach((label, index) => {
       const key = groupKey(item.groups.slice(0, index + 1));
@@ -79,6 +78,42 @@ function ranked(items: readonly ExplorerItem[], query: string): Node[] {
   return buckets.flat();
 }
 
+const revealClass = css.linkStyle + " " + css.actionMsAutoCursorPointer;
+const itemLabel = css.labelMinW0Flex1 + " " + css.fontMono;
+const groupLabel = css.labelMinW0Flex1 + " " + css.fontSemibold;
+
+// The tree owns the handlers. A cursor or selection move only changes the
+// two affected rows, even when the host supplies a fresh onSelect callback.
+const TreeRow = memo(function TreeRow({ node, index, open, selected, current, searching }: {
+  node: Node;
+  index: number;
+  open: boolean;
+  selected: boolean;
+  current: boolean;
+  searching: boolean;
+}) {
+  const { depth, item } = node;
+  return (
+    <button type="button" role="treeitem" data-index={index} aria-level={depth + 1}
+      aria-expanded={item ? undefined : open} aria-selected={item && !item.action ? selected : undefined}
+      aria-disabled={item?.disabled} tabIndex={current ? 0 : -1}
+      className={css.actionFlexMinH9}
+      style={{ paddingInlineStart: 8 + Math.min(48, depth * 14) }}>
+      {!item && <ChevronRight size={14} aria-hidden className={css.shrink0 + " " + (open ? css.rotate90 : css.chevronRight)} />}
+      <span className={item ? itemLabel : groupLabel}>
+        <bdi>{node.label}</bdi>
+        {searching && item && <bdi className={css.bdiBlockTextMutedForeground}>{item.groups.join(" / ")}</bdi>}
+      </span>
+      {item?.kind && <span className={css.labelW20TextMutedForeground}>{item.kind}</span>}
+      {(item?.kind || item?.stat) && <span className={css.labelW10TextEnd}>{item.stat}</span>}
+    </button>
+  );
+});
+
+function rowIndex(target: EventTarget) {
+  return target instanceof Element ? Number(target.closest<HTMLElement>('[role="treeitem"]')?.dataset.index) : NaN;
+}
+
 /** Tree expansion, search and keyboard focus are local. The parent owns the exact selected ID. */
 export function Explorer({ items, labels, selectedId, onSelect }: {
   items: readonly ExplorerItem[];
@@ -88,7 +123,7 @@ export function Explorer({ items, labels, selectedId, onSelect }: {
 }) {
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
-  const selected = items.find(item => item.id === selectedId);
+  const selected = useMemo(() => selectedId == null ? undefined : items.find(item => item.id === selectedId), [items, selectedId]);
   const [expanded, setExpanded] = useState(() => new Set(
     (selected?.groups ?? items[0]?.groups ?? []).map((_, i, parts) => groupKey(parts.slice(0, i + 1))),
   ));
@@ -144,58 +179,53 @@ export function Explorer({ items, labels, selectedId, onSelect }: {
             </span>
           ))}
           <bdi className={css.bdi}>{selected.label}</bdi>
-          <button type="button" className={cn(css.linkStyle, css.actionMsAutoCursorPointer)} onClick={() => reveal(selected)}>{labels.reveal}</button>
+          <button type="button" className={revealClass} onClick={() => reveal(selected)}>{labels.reveal}</button>
         </div>
       ) : selectedId != null && <p role="status">{labels.missing} · <bdi>{selectedId}</bdi></p>}
       {!nodes.length ? <p role="status">{labels.empty}</p> : (
         <div role="tree" ref={list} aria-label={searching ? labels.results : labels.tree}
-          className={css.layoutMaxH80OverflowYAuto}>
-          {nodes.map((node, index) => {
-            const { key, depth, item } = node;
+          className={css.layoutMaxH80OverflowYAuto}
+          onFocus={event => {
+            const node = nodes[rowIndex(event.target)];
+            if (node) setCursor(node.key);
+          }}
+          onClick={event => {
+            const node = nodes[rowIndex(event.target)];
+            if (!node) return;
+            setCursor(node.key);
+            if (!node.item) toggle(node.key);
+            else if (!node.item.disabled) onSelect(node.item.id);
+          }}
+          onKeyDown={event => {
+            const index = rowIndex(event.target);
+            const node = nodes[index];
+            if (!node) return;
+            const { key, item } = node;
             const open = expanded.has(key);
-            return (
-              <button type="button" role="treeitem" key={key} aria-level={depth + 1}
-                aria-expanded={item ? undefined : open} aria-selected={item && !item.action ? item.id === selectedId : undefined}
-                aria-disabled={item?.disabled} tabIndex={current === node ? 0 : -1}
-                className={css.actionFlexMinH9}
-                style={{ paddingInlineStart: 8 + Math.min(48, depth * 14) }}
-                onFocus={() => setCursor(key)}
-                onClick={() => {
-                  setCursor(key);
-                  if (!item) toggle(key);
-                  else if (!item.disabled) onSelect(item.id);
-                }}
-                onKeyDown={event => {
-                  let next: number;
-                  switch (event.key) {
-                    case "ArrowDown": next = index + 1; break;
-                    case "ArrowUp": next = index - 1; break;
-                    case "Home": next = 0; break;
-                    case "End": next = nodes.length - 1; break;
-                    case "ArrowRight":
-                      if (item) return;
-                      if (!open) { toggle(key); next = index; }
-                      else next = index + 1;
-                      break;
-                    case "ArrowLeft":
-                      if (!item && open) { toggle(key); next = index; }
-                      else next = nodes.findIndex(other => other.key === node.parent);
-                      break;
-                    default: return;
-                  }
-                  event.preventDefault();
-                  (list.current?.children[next] as HTMLElement | undefined)?.focus();
-                }}>
-                {!item && <ChevronRight size={14} aria-hidden className={cn(css.shrink0, open ? css.rotate90 : css.chevronRight)} />}
-                <span className={cn(css.labelMinW0Flex1, item ? css.fontMono : css.fontSemibold)}>
-                  <bdi>{node.label}</bdi>
-                  {searching && item && <bdi className={css.bdiBlockTextMutedForeground}>{item.groups.join(" / ")}</bdi>}
-                </span>
-                {item?.kind && <span className={css.labelW20TextMutedForeground}>{item.kind}</span>}
-                {(item?.kind || item?.stat) && <span className={css.labelW10TextEnd}>{item.stat}</span>}
-              </button>
-            );
-          })}
+            let next: number;
+            switch (event.key) {
+              case "ArrowDown": next = index + 1; break;
+              case "ArrowUp": next = index - 1; break;
+              case "Home": next = 0; break;
+              case "End": next = nodes.length - 1; break;
+              case "ArrowRight":
+                if (item) return;
+                if (!open) { toggle(key); next = index; }
+                else next = index + 1;
+                break;
+              case "ArrowLeft":
+                if (!item && open) { toggle(key); next = index; }
+                else next = nodes.findIndex(other => other.key === node.parent);
+                break;
+              default: return;
+            }
+            event.preventDefault();
+            (list.current?.children[next] as HTMLElement | undefined)?.focus();
+          }}>
+          {nodes.map((node, index) => (
+            <TreeRow key={node.key} node={node} index={index} open={expanded.has(node.key)}
+              selected={node.key === selectedId} current={current === node} searching={searching} />
+          ))}
         </div>
       )}
     </div>

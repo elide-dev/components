@@ -92,3 +92,20 @@ describe("Accordion", () => {
     );
   });
 });
+
+it("uses the latest panel body when a controlled item expands", () => {
+  const view = (open: boolean, text: string) => (
+    <Accordion value={open ? ["item"] : []}>
+      <AccordionItem value="item">
+        <AccordionTrigger>Details</AccordionTrigger>
+        <AccordionContent>{text}</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+  const { rerender } = render(view(false, "Old"));
+  const trigger = screen.getByRole("button", { name: "Details" });
+  rerender(view(false, "Updated"));
+  rerender(view(true, "Updated"));
+  expect(trigger).toHaveAttribute("aria-expanded", "true");
+  expect(screen.getByText("Updated")).toBeVisible();
+});

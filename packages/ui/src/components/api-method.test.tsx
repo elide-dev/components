@@ -1,3 +1,4 @@
+import { MessagesProvider } from "../i18n/provider";
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import { ApiMethod, ParamRow } from "./api-method";
@@ -68,4 +69,17 @@ describe("ApiMethod", () => {
     const { container } = render(<ApiMethod signature="fs.constants" />);
     expect(container).toHaveTextContent("fs.constants");
   });
+});
+
+it("updates method anchors and status labels when the catalog changes with stable props", () => {
+  const params = [{ name: "value", type: "int" }];
+  const page = (supported: string) => (
+    <MessagesProvider messages={{ statusBadge: { supported }, apiMethod: { linkTo: supported + " {name}" } }}>
+      <ApiMethod anchorId="method" params={params} signature="method(value)" status="supported" />
+    </MessagesProvider>
+  );
+  const view = render(page("Supported"));
+  view.rerender(page("Disponible"));
+  expect(screen.getByText("Disponible")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Disponible method(value)" })).toHaveAttribute("href", "#method");
 });

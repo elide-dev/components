@@ -1,6 +1,7 @@
 import { accordionClasses as css } from "../lib/styles/accordion";
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 
+import { memo } from "react"
 import { mergeClassName } from "../lib/utils"
 import { ChevronDownIcon } from "lucide-react"
 
@@ -24,7 +25,9 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
   )
 }
 
-function AccordionTrigger({
+const chevron = <ChevronDownIcon data-slot="accordion-trigger-icon" className={css.triggerIcon} />
+
+const AccordionTrigger = memo(function AccordionTrigger({
   className,
   children,
   ...props
@@ -40,13 +43,13 @@ function AccordionTrigger({
         {...props}
       >
         {children}
-        <ChevronDownIcon data-slot="accordion-trigger-icon" className={css.triggerIcon} />
+        {chevron}
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )
-}
+})
 
-function AccordionContent({
+const AccordionContent = memo(function AccordionContent({
   className,
   children,
   ...props
@@ -67,6 +70,6 @@ function AccordionContent({
       </div>
     </AccordionPrimitive.Panel>
   )
-}
+})
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent }

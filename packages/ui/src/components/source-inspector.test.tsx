@@ -62,3 +62,21 @@ it("returns to the same filtered page, row and scroll offset", async () => {
   vi.unstubAllGlobals();
   scroll.mockRestore();
 });
+
+it("keeps absolute line numbers and CRLF boundaries when jumping between distant marks", () => {
+  const code = Array.from({ length: 300 }, (_, i) => "line-" + (i + 20)).join("\r\n");
+  const marks = [148, 319].map(start => ({ id: String(start), start, end: start, label: "Notice" }));
+  const excerpt = (activeId: string, text = code) => (
+    <SourceInspector inspection={{ ...source, code: text, marks, activeId }} onBack={vi.fn()} onSelect={vi.fn()} />
+  );
+  const { container, rerender } = render(excerpt("148"));
+  const body = () => container.querySelector("pre code")!.textContent!;
+  expect(body()).toContain("line-144");
+  expect(body()).toContain("line-152");
+  expect(body()).not.toMatch(/line-143|line-153|\r/);
+  rerender(excerpt("319"));
+  expect(body()).toContain("line-319");
+  expect(body()).not.toContain("line-314");
+  rerender(excerpt("319", "shorter"));
+  expect(screen.getByRole("status")).toHaveTextContent("Source unavailable");
+});
