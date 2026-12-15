@@ -1,0 +1,31 @@
+name: Verify OIDC claim format
+on:
+  push:
+    branches: [ci/oidc-claims-check]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Compare claim format and verify topic branches are denied
+        env:
+          POLICY: ${{ vars.ELIDE_CACHE_POLICY_ID }}
+        run: |
+          node --input-type=module <<'NODE'
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          const audience = "https://build.elide.cloud/v1/github/trust/"+process.env.POLICY+"/lease";
+          url.searchParams.set("audience", audience);
+          const response = await fetch(url, {headers:{Authorization:"Bearer "+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}});
+          console.log("GitHub status",response.status);
+          if (!response.ok) process.exit(1);
+          const {value}=await response.json();
+          const [header,body]=value.split(".").map(s=>Buffer.from(s,"base64url").toString());
+          const c=JSON.parse(body);
+          console.log(JSON.parse(header).alg,c.iss,c.aud===audience,c.exp-c.iat,c.iat-c.nbf);
+          for(const k of ['run_id','run_attempt','jti','sub','nbf','exp','iat','repository_id','repository_owner_id','environment','workflow_ref','job_workflow_ref']) console.log(k,typeof c[k]);
+          const res=await fetch(audience,{method:"POST",headers:{Authorization:"Bearer "+value},redirect:"error"});
+          console.log("Cloud status",res.status);
+          if (res.status!==403)process.exit(1);
+          NODE
