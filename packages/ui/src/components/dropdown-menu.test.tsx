@@ -198,13 +198,32 @@ describe("DropdownMenu", () => {
 
     const item = await screen.findByRole("menuitemcheckbox", { name: "Show grid" });
     expect(item).toHaveAttribute("aria-checked", "false");
+    expect(item.querySelector("svg")).toBeNull();
 
     await user.click(item);
 
     expect(onCheckedChange).toHaveBeenLastCalledWith(true);
+    expect(item.querySelector("svg")).toBeInTheDocument();
     expect(
       screen.getByRole("menuitemcheckbox", { name: "Show grid" })
     ).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("preserves checked indicators when a caller supplies the row element", async () => {
+    render(<DropdownMenu open>
+      <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuCheckboxItem checked render={<div data-custom />}>Enabled</DropdownMenuCheckboxItem>
+        <DropdownMenuRadioGroup value="a">
+          <DropdownMenuRadioItem value="a" render={props => <div {...props} data-custom />}>A</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>);
+    for (const role of ["menuitemcheckbox", "menuitemradio"]) {
+      const item = await screen.findByRole(role);
+      expect(item).toHaveAttribute("data-custom");
+      expect(item.querySelector("svg")).toBeInTheDocument();
+    }
   });
 
   it("selects a radio item within a radio group", async () => {
@@ -247,6 +266,8 @@ describe("DropdownMenu", () => {
     await user.click(screen.getByRole("menuitemradio", { name: "Grid" }));
 
     expect(onValueChange).toHaveBeenLastCalledWith("grid");
+    expect(screen.getByRole("menuitemradio", { name: "Grid" }).querySelector("svg")).toBeInTheDocument();
+    expect(screen.getByRole("menuitemradio", { name: "List" }).querySelector("svg")).toBeNull();
     expect(screen.getByRole("menuitemradio", { name: "Grid" })).toHaveAttribute(
       "aria-checked",
       "true"

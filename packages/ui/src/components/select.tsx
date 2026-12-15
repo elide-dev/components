@@ -112,12 +112,16 @@ function SelectLabel({
   )
 }
 
-// A single element can read each option's selection through Base UI context.
-const indicator = (
-  <SelectPrimitive.ItemIndicator className={css.itemIndicator}>
-    <CheckIcon />
-  </SelectPrimitive.ItemIndicator>
+// The default row already knows its selection. Avoid an extra context
+// subscriber per option, while preserving custom render composition.
+const check = <CheckIcon />
+const renderOption: SelectPrimitive.Item.Props["render"] = (props, state) => (
+  <div {...props}>
+    {props.children}
+    {state.selected && <span aria-hidden className={css.itemIndicator}>{check}</span>}
+  </div>
 )
+const indicator = <SelectPrimitive.ItemIndicator className={css.itemIndicator}>{check}</SelectPrimitive.ItemIndicator>
 
 function SelectItem({ children, ...props }: SelectPrimitive.Item.Props) {
   // JSX like "Project {id}" creates a fresh array every render. Normalize
@@ -131,11 +135,13 @@ function SelectItem({ children, ...props }: SelectPrimitive.Item.Props) {
 const SelectOption = React.memo(function SelectOption({
   className,
   children,
+  render,
   ...props
 }: SelectPrimitive.Item.Props) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
+      render={render ?? renderOption}
       className={mergeClassName(
         css.item,
         className
@@ -145,7 +151,7 @@ const SelectOption = React.memo(function SelectOption({
       <SelectPrimitive.ItemText className={css.itemText}>
         {children}
       </SelectPrimitive.ItemText>
-      {indicator}
+      {render && indicator}
     </SelectPrimitive.Item>
   )
 })

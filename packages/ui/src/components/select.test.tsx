@@ -135,6 +135,18 @@ describe("Select", () => {
     expect(second).toHaveAccessibleName("Team 1");
   });
 
+  it("keeps the selection indicator in a caller-supplied option element", () => {
+    render(<Select open value="apple">
+      <SelectTrigger><SelectValue /></SelectTrigger>
+      <SelectContent>
+        <SelectItem value="apple" render={<div data-custom />}>Apple</SelectItem>
+      </SelectContent>
+    </Select>);
+    const option = screen.getByRole("option", { name: "Apple" });
+    expect(option).toHaveAttribute("data-custom");
+    expect(option.querySelector("svg")).toBeInTheDocument();
+  });
+
   it("preserves rich option children and selects by keyboard", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

@@ -5,7 +5,6 @@ import { useMessages } from "../i18n/context";
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Search, CornerDownLeft } from "lucide-react";
-import { cn } from "../lib/utils";
 
 /**
  * CommandPalette — the ⌘K spotlight search overlay (direction 1b in the docs
@@ -39,8 +38,11 @@ export interface CommandPaletteProps {
   filter?: boolean;
 }
 
-const groupHeadingCls =
-  css.groupHeadingCls;
+const activeAction = `${css.action} ${css.activeItem}`;
+const activeIcon = `${css.label} ${css.textPrimaryEmphasis}`;
+const inactiveIcon = `${css.label} ${css.textMutedForeground}`;
+const returnIcon = <CornerDownLeft aria-hidden="true" className={`${css.cornerDownLeft} ${css.visible}`} />;
+const hiddenIcon = <CornerDownLeft aria-hidden="true" className={`${css.cornerDownLeft} ${css.invisible}`} />;
 
 interface CommandRowProps {
   item: CommandItem;
@@ -64,17 +66,9 @@ const CommandRow = React.memo(function CommandRow({
       type="button"
       onMouseMove={() => { if (!active) onActivate(index); }}
       onClick={() => onSelect(item)}
-      className={cn(
-        css.action,
-        active && css.activeItem,
-      )}
+      className={active ? activeAction : css.action}
     >
-      <span
-        className={cn(
-          css.label,
-          active ? css.textPrimaryEmphasis : css.textMutedForeground,
-        )}
-      >
+      <span className={active ? activeIcon : inactiveIcon}>
         {item.icon}
       </span>
       <span className={css.labelMinW0Flex1}>
@@ -89,15 +83,26 @@ const CommandRow = React.memo(function CommandRow({
       </span>
       {/* Visibility reserves the icon's space without the SVG layout work that
           Chrome performs when its opacity changes. */}
-      <CornerDownLeft
-        aria-hidden="true"
-        className={cn(
-          css.cornerDownLeft,
-          active ? css.visible : css.invisible,
-        )}
-      />
+      {active ? returnIcon : hiddenIcon}
     </button>
   );
+});
+
+// Only groups containing the old or new selection need to visit their rows.
+const CommandSection = React.memo(function CommandSection({ group, offset, active, onActivate, onSelect }: {
+  group: CommandGroup;
+  offset: number;
+  active: number;
+  onActivate: CommandRowProps["onActivate"];
+  onSelect: CommandRowProps["onSelect"];
+}) {
+  return <div>
+    <div className={css.groupHeadingCls}>{group.heading}</div>
+    {group.items.map((item, index) => (
+      <CommandRow key={item.id} item={item} index={offset + index} active={index === active}
+        onActivate={onActivate} onSelect={onSelect} />
+    ))}
+  </div>;
 });
 
 export function CommandPalette({
@@ -112,17 +117,23 @@ export function CommandPalette({
   const { locale: language, direction } = useLocale();
   const [query, setQuery] = React.useState("");
 
+  const searching = filter && !!query.trim();
+  // Normalize once per search session, without indexing an idle palette.
+  const labels = React.useMemo(() => {
+    if (!searching) return null;
+    return groups.map(group => group.items.map(item => {
+      const title = item.keywords ?? (typeof item.title === "string" ? item.title : "");
+      return `${title} ${item.subtitle ?? ""}`.normalize("NFC").toLocaleLowerCase(language);
+    }));
+  }, [groups, searching, language]);
+
   const filtered = React.useMemo(() => {
-    if (!filter || !query.trim()) return groups;
+    if (!labels) return groups;
     const q = query.normalize("NFC").toLocaleLowerCase(language);
-    const match = (i: CommandItem) => {
-      const hay = i.keywords ?? (typeof i.title === "string" ? i.title : "");
-      return `${hay} ${i.subtitle ?? ""}`.normalize("NFC").toLocaleLowerCase(language).includes(q);
-    };
     return groups
-      .map((g) => ({ ...g, items: g.items.filter(match) }))
+      .map((g, i) => ({ ...g, items: g.items.filter((_, j) => labels[i][j].includes(q)) }))
       .filter((g) => g.items.length > 0);
-  }, [groups, query, filter, language]);
+  }, [groups, query, labels, language]);
 
   // Flatten for keyboard navigation across groups.
   const flat = React.useMemo(() => filtered.flatMap((g) => g.items), [filtered]);
@@ -176,11 +187,7 @@ export function CommandPalette({
           data-eld-motion="popup"
           aria-label={m.commandPalette.label}
           onKeyDown={onKeyDown}
-          className={cn(
-            css.content,
-            css.panel,
-            css.panelShadow,
-          )}
+          className={`${css.content} ${css.panel} ${css.panelShadow}`}
         >
           <div className={css.layout}>
             <Search className={css.search} />
@@ -204,19 +211,9 @@ export function CommandPalette({
               </div>
             ) : (
               indexedGroups.map(({ group, offset }) => (
-                <div key={group.heading}>
-                  <div className={groupHeadingCls}>{group.heading}</div>
-                  {group.items.map((item, index) => (
-                    <CommandRow
-                      key={item.id}
-                      item={item}
-                      index={offset + index}
-                      active={offset + index === active}
-                      onActivate={setActive}
-                      onSelect={select}
-                    />
-                  ))}
-                </div>
+                <CommandSection key={group.heading} group={group} offset={offset}
+                  active={active >= offset && active < offset + group.items.length ? active - offset : -1}
+                  onActivate={setActive} onSelect={select} />
               ))
             )}
           </div>
