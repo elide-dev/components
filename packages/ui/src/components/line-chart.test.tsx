@@ -92,6 +92,19 @@ describe("chart pointer scheduling", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it("keeps the next frame's move when the previous selection commits", () => {
+    const select = vi.fn();
+    render(<LineChart {...props} onSelect={select} />);
+    const { slider, move } = pointer();
+    move(25);
+    requestAnimationFrame(() => move(50));
+    act(() => { vi.advanceTimersToNextFrame(); });
+    expect(slider).toHaveValue("1");
+    act(() => { vi.advanceTimersToNextFrame(); });
+    expect(slider).toHaveValue("2");
+    expect(select.mock.calls).toEqual([["b"], ["c"]]);
+  });
+
   it("lets immediate input supersede queued hover work", () => {
     const select = vi.fn();
     render(<LineChart {...props} onSelect={select} />);

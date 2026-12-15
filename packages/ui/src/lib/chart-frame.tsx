@@ -1,6 +1,6 @@
 import { compactFormat, preciseFormat, shareFormat } from "../i18n/formatters";
 import { chartFrameClasses as css } from "./styles/chart-frame";
-import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { scaleLinear } from "d3-scale";
 import { Table2 } from "lucide-react";
 import { useLocale } from "../i18n/locale-context";
@@ -61,6 +61,9 @@ export function ChartFrame({
   }, [categories.length, series]);
   const selected = categories.findIndex(c => c.id === (selectedId ?? cursor));
   const index = selected < 0 ? last : selected;
+  // Keep the channel alive when a cursor commit races the next pointer sample.
+  const committedIndex = useRef(index);
+  useLayoutEffect(() => { committedIndex.current = index; }, [index]);
   const active = categories[index];
   const count = categories.length;
   const band = position === "band";
@@ -73,7 +76,7 @@ export function ChartFrame({
       return Math.max(0, Math.min(count - 1, i));
     };
     const commit = (i: number | undefined) => {
-      if (i === undefined || i === index) return;
+      if (i === undefined || i === committedIndex.current) return;
       const target = data.categories[i];
       if (!target) return;
       if (selectedId === undefined) setCursor(target.id);
@@ -95,7 +98,7 @@ export function ChartFrame({
       commit(i);
     };
     return { x, point, select, move: read.push, cancelMove };
-  }, [band, count, data, index, selectedId, onSelect]);
+  }, [band, count, data, selectedId, onSelect]);
   useLayoutEffect(() => cancelMove, [cancelMove]);
 
   const value = (n: number | null) => formatChartValue(n, unit, locale);
