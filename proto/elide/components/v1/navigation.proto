@@ -354,3 +354,46 @@ message SupportMatrixProps {
   optional string caption = 3;
   optional string class_name = 4;
 }
+
+message DataTableColumn {
+  string id = 1;
+  string label = 2;
+  optional bool numeric = 3;
+}
+
+message DataTableRow {
+  string id = 1;
+  map<string, Slot> cells = 2;
+}
+
+message DataTableDisclosure {
+  uint32 limit = 1;
+  string more = 2;
+  string less = 3;
+}
+
+message DataTableProps {
+  string caption = 1;
+  repeated DataTableColumn columns = 2;
+  repeated DataTableRow rows = 3;
+  Slot empty = 4 [(required_prop) = true];
+  DataTableDisclosure disclosure = 5;
+  optional string class_name = 6;
+}
+
+message FilterBarOptions {
+  string label = 1;
+  Slot controls = 2 [(required_prop) = true];
+  optional uint32 active_count = 3;
+}
+
+message FilterBarProps {
+  string label = 1;
+  string query = 2;
+  HostBinding on_query_change = 3 [(required_prop) = true];
+  optional string placeholder = 4;
+  Slot children = 5;
+  FilterBarOptions options = 6;
+  Slot actions = 7;
+  optional string class_name = 8;
+}

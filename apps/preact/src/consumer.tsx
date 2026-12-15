@@ -1,5 +1,7 @@
 import { I18nProvider } from "@elide-dev/components/i18n";
 import he from "@elide-dev/components/locales/he";
+import { DataTable } from "@elide-dev/components/components/data-table";
+import { FilterBar } from "@elide-dev/components/components/filter-bar";
 import { Breadcrumbs } from "@elide-dev/components/components/breadcrumbs";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@elide-dev/components/components/dialog";
 import { useRef, useState } from "preact/hooks";
@@ -10,6 +12,20 @@ import { Terminal } from "@elide-dev/components/components/terminal";
 import { ElideLogo } from "@elide-dev/components/elements/logo";
 import { App } from "../../benchmark/src/App";
 import { PlatformApp } from "../../benchmark/src/PlatformApp";
+
+function Inventory() {
+  const [query, setQuery] = useState("");
+  const rows = ["Runtime", "Compiler"].filter(name => name.includes(query));
+  return (
+    <section aria-label="Patch inventory">
+      <FilterBar label="Find repository" query={query} onQueryChange={setQuery} />
+      <DataTable caption="Repositories" columns={[{ id: "name", label: "Name" }]}
+        rows={rows.map(name => ({ id: name, cells: { name } }))}
+        disclosure={{ limit: 1, more: "All repositories", less: "Fewer repositories" }}
+        empty="No matching repositories" />
+    </section>
+  );
+}
 
 // Exercise native Preact hooks, JSX, refs and callback types alongside the same
 // production examples used by the React consumer. These imports use public UI
@@ -27,6 +43,7 @@ export function Consumer({ platform }: { platform: boolean }) {
       </Button>
       <a href="#preact-integration" className={buttonVariants()}>Back to content</a>
     </section>
+    <Inventory />
     <Terminal
       code={"$ elide run app.ts\nHello from Elide!"}
       recording={{ synthesize: { seed: 1 } }}
