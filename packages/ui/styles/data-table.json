@@ -1,0 +1,11 @@
+{
+  "root": "min-w-0 overflow-hidden rounded-xl border border-border bg-card text-card-foreground",
+  "scroll": "overflow-x-auto",
+  "table": "w-full border-collapse text-start text-sm",
+  "caption": "sr-only",
+  "heading": "bg-muted px-3 py-2 text-start text-xs font-semibold text-muted-foreground",
+  "cell": "border-t border-border px-3 py-2 align-top",
+  "numeric": "text-end tabular-nums",
+  "empty": "border-t border-border px-3 py-6 text-center text-muted-foreground",
+  "toggle": "w-full cursor-pointer border-t border-border px-3 py-2 text-sm font-medium text-primary-emphasis hover:bg-muted focus-visible:-outline-offset-2"
+}

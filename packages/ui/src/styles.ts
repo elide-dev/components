@@ -34,6 +34,7 @@ import { copyButtonClasses } from "./lib/styles/copy-button";
 import { copyCommandClasses } from "./lib/styles/copy-command";
 import { coverageMeterClasses } from "./lib/styles/coverage-meter";
 import { coverageTreemapClasses } from "./lib/styles/coverage-treemap";
+import { dataTableClasses } from "./lib/styles/data-table";
 import { deferredContentClasses } from "./lib/styles/deferred-content";
 import { dependencyPathViewerClasses } from "./lib/styles/dependency-path-viewer";
 import { dialogClasses } from "./lib/styles/dialog";
@@ -45,6 +46,7 @@ import { evidenceHandoffClasses } from "./lib/styles/evidence-handoff";
 import { explorerClasses } from "./lib/styles/explorer";
 import { failureInspectorClasses } from "./lib/styles/failure-inspector";
 import { fileSourceViewerClasses } from "./lib/styles/file-source-viewer";
+import { filterBarClasses } from "./lib/styles/filter-bar";
 import { installInstructionsClasses } from "./lib/styles/install-instructions";
 import { linePlotClasses } from "./lib/styles/line-plot";
 import { metricReadoutClasses } from "./lib/styles/metric-readout";
@@ -123,6 +125,7 @@ export {
   copyCommandClasses,
   coverageMeterClasses,
   coverageTreemapClasses,
+  dataTableClasses,
   deferredContentClasses,
   dependencyPathViewerClasses,
   dialogClasses,
@@ -134,6 +137,7 @@ export {
   explorerClasses,
   failureInspectorClasses,
   fileSourceViewerClasses,
+  filterBarClasses,
   installInstructionsClasses,
   linePlotClasses,
   metricReadoutClasses,
@@ -213,6 +217,7 @@ export const componentClasses = {
   copyCommand: copyCommandClasses,
   coverageMeter: coverageMeterClasses,
   coverageTreemap: coverageTreemapClasses,
+  dataTable: dataTableClasses,
   deferredContent: deferredContentClasses,
   dependencyPathViewer: dependencyPathViewerClasses,
   dialog: dialogClasses,
@@ -224,6 +229,7 @@ export const componentClasses = {
   explorer: explorerClasses,
   failureInspector: failureInspectorClasses,
   fileSourceViewer: fileSourceViewerClasses,
+  filterBar: filterBarClasses,
   installInstructions: installInstructionsClasses,
   linePlot: linePlotClasses,
   metricReadout: metricReadoutClasses,

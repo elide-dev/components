@@ -175,6 +175,8 @@ export const componentSchemas = {
   SidebarGroup: navigation.SidebarGroupPropsSchema,
   SidebarItem: navigation.SidebarItemPropsSchema,
   SourceInspector: reports.SourceInspectorPropsSchema,
+  DataTable: navigation.DataTablePropsSchema,
+  FilterBar: navigation.FilterBarPropsSchema,
   StatStrip: navigation.StatStripPropsSchema,
   StatusBadge: presentation.StatusBadgePropsSchema,
   SupportMatrix: navigation.SupportMatrixPropsSchema,

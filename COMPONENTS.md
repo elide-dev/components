@@ -86,7 +86,9 @@ radii, type. See the package README.
 | `CoverageMeter` | **done** | Covered and executable line counts, including empty and missing data | File and aggregate line coverage |
 | `StatusBadge` | **done** | thin wrapper over `Badge` status tones | reference status |
 | `ApiMethod` + `ParamRow` | **done** | `signature`, `status`, params, example slot | node:fs entries |
-| `SupportMatrix` / `DataTable` | **done** | columns, status cells (✓/✗) | method support table |
+| `SupportMatrix` | **done** | columns, status cells (✓/✗) | method support table |
+| `DataTable` | **done** | Named columns, keyed cells, empty state and optional disclosure | Inventory and reports |
+| `FilterBar` | **done** | Controlled search, visible filters, additional filters and actions | Inventory and reports |
 | `CommandPalette` | **done** | Base UI dialog + grouped actions, filtering, keyboard navigation | ⌘K overlay |
 | `MobileNav` | **done** | top bar + `Sheet` drawer + bottom "Search or ask AI" bar | mobile screens |
 | `ThemeProvider` / `useTheme` | **done** | class/`data-theme` on `<html>`, persisted | dark/light toggle |

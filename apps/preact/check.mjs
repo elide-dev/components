@@ -23,6 +23,13 @@ async function load(page, platform, mode) {
   } finally { release(); }
   await page.waitForFunction(expected => document.documentElement.dataset.renderMode === expected, mode);
   if (heading) assert.equal(await heading.evaluate(el => el === document.querySelector("h1")), true, "Hydration must preserve server DOM");
+  const inventory = page.getByRole("region", { name: "Patch inventory" });
+  const table = inventory.getByRole("table", { name: "Repositories" });
+  await inventory.getByRole("button", { name: "All repositories" }).press("Enter");
+  await table.getByText("Compiler").waitFor();
+  await inventory.getByRole("searchbox").fill("Compile");
+  assert.equal(await table.getByRole("cell").count(), 1);
+  assert.equal(await table.getByRole("cell").textContent(), "Compiler");
   // Terminal recordings render a synthesized poster frame on the server and keep playing after hydration.
   const terminal = page.getByTestId("preact-terminal");
   assert.match(await terminal.locator('pre[aria-hidden="true"]').textContent(), /Hello from Elide!/);

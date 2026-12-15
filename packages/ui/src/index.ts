@@ -185,3 +185,5 @@ export { SessionReplay, type SessionRecord, type SessionReplayProps } from "./co
 export { WorkflowDiagram, type WorkflowEdge, type WorkflowNode, type WorkflowEvent, type WorkflowDiagramProps } from "./components/workflow-diagram";
 export * from "./components/doclet";
 export { componentClasses, type StyleModule, type ComponentStyle, type ComponentClass } from "./styles";
+export { DataTable, type DataTableColumn, type DataTableRow, type DataTableDisclosure, type DataTableProps } from "./components/data-table";
+export { FilterBar, type FilterBarProps, type FilterBarOptions } from "./components/filter-bar";
