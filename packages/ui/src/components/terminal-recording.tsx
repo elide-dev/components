@@ -163,15 +163,15 @@ function useCast(options: TerminalRecordingOptions, script: readonly TerminalLin
  * subscription), so consumers hear about every tick without effects that
  * forward render state to the parent.
  */
-function usePlaybackCallbacks(playback: Playback, markers: readonly CastMarker[], options: TerminalRecordingOptions) {
+function usePlaybackCallbacks(playback: Playback, markers: readonly CastMarker[], cues: readonly number[], options: TerminalRecordingOptions) {
   const callbacks = React.useRef(options);
   React.useEffect(() => {
     callbacks.current = options;
   });
   React.useEffect(() => {
-    const cues = markers.map((marker) => marker.time);
-    let last = cueIndexAt(cues, playback.getState().time);
-    let ended = playback.getState().ended;
+    const initial = playback.getState();
+    let last = cueIndexAt(cues, initial.time);
+    let ended = initial.ended;
     return playback.subscribe((state, resumed) => {
       const completed = state.ended && !ended;
       ended = state.ended;
@@ -181,16 +181,7 @@ function usePlaybackCallbacks(playback: Playback, markers: readonly CastMarker[]
       if (!resumed && index !== last && index >= 0 && state.playing) callbacks.current.onMarker?.(markers[index]!);
       last = index;
     });
-  }, [playback, markers]);
-}
-
-/** The marker before (or at the start of the current one, when past it) and after `time`. */
-function adjacentMarkers(markers: readonly CastMarker[], time: number): { previous?: CastMarker | undefined; next?: CastMarker | undefined } {
-  const index = cueIndexAt(markers.map((marker) => marker.time), time);
-  if (index < 0) return { next: markers[0] };
-  // As media players do: "previous" first returns to the current marker's start.
-  const previous = time - markers[index]!.time > 1 || index === 0 ? markers[index] : markers[index - 1];
-  return { previous, next: markers[index + 1] };
+  }, [playback, markers, cues]);
 }
 
 /** Frame shown before playback. */
@@ -217,8 +208,11 @@ function useTimeFormat(locale: string) {
 }
 
 /** Previous/next marker buttons; a button without a target is `invisible` (keeps its space). */
-function MarkerButtons({ markers, time, label, onSeek }: { markers: readonly CastMarker[]; time: number; label: string; onSeek: (time: number) => void }) {
-  const { previous, next } = adjacentMarkers(markers, time);
+function MarkerButtons({ markers, cues, time, label, onSeek }: { cues: readonly number[]; markers: readonly CastMarker[]; time: number; label: string; onSeek: (time: number) => void }) {
+  const index = cueIndexAt(cues, time);
+  // Within one second of a marker, go back to the preceding marker.
+  const previous = markers[index > 0 && time - cues[index]! <= 1 ? index - 1 : index];
+  const next = markers[index + 1];
   const button = (marker: CastMarker | undefined, fallback: CastMarker, icon: React.ReactNode) => (
     <button
       type="button"
@@ -277,6 +271,7 @@ interface ControlsProps {
   state: PlaybackState;
   cast: Cast | undefined;
   markers: readonly CastMarker[];
+  cues: readonly number[];
   failed: boolean;
   messages: Messages["terminal"];
   locale: string;
@@ -287,7 +282,7 @@ interface ControlsProps {
 }
 
 /** Play/pause, restart, marker navigation, scrubber, time and speed. */
-function RecordingControls({ state, cast, markers, failed, messages: m, locale, onToggle, onRestart, onSeek, onSpeed }: ControlsProps) {
+function RecordingControls({ state, cast, markers, cues, failed, messages: m, locale, onToggle, onRestart, onSeek, onSpeed }: ControlsProps) {
   const format = useTimeFormat(locale);
   const seconds = Math.floor(state.time);
   const duration = cast?.duration ?? 0;
@@ -302,7 +297,7 @@ function RecordingControls({ state, cast, markers, failed, messages: m, locale, 
       <button type="button" className={codeControlClassName} aria-label={m.restart} onClick={onRestart} disabled={!cast}>
         <RotateCcw aria-hidden />
       </button>
-      {markers.length ? <MarkerButtons markers={markers} time={state.time} label={m.jumpTo} onSeek={onSeek} /> : null}
+      {markers.length ? <MarkerButtons markers={markers} cues={cues} time={state.time} label={m.jumpTo} onSeek={onSeek} /> : null}
       {failed ? (
         <span role="status" className={css.label}>
           {m.unavailable}
@@ -398,7 +393,7 @@ export function TerminalRecording({ source, script, prompt, fallback }: Terminal
       if (visible) auto.current.start?.();
     },
   });
-  usePlaybackCallbacks(playback, markers, options);
+  usePlaybackCallbacks(playback, markers, cues, options);
   const pendingPlay = React.useRef(false);
   /** The reader has used the player (hides the poster's play overlay). */
   const [interacted, setInteracted] = React.useState(false);
@@ -509,6 +504,7 @@ export function TerminalRecording({ source, script, prompt, fallback }: Terminal
           state={state}
           cast={cast}
           markers={markers}
+          cues={cues}
           failed={failed}
           messages={m}
           locale={locale}
