@@ -255,6 +255,17 @@ describe("release and tour navigation", () => {
     }
   });
 
+  it("keeps a release description inside the link without treating it as a date", () => {
+    const archive = [{ id: "archive", label: "Earlier releases", detail: "1.6 – 1.2" }];
+    const { rerender } = render(<TableOfContents variant="release" items={archive} activeId="archive" />);
+    const link = screen.getByRole("link", { name: /^Earlier releases\s*1\.6 – 1\.2$/ });
+    expect(link).toHaveAttribute("href", "#archive");
+    expect(link).toHaveAttribute("aria-current", "location");
+    expect(link.querySelector("time")).toBeNull();
+    rerender(<TableOfContents items={archive} activeId="archive" />);
+    expect(screen.getByRole("link")).toHaveTextContent(/^Earlier releases$/);
+  });
+
   it("renders a dated real link and permits an explicitly empty controlled selection", () => {
     const item = { ...items[0], date: { label: "May 1", dateTime: "2026-05-01" } };
     render(<TableOfContents variant="release" activeId={null} items={[item]} />);

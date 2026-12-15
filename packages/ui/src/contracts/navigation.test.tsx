@@ -47,7 +47,7 @@ it("restores shared sidebar items, nested slots and the controlled mobile drawer
 });
 
 it("distinguishes scroll tracking, an explicitly empty selection and a pinned target", () => {
-  const items = [{ id: "v1", label: "Release", depth: 0, date: { label: "June 2", dateTime: "2026-06-02" } }];
+  const items = [{ id: "v1", label: "Release", detail: "Release story", depth: 0, date: { label: "June 2", dateTime: "2026-06-02" } }];
   roundTrip("TableOfContents", { items });
   roundTrip("TableOfContents", { items, activeId: null, activationOffset: 0, variant: "default" });
   const select = vi.fn();

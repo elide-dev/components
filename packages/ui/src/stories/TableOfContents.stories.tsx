@@ -113,6 +113,26 @@ export const ReleaseTimeline: Story = {
   },
 };
 
+export const Changelog: Story = {
+  args: {
+    title: "Changelog",
+    variant: "release",
+    activeId: "story",
+    items: [
+      { id: "story", label: "v1.7.0", detail: "Release story" },
+      { id: "notes", label: "Release notes", detail: "v1.7.0" },
+      { id: "earlier", label: "Earlier releases", detail: "1.6.4 – 1.3" },
+    ],
+  },
+  decorators: [(Story) => <div className="w-48"><Story /></div>],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "v1.7.0 Release story" });
+    await expect(link).toHaveAttribute("aria-current", "location");
+    await expect(link).toHaveAttribute("href", "#story");
+  },
+};
+
 const examples = [
   "$ bun run build\n\n  14 modules  →  dist/index.js\n   1 entry    →  dist/cli.js",
   '$ bun test resolve.test.ts\n\n  prefers local modules\n  Expected  "./math.ts"\n  Received  "./math.js"',

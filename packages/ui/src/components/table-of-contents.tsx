@@ -17,6 +17,8 @@ export interface TocItem {
   label: string;
   /** Nesting level for sub-headings (h3 under h2, etc). Defaults to 0. */
   depth?: number;
+  /** Secondary text in a release rail, such as "Release story" or a version range. */
+  detail?: string;
   /** Localized display date and corresponding ISO date for a release. */
   date?: { label: string; dateTime: string };
 }
@@ -164,6 +166,9 @@ export function TableOfContents({
               : variant === "mono" ? `${styles.tocLink} ${styles.tocMono}` : styles.tocLink}
           >
             {item.label}
+            {variant === "release" && item.detail && (
+              <span className={css.detail}>{item.detail}</span>
+            )}
             {variant === "release" && item.date && (
               <time className={css.time} dateTime={item.date.dateTime}>
                 {item.date.label}

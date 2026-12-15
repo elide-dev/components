@@ -4,6 +4,7 @@ export const tableOfContentsClasses = {
   "rail": "e_WNNZoQ",
   "title": "e_HYgDzW",
   "railTitle": "e_ZR_bvR",
+  "detail": "e_0CP_rh",
   "time": "e_2U-Cyb",
   "spacing": "e_aEC7za",
   "titleFont": "e_eu7aCp"

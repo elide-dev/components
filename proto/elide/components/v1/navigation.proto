@@ -165,6 +165,8 @@ message TocItem {
   // Indentation level, starting at zero.
   optional uint32 depth = 3;
   TocDate date = 4;
+  // Secondary text in a release rail, such as the version range of an archive.
+  optional string detail = 5;
 }
 
 enum TocVariant {
