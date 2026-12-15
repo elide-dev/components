@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/elide-dev/components/compare/v0.6.0...v0.7.0) (2026-12-15)
+
+
+### Features
+
+* **ui:** expose clipboard outcomes on copy controls ([#177](https://github.com/elide-dev/components/issues/177)) ([1af8480](https://github.com/elide-dev/components/commit/1af848072c2b09cb86b32ec8981889e511be96c8))
+* **ui:** support descriptive second lines in release navigation ([#173](https://github.com/elide-dev/components/issues/173)) ([55cff2c](https://github.com/elide-dev/components/commit/55cff2c9649b72d304c12b345130a13a3c7a0a27))
+
 ## [0.6.0](https://github.com/elide-dev/components/compare/v0.5.0...v0.6.0) (2026-12-15)
 
 
