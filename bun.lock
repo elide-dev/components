@@ -38,6 +38,7 @@
       "name": "@elide-dev/benchmark",
       "version": "0.0.0",
       "dependencies": {
+        "@elide-dev/brand": "workspace:*",
         "@elide-dev/components": "workspace:*",
         "@elide-dev/tokens": "workspace:*",
         "react": "^19.3.1",

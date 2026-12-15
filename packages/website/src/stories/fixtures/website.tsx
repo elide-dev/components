@@ -30,7 +30,7 @@ export const methods = [
   { id: "script", label: "Script", command: "curl -sSL --tlsv1.2 elide.sh | bash -s -" },
   { id: "docker", label: "Docker", command: "docker run --rm -it elide.dev/elide" },
   { id: "actions", label: "GitHub Actions", prompt: "", command: "uses: elide-dev/setup-elide@v4" },
-];
+] as const;
 export const demos = [
   { id: "run", label: "Run", content: (
     <CodeSample layout="beside">
@@ -40,7 +40,7 @@ export const demos = [
   ) },
   { id: "build", label: "Build", content: <Terminal code={"$ elide build\nBuild complete"} /> },
   { id: "test", label: "Test", content: <Terminal code={"$ elide test\n4 tests passed"} /> },
-];
+] as const;
 export const languages = [
   { name: "JavaScript", logo: <Braces /> }, { name: "TypeScript", logo: <FileCode /> },
   { name: "Python", logo: <TerminalSquare /> }, { name: "Java", logo: <Coffee /> }, { name: "Kotlin", logo: <Box /> },

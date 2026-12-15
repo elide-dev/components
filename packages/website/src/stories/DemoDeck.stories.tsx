@@ -29,17 +29,15 @@ export const Default: Story = {
 
 function Recordings() {
   const [active, setActive] = useState("run");
+  const run = { cast: elideRunCast, poster: "first", onEnded: () => setActive("build") } as const;
+  const build = { cast: elideBuildCast, poster: "first" } as const;
   return (
     <DemoDeck label="Recordings" value={active} onValueChange={setActive} items={[
       { id: "run", label: "Run", content: (
-        <Terminal code="$ elide run app.ts" recording={active === "run" ? {
-          cast: elideRunCast, poster: "first", onEnded: () => setActive("build"),
-        } : undefined} />
+        <Terminal code="$ elide run app.ts" {...(active === "run" && { recording: run })} />
       ) },
       { id: "build", label: "Build", content: (
-        <Terminal code="$ elide run build.ts" recording={active === "build" ? {
-          cast: elideBuildCast, poster: "first",
-        } : undefined} />
+        <Terminal code="$ elide run build.ts" {...(active === "build" && { recording: build })} />
       ) },
     ]} />
   );

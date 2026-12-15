@@ -43,7 +43,7 @@
   },
   "scripts": {
     "build": "tsup && cp src/component-styles.css dist/styles.css",
-    "lint": "tsc --noEmit",
+    "lint": "tsc -p tsconfig.test.json --noEmit",
     "test": "vitest run"
   },
   "peerDependencies": {

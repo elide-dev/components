@@ -1,5 +1,7 @@
 import { createElement, type ComponentType, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import { ElideLogo } from "@elide-dev/brand/logo";
+import "@elide-dev/brand/styles.css";
 import * as ui from "@elide-dev/components";
 import { fixtures } from "./primitive-fixtures";
 import selected from "./catalog-stories.json";
@@ -15,11 +17,16 @@ type Example = {
 };
 type Stories = Record<string, Example> & { default: Example };
 const stories = import.meta.glob<Stories>("../../../packages/ui/src/stories/*.stories.tsx");
-const definitions = import.meta.glob("../../../packages/elements/dist/define/*.js");
+const definitions = {
+  ...import.meta.glob("../../../packages/elements/dist/define/*.js"),
+  "logo.js": () => import("@elide-dev/brand/define/logo"),
+};
 const container = document.getElementById("root")!;
 const root = createRoot(container);
 const frame = () => new Promise<number>(resolve => requestAnimationFrame(resolve));
 const workloads = new Map<string, () => Promise<() => ReactNode>>();
+// Keep both logo budgets even though Brand is outside the public catalog.
+workloads.set("ElideLogo", async () => () => <ElideLogo form="full" variant="gradient" format="svg" height={48} />);
 workloads.set("composition", async () => () => (
   <ui.I18nProvider locale="en">
     <ui.SidebarItem label="API" href="#api" />
@@ -93,6 +100,7 @@ async function elementArgs(key: string) {
 
 type Fiber = { type: unknown; elementType: unknown; child: Fiber | null; sibling: Fiber | null };
 const exportsByType = new Map<unknown, string>(Object.entries(ui).map(([name, type]) => [type, name]));
+exportsByType.set(ElideLogo, "ElideLogo");
 function mounted(fiber: Fiber | null, names: Set<string>) {
   for (let node = fiber; node; node = node.sibling) {
     const name = exportsByType.get(node.elementType) ?? exportsByType.get(node.type);

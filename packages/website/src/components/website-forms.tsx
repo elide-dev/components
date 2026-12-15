@@ -98,7 +98,7 @@ export function NewsletterSignup({ label, submit, placeholder, pending, status, 
           readOnly={pending} aria-invalid={error} aria-describedby={id + "-result"} />
         <Button type="submit" disabled={pending}>{submit}</Button>
       </div>
-      <div id={id + "-result"}><FormStatus error={error}>{status}</FormStatus></div>
+      <div id={id + "-result"}><FormStatus error={error ?? false}>{status}</FormStatus></div>
     </form>
   );
 }

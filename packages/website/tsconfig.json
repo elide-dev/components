@@ -1,11 +1,11 @@
 {
+  "extends": "../../tsconfig.strict.json",
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": { "@elide-dev/website": ["./src/index.ts"] },
     "jsx": "react-jsx",
-    "strict": true,
     "skipLibCheck": true
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],

@@ -121,6 +121,7 @@ export function StatCarousel({ label, items, intervalMs = 0, className }: StatCa
     let inView = true;
     const update = () => setVisible(inView && !document.hidden);
     const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([entry]) => {
+      if (!entry) return;
       inView = entry.isIntersecting;
       update();
     }) : undefined;
@@ -142,7 +143,7 @@ export function StatCarousel({ label, items, intervalMs = 0, className }: StatCa
   return (
     <div ref={root} role="group" aria-label={label} className={cn(css.stat, className)}
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-      onFocus={event => { if (event.target.dataset.rotation === undefined) setPaused(true); }}>
+      onFocus={event => { if (event.target.dataset["rotation"] === undefined) setPaused(true); }}>
       <div aria-live={paused || !rotate ? "polite" : "off"}>
         <strong>{item.value}</strong>
         <div>{item.label}</div>
