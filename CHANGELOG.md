@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.8.0](https://github.com/elide-dev/components/compare/v0.7.0...v0.8.0) (2026-12-15)
+
+
+### Features
+
+* **apidocs:** expose published JVM types and URL layout for external links ([#180](https://github.com/elide-dev/components/issues/180)) ([4bc6def](https://github.com/elide-dev/components/commit/4bc6defe30a3a8c5134eedcd8369f05388e45b6a))
+* **apidocs:** improve catalog navigation and announce search results ([#181](https://github.com/elide-dev/components/issues/181)) ([2a0e294](https://github.com/elide-dev/components/commit/2a0e294724b4e3584ff3c42ebe2f4874062c2c65))
+* **ui:** add data tables and controlled filter bars for inventories ([#185](https://github.com/elide-dev/components/issues/185)) ([eacc7a1](https://github.com/elide-dev/components/commit/eacc7a17a132f89caeb5799be13bc3eb34a8f445))
+* **ui:** support remote search, pagination, system themes and CSS pruning ([#191](https://github.com/elide-dev/components/issues/191)) ([c95f066](https://github.com/elide-dev/components/commit/c95f06603e2c45784c54627908ad6ce87aa015bd))
+
+
+### Bug Fixes
+
+* **apidocs:** inherit module branding across catalog indexes and changes ([#179](https://github.com/elide-dev/components/issues/179)) ([481a867](https://github.com/elide-dev/components/commit/481a867e3a0382f1212af3976d1c27a096c42a8e))
+
+
+### Performance Improvements
+
+* clear React Doctor findings and reduce repeated rendering work ([#184](https://github.com/elide-dev/components/issues/184)) ([41b7d42](https://github.com/elide-dev/components/commit/41b7d42372cbf449370a6420c5af0467aa285c29))
+* enforce strict TypeScript and catalog-wide component budgets ([#192](https://github.com/elide-dev/components/issues/192)) ([b25dc78](https://github.com/elide-dev/components/commit/b25dc785b3992c4a7736a61516956f0a289e404e))
+* **ui:** gate Chromium rendering, animation smoothness and V8 optimization ([#187](https://github.com/elide-dev/components/issues/187)) ([46ba5ce](https://github.com/elide-dev/components/commit/46ba5cee31c84f0717a9c48df650638c4f36080c))
+* **ui:** reduce docs and primitive rendering work and block React Doctor warnings ([#186](https://github.com/elide-dev/components/issues/186)) ([5e5461b](https://github.com/elide-dev/components/commit/5e5461b8afd7a8fb3c130cafe1c91092c2968af9))
+* **ui:** speed up API navigation, source exploration, docs shells and overlays ([#189](https://github.com/elide-dev/components/issues/189)) ([afeedeb](https://github.com/elide-dev/components/commit/afeedeb010fac5c5b307ed7ce363bba8386ba7f2))
+
 ## [0.7.0](https://github.com/elide-dev/components/compare/v0.6.0...v0.7.0) (2026-12-15)
 
 

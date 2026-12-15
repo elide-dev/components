@@ -1,6 +1,6 @@
 {
   "name": "@elide-dev/elements",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Elide native Web Components, built with Lit and shared brand geometry.",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
