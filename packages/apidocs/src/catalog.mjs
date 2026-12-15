@@ -42,7 +42,7 @@ function catalogPage(version, prefix, title, content) {
     ".destinations{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:.75rem}" +
     ".destinations li{margin:0}.destinations a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem;border:1px solid var(--apidocs-rule-strong,currentColor);border-radius:var(--apidocs-radius,0);background:var(--apidocs-surface,Canvas);font-weight:600}" +
     ".destinations a::after{content:'→' / '';flex:none}.destinations a:is(:hover,:focus-visible){border-color:currentColor;background:var(--apidocs-accent-soft,Canvas)}" +
-    "label,input{display:block}input{box-sizing:border-box;width:100%;margin-block-start:.5rem;min-height:44px}#status{color:var(--apidocs-muted,inherit)}" +
+    "label,input{display:block}input{box-sizing:border-box;inline-size:100%;margin-block-start:.5rem;min-block-size:44px}#status{color:var(--apidocs-muted,inherit)}" +
     ".brand img{max-inline-size:50vw;object-fit:contain}main li{margin-block:.4rem}";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title>${styles}${icon}<style>${style}</style></head><body>${header}<main><h1>${escape(title)}</h1>${content}</main>${footer}</body></html>`;
 }
