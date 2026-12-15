@@ -7,7 +7,7 @@ import { primitives, steps } from "../src/primitive-names.ts";
 
 const primitiveScenarios = Object.fromEntries(primitives.map(name => [name, { page: "primitives", frames: steps }]));
 // Page drivers include extra settle frames before their end marks.
-const scenarios = {
+export const scenarios = {
   ...primitiveScenarios,
   scroll: { page: "performance", frames: 180, renderFrames: 182, check: r => assert.equal(r.href, "#performance-section-80") },
   commands: { page: "performance", frames: 89, renderFrames: 91, check: r => assert.equal(r.selected, "Selected: Open deployments 41") },
@@ -17,7 +17,7 @@ const scenarios = {
   } },
 };
 
-async function trace(page, session, categories, run) {
+export async function trace(page, session, categories, run) {
   const events = [];
   const collect = ({ value }) => events.push(...value);
   session.on("Tracing.dataCollected", collect);
@@ -30,18 +30,24 @@ async function trace(page, session, categories, run) {
   } finally {
     const done = new Promise(resolve => session.once("Tracing.tracingComplete", resolve));
     await session.send("Tracing.end");
-    await done;
+    const status = await done;
     session.off("Tracing.dataCollected", collect);
+    assert.ok(!status?.dataLossOccurred, "Chromium trace lost data");
   }
   return events;
 }
 
 // Chrome emits nested async slices. Only use complete render phases on the
 // thread that ran the marked workload. Separate these from rAF intervals.
-export function renderTimes(events, name) {
+export function traceWindow(events, name) {
   const start = events.find(e => e.name === "eld:" + name + ":start");
   const end = events.find(e => e.name === "eld:" + name + ":end");
   assert.ok(start && end && start.tid === end.tid && start.pid === end.pid && start.ts < end.ts);
+  return { start, end };
+}
+
+export function renderTimes(events, name) {
+  const { start, end } = traceWindow(events, name);
   const times = [];
   let begin;
   for (const event of events) {

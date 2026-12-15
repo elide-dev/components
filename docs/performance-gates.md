@@ -12,6 +12,12 @@ to establish baselines before optimizing. The
 Chromium retention across primitive unmounts and Node allocations during
 server rendering separately. Their CI results are informational.
 
+The [Chromium gates](../apps/benchmark/profiling/README.md#chromium-gates)
+enforce absolute rendering, animation and V8 budgets on fixed workloads.
+Run `bun run perf:gate rendering`, `bun run perf:gate animation` and
+`bun run perf:gate jit` separately. These checks complement the comparative
+performance review below.
+
 ## Measures and gates
 
 | Motivation | Measurement | Acceptance |

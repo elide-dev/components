@@ -15,6 +15,7 @@
     "build": "turbo run build",
     "build:cdn": "turbo run build --filter=@elide-dev/components --filter=@elide-dev/elements && bun scripts/build-cdn.ts",
     "perf": "turbo run build --filter=@elide-dev/benchmark && bun run --cwd apps/benchmark perf",
+    "perf:gate": "turbo run build --filter=@elide-dev/benchmark && cd apps/benchmark && node profiling/gates.mjs",
     "dev": "turbo run dev",
     "apidocs:astro:dev": "bun run --cwd apps/apidocs-astro dev",
     "apidocs:astro:build": "bun run --cwd apps/apidocs-astro build",

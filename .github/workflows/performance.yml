@@ -14,6 +14,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  chromium:
+    name: Chromium ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mode: rendering, check: rendering }
+          - { mode: animation, check: animation smoothness }
+          - { mode: jit, check: V8 optimization }
+    runs-on: >-
+      ${{ (github.ref == 'refs/heads/main' || github.event.pull_request.head.repo.full_name == github.repository)
+          && (vars.COMPONENT_PERF_RUNNER || 'linux-amd64-bench') || 'ubuntu-latest' }}
+    timeout-minutes: 12
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+        with:
+          cache-scope: chromium-${{ matrix.mode }}
+      - name: Install pinned Chromium
+        run: node apps/benchmark/node_modules/playwright/cli.js install --with-deps chromium --only-shell
+      - name: Test Chromium budgets
+        run: node --test apps/benchmark/profiling/gate-metrics.test.mjs
+      - name: Enforce Chromium budget
+        run: bun run perf:gate ${{ matrix.mode }}
+      - name: Upload distributions and failing traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chromium-${{ matrix.mode }}
+          path: apps/benchmark/.profiles/${{ matrix.mode }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
   measure:
     # Keep fork PRs and non-main manual dispatches off the organization's runner.
     runs-on: >-
