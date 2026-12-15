@@ -79,13 +79,15 @@ export function TableOfContents({
     }
 
     const measure = () => {
+      const height = document.documentElement.scrollHeight;
       const atBottom =
-        (!rail || window.scrollY > 0) && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        (!rail || window.scrollY > 0) && window.innerHeight + window.scrollY >= height - 2;
       // At the bottom the last headings may never reach the activation line,
       // so the lowest heading on screen wins instead.
       const line = atBottom && !bounded ? window.innerHeight : activationOffset;
       // On a short page several links can land at the same scroll position.
       // Prefer the requested, visible section when scrolling is clamped.
+      const requested = rail && (atBottom || height <= window.innerHeight) ? window.location.hash : "";
       let fragment: string | undefined;
       let first: string | undefined;
       let next: string | undefined;
@@ -95,8 +97,7 @@ export function TableOfContents({
         if (!el) continue;
         first ??= item.id;
         const { top, bottom } = el.getBoundingClientRect();
-        if (rail && (atBottom || document.documentElement.scrollHeight <= window.innerHeight) &&
-          window.location.hash === "#" + encodeURIComponent(item.id) && top < window.innerHeight && bottom > (bounded ? line : 0)) {
+        if (requested && requested === "#" + encodeURIComponent(item.id) && top < window.innerHeight && bottom > (bounded ? line : 0)) {
           fragment = item.id;
         }
         // A short final section can reach the page end before its top reaches the offset.
@@ -153,30 +154,38 @@ export function TableOfContents({
       <div className={cn(css.title, rail ? css.railTitle : css.titleFont)}>
         {title ?? m.tableOfContents.title}
       </div>
-      {items.map((item) => {
-        const isActive = item.id === currentId;
-        return (
-          <a
-            key={item.id}
-            href={`#${item.id}`}
-            aria-current={isActive ? "location" : undefined}
-            onClick={onSelect ? () => onSelect(item.id) : undefined}
-            style={{ paddingInlineStart: (rail ? 18 : 11) + (item.depth ?? 0) * 12 }}
-            className={rail ? `${styles.tocLink} ${styles.tocRail}`
-              : variant === "mono" ? `${styles.tocLink} ${styles.tocMono}` : styles.tocLink}
-          >
-            {item.label}
-            {variant === "release" && item.detail && (
-              <span className={css.detail}>{item.detail}</span>
-            )}
-            {variant === "release" && item.date && (
-              <time className={css.time} dateTime={item.date.dateTime}>
-                {item.date.label}
-              </time>
-            )}
-          </a>
-        );
-      })}
+      {items.map(item => (
+        <TocLink key={item.id} item={item} isActive={item.id === currentId} variant={variant} onSelect={onSelect} />
+      ))}
     </nav>
   );
 }
+
+const TocLink = React.memo(function TocLink({ item, isActive, variant, onSelect }: {
+  item: TocItem;
+  isActive: boolean;
+  variant: TableOfContentsProps["variant"];
+  onSelect: TableOfContentsProps["onSelect"];
+}) {
+  const rail = variant === "tour" || variant === "release";
+  return (
+    <a
+      href={`#${item.id}`}
+      aria-current={isActive ? "location" : undefined}
+      onClick={onSelect ? () => onSelect(item.id) : undefined}
+      style={{ paddingInlineStart: (rail ? 18 : 11) + (item.depth ?? 0) * 12 }}
+      className={rail ? `${styles.tocLink} ${styles.tocRail}`
+        : variant === "mono" ? `${styles.tocLink} ${styles.tocMono}` : styles.tocLink}
+    >
+      {item.label}
+      {variant === "release" && item.detail && (
+        <span className={css.detail}>{item.detail}</span>
+      )}
+      {variant === "release" && item.date && (
+        <time className={css.time} dateTime={item.date.dateTime}>
+          {item.date.label}
+        </time>
+      )}
+    </a>
+  );
+});

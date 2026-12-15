@@ -12,7 +12,8 @@ import { useState } from "react";
 import { ArrowUpRight, ChartPie, ChevronRight, CircleAlert, Code, Download, FileArchive, SquareCheck } from "lucide-react";
 import { useCodeMessages } from "../i18n/context";
 import { keyed } from "../lib/utils";
-import { CopyButton } from "./copy-button";
+import { copyButtonClasses } from "../lib/styles/copy-button";
+import { useCopy } from "../lib/use-copy";
 
 export function AnnotationBadge({ label, origin, color }: AnnotationBadgeProps) {
   return <span className={css.docBadge} style={{ color }} title={origin}>
@@ -38,31 +39,48 @@ export function ApiKindGlyph({ kind }: { kind: string }) {
 }
 
 export function ApiSignature({ tokens, compact }: ApiSignatureProps) {
-  const parts = keyed(tokens, t => `${t.kind}:${t.text}`);
+  return <Signature parts={keyed(tokens, tokenKey)} compact={compact} />;
+}
+
+type Token = ApiSignatureProps["tokens"][number];
+const tokenKey = (token: Token) => `${token.kind}:${token.text}`;
+
+function Signature({ parts, compact }: { parts: { item: Token; key: string }[]; compact?: boolean }) {
   return <code dir="ltr" className={css.docSignature} data-compact={compact || undefined}>{parts.map(({ item: t, key }) => {
     if (compact && t.hiddenInSummary) return null;
     if (!compact && t.href) return <a key={key} data-token={t.kind} href={t.href}>{t.text}</a>;
+    // Spaces and punctuation inherit the surrounding code style.
+    if (t.kind === "punct") return t.text;
     return <span key={key} data-token={t.kind}>{t.text}</span>;
   })}</code>;
 }
 
+// Member actions display text only. Build the clipboard string on demand.
+function SignatureCopy({ tokens }: Pick<ApiSignatureProps, "tokens">) {
+  const { codeBlock } = useCodeMessages();
+  const { copied, copy } = useCopy();
+  return <button type="button" className={`${copyButtonClasses.base} ${copyButtonClasses.padding} ${copyButtonClasses.tone} ${css.copyButton}`}
+    onClick={event => copy(event.currentTarget, tokens.map(t => t.text).join(""))}>
+    {copied ? codeBlock.copied : codeBlock.copy}
+  </button>;
+}
+
 export function ApiMember({ anchor, tokens, description, annotations, facts, notes, source, defaultOpen }: ApiMemberProps) {
-  const messages = useCodeMessages();
+  const parts = keyed(tokens, tokenKey);
   return <details open={defaultOpen} className={css.docMember}>
     <summary>
       <ChevronRight aria-hidden size={14} />
-      <ApiSignature tokens={tokens} compact />
+      <Signature parts={parts} compact />
       {description && <span className={css.docBrief}>{description}</span>}
       {notes?.length ? <CircleAlert aria-hidden size={14} className={css.textPrimaryEmphasis} /> : null}
     </summary>
     <div id={anchor} className={css.docBody}>
-      <ApiSignature tokens={tokens} />
+      <Signature parts={parts} />
       <div className={css.apiMemberLayout}>
         <a className={css.textPrimaryEmphasis} href={"#" + encodeURIComponent(anchor)} aria-label={anchor}>#</a>
         {keyed(annotations, a => `${a.origin}:${a.label}`).map(({ item: a, key }) => <AnnotationBadge key={key} {...a} />)}
         {source && <a className={css.apiMemberLink} href={source.href}>{source.label} ↗</a>}
-        <CopyButton value={tokens.map(t => t.text).join("")} label={messages.codeBlock.copy}
-          className={css.copyButton} />
+        <SignatureCopy tokens={tokens} />
       </div>
       {description && <p>{description}</p>}
       {keyed(facts, f => `${f.label}:${f.name ?? f.value}`).map(({ item: f, key }, i) => <div key={key}>
@@ -73,7 +91,7 @@ export function ApiMember({ anchor, tokens, description, annotations, facts, not
           <span>{f.value}</span>
         </div>
       </div>)}
-      {keyed(notes ?? [], note => `${note.kind}:${note.text}`).map(({ item: note, key }) => {
+      {notes && keyed(notes, note => `${note.kind}:${note.text}`).map(({ item: note, key }) => {
         const Icon = note.kind === "implSpec" ? SquareCheck : note.kind === "implNote" ? Code : CircleAlert;
         return <div role="note" key={key} className={css.docNote} data-kind={note.kind}>
           <Icon size={24} aria-hidden /><div><strong>{note.title}</strong><p>{note.text}</p></div>

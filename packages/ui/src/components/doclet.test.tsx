@@ -16,6 +16,9 @@ it("keeps the full signature and type targets inside the disclosure", async () =
   await user.click(summary);
   expect(screen.getByRole("link", { name: "String" })).toHaveAttribute("href", "./String.html");
   expect(screen.getByText("(String path)")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Copy" }));
+  expect(await navigator.clipboard.readText()).toBe("String read(String path)");
+  expect(screen.getByRole("button", { name: "Copied" })).toBeVisible();
 });
 
 it("creates an isolated report frame only after expansion", () => {

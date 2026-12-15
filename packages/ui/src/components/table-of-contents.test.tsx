@@ -39,6 +39,21 @@ describe("TableOfContents", () => {
     expect(link).not.toHaveAttribute("aria-current");
   });
 
+  it("updates link labels and handlers without moving focus when the active item is unchanged", async () => {
+    const user = userEvent.setup();
+    const first = vi.fn();
+    const next = vi.fn();
+    const { rerender } = render(<TableOfContents items={items} activeId="overview" onSelect={first} />);
+    const link = screen.getByRole("link", { name: "Overview" });
+    link.focus();
+    const renamed = [{ id: "overview", label: "Introduction" }, ...items.slice(1)];
+    rerender(<TableOfContents items={renamed} activeId="overview" onSelect={next} />);
+    expect(screen.getByRole("link", { name: "Introduction" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(next).toHaveBeenCalledWith("overview");
+    expect(first).not.toHaveBeenCalled();
+  });
+
   it("indents nested items further than top-level ones", () => {
     render(<TableOfContents items={items} activeId="overview" />);
     const nested = screen.getByRole("link", { name: "Advanced usage" });

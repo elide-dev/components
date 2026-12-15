@@ -23,6 +23,19 @@ describe("CodeGroup", () => {
     expect(document.body).toHaveTextContent("npm install @elide-dev/components");
   });
 
+  it("keeps hidden source text and mounts shell rows on first activation", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<CodeGroup labels={["one", "two"]}>
+      <CodeBlock lang="sh" code="echo one" />
+      <CodeBlock lang="sh" code="echo two" />
+    </CodeGroup>);
+    expect(container.querySelector("[hidden] pre")).toHaveTextContent("echo two");
+    expect(container.querySelectorAll(".eld-line")).toHaveLength(1);
+    await user.click(screen.getByRole("tab", { name: "two" }));
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("echo two");
+    expect(container.querySelectorAll(".eld-line")).toHaveLength(2);
+  });
+
   it("honors defaultValue", () => {
     render(group({ defaultValue: "npm" }));
     expect(screen.getByRole("tab", { name: "npm" })).toHaveAttribute("aria-selected", "true");

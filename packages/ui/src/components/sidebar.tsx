@@ -2,7 +2,7 @@ import { sidebarClasses as css } from "../lib/styles/sidebar";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
 import { Check, ChevronDown, ExternalLink } from "lucide-react";
-import { cn } from "../lib/utils";
+import { mergeClassName } from "../lib/utils";
 import { Badge } from "./badge";
 import { useMessages } from "../i18n/context";
 import {
@@ -46,10 +46,7 @@ export function SectionSwitcher({
         render={
           <button
             type="button"
-            className={cn(
-              css.switcher,
-              className,
-            )}
+            className={mergeClassName(css.switcher, className)}
             {...props}
           >
             <span className={css.currentSection}>
@@ -112,6 +109,9 @@ export interface SidebarItemProps {
   onSelect?: () => void;
 }
 
+const activeItem = `${css.itemLink} ${css.activeLink}`;
+const inactiveItem = `${css.itemLink} ${css.inactiveLink}`;
+
 function sidebarItem({ label, href, active, external, comingSoon, onSelect }: SidebarItemProps, comingSoonLabel: string, key?: React.Key) {
   if (comingSoon) {
     return (
@@ -136,12 +136,7 @@ function sidebarItem({ label, href, active, external, comingSoon, onSelect }: Si
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       onClick={onSelect}
-      className={cn(
-        css.itemLink,
-        active
-          ? css.activeLink
-          : css.inactiveLink,
-      )}
+      className={active ? activeItem : inactiveItem}
     >
       {label}
       {external ? <ExternalLink aria-hidden className={css.externalLink} /> : null}
@@ -163,7 +158,7 @@ export interface SidebarGroupProps extends React.ComponentProps<"div"> {
 export function SidebarGroup({ label, items, className, ...props }: SidebarGroupProps) {
   const m = useMessages();
   return (
-    <div className={cn(css.group, className)} {...props}>
+    <div className={mergeClassName(css.group, className)} {...props}>
       <div className={css.groupTitle}>
         {label}
       </div>
@@ -173,6 +168,8 @@ export function SidebarGroup({ label, items, className, ...props }: SidebarGroup
     </div>
   );
 }
+
+const MemoSidebarGroup = React.memo(SidebarGroup);
 
 export interface SidebarProps extends Omit<React.ComponentProps<"nav">, "onSelect"> {
   sections: SidebarSection[];
@@ -194,12 +191,12 @@ export function Sidebar({
     <nav
       data-eld-landmark="sidebar"
       aria-label={landmarks.sidebar.navLabel}
-      className={cn(css.root, className)}
+      className={mergeClassName(css.root, className)}
       {...props}
     >
       <SectionSwitcher sections={sections} activeId={activeSectionId} onSectionChange={onSectionChange} />
       {groups.map((group) => (
-        <SidebarGroup key={group.label} label={group.label} items={group.items} />
+        <MemoSidebarGroup key={group.label} label={group.label} items={group.items} />
       ))}
     </nav>
   );

@@ -152,11 +152,32 @@ function DropdownMenuSubContent({
   )
 }
 
+// Checked state comes from the item itself. Only custom renderers need
+// the separate Base UI indicator and its transition lifecycle.
+const check = <CheckIcon />
+const renderCheckbox: MenuPrimitive.CheckboxItem.Props["render"] = (props, state) => (
+  <div {...props}>
+    <span aria-hidden className={css.checkboxItemIndicator} data-slot="dropdown-menu-checkbox-item-indicator">
+      {state.checked && check}
+    </span>
+    {props.children}
+  </div>
+)
+const renderRadio: MenuPrimitive.RadioItem.Props["render"] = (props, state) => (
+  <div {...props}>
+    <span aria-hidden className={css.checkboxItemIndicator} data-slot="dropdown-menu-radio-item-indicator">
+      {state.checked && check}
+    </span>
+    {props.children}
+  </div>
+)
+
 function DropdownMenuCheckboxItem({
   className,
   children,
   checked,
   inset,
+  render,
   ...props
 }: MenuPrimitive.CheckboxItem.Props & {
   inset?: boolean
@@ -164,6 +185,7 @@ function DropdownMenuCheckboxItem({
   return (
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
+      render={render ?? renderCheckbox}
       data-inset={inset}
       className={mergeClassName(
         css.checkboxItem,
@@ -172,15 +194,11 @@ function DropdownMenuCheckboxItem({
       checked={checked}
       {...props}
     >
-      <span
-        className={css.checkboxItemIndicator}
-        data-slot="dropdown-menu-checkbox-item-indicator"
-      >
-        <MenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon
-          />
-        </MenuPrimitive.CheckboxItemIndicator>
-      </span>
+      {render && (
+        <span className={css.checkboxItemIndicator} data-slot="dropdown-menu-checkbox-item-indicator">
+          <MenuPrimitive.CheckboxItemIndicator>{check}</MenuPrimitive.CheckboxItemIndicator>
+        </span>
+      )}
       {children}
     </MenuPrimitive.CheckboxItem>
   )
@@ -199,6 +217,7 @@ function DropdownMenuRadioItem({
   className,
   children,
   inset,
+  render,
   ...props
 }: MenuPrimitive.RadioItem.Props & {
   inset?: boolean
@@ -206,6 +225,7 @@ function DropdownMenuRadioItem({
   return (
     <MenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
+      render={render ?? renderRadio}
       data-inset={inset}
       className={mergeClassName(
         css.checkboxItem,
@@ -213,15 +233,11 @@ function DropdownMenuRadioItem({
       )}
       {...props}
     >
-      <span
-        className={css.checkboxItemIndicator}
-        data-slot="dropdown-menu-radio-item-indicator"
-      >
-        <MenuPrimitive.RadioItemIndicator>
-          <CheckIcon
-          />
-        </MenuPrimitive.RadioItemIndicator>
-      </span>
+      {render && (
+        <span className={css.checkboxItemIndicator} data-slot="dropdown-menu-radio-item-indicator">
+          <MenuPrimitive.RadioItemIndicator>{check}</MenuPrimitive.RadioItemIndicator>
+        </span>
+      )}
       {children}
     </MenuPrimitive.RadioItem>
   )

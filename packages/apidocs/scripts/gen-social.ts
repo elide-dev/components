@@ -15,7 +15,13 @@ import sharp from "sharp";
 
 const require = createRequire(import.meta.url);
 const lockup = readFileSync(require.resolve("@elide-dev/brand/assets/svg/elide-full-blend-dark.svg"), "utf8");
-const [, , w, h] = /viewBox="([\d.\s]+)"/.exec(lockup)![1]!.trim().split(/\s+/).map(Number) as [number, number, number, number];
+const viewBox = /viewBox="([^"]+)"/.exec(lockup)?.[1];
+if (!viewBox) throw new Error("Elide lockup SVG is missing its viewBox");
+const dimensions = viewBox.trim().split(/[\s,]+/).map(Number);
+const [, , w, h] = dimensions;
+if (dimensions.length !== 4 || !dimensions.every(Number.isFinite) || !w || !h || w < 0 || h < 0) {
+  throw new Error(`Invalid Elide lockup SVG viewBox: ${viewBox}`);
+}
 const WIDTH = 1200;
 const HEIGHT = 630;
 const LOGO = 520;
