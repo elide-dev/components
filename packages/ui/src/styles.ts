@@ -88,6 +88,7 @@ import { tooltipClasses } from "./lib/styles/tooltip";
 import { traceWaterfallClasses } from "./lib/styles/trace-waterfall";
 import { trendDetailClasses } from "./lib/styles/trend-detail";
 import { usageReportClasses } from "./lib/styles/usage-report";
+import { websiteClasses } from "./lib/styles/website";
 import { workflowDiagramClasses } from "./lib/styles/workflow-diagram";
 
 export {
@@ -180,6 +181,7 @@ export {
   traceWaterfallClasses,
   trendDetailClasses,
   usageReportClasses,
+  websiteClasses,
   workflowDiagramClasses,
 };
 
@@ -273,6 +275,7 @@ export const componentClasses = {
   traceWaterfall: traceWaterfallClasses,
   trendDetail: trendDetailClasses,
   usageReport: usageReportClasses,
+  website: websiteClasses,
   workflowDiagram: workflowDiagramClasses,
 } as const;
 

@@ -1118,6 +1118,8 @@
   /* ---- CodeScene ---------------------------------------------------- */
   .eld-code-scene {
     display: grid;
+    /* Let the editor scroll long lines inside a narrow feature section. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
   }
 

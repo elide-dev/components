@@ -95,12 +95,22 @@ radii, type. See the package README.
 | `ThemeProvider` / `useTheme` | **done** | class/`data-theme` on `<html>`, persisted | system, dark and light preferences |
 | `ElideLogo` | **done** | form: square·full; variant: gradient·mono·blend; format: svg·png·webp·avif; `linked`, `height`, `decorative`, `assetBase` | brand mark; artwork from `@elide-dev/brand` |
 
-## Tier 3 — Marketing widgets (from elide.dev)
+## Tier 3 — Website
 
-`Hero`, `LogoStrip`, `FeatureSection`, `LanguageSection` (code showcase),
-`PricingCards`, `Faq`, `BlogCards`, `Footer`. All reuse Tier 1–2 + tokens; these
-are what let the two sites converge. Status: `todo`, sequenced after the docs
-site is on the catalog.
+The [Website stories](packages/ui/src/stories/Website.stories.tsx) compose a homepage,
+feature tour, enterprise form and right-to-left installation page. See the
+[website integration guide](docs/website.md) for rendering and event ownership.
+
+| Public module under `@elide-dev/components/components/` | Components |
+| --- | --- |
+| `website-layout` | Container, MarketingNav, MarketingHero, AnnouncementBar, FeatureSection, LogoStrip, IntegrationGrid, Faq, MarketingFooter |
+| `website-demos` | DemoDeck, EditorFrame, InstallChooser, MediaDialog, StatCarousel |
+| `website-evidence` | BenchmarkStripPlot, PassRateMeter, EvidencePanel |
+| `website-editorial` | ArticleHeader, BlogCard, BlogGrid, ReleaseTimeline |
+| `website-forms` | Field, Input, Textarea, Checkbox, RadioGroup, FormStatus, NewsletterSignup |
+
+Use `FeatureSection` with `CodeSample` or `DemoDeck` for a language showcase.
+Pricing cards remain a future use case.
 
 ## Notes
 

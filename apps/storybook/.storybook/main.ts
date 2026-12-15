@@ -13,7 +13,7 @@ const config: StorybookConfig = {
     method: "alphabetical",
     order: [
       "Software Engineering", ["Coverage", "Testing", "Benchmarking", "Docs"],
-      "Data visualization", "Composites", "Primitives", "Foundations",
+      "Website", "Data visualization", "Composites", "Primitives", "Foundations",
     ],
   }],
   addons: [

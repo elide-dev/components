@@ -1,3 +1,5 @@
+import { InstallChooser } from "@elide-dev/components/components/website-demos";
+import { FeatureSection } from "@elide-dev/components/components/website-layout";
 import { I18nProvider } from "@elide-dev/components/i18n";
 import he from "@elide-dev/components/locales/he";
 import { DataTable } from "@elide-dev/components/components/data-table";
@@ -44,6 +46,12 @@ export function Consumer({ platform }: { platform: boolean }) {
       <a href="#preact-integration" className={buttonVariants()}>Back to content</a>
     </section>
     <Inventory />
+    <FeatureSection id="setup" heading="Install the CLI" split>
+      <InstallChooser label="Installation methods" methods={[
+        { id: "agent", label: "Agent", prompt: "", command: "robot, install elide.dev" },
+        { id: "docker", label: "Docker", command: "docker run --rm -it elide.dev/elide" },
+      ]} />
+    </FeatureSection>
     <Terminal
       code={"$ elide run app.ts\nHello from Elide!"}
       recording={{ synthesize: { seed: 1 } }}

@@ -1,3 +1,4 @@
+export * from "./gen/elide/components/v1/website_pb";
 export * from "./gen/elide/components/v1/doclet_pb";
 export * from "./gen/elide/components/v1/common_pb";
 export * from "./gen/elide/components/v1/navigation_pb";

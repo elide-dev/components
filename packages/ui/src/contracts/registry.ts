@@ -1,3 +1,4 @@
+import * as website from "./gen/elide/components/v1/website_pb";
 import * as doclet from "./gen/elide/components/v1/doclet_pb";
 import { createRegistry } from "@bufbuild/protobuf";
 import { file_elide_components_v1_common } from "./gen/elide/components/v1/common_pb";
@@ -36,6 +37,34 @@ export const elementSchemas = {
 /** Keys match the UI catalog and Custom Elements Manifest. Matching shapes share one message. */
 export const componentSchemas = {
   ...chartSchemas,
+  AnnouncementBar: website.ContainerPropsSchema,
+  ArticleHeader: website.ArticleHeaderPropsSchema,
+  BenchmarkStripPlot: website.BenchmarkStripPlotPropsSchema,
+  BlogCard: website.BlogCardPropsSchema,
+  BlogGrid: website.ContainerPropsSchema,
+  Checkbox: website.CheckboxPropsSchema,
+  Container: website.ContainerPropsSchema,
+  DemoDeck: website.DemoDeckPropsSchema,
+  EditorFrame: website.EditorFramePropsSchema,
+  EvidencePanel: website.EvidencePanelPropsSchema,
+  Faq: website.FaqPropsSchema,
+  FeatureSection: website.FeatureSectionPropsSchema,
+  Field: website.FieldPropsSchema,
+  FormStatus: website.FormStatusPropsSchema,
+  Input: website.InputPropsSchema,
+  InstallChooser: website.InstallChooserPropsSchema,
+  IntegrationGrid: website.LogoStripPropsSchema,
+  LogoStrip: website.LogoStripPropsSchema,
+  MarketingFooter: website.MarketingFooterPropsSchema,
+  MarketingHero: website.MarketingHeroPropsSchema,
+  MarketingNav: website.MarketingNavPropsSchema,
+  MediaDialog: website.MediaDialogPropsSchema,
+  NewsletterSignup: website.NewsletterSignupPropsSchema,
+  PassRateMeter: website.PassRateMeterPropsSchema,
+  RadioGroup: website.RadioGroupPropsSchema,
+  ReleaseTimeline: website.ReleaseTimelinePropsSchema,
+  StatCarousel: website.StatCarouselPropsSchema,
+  Textarea: website.TextareaPropsSchema,
   ...elementSchemas,
   DocsCatalogSearch: doclet.DocsCatalogSearchPropsSchema,
   DocsCatalogSwitcher: doclet.DocsCatalogSwitcherPropsSchema,

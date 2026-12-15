@@ -49,6 +49,8 @@ export interface TerminalRecordingOptions {
   onTimeUpdate?: (time: number) => void;
   /** Fires when playback reaches a marker (or a synthesized command). */
   onMarker?: (marker: CastMarker) => void;
+  /** Once per completed non-looping run. Seeking to the last frame does not complete a run. */
+  onEnded?: () => void;
 }
 
 /** A URL string, or full options. */
@@ -169,8 +171,12 @@ function usePlaybackCallbacks(playback: Playback, markers: readonly CastMarker[]
   React.useEffect(() => {
     const cues = markers.map((marker) => marker.time);
     let last = cueIndexAt(cues, playback.getState().time);
+    let ended = playback.getState().ended;
     return playback.subscribe((state, resumed) => {
+      const completed = state.ended && !ended;
+      ended = state.ended;
       callbacks.current.onTimeUpdate?.(state.time);
+      if (completed) callbacks.current.onEnded?.();
       const index = cueIndexAt(cues, state.time);
       if (!resumed && index !== last && index >= 0 && state.playing) callbacks.current.onMarker?.(markers[index]!);
       last = index;
