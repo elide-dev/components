@@ -48,6 +48,9 @@
       "dependsOn": ["^build", "//#doctor"],
       "outputs": [".cloudflare/output/**"]
     },
+    "@elide-dev/apidocs-astro#lint": {
+      "dependsOn": ["^build"]
+    },
     "@elide-dev/apidocs#build": {
       "dependsOn": ["^build", "//#doctor"],
       "outputs": ["dist/**"]

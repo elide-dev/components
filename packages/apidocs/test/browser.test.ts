@@ -176,7 +176,9 @@ describe("from file:// with JavaScript on", () => {
     await member.locator("summary").click();
     await member.locator("header button[data-copy]").click();
     await member.locator("button[data-copied]").waitFor();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await member.locator("summary code").textContent());
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toContain("parse");
+    expect(await member.locator("summary code").textContent()).toBe(copied);
     await page.context().close();
   });
 
