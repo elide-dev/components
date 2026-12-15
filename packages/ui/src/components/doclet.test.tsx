@@ -54,7 +54,7 @@ it("ranks declarations before summaries, highlights names and navigates the exac
   await user.keyboard("/plan");
   expect(input).toHaveFocus();
   const rows = screen.getAllByRole("option");
-  expect(rows[0].querySelector("mark")).toHaveTextContent("Plan");
+  expect(rows[0]!.querySelector("mark")).toHaveTextContent("Plan");
   expect(rows[0]).toHaveTextContent("Planner");
   expect(rows.at(-1)).toHaveTextContent("Lookup");
   await user.keyboard("{ArrowUp}");
@@ -87,9 +87,9 @@ it("keeps search instances separate and respects the reader's shortcut setting",
   } finally {
     localStorage.removeItem("apidocs-keys");
   }
-  await user.type(primary, "pc");
+  await user.type(primary!, "pc");
   expect(screen.getByRole("option")).toHaveTextContent("PlanCatalog");
-  await user.click(secondary);
+  await user.click(secondary!);
   expect(primary).toHaveAttribute("aria-expanded", "false");
   await user.keyboard("/");
   expect(secondary).toHaveValue("/");

@@ -16,14 +16,14 @@ describe("lite VT — text and cursor", () => {
     terminal.write("ab界e\u0301█═");
     const ordinary = terminal.snapshot({ cursor: false });
     const positioned = terminal.snapshot({ cursor: false, positioned: true });
-    expect(lineText(positioned.lines[0])).toBe(lineText(ordinary.lines[0]));
-    expect(positioned.lines[0].tokens.map(({ text, column, columns }) => ({ text, column, columns }))).toEqual([
+    expect(lineText(positioned.lines[0]!)).toBe(lineText(ordinary.lines[0]!));
+    expect(positioned.lines[0]!.tokens.map(({ text, column, columns }) => ({ text, column, columns }))).toEqual([
       { text: "ab界e\u0301", column: 0, columns: 5 },
       { text: "█", column: 5, columns: 1 },
       { text: "═", column: 6, columns: 1 },
     ]);
     terminal.write(`${ESC}[1;4H`);
-    expect(terminal.snapshot({ positioned: true }).lines[0].tokens.find(token => token.cursor)).toMatchObject({ text: "界", column: 2, columns: 2 });
+    expect(terminal.snapshot({ positioned: true }).lines[0]!.tokens.find(token => token.cursor)).toMatchObject({ text: "界", column: 2, columns: 2 });
   });
 
   it("prints, carriage-returns and line-feeds like a PTY", () => {
@@ -98,7 +98,7 @@ describe("lite VT — text and cursor", () => {
     terminal.write(`${ESC}`);
     terminal.write("[0m");
     const [line] = terminal.snapshot({ cursor: false }).lines;
-    expect(line.tokens).toEqual([{ text: "red", style: { color: "var(--eld-ansi-red)" } }]);
+    expect(line!.tokens).toEqual([{ text: "red", style: { color: "var(--eld-ansi-red)" } }]);
   });
 
   it("renders DEC line drawing", () => {
@@ -118,9 +118,9 @@ describe("lite VT — text and cursor", () => {
     const terminal = createTerminal({ cols: 10, rows: 1 });
     terminal.write(`ab${ESC}[5G`);
     const [line] = terminal.snapshot().lines;
-    expect(line.tokens).toEqual([{ text: "ab  " }, { text: " ", cursor: true }]);
+    expect(line!.tokens).toEqual([{ text: "ab  " }, { text: " ", cursor: true }]);
     terminal.write(`${ESC}[?25l`);
-    expect(terminal.snapshot().lines[0].tokens).toEqual([{ text: "ab" }]);
+    expect(terminal.snapshot().lines[0]!.tokens).toEqual([{ text: "ab" }]);
   });
 
   it("clones independently", () => {
@@ -145,7 +145,7 @@ describe("lite VT — SGR", () => {
   const tokens = (data: string) => {
     const terminal = createTerminal({ cols: 40, rows: 1 });
     terminal.write(data);
-    return terminal.snapshot({ cursor: false }).lines[0].tokens;
+    return terminal.snapshot({ cursor: false }).lines[0]!.tokens;
   };
 
   it("maps the 16 colors to tokens and resets", () => {
@@ -182,8 +182,8 @@ describe("lite VT — SGR", () => {
 
   it("erases with the current background (BCE)", () => {
     const [first] = tokens(`${ESC}[41m${ESC}[K`);
-    expect(first.style).toEqual({ background: "var(--eld-ansi-red)" });
-    expect(first.text).toHaveLength(40);
+    expect(first!.style).toEqual({ background: "var(--eld-ansi-red)" });
+    expect(first!.text).toHaveLength(40);
   });
 
   it("maps the color cube and grayscale ramp", () => {
@@ -199,12 +199,12 @@ describe("renderAnsi / stripAnsi", () => {
     const long = "x".repeat(300);
     const lines = renderAnsi(`${ESC}[32m✓${ESC}[0m built\n${long}\n\n`);
     expect(text(lines)).toEqual(["✓ built", long]);
-    expect(lines[0].tokens[0]).toEqual({ text: "✓", style: { color: "var(--eld-ansi-green)" } });
+    expect(lines[0]!.tokens[0]).toEqual({ text: "✓", style: { color: "var(--eld-ansi-green)" } });
   });
 
   it("keeps SGR state across lines, as a terminal does", () => {
     const lines = renderAnsi(`${ESC}[33mone\ntwo${ESC}[0m`);
-    expect(lines[1].tokens).toEqual([{ text: "two", style: { color: "var(--eld-ansi-yellow)" } }]);
+    expect(lines[1]!.tokens).toEqual([{ text: "two", style: { color: "var(--eld-ansi-yellow)" } }]);
   });
 
   it("strips escape sequences", () => {
@@ -225,7 +225,7 @@ describe("lite VT — incremental snapshots", () => {
     expect(after.lines[1]).not.toBe(before.lines[1]);
     expect(after.lines[2]).toBe(before.lines[2]);
     expect(before).toEqual(saved);
-    expect(lineText(after.lines[1])).toBe("updated");
+    expect(lineText(after.lines[1]!)).toBe("updated");
   });
 
   it("invalidates cursor and positioning variants independently of cell edits", () => {
@@ -237,7 +237,7 @@ describe("lite VT — incremental snapshots", () => {
     expect(moved.lines[0]).not.toBe(before.lines[0]);
     expect(moved.lines[1]).not.toBe(before.lines[1]);
     expect(moved.lines[2]).toBe(before.lines[2]);
-    expect(moved.lines[0].tokens.find(token => token.cursor)).toMatchObject({ text: "界", column: 0, columns: 2 });
+    expect(moved.lines[0]!.tokens.find(token => token.cursor)).toMatchObject({ text: "界", column: 0, columns: 2 });
     const hidden = terminal.snapshot({ positioned: true, cursor: false });
     expect(hidden.lines.every(line => line.tokens.every(token => !token.cursor))).toBe(true);
     const ordinary = terminal.snapshot({ cursor: false });

@@ -81,7 +81,7 @@ function measure(cast: Cast, explicitRows?: number): { rows: number; transcript:
   for (let i = 0; explicitRows === undefined && i <= samples; i++) {
     const screen = probe.screen((cast.duration * i) / samples);
     let last = screen.lines.length - 1;
-    while (last >= 0 && screen.lines[last].tokens.every((token) => !token.text.trim())) last--;
+    while (last >= 0 && screen.lines[last]!.tokens.every((token) => !token.text.trim())) last--;
     rows = Math.max(rows, last + 1, screen.cursor.visible ? screen.cursor.row + 1 : 0);
   }
   const final = probe.at(cast.duration).snapshot({ trim: true, cursor: false });
@@ -172,18 +172,18 @@ function usePlaybackCallbacks(playback: Playback, markers: readonly CastMarker[]
     return playback.subscribe((state, resumed) => {
       callbacks.current.onTimeUpdate?.(state.time);
       const index = cueIndexAt(cues, state.time);
-      if (!resumed && index !== last && index >= 0 && state.playing) callbacks.current.onMarker?.(markers[index]);
+      if (!resumed && index !== last && index >= 0 && state.playing) callbacks.current.onMarker?.(markers[index]!);
       last = index;
     });
   }, [playback, markers]);
 }
 
 /** The marker before (or at the start of the current one, when past it) and after `time`. */
-function adjacentMarkers(markers: readonly CastMarker[], time: number): { previous?: CastMarker; next?: CastMarker } {
+function adjacentMarkers(markers: readonly CastMarker[], time: number): { previous?: CastMarker | undefined; next?: CastMarker | undefined } {
   const index = cueIndexAt(markers.map((marker) => marker.time), time);
   if (index < 0) return { next: markers[0] };
   // As media players do: "previous" first returns to the current marker's start.
-  const previous = time - markers[index].time > 1 || index === 0 ? markers[index] : markers[index - 1];
+  const previous = time - markers[index]!.time > 1 || index === 0 ? markers[index] : markers[index - 1];
   return { previous, next: markers[index + 1] };
 }
 
@@ -225,8 +225,8 @@ function MarkerButtons({ markers, time, label, onSeek }: { markers: readonly Cas
   );
   return (
     <>
-      {button(previous, markers[0], <SkipBack aria-hidden />)}
-      {button(next, markers[markers.length - 1], <SkipForward aria-hidden />)}
+      {button(previous, markers[0]!, <SkipBack aria-hidden />)}
+      {button(next, markers[markers.length - 1]!, <SkipForward aria-hidden />)}
     </>
   );
 }
@@ -235,7 +235,7 @@ function MarkerButtons({ markers, time, label, onSeek }: { markers: readonly Cas
 const COMMIT_INTERVAL = 0.1;
 
 /** Scrubber with decorative marker ticks. */
-function Scrubber({ cast, markers, time, label, valueText, onSeek }: { cast?: Cast; markers: readonly CastMarker[]; time: number; label: string; valueText: string; onSeek: (time: number) => void }) {
+function Scrubber({ cast, markers, time, label, valueText, onSeek }: { cast?: Cast | undefined; markers: readonly CastMarker[]; time: number; label: string; valueText: string; onSeek: (time: number) => void }) {
   const duration = cast?.duration ?? 0;
   return (
     <div dir="ltr" className={css.scrubber}>
@@ -324,7 +324,7 @@ function RecordingControls({ state, cast, markers, failed, messages: m, locale, 
  * The terminal grid (hidden from AT; the transcript speaks for it), or the
  * static fallback until a recording loads. `reserve` keeps the grid's height.
  */
-function RecordingScreen({ lines, gridStyle, reserve, fallback }: { lines?: CodeLine[]; gridStyle: React.CSSProperties; reserve: boolean; fallback: React.ReactNode }) {
+function RecordingScreen({ lines, gridStyle, reserve, fallback }: { lines?: CodeLine[] | undefined; gridStyle: React.CSSProperties; reserve: boolean; fallback: React.ReactNode }) {
   if (lines) {
     return (
       <pre dir="ltr" aria-hidden className={css.screen} style={gridStyle}>
@@ -383,7 +383,7 @@ export function TerminalRecording({ source, script, prompt, fallback }: Terminal
   }, [renderer]);
   // The cast and the visibility report can arrive in either order. Keep the
   // one-shot autoplay trigger out of render state when scrolling past a player.
-  const auto = React.useRef<{ visible: boolean; done: boolean; start?: () => void }>({ visible: false, done: false });
+  const auto = React.useRef<{ visible: boolean; done: boolean; start?: (() => void) | undefined }>({ visible: false, done: false });
   const [state, playback] = usePlayback({
     duration: cast?.duration ?? 0, cues, loop, speed: options.speed, time: posterTime, commit,
     viewport: rootRef,
@@ -420,6 +420,7 @@ export function TerminalRecording({ source, script, prompt, fallback }: Terminal
       return () => { trigger.start = undefined; };
     }
     start();
+    return undefined;
   }, [cast, autoplay, playback, interacted]);
 
   function toggle() {
@@ -445,7 +446,7 @@ export function TerminalRecording({ source, script, prompt, fallback }: Terminal
 
   function cycleSpeed() {
     const index = SPEEDS.indexOf(state.speed as (typeof SPEEDS)[number]);
-    playback.setSpeed(SPEEDS[(index + 1) % SPEEDS.length]);
+    playback.setSpeed(SPEEDS[(index + 1) % SPEEDS.length]!);
   }
 
   function stepMarker(direction: 1 | -1) {

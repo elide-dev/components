@@ -4,7 +4,7 @@ import { html } from 'lit';
 import { DocletElement, register, link } from './doclet.js';
 
 export class JvmArtifactDetailsElement extends DocletElement {
-  static properties = {
+  static override properties = {
     name: { type: String },
     format: { type: String },
     modules: { attribute: false },

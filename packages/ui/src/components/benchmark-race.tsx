@@ -14,7 +14,7 @@ export interface BenchmarkRaceProps {
   baselineLabel: string;
   candidateLabel: string;
   /** Work per dot. Each duration dot always represents one completed run. */
-  batchSize?: number;
+  batchSize?: number | undefined;
   /** Playback seconds per measured second. */
   slowdown?: number;
   /** Timeline length and initial paused position, in playback seconds. */
@@ -82,7 +82,7 @@ function Lanes({ row, batchSize, slowdown = 1, duration, poster = 0, baselineLab
         <input className={css.input} aria-label={m.seek} type="range" min={0}
           max={duration} step="any" value={state.time} onChange={event => playback.seek(event.target.valueAsNumber)} />
         <button type="button" className={control} aria-label={formatMessage(m.speed, { speed: state.speed + "×" })}
-          onClick={() => playback.setSpeed(speeds[(speeds.indexOf(state.speed) + 1) % speeds.length])}>
+          onClick={() => playback.setSpeed(speeds[(speeds.indexOf(state.speed) + 1) % speeds.length]!)}>
           {state.speed}×
         </button>
       </div>

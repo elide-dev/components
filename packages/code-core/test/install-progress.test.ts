@@ -54,7 +54,7 @@ test("slow viewers see expiry, the oldest retained checkpoint and return to live
   const source = session.connect();
   const a = session.viewer();
   const b = session.viewer();
-  source.line(lines[0]);
+  source.line(lines[0]!);
   a.pause();
   for (const line of lines.slice(1)) source.line(line);
   expect(a.snapshot()).toMatchObject({ expired: true, oldest: 5, facts: undefined });
@@ -83,16 +83,16 @@ test("independent producer scopes survive disconnect, reconnect and skipped task
   const session = createInstallSession("example");
   const a = session.connect();
   const b = session.connect();
-  a.line(lines[0]);
-  b.line(lines[0]);
+  a.line(lines[0]!);
+  b.line(lines[0]!);
   a.close();
   a.close();
-  b.line(lines[2]);
+  b.line(lines[2]!);
   b.line(JSON.stringify({ type: "task-finished", task, project: "/private/repo", outcome: "skipped", time: 7 }));
-  b.line(lines[7]);
+  b.line(lines[7]!);
   b.close();
   const c = session.connect();
-  c.line(lines[0]);
+  c.line(lines[0]!);
   const facts = session.viewer().snapshot().facts!;
   expect(facts.incomplete).toBe(true);
   expect(facts.attempts.get("cli-1/install:1")?.outcome).toBeUndefined();
@@ -125,9 +125,9 @@ test("invalid telemetry before a valid start cannot hide the rest of the install
 test("disconnect and unfinished operations remain explicit even on a successful build", () => {
   const session = createInstallSession("example");
   const producer = session.connect();
-  producer.line(lines[0]);
-  producer.line(lines[2]);
-  producer.line(lines[7]);
+  producer.line(lines[0]!);
+  producer.line(lines[2]!);
+  producer.line(lines[7]!);
   producer.close();
   expect(session.recording().map(event => event.payload.kind)).toEqual(["start", "start", "truncated", "finish"]);
   expect(session.viewer().snapshot().facts?.incomplete).toBe(true);

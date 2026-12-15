@@ -10,9 +10,9 @@ test("coverage sums line counts, ranks misses and retains exact ranges through s
     kind: "value", role: "meter", unit: "lines", covered: 184, total: 200, fraction: 0.92, missed: 16,
   });
   expect(report.rows.map(row => row.path)).toEqual(["resolve.ts", "parser.ts", "cache.ts"]);
-  expect(report.rows[0].measurement).toMatchObject({ covered: 63, total: 75, fraction: 0.84 });
+  expect(report.rows[0]!.measurement).toMatchObject({ covered: 63, total: 75, fraction: 0.84 });
   expect(JSON.parse(JSON.stringify(report))).toEqual(report);
-  expect(compilerFiles[0].path).toBe("parser.ts");
+  expect(compilerFiles[0]!.path).toBe("parser.ts");
 });
 
 test("missing, empty, partial and measured zero stay distinct", () => {
@@ -38,7 +38,7 @@ test("drill, select and return preserve logical paths and reject stale rows", ()
   expect(drill.focus).toBe("trail");
   expect(drill.select).toBeUndefined();
   const folder = coverageReport(files, drill.viewer.directory);
-  expect(folder.groups[0].path).toBe("مشروع/long/");
+  expect(folder.groups[0]!.path).toBe("مشروع/long/");
   expect(activateCoverage(folder, drill.viewer, "resolve.ts", false)).toBeUndefined();
   const controlled = activateCoverage(folder, drill.viewer, path, true)!;
   expect(controlled.viewer.localPath).toBeNull();
@@ -64,7 +64,7 @@ test("filter four results to one failure and back without losing the selected ID
 });
 
 test("cursor movement, selection and reveal stay independent across pages", () => {
-  const groups = testGroups([...Array.from({ length: 64 }, (_, i) => ({ ...compilerCases[0], id: String(i) })), ...modeCases]);
+  const groups = testGroups([...Array.from({ length: 64 }, (_, i) => ({ ...compilerCases[0]!, id: String(i) })), ...modeCases]);
   const viewer = testViewer(groups, "failed");
   const page = testPage(groups, viewer, null);
   const preview = updateTestViewer(viewer, page, { kind: "move", from: "local:strict", to: -1 });
@@ -77,7 +77,7 @@ test("cursor movement, selection and reveal stay independent across pages", () =
   const reveal = updateTestViewer(hidden, testPage(groups, hidden, change.select), { kind: "reveal" });
   const all = testPage(groups, reveal.viewer, change.select);
   expect(all.current).toBe(1);
-  expect(all.active.id).toBe("local:default");
+  expect(all.active?.id).toBe("local:default");
   expect(all.hiddenIndex).toBe(-1);
 });
 

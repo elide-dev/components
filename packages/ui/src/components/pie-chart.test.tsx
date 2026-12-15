@@ -43,7 +43,7 @@ it("keeps selection controlled when activating a slice by keyboard", async () =>
 it("keeps tiny amounts distinct from zero and prevents rounded shares from implying a whole", async () => {
   const user = userEvent.setup();
   const { container } = render(<PieChart {...props} slices={[
-    props.slices[1], { id: "tiny", label: "Headers", value: 0.0001 }, { id: "zero", label: "Other", value: 0 },
+    props.slices[1]!, { id: "tiny", label: "Headers", value: 0.0001 }, { id: "zero", label: "Other", value: 0 },
   ]} />);
   expect(screen.getByRole("button", { name: /Downloads 6\sGiB >99\.9%/ })).toBeVisible();
   expect(screen.getByRole("button", { name: /Headers 0\.0001\sGiB <0\.1%/ })).toBeVisible();

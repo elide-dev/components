@@ -24,7 +24,7 @@ export interface PageContext {
    */
   outlined?: boolean;
   /** Which of the site's optional files exist, so pages link only to those. Each defaults to true. */
-  outputs?: Outputs;
+  outputs?: Outputs | undefined;
   /** Whether this renderer publishes an addressable declaration index. */
   hasContracts?: boolean;
 }

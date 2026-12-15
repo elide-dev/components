@@ -13,7 +13,7 @@ export interface PieSlice {
   /** Nonnegative amount in the chart unit. A missing part makes the whole unknown. */
   value: number | null;
   /** Supply a stable category role when filtering or comparing different sets of slices. */
-  tone?: ChartTone;
+  tone?: ChartTone | undefined;
 }
 
 export interface PieChartProps {
@@ -57,7 +57,7 @@ export function PieChart({ label, unit, slices, variant = "pie", selectedId, onS
   const sectors = drawable ? pie<PieSlice>().sort(null).value(s => s.value! / total)([...slices]) : [];
   const shape = arc<PieArcDatum<PieSlice>>().innerRadius(donut ? 64 : 0).outerRadius(96);
   const selected = sectors.find(s => s.data.id === (selectedId ?? localId))
-    ?? sectors.reduce((best, s) => s.value > best.value ? s : best, sectors[0]);
+    ?? sectors.reduce((best, s) => s.value > best.value ? s : best, sectors[0]!);
   const active = sectors.find(s => s.data.id === preview) ?? selected;
   function select(id: string) {
     setPreview(undefined);

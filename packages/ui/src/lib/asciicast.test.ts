@@ -64,12 +64,12 @@ describe("normalizeCast", () => {
     const cast = normalizeCast(parseAsciicast(v2));
     expect(cast.events.map((event) => event.time)).toEqual([0.5, 0.5, 1.2, 2.2, 2.3]);
     expect(cast.duration).toBeCloseTo(2.3);
-    expect(cast.markers[0].time).toBe(0.5);
+    expect(cast.markers[0]!.time).toBe(0.5);
   });
 
   it("trims leading silence", () => {
     const cast = normalizeCast(parseAsciicast(v2), { trimStart: true, idleTimeLimit: 10 });
-    expect(cast.events[0].time).toBe(0);
+    expect(cast.events[0]!.time).toBe(0);
     expect(cast.duration).toBeCloseTo(3.8);
   });
 });
@@ -115,7 +115,7 @@ describe("synthesizeCast", () => {
       "$",
     ]);
     // Mid-typing, the command is partially visible.
-    const typing = textAt(cast, cast.markers[0].time + 0.8)[0];
+    const typing = textAt(cast, cast.markers[0]!.time + 0.8)[0]!;
     expect(typing.startsWith("$ e")).toBe(true);
     expect(typing.length).toBeLessThan("$ elide run app.ts".length);
   });

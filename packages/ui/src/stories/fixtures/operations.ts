@@ -41,11 +41,11 @@ export const timeline: RunTimelineProps = {
 
 export const workflow: WorkflowDiagramProps = {
   nodes: [
-    { step: steps[0], column: 0, row: 1 },
-    { step: steps[1], column: 1, row: 0 },
-    { step: steps[2], column: 1, row: 2 },
-    { step: steps[3], column: 2, row: 1 },
-    { step: steps[4], column: 3, row: 1 },
+    { step: steps[0]!, column: 0, row: 1 },
+    { step: steps[1]!, column: 1, row: 0 },
+    { step: steps[2]!, column: 1, row: 2 },
+    { step: steps[3]!, column: 2, row: 1 },
+    { step: steps[4]!, column: 3, row: 1 },
   ],
   edges: [
     { id: "a-start", from: "build", to: "a", relation: "handoff" },
@@ -101,7 +101,7 @@ const journal = syntheticMaven().map<SessionRecord>(({ position, atMs, operation
     case "finish":
       if (payload.outcome === "failed") return { ...call, kind: "error", text: `${operationId} failed` };
       if (operationId === "install") return { ...event, kind: "message", text: "Install complete" };
-      return { ...call, kind: "result", text: results[operationId] };
+      return { ...call, kind: "result", text: results[operationId] ?? operationId };
     case "transfersComplete":
       return { ...call, kind: "progress", text: "Transfers complete" };
     case "package":

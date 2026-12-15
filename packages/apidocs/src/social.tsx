@@ -38,7 +38,7 @@ export function cardPath(page: string): string {
 /** What a card shows besides the page's title and summary. */
 export interface CardDetail {
   /** Above the title: where the page sits (its package, its module). */
-  trail?: string;
+  trail?: string | undefined;
   /** The emblem: a letter (the navigator's kind glyph) or SVG markup (the overview's mark), and its color. */
   glyph: { letter?: string; svg?: string; tone: Tone };
   /** The declaration, drawn in the syntax colors. */

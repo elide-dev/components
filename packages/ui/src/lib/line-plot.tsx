@@ -13,7 +13,7 @@ const dashes = [undefined, "7 4", "2 4", "8 4 2 4"];
 
 interface PlotProps {
   traces: readonly Trace[];
-  fill?: boolean;
+  fill?: boolean | undefined;
   x: (index: number) => number;
   y: (value: number) => number;
 }

@@ -203,7 +203,7 @@ function optionalToken(ctx: PageContext, list: Token[], i: number, end: number, 
   const head = inner.find(t => t.kind === "type");
   const resolved = resolveToken(ctx.site, ctx.page, ".html", token);
   const cardHref = head && resolveToken(ctx.site, ctx.page, ".html", head);
-  const content = <a title={hint} href={plain ? undefined : resolved}
+  const content = <a title={hint} {...(!plain && resolved ? { href: resolved } : {})}
     data-card-href={cardHref ?? (plain ? resolved : undefined)} data-card-title={cardHref ? card : undefined}>{token.text}</a>;
   return { content, last: i };
 }
@@ -217,7 +217,7 @@ function renderToken(ctx: PageContext, token: Token, hint?: string, plain?: bool
       const resolved = resolveToken(ctx.site, ctx.page, ".html", token);
       const outside = plain && resolved && /^[a-z][a-z0-9+.-]*:/i.test(resolved);
       return <a className={token.kind === "annotation" ? css["tk-a"] : undefined} title={hint}
-        href={plain ? undefined : resolved} data-card-href={plain && named ? resolved : undefined}
+        {...(!plain && resolved ? { href: resolved } : {})} data-card-href={plain && named ? resolved : undefined}
         data-card-title={resolved ? named : undefined} data-href={outside && !named ? resolved : undefined}>{token.text}</a>;
     }
     case "keyword": return <i className={VISIBILITY.has(token.text) ? css.v : undefined}>{token.text}</i>;
@@ -251,7 +251,7 @@ export function withoutImpliedVisibility(tokens: Token[], theme: { visibility?: 
 }
 
 /** A declaration signature, laid out over several lines when long, with a copy button. */
-export function Signature({ tokens, annotations, large }: { tokens: Token[]; annotations?: Token[][]; large?: boolean }) {
+export function Signature({ tokens, annotations, large }: { tokens: Token[]; annotations?: Token[][] | undefined; large?: boolean }) {
   const { theme, outlined } = usePage();
   const shown = large ? tokens : withoutImpliedVisibility(tokens, theme);
   return (
@@ -266,6 +266,6 @@ export function Signature({ tokens, annotations, large }: { tokens: Token[]; ann
   );
 }
 
-export function Badge({ tone, children, title, annotation }: { tone?: string; children: ComponentChildren; title?: string; annotation?: string }) {
+export function Badge({ tone, children, title, annotation }: { tone?: string; children: ComponentChildren; title?: string; annotation?: string | undefined }) {
   return <span className={tone ? `${css.badge} badge-${tone}` : css.badge} title={title} data-annotation={annotation}>{children}</span>;
 }

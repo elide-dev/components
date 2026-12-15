@@ -91,7 +91,7 @@ const Declaration = memo(function Declaration({ symbol }: { symbol: ApiSymbol })
       </p>)}
       {symbol.contracts?.map(text => <p key={text}>{text}</p>)}
       {symbol.callers?.map(caller => <a className={linkStyle} key={caller.href} href={caller.href}>{caller.label}</a>)}
-      {symbol.markdownHref && <a className={linkStyle} href={symbol.markdownHref}>{symbol.markdownHref.split("#")[0].split("/").at(-1)}</a>}
+      {symbol.markdownHref && <a className={linkStyle} href={symbol.markdownHref}>{symbol.markdownHref.split("#")[0]!.split("/").at(-1)}</a>}
     </div>
   );
 });

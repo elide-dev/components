@@ -7,6 +7,7 @@ import { getCodeEditorStaticDirs } from "storybook-addon-code-editor/getStaticDi
 // Use classic scripts inside the opaque-origin iframe. Bundle the two resources
 // that otherwise require cross-origin reads (React declarations and icon font).
 const [monaco] = getCodeEditorStaticDirs(import.meta.filename);
+if (!monaco) throw new Error("Missing editor assets");
 export default defineConfig({
   publicDir: false,
   plugins: [
@@ -18,6 +19,7 @@ export default defineConfig({
         if (id === "./reactTypesLoader" && importer?.includes("storybook-addon-code-editor")) {
           return resolve("playground/reactTypes.ts");
         }
+        return undefined;
       },
       writeBundle() {
         const target = resolve("dist/workshop", monaco.to);

@@ -14,7 +14,7 @@ export const compilerCases: TestResult[] = [
 ];
 
 export const modeCases: TestResult[] = [
-  { ...compilerCases[1], id: "local:strict", detail: "strict" },
-  { ...compilerCases[1], id: "local:default", detail: "default" },
-  compilerCases[0],
+  { ...compilerCases[1]!, id: "local:strict", detail: "strict" },
+  { ...compilerCases[1]!, id: "local:default", detail: "default" },
+  compilerCases[0]!,
 ];

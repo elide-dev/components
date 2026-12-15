@@ -48,11 +48,11 @@ export interface CodeLine {
   /** Terminal row role. Commands render a prompt that is never selected or copied. */
   kind?: "command" | "output" | "comment";
   /** Prompt glyph before a command (`$`, `❯`, or `>` for continuations). */
-  prompt?: string;
+  prompt?: string | undefined;
   /** Working directory shown before the prompt glyph. */
-  cwd?: string;
+  cwd?: string | undefined;
   /** Exit status of the command, shown as a status dot. */
-  exitCode?: number;
+  exitCode?: number | undefined;
 }
 
 /** Inclusive 1-based line range. */
@@ -80,9 +80,9 @@ export interface LineDecoration {
   /** A single 1-based line or an inclusive range. */
   line: number | LineRange;
   kind: LineDecorationKind;
-  tone?: DecorationTone;
+  tone?: DecorationTone | undefined;
   /** Short visible label (gutter chip) and accessible description. */
-  label?: string;
+  label?: string | undefined;
   data?: Record<string, unknown>;
 }
 
@@ -92,7 +92,7 @@ export interface InlineDecoration {
   start: number;
   end: number;
   kind: "mark" | "hover" | "link" | "annotation" | "flash";
-  tone?: DecorationTone;
+  tone?: DecorationTone | undefined;
   /** Hover text, annotation id, href, … depending on `kind`. */
   payload?: unknown;
 }

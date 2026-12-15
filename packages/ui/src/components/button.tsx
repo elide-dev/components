@@ -26,7 +26,7 @@ export interface ButtonProps
    * onto it (e.g. `<Button render={<a href="/install" />}>`). Typed loosely so any
    * host element — anchor, button, custom — is accepted.
    */
-  render?: React.ReactElement<Record<string, unknown>>;
+  render?: React.ReactElement<Record<string, unknown>> | undefined;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -35,7 +35,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     if (render) {
       return React.cloneElement(
         render,
-        { className: mergeClassName(classes, render.props.className as string | undefined), ref, ...props },
+        { className: mergeClassName(classes, render.props["className"] as string | undefined), ref, ...props },
         children,
       );
     }

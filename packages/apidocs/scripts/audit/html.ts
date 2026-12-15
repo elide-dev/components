@@ -17,10 +17,10 @@ export interface Control {
 
 export interface PageFacts {
   bytes: number;
-  lang?: string;
-  title?: string;
+  lang?: string | undefined;
+  title?: string | undefined;
   meta: Map<string, string>;
-  links: { rel: string; type?: string; href: string }[];
+  links: { rel: string; type?: string | undefined; href: string }[];
   /** Text of the body with scripts, styles and templates removed, whitespace collapsed. */
   bodyText: string;
   /** Text of <main>, or of the body when there is no main. */

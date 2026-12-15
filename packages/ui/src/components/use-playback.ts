@@ -11,7 +11,7 @@ export interface UsePlaybackOptions {
   onVisibilityChange?: (visible: boolean) => void;
   cues?: readonly number[];
   loop?: boolean;
-  speed?: number;
+  speed?: number | undefined;
   /** Initial position (e.g. the poster frame). Later changes are applied with `seek`. */
   time?: number;
   /**
@@ -20,7 +20,7 @@ export interface UsePlaybackOptions {
    * (a recording between output events) returns false to skip the render.
    * State changes other than time always render.
    */
-  commit?: (committed: PlaybackState, next: PlaybackState) => boolean;
+  commit?: ((committed: PlaybackState, next: PlaybackState) => boolean) | undefined;
 }
 
 /**

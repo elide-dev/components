@@ -1,7 +1,6 @@
 "use client"
 
 import { scrollAreaClasses as css } from "../lib/styles/scroll-area";
-import * as React from "react"
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
 
 import { mergeClassName } from "../lib/utils"

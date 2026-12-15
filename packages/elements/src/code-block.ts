@@ -15,20 +15,20 @@ function run({ text, style = {} }: CodeToken) {
 }
 
 export class CodeBlockElement extends LitElement {
-  static properties = {
+  static override properties = {
     label: { type: String },
     source: { type: String },
     lines: { attribute: false },
   };
   declare label: string;
   declare source?: string;
-  declare lines?: readonly CodeLine[];
+  declare lines?: readonly CodeLine[] | undefined;
   constructor() {
     super();
     this.label = 'Code';
   }
 
-  static styles = css`
+  static override styles = css`
     :host { display:block; min-width:0 }
     section { border:1px solid var(--code-border,#444); border-radius:12px; padding:1rem;
       color:var(--code-syntax-default,#fafafa); background:var(--code-background,#18181b) }
@@ -53,7 +53,7 @@ export class CodeBlockElement extends LitElement {
       ?? this.source ?? html`<slot></slot>`;
   }
   protected controls(): unknown { return nothing; }
-  render() {
+  override render() {
     return html`<section part=${parts.frame} aria-label=${this.label}>
       <pre dir="ltr" part=${parts.body} tabindex="0"><code>${this.content()}</code></pre>
       ${this.controls()}

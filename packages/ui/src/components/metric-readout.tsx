@@ -12,14 +12,14 @@ export interface MetricReadoutProps {
   unit: string;
   /** Latest actual reading and Unix time in milliseconds. Use null if none is available. */
   sample: { value: number; at: number } | null;
-  limit?: number;
+  limit?: number | undefined;
   /** The host supplies the clock and freshness interval in milliseconds, including during replay. */
   now: number;
   staleAfter: number;
   state: Exclude<MetricState, "stale" | "missing">;
   /** Localized status names, e.g. running for a shard or consuming for a quota. */
   labels: Record<MetricState | "lastKnown", string>;
-  trend?: Pick<SparklineProps, "values" | "label" | "reference">;
+  trend?: Pick<SparklineProps, "values" | "label" | "reference"> | undefined;
   className?: string;
 }
 

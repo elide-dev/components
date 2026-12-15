@@ -82,7 +82,7 @@ export function updateTestViewer(viewer: TestViewer, page: ReturnType<typeof tes
       if (index < 0) break;
       const next = intent.to === "first" ? 0 : intent.to === "last" ? visible.length - 1
         : (index + intent.to + visible.length) % visible.length;
-      const focus = visible[next].id;
+      const focus = visible[next]!.id;
       return { viewer: { ...viewer, cursor: focus }, focus };
     }
   }

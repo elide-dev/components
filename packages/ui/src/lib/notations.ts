@@ -45,7 +45,7 @@ export function parseNotations(code: string): ParsedNotations {
   const applied: { line: number; kind: string; count: number }[] = [];
 
   for (let i = 0; i < source.length; i++) {
-    const text = source[i];
+    const text = source[i]!;
     const found: { kind: string; count: number }[] = [];
     const stripped = text.replace(MARKER, (_match, kind: string, count?: string) => {
       found.push({ kind, count: count ? Math.max(1, Number(count)) : 1 });
@@ -71,15 +71,15 @@ export function parseNotations(code: string): ParsedNotations {
     if (kind.startsWith("word:")) {
       const word = kind.slice(5);
       for (let n = line; n <= end; n++) {
-        let at = out[n - 1].indexOf(word);
+        let at = out[n - 1]!.indexOf(word);
         while (at !== -1) {
           inline.push({ line: n, start: at, end: at + word.length, kind: "mark" });
-          at = out[n - 1].indexOf(word, at + word.length);
+          at = out[n - 1]!.indexOf(word, at + word.length);
         }
       }
       continue;
     }
-    decorations.push({ line: count > 1 ? { start: line, end } : line, kind: KINDS[kind] });
+    decorations.push({ line: count > 1 ? { start: line, end } : line, kind: KINDS[kind]! });
   }
   return { code: out.join("\n"), decorations, inline, lineMap: (line) => map[line - 1] };
 }

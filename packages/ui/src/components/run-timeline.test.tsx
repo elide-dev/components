@@ -41,7 +41,7 @@ it("keeps absent attempts and unresolved blockers visible without inventing evid
   const user = userEvent.setup();
   const { rerender } = render(<RunTimeline {...timeline} steps={[]} durationMs={0} metric={undefined} />);
   expect(screen.getByText("No recorded steps")).toBeVisible();
-  const step = { ...timeline.steps[0], blockedBy: "upstream", attempts: [{ ...timeline.steps[0].attempts[0], intervals: [] }] };
+  const step = { ...timeline.steps[0]!, blockedBy: "upstream", attempts: [{ ...timeline.steps[0]!.attempts[0]!, intervals: [] }] };
   rerender(<RunTimeline {...timeline} steps={[step]} durationMs={0} />);
   await user.click(screen.getByRole("button", { name: /Compile/ }));
   expect(screen.getByText("Blocked by · upstream")).toBeVisible();

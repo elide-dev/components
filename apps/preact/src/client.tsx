@@ -7,4 +7,4 @@ const app = <Consumer platform={location.pathname.startsWith("/platform")} />;
 const mode = root.hasChildNodes() ? "hydrate" : "client";
 if (mode === "hydrate") hydrateRoot(root, app);
 else createRoot(root).render(app);
-document.documentElement.dataset.renderMode = mode;
+document.documentElement.dataset["renderMode"] = mode;

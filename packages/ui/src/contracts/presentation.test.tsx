@@ -69,7 +69,7 @@ it("uses the existing chart contracts and preserves their validation", () => {
   roundTrip("Sparkline", { label: "Builds", variant: "bar", values: [0, null, 3] });
   const report = fromComponentJson("UsageReport", usage);
   expect(toComponentJson("UsageReport", report)).toStrictEqual(usage);
-  const day = usage.periods[0];
+  const day = usage.periods[0]!;
   expect(() => fromComponentJson("UsageReport", { ...usage, periods: [day, day] })).toThrow("periods[1]");
 });
 

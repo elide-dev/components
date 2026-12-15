@@ -186,11 +186,11 @@ describe("from file:// with JavaScript on", () => {
     const { page } = await open("com/example/geo/Shape.html");
     const button = page.locator("[data-theme-switch]");
     await button.click();
-    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
+    expect(await page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
     await button.click();
-    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+    expect(await page.evaluate(() => document.documentElement.dataset["theme"])).toBe("dark");
     await page.reload();
-    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+    expect(await page.evaluate(() => document.documentElement.dataset["theme"])).toBe("dark");
     await page.context().close();
   });
 

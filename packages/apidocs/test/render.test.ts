@@ -456,7 +456,9 @@ describe("layout", () => {
     expect(java["packages.html"]).toBeDefined();
     expect(java["types.html"]).toBeDefined();
     // A guides-only site has no index links; its "Guides" heading is the overview's link.
-    const plain = render({ ...samples.java, packages: [], module: { ...samples.java.module, overview: undefined } });
+    const module = { ...samples.java.module };
+    delete module.overview;
+    const plain = render({ ...samples.java, packages: [], module });
     expect(plain["index.html"]).not.toContain("nav-index");
     expect(between(plain["index.html"] as string, '<section class="nav-section nav-guides"', "</h2>")).toContain('<a href="index.html" aria-current="page">Guides</a>');
     // The filter is there on guides-only sites too, and narrows guides, packages and types, never the sites.
@@ -596,7 +598,7 @@ describe("parts", () => {
     const model = structuredClone(samples.java);
     const type = (model.packages ?? []).flatMap(p => p.types ?? []).find(t => (t.members ?? []).some(m => m.kind === "method"))!;
     const member = type.members!.find(m => m.kind === "method")!;
-    member.doc = undefined;
+    delete member.doc;
     member.overrides = { id: "com.example.Other#run()", text: "Other.run", url: "https://example.com/Other.html#run()" };
     const page = Object.entries(render(model)).find(([path, html]) => path.endsWith(".html") && typeof html === "string" && html.includes(`id="${member.anchor}"`))![1] as string;
     const entry = page.slice(page.indexOf(`id="${member.anchor}"`));

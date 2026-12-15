@@ -22,25 +22,25 @@ function Comparison() {
   const { storyId } = useStorybookState();
   const [args] = useArgs();
   const [globals] = useGlobals();
-  const theme = useResolvedTheme(globals.theme);
+  const theme = useResolvedTheme(globals["theme"]);
   const [mode, setMode] = React.useState("Compare");
   const [cols, setCols] = React.useState<Columns>(40);
   const [width, setWidth] = React.useState(480);
   const [manifest, setManifest] = React.useState<Manifest>();
   const [failed, setFailed] = React.useState(false);
   const [data, setData] = React.useState<{ token: string; frame: Frame }>();
-  const token = React.useMemo(() => crypto.randomUUID(), [storyId, args.fixture, theme]);
+  const token = React.useMemo(() => crypto.randomUUID(), [storyId, args["fixture"], theme]);
   const send = useChannel({
     "elide/surfaces/ready": (id: string, fixture: string) => {
-      if (storyId === id && fixture === args.fixture) send(request, storyId, token, args.fixture);
+      if (storyId === id && fixture === args["fixture"]) send(request, storyId, token, args["fixture"]);
     },
     [response]: (id: string, nonce: string, json: string) => {
       if (storyId === id && token === nonce) setData({ token, frame: JSON.parse(json) });
     },
   }, [token, storyId]);
   React.useEffect(() => {
-    send(request, storyId, token, args.fixture);
-  }, [storyId, token, args.fixture]);
+    send(request, storyId, token, args["fixture"]);
+  }, [storyId, token, args["fixture"]]);
   React.useEffect(() => {
     const abort = new AbortController();
     fetch("./surfaces/manifest.json", { signal: abort.signal }).then(res => {
@@ -50,7 +50,7 @@ function Comparison() {
     return () => abort.abort();
   }, []);
   const frame = data?.token === token ? data.frame : undefined;
-  if (!frame || frame.fixture !== args.fixture) return <p style={{ padding: 16 }}>Waiting for the current Canvas…</p>;
+  if (!frame || frame.fixture !== args["fixture"]) return <p style={{ padding: 16 }}>Waiting for the current Canvas…</p>;
   const entry = manifest?.[captureKey(frame, theme, width)];
   const terminal = terminalFrame(frame, cols);
   const lines = terminal.screen.lines.map((line, row) => ({

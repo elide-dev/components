@@ -12,11 +12,11 @@ test("the same terminal resizes and keeps the selected row, inversion and exact 
     terminal.write(grid.ansi);
     const screen = terminal.snapshot({ positioned: true, scrollback: false, cursor: false });
     expect(screen.cursor.row).toBe(selected === "resolve.ts" ? 1 : 2);
-    expect(screen.lines[screen.cursor.row].tokens[0].style?.background).toBeTruthy();
+    expect(screen.lines[screen.cursor.row]!.tokens[0]!.style?.background).toBeTruthy();
     const lines = screen.lines.map(line => line.tokens.map(t => t.text).join(""));
     expect(lines[1]).toContain("63/75 (84%)");
-    expect(lines[1].includes("#")).toBe(cols === 80);
-    expect(lines[screen.cursor.row].startsWith("> " + selected)).toBe(true);
+    expect(lines[1]!.includes("#")).toBe(cols === 80);
+    expect(lines[screen.cursor.row]!.startsWith("> " + selected)).toBe(true);
   }
 });
 
@@ -39,7 +39,7 @@ test("all retained prefixes fit narrow cells without hiding the current observat
       const frame = installFrame(name, i);
       const { cursor, lines } = terminalFrame(frame, 40);
       expect(lines.every(line => line.length <= 40)).toBe(true);
-      if (i) expect(frame.rows[cursor - 1].id).toBe(frame.selected!);
+      if (i) expect(frame.rows[cursor - 1]!.id).toBe(frame.selected!);
     }
   }
   expect(() => installFrame("maven", 24)).toThrow();

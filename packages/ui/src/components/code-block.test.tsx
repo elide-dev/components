@@ -18,7 +18,7 @@ describe("CodeBlock — editor variant", () => {
 
     // Each row carries its number for the CSS gutter (never part of the text).
     const rows = [...container.querySelectorAll<HTMLElement>(".eld-line")];
-    expect(rows.map((row) => row.dataset.n)).toEqual(["1", "2", "3"]);
+    expect(rows.map((row) => row.dataset["n"])).toEqual(["1", "2", "3"]);
     expect(container.querySelector("pre")!.textContent).toBe(`${code}\n`);
 
     // Vim status bar.
@@ -84,7 +84,7 @@ describe("CodeBlock — Shiki highlighting", () => {
       const files = [{ name: "a.ts", lang: "ts", code: "const a = 1;" }, { name: "b.ts", lang: "ts", code: "const b = 2;" }];
       const { rerender, unmount } = render(<CodeBlock files={files} activeFile="a.ts" />);
       expect(pending).toHaveLength(1);
-      act(() => { pending[0](); });
+      act(() => { pending[0]!(); });
       // Switch before the import's continuation can tokenize the old source.
       rerender(<CodeBlock files={files} activeFile="b.ts" />);
       await act(async () => { await vi.dynamicImportSettled(); });
@@ -108,17 +108,17 @@ describe("CodeBlock — Shiki highlighting", () => {
       const user = userEvent.setup();
       const files = Array.from({ length: 12 }, (_, i) => ({ name: `file-${i}.ts`, lang: "ts", code: `const value = ${i};` }));
       const { container } = render(<CodeBlock files={files} />);
-      expect(highlight.mock.calls.map(([code]) => code)).toEqual([files[0].code]);
+      expect(highlight.mock.calls.map(([code]) => code)).toEqual([files[0]!.code]);
       // Inactive source stays available in SSR/native hidden panels.
       expect(container.querySelectorAll('[role="tabpanel"]')).toHaveLength(12);
-      expect(container.textContent).toContain(files[11].code);
+      expect(container.textContent).toContain(files[11]!.code);
       expect(container.querySelectorAll(".eld-line")).toHaveLength(1);
-      await user.click(screen.getByRole("tab", { name: files[11].name }));
-      expect(highlight.mock.calls.map(([code]) => code)).toEqual([files[0].code, files[11].code]);
-      await user.click(screen.getByRole("tab", { name: files[0].name }));
+      await user.click(screen.getByRole("tab", { name: files[11]!.name }));
+      expect(highlight.mock.calls.map(([code]) => code)).toEqual([files[0]!.code, files[11]!.code]);
+      await user.click(screen.getByRole("tab", { name: files[0]!.name }));
       expect(highlight).toHaveBeenCalledTimes(2);
       expect(container.querySelectorAll(".eld-line")).toHaveLength(2);
-      expect(screen.getByRole("tabpanel").querySelector(".tk-param")).toHaveTextContent(files[0].code);
+      expect(screen.getByRole("tabpanel").querySelector(".tk-param")).toHaveTextContent(files[0]!.code);
     } finally { registry.mockRestore(); }
   });
 
@@ -182,7 +182,7 @@ describe("CodeBlock — editor features", () => {
       <CodeBlock code={"a(); // [!code ++]\nb(); // [!code --]\n// [!code highlight]\nc();\nuse(Database); // [!code word:Database]"} />,
     );
     const rows = [...container.querySelectorAll<HTMLElement>(".eld-line")];
-    expect(rows.map((row) => row.dataset.decor)).toEqual(["add", "remove", "highlight", undefined]);
+    expect(rows.map((row) => row.dataset["decor"])).toEqual(["add", "remove", "highlight", undefined]);
     expect(container.querySelector("mark.eld-mark")).toHaveTextContent("Database");
     expect(container.querySelector("pre")!.textContent).toBe("a();\nb();\nc();\nuse(Database);\n");
     await user.click(screen.getByRole("button", { name: "Copy" }));
@@ -191,7 +191,7 @@ describe("CodeBlock — editor features", () => {
 
   it("highlights line ranges from a meta string", () => {
     const { container } = render(<CodeBlock code={"1\n2\n3\n4"} highlight="1,3-4" />);
-    expect([...container.querySelectorAll<HTMLElement>(".eld-line")].map((row) => row.dataset.decor)).toEqual(["highlight", undefined, "highlight", "highlight"]);
+    expect([...container.querySelectorAll<HTMLElement>(".eld-line")].map((row) => row.dataset["decor"])).toEqual(["highlight", undefined, "highlight", "highlight"]);
   });
 
   it("makes line numbers permalinks", () => {
@@ -270,7 +270,7 @@ describe("CodeBlock — editor features", () => {
     );
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual(["true", "false"]);
-    tabs[0].focus();
+    tabs[0]!.focus();
     await user.keyboard("{ArrowRight}");
     expect(screen.getByRole("tab", { name: "app.py" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tab", { name: "app.py" })).toHaveFocus();
@@ -329,10 +329,10 @@ describe("CodeBlock — rows, decorations, wrapping and chrome", () => {
       />,
     );
     const rows = [...container.querySelectorAll<HTMLElement>(".eld-line")];
-    expect(rows.map((row) => row.dataset.n)).toEqual(["10", "11", "12", "13"]);
-    expect(rows.map((row) => row.dataset.decor)).toEqual(["highlight", "add", "add", "breakpoint"]);
-    expect(rows[1].dataset.sr).toBe("Added");
-    expect(rows[3].dataset.sr).toBe("Pause here");
+    expect(rows.map((row) => row.dataset["n"])).toEqual(["10", "11", "12", "13"]);
+    expect(rows.map((row) => row.dataset["decor"])).toEqual(["highlight", "add", "add", "breakpoint"]);
+    expect(rows[1]!.dataset["sr"]).toBe("Added");
+    expect(rows[3]!.dataset["sr"]).toBe("Pause here");
     expect(container.querySelector(".eld-lines")).toHaveAttribute("data-marks");
   });
 
@@ -390,7 +390,7 @@ describe("CodeBlock — editable", () => {
     expect(input).toHaveValue("fun main() {\n}\n");
     // The textarea is inside the rows' box, so it shares the gutter's sizes.
     expect(input.parentElement).toHaveAttribute("data-overlay");
-    expect([...container.querySelectorAll<HTMLElement>(".eld-line")].map((row) => row.dataset.n)).toEqual(["1", "2", "3"]);
+    expect([...container.querySelectorAll<HTMLElement>(".eld-line")].map((row) => row.dataset["n"])).toEqual(["1", "2", "3"]);
   });
 
   it("re-renders the rows as the reader types", async () => {

@@ -5,7 +5,7 @@ import { html } from 'lit';
 import { DocletElement, register } from './doclet.js';
 
 export class ApiKindGlyphElement extends DocletElement {
-  static properties = {
+  static override properties = {
     kind: { type: String },
   };
   declare kind: ApiKindGlyphProps['kind'];

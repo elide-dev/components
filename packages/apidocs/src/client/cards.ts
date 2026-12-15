@@ -120,11 +120,11 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
 
   // A link, or an element that names where it would lead (data-card-href: a type in a member's summary row, which
   // may hold no links, or an Optional, whose card is its type argument's).
-  const target = (element: HTMLElement) => new URL(element.dataset.cardHref || (element as HTMLAnchorElement).href, location.href);
+  const target = (element: HTMLElement) => new URL(element.dataset["cardHref"] || (element as HTMLAnchorElement).href, location.href);
   const entryFor = (link: HTMLElement): Entry | undefined => {
     if (!index) return undefined;
     // A type in a member's row names no target: it is found by its name.
-    if (!link.hasAttribute("href") && !link.dataset.cardHref) return index.byName.get(link.textContent ?? "") ?? undefined;
+    if (!link.hasAttribute("href") && !link.dataset["cardHref"]) return index.byName.get(link.textContent ?? "") ?? undefined;
     const at = key(target(link), base);
     if (!at || at === here) return undefined;
     // The static site's index names pages with .html and an Astro site's without; a data-card-href keeps the
@@ -155,12 +155,12 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
     details.hidden = !context;
     const mark = glyphFor(entryKind);
     glyph.textContent = mark.letter;
-    glyph.dataset.tone = mark.tone;
+    glyph.dataset["tone"] = mark.tone;
     kind.textContent = owner ? `${kindWord(entryKind)} in` : kindWord(entryKind);
     where.textContent = owner;
     where.hidden = !owner;
     // An Optional names itself, around the type whose card it shows (components/doc.tsx, TokenList).
-    name.textContent = link.dataset.cardTitle ?? label;
+    name.textContent = link.dataset["cardTitle"] ?? label;
     summary.textContent = text;
     summary.hidden = !text;
     link.setAttribute("aria-describedby", card.id);
@@ -203,37 +203,37 @@ export function hoverCards(load: () => Promise<Entry[]>, root: string, signal?: 
     if (!type || event.button !== 0) return;
     event.preventDefault();
     const go = (url: string) => (event.metaKey || event.ctrlKey ? window.open(url, "_blank", "noopener") : location.assign(url));
-    if (type.dataset.href) return go(type.dataset.href);
+    if (type.dataset["href"]) return go(type.dataset["href"]);
     void ensure().then(() => {
       if (signal?.aborted) return;
       const entry = entryFor(type);
       if (entry) go(new URL(entry[2], base).href);
     });
-  }, { signal });
+  }, signal ? { signal } : undefined);
   content.addEventListener("pointerover", event => {
     if ((event as PointerEvent).pointerType !== "mouse") return;
     const link = eligible(event.target);
     if (link) schedule(link);
-  }, { signal });
+  }, signal ? { signal } : undefined);
   content.addEventListener("pointerout", event => {
     const link = eligible(event.target);
     if (link && !link.contains(event.relatedTarget as Node | null)) leave();
-  }, { signal });
+  }, signal ? { signal } : undefined);
   content.addEventListener("focusin", event => {
     const link = eligible(event.target);
     if (link && link.matches(":focus-visible")) schedule(link);
-  }, { signal });
+  }, signal ? { signal } : undefined);
   content.addEventListener("focusout", event => {
     if (eligible(event.target)) leave();
-  }, { signal });
+  }, signal ? { signal } : undefined);
   // The pointer may cross into the card, to read or select its text; it closes when the pointer leaves it.
-  card.addEventListener("pointerenter", () => clearTimeout(hideTimer), { signal });
-  card.addEventListener("pointerleave", leave, { signal });
+  card.addEventListener("pointerenter", () => clearTimeout(hideTimer), signal ? { signal } : undefined);
+  card.addEventListener("pointerleave", leave, signal ? { signal } : undefined);
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && (current || pending)) hide();
-  }, { signal });
+  }, signal ? { signal } : undefined);
   // Without anchor positioning the card is placed once, so scrolling closes it.
-  if (!anchored) window.addEventListener("scroll", hide, { signal, passive: true });
+  if (!anchored) window.addEventListener("scroll", hide, { passive: true, ...(signal && { signal }) });
   // Following a link closes its card.
-  content.addEventListener("click", hide, { signal });
+  content.addEventListener("click", hide, signal ? { signal } : undefined);
 }

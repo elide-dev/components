@@ -8,16 +8,16 @@ import { CopyButton } from "./copy-button";
 
 export interface CodeSurfaceActionsProps {
   /** Language or shell badge. */
-  lang?: string;
+  lang?: string | undefined;
   /** Consumer controls, placed before the built-in ones. */
   children?: React.ReactNode;
   /** Show the wrap toggle in this state; omit to hide the toggle. */
-  wrapped?: boolean;
+  wrapped?: boolean | undefined;
   onWrapChange?: (wrapped: boolean) => void;
   /** Copied text; omit to hide the copy button. */
-  copyValue?: string;
+  copyValue?: string | undefined;
   /** Accessible name of the copy button (defaults to the localized "Copy"). */
-  copyLabel?: string;
+  copyLabel?: string | undefined;
 }
 
 /** Title-bar controls shared by code surfaces: badge, extras, wrap toggle, copy. */

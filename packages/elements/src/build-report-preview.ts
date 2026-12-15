@@ -4,7 +4,7 @@ import { html } from 'lit';
 import { DocletElement, register, url } from './doclet.js';
 
 export class BuildReportPreviewElement extends DocletElement {
-  static properties = {
+  static override properties = {
     title: { type: String },
     src: { type: String },
     previewLabel: { type: String, attribute: 'preview-label' },

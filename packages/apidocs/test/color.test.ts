@@ -70,8 +70,8 @@ describe("apidocs.css's neutral defaults", () => {
     });
     test(`${name}: contrast ratios of text on the page are unchanged`, () => {
       for (const fg of ["fg", "muted", "faint", "accent", "link", "deprecated", "nullable", "non-null"]) {
-        const before = contrast(parseHex(table[fg]!).rgb, parseHex(table.bg!).rgb);
-        const after = contrast(parseOklch(values[fg]!).rgb, parseOklch(values.bg!).rgb);
+        const before = contrast(parseHex(table[fg]!).rgb, parseHex(table["bg"]!).rgb);
+        const after = contrast(parseOklch(values[fg]!).rgb, parseOklch(values["bg"]!).rgb);
         expect(Math.abs(after - before)).toBeLessThan(0.01);
       }
     });

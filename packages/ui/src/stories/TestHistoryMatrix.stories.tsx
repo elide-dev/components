@@ -52,5 +52,5 @@ function largeSuite() {
 
 export const LargeSuite: Story = {
   loaders: [async () => ({ rows: largeSuite() })],
-  render: (args, { loaded }) => <TestHistoryMatrix {...args} cases={[...args.cases, ...loaded.rows]} />,
+  render: (args, { loaded }) => <TestHistoryMatrix {...args} cases={[...args.cases, ...loaded["rows"]]} />,
 };

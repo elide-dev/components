@@ -22,7 +22,7 @@ it("hydrates exact coverage in model order and preserves controlled selection", 
   expect(screen.getByRole("meter", { name: "resolve.ts" })).toBe(original);
   const rows = within(screen.getByRole("list")).getAllByRole("listitem");
   for (const [index, { path, measurement }] of model.rows.entries()) {
-    const row = within(rows[index]);
+    const row = within(rows[index]!);
     expect(row.getByRole("button", { name: path })).toBeVisible();
     if (measurement.kind !== "value") expect(row.queryByRole("meter")).toBeNull();
     else {
@@ -53,8 +53,8 @@ it("maps RTL keys to logical movement and selects the same observation as the mo
   container.innerHTML = renderToString(grid);
   render(grid, { container, hydrate: true });
   const cells = within(screen.getByRole("toolbar")).getAllByRole("button");
-  cells[0].style.direction = "rtl";
-  cells[0].focus();
+  cells[0]!.style.direction = "rtl";
+  cells[0]!.focus();
   await user.keyboard("{ArrowRight}");
   expect(cells[page.visible.findIndex(row => row.id === preview.focus)]).toHaveFocus();
   expect(select).not.toHaveBeenCalled();

@@ -96,7 +96,7 @@ export const IndependentReports: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const row = canvas.getAllByText("prefers local modules")[0].closest("button")!;
+    const row = canvas.getAllByText("prefers local modules")[0]!.closest("button")!;
     await userEvent.click(row);
     await expect(canvasElement.querySelector("#first-L31")).toBeVisible();
     await expect(canvas.getAllByRole("listitem")).toHaveLength(4);

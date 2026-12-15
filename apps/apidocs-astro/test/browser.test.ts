@@ -17,8 +17,8 @@ import { type Browser, type BrowserContextOptions, chromium, type Page } from "p
 
 const app = fileURLToPath(new URL("..", import.meta.url));
 const require = createRequire(import.meta.url);
-const PORT = Number(process.env.APIDOCS_ASTRO_PORT ?? 5191);
-let origin = process.env.APIDOCS_ASTRO_URL?.replace(/\/$/, "") ?? `http://127.0.0.1:${PORT}`;
+const PORT = Number(process.env["APIDOCS_ASTRO_PORT"] ?? 5191);
+let origin = process.env["APIDOCS_ASTRO_URL"]?.replace(/\/$/, "") ?? `http://127.0.0.1:${PORT}`;
 let server: ChildProcess | undefined;
 let browser: Browser;
 
@@ -26,7 +26,7 @@ const TYPE = "/java/2.0/com/example/geo/Circle";
 const OTHER = "/java/2.0/com/example/geo/Shapes";
 
 beforeAll(async () => {
-  if (!process.env.APIDOCS_ASTRO_URL) {
+  if (!process.env["APIDOCS_ASTRO_URL"]) {
     const build = spawnSync("bun", ["run", "build"], { cwd: app, encoding: "utf8" });
     if (build.status !== 0) throw new Error(build.stdout + build.stderr);
     server = spawn("bunx", ["astro", "preview", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: app, stdio: "ignore" });
@@ -302,9 +302,9 @@ describe("behaviors across navigations", () => {
     await afterLoad(page, () => page.evaluate(href => (document.querySelector(`a[href="${href}"]`) as HTMLAnchorElement).click(), OTHER));
     // Theme switch: one click is one step (a duplicate listener would skip a mode).
     await page.locator("[data-theme-switch]").click();
-    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
+    expect(await page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
     await page.locator("[data-theme-switch]").click();
-    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+    expect(await page.evaluate(() => document.documentElement.dataset["theme"])).toBe("dark");
     // Expand all: one click opens every member of the group.
     const toggle = page.locator("[data-expand-all]").first();
     await toggle.click();

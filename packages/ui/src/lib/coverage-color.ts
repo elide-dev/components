@@ -13,8 +13,8 @@ const stops = [
 
 export function coverageColor(fraction: number, stroke = false) {
   const index = stops.findIndex(([value]) => fraction <= value);
-  const [end, hue, light, dark] = stops[index];
-  const [start, h, l, d] = stops[Math.max(0, index - 1)];
+  const [end, hue, light, dark] = stops[index]!;
+  const [start, h, l, d] = stops[Math.max(0, index - 1)]!;
   const t = end === start ? 0 : (fraction - start) / (end - start);
   const angle = h + (hue - h) * t;
   const day = stroke ? 55 : l + (light - l) * t;

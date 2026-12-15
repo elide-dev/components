@@ -32,7 +32,7 @@ async function loadReleases(): Promise<SuiteRelease[]> {
 }
 
 function Review({ releases, real }: { releases: SuiteRelease[]; real?: boolean }) {
-  const [pair, setPair] = useState({ baseline: releases[0].id, candidate: releases[1].id });
+  const [pair, setPair] = useState({ baseline: releases[0]!.id, candidate: releases[1]!.id });
   const [open, setOpen] = useState<TestObservation | null>(null);
   const select: ReleaseComparisonProps["onOpen"] = (releaseId, resultId) => {
     const run = releases.find(item => item.id === releaseId)!;
@@ -69,7 +69,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Test262: Story = {
   loaders: [async () => ({ releases: await loadReleases() })],
-  render: (_, { loaded }) => <Review releases={loaded.releases} real />,
+  render: (_, { loaded }) => <Review releases={loaded["releases"]} real />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const group = (name: string) => canvas.getByRole("button", { name });

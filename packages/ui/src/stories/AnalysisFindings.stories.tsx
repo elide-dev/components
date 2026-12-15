@@ -19,7 +19,7 @@ function Review(props: AnalysisFindingsProps) {
           const row = props.findings?.find(item => item.id === id);
           if (!row) return;
           const baseline = row.status === "resolved";
-          const code = sources[row.path];
+          const code = sources[row.path]!;
           setInspection({
             path: row.path, lang: "ts", revision: baseline ? "4a0c5a1" : "8b1cc09",
             code: baseline ? code.replace("const config", "var config") : code,

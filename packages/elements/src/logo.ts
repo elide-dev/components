@@ -11,7 +11,7 @@ import {
 
 /** Portable brand mark. Import define/logo separately to register eld-logo. */
 export class ElideLogoElement extends LitElement {
-  static properties = {
+  static override properties = {
     form: { type: String },
     variant: { type: String },
     format: { type: String },
@@ -44,7 +44,7 @@ export class ElideLogoElement extends LitElement {
     this.assetBase = DEFAULT_ASSET_BASE;
   }
 
-  static styles = css`
+  static override styles = css`
     :host {
       display: inline-block;
       vertical-align: middle;
@@ -60,7 +60,7 @@ export class ElideLogoElement extends LitElement {
     .dark { display: var(--eld-brand-dark-display, none); }
   `;
 
-  protected render() {
+  protected override render() {
     const form = this.form === 'square' ? 'square' : 'full';
     const variant = resolveVariant(form, ['gradient', 'mono', 'blend'].includes(this.variant) ? this.variant : 'gradient');
     const format = ['svg', 'png', 'webp', 'avif'].includes(this.format) ? this.format : 'svg';

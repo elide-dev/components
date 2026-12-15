@@ -9,10 +9,10 @@ export interface TestAttempt {
   id: string;
   label: string;
   outcome: TestOutcome;
-  log?: string;
+  log?: string | undefined;
   logLink?: { href: string; label: string };
-  expected?: string;
-  actual?: string;
+  expected?: string | undefined;
+  actual?: string | undefined;
 }
 
 export interface TestObservation {
@@ -28,7 +28,7 @@ export interface TestObservation {
   retries?: readonly TestAttempt[];
   /** Link to the exact upstream path and revision. */
   sourceHref?: string;
-  source?: Omit<SourceInspection, "origin">;
+  source?: Omit<SourceInspection, "origin"> | undefined;
 }
 
 export interface FailureInspectorProps {
@@ -46,7 +46,7 @@ function Evidence({ observation, labels }: {
   const { runLabel, result, original, retries = [] } = observation;
   const [attemptId, setAttemptId] = useState(original.id);
   const attempts = [{ ...original, outcome: result.outcome }, ...retries];
-  const attempt = attempts.find(item => item.id === attemptId) ?? attempts[0];
+  const attempt = attempts.find(item => item.id === attemptId) ?? attempts[0]!;
   return (
     <div className={css.evidenceLayout}>
       <div className={css.evidenceLayoutFlexFlexWrap}>

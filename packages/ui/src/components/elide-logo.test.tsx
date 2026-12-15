@@ -56,7 +56,7 @@ describe("ElideLogo — variant", () => {
     const paths = container.querySelectorAll("path");
     expect(paths).toHaveLength(1);
     expect(paths[0]).toHaveAttribute("fill-rule", "evenodd");
-    expect(paths[0].getAttribute("fill")).toBe("currentColor");
+    expect(paths[0]!.getAttribute("fill")).toBe("currentColor");
   });
 
   it("keeps the opaque white ribbon on the square gradient, as the artwork specifies", () => {
@@ -191,9 +191,9 @@ describe("ElideLogo — raster light/dark", () => {
     const imgs = Array.from(container.querySelectorAll("img"));
     expect(imgs).toHaveLength(2);
     expect(imgs[0]).toHaveAttribute("src", "/brand/png/elide-full-mono-light.png");
-    expect(imgs[0].className).toContain(css.lightImage);
+    expect(imgs[0]!.className).toContain(css.lightImage);
     expect(imgs[1]).toHaveAttribute("src", "/brand/png/elide-full-mono-dark.png");
-    expect(imgs[1].className).toContain(css.darkImage);
+    expect(imgs[1]!.className).toContain(css.darkImage);
   });
 
   it("renders a light/dark pair for blend", () => {

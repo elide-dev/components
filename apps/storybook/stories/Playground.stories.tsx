@@ -12,7 +12,7 @@ type Story = StoryObj<typeof meta>;
 
 export const LiveEditor: Story = {
   render: function Workshop(_, { globals }) {
-    const theme = useResolvedTheme(globals.theme);
+    const theme = useResolvedTheme(globals["theme"]);
     const [open, setOpen] = useState(false);
     return (
       <main className="mx-auto grid max-w-4xl gap-4">

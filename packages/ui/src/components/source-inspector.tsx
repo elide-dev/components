@@ -12,7 +12,7 @@ export interface SourceMark extends LineRange {
   id: string;
   /** Localized description including relevant quantities and units. */
   label: string;
-  severity?: "warning" | "error";
+  severity?: "warning" | "error" | undefined;
 }
 
 export interface SourceInspection {
@@ -105,13 +105,13 @@ function Excerpt({ source, id, onSelect }: {
         {marks.length > 1 && (
           <div className={css.excerptLayoutMsAutoFlex}>
             <button type="button" className={control} disabled={index === 0}
-              onClick={() => onSelect(marks[index - 1].id)}>
+              onClick={() => onSelect(marks[index - 1]!.id)}>
               <ChevronLeft size={16} aria-hidden className={css.chevronLeft} />
               <span className={css.srOnly}>{m.pageFooterNav.previous}</span>
             </button>
             <span className={css.excerptLabel}>{index + 1} / {marks.length}</span>
             <button type="button" className={control} disabled={index === marks.length - 1}
-              onClick={() => onSelect(marks[index + 1].id)}>
+              onClick={() => onSelect(marks[index + 1]!.id)}>
               <ChevronRight size={16} aria-hidden className={css.chevronLeft} />
               <span className={css.srOnly}>{m.pageFooterNav.next}</span>
             </button>

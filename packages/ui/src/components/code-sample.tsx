@@ -12,9 +12,9 @@ export interface CodeSampleProps extends React.HTMLAttributes<HTMLDivElement> {
    *   stacked otherwise.
    * - `tabs`: one tab per child.
    */
-  layout?: "below" | "beside" | "tabs";
+  layout?: "below" | "beside" | "tabs" | undefined;
   /** Tab labels; default to each child's `filename`/`title`, else "Code", "Output", "Panel 3", …. */
-  labels?: string[];
+  labels?: string[] | undefined;
 }
 
 function childLabel(child: React.ReactElement, index: number, m: { code: string; output: string; panel: string }): string {

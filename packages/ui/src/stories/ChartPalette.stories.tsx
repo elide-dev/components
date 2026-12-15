@@ -33,13 +33,13 @@ function Palette({ accessible, grayscale }: { accessible?: boolean; grayscale?: 
       </div>
       <ChartFrame {...props} domain={[0, 30]} position="band">
         {({ x, y }) => props.data.categories.map((c, i) => {
-          const base = props.data.series[0].values[i]!;
-          const next = props.data.series[1].values[i]!;
+          const base = props.data.series[0]!.values[i]!;
+          const next = props.data.series[1]!.values[i]!;
           return <div key={c.id} className="absolute inset-y-0 w-12 -translate-x-1/2" style={{ left: x(i) + "%" }}>
             <span className="absolute left-1/2 border-s-2 border-muted-foreground"
               style={{ top: y(Math.max(base, next)) + "%", height: Math.abs(y(base) - y(next)) + "%" }} />
-            {[base, next].map((n, j) => <span key={props.data.series[j].id} className={"absolute left-1/2 size-3 -translate-x-1/2 -translate-y-1/2 border border-card " + chartSymbols[j]}
-              style={{ top: y(n) + "%", backgroundColor: chartColor(props.data.series[j].tone, j) }} />)}
+            {[base, next].map((n, j) => <span key={props.data.series[j]!.id} className={"absolute left-1/2 size-3 -translate-x-1/2 -translate-y-1/2 border border-card " + chartSymbols[j]}
+              style={{ top: y(n) + "%", backgroundColor: chartColor(props.data.series[j]!.tone, j) }} />)}
           </div>;
         })}
       </ChartFrame>

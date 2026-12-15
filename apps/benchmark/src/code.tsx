@@ -1,4 +1,3 @@
-import React from "react";
 import { hydrateRoot } from "react-dom/client";
 import type { HighlightedCode } from "@elide-dev/components/components/shiki";
 import { CodeApp } from "./CodeApp";

@@ -3,7 +3,7 @@ import { html } from 'lit';
 import { DocletElement, register, link } from './doclet.js';
 
 export class NativeImageMetadataElement extends DocletElement {
-  static properties = {
+  static override properties = {
     name: { type: String },
     artifact: { attribute: false },
     properties: { attribute: false },

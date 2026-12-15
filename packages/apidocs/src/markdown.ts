@@ -5,7 +5,7 @@
  */
 import { artifactLabel, ARTIFACTS_PAGE, BUILD_PAGES, buildPages, bytecodeLabel, classFiles } from "./build-data";
 import { annotationLabel, type Theme } from "./theme";
-import type { AdmonitionTone, Block, Inline, Member, Package, Param, Thrown, Token, Type } from "./model";
+import type { AdmonitionTone, Block, Inline, Member, Package, Param, Token, Type } from "./model";
 import { deprecatedGroups, guideEntries as guideEntriesForIndex, type IndexEntry, letterGroups, packageRows, typeRows } from "./index-data";
 import { DEPRECATED_PAGE, exampleMember, INDEX_ALL_PAGE, PACKAGES_PAGE, TYPES_PAGE } from "./site";
 import { fragment, type GuideEntry, guideCrumbs, guideNav, INDEX, isAbsolute, isThrowable, overviewGuide, packagePage, refLabel, relative, resolve, resolveRef, Site, tokenText, typePage } from "./site";
@@ -15,7 +15,7 @@ import { markdownDestination, safeUrl } from "./url";
 import { ADMONITION_LABEL, blockText, memberOrigins, inlineText, memberGroups, memberTitle, summaryText, typeGroups, typeKindWord } from "./structure";
 
 interface Md {
-  theme?: Theme;
+  theme?: Theme | undefined;
   site: Site;
   page: string;
   language: string;
@@ -189,11 +189,6 @@ function oneLine(md: Md, doc: Block[] | undefined): string {
   return text ? text.replace(/\n\n/g, " ") : "No description.";
 }
 
-function throwsList(md: Md, list: Thrown[] | undefined): string {
-  if (!list?.length) return "";
-  return `**${withSym(md.symbols, "throws", "Throws")}**\n\n` + list.map(t => `- ${tokens(md, t.type)}${t.declared ? "" : " (unchecked)"}: ${oneLine(md, t.doc)}`).join("\n");
-}
-
 function notes(md: Md, list: import("./model").Note[] | undefined): string {
   return sortedNotes(list).map(note => {
     const body = blocks(md, note.body, 4).split("\n").map(l => `> ${l}`).join("\n");
@@ -321,7 +316,7 @@ export function typeMarkdown(site: Site, type: Type, symbols: SymbolMode = "utf"
   if (type.permits?.length) parts.push(`Permitted subtypes: ${type.permits.map(r => link(md, r)).join(", ")}`);
   parts.push(deprecation(md, type.deprecated), blocks(md, type.doc?.body, 2));
   parts.push(paramList(md, "Record components", type.components));
-  parts.push(paramList(md, "Type parameters", type.typeParams?.filter(p => p.doc?.length).map(p => ({ name: `<${p.name}>`, type: [], doc: p.doc }))));
+  parts.push(paramList(md, "Type parameters", type.typeParams?.filter(p => p.doc?.length).map(p => ({ name: `<${p.name}>`, type: [], doc: p.doc! }))));
   parts.push(notes(md, type.doc?.notes), see(md, type.doc?.see));
   if (entry.nested.length) {
     parts.push("## Nested types\n\n" + entry.nested.map(t =>
@@ -580,11 +575,11 @@ export function deprecatedIndexMarkdown(site: Site, symbols: SymbolMode = "utf")
 /** What a Markdown twin's frontmatter says about its page. */
 export interface TwinMeta {
   title: string;
-  description?: string;
+  description?: string | undefined;
   /** module, package, a type's kind word (class, interface, ...), guide, index or notfound. */
   kind: string;
   /** The declaration's or guide's stable id. */
-  id?: string;
+  id?: string | undefined;
 }
 
 /**

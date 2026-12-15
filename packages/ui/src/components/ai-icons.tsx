@@ -27,15 +27,15 @@ function Mark({ path, title, ...props }: AssistantIconProps & { path: string }) 
 
 /** Claude's mark (Anthropic). Uses `currentColor`. */
 export function ClaudeIcon(props: AssistantIconProps) {
-  return <Mark path={CLAUDE} {...props} />;
+  return <Mark {...props} path={CLAUDE} />;
 }
 
 /** OpenAI's mark (ChatGPT). Uses `currentColor`. */
 export function OpenAIIcon(props: AssistantIconProps) {
-  return <Mark path={OPENAI} {...props} />;
+  return <Mark {...props} path={OPENAI} />;
 }
 
 /** The Markdown Mark, for "Copy as Markdown". Uses `currentColor`. */
 export function MarkdownIcon(props: AssistantIconProps) {
-  return <Mark path={MARKDOWN} {...props} />;
+  return <Mark {...props} path={MARKDOWN} />;
 }

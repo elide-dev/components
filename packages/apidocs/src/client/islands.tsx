@@ -20,7 +20,7 @@ function speculation() {
 }
 
 function start() {
-  document.documentElement.dataset.js = "";
+  document.documentElement.dataset["js"] = "";
   speculation();
   pageBehaviors();
   searchBox();

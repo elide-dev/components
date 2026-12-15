@@ -91,7 +91,7 @@ describe("Terminal — rows, wrapping, links and chrome", () => {
     render(<Terminal code={"$ elide install \\\n  --frozen\nok\n$ elide run app.ts"} />);
     const buttons = screen.getAllByRole("button", { name: "Copy command" });
     expect(buttons).toHaveLength(2);
-    await user.click(buttons[0]);
+    await user.click(buttons[0]!);
     expect(await navigator.clipboard.readText()).toBe("elide install \\\n  --frozen");
   });
 
@@ -107,7 +107,7 @@ describe("Terminal — rows, wrapping, links and chrome", () => {
       />,
     );
     const rows = [...container.querySelectorAll<HTMLElement>('.eld-line[data-kind="command"]')];
-    expect(rows.map((row) => [row.dataset.exit, row.dataset.sr])).toEqual([["ok", "Exit code 0"], ["fail", "Exit code 1"]]);
+    expect(rows.map((row) => [row.dataset["exit"], row.dataset["sr"]])).toEqual([["ok", "Exit code 0"], ["fail", "Exit code 1"]]);
     expect(screen.getAllByRole("link", { name: "elide" })[0]).toHaveAttribute("href", "/cli/elide");
     expect(screen.getByRole("link", { name: "http://localhost:3000" })).toHaveAttribute("href", "http://localhost:3000");
   });
@@ -121,7 +121,7 @@ describe("Terminal — rows, wrapping, links and chrome", () => {
 
 describe("Terminal — recordings", () => {
   function viewport() {
-    const observers: { callback: IntersectionObserverCallback; options?: IntersectionObserverInit; disconnect: () => void }[] = [];
+    const observers: { callback: IntersectionObserverCallback; options?: IntersectionObserverInit | undefined; disconnect: () => void }[] = [];
     vi.stubGlobal("IntersectionObserver", class {
       disconnect = vi.fn();
       constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
@@ -272,7 +272,7 @@ describe("Terminal — recordings", () => {
     const [previous, next] = screen.getAllByRole("button", { name: "Jump to run" });
     expect(previous).toHaveClass(css.invisible);
     expect(next).not.toHaveClass(css.invisible);
-    await user.click(next);
+    await user.click(next!);
     expect(screen.getByRole("slider")).toHaveValue("0.2");
   });
 

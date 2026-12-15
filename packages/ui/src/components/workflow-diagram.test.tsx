@@ -58,11 +58,11 @@ it("reconciles event counts, preserves orphan events and exposes only recorded f
 it("never turns a dependency into a blocker, even with missing nodes and vertical edges", () => {
   const { rerender, container } = render(<WorkflowDiagram {...workflow} nodes={[]} />);
   expect(screen.getByText("No steps")).toBeVisible();
-  const nodes = [workflow.nodes[0], { ...workflow.nodes[1], column: 0 }];
+  const nodes = [workflow.nodes[0]!, { ...workflow.nodes[1]!, column: 0 }];
   rerender(<WorkflowDiagram {...workflow} nodes={nodes} />);
   expect(screen.getByText("Blocking path")).toBeDisabled();
   expect(container.querySelectorAll("path[marker-end]")).toHaveLength(1);
   expect(screen.getByText("b → join")).toBeVisible();
-  rerender(<WorkflowDiagram {...workflow} nodes={[workflow.nodes[4]]} />);
+  rerender(<WorkflowDiagram {...workflow} nodes={[workflow.nodes[4]!]} />);
   expect(screen.getByText("Blocked by · join")).toBeVisible();
 });

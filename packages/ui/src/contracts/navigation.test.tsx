@@ -19,7 +19,7 @@ it("retains ordered routes, optional destinations and the host router", () => {
   const tabs = roundTrip("SectionTabs", {
     items: links, version: { label: "1.7", status: "beta" }, onSelect: bindings.route,
   }, bindings);
-  tabs.onSelect?.(tabs.items[0].href);
+  tabs.onSelect?.(tabs.items[0]!.href);
   expect(bindings.route).toHaveBeenCalledWith("/guide");
 });
 
@@ -37,7 +37,7 @@ it("restores shared sidebar items, nested slots and the controlled mobile drawer
   const sidebar = roundTrip("Sidebar", {
     sections, activeSectionId: "runtime", onSectionChange: bindings.section, groups: [group],
   }, bindings);
-  expect(sidebar.groups[0].items[0].onSelect).toBe(bindings.route);
+  expect(sidebar.groups[0]!.items[0]!.onSelect).toBe(bindings.route);
   const mobile = roundTrip("MobileNav", {
     groups: [{ label: "API", items: [{ label: "Types", href: "/types", active: false }] }],
     section, logo: "Elide", children: bindings.content, onSearch: bindings.search,

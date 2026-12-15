@@ -13,5 +13,5 @@ self.onmessage = ({ data: chart }: MessageEvent<ChartPropsJson>) => {
     }
     return { value };
   });
-  self.postMessage({ label: chart.label, variant: 'SPARKLINE_VARIANT_BAR', values } satisfies SparklinePropsJson);
+  self.postMessage({ ...(chart.label !== undefined && { label: chart.label }), variant: 'SPARKLINE_VARIANT_BAR', values } satisfies SparklinePropsJson);
 };

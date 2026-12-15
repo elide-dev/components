@@ -28,12 +28,12 @@ export interface PlaybackClock {
 
 export interface PlaybackOptions {
   duration: number;
-  cues?: readonly number[];
-  speed?: number;
-  loop?: boolean;
+  cues?: readonly number[] | undefined;
+  speed?: number | undefined;
+  loop?: boolean | undefined;
   /** Starting position; defaults to 0. */
-  time?: number;
-  clock?: PlaybackClock;
+  time?: number | undefined;
+  clock?: PlaybackClock | undefined;
 }
 
 export interface Playback {
@@ -65,7 +65,7 @@ export function cueIndexAt(cues: readonly number[], time: number): number {
   let high = cues.length;
   while (low < high) {
     const mid = Math.floor((low + high) / 2);
-    if (cues[mid] <= time + EPSILON) low = mid + 1;
+    if (cues[mid]! <= time + EPSILON) low = mid + 1;
     else high = mid;
   }
   return low - 1;
@@ -201,14 +201,14 @@ export function createPlayback(options: PlaybackOptions): Playback {
         if (target >= cues.length) return;
       } else {
         // From between cues, "previous" means the start of the current cue.
-        const onCue = current >= 0 && Math.abs(cues[current] - state.time) <= EPSILON;
+        const onCue = current >= 0 && Math.abs(cues[current]! - state.time) <= EPSILON;
         target = onCue ? current - 1 : current;
         if (target < 0) {
           playback.seek(0);
           return;
         }
       }
-      playback.seek(cues[target]);
+      playback.seek(cues[target]!);
     },
     setSpeed(speed) {
       if (!(speed > 0) || speed === state.speed) return;

@@ -6,7 +6,7 @@ export class TerminalElement extends CodeBlockElement {
     super();
     this.label = 'Terminal';
   }
-  protected willUpdate(changes: Map<PropertyKey, unknown>) {
+  protected override willUpdate(changes: Map<PropertyKey, unknown>) {
     if (changes.has('source')) this.lines = this.source === undefined ? undefined : renderAnsi(this.source);
   }
 }

@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.strict.json",
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "NodeNext",
+    "jsx": "react-jsx",
+    "noEmit": true
+  },
+  "include": ["test/contracts.mts"]
+}

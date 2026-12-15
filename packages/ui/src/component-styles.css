@@ -3689,18 +3689,6 @@
     border-radius: 0;
   }
 
-  @supports (backdrop-filter: var(--tw)) {
-    .e_RW8voM {
-      --tw-backdrop-blur: blur(2px);
-      backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
-    }
-
-    .e_DOFmFn, .e_SkQYUk {
-      --tw-backdrop-blur: blur(var(--blur-xs, 4px));
-      backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
-    }
-  }
-
   @supports (background-clip: border-area) {
     .e_a8PbIs, .e_SaLuWI {
       background-clip: padding-box,border-area;

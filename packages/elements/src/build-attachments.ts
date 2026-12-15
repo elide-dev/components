@@ -4,7 +4,7 @@ import { html } from 'lit';
 import { DocletElement, register, url } from './doclet.js';
 
 export class BuildAttachmentsElement extends DocletElement {
-  static properties = {
+  static override properties = {
     attachments: { attribute: false },
   };
   declare attachments: BuildAttachmentsProps['attachments'];

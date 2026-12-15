@@ -38,11 +38,11 @@ it("steps forward to a deletion and stops at the last change", async () => {
   const onSelect = vi.fn();
   render(<PatchViewer {...patch} onSelect={onSelect} />);
   const next = screen.getByRole("button", { name: "Next" });
-  await user.click(next);
+  await user.click(next!);
   expect(screen.getByRole("button", { name: /Base L41/ })).toHaveFocus();
   expect(screen.getByRole("link")).toHaveAttribute("href", "./examples/review.html#base-81-L41");
   expect(next).toBeDisabled();
-  await user.click(next);
+  await user.click(next!);
   expect(onSelect).toHaveBeenCalledExactlyOnceWith({
     repository: proposal.candidate.repository, revision: proposal.base, path: "runtime/loader.ts", start: 41, end: 41,
   });
@@ -51,8 +51,8 @@ it("steps forward to a deletion and stops at the last change", async () => {
 it("shows context once in unified mode and moves focus up without selecting", async () => {
   const user = userEvent.setup();
   const onSelect = vi.fn();
-  const file = patch.files[0];
-  const hunk = file.hunks[0];
+  const file = patch.files[0]!;
+  const hunk = file.hunks[0]!;
   const rows = [...hunk.rows, { context: true, base: { start: 20, end: 20, text: "base-only context" } }];
   render(<PatchViewer {...patch} files={[{ ...file, hunks: [{ ...hunk, rows }] }]} onSelect={onSelect} />);
   await user.click(screen.getByText("Context"));

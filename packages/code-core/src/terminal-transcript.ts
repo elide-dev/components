@@ -43,7 +43,7 @@ function isAnnotationSlot(previous: TerminalLine | undefined): boolean {
 
 export function parseTranscript(
   code: string,
-  options: { mode?: TranscriptMode; prompts?: readonly string[] } = {},
+  options: { mode?: TranscriptMode; prompts?: readonly string[] | undefined } = {},
 ): TerminalLine[] {
   const prompts = options.prompts?.length ? options.prompts : DEFAULT_PROMPTS;
   const promptPattern = new RegExp(`^(?:${prompts.map(escapeRegExp).join("|")})(?: |$)`);

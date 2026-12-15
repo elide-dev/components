@@ -103,7 +103,7 @@ export const Excerpt: Story = {
     <div style={{ maxWidth: 640 }}>
       <CodeBlock
         {...args}
-        lines={args.lines ?? (args.code === excerpt && args.lang === "ts" && !args.editable ? loaded.excerptLines : undefined)}
+        lines={args.lines ?? (args.code === excerpt && args.lang === "ts" && !args.editable ? loaded["excerptLines"] : undefined)}
       />
     </div>
   ),

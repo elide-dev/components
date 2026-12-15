@@ -16,7 +16,7 @@ interface Context {
 export function installDocsTools(load: () => Promise<Entry[]>, root: string, signal?: AbortSignal) {
   const context = (document as Document & { modelContext?: Context }).modelContext;
   if (!context?.registerTool || signal?.aborted ||
-      !document.querySelector('meta[name="apidocs:webmcp"][content="enabled"]')) return;
+      !document.querySelector('meta[name="apidocs:webmcp"][content="enabled"]')) return undefined;
 
   const lifetime = new AbortController();
   const stop = () => lifetime.abort();
@@ -61,5 +61,6 @@ export function installDocsTools(load: () => Promise<Entry[]>, root: string, sig
   } catch {
     // Roll back a partial registration (e.g. a host already owns a tool).
     stop();
+    return undefined;
   }
 }

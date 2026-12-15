@@ -9,7 +9,7 @@ export interface CodeGroupProps {
    * Groups sharing a key stay in sync across the page (picking `pnpm` in one
    * install snippet picks it everywhere) and remember the choice.
    */
-  syncKey?: string;
+  syncKey?: string | undefined;
   /** Tab labels; default to each child's `filename`, `title` or `lang`. */
   labels?: string[];
   /** Initially selected label (default: the first). */

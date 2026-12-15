@@ -33,6 +33,7 @@ function change(before?: InspectedField, after?: InspectedField) {
   if (!after) return "removed";
   if (before.type !== after.type || before.name !== after.name || before.reference !== after.reference ||
     before.defaultJson !== after.defaultJson || JSON.stringify(before.choices) !== JSON.stringify(after.choices)) return "changed";
+  return undefined;
 }
 
 function preview(fields: readonly InspectedField[], invalid: string) {
@@ -58,7 +59,7 @@ export function SchemaFieldInspector({ before, after, labels, className }: Schem
   const numbers = [...new Set([...(left?.fields ?? []), ...(right?.fields ?? [])].map(field => field.number))].sort((a, b) => a - b);
   const number = selection?.number ?? numbers[0];
   const fields = [left, right].map(message => new Map(message?.fields.map(field => [field.number, field])));
-  const selected = fields.map(side => side.get(number));
+  const selected = fields.map(side => number === undefined ? undefined : side.get(number));
   return (
     <div className={cn(css.layout, className)}>
       <label className={css.label}>{labels.message}
@@ -69,10 +70,10 @@ export function SchemaFieldInspector({ before, after, labels, className }: Schem
       </label>
       <div className={css.layoutMaxH60DivideY}>
         {numbers.map(n => {
-          const old = fields[0].get(n);
-          const next = fields[1].get(n);
+          const old = fields[0]!.get(n);
+          const next = fields[1]!.get(n);
           const delta = change(old, next);
-          return <button key={n} type="button" aria-pressed={number === n} onClick={() => setSelection({ id, number: n })}
+          return <button key={n} type="button" aria-pressed={number === n} onClick={() => id !== undefined && setSelection({ id, number: n })}
             className={css.action}>
             <span className={css.textMutedForeground}>#{n}</span>
             <code className={css.code}>{(next ?? old)?.name}</code>

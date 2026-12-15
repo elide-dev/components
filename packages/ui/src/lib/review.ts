@@ -29,7 +29,7 @@ export interface ReviewObservation extends CaseInputs {
   proposalId: string;
   suiteRevision: string;
   /** Host-confirmed artifact provenance. Omit when unknown. */
-  builtFrom?: string;
+  builtFrom?: string | undefined;
   outcome: string;
 }
 

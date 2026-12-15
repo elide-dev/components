@@ -41,7 +41,7 @@ it("retains named playback controls and reproduces the original recording frame"
     label: "Install", cast, playLabel: "Start", pauseLabel: "Hold", restartLabel: "Replay",
   });
   const renderer = new CastRenderer(playback.cast!);
-  expect(lineText(renderer.screen(0).lines[0]).trim()).toBe("");
-  expect(lineText(renderer.screen(0.5).lines[0]).trim()).toBe("ready");
+  expect(lineText(renderer.screen(0).lines[0]!).trim()).toBe("");
+  expect(lineText(renderer.screen(0.5).lines[0]!).trim()).toBe("ready");
   expect(() => fromComponentJson("eld-playback", { cast: { version: 4 } })).toThrow("eld-playback.cast.version");
 });

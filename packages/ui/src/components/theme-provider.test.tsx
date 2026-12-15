@@ -65,7 +65,7 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", new MemoryStorage());
   vi.stubGlobal("matchMedia", undefined);
   document.documentElement.className = "";
-  delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset["theme"];
 });
 
 afterEach(() => {
@@ -90,7 +90,7 @@ describe("ThemeProvider", () => {
     );
     expect(screen.getByTestId("theme")).toHaveTextContent("dark");
     expect(document.documentElement).toHaveClass("dark");
-    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset["theme"]).toBe("dark");
   });
 
   it("reads the persisted value from localStorage under the default key", () => {
@@ -102,7 +102,7 @@ describe("ThemeProvider", () => {
     );
     expect(screen.getByTestId("theme")).toHaveTextContent("light");
     expect(document.documentElement).not.toHaveClass("dark");
-    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.dataset["theme"]).toBe("light");
   });
 
   it("uses a custom storage key", () => {
@@ -159,7 +159,7 @@ describe("ThemeProvider", () => {
 
     expect(screen.getByTestId("theme")).toHaveTextContent("light");
     expect(document.documentElement).not.toHaveClass("dark");
-    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.dataset["theme"]).toBe("light");
     expect(window.localStorage.getItem("eld-theme")).toBe("light");
   });
 

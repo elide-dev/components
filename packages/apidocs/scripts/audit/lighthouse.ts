@@ -35,7 +35,7 @@ export interface Lighthouse {
 }
 
 export function chromiumPath(): string {
-  const path = process.env.CHROME_PATH ?? chromium.executablePath();
+  const path = process.env["CHROME_PATH"] ?? chromium.executablePath();
   if (!existsSync(path)) {
     throw new Error(`No Chromium at ${path}. Set PLAYWRIGHT_BROWSERS_PATH to a Playwright ${chromiumVersionHint()} browser directory, run \`bunx playwright install chromium\`, or set CHROME_PATH.`);
   }
@@ -137,9 +137,9 @@ function items(details: { type: string; items?: unknown[] } | undefined): string
   if (!details?.items?.length) return undefined;
   return details.items.slice(0, 5).map(item => {
     const i = item as Record<string, unknown>;
-    const node = i.node as { snippet?: string; selector?: string; nodeLabel?: string } | undefined;
+    const node = i["node"] as { snippet?: string; selector?: string; nodeLabel?: string } | undefined;
     if (node) return `${node.selector ?? ""} ${node.snippet ?? node.nodeLabel ?? ""}`.trim().slice(0, 160);
-    const parts = [i.url, i.source, i.label, i.wastedBytes !== undefined ? `wasted ${round(Number(i.wastedBytes))} B` : undefined, i.cacheLifetimeMs !== undefined ? `ttl ${i.cacheLifetimeMs} ms` : undefined]
+    const parts = [i["url"], i["source"], i["label"], i["wastedBytes"] !== undefined ? `wasted ${round(Number(i["wastedBytes"]))} B` : undefined, i["cacheLifetimeMs"] !== undefined ? `ttl ${i["cacheLifetimeMs"]} ms` : undefined]
       .filter(x => x !== undefined && x !== "" && typeof x !== "object");
     return parts.length ? parts.join(" ").slice(0, 160) : JSON.stringify(i).slice(0, 160);
   });

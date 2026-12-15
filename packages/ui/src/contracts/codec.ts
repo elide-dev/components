@@ -48,9 +48,9 @@ function binding(input: unknown, path: string, encode: boolean, bindings: HostBi
 }
 
 function variant(schema: DescMessage, input: unknown, path: string, encode: boolean, bindings: HostBindings) {
-  const group = schema.oneofs[0].localName;
+  const group = schema.oneofs[0]!.localName;
   const selected = encode ? undefined : record(record(input, path)[group], path);
-  let key = selected?.case;
+  let key = selected?.["case"];
   if (encode && input !== null) {
     if (schema.name === "ScrollThreshold" || schema.name === "CollisionPadding") {
       key = typeof input === "number" ? "pixels" : "edges";
@@ -68,7 +68,7 @@ function variant(schema: DescMessage, input: unknown, path: string, encode: bool
   if (key === undefined && (schema.name === "Slot" || schema.name === "ControlValue")) return encode ? {} : null;
   const field = schema.fields.find(f => f.localName === key);
   if (!field) fail(path, "invalid " + schema.name);
-  const item = encode ? input : selected?.value;
+  const item = encode ? input : selected?.["value"];
   const value = key === "binding" ? binding(item, path, encode, bindings)
     : convertItem(field, item, path, encode, bindings);
   return encode ? { [group]: { case: key, value } } : value;
@@ -101,7 +101,7 @@ export function convert(schema: DescMessage, input: unknown, path: string, encod
   switch (schema.name) {
     case "HostBinding":
     case "HostReference": {
-      const key = encode ? input : record(input, path).name;
+      const key = encode ? input : record(input, path)["name"];
       const value = binding(key, path, encode, bindings, schema.name === "HostBinding");
       return encode ? { name: value } : value;
     }
@@ -129,8 +129,8 @@ export function convert(schema: DescMessage, input: unknown, path: string, encod
   if (schema.oneofs.length) {
     return convertCode(schema, input, path, encode, (field, value, at) => convertItem(field, value, at, encode, bindings));
   }
-  if (schema.fields.length === 1 && schema.fields[0].name === "items" && /(?:List|Map)$/.test(schema.name)) {
-    const items = convertField(schema.fields[0], encode ? input : record(input, path).items, path, encode, bindings);
+  if (schema.fields.length === 1 && schema.fields[0]!.name === "items" && /(?:List|Map)$/.test(schema.name)) {
+    const items = convertField(schema.fields[0]!, encode ? input : record(input, path)["items"], path, encode, bindings);
     return encode ? { items } : items;
   }
 
@@ -161,14 +161,14 @@ export function convert(schema: DescMessage, input: unknown, path: string, encod
   }
   if (schema.name === "CollisionAvoidance") {
     const options = encode ? source : result;
-    if (options.side === "shift" && options.align === "flip") fail(path + ".align", "cannot flip when shifting sides");
+    if (options["side"] === "shift" && options["align"] === "flip") fail(path + ".align", "cannot flip when shifting sides");
   }
-  if (schema.name === "Cast" && ![1, 2, 3].includes(Number(result.version))) {
+  if (schema.name === "Cast" && ![1, 2, 3].includes(Number(result["version"]))) {
     fail(path + ".version", "unsupported asciicast version");
   }
-  if (schema.name === "CardGridProps" && result.columns !== undefined && ![1, 2, 3].includes(Number(result.columns))) {
+  if (schema.name === "CardGridProps" && result["columns"] !== undefined && ![1, 2, 3].includes(Number(result["columns"]))) {
     fail(path + ".columns", "expected one, two or three columns");
   }
-  if (!encode && schema.name === "BenchmarkInterval") return [result.low, result.high];
+  if (!encode && schema.name === "BenchmarkInterval") return [result["low"], result["high"]];
   return result;
 }

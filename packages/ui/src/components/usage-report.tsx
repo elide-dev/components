@@ -59,11 +59,11 @@ function dailyUsage(data: ChartData, periods: readonly UsagePeriod[], range: str
         return measured(n) && n >= 0 ? n : null;
       });
       const total = daily.reduce<number>((sum, n) => sum + (n ?? NaN), daily.length ? 0 : NaN);
-      return { id, label: column === undefined ? dates.format(at) : categories[column].label,
+      return { id, label: column === undefined ? dates.format(at) : categories[column]!.label,
         at, value: measured(total) ? total : null, period, daily };
     });
   });
-  const readings = series.map((row, i) => ({ ...row, values: days.map(day => day.daily[i]) }));
+  const readings = series.map((row, i) => ({ ...row, values: days.map(day => day.daily[i]!) }));
   const totals = new Map<UsagePeriod, number>();
   for (const day of days) totals.set(day.period, (totals.get(day.period) ?? 0) + (day.value ?? NaN));
   return { days, selectedPeriod, chart: { unit: data.unit, categories: days, series: readings }, totals };
@@ -146,7 +146,7 @@ export function UsageReport({ label, data, periods, labels, className }: UsageRe
           <PieChart className={css.pieChart} label={labels.breakdown + " · " + active.label} labels={labels.shares} variant="donut" unit={unit}
             slices={series.map((row, i) => ({
               id: row.id, label: row.label, tone: row.tone ?? seriesTone(i),
-              value: active.daily[i],
+              value: active.daily[i]!,
             }))} />
         </div>
       </div>

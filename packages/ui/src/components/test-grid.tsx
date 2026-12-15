@@ -75,7 +75,7 @@ export function TestGrid({ results, label, selectedId, initialFilter, onSelect, 
       {hiddenIndex >= 0 && (
         <button type="button" className={cn(control, css.action)}
           onClick={() => dispatch({ kind: "reveal" })}>
-          {m.reveal} · <bdi>{[results[hiddenIndex].label, results[hiddenIndex].detail].filter(Boolean).join(" · ")}</bdi>
+          {m.reveal} · <bdi>{[results[hiddenIndex]!.label, results[hiddenIndex]!.detail].filter(Boolean).join(" · ")}</bdi>
         </button>
       )}
       {last > 0 && (
@@ -91,7 +91,7 @@ export function TestGrid({ results, label, selectedId, initialFilter, onSelect, 
         <div role="toolbar" aria-label={label} className={css.layoutFlexFlexWrap3}>
           {visible.map(({ id, label, outcome, detail }) => (
             <button type="button" key={id} aria-label={[label, detail, m[outcome]].filter(Boolean).join(" · ")} title={[label, detail, m[outcome]].filter(Boolean).join(" · ")}
-              aria-pressed={id === selected} tabIndex={id === active.id ? 0 : -1}
+              aria-pressed={id === selected} tabIndex={id === active?.id ? 0 : -1}
               className={cn(css.actionSize6CursorPointer, marks[outcome][1])}
               onClick={() => dispatch({ kind: "select", id })}
               onKeyDown={event => {

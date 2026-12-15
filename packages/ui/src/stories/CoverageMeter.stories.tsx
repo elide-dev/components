@@ -13,7 +13,7 @@ const files = compilerFiles.map(({ path, ...counts }) => ({ label: path, ...coun
 const meta = {
   title: "Software Engineering/Coverage/Line report",
   component: CoverageMeter,
-  args: files[1],
+  args: files[1]!,
 } satisfies Meta<typeof CoverageMeter>;
 export default meta;
 type Story = StoryObj<typeof meta>;

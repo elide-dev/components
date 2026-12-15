@@ -13,7 +13,7 @@ export function throughTime(records: readonly { atMs: number }[], seconds: numbe
   let high = records.length;
   while (low < high) {
     const mid = Math.floor((low + high) / 2);
-    if (records[mid].atMs / 1000 <= seconds) low = mid + 1;
+    if (records[mid]!.atMs / 1000 <= seconds) low = mid + 1;
     else high = mid;
   }
   return low;
@@ -34,7 +34,7 @@ export function createJournalReader<R extends JournalRecord, S>(
   const checkpoints = [initial];
   let state = initial;
   for (const [index, record] of records.entries()) {
-    if (!record.sessionId || record.sessionId !== records[0].sessionId || record.position !== index + 1
+    if (!record.sessionId || record.sessionId !== records[0]!.sessionId || record.position !== index + 1
       || !Number.isFinite(record.atMs) || record.atMs < (records[index - 1]?.atMs ?? 0)) {
       throw new RangeError(`Invalid journal record at position ${index + 1}`);
     }
@@ -47,8 +47,8 @@ export function createJournalReader<R extends JournalRecord, S>(
       throw new RangeError("Position outside recording");
     }
     const checkpoint = Math.floor(position / interval);
-    let facts = checkpoints[checkpoint];
-    for (let i = checkpoint * interval; i < position; i++) facts = reduce(facts, records[i]);
+    let facts: S = checkpoints[checkpoint]!;
+    for (let i = checkpoint * interval; i < position; i++) facts = reduce(facts, records[i]!);
     return facts;
   }
 

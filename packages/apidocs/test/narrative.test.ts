@@ -12,7 +12,6 @@ import { validate } from "./validate";
 
 const fixture: Model = JSON.parse(readFileSync(new URL("fixtures/fixture-java.api.json", import.meta.url), "utf8"));
 const allowed = (model: Model) => [...(model.externals ?? []).map(e => e.url.split("{")[0]!), "https://example.com/", "https://en.wikipedia.org/", "https://kotlinlang.org/", "https://elide.dev", "https://elide.help", "https://jspecify.dev/"];
-const p = (text: string) => ({ kind: "paragraph" as const, children: [{ kind: "text" as const, text }] });
 const h = (level: number, text: string, anchor?: string) => ({ kind: "heading" as const, level, children: [{ kind: "text" as const, text }], ...(anchor ? { anchor } : {}) });
 const g = (slug: string, extra: Partial<Guide> = {}): Guide => ({ id: `guide:${slug}`, slug, title: slug, ...extra });
 const withGuides = (guides: Guide[], doc?: Model["module"]["doc"]): Model => ({ schema: "apidocs/1", module: { name: "m", guides, ...(doc ? { doc } : {}) } });
@@ -77,7 +76,7 @@ describe("anchors", () => {
 describe("outputs", () => {
   const out = render(samples.java, { baseUrl: "https://docs.example.com/" });
   test("both samples pass the output checker", () => {
-    for (const [name, model] of Object.entries(samples)) expect(checkSite(render(model, { extends: "elide" }), { allowed: allowed(model) })).toEqual([]);
+    for (const [_name, model] of Object.entries(samples)) expect(checkSite(render(model, { extends: "elide" }), { allowed: allowed(model) })).toEqual([]);
   });
   test("llms.txt lists guides before the reference pages; llms-full.txt puts them after the overview", () => {
     const llms = out["llms.txt"] as string;

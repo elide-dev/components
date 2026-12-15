@@ -12,7 +12,7 @@ import { CopyButton, type CopyButtonProps } from "./copy-button";
 export interface CopyCommandProps extends React.HTMLAttributes<HTMLDivElement> {
   command: string;
   /** Prompt glyph shown before the command. */
-  prompt?: string;
+  prompt?: string | undefined;
   /** Visible label next to the copy icon; icon-only (matching the mockup) when omitted. */
   label?: string;
   onCopyAction?: CopyButtonProps["onCopyAction"];

@@ -94,10 +94,10 @@ export const ReleaseTimeline: Story = {
               <span className="rounded bg-muted px-2 py-1">{release.label}</span>
               <time dateTime={release.date.dateTime} className="text-muted-foreground">{release.date.label}</time>
             </div>
-            <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight">{notes[i].title}</h2>
-            <p className="mt-2 leading-7">{notes[i].summary}</p>
+            <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight">{notes[i]!.title}</h2>
+            <p className="mt-2 leading-7">{notes[i]!.summary}</p>
             <ul className="mt-4 list-disc space-y-1 ps-5 text-sm leading-6 text-muted-foreground">
-              {notes[i].changes.map(change => <li key={change}>{change}</li>)}
+              {notes[i]!.changes.map(change => <li key={change}>{change}</li>)}
             </ul>
           </section>
         ))}

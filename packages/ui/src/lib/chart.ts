@@ -30,7 +30,7 @@ export interface ChartProps {
   /** Supply both props to synchronize a selection with another view. */
   selectedId?: string;
   onSelect?: (id: string) => void;
-  reference?: number;
+  reference?: number | undefined;
   className?: string;
 }
 

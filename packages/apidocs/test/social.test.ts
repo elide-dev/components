@@ -43,7 +43,7 @@ describe("link-preview cards", () => {
     expect(type.card).toContain("Class");
     // The Elide preset draws its cards on the dark scheme: its accent is the panel, its dark page the ground.
     const elide = resolveTheme({ extends: "elide" });
-    expect(type.card).toContain(`background:${elide.tokens!.dark!.accent}`);
+    expect(type.card).toContain(`background:${elide.tokens!.dark!["accent"]}`);
     expect(type.font).toBe("fonts/jetbrains-mono-latin-wght-normal.woff2");
   });
 

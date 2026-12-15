@@ -56,13 +56,13 @@ export interface SceneFrame {
 export interface SceneState {
   /** Index of the applied step (-1 before the first). */
   step: number;
-  label?: string;
+  label?: string | undefined;
   activeFile: string;
   /** Per-file line decorations: breakpoints, the current line, this step's flashes. */
   decorations: Record<string, LineDecoration[]>;
   /** Per-file coverage and profile data, in the code model's insight shape. */
   insights: Record<string, CodeInsights>;
-  frame?: SceneFrame;
+  frame?: SceneFrame | undefined;
   /** Everything written to the terminal so far. */
   terminal: string;
   /** This step hit a breakpoint. */
@@ -103,7 +103,7 @@ export function sceneStateAt(scene: CodeScene, step: number): SceneState {
     breakpointHit = false;
     // Hits are momentary: a breakpoint hit in an earlier step is just "set" again.
     for (const lines of breakpoints.values()) for (const [line, state] of lines) if (state === "hit") lines.set(line, "set");
-    for (const action of scene.steps[index].actions) {
+    for (const action of scene.steps[index]!.actions) {
       const file = ("file" in action && action.file) || activeFile;
       switch (action.type) {
         case "focus":
@@ -179,7 +179,7 @@ export function sceneStateAt(scene: CodeScene, step: number): SceneState {
 
   return {
     step: last,
-    label: last >= 0 ? scene.steps[last].label : undefined,
+    label: last >= 0 ? scene.steps[last]!.label : undefined,
     activeFile,
     decorations,
     insights,

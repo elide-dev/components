@@ -45,7 +45,7 @@ export const Startup: Story = {
   },
 };
 
-export const Compact: Story = { render: Startup.render, args: { defaultExpanded: false } };
+export const Compact: Story = { render: Startup.render!, args: { defaultExpanded: false } };
 
 export const MissingAndStale: Story = {
   args: {

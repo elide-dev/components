@@ -45,7 +45,7 @@ export function ApiSignature({ tokens, compact }: ApiSignatureProps) {
 type Token = ApiSignatureProps["tokens"][number];
 const tokenKey = (token: Token) => `${token.kind}:${token.text}`;
 
-function Signature({ parts, compact }: { parts: { item: Token; key: string }[]; compact?: boolean }) {
+function Signature({ parts, compact }: { parts: { item: Token; key: string }[]; compact?: boolean | undefined }) {
   return <code dir="ltr" className={css.docSignature} data-compact={compact || undefined}>{parts.map(({ item: t, key }) => {
     if (compact && t.hiddenInSummary) return null;
     if (!compact && t.href) return <a key={key} data-token={t.kind} href={t.href}>{t.text}</a>;

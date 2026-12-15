@@ -29,30 +29,30 @@ const storageKey = "storybook:theme-provider";
 export const Toggle: StoryObj = {
   beforeEach({ globals }) {
     const root = document.documentElement;
-    const previous = root.dataset.theme;
+    const previous = root.dataset["theme"];
     const saved = localStorage.getItem(storageKey);
-    localStorage.setItem(storageKey, resolveTheme(globals.theme));
+    localStorage.setItem(storageKey, resolveTheme(globals["theme"]));
     return () => {
       if (saved === null) localStorage.removeItem(storageKey);
       else localStorage.setItem(storageKey, saved);
-      if (previous === undefined) delete root.dataset.theme;
-      else root.dataset.theme = previous;
+      if (previous === undefined) delete root.dataset["theme"];
+      else root.dataset["theme"] = previous;
     };
   },
   render: (_, { globals }) => (
     <ThemeProvider storageKey={storageKey}>
-      <ThemeToggleDemo choice={globals.theme} />
+      <ThemeToggleDemo choice={globals["theme"]} />
     </ThemeProvider>
   ),
   play: async ({ canvasElement, globals }) => {
     const button = within(canvasElement).getByRole("button");
-    const initial = resolveTheme(globals.theme);
+    const initial = resolveTheme(globals["theme"]);
     // Exercise both directions and leave the snapshot in its requested mode.
     for (const theme of [initial === "dark" ? "light" : "dark", initial]) {
       await userEvent.click(button);
       await waitFor(() => {
         expect(button.textContent).toBe(`Theme: ${theme}`);
-        expect(document.documentElement.dataset.theme).toBe(theme);
+        expect(document.documentElement.dataset["theme"]).toBe(theme);
         expect(document.documentElement.classList.contains("dark")).toBe(theme === "dark");
       });
     }

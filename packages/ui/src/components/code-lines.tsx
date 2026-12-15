@@ -61,7 +61,7 @@ function renderToken(token: CodeToken, links: boolean, draw: boolean, key: numbe
 }
 
 /** Wrap a segment covered by one inline decoration. */
-function InlineWrapper({ decoration, id, children }: { decoration: InlineDecoration; id?: string; children: React.ReactNode }) {
+function InlineWrapper({ decoration, id, children }: { decoration: InlineDecoration; id?: string | undefined; children: React.ReactNode }) {
   switch (decoration.kind) {
     case "mark":
       return <mark className={css.mark}>{children}</mark>;
@@ -95,7 +95,7 @@ function LineTokens({
   inline: readonly InlineDecoration[];
   links: boolean;
   draw: boolean;
-  hoverId?: (decoration: InlineDecoration) => string;
+  hoverId?: ((decoration: InlineDecoration) => string) | undefined;
 }) {
   if (!inline.length) {
     let column = 0;
@@ -152,10 +152,10 @@ export interface CodeLinesProps {
   /** Fixed VT-cell runs supplied by a recording snapshot. */
   positioned?: boolean;
   /** Coverage (edge strip) and profile (heat tint + share) overlays, by line number. */
-  insights?: CodeInsights;
+  insights?: CodeInsights | undefined;
   insightLabels?: InsightLabels;
   /** Grammar name, exposed as `language-*` for tools and agents reading the DOM. */
-  lang?: string;
+  lang?: string | undefined;
   /** Terminal rows draw prompts; editor rows draw line numbers. */
   variant?: "editor" | "terminal";
   lineNumbers?: boolean;
@@ -167,15 +167,15 @@ export interface CodeLinesProps {
   /** Element id for a hover decoration's hidden description (see `aria-describedby`). */
   hoverId?: (decoration: InlineDecoration) => string;
   /** Make line numbers permalinks with ids `${lineLinks}L${n}`. */
-  lineLinks?: string;
+  lineLinks?: string | undefined;
   /** Accessible name for a line-number link. */
   lineLabel?: (line: number) => string;
   /** Collapsed regions: their rows render as one expand button. */
-  folds?: readonly CodeFold[];
+  folds?: readonly CodeFold[] | undefined;
   /** Numbered badges linking each annotated line to its note. */
-  annotations?: readonly CodeAnnotationBadge[];
+  annotations?: readonly CodeAnnotationBadge[] | undefined;
   /** Line whose note the reader is pointing at (highlighted with a transition). */
-  activeLine?: number;
+  activeLine?: number | undefined;
   /** Localized accessible names per decoration kind (a decoration's own `label` wins). */
   decorationLabels?: Partial<Record<LineDecorationKind, string>>;
   /** Accessible name for an exit status dot. */
@@ -191,7 +191,7 @@ export interface CodeLinesProps {
   /** Render token links (disable inside `aria-hidden` screens). Default true. */
   links?: boolean;
   /** Extra element per row (e.g. a copy button on command rows). */
-  rowAction?: (line: CodeLine, index: number) => React.ReactNode;
+  rowAction?: ((line: CodeLine, index: number) => React.ReactNode) | undefined;
   /**
    * Replace (rather than mutate) a row's content when it changes. For animated
    * screens: moved text nodes count as layout shifts; new nodes do not.
@@ -209,11 +209,11 @@ function rowKey(line: CodeLine): string {
 }
 
 interface RowInsight {
-  coverage?: "hit" | "miss" | "partial";
+  coverage?: "hit" | "miss" | "partial" | undefined;
   /** 1–4, relative to the hottest line. */
-  heat?: number;
+  heat?: number | undefined;
   /** Share of all samples, formatted. */
-  share?: string;
+  share?: string | undefined;
 }
 
 /** Coverage state and profile heat for one line. */

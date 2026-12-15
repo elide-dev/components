@@ -4,7 +4,7 @@ import { html } from 'lit';
 import { DocletElement, register, signature, link, badge, tone } from './doclet.js';
 
 export class ApiMemberElement extends DocletElement {
-  static properties = {
+  static override properties = {
     anchor: { type: String },
     tokens: { attribute: false },
     description: { type: String },
@@ -34,18 +34,18 @@ export class ApiMemberElement extends DocletElement {
     this.scrollIntoView({ block: 'nearest' });
   };
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback();
     this.ownerDocument.defaultView?.addEventListener('hashchange', this.reveal);
     this.reveal();
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     this.ownerDocument.defaultView?.removeEventListener('hashchange', this.reveal);
     super.disconnectedCallback();
   }
 
-  updated() {
+  override updated() {
     if (this.anchor) this.id = this.anchor;
     this.reveal();
   }

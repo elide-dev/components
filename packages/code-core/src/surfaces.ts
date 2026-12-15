@@ -17,14 +17,14 @@ export interface Row {
   id: string;
   label: string;
   value: string;
-  fraction?: number;
+  fraction?: number | undefined;
 }
 export interface Frame {
   fixture: Fixture;
   title: string;
   rows: Row[];
-  selected?: string;
-  detail?: string;
+  selected?: string | undefined;
+  detail?: string | undefined;
   position?: number;
   timeMs?: number;
 }
@@ -129,7 +129,7 @@ export function captureKey(frame: Frame, theme: Theme, width: number) {
   return JSON.stringify({ ...builds, theme, width, height: 580, frame });
 }
 
-export function scenarios(): Record<string, Frame> {
+export function scenarios() {
   return {
     coverage: reportFrame("coverage"), selected: reportFrame("coverage", "resolve.ts"),
     source: reportFrame("coverage", "resolve.ts", true), missing: reportFrame("missing"),

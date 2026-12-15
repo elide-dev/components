@@ -106,7 +106,7 @@ export interface DocSpec {
   body?: string | Block[];
   notes?: [Note["kind"], string | Block[]][];
   see?: (string | Inline[])[];
-  inheritedFrom?: Ref;
+  inheritedFrom?: Ref | undefined;
 }
 
 /** A doc tree; the summary is the body's first sentence. */
@@ -143,7 +143,7 @@ export const deprecated = (text: string, since?: string, forRemoval?: boolean): 
 export interface ParamSpec {
   name: string;
   type: Token[];
-  doc?: string;
+  doc?: string | undefined;
   varargs?: boolean;
   nullness?: Param["nullness"];
   defaultValue?: string;
@@ -166,11 +166,11 @@ export interface MemberSpec {
   defaultValue?: string;
   overrides?: Ref;
   implicit?: boolean;
-  doc?: DocSpec | string;
+  doc?: DocSpec | string | undefined;
   deprecated?: Deprecation;
   since?: string;
   line?: number;
-  file?: string;
+  file?: string | undefined;
   /**
    * Lay the signature out as the source formatter does when it is too long for one line: google-java-format
    * (one parameter per line at +8, throws on its own continuation line) or ktfmt (one parameter per line at

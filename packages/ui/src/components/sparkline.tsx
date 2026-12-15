@@ -11,7 +11,7 @@ export interface SparklineProps extends Omit<ComponentProps<"svg">, "values" | "
   /** Text equivalent including metric, window, unit and trend or missing state. */
   label: string;
   /** Optional horizontal guide, included in the value domain. */
-  reference?: number;
+  reference?: number | undefined;
   /** Lines fit the observed range. Filled marks and bars also include zero. */
   variant?: "line" | "area" | "bar";
 }

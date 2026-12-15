@@ -57,7 +57,7 @@ const ChartRow = memo(function ChartRow({ data, locale, index, current, select }
   return (
     <tr aria-current={current || undefined} className={css.tr}>
       <th scope="row" className={css.thTextStartFontMedium}>
-        <button type="button" className={css.action} onClick={() => select(index)}>{data.categories[index].label}</button>
+        <button type="button" className={css.action} onClick={() => select(index)}>{data.categories[index]!.label}</button>
       </th>
       {data.series.map(s => <td key={s.id} className={css.td}><bdi>{formatChartValue(s.values[index], data.unit, locale)}</bdi></td>)}
     </tr>
@@ -121,7 +121,7 @@ export function ChartFrame({
 
   const value = (n: number | null) => formatChartValue(n, unit, locale);
   const share = shareLabel(series, index, locale, normalized);
-  const description = [active?.label, ...series.map(s => s.label + " " + value(s.values[index]) + share(s.values[index]))].join(", ");
+  const description = [active?.label, ...series.map(s => s.label + " " + value(s.values[index]!) + share(s.values[index]!))].join(", ");
   const [minimum, maximum] = domain;
   const { y, ticks, tickLabels } = useMemo(
     () => chartAxis([minimum, maximum], reference, locale, unit, normalized),
@@ -144,8 +144,8 @@ export function ChartFrame({
                   style={{ backgroundColor: chartColor(s.tone, i) }} />
                 {s.label}
               </dt>
-              <dd className={css.dd}><bdi>{value(s.values[index])}</bdi>
-                <span className={css.labelTextSmFontNormal}>{share(s.values[index])}</span>
+              <dd className={css.dd}><bdi>{value(s.values[index]!)}</bdi>
+                <span className={css.labelTextSmFontNormal}>{share(s.values[index]!)}</span>
               </dd>
             </div>
           ))}
@@ -166,10 +166,10 @@ export function ChartFrame({
             {children({ x, y, index, select })}
             {measured(reference) && <div className={css.layoutAbsoluteWFull2} style={{ top: y(reference) + "%" }} />}
             {slots.map(i => (
-              <bdi key={categories[i].id} className={cn(css.bdiAbsoluteTopFull, count > 5 && i > 0 && i < count - 1 && css.bdiHiddenMdBlock)}
+              <bdi key={categories[i]!.id} className={cn(css.bdiAbsoluteTopFull, count > 5 && i > 0 && i < count - 1 && css.bdiHiddenMdBlock)}
                 style={{ left: x(i) + "%", maxWidth: 96 / slots.length + "%",
                   transform: (!band || count > 5) && i === 0 && count > 1 ? undefined : (!band || count > 5) && i === count - 1 && count > 1 ? "translateX(-100%)" : "translateX(-50%)" }}>
-                {categories[i].label}
+                {categories[i]!.label}
               </bdi>
             ))}
           </div>

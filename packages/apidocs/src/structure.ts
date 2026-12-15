@@ -119,6 +119,7 @@ export function kotlinKind(type: Type): { name: string; letter: string } | undef
   for (const [modifier, initial] of KOTLIN_MODIFIERS) {
     if (modifiers.includes(modifier)) return { name: modifier + " " + type.kind, letter: initial + type.kind[0] };
   }
+  return undefined;
 }
 
 /** The visible kind of a type: "class", "sealed interface", "exception", ... */

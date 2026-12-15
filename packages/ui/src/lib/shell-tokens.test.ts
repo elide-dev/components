@@ -113,6 +113,6 @@ describe("tokenizeShell", () => {
       commandHref: (name) => (name === "mytool" ? "/cli/mytool" : undefined),
     });
     expect(tokens[0]).toEqual({ text: "mytool", style: { className: "sh-command" }, href: "/cli/mytool" });
-    expect(tokens[2].style?.className).toBe("sh-subcommand");
+    expect(tokens[2]!.style?.className).toBe("sh-subcommand");
   });
 });

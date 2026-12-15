@@ -9,7 +9,7 @@ start({
     const fragment = document.createDocumentFragment();
     elements = Array.from({ length: count }, (_, index) => {
       const cell = document.createElement('div');
-      cell.dataset.item = String(index);
+      cell.dataset["item"] = String(index);
       const logo = new ElideLogoElement();
       logo.form = 'full';
       logo.variant = 'mono';
@@ -23,7 +23,7 @@ start({
     await Promise.all(elements.map(element => element.updateComplete));
   },
   async update(indices, height) {
-    const selected = indices.map(index => elements[index]);
+    const selected = indices.map(index => elements[index]!);
     for (const element of selected) element.height = height;
     await Promise.all(selected.map(element => element.updateComplete));
   },

@@ -40,7 +40,7 @@ function start() {
 function versionMenus(signal: AbortSignal) {
   const update = (menu: Element) => {
     const path = pathUnder(location.pathname, siteRoot());
-    for (const link of menu.querySelectorAll<HTMLAnchorElement>("a[data-version-base]")) link.href = link.dataset.versionBase! + path;
+    for (const link of menu.querySelectorAll<HTMLAnchorElement>("a[data-version-base]")) link.href = link.dataset["versionBase"]! + path;
   };
   for (const menu of document.querySelectorAll("[data-version-menu], .version-notice")) update(menu);
   // toggle does not bubble; a capturing listener on the document sees it for menus that server islands add later.
@@ -72,7 +72,7 @@ function refreshNavigator(kept: HTMLElement, next: HTMLElement) {
   const top = kept.scrollTop;
   // The reader's folding, by branch: kept for the new page's tree, except that the new page's own path opens.
   const folding = new Map<string, boolean>();
-  for (const branch of kept.querySelectorAll<HTMLElement>(".nav-branch[data-nav-key]")) folding.set(branch.dataset.navKey!, branch.hasAttribute("data-folded"));
+  for (const branch of kept.querySelectorAll<HTMLElement>(".nav-branch[data-nav-key]")) folding.set(branch.dataset["navKey"]!, branch.hasAttribute("data-folded"));
   // Every block but the filter field is the new page's, in the new page's order around the kept field.
   const filter = kept.querySelector<HTMLElement>(":scope > .nav-filter");
   for (const child of [...kept.children]) if (child !== filter) child.remove();
@@ -90,12 +90,12 @@ function refreshNavigator(kept: HTMLElement, next: HTMLElement) {
   // The kept filter text applies to the new rows now, before the scroll position is put back, so the rows above it
   // take the same space as before.
   for (const branch of kept.querySelectorAll<HTMLElement>(".nav-branch[data-nav-key]")) {
-    const folded = folding.get(branch.dataset.navKey!);
+    const folded = folding.get(branch.dataset["navKey"]!);
     if (folded !== undefined && !branch.hasAttribute("data-path")) setFolded(branch, folded);
   }
   const branches = kept.querySelectorAll<HTMLElement>(".nav-branch[data-nav-key]");
   if (branches.length !== folding.size || [...branches].some(branch =>
-    !folding.has(branch.dataset.navKey!))) syncFoldAll(kept);
+    !folding.has(branch.dataset["navKey"]!))) syncFoldAll(kept);
   const query = filter?.querySelector("input")?.value;
   if (query?.trim()) filterTree(kept, query);
   kept.scrollTop = top;
@@ -109,7 +109,7 @@ function refreshNavigator(kept: HTMLElement, next: HTMLElement) {
   if (current && (current.offsetTop < kept.scrollTop || current.offsetTop > kept.scrollTop + kept.clientHeight - 40)) {
     kept.scrollTop = window.apidocsNavTop?.(kept, current) ?? Math.max(0, current.offsetTop - kept.clientHeight / 3);
   }
-  kept.dataset.scrollTop = String(kept.scrollTop);
+  kept.dataset["scrollTop"] = String(kept.scrollTop);
 }
 
 // The router fires the first page's astro:page-load on window load, after images and fonts. Start at once
@@ -158,10 +158,10 @@ document.addEventListener("astro:after-swap", () => {
   // Where the router cannot move an element without detaching it (no Element.moveBefore), the navigator loses
   // its scroll position in the move: put it back before the new page paints.
   const nav = document.querySelector<HTMLElement>(`.sidebar[${PERSIST}]`);
-  if (nav?.dataset.scrollTop !== undefined) {
-    const top = Number(nav.dataset.scrollTop);
+  if (nav?.dataset["scrollTop"] !== undefined) {
+    const top = Number(nav.dataset["scrollTop"]);
     if (nav.scrollTop !== top) nav.scrollTop = top;
-    delete nav.dataset.scrollTop;
+    delete nav.dataset["scrollTop"];
   }
 });
 

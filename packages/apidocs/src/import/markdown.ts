@@ -781,7 +781,7 @@ function order(pages: Map<string, Page>, report: (file: string, line: number, se
     for (let n = 1; n <= parts.length; n++) dirs.add(parts.slice(0, n).join("/"));
   }
   const rank = (o: number | undefined) => (o === undefined ? Infinity : o);
-  const byOrder = (a: { order?: number; name: string }, b: { order?: number; name: string }) => rank(a.order) - rank(b.order) || compare(a.name, b.name);
+  const byOrder = (a: { order?: number | undefined; name: string }, b: { order?: number | undefined; name: string }) => rank(a.order) - rank(b.order) || compare(a.name, b.name);
   const out: { page: Page; group?: string }[] = [];
   const emit = (dir: string, group: string | undefined) => {
     const index = pages.get(dir ? `${dir}/index.md` : "index.md");

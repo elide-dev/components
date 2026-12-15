@@ -40,7 +40,7 @@ function DialogOverlay({
 }
 
 type DialogContentProps = DialogPrimitive.Popup.Props & {
-  showCloseButton?: boolean
+  showCloseButton?: boolean | undefined
 }
 
 function DialogContent(props: DialogContentProps) {
@@ -106,7 +106,7 @@ function DialogFooter({
   children,
   ...props
 }: React.ComponentProps<"div"> & {
-  showCloseButton?: boolean
+  showCloseButton?: boolean | undefined
 }) {
   const m = useMessages();
   return (

@@ -25,8 +25,9 @@ function stack({ series, categories }: ChartData, normalized: boolean): Trace[] 
   return series.map(row => {
     const values = totals.map((sum, slot) => {
       if (sum === null) return null;
-      running[slot] += row.values[slot]!;
-      return normalized ? running[slot] / sum * 100 : running[slot];
+      const cumulative = (running[slot] ?? 0) + row.values[slot]!;
+      running[slot] = cumulative;
+      return normalized ? cumulative / sum * 100 : cumulative;
     });
     const trace = { ...row, baseline, values };
     baseline = values;

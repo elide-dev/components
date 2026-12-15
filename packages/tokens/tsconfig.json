@@ -1,4 +1,5 @@
 {
+  "extends": "../../tsconfig.strict.json",
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
@@ -6,7 +7,6 @@
     "declaration": true,
     "outDir": "dist",
     "rootDir": "src",
-    "strict": true,
     "skipLibCheck": true
   },
   "include": ["src/**/*.ts"]

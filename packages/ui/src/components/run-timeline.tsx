@@ -13,7 +13,7 @@ export interface RunTimelineProps {
   steps: readonly RunStep[];
   labels: Record<RunPhase | "elapsed" | "workers" | "cursor" | "inspect" | "back" | "empty", string> & { status: RunLabels };
   /** Optional measurement taken at the end of this recording. */
-  metric?: MetricReadoutProps;
+  metric?: MetricReadoutProps | undefined;
   className?: string;
 }
 

@@ -40,9 +40,9 @@ export interface FontFace {
 /** An image for link previews (Open Graph and Twitter cards). */
 export interface SocialImage {
   /** A PNG or JPEG below the renderer's assets directory (social/elide.png), copied into the site's assets/. */
-  asset?: string;
+  asset?: string | undefined;
   /** Or the image's absolute URL, used as given. */
-  url?: string;
+  url?: string | undefined;
   /** In pixels; Open Graph expects 1200 by 630. */
   width: number;
   height: number;
@@ -58,11 +58,11 @@ export interface Brand {
   /** The brand's name: link previews, structured data, and the top bar where there is no logo. */
   name?: string;
   /** Logo artwork as SVG markup, for light and dark surfaces. */
-  logo?: { light?: string; dark?: string; alt?: string };
+  logo?: { light?: string; dark?: string; alt?: string } | undefined;
   /** A small square mark as SVG markup: the favicon, and the company's sign beside a library's brand. */
   mark?: string;
   /** Where the brand leads: the company's home page. A library's brand leads to the site's home. */
-  url?: string;
+  url?: string | undefined;
 }
 
 export interface AnnotationTheme {
@@ -88,51 +88,51 @@ export function annotationLabel(theme: Theme | undefined, token: Token | undefin
 
 export interface Theme {
   /** A preset to start from. */
-  extends?: "neutral" | "elide";
+  extends?: "neutral" | "elide" | undefined;
   /** The theme's own name, for diagnostics. */
   name?: string;
   /**
    * The company that makes the library, such as Elide. Alone, it brands the pages: its logo in the top bar, its mark
    * as the favicon. Beside a library brand, its mark leads the top bar and links to its url.
    */
-  company?: Brand;
+  company?: Brand | undefined;
   /**
    * The library's own brand, such as TruffleCEL: its name (the product's name) and logo in the top bar after the
    * company's mark, and its mark as the favicon. Without one, the library is branded as its company.
    */
-  library?: Brand;
+  library?: Brand | undefined;
   /** The product the pages belong to: link previews, structured data and the header. Defaults to the module's name. */
-  productName?: string;
+  productName?: string | undefined;
   /**
    * The words beside the logo in the top bar, such as "Docs" or "API Docs" when the logo already names the product.
    * Defaults to productName.
    */
   brand?: string;
   /** Logo artwork as SVG markup, for light and dark surfaces. */
-  logo?: { light?: string; dark?: string; alt?: string };
+  logo?: { light?: string; dark?: string; alt?: string | undefined } | undefined;
   /** A small square mark used as the favicon, as SVG markup. */
-  favicon?: string;
+  favicon?: string | undefined;
   /** Token values without the --apidocs- prefix: { light: { accent: "#..." }, dark: { ... } }. */
   tokens?: { light?: Record<string, string>; dark?: Record<string, string> };
   /** Badge labels and colors by fully qualified annotation name. */
   annotations?: Record<string, AnnotationTheme>;
   /** Font files the pages load. Families are set through the font-* tokens. */
-  fonts?: FontFace[];
+  fonts?: FontFace[] | undefined;
   /**
    * Stylesheets that load font families from a font service, such as Google Fonts' css2 URLs
    * (https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap). Pages load them only when served;
    * offline, the families' fallbacks in the font-* tokens apply. Families are set through the font-* tokens.
    */
-  fontStylesheets?: string[];
+  fontStylesheets?: string[] | undefined;
   /**
    * `header`: the sibling documentation sites, as a switcher in the top bar (see ThemeLink.current); other links,
    * such as a repository, belong in `footer`. Relative URLs in both are resolved from the site's root.
    */
-  links?: { header?: ThemeLink[]; footer?: ThemeLink[] };
+  links?: { header?: ThemeLink[] | undefined; footer?: ThemeLink[] | undefined };
   /** Text at the foot of every page, such as a copyright line. */
-  footer?: string | false;
+  footer?: string | false | undefined;
   /** Source links: {path}, {line} and {ref} are filled in, such as https://github.com/o/r/blob/{ref}/{path}#L{line}. */
-  sourceLink?: string;
+  sourceLink?: string | undefined;
   /** The value of {ref} in sourceLink. */
   sourceRef?: string;
   /**
@@ -158,7 +158,7 @@ export interface Theme {
    */
   guideIcons?: Record<string, string>;
   /** The site's absolute URL, with a trailing slash. Enables canonical links and sitemap.xml. */
-  baseUrl?: string;
+  baseUrl?: string | undefined;
   /**
    * Where the brand in the top bar leads: a home page above this site, such as the page that lists every guide and
    * module of a version. Resolved like a header link. Defaults to this site's overview.
@@ -175,7 +175,7 @@ export interface Theme {
    * The image link previews show. With one, pages carry og:image and a large Twitter card; without, neither. Both
    * presets have one; null leaves the preset's out.
    */
-  socialImage?: SocialImage | null;
+  socialImage?: SocialImage | null | undefined;
   /** Opt in to experimental read-only tools on supported browsers. */
   webMcp?: boolean;
   /** Public card URLs keyed by page path without .html. */
@@ -190,14 +190,14 @@ export interface Theme {
    * When the pages were built or last changed, as a W3C date (2026-11-21) or date-time: sitemap.xml's lastmod.
    * The renderer never reads the clock; without this, the sitemap has no lastmod.
    */
-  lastModified?: string;
+  lastModified?: string | undefined;
   /**
    * The text of llms.txt's "When to use this" section, Markdown, for an agent deciding whether to read on. Defaults
    * to a sentence built from the module's name, version and description.
    */
   whenToUse?: string;
   /** Extra CSS appended to the theme stylesheet. */
-  css?: string;
+  css?: string | undefined;
 }
 
 /** The neutral preset's favicon: braces on the default accent, so a browser asking for /favicon.ico finds an icon. */

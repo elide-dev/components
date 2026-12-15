@@ -16,15 +16,15 @@ export interface ExplorerItem {
   groups: readonly string[];
   label: string;
   kind?: string;
-  stat?: string;
-  disabled?: boolean;
+  stat?: string | undefined;
+  disabled?: boolean | undefined;
   action?: boolean;
 }
 
 interface Node {
   key: string;
   label: string;
-  parent?: string;
+  parent?: string | undefined;
   depth: number;
   item?: ExplorerItem;
 }
@@ -59,7 +59,7 @@ function tree(items: readonly ExplorerItem[], expanded: Set<string>) {
     rows.push(row);
     if (!row.item && expanded.has(row.key)) {
       const children = groups.get(row.key) ?? [];
-      for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
+      for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]!);
     }
   }
   return rows;
@@ -73,7 +73,7 @@ function ranked(items: readonly ExplorerItem[], query: string): Node[] {
     const label = item.label.toLowerCase();
     const score = label === q ? 0 : label.startsWith(q) ? 1 : label.includes(q) ? 2 :
       [...item.groups, item.label, item.kind].join("/").toLowerCase().includes(q) ? 3 : -1;
-    if (score >= 0) buckets[score].push({ item, key: item.id, label: item.label, depth: 0 });
+    if (score >= 0) buckets[score]!.push({ item, key: item.id, label: item.label, depth: 0 });
   }
   return buckets.flat();
 }
@@ -111,14 +111,14 @@ const TreeRow = memo(function TreeRow({ node, index, open, selected, current, se
 });
 
 function rowIndex(target: EventTarget) {
-  return target instanceof Element ? Number(target.closest<HTMLElement>('[role="treeitem"]')?.dataset.index) : NaN;
+  return target instanceof Element ? Number(target.closest<HTMLElement>('[role="treeitem"]')?.dataset["index"]) : NaN;
 }
 
 /** Tree expansion, search and keyboard focus are local. The parent owns the exact selected ID. */
 export function Explorer({ items, labels, selectedId, onSelect }: {
   items: readonly ExplorerItem[];
   labels: ExplorerLabels;
-  selectedId?: string | null;
+  selectedId?: string | null | undefined;
   onSelect: (id: string) => void;
 }) {
   const [query, setQuery] = useState("");

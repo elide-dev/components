@@ -7,12 +7,12 @@ import { localeInfo, resolveLocale, type Direction } from "./locales";
 
 export interface MessagesProviderProps {
   /** Explicit catalog, merged over English (or the parent catalog for nested overrides). */
-  messages?: PartialMessages;
+  messages?: PartialMessages | undefined;
   /** BCP 47 language. Does not fetch translations; supply messages for SSR-safe rendering. */
-  locale?: string;
-  direction?: Direction;
+  locale?: string | undefined;
+  direction?: Direction | undefined;
   /** Inherited. Set false to keep built-in navigation and region names in English. */
-  translateLandmarks?: boolean;
+  translateLandmarks?: boolean | undefined;
   children: React.ReactNode;
 }
 

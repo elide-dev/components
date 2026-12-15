@@ -26,15 +26,15 @@ export interface CodeAnnotation {
 /** One file of a multi-file block. */
 export interface CodeFile {
   name: string;
-  lang?: string;
+  lang?: string | undefined;
   code: string;
   /** Pre-highlighted lines (e.g. from `highlightCode` at build time). */
-  lines?: CodeLine[];
-  decorations?: LineDecoration[];
-  inline?: InlineDecoration[];
-  highlight?: string | number[];
+  lines?: CodeLine[] | undefined;
+  decorations?: LineDecoration[] | undefined;
+  inline?: InlineDecoration[] | undefined;
+  highlight?: string | number[] | undefined;
   /** Coverage and profile overlays. */
-  insights?: CodeInsights;
+  insights?: CodeInsights | undefined;
 }
 
 /**
@@ -56,17 +56,17 @@ export interface CodeBlockProps {
    * commands and ANSI output and supports recordings.
    */
   variant?: "editor" | "terminal";
-  filename?: string;
-  lang?: string;
+  filename?: string | undefined;
+  lang?: string | undefined;
   code?: string;
   /** Several files, shown as tabs in the title bar (replaces `code`/`filename`/`lang`). */
   files?: CodeFile[];
   /** Pre-highlighted lines, e.g. `(await highlightCode(code, lang)).lines`. */
-  lines?: CodeLine[];
+  lines?: CodeLine[] | undefined;
   /** Column-range decorations: word marks, Twoslash type hovers, links. */
-  inline?: InlineDecoration[];
+  inline?: InlineDecoration[] | undefined;
   /** Coverage (edge strip) and profile (heat + sample share) overlays, by line. */
-  insights?: CodeInsights;
+  insights?: CodeInsights | undefined;
   /** With `files`: the shown file, controlled (e.g. by a scene following execution). */
   activeFile?: string;
   /** Pre-rendered markup override (no line numbers or decorations). */
@@ -75,9 +75,9 @@ export interface CodeBlockProps {
   /** Number of the first line (default 1), e.g. for an excerpt. */
   startLine?: number;
   /** Per-line decorations, by 1-based line number (relative to `startLine`). `fold` ranges start collapsed. */
-  decorations?: LineDecoration[];
+  decorations?: LineDecoration[] | undefined;
   /** Lines to highlight, as `"1,3-5"` or numbers. */
-  highlight?: string | number[];
+  highlight?: string | number[] | undefined;
   /** Parse `[!code ++]`-style notation comments (default true). */
   notations?: boolean;
   /** Soft-wrap long lines (default false), or show a toggle. */
@@ -113,7 +113,7 @@ export interface CodeBlockProps {
   /** With `editable`: the text after each edit. */
   onCodeChange?: (code: string) => void;
   /** With `editable`: called on Mod+Enter (⌘↵ or Ctrl+Enter), to run the code. */
-  onRun?: () => void;
+  onRun?: (() => void) | undefined;
 }
 
 /** The text one press of Tab inserts in an editable block. */
@@ -122,8 +122,8 @@ const INDENT = "    ";
 interface CodeInputProps {
   code: string;
   label: string;
-  onCodeChange?: (code: string) => void;
-  onRun?: () => void;
+  onCodeChange?: ((code: string) => void) | undefined;
+  onRun?: (() => void) | undefined;
 }
 
 /**
@@ -211,17 +211,17 @@ function slug(value: string): string {
 }
 
 interface PreparedFile {
-  name?: string;
-  lang?: string;
+  name?: string | undefined;
+  lang?: string | undefined;
   /** Source without notation comments (what copy yields). */
   code: string;
-  lines?: CodeLine[];
+  lines?: CodeLine[] | undefined;
   decorations: LineDecoration[];
   inline: InlineDecoration[];
-  insights?: CodeInsights;
+  insights?: CodeInsights | undefined;
 }
 
-function prepare(file: CodeFile | (Omit<CodeFile, "name"> & { name?: string }), notations: boolean, extra?: LineDecoration[], exact = false): PreparedFile {
+function prepare(file: CodeFile | (Omit<CodeFile, "name"> & { name?: string | undefined }), notations: boolean, extra?: LineDecoration[], exact = false): PreparedFile {
   // An editable block keeps a final newline: its last row is where the caret goes.
   const source = exact ? file.code : file.code.replace(/\n$/, "");
   const parsed = notations && !file.lines ? parseNotations(source) : { code: source, decorations: [], inline: [] };
@@ -244,9 +244,9 @@ interface BodyProps {
   lineNumbers: boolean;
   startLine: number;
   wrapped: boolean;
-  lineLinks?: string;
-  maxLines?: number;
-  annotations?: CodeAnnotation[];
+  lineLinks?: string | undefined;
+  maxLines?: number | undefined;
+  annotations?: CodeAnnotation[] | undefined;
   label: string;
   children?: React.ReactNode;
   /** The textarea of an editable block, laid over the rows. */
@@ -402,16 +402,16 @@ function CodeBodyContent({ file, id, lineNumbers, startLine, wrapped, lineLinks,
 }
 
 interface FilesInput {
-  insights?: CodeInsights;
-  files?: CodeFile[];
+  insights?: CodeInsights | undefined;
+  files?: CodeFile[] | undefined;
   notations: boolean;
-  filename?: string;
-  lang?: string;
+  filename?: string | undefined;
+  lang?: string | undefined;
   code: string;
-  lines?: CodeLine[];
-  inline?: InlineDecoration[];
-  highlight?: string | number[];
-  decorations?: LineDecoration[];
+  lines?: CodeLine[] | undefined;
+  inline?: InlineDecoration[] | undefined;
+  highlight?: string | number[] | undefined;
+  decorations?: LineDecoration[] | undefined;
   exact?: boolean;
 }
 
@@ -444,7 +444,7 @@ function CodeBodies({
   multiFile: boolean;
   active: number;
   id: string;
-  linkPrefix?: string;
+  linkPrefix?: string | undefined;
   bodyProps: BodyDisplay;
   label: string;
   children?: React.ReactNode;
@@ -452,7 +452,7 @@ function CodeBodies({
 }) {
   if (!multiFile) {
     return (
-      <CodeBody {...bodyProps} file={files[0]} id={id} lineLinks={linkPrefix} label={label} editor={editor}>
+      <CodeBody {...bodyProps} file={files[0]!} id={id} lineLinks={linkPrefix} label={label} editor={editor}>
         {children}
       </CodeBody>
     );
@@ -495,7 +495,7 @@ function blockId(lineLinks: CodeBlockProps["lineLinks"], filename: string | unde
 }
 
 /** Wrap in a `<figure>` with a caption when one is given. */
-function CodeFigure({ caption, className, children }: { caption?: React.ReactNode; className?: string; children: React.ReactElement }) {
+function CodeFigure({ caption, className, children }: { caption?: React.ReactNode; className?: string | undefined; children: React.ReactElement }) {
   if (!caption) return children;
   return (
     <figure className={cn(css.codeFigure, className)}>
@@ -561,7 +561,7 @@ function useActiveFile(prepared: PreparedFile[], activeFile: CodeBlockProps["act
   const [chosen, setActive] = React.useState(0);
   const controlled = activeFile === undefined ? -1 : prepared.findIndex((file) => file.name === activeFile);
   const active = controlled >= 0 ? controlled : Math.min(chosen, prepared.length - 1);
-  const current = prepared[active];
+  const current = prepared[active]!;
   return { active, current, setActive, multiFile: prepared.length > 1 };
 }
 

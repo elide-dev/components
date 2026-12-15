@@ -10,7 +10,7 @@ test("every checkpoint spacing agrees with full replay at all 24 boundaries in r
   const expected = Array.from({ length: 24 }, (_, i) => records.slice(0, i).reduce(reduceInstall, emptyInstall()));
   for (let interval = 1; interval <= 24; interval++) {
     const reader = createJournalReader(records, emptyInstall(), reduceInstall, interval);
-    for (let i = 23; i >= 0; i--) expect(reader.at(i)).toEqual(expected[i]);
+    for (let i = 23; i >= 0; i--) expect(reader.at(i)).toEqual(expected[i]!);
   }
 });
 
@@ -114,7 +114,7 @@ test("empty sessions and ties at the end never restart prematurely", () => {
 
 test("reject invalid order, mixed sessions and invalid intervals", () => {
   for (const change of [{ position: 4 }, { sessionId: "other" }, { atMs: -1 }, { atMs: NaN }]) {
-    expect(() => createJournalReader([records[0], { ...records[1], ...change }], emptyInstall(), reduceInstall)).toThrow();
+    expect(() => createJournalReader([records[0]!, { ...records[1]!, ...change }], emptyInstall(), reduceInstall)).toThrow();
   }
   expect(() => createJournalReader(records, emptyInstall(), reduceInstall, 0)).toThrow();
 });

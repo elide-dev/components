@@ -1,6 +1,6 @@
 import type { JournalRecord } from "./journal.js";
 
-type Progress = { readonly value: number; readonly total?: number; readonly unit: "bytes" | "percent" | "packages" | "tasks" | "units" };
+type Progress = { readonly value: number; readonly total?: number | undefined; readonly unit: "bytes" | "percent" | "packages" | "tasks" | "units" };
 type Payload =
   | { kind: "start"; parentId?: string; label: string }
   | ({ kind: "progress" } & Progress)
@@ -26,7 +26,7 @@ export interface InstallObservation {
 }
 
 export interface InstallRecord extends JournalRecord, InstallObservation {
-  readonly diagnostic?: "gap" | "conflict" | "late";
+  readonly diagnostic?: "gap" | "conflict" | "late" | undefined;
 }
 
 function sameFields(a: object, b: object) {
@@ -111,7 +111,7 @@ export function createInstallJournal(sessionId: string, capacity = 4096) {
 interface Attempt {
   readonly operationId: string;
   readonly label: string;
-  readonly parentId?: string;
+  readonly parentId?: string | undefined;
   readonly progress?: Progress;
   readonly inconsistent?: boolean;
   readonly transfersComplete?: boolean;

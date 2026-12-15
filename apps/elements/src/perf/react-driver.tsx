@@ -31,7 +31,7 @@ export function startReact(Logo: React.ComponentType<LogoProps>) {
 
   // React's commit precedes the adapter's asynchronous Lit update. Await both.
   async function settleElements(indices?: number[]) {
-    const cells = indices ? indices.map(index => app.children[index]) : [...app.children];
+    const cells = indices ? indices.map(index => app.children[index]!) : [...app.children];
     await Promise.all(cells.map(cell => (cell.querySelector('eld-logo') as HTMLElement & { updateComplete?: Promise<unknown> })?.updateComplete));
   }
 

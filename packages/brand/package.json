@@ -21,7 +21,7 @@
     "build": "tsc -p tsconfig.json",
     "build:assets": "bun scripts/build-assets.mjs",
     "dev": "tsc -p tsconfig.json --watch",
-    "lint": "eslint src scripts",
+    "lint": "tsc -p tsconfig.test.json --noEmit && eslint src scripts",
     "test": "vitest run",
     "verify:assets": "bun scripts/verify-fidelity.mjs"
   },

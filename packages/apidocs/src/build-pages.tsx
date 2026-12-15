@@ -122,7 +122,7 @@ const CATEGORIES = new Map([
   ["foreign", "Foreign function and memory"],
 ]);
 
-type Registration = { label: string; types: string[]; details?: string };
+type Registration = { label: string; types: string[]; details?: string | undefined };
 type RegistrationGroup = { label: string; entries: Registration[] };
 const record = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
 const strings = (values: unknown): string[] => Array.isArray(values)
@@ -134,7 +134,7 @@ function registration(value: unknown, group: string): Registration {
     return { label: strings(value).join(", ") || JSON.stringify(value), types: strings(value) };
   }
   if (!record(value)) return { label: JSON.stringify(value), types: [] };
-  const proxy = record(value.type) ? strings(value.type.proxy) : strings(value.interfaces);
+  const proxy = record(value["type"]) ? strings(value["type"]["proxy"]) : strings(value["interfaces"]);
   const key = ["type", "name", "glob", "pattern", "className"].find(k => typeof value[k] === "string");
   const name = key ? value[key] as string : undefined;
   const isType = key === "type" || key === "className" || (key === "name" && /^(Reflection|JNI|Serialization|Serializable lambdas|Serialization exclusions)$/.test(group));
@@ -161,18 +161,18 @@ function registrations(config: NativeConfig): RegistrationGroup[] {
   if (Array.isArray(data)) return data.length ? [group(legacy ?? "Registrations", data)] : [];
   if (!record(data)) throw new Error(`Expected a GraalVM metadata object or array in ${config.name}`);
   if (legacy === "Resources") {
-    const resources = record(data.resources) ? data.resources : {};
+    const resources = record(data["resources"]) ? data["resources"] : {};
     return [
-      group("Resource includes", resources.includes ?? (Array.isArray(data.resources) ? data.resources : [])),
-      group("Resource excludes", resources.excludes ?? []),
-      group("Resource bundles", data.bundles ?? []),
+      group("Resource includes", resources["includes"] ?? (Array.isArray(data["resources"]) ? data["resources"] : [])),
+      group("Resource excludes", resources["excludes"] ?? []),
+      group("Resource bundles", data["bundles"] ?? []),
     ].filter(g => g.entries.length);
   }
   if (legacy === "Serialization") {
     return [
-      group("Serialization", data.types ?? []),
-      group("Serializable lambdas", data.lambdaCapturingTypes ?? []),
-      group("Serializable proxies", data.proxies ?? []),
+      group("Serialization", data["types"] ?? []),
+      group("Serializable lambdas", data["lambdaCapturingTypes"] ?? []),
+      group("Serializable proxies", data["proxies"] ?? []),
     ].filter(g => g.entries.length);
   }
   return Object.entries(data).flatMap(([key, value]) => {

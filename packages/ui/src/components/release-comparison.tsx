@@ -32,7 +32,7 @@ type Side = "baseline" | "candidate";
 const groups = ["new", "fixed", "persistent", "unreported", "other"] as const;
 type Group = typeof groups[number];
 interface Change {
-  baseline?: SuiteResult;
+  baseline?: SuiteResult | undefined;
   candidate?: SuiteResult;
 }
 
@@ -58,6 +58,7 @@ function classify(before?: TestOutcome, after?: TestOutcome): Group | undefined 
   if (problem(before) && after === "passed") return "fixed";
   // A skip becoming a pass is a change in execution, not evidence of a fix.
   if (before !== after) return "other";
+  return undefined;
 }
 
 function summarize(run: SuiteRelease) {

@@ -3,7 +3,7 @@ import { html } from 'lit';
 import { DocletElement, register, signature } from './doclet.js';
 
 export class ApiSignatureElement extends DocletElement {
-  static properties = {
+  static override properties = {
     tokens: { attribute: false },
     compact: { type: Boolean },
   };

@@ -95,8 +95,9 @@ export const CoverageRange: Story = {
     };
     const [red, orange, yellow, lime, green, emerald] =
       [/^0% /, /^25% /, /^50% /, /^84% /, /^96% /, /^100% /].map(pixel);
-    await expect(red[0]).toBeGreaterThan(Math.max(red[1], red[2]));
-    await expect(emerald[1]).toBeGreaterThan(Math.max(emerald[0], emerald[2]));
+    if (!red || !emerald) throw new Error("Missing color samples");
+    await expect(red[0]!).toBeGreaterThan(Math.max(red[1]!, red[2]!));
+    await expect(emerald[1]!).toBeGreaterThan(Math.max(emerald[0]!, emerald[2]!));
     await expect(new Set([red, orange, yellow, lime, green, emerald].map(String)).size).toBe(6);
   },
 };

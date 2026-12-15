@@ -44,7 +44,7 @@ export function tone(value: string) {
 }
 
 export abstract class DocletElement extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host { display:block; min-width:0; max-width:100%; overflow-wrap:anywhere; color:inherit; }
     :host(eld-api-kind-glyph), :host(eld-annotation-badge), :host(eld-nullness-badge),
     :host(eld-api-signature) { display:inline; }
@@ -71,7 +71,7 @@ export abstract class DocletElement extends LitElement {
 
   protected abstract content(): unknown;
 
-  render() {
+  override render() {
     return html`<span part=${parts.frame} @click=${this.navigate}>${this.content()}</span>`;
   }
 

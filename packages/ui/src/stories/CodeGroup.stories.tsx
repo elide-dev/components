@@ -34,10 +34,10 @@ export const SyncedPackageManagers: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getAllByRole("tab", { name: "pnpm" })[0]);
+    await userEvent.click(canvas.getAllByRole("tab", { name: "pnpm" })[0]!);
     for (const tab of canvas.getAllByRole("tab", { name: "pnpm" })) await expect(tab).toHaveAttribute("aria-selected", "true");
     // Leave the default selected so the snapshot is stable.
-    await userEvent.click(canvas.getAllByRole("tab", { name: "bun" })[0]);
+    await userEvent.click(canvas.getAllByRole("tab", { name: "bun" })[0]!);
     // Snapshot the resting state, not a focused control.
     releaseFocus();
   },

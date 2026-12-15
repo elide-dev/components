@@ -29,7 +29,7 @@ export interface TerminalPrompt {
   user?: string;
   host?: string;
   /** Working directory, shown before the glyph and in the title bar. */
-  cwd?: string;
+  cwd?: string | undefined;
 }
 
 export interface TerminalProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "children"> {
@@ -145,10 +145,10 @@ function commandsByRow(transcript: readonly TerminalLine[]): Map<number, string>
 
 interface SessionOptions {
   code: string;
-  lines?: TerminalLine[];
+  lines?: TerminalLine[] | undefined;
   parse: TranscriptMode;
   symbol: string;
-  cwd?: string;
+  cwd?: string | undefined;
   copy: TerminalProps["copy"];
   commandHref?: ShellTokenizeOptions["commandHref"];
   subcommands?: ShellTokenizeOptions["subcommands"];
@@ -192,7 +192,7 @@ function TerminalBody({
   custom,
   children,
 }: {
-  recording?: TerminalRecordingSource;
+  recording?: TerminalRecordingSource | undefined;
   transcript: readonly TerminalLine[];
   prompt: TerminalPrompt & { symbol: string };
   label: string;

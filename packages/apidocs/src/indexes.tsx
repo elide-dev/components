@@ -12,7 +12,7 @@ import { usePage } from "./context";
 import { compareNames, deprecatedGroups, guideEntries, type IndexEntry, letterGroups, packageRows, typeRows } from "./index-data";
 import { DEPRECATED_PAGE, INDEX, INDEX_ALL_PAGE, PACKAGES_PAGE, packagePage, relative, resolve, TYPES_PAGE } from "./site";
 
-function IndexShell({ page, title, description, toc, children }: { page: string; title: string; description: string; toc: TocItem[]; children: ComponentChildren }) {
+function IndexShell({ title, description, toc, children }: { page: string; title: string; description: string; toc: TocItem[]; children: ComponentChildren }) {
   const { site } = usePage();
   const m = site.model.module;
   const crumbs: Crumb[] = [{ label: m.name, page: INDEX, symbol: true }, { label: title }];

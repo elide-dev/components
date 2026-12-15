@@ -3,7 +3,7 @@ import { html } from 'lit';
 import { DocletElement, register, badge, tone } from './doclet.js';
 
 export class NullnessBadgeElement extends DocletElement {
-  static properties = {
+  static override properties = {
     nullness: { type: String },
     source: { type: String },
   };

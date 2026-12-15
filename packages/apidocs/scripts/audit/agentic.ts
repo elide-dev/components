@@ -155,9 +155,9 @@ export async function agenticAudit(site: Site, options: AgenticOptions = {}): Pr
     const checks = {
       parses: overview.jsonLd.length > 0 && overview.jsonLd.every(b => !b.error),
       type: !!primary?.["@type"],
-      name: !!primary?.name,
-      description: !!primary?.description,
-      url: !!primary?.url,
+      name: !!primary?.["name"],
+      description: !!primary?.["description"],
+      url: !!primary?.["url"],
     };
     const broken = pages.filter(p => facts.get(p)!.jsonLd.some(b => b.error));
     const noLd = pages.filter(p => facts.get(p)!.jsonLd.length === 0);
@@ -171,7 +171,7 @@ export async function agenticAudit(site: Site, options: AgenticOptions = {}): Pr
       where: [...broken, ...noLd].slice(0, 5),
       fix: !checks.url ? 'Add "url" (the page\'s absolute URL from the theme baseUrl, or its relative path) to each JSON-LD block; on the overview, describe the library as SoftwareSourceCode (name, description, url, programmingLanguage, version, codeRepository).' : undefined,
     });
-    const list = items.find(i => i["@type"] === "ItemList" || Array.isArray(i.hasPart) || (i.mainEntity as Record<string, unknown> | undefined)?.["@type"] === "ItemList");
+    const list = items.find(i => i["@type"] === "ItemList" || Array.isArray(i["hasPart"]) || (i["mainEntity"] as Record<string, unknown> | undefined)?.["@type"] === "ItemList");
     const s2 = list ? 2 : 0;
     set("schema-type-breadth", {
       score: s2, max: 2, status: statusOf(s2, 2),
@@ -492,7 +492,7 @@ export function fencesBalanced(md: string): boolean {
 
 interface Got {
   status: number;
-  type?: string;
+  type?: string | undefined;
   text: string;
   headers: Headers;
 }

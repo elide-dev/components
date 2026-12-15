@@ -105,7 +105,7 @@ function assetSource(name: string, assets: string | undefined): string {
 async function guides(argv: string[]): Promise<number> {
   const args = parseArgs(argv);
   // Relative paths are the caller's: the directory a package script started in, else this process's.
-  const cwd = process.env.npm_lifecycle_event && process.env.INIT_CWD ? process.env.INIT_CWD : process.cwd();
+  const cwd = process.env["npm_lifecycle_event"] && process.env["INIT_CWD"] ? process.env["INIT_CWD"] : process.cwd();
   const src = resolve(cwd, args.values.get("src")!);
   const out = resolve(cwd, args.values.get("out")!);
   if (!existsSync(src) || !statSync(src).isDirectory()) throw new UsageError(`--src ${args.values.get("src")} is not a directory`);

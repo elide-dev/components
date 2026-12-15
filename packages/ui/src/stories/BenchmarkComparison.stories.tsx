@@ -1,4 +1,4 @@
-import { buildPhases } from "../../../code-core/src/fixtures/build-phases";
+import { buildPhases } from "@elide-dev/code-core/fixtures/build-phases";
 import { Timer } from "lucide-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";

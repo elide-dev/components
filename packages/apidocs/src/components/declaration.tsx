@@ -54,7 +54,7 @@ export function DeprecationBanner({ deprecation }: { deprecation: Deprecation | 
   );
 }
 
-export function NullnessBadge({ nullness, source }: { nullness?: Nullness; source?: string }) {
+export function NullnessBadge({ nullness, source }: { nullness?: Nullness | undefined; source?: string | undefined }) {
   if (!nullness) return null;
   const label = nullness === "nullable" ? "nullable" : "non-null";
   return <Badge tone={label} title={source ? `Implied by ${source}` : nullness === "nullable" ? "May be null" : "Never null"}>
@@ -75,7 +75,7 @@ export function NullMarkedBadge() {
     title="JSpecify non-null default" />;
 }
 
-export function AnnotationBadges({ annotations }: { annotations?: Token[][] }) {
+export function AnnotationBadges({ annotations }: { annotations?: Token[][] | undefined }) {
   return <>{annotations?.map(tokens => {
     const title = tokenText(tokens);
     return tokens[0] && <AnnotationBadge key={title} token={tokens[0]} title={title} />;
@@ -87,13 +87,13 @@ function hasAnnotationBadge(theme: Theme, annotations?: Token[][]): boolean {
 }
 
 interface Fact {
-  id?: string;
+  id?: string | undefined;
   name?: string;
   type?: Token[];
   badges?: ComponentChildren;
   /** Whether the badges say something: a fact with no documentation is shown only for them. */
   marked?: boolean;
-  doc?: Block[];
+  doc?: Block[] | undefined;
 }
 
 /**
@@ -101,7 +101,7 @@ interface Fact {
  * above it does not: a part with neither documentation nor a mark of its own is left to the signature, and a fact's
  * type is shown only where it names the fact (an exception), not where it repeats the signature (`typed`).
  */
-export function FactTable({ title, facts: all, names = true, typed = true, level = 4 }: { title: string; facts: Fact[]; names?: boolean; typed?: boolean; level?: number }) {
+export function FactTable({ title, facts: all, names = true, typed = true, level = 4 }: { title: string; facts: Fact[]; names?: boolean; typed?: boolean; level?: number | undefined }) {
   const facts = all.filter(fact => fact.doc?.length || fact.marked || (typed && fact.type?.length));
   if (!facts.length) return null;
   const Heading = `h${level}` as "h4";
@@ -267,7 +267,7 @@ function MemberHeader({ member }: { member: Member }) {
     <>
       <header id={member.anchor}>
         {/* The member's address with its page's name, as an agent cites it: Page.html#anchor. */}
-        <a aria-label={`Link to ${member.name}`} href={member.anchor ? `${ctx.page.split("/").pop()}.html#${fragment(member.anchor)}` : resolve(ctx.site, ctx.page, ".html", member.id)}>#</a>
+        <a aria-label={`Link to ${member.name}`} href={member.anchor ? `${ctx.page.split("/").pop()}.html#${fragment(member.anchor)}` : resolve(ctx.site, ctx.page, ".html", member.id) ?? "#"}>#</a>
         {badges.length > 0 && <span className={css["member-badges"]}>{badges}</span>}
       </header>
       {(origins.length > 0 || revision) && (

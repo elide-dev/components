@@ -22,7 +22,7 @@ export interface RepositoryFile {
 export interface DirectoryPage {
   files: readonly RepositoryFile[];
   /** Absent when the directory is complete. */
-  next?: string;
+  next?: string | undefined;
 }
 
 export interface FileSourceViewerProps {
@@ -30,8 +30,8 @@ export interface FileSourceViewerProps {
   revision: string;
   files: readonly RepositoryFile[];
   /** Unloaded directory paths. Pages contain full repository-relative paths. */
-  directories?: readonly string[];
-  loadDirectory?: (directory: string, revision: string, cursor?: string) => Promise<DirectoryPage>;
+  directories?: readonly string[] | undefined;
+  loadDirectory?: ((directory: string, revision: string, cursor?: string) => Promise<DirectoryPage>) | undefined;
   /** Supply a bounded excerpt for the requested path and revision, or null if gone. */
   loadSource?: (path: string, revision: string) => Promise<Excerpt | null>;
   labels: ExplorerLabels & Record<"all" | "changed" | "gaps" | "load" | "loading" | "binary" | "open" | "back", string>;

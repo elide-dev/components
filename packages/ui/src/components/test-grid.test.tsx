@@ -14,7 +14,7 @@ it("previews by keyboard and commits one exact ID from either view", async () =>
   const select = vi.fn();
   const { rerender } = render(<TestGrid label="Run" results={results} selectedId={null} onSelect={select} />);
   const cells = within(screen.getByRole("toolbar")).getAllByRole("button");
-  cells[0].focus();
+  cells[0]!.focus();
   await user.keyboard("{ArrowRight}");
   expect(cells[1]).toHaveFocus();
   expect(select).not.toHaveBeenCalled();
@@ -45,7 +45,7 @@ it("keeps hidden selections recoverable and reports independent", async () => {
 
 it("bounds both views and filters the entire input, including off-page failures", async () => {
   const user = userEvent.setup();
-  const many = Array.from({ length: 10000 }, (_, i) => ({ ...results[2], id: String(i) }));
+  const many = Array.from({ length: 10000 }, (_, i) => ({ ...results[2]!, id: String(i) }));
   const { rerender } = render(<TestGrid label="Run" results={[...many, ...results]} />);
   expect(screen.getAllByRole("listitem")).toHaveLength(64);
   await user.click(screen.getByText("Next"));

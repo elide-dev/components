@@ -32,7 +32,7 @@ it("synchronizes daily readings and switches the quota at the billing boundary",
   expect(daily).toHaveValue("7");
   expect(screen.getByText("Transfer mix · Oct 12")).toBeVisible();
   expect(screen.getByText("Remaining")).toHaveTextContent("253 GiB");
-  await user.selectOptions(screen.getByRole("combobox"), usage.periods[1].first);
+  await user.selectOptions(screen.getByRole("combobox"), usage.periods[1]!.first);
   expect(daily).toHaveValue("0");
   expect(trend).toHaveValue("0");
   expect(rows.getAllByRole("button")).toHaveLength(7);

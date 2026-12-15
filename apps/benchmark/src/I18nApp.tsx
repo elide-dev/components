@@ -1,5 +1,5 @@
+import { useState, useRef } from "react";
 import { css } from "./classes.ts";
-import React, { useState, useRef } from "react";
 import {
   I18nProvider, localeInfo, supportedLocales, type SupportedLocale, type Messages,
   Breadcrumbs, PageFooterNav, CopyCommand, CodeBlock, TableOfContents, StatusBadge,

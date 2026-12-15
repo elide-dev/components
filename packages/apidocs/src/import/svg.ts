@@ -113,7 +113,7 @@ export function sanitizeSvg(source: string): SvgResult {
 }
 
 function attributes(element: string, text: string, isRoot: boolean): string | undefined {
-  let out = isRoot ? ` xmlns="${NAMESPACES.xmlns}"` : "";
+  let out = isRoot ? ` xmlns="${NAMESPACES["xmlns"]}"` : "";
   const seen = new Set<string>();
   for (const m of text.matchAll(/([A-Za-z_][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
     const name = m[1]!;
