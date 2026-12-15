@@ -544,6 +544,17 @@ export function suiteMemory(signal?: AbortSignal) {
 
 // ---- Folded descriptions: a long description shows its first lines and a control that shows the rest.
 
+function fragmentTarget(): HTMLElement | null {
+  const hash = window.location.hash.slice(1);
+  if (!hash) return null;
+  try {
+    return document.getElementById(decodeURIComponent(hash));
+  } catch {
+    // Malformed percent escapes in a link must not interrupt page setup.
+    return null;
+  }
+}
+
 export function folds(signal?: AbortSignal) {
   for (const fold of document.querySelectorAll<HTMLElement>("[data-fold]")) {
     const body = fold.querySelector<HTMLElement>(":scope > .fold-body");
@@ -601,8 +612,7 @@ export function folds(signal?: AbortSignal) {
   }
   // A link into a folded description opens it.
   const reveal = () => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    const fold = id ? document.getElementById(id)?.closest<HTMLElement>("[data-fold]") : null;
+    const fold = fragmentTarget()?.closest<HTMLElement>("[data-fold]");
     if (fold && !fold.hasAttribute("data-open")) fold.querySelector<HTMLButtonElement>(":scope > .fold-toggle")?.click();
   };
   window.addEventListener("hashchange", reveal, { signal });
@@ -661,11 +671,11 @@ export function members(signal?: AbortSignal) {
   }
   // Browsers open a closed disclosure when a link lands inside it; this covers the ones that do not.
   const reveal = () => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    const fold = id ? document.getElementById(id)?.closest("details") : null;
+    const target = fragmentTarget();
+    const fold = target?.closest("details");
     if (fold && !fold.open) {
       fold.open = true;
-      document.getElementById(id)?.scrollIntoView();
+      target?.scrollIntoView();
     }
   };
   window.addEventListener("hashchange", reveal, { signal });

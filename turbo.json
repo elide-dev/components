@@ -2,9 +2,11 @@
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": ["packages/build-defaults.mjs"],
   "tasks": {
+    "//#doctor": { "cache": false, "inputs": ["package.json"] },
     "build": {
       "dependsOn": [
-        "^build"
+        "^build",
+        "//#doctor"
       ],
       "outputs": [
         "dist/**",
@@ -24,7 +26,7 @@
     },
     "@elide-dev/storybook#build": {
       "env": ["ELIDE_STORYBOOK_REFS", "GITHUB_SHA"],
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "//#doctor"],
       "outputs": ["storybook-static/**"],
       "passThroughEnv": ["CODECOV_TOKEN", "GITHUB_*"]
     },
@@ -43,11 +45,11 @@
       ]
     },
     "@elide-dev/apidocs-astro#build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "//#doctor"],
       "outputs": [".cloudflare/output/**"]
     },
     "@elide-dev/apidocs#build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "//#doctor"],
       "outputs": ["dist/**"]
     },
     "@elide-dev/apidocs#lint": {
@@ -79,7 +81,7 @@
       "cache": false
     },
     "@elide-dev/preact#build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "//#doctor"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/benchmark/src/**"],
       "outputs": ["dist/**"]
     },

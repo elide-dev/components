@@ -162,6 +162,20 @@ describe("from file:// with JavaScript on", () => {
     await page.context().close();
   });
 
+  test("malformed fragments do not break startup or later member links", async () => {
+    const { page, errors } = await open("com/example/geo/Shapes.html#%");
+    await page.getByRole("combobox", { name: "Search the API" }).waitFor();
+    await page.evaluate(async () => {
+      const changed = new Promise(resolve => window.addEventListener("hashchange", resolve, { once: true }));
+      window.location.hash = "%FF";
+      await changed;
+      window.location.hash = "parse%28java.lang.String%29";
+    });
+    await page.waitForSelector('details.member[open] [id="parse(java.lang.String)"]', { state: "attached" });
+    expect(errors).toEqual([]);
+    await page.context().close();
+  });
+
   test("copy buttons show", async () => {
     const { page } = await open("com/example/geo/registry/ShapeCatalog.html#scaleStar(com.example.geo.Shape,double)");
     expect(await page.locator("[data-copy]").first().isVisible()).toBe(true);

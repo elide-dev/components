@@ -19,6 +19,9 @@ bun run build
 bun run storybook
 ```
 
+Every Turbo build runs React Doctor across the workspace before building packages.
+Run `bun run doctor` to check it separately. Any warning or error fails the build.
+
 Open [Storybook](http://localhost:6006) and leave it running while you work.
 Use a second terminal for checks. The [component discovery skill](./.agents/skills/elide-components/SKILL.md)
 and [Storybook MCP](./apps/storybook/MCP.md) can help you find a consumer
