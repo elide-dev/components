@@ -25,6 +25,58 @@ Run `bun run perf:models` separately for the [TypeScript, native Rust
 and Wasm experiment](../../../experiments/model-port/README.md). It has
 additional Rust and Linux prerequisites.
 
+## Chromium gates
+
+The performance workflow runs each gate in sequence on the benchmark host
+and publishes three independent checks. Reproduce each on
+a quiet host with the pinned browser installed.
+
+```sh
+bun run perf:gate rendering
+bun run perf:gate animation
+bun run perf:gate jit
+node --test apps/benchmark/profiling/gate-metrics.test.mjs
+```
+
+Each command builds the fixtures. See `apps/benchmark/.profiles/<mode>/report.json`
+for the revision, hardware, Chromium version and samples. The `chromium-gates`
+artifact includes compressed Chrome traces for out-of-budget samples for 14 days.
+Inspect them in DevTools Performance. The broader CodSpeed comparisons below
+remain informational.
+
+**Chromium rendering** and **Chromium animation smoothness** enable motion,
+warm each workload once, then require at least four of seven rounds to meet
+all budgets for each workload. This limits the effect of isolated scheduling
+noise. Missing signals and broken interactions fail the job immediately.
+
+- At 1440 × 1000, move across the line chart, scroll the handbook and play
+  the first second of the terminal recording alongside highlighted code.
+- At 390 × 640, open and close Dialog and Sheet. Both transitions must start,
+  complete and reach the expected state. Full-size overlays are outside this budget.
+- Rendering requires p95 at most 8 ms for complete main-thread
+  `AnimationFrame::Render` slices. The remaining 60 Hz frame time is shared
+  with other browser work.
+- Animation requires 99% of the 60 Hz target cadence, at most 1% missed
+  refreshes by callback gaps and at most 1% dropped compositor frames by
+  sequence ID. No consecutive misses, long animation frames or animation
+  callbacks during 250 ms of settled idle time are allowed. The untraced
+  callback and long-frame pass runs separately from compositor tracing.
+  Continuous scroll and chart motion must also draw at least 99% of their
+  180 and 119 expected updates. The terminal updates only when content changes
+  and transitions include settling time, so neither needs a draw on every tick.
+
+These headless checks identify regressions in the tested workloads. Confirm
+physical presentation and GPU performance separately on reference devices.
+
+**Chromium V8 optimization** runs the built code-core frame clock, channel
+and looping playback in a fresh page with a manual clock. Ten warmup batches
+must show V8 optimizing activity. Each of seven measured batches must deliver
+12,000 updates with zero `V8.DeoptimizeCode` events on the marked renderer
+thread. A deliberate shape change after measurement must produce a deopt.
+Warmup and control counts are reported separately. Chromium supplies no
+function identity on these events, so the driver is included and React,
+third-party scripts and other components are outside this check.
+
 ## Consumer sizes
 
 Each [shipped Tier 1 family](../src/primitive-names.ts) gets its own minified

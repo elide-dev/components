@@ -14,7 +14,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  chromium:
+    name: Chromium ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mode: rendering, check: rendering }
+          - { mode: animation, check: animation smoothness }
+          - { mode: jit, check: V8 optimization }
+    needs: measure
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check benchmark outcome
+        env:
+          OUTCOME: ${{ needs.measure.outputs[matrix.mode] }}
+        run: |
+          if [ "$OUTCOME" != success ]; then
+            echo "::error::Chromium ${{ matrix.mode }} result was ${OUTCOME:-missing}. See the measure job and chromium-gates artifact."
+            exit 1
+          fi
+
   measure:
+    # The dedicated host accepts this measurement job only. Run the gates
+    # sequentially here, then expose each outcome as a separate check above.
+    outputs:
+      rendering: ${{ steps.rendering.outcome }}
+      animation: ${{ steps.animation.outcome }}
+      jit: ${{ steps.jit.outcome }}
     # Keep fork PRs and non-main manual dispatches off the organization's runner.
     runs-on: >-
       ${{ (github.ref == 'refs/heads/main' || github.event.pull_request.head.repo.full_name == github.repository)
@@ -64,8 +93,9 @@ jobs:
             echo "::notice::No main performance baseline available"
           fi
       - name: Test measurement and reporting
-        run: node --test apps/benchmark/profiling/metrics.test.mjs
+        run: node --test apps/benchmark/profiling/{metrics,gate-metrics}.test.mjs
       - name: Build production consumers and measure Chromium
+        id: profile
         timeout-minutes: 5
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
@@ -90,6 +120,34 @@ jobs:
         with:
           mode: walltime
           run: node apps/benchmark/profiling/codspeed.mjs
+
+      - name: Chromium V8 optimization
+        id: jit
+        if: ${{ !cancelled() && steps.profile.outcome == 'success' }}
+        working-directory: apps/benchmark
+        run: node profiling/gates.mjs jit
+      - name: Chromium rendering
+        id: rendering
+        if: ${{ !cancelled() && steps.profile.outcome == 'success' }}
+        working-directory: apps/benchmark
+        run: node profiling/gates.mjs rendering
+      - name: Chromium animation smoothness
+        id: animation
+        if: ${{ !cancelled() && steps.profile.outcome == 'success' }}
+        working-directory: apps/benchmark
+        run: node profiling/gates.mjs animation
+      - name: Upload distributions and failing traces
+        if: ${{ !cancelled() && steps.profile.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chromium-gates
+          path: |
+            apps/benchmark/.profiles/jit/
+            apps/benchmark/.profiles/rendering/
+            apps/benchmark/.profiles/animation/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
 
   # Memory profiling tunes the guest kernel. This VM is separate from Chromium.
   ssr-memory:

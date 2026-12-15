@@ -107,4 +107,29 @@ async function reset() {
   if (container.hasChildNodes()) throw new Error("Primitive did not unmount");
 }
 
-Object.assign(window, { primitive: { run, reset } });
+// Allow both enter and exit transitions to finish with normal motion enabled.
+async function transition(name: "dialog" | "sheet") {
+  const intervals = [];
+  root.render(fixtures[name](false));
+  await frame();
+  await frame();
+  performance.mark("eld:" + name + ":start");
+  let last = await frame();
+  for (const active of [true, false]) {
+    root.render(fixtures[name](active));
+    let animated = false;
+    for (let i = 0; i < 24; i++) {
+      const now = await frame();
+      intervals.push(now - last);
+      last = now;
+      if (slot(name + "-content")?.getAnimations().length) animated = true;
+    }
+    if (!animated || !workloads[name].check(active) || document.getAnimations().length) {
+      throw new Error(name + " did not complete transition to " + active);
+    }
+  }
+  performance.mark("eld:" + name + ":end");
+  return { intervals };
+}
+
+Object.assign(window, { primitive: { run, reset, transition } });

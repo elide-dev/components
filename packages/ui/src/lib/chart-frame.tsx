@@ -1,6 +1,6 @@
 import { compactFormat, preciseFormat, shareFormat } from "../i18n/formatters";
 import { chartFrameClasses as css } from "./styles/chart-frame";
-import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { scaleLinear } from "d3-scale";
 import { Table2 } from "lucide-react";
 import { useLocale } from "../i18n/locale-context";
@@ -46,6 +46,24 @@ function shareLabel(series: ChartProps["data"]["series"], index: number, locale:
   return (n: number | null) => measured(n) && measured(total) && total > 0 ? " · " + percent.format(n / total) : "";
 }
 
+// Only the old and new selected rows change when moving the cursor.
+const ChartRow = memo(function ChartRow({ data, locale, index, current, select }: {
+  data: ChartProps["data"];
+  locale: string;
+  index: number;
+  current: boolean;
+  select: Plot["select"];
+}) {
+  return (
+    <tr aria-current={current || undefined} className={css.tr}>
+      <th scope="row" className={css.thTextStartFontMedium}>
+        <button type="button" className={css.action} onClick={() => select(index)}>{data.categories[index].label}</button>
+      </th>
+      {data.series.map(s => <td key={s.id} className={css.td}><bdi>{formatChartValue(s.values[index], data.unit, locale)}</bdi></td>)}
+    </tr>
+  );
+});
+
 /** Coordinates in percentages keep labels and line weights independent of the host width. */
 export function ChartFrame({
   data, label, labels, selectedId, onSelect, reference, className, domain, position, normalized, children,
@@ -61,6 +79,9 @@ export function ChartFrame({
   }, [categories.length, series]);
   const selected = categories.findIndex(c => c.id === (selectedId ?? cursor));
   const index = selected < 0 ? last : selected;
+  // Keep the channel alive when a cursor commit races the next pointer sample.
+  const committedIndex = useRef(index);
+  useLayoutEffect(() => { committedIndex.current = index; }, [index]);
   const active = categories[index];
   const count = categories.length;
   const band = position === "band";
@@ -73,7 +94,7 @@ export function ChartFrame({
       return Math.max(0, Math.min(count - 1, i));
     };
     const commit = (i: number | undefined) => {
-      if (i === undefined || i === index) return;
+      if (i === undefined || i === committedIndex.current) return;
       const target = data.categories[i];
       if (!target) return;
       if (selectedId === undefined) setCursor(target.id);
@@ -95,7 +116,7 @@ export function ChartFrame({
       commit(i);
     };
     return { x, point, select, move: read.push, cancelMove };
-  }, [band, count, data, index, selectedId, onSelect]);
+  }, [band, count, data, selectedId, onSelect]);
   useLayoutEffect(() => cancelMove, [cancelMove]);
 
   const value = (n: number | null) => formatChartValue(n, unit, locale);
@@ -185,12 +206,7 @@ export function ChartFrame({
               <thead><tr><th scope="col" className={css.textStart}>{label}</th>
                 {series.map(s => <th key={s.id} scope="col" className={css.th}>{s.label}</th>)}</tr></thead>
               <tbody>{categories.map((category, i) => (
-                <tr key={category.id} aria-current={i === index || undefined} className={css.tr}>
-                  <th scope="row" className={css.thTextStartFontMedium}>
-                    <button type="button" className={css.action} onClick={() => select(i)}>{category.label}</button>
-                  </th>
-                  {series.map(s => <td key={s.id} className={css.td}><bdi>{value(s.values[i])}</bdi></td>)}
-                </tr>
+                <ChartRow key={category.id} data={data} locale={locale} index={i} current={i === index} select={select} />
               ))}</tbody>
             </table>
           </div>
