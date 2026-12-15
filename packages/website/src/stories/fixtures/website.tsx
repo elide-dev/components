@@ -1,6 +1,6 @@
 import { Box, Braces, Coffee, FileCode, TerminalSquare } from "lucide-react";
 import { Button } from "@elide-dev/components/components/button";
-import { CodeBlock } from "@elide-dev/components/components/code-block";
+import { CodeBlock, type CodeBlockProps } from "@elide-dev/components/components/code-block";
 import { CodeSample } from "@elide-dev/components/components/code-sample";
 import { ElideLogo } from "@elide-dev/brand/logo";
 import { Terminal } from "@elide-dev/components/components/terminal";
@@ -31,13 +31,17 @@ export const methods = [
   { id: "docker", label: "Docker", command: "docker run --rm -it elide.dev/elide" },
   { id: "actions", label: "GitHub Actions", prompt: "", command: "uses: elide-dev/setup-elide@v4" },
 ] as const;
-export const demos = [
-  { id: "run", label: "Run", content: (
+export const helloSource = 'const name: string = "Elide";\nconsole.log(`Hello, ${name}!`);';
+export function helloExample(lines?: CodeBlockProps["lines"]) {
+  return (
     <CodeSample layout="beside">
-      <CodeBlock filename="hello.ts" lang="ts" code={'const name: string = "Elide";\nconsole.log(`Hello, ${name}!`);'} />
+      <CodeBlock filename="hello.ts" lang="ts" code={helloSource} lines={lines} />
       <Terminal code={"$ elide run hello.ts\nHello, Elide!"} />
     </CodeSample>
-  ) },
+  );
+}
+export const demos = [
+  { id: "run", label: "Run", content: helloExample() },
   { id: "build", label: "Build", content: <Terminal code={"$ elide build\nBuild complete"} /> },
   { id: "test", label: "Test", content: <Terminal code={"$ elide test\n4 tests passed"} /> },
 ] as const;
