@@ -93,6 +93,7 @@ export {
 } from "./components/select";
 
 // --- Tier-2 docs composites (cycle 2, ported from the Elide Docs mockup) ---
+export { navigationClasses, type NavigationStyle, type NavigationClass } from "./lib/navigation-styles";
 export { AppNav, type AppNavProps, type NavLink } from "./components/app-nav";
 export {
   ElideLogo, ElideMark, ElideWordmark,

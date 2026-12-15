@@ -1,3 +1,4 @@
+import { navigationClasses } from "../lib/navigation-styles";
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import { PageFooterNav } from "./page-footer-nav";
@@ -15,6 +16,8 @@ describe("PageFooterNav", () => {
     render(<PageFooterNav prev={prev} next={next} />);
     const link = screen.getByRole("link", { name: /Getting Started/ });
     expect(link).toHaveAttribute("href", "#getting-started");
+    expect(link).toHaveClass(navigationClasses.pageCard);
+    expect(link).not.toHaveClass(navigationClasses.pageNext);
     expect(link).toHaveTextContent("Previous");
   });
 
@@ -22,6 +25,7 @@ describe("PageFooterNav", () => {
     render(<PageFooterNav prev={prev} next={next} />);
     const link = screen.getByRole("link", { name: /Configuration/ });
     expect(link).toHaveAttribute("href", "#configuration");
+    expect(link).toHaveClass(navigationClasses.pageCard, navigationClasses.pageNext);
     expect(link).toHaveTextContent("Next");
   });
 

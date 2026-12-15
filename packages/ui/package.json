@@ -71,7 +71,9 @@
     "!src/test-setup.ts"
   ],
   "scripts": {
-    "build": "tsup && node ../build-defaults.mjs ui && node scripts/catalog.mjs && bun run contracts:check",
+    "styles:generate": "node scripts/navigation-styles.mjs --write",
+    "styles:check": "node scripts/navigation-styles.mjs",
+    "build": "bun run styles:check && tsup && node ../build-defaults.mjs ui && node scripts/catalog.mjs && bun run contracts:check",
     "contracts:check": "tsc --ignoreConfig --noEmit --strict --target esnext --module nodenext --jsx react-jsx test/contracts.mts",
     "dev": "tsup --watch --onSuccess 'node ../build-defaults.mjs ui'",
     "lint": "eslint src && bun run i18n:check",
@@ -123,6 +125,7 @@
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "jsdom": "^31.2.0",
+    "lightningcss": "1.33.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "shadcn": "4.24.1",
