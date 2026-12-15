@@ -13,10 +13,34 @@ const escape = (value) =>
       ],
   );
 const link = (href, label) => `<a href="${escape(href)}">${escape(label)}</a>`;
-const style =
-  "body{max-inline-size:70rem;margin:3rem auto;padding:0 1rem;font:1rem/1.6 system-ui;color-scheme:light dark}nav{display:flex;gap:1rem;flex-wrap:wrap}input{font:inherit;padding:.4rem}pre{white-space:pre-wrap}";
-const page = (title, content) =>
-  `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><style>${style}</style><main><h1>${escape(title)}</h1>${content}</main></html>`;
+// The first API module supplies each version's compiled theme, including custom tokens and fonts.
+// Use relative paths so copies of latest/ and offline file: catalogs remain self-contained.
+function catalogPage(version, prefix, title, content) {
+  const [id, module] = Object.entries(version.modules).find(([, m]) => !m.suite);
+  const assets = prefix + sitePath(module, id) + "assets/";
+  const has = (name) => module.files.has("assets/" + name);
+  const themed = has("apidocs.css");
+  const styles = ["apidocs.css", "theme.css"]
+    .filter(has)
+    .map((name) => `<link rel="stylesheet" href="${assets}${name}">`)
+    .join("");
+  const icon = has("favicon.svg")
+    ? `<link rel="icon" href="${assets}favicon.svg">`
+    : "";
+  const logos = themed && has("logo-light.svg") && has("logo-dark.svg")
+    ? ["light", "dark"].map((mode) =>
+        `<img class="logo logo-${mode}" src="${assets}logo-${mode}.svg" height="24" alt="">`
+      ).join("")
+    : "";
+  const header = themed
+    ? `<header class="topbar"><a class="brand" href="${prefix}index.html">${logos}<span>${escape(version.id)}</span></a></header>`
+    : "";
+  const style = (themed ? "" : "body{font:1rem/1.6 system-ui;color-scheme:light dark}") +
+    "main{max-inline-size:70rem;margin:3rem auto;padding:0 1rem;overflow-wrap:anywhere}" +
+    "nav{display:flex;gap:1rem;flex-wrap:wrap}input{font:inherit;color:inherit;background:var(--apidocs-surface,Canvas);border:1px solid var(--apidocs-rule-strong,currentColor);border-radius:var(--apidocs-radius,0);padding:.4rem;max-inline-size:100%}pre{white-space:pre-wrap}" +
+    ".brand img{max-inline-size:50vw;object-fit:contain}main li{margin-block:.4rem}";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title>${styles}${icon}<style>${style}</style></head><body>${header}<main><h1>${escape(title)}</h1>${content}</main></body></html>`;
+}
 const list = (entries) =>
   "<ul>" + entries.map((x) => "<li>" + x + "</li>").join("") + "</ul>";
 const read = (file) => fs.readFileSync(file, "utf8");
@@ -250,7 +274,9 @@ function build(manifest, output) {
     );
     write(
       "index.html",
-      page(
+      catalogPage(
+        spec.versions.find((v) => v.id === spec.latest),
+        "latest/",
         spec.title ?? "API reference",
         list([link("latest/index.html", "Latest release"), ...versionLinks]),
       ),
@@ -393,7 +419,9 @@ function build(manifest, output) {
         comparisons.push(link(name, "Changes since " + previous.id));
         write(
           v.id + "/" + name,
-          page(
+          catalogPage(
+            v,
+            "../",
             v.id + " compared with " + previous.id,
             link("../index.html", "Module index") + changes(previous, v),
           ),
@@ -405,7 +433,9 @@ function build(manifest, output) {
       );
       write(
         v.id + "/index.html",
-        page(
+        catalogPage(
+          v,
+          "",
           v.id,
           link("../index.html", "All versions") +
             list(moduleLinks) +
