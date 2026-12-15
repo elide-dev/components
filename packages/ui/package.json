@@ -1,6 +1,6 @@
 {
   "name": "@elide-dev/components",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Elide's React/Preact component catalog, built on shadcn + Base UI with customizable CSS properties.",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
@@ -12,7 +12,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles": { "types": "./dist/styles.d.ts", "import": "./dist/styles.js" },
+    "./styles": {
+      "types": "./dist/styles.d.ts",
+      "import": "./dist/styles.js"
+    },
     "./styles.css": "./src/styles.css",
     "./components/*": {
       "types": "./dist/components/*.d.ts",
