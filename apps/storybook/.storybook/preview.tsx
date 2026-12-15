@@ -56,7 +56,7 @@ const withTheme: Decorator = (Story, context) => {
         color: "var(--foreground)",
         fontFamily: "var(--eld-font-sans)",
         textAlign: inline && context.parameters["layout"] === "centered" ? "center" : undefined,
-        minHeight: inline || context.parameters["fitContent"] ? undefined : "100vh",
+        minHeight: inline ? undefined : "100vh",
         padding: 32,
       }}
     >

@@ -136,7 +136,17 @@
   .panels > * { grid-area: 1 / 1; min-inline-size: 0; }
   .panels > [hidden] { display: block !important; }
   .panels > [aria-hidden="true"] { visibility: hidden; pointer-events: none; }
-  .editor { padding: 0; overflow: clip; }
+  .editor { padding: 0; overflow: clip; background: var(--muted); }
+  /* The frame supplies the outside border. Fill both panes to the same edge. */
+  .editor > [data-slot="code-sample"][data-layout="beside"] > div {
+    gap: 0;
+    align-items: stretch;
+  }
+  .editor > [data-slot="code-sample"][data-layout="beside"] > div > :is([data-slot="code-block"], [data-slot="terminal"]) {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
   .toolbar { background: var(--muted); color: var(--foreground); padding: .625rem 1rem; justify-content: space-between; }
   .watch { cursor: pointer; text-decoration: underline; color: var(--primary-emphasis); }
   .media[role="dialog"] { max-width: min(64rem, 95vw); }
