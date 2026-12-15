@@ -97,3 +97,20 @@ describe("Tabs", () => {
   });
 
 });
+
+it("keeps an opted-in inactive panel mounted and updates its children before activation", async () => {
+  const tabs = (value: string) => (
+    <Tabs defaultValue="one">
+      <TabsList><TabsTrigger value="one">One</TabsTrigger><TabsTrigger value="two">Two</TabsTrigger></TabsList>
+      <TabsContent value="one">First</TabsContent>
+      <TabsContent value="two" keepMounted>{value}</TabsContent>
+    </Tabs>
+  );
+  const view = render(tabs("Initial"));
+  const panel = screen.getByText("Initial");
+  expect(panel).not.toBeVisible();
+  view.rerender(tabs("Latest"));
+  expect(screen.getByText("Latest")).toBe(panel);
+  await userEvent.click(screen.getByRole("tab", { name: "Two" }));
+  expect(panel).toBeVisible();
+});

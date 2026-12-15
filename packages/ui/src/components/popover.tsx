@@ -6,48 +6,53 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 
 import { mergeClassName } from "../lib/utils"
 
-function Popover({ ...props }: PopoverPrimitive.Root.Props) {
+function Popover(props: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }
 
-function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
+function PopoverTrigger(props: PopoverPrimitive.Trigger.Props) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 }
 
-function PopoverContent({
+type PopoverContentProps = PopoverPrimitive.Popup.Props &
+  Pick<PopoverPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">
+
+function PopoverContent(props: PopoverContentProps) {
+  return (
+    <PopoverPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
+      <MountedPopoverContent {...props} />
+    </PopoverPrimitive.Portal>
+  )
+}
+
+function MountedPopoverContent({
   className,
   align = "center",
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
   ...props
-}: PopoverPrimitive.Popup.Props &
-  Pick<
-    PopoverPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
-  >) {
+}: PopoverContentProps) {
   const { locale: language, direction } = useLocale();
   return (
-    <PopoverPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
-      <PopoverPrimitive.Positioner
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        className={css.positioner}
-      >
-        <PopoverPrimitive.Popup
-          data-slot="popover-content"
-          lang={language} dir={direction}
-          data-eld-motion="popup"
-          className={mergeClassName(
-            css.content,
-            className
-          )}
-          {...props}
-        />
-      </PopoverPrimitive.Positioner>
-    </PopoverPrimitive.Portal>
+    <PopoverPrimitive.Positioner
+      align={align}
+      alignOffset={alignOffset}
+      side={side}
+      sideOffset={sideOffset}
+      className={css.positioner}
+    >
+      <PopoverPrimitive.Popup
+        data-slot="popover-content"
+        lang={language} dir={direction}
+        data-eld-motion="popup"
+        className={mergeClassName(
+          css.content,
+          className
+        )}
+        {...props}
+      />
+    </PopoverPrimitive.Positioner>
   )
 }
 

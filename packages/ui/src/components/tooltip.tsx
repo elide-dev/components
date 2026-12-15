@@ -19,15 +19,26 @@ function TooltipProvider({
   )
 }
 
-function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
+function Tooltip(props: TooltipPrimitive.Root.Props) {
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
 }
 
-function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
+function TooltipTrigger(props: TooltipPrimitive.Trigger.Props) {
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
 }
 
-function TooltipContent({
+type TooltipContentProps = TooltipPrimitive.Popup.Props &
+  Pick<TooltipPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">
+
+function TooltipContent(props: TooltipContentProps) {
+  return (
+    <TooltipPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
+      <MountedTooltipContent {...props} />
+    </TooltipPrimitive.Portal>
+  )
+}
+
+function MountedTooltipContent({
   className,
   side = "top",
   sideOffset = 4,
@@ -35,36 +46,30 @@ function TooltipContent({
   alignOffset = 0,
   children,
   ...props
-}: TooltipPrimitive.Popup.Props &
-  Pick<
-    TooltipPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
-  >) {
+}: TooltipContentProps) {
   const { locale: language, direction } = useLocale();
   return (
-    <TooltipPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
-      <TooltipPrimitive.Positioner
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        className={css.positioner}
+    <TooltipPrimitive.Positioner
+      align={align}
+      alignOffset={alignOffset}
+      side={side}
+      sideOffset={sideOffset}
+      className={css.positioner}
+    >
+      <TooltipPrimitive.Popup
+        data-slot="tooltip-content"
+        lang={language} dir={direction}
+        data-eld-motion="popup"
+        className={mergeClassName(
+          css.content,
+          className
+        )}
+        {...props}
       >
-        <TooltipPrimitive.Popup
-          data-slot="tooltip-content"
-          lang={language} dir={direction}
-          data-eld-motion="popup"
-          className={mergeClassName(
-            css.content,
-            className
-          )}
-          {...props}
-        >
-          {children}
-          <TooltipPrimitive.Arrow className={css.arrow} />
-        </TooltipPrimitive.Popup>
-      </TooltipPrimitive.Positioner>
-    </TooltipPrimitive.Portal>
+        {children}
+        <TooltipPrimitive.Arrow className={css.arrow} />
+      </TooltipPrimitive.Popup>
+    </TooltipPrimitive.Positioner>
   )
 }
 

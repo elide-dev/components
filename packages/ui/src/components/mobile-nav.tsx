@@ -4,10 +4,13 @@ import { formatMessage, isolateText } from "../i18n/format";
 import { useLocale } from "../i18n/locale-context";
 import * as React from "react";
 import { History, Menu, Search, Sparkle } from "lucide-react";
-import { cn } from "../lib/utils";
+import { mergeClassName } from "../lib/utils";
 import { Button } from "./button";
 import { Sheet, SheetTrigger, SheetContent } from "./sheet";
 import { useMessages } from "../i18n/context";
+
+const activeLink = css.link + " " + css.activeLink;
+const inactiveLink = css.link + " " + css.inactiveLink;
 
 /**
  * MobileNav — the docs shell at phone width (mockup 3b): a condensed top app
@@ -77,7 +80,7 @@ export function MobileNav({
 
   return (
     <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-      <div className={cn(css.root, className)} {...props}>
+      <div className={mergeClassName(css.root, className)} {...props}>
         <header className={css.header}>
           <SheetTrigger
             render={
@@ -85,9 +88,7 @@ export function MobileNav({
                 variant="outline"
                 size="icon"
                 aria-label={m.mobileNav.openNavigation}
-                className={cn(
-                  drawerOpen && css.menuButton,
-                )}
+                className={drawerOpen ? css.menuButton : undefined}
               />
             }
           >
@@ -140,39 +141,7 @@ export function MobileNav({
         ) : null}
 
         <nav data-eld-landmark="mobile-nav" aria-label={landmarks.mobileNav.navLabel} className={css.nav}>
-          {groups.map((group) => (
-            <div key={group.label} className={css.group}>
-              <div className={css.groupTitle}>
-                {group.label}
-              </div>
-              {group.items.map((item) => {
-                const linkClassName = cn(
-                  css.link,
-                  item.active
-                    ? css.activeLink
-                    : css.inactiveLink,
-                );
-                return item.href ? (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    aria-current={item.active ? "page" : undefined}
-                    className={linkClassName}
-                  >
-                    {item.label}
-                  </a>
-                ) : (
-                  <span
-                    key={item.label}
-                    aria-current={item.active ? "page" : undefined}
-                    className={linkClassName}
-                  >
-                    {item.label}
-                  </span>
-                );
-              })}
-            </div>
-          ))}
+          <DrawerLinks groups={groups} />
         </nav>
 
         <Button
@@ -189,3 +158,40 @@ export function MobileNav({
     </Sheet>
   );
 }
+
+// Base UI only mounts this subtree while the drawer is present. Closed
+// mobile headers do not allocate a React element for every page in the book.
+const DrawerLinks = React.memo(function DrawerLinks({ groups }: Pick<MobileNavProps, "groups">) {
+  return (
+    <>
+      {groups.map((group) => (
+        <div key={group.label} className={css.group}>
+          <div className={css.groupTitle}>
+            {group.label}
+          </div>
+          {group.items.map((item) => {
+            const linkClassName = item.active ? activeLink : inactiveLink;
+            return item.href ? (
+              <a
+                key={item.label}
+                href={item.href}
+                aria-current={item.active ? "page" : undefined}
+                className={linkClassName}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <span
+                key={item.label}
+                aria-current={item.active ? "page" : undefined}
+                className={linkClassName}
+              >
+                {item.label}
+              </span>
+            );
+          })}
+        </div>
+      ))}
+    </>
+  );
+});

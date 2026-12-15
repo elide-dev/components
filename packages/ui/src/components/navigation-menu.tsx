@@ -26,7 +26,7 @@ function NavigationMenu({
       {...props}
     >
       {children}
-      <NavigationMenuPositioner align={align} />
+      {align === "start" ? defaultPositioner : <NavigationMenuPositioner align={align} />}
     </NavigationMenuPrimitive.Root>
   )
 }
@@ -62,6 +62,8 @@ function NavigationMenuItem({
 
 const triggerClasses = navigationMenuTriggerStyle() + " group"
 
+const chevron = <ChevronDownIcon className={css.chevronDownIcon} aria-hidden="true" />
+
 function NavigationMenuTrigger({
   className,
   children,
@@ -74,7 +76,7 @@ function NavigationMenuTrigger({
       {...props}
     >
       {children}{" "}
-      <ChevronDownIcon className={css.chevronDownIcon} aria-hidden="true" />
+      {chevron}
     </NavigationMenuPrimitive.Trigger>
   )
 }
@@ -95,35 +97,45 @@ function NavigationMenuContent({
   )
 }
 
-function NavigationMenuPositioner({
+type NavigationMenuPositionerProps = NavigationMenuPrimitive.Positioner.Props
+
+function NavigationMenuPositioner(props: NavigationMenuPositionerProps) {
+  return (
+    <NavigationMenuPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
+      <MountedNavigationMenuPositioner {...props} />
+    </NavigationMenuPrimitive.Portal>
+  )
+}
+
+function MountedNavigationMenuPositioner({
   className,
   side = "bottom",
   sideOffset = 8,
   align = "start",
   alignOffset = 0,
   ...props
-}: NavigationMenuPrimitive.Positioner.Props) {
+}: NavigationMenuPositionerProps) {
   const { locale: language, direction } = useLocale();
   return (
-    <NavigationMenuPrimitive.Portal container={React.useContext(IslandContext)?.portal}>
-      <NavigationMenuPrimitive.Positioner lang={language} dir={direction}
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-        className={mergeClassName(
-          css.positioner,
-          className
-        )}
-        {...props}
-      >
-        <NavigationMenuPrimitive.Popup className={css.popup}>
-          <NavigationMenuPrimitive.Viewport className={css.viewport} />
-        </NavigationMenuPrimitive.Popup>
-      </NavigationMenuPrimitive.Positioner>
-    </NavigationMenuPrimitive.Portal>
+    <NavigationMenuPrimitive.Positioner lang={language} dir={direction}
+      side={side}
+      sideOffset={sideOffset}
+      align={align}
+      alignOffset={alignOffset}
+      className={mergeClassName(
+        css.positioner,
+        className
+      )}
+      {...props}
+    >
+      <NavigationMenuPrimitive.Popup className={css.popup}>
+        <NavigationMenuPrimitive.Viewport className={css.viewport} />
+      </NavigationMenuPrimitive.Popup>
+    </NavigationMenuPrimitive.Positioner>
   )
 }
+
+const defaultPositioner = <NavigationMenuPositioner />
 
 function NavigationMenuLink({
   className,
