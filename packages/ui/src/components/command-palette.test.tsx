@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
+import { MessagesProvider } from "../i18n/provider";
 import { CommandPalette, type CommandGroup } from "./command-palette";
 
 function makeGroups(overrides?: {
@@ -48,6 +49,23 @@ describe("CommandPalette", () => {
     expect(screen.queryByRole("button", { name: /Home/ })).not.toBeInTheDocument();
     // The empty "Pages" group is dropped entirely.
     expect(screen.queryByText("Pages")).not.toBeInTheDocument();
+  });
+
+  it("refreshes normalized matches when the locale or commands change mid-query", async () => {
+    const user = userEvent.setup();
+    const groups = [{ heading: "Commands", items: [{ id: "i", title: "Inspect" }] }];
+    const palette = (locale: string, options = groups) => (
+      <MessagesProvider locale={locale}>
+        <CommandPalette open groups={options} emptyMessage="Nothing here" />
+      </MessagesProvider>
+    );
+    const { rerender } = render(palette("en"));
+    await user.type(screen.getByRole("textbox"), "in");
+    expect(screen.getByText("Inspect")).toBeInTheDocument();
+    rerender(palette("tr"));
+    expect(screen.getByText("Nothing here")).toBeInTheDocument();
+    rerender(palette("tr", [{ heading: "Commands", items: [{ id: "i", title: "İncele" }] }]));
+    expect(screen.getByText("İncele")).toBeInTheDocument();
   });
 
   it("shows the empty message when nothing matches", async () => {

@@ -42,10 +42,11 @@ try {
       const input = dialog.getByRole("textbox");
       await input.waitFor();
       await page.waitForFunction(el => el === document.activeElement, await input.elementHandle());
-      const titles = dialog.locator("button span.block.truncate");
+      const titles = dialog.getByRole("button").locator(":scope > span:nth-child(2) > span:first-child");
       // Layout width excludes the popup's independent entrance scale.
       const widths = () => titles.evaluateAll(nodes => nodes.map(node => node.clientWidth));
       const initialWidths = await widths();
+      assert.equal(initialWidths.length, 250, "Expected a title for every command");
       await page.keyboard.press("ArrowDown");
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
       assert.deepEqual(await widths(), initialWidths, "Command highlights must not change available text width");
