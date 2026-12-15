@@ -1,3 +1,4 @@
+import { navigationClasses as styles } from "../lib/navigation-styles";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
@@ -18,8 +19,7 @@ export interface PageFooterNavProps extends React.ComponentProps<"nav"> {
   next?: PageFooterNavLink;
 }
 
-const cardBase =
-  "group flex flex-1 flex-col gap-1 rounded-xl border p-4 transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none hover:bg-[var(--hover)]";
+const cardBase = `group ${styles.pageCard}`;
 
 export function PageFooterNav({ prev, next, className, ...props }: PageFooterNavProps) {
   const m = useMessages();
@@ -43,7 +43,7 @@ export function PageFooterNav({ prev, next, className, ...props }: PageFooterNav
         <span aria-hidden className="flex-1" />
       )}
       {next ? (
-        <a href={next.href} className={cn(cardBase, "items-end text-end")}>
+        <a href={next.href} className={`${cardBase} ${styles.pageNext}`}>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             {m.pageFooterNav.next}
             <ArrowRight aria-hidden className="h-3.5 w-3.5 rtl:rotate-180" />

@@ -1,3 +1,4 @@
+import { navigationClasses as styles } from "../lib/navigation-styles";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
 import { createFrameChannel, observeVisibility } from "../lib/timing";
@@ -158,18 +159,8 @@ export function TableOfContents({
             aria-current={isActive ? "location" : undefined}
             onClick={onSelect ? () => onSelect(item.id) : undefined}
             style={{ paddingInlineStart: (rail ? 18 : 11) + (item.depth ?? 0) * 12 }}
-            className={cn(
-              // Keep text metrics stable when the active section changes;
-              // varying the font weight can rewrap the rail during scrolling.
-              "border-s-2 text-[13px] font-medium no-underline transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none",
-              variant === "mono" && "font-mono",
-              rail && "relative rounded-e-md py-2.5 pe-2 wrap-anywhere sm:ms-1 sm:before:absolute sm:before:start-[-5px] sm:before:top-4 sm:before:size-2 sm:before:rounded-full sm:before:border sm:before:border-current",
-              rail && (isActive ? "bg-primary-soft before:bg-current" : "border-transparent sm:border-border sm:before:bg-background"),
-              isActive
-                ? "border-[var(--primary)] text-[var(--primary-emphasis)]"
-                : "text-muted-foreground hover:text-foreground",
-              !rail && !isActive && "border-transparent",
-            )}
+            className={rail ? `${styles.tocLink} ${styles.tocRail}`
+              : variant === "mono" ? `${styles.tocLink} ${styles.tocMono}` : styles.tocLink}
           >
             {item.label}
             {variant === "release" && item.date && (

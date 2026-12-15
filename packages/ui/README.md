@@ -29,3 +29,24 @@ Set `data-eld-accent` on your app container and define `--eld-accent` and
   --eld-font-sans: system-ui, sans-serif;
 }
 ```
+
+### Typed navigation styles
+
+`TableOfContents` and `PageFooterNav` share compact class names across SSR,
+React and Preact. Both `styles.css` and `platform.css` include their rules.
+Use the public keys for styling or inspecting a rendered element. The emitted
+class strings are private to the installed version.
+
+```ts
+import { navigationClasses, type NavigationStyle, type NavigationClass } from "@elide-dev/components";
+
+const key: NavigationStyle = "tocLink";
+const className: NavigationClass = navigationClasses[key];
+const active = document.querySelector(`.${className}[aria-current="location"]`);
+```
+
+Edit `scripts/navigation.module.css` and run `bun run styles:generate` in
+`packages/ui`. Lightning CSS rewrites the private class selectors and emits
+the TypeScript map from the same pass. Commit both outputs. The build checks
+for stale files. Keep consumer classes, landmark attributes and public data
+slots outside the private stylesheet.

@@ -30,3 +30,10 @@ expandProps("Callout", message);
 contractProps("CopyCommand", {});
 // @ts-expect-error DOM methods are outside the element property contract.
 contractProps("eld-logo", { focus: () => {} });
+
+import { navigationClasses, type NavigationClass, type NavigationStyle } from "@elide-dev/components";
+const navigationKey: NavigationStyle = "tocLink";
+const linkClass: NavigationClass = navigationClasses[navigationKey];
+void linkClass;
+// @ts-expect-error Private symbols must be selected by a known name.
+navigationClasses.misspelled;
