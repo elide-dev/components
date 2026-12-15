@@ -37,6 +37,26 @@ it("uses one scale, retains a missing slot, and preserves the selected run acros
   expect(cursor).toHaveValue("0");
 });
 
+it("moves the same marker and refreshes paths and table cells when data changes", async () => {
+  const user = userEvent.setup();
+  const { container, rerender } = render(<LineChart {...props} />);
+  const svg = container.querySelector("svg:has(path[vector-effect])")!;
+  const marker = svg.nextElementSibling;
+  const path = svg.querySelector("path")!;
+  const original = path.getAttribute("d");
+  const cursor = screen.getByRole("slider");
+  cursor.focus();
+  await user.keyboard("{Home}");
+  expect(svg.nextElementSibling).toBe(marker);
+  expect(marker).toHaveStyle({ left: "0%" });
+  await user.click(screen.getByText("Inspect requests"));
+  const series = [{ ...props.data.series[0], values: [15, 20, null, 10, 40] }, props.data.series[1]];
+  rerender(<LineChart {...props} data={{ ...props.data, series }} />);
+  expect(path.getAttribute("d")).not.toBe(original);
+  const table = within(screen.getByRole("table"));
+  expect(table.getByRole("row", { name: /Run a 15\sms/ })).toHaveAttribute("aria-current", "true");
+});
+
 it("uses stable controlled selections and supports an empty series", async () => {
   const onSelect = vi.fn();
   const user = userEvent.setup();

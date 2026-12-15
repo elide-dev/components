@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { linePlotClasses as css } from "./styles/line-plot";
 import { chartColor, chartSymbols, measured, type ChartSeries } from "./chart";
 import { cn } from "./utils";
@@ -10,35 +11,42 @@ export interface Trace extends ChartSeries {
 
 const dashes = [undefined, "7 4", "2 4", "8 4 2 4"];
 
-/** Stretch only the paths. Selected and isolated observations retain fixed-size symbols. */
-export function LinePlot({ traces, fill, x, y, index }: {
+interface PlotProps {
   traces: readonly Trace[];
   fill?: boolean;
   x: (index: number) => number;
   y: (value: number) => number;
-  index: number;
-}) {
+}
+
+const TracePaths = memo(function TracePaths({ traces, fill, x, y }: PlotProps) {
+  return (
+    <svg className={css.svg} viewBox="0 0 100 100" preserveAspectRatio="none">
+      {fill && traces.map(({ id, values, baseline, tone }, i) => {
+        const shape = areaPath(values, x, y, baseline);
+        return shape && <path key={id} d={shape} fill={chartColor(tone, i)} fillOpacity={baseline ? 0.62 : 0.16} />;
+      })}
+      {traces.map(({ id, values, tone, baseline }, i) => {
+        const path = linePath(values, x, y);
+        return path && (
+          <path key={id} d={path} fill="none" stroke={chartColor(tone, i)} vectorEffect="non-scaling-stroke"
+            strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={baseline ? undefined : dashes[i % dashes.length]} />
+        );
+      })}
+    </svg>
+  );
+});
+
+/** Stretch only the paths. Selected and isolated observations retain fixed-size symbols. */
+export function LinePlot({ traces, fill, x, y, index }: PlotProps & { index: number }) {
   return (
     <>
-      <svg className={css.svg} viewBox="0 0 100 100" preserveAspectRatio="none">
-        {fill && traces.map(({ id, values, baseline, tone }, i) => {
-          const shape = areaPath(values, x, y, baseline);
-          return shape && <path key={id} d={shape} fill={chartColor(tone, i)} fillOpacity={baseline ? 0.62 : 0.16} />;
-        })}
-        {traces.map(({ id, values, tone, baseline }, i) => {
-          const path = linePath(values, x, y);
-          return path && (
-            <path key={id} d={path} fill="none" stroke={chartColor(tone, i)} vectorEffect="non-scaling-stroke"
-              strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={baseline ? undefined : dashes[i % dashes.length]} />
-          );
-        })}
-      </svg>
+      <TracePaths traces={traces} fill={fill} x={x} y={y} />
       {traces.map(({ id, values, tone }, i) => values.map((value, slot) => {
         if (!measured(value)) return null;
         if (slot !== index && (measured(values[slot - 1]) || measured(values[slot + 1]))) return null;
         const symbol = chartSymbols[i % chartSymbols.length];
         return (
-          <span key={id + slot} className={cn(css.label,
+          <span key={slot === index ? id + ":cursor" : id + ":" + slot} className={cn(css.label,
             slot === index ? css.labelSize35 : css.size3)}
             style={{ left: x(slot) + "%", top: y(value) + "%" }}>
             <span className={cn(css.labelAbsoluteInset0, symbol)} />

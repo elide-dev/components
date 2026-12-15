@@ -1,6 +1,6 @@
 import { compactFormat, preciseFormat, shareFormat } from "../i18n/formatters";
 import { chartFrameClasses as css } from "./styles/chart-frame";
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { scaleLinear } from "d3-scale";
 import { Table2 } from "lucide-react";
 import { useLocale } from "../i18n/locale-context";
@@ -45,6 +45,24 @@ function shareLabel(series: ChartProps["data"]["series"], index: number, locale:
   const percent = shareFormat(locale);
   return (n: number | null) => measured(n) && measured(total) && total > 0 ? " · " + percent.format(n / total) : "";
 }
+
+// Only the old and new selected rows change when moving the cursor.
+const ChartRow = memo(function ChartRow({ data, locale, index, current, select }: {
+  data: ChartProps["data"];
+  locale: string;
+  index: number;
+  current: boolean;
+  select: Plot["select"];
+}) {
+  return (
+    <tr aria-current={current || undefined} className={css.tr}>
+      <th scope="row" className={css.thTextStartFontMedium}>
+        <button type="button" className={css.action} onClick={() => select(index)}>{data.categories[index].label}</button>
+      </th>
+      {data.series.map(s => <td key={s.id} className={css.td}><bdi>{formatChartValue(s.values[index], data.unit, locale)}</bdi></td>)}
+    </tr>
+  );
+});
 
 /** Coordinates in percentages keep labels and line weights independent of the host width. */
 export function ChartFrame({
@@ -188,12 +206,7 @@ export function ChartFrame({
               <thead><tr><th scope="col" className={css.textStart}>{label}</th>
                 {series.map(s => <th key={s.id} scope="col" className={css.th}>{s.label}</th>)}</tr></thead>
               <tbody>{categories.map((category, i) => (
-                <tr key={category.id} aria-current={i === index || undefined} className={css.tr}>
-                  <th scope="row" className={css.thTextStartFontMedium}>
-                    <button type="button" className={css.action} onClick={() => select(i)}>{category.label}</button>
-                  </th>
-                  {series.map(s => <td key={s.id} className={css.td}><bdi>{value(s.values[i])}</bdi></td>)}
-                </tr>
+                <ChartRow key={category.id} data={data} locale={locale} index={i} current={i === index} select={select} />
               ))}</tbody>
             </table>
           </div>
