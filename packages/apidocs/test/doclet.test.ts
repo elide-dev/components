@@ -62,11 +62,16 @@ test("catalog combines local search with sibling modules and compares versions",
     const read = (file: string) => readFileSync(join(root, "out/latest", file), "utf8");
     for (const [file, prefix] of [["../index.html", "latest/"], ["index.html", ""], ["changes/v1.html", "../"]] as const) {
       const html = read(file);
+      expect(html).toContain('<nav aria-label="Catalog">');
+      expect(html).toContain(`href="${prefix}../index.html">All versions`);
+      expect(html).toContain(`href="${prefix}index.html">Modules · v2`);
       expect(html).toContain(`href="${prefix}api/core/assets/apidocs.css"`);
       expect(html).toContain(`href="${prefix}api/core/assets/favicon.svg"`);
       expect(html).toContain(`src="${prefix}api/core/assets/logo-dark.svg"`);
       expect(html).toContain(`href="${prefix}api/core/assets/theme.css"`);
     }
+    expect(read("index.html")).toContain('id="status" role="status"');
+    expect(read("../index.html")).toContain("Latest · v2");
     expect(read("changes/v1.html")).toContain("Added module sdk");
     expect(read("api/core/index.html")).toContain("Versions and modules");
     expect(read("api/core/assets/search-index.js")).toContain("../sdk/");
