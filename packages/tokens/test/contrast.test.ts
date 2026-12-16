@@ -12,21 +12,53 @@ type RGBA = [number, number, number, number];
 
 const css = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
-function block(selector: RegExp): Map<string, string> {
-  const m = selector.exec(css);
-  if (!m) throw new Error(`no block for ${selector}`);
-  const body = css.slice(m.index + m[0].length, css.indexOf("}", m.index));
+function block(selector: RegExp, from = 0): Map<string, string> {
+  const m = new RegExp(selector.source, "g");
+  m.lastIndex = from;
+  const hit = m.exec(css);
+  if (!hit) throw new Error(`no block for ${selector}`);
+  const body = css.slice(hit.index + hit[0].length, css.indexOf("}", hit.index));
   return new Map([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, k, v]) => [k!, v!.trim()]));
 }
 
+const DARK = /\.dark,\s*\[data-theme="dark"\]\s*\{/;
 const light = block(/:root\s*\{/);
+const dark = new Map([...light, ...block(DARK)]);
+// Displays that cover Display P3 replace accents, status hues and chart series
+// with higher-chroma OKLCH values. Every pairing is measured again with them.
+const wide = css.indexOf("@media (color-gamut: p3)");
+if (wide < 0) throw new Error("no wide-gamut block");
+const lightP3 = new Map([...light, ...block(/:root\s*\{/, wide)]);
 const themes = {
   light,
-  dark: new Map([...light, ...block(/\.dark,\s*\[data-theme="dark"\]\s*\{/)]),
+  dark,
+  "light-p3": lightP3,
+  "dark-p3": new Map([...dark, ...block(/:root\s*\{/, wide), ...block(DARK, wide)]),
 };
 type Theme = keyof typeof themes;
 
+/** OKLCH to gamma-encoded sRGB. Channels fall outside 0..1 beyond the sRGB
+ *  gamut; relative luminance stays exact, which is all contrast needs. */
+function oklch(value: string): RGBA | undefined {
+  const m = /^oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+)\)$/.exec(value);
+  if (!m) return undefined;
+  const L = Number(m[1]) / 100, C = Number(m[2]), h = (Number(m[3]) * Math.PI) / 180;
+  const a = C * Math.cos(h), b = C * Math.sin(h);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const mm = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const t = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const encode = (c: number) => (Math.abs(c) <= 0.0031308 ? 12.92 * c : Math.sign(c) * (1.055 * Math.abs(c) ** (1 / 2.4) - 0.055));
+  return [
+    encode(4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * t),
+    encode(-1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * t),
+    encode(-0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * t),
+    1,
+  ];
+}
+
 function hex(value: string): RGBA {
+  const wideGamut = oklch(value);
+  if (wideGamut) return wideGamut;
   const h = value.slice(1);
   if (!/^[0-9a-f]{6}$/i.test(h)) throw new Error(`unsupported color ${value}`);
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).concat(1) as RGBA;
@@ -57,7 +89,7 @@ const over = ([r, g, b, a]: RGBA, [br, bg, bb]: RGBA): RGBA => [
 ];
 
 const luminance = ([r, g, b]: RGBA) => {
-  const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const lin = (c: number) => (Math.abs(c) <= 0.04045 ? c / 12.92 : Math.sign(c) * ((Math.abs(c) + 0.055) / 1.055) ** 2.4);
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 };
 
@@ -170,7 +202,7 @@ test("--code-prompt matches the SGR prompt color baked into casts", () => {
   expect([0xc4, 0xb5, 0xfd]).toEqual([196, 181, 253]);
 });
 
-for (const theme of ["light", "dark"] as const) {
+for (const theme of Object.keys(themes) as Theme[]) {
   test(theme + " chart strokes contrast with dashboard surfaces", () => {
     for (const role of ["primary", "secondary", "tertiary", "quaternary", "neutral", "positive", "negative"]) {
       for (const surface of ["--card", "--background"]) {
@@ -179,3 +211,39 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
+
+// Series identity must survive red-green color vision deficiency. Simulate
+// protanopia and deuteranopia (Machado, Oliveira and Fernandes 2009, severity
+// 1.0) and measure every pair of series in OKLab. A distance of 8 is the
+// target for marks that can sit side by side.
+describe("chart series stay apart under color vision deficiency", () => {
+  const simulations: Record<string, number[][]> = {
+    protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+    deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  };
+  const linear = (c: number) => (Math.abs(c) <= 0.04045 ? c / 12.92 : Math.sign(c) * ((Math.abs(c) + 0.055) / 1.055) ** 2.4);
+  const oklab = ([r, g, b]: number[]) => {
+    const l = Math.cbrt(0.4122214708 * r! + 0.5363325363 * g! + 0.0514459929 * b!);
+    const m = Math.cbrt(0.2119034982 * r! + 0.6806995451 * g! + 0.1073969566 * b!);
+    const s = Math.cbrt(0.0883024619 * r! + 0.2817188376 * g! + 0.6299787005 * b!);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  };
+  const seen = (theme: Theme, token: string, kind: string) => {
+    const rgb = resolve(theme, `var(${token})`).slice(0, 3).map(linear);
+    return oklab(simulations[kind]!.map((row) => Math.min(1, Math.max(0, row[0]! * rgb[0]! + row[1]! * rgb[1]! + row[2]! * rgb[2]!))));
+  };
+  const distance = (theme: Theme, a: string, b: string) => Math.min(...Object.keys(simulations).map((kind) => {
+    const x = seen(theme, a, kind), y = seen(theme, b, kind);
+    return 100 * Math.hypot(x[0]! - y[0]!, x[1]! - y[1]!, x[2]! - y[2]!);
+  }));
+  const series = ["primary", "secondary", "tertiary", "quaternary"].map((role) => "--chart-" + role);
+  const pairs = series.flatMap((a, i) => series.slice(i + 1).map((b): [string, string] => [a, b]));
+  for (const theme of Object.keys(themes) as Theme[]) {
+    test.each(pairs)(theme + ": %s and %s", (a, b) => {
+      expect(distance(theme, a, b)).toBeGreaterThanOrEqual(8);
+    });
+    test(theme + ": positive and negative", () => {
+      expect(distance(theme, "--chart-positive", "--chart-negative")).toBeGreaterThanOrEqual(8);
+    });
+  }
+});

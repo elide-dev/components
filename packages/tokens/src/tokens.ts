@@ -53,24 +53,24 @@ export const brand = {
   purple: "#662d91",
   magenta: "#e7008c",
   accentViolet: "#7c3aed",
-  gradient: "linear-gradient(115deg in oklab, oklch(52% 0.19 295), oklch(52% 0.18 307) 65%, oklch(53% 0.16 345))",
-  gradientFallback: "linear-gradient(115deg, #7447c8, #8443b8 65%, #a83c81)",
+  gradient: "linear-gradient(115deg in oklab, oklch(52% 0.21 294), oklch(52% 0.2 306) 65%, oklch(54% 0.185 346))",
+  gradientFallback: "linear-gradient(115deg, #7441d3, #863cc1 65%, #b43285)",
 } as const;
 
 /** Base hues for fills; `*Strong` is text on dark surfaces, `*Deep` text on light. */
 export const status = {
-  info: "#3b82f6",
-  infoStrong: "#60a5fa",
-  infoDeep: "#235fe5",
-  success: "#22c55e",
-  successStrong: "#3fb950",
-  successDeep: "#117c3a",
-  warning: "#eab308",
-  warningStrong: "#e0a020",
-  warningDeep: "#9c5e02",
-  danger: "#ef4444",
-  dangerStrong: "#f87171",
-  dangerDeep: "#cd1b1e",
+  info: "#3082f6",
+  infoStrong: "#6eadfe",
+  infoDeep: "#1358de",
+  success: "#15bd63",
+  successStrong: "#42cf7b",
+  successDeep: "#02773e",
+  warning: "#f3b01d",
+  warningStrong: "#f4af38",
+  warningDeep: "#9e5201",
+  danger: "#f1393a",
+  dangerStrong: "#fb7475",
+  dangerDeep: "#c50516",
 } as const;
 
 export const syntax = {
@@ -142,6 +142,10 @@ export const font = {
   sans: '"Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   display: '"Instrument Sans Variable", "Instrument Sans", "Inter Variable", "Inter", sans-serif',
   mono: '"JetBrains Mono Variable", "JetBrains Mono", "Noto Sans Arabic Variable", "Elide Mono Arabic Local", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+  /** Values and measurements in dashboards. */
+  dashboard: '"Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Inter Variable", "Inter", sans-serif',
+  /** Identifiers beside those values: file, test and frame names. */
+  dashboardMono: '"Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
 } as const;
 
 /** CSS timings for immediate press feedback and a gentler release. */
@@ -183,6 +187,7 @@ export const cssVar = {
   dangerSoft: "--danger-soft",
   border: "--border",
   ring: "--ring",
+  scrim: "--scrim",
   codeBackground: "--code-background",
   codeLineHeight: "--code-line-height",
   codePrompt: "--code-prompt",

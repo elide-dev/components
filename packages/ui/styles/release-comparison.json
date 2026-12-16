@@ -25,7 +25,7 @@
   "layoutFlexFlexWrap5": "flex flex-wrap items-center justify-between gap-2",
   "fontSemibold": "font-semibold",
   "layoutFlexItemsCenter": "flex items-center gap-2 text-xs",
-  "actionGridSize8": "grid size-8 cursor-pointer place-items-center rounded-md hover:bg-muted disabled:opacity-40",
+  "actionGridSize8": "grid size-8 cursor-pointer place-items-center rounded-md hover:bg-muted disabled:opacity-50",
   "chevronLeft": "rtl:rotate-180",
   "textMutedForeground": "text-muted-foreground",
   "list": "-mt-2 divide-y divide-border border-t border-border",

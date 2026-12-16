@@ -11,7 +11,7 @@
   "cornerDownLeft": "h-3.5 w-3.5 shrink-0 text-primary-emphasis",
   "visible": "visible",
   "invisible": "invisible",
-  "overlay": "fixed inset-0 z-50 bg-black/50",
+  "overlay": "fixed inset-0 z-50 bg-scrim",
   "content": "fixed left-1/2 top-24 z-50 w-[560px] max-w-[calc(100%-2rem)] -translate-x-1/2",
   "panel": "overflow-hidden rounded-2xl border border-border-strong bg-popover",
   "panelShadow": "shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)] outline-none",

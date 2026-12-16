@@ -6,7 +6,7 @@
   "evidenceLayoutFlexFlexWrap": "flex flex-wrap items-center justify-between gap-1",
   "pre": "rounded-md bg-muted p-3 whitespace-pre-wrap",
   "py1": "py-1",
-  "rowAction": "grid w-full min-w-0 cursor-pointer grid-cols-1 gap-1.5 rounded-md px-2 py-2 text-start hover:bg-muted aria-pressed:bg-info-soft",
+  "rowAction": "grid w-full min-w-0 cursor-pointer grid-cols-1 gap-1.5 rounded-md px-2 py-2 text-start hover:bg-muted aria-pressed:bg-primary-soft",
   "rowLabel": "flex flex-wrap justify-between gap-1",
   "rowLabelRelativeBlock": "relative block h-3 rounded-sm bg-muted",
   "rowLabelAbsoluteHFull": "absolute h-full rounded-sm border border-card",

@@ -11,7 +11,7 @@
   "bdi": "font-mono text-foreground",
   "actionMsAutoCursorPointer": "ms-auto cursor-pointer py-2",
   "layoutMaxH80OverflowYAuto": "max-h-80 overflow-y-auto rounded-lg border border-border p-1",
-  "actionFlexMinH9": "flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pe-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-selected:bg-info-soft aria-disabled:cursor-default",
+  "actionFlexMinH9": "flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pe-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-selected:bg-primary-soft aria-disabled:cursor-default",
   "shrink0": "shrink-0",
   "rotate90": "rotate-90",
   "chevronRight": "rtl:rotate-180",

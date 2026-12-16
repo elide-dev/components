@@ -39,6 +39,7 @@
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-scrim: var(--scrim);
 
   --color-code: var(--code-background);
   --color-code-elev: var(--code-background-elev);
@@ -57,9 +58,19 @@
   --color-danger-emphasis: var(--danger-emphasis);
   --color-danger-soft: var(--danger-soft);
 
+  /* Tailwind's shadow scale resolves to the three elevation levels. */
+  --shadow-2xs: var(--elevation-1);
+  --shadow-xs: var(--elevation-1);
+  --shadow-sm: var(--elevation-1);
+  --shadow-md: var(--elevation-2);
+  --shadow-lg: var(--elevation-3);
+  --shadow-xl: var(--elevation-3);
+
   --font-sans: var(--eld-font-sans);
   --font-display: var(--eld-font-display);
   --font-mono: var(--eld-font-mono);
+  --font-dashboard: var(--eld-font-dashboard);
+  --font-dashboard-mono: var(--eld-font-dashboard-mono);
 
   --radius-xs: var(--eld-radius-xs);
   --radius-sm: var(--eld-radius-sm);
