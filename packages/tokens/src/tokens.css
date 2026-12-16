@@ -68,28 +68,31 @@
   --eld-brand-magenta: #e7008c;
   --eld-accent-violet: #7c3aed;
   /* sRGB fallback; enhanced below with perceptual interpolation. */
-  --eld-gradient-start: #7447c8;
-  --eld-gradient-middle: #8443b8;
-  --eld-gradient-end: #a83c81;
+  --eld-gradient-start: #7441d3;
+  --eld-gradient-middle: #863cc1;
+  --eld-gradient-end: #b43285;
   --eld-gradient-brand: linear-gradient(115deg, var(--eld-gradient-start), var(--eld-gradient-middle) 65%, var(--eld-gradient-end));
-  --eld-gradient-hover: linear-gradient(115deg, #6b3fbe, #7b3aaf 65%, #9e3278);
+  --eld-gradient-hover: linear-gradient(115deg, #6a39c6, #7b34b4 65%, #a62a79);
 
   /* ---- Primitive · Status hues ----
    * Base: fills, rules and tints. -strong: text/icons on dark surfaces.
    * -deep: text/icons on light surfaces. Use the theme-aware --*-emphasis
-   * semantic tokens for text rather than picking a step. */
-  --eld-info: #3b82f6;
-  --eld-info-strong: #60a5fa;
-  --eld-info-deep: #235fe5;
-  --eld-success: #22c55e;
-  --eld-success-strong: #3fb950;
-  --eld-success-deep: #117c3a;
-  --eld-warning: #eab308;
-  --eld-warning-strong: #e0a020;
-  --eld-warning-deep: #9c5e02;
-  --eld-danger: #ef4444;
-  --eld-danger-strong: #f87171;
-  --eld-danger-deep: #cd1b1e;
+   * semantic tokens for text rather than picking a step.
+   * Each tier shares one OKLCH lightness across hues, so a row of statuses
+   * carries equal weight. Warm hues turn toward orange as they deepen: a dark
+   * yellow reads as mud, a dark orange still reads as a warning. */
+  --eld-info: #3082f6;
+  --eld-info-strong: #6eadfe;
+  --eld-info-deep: #1358de;
+  --eld-success: #15bd63;
+  --eld-success-strong: #42cf7b;
+  --eld-success-deep: #02773e;
+  --eld-warning: #f3b01d;
+  --eld-warning-strong: #f4af38;
+  --eld-warning-deep: #9e5201;
+  --eld-danger: #f1393a;
+  --eld-danger-strong: #fb7475;
+  --eld-danger-deep: #c50516;
 
   /* ---- Primitive · Radius (tw/border-radius) ---- */
   --eld-radius-xs: 2px;
@@ -110,6 +113,10 @@
   /* ---- Primitive · Type (eld/font) ---- */
   --eld-font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --eld-font-display: "Instrument Sans Variable", "Instrument Sans", "Inter Variable", "Inter", sans-serif;
+  /* Dashboards: values, measurements and their identifiers. Atkinson
+   * Hyperlegible keeps 0/O, 1/l/I, 8/B and 5/S apart at small sizes. */
+  --eld-font-dashboard: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Inter Variable", "Inter", sans-serif;
+  --eld-font-dashboard-mono: "Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --eld-font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Noto Sans Arabic Variable", "Elide Mono Arabic Local", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* ---- Primitive · Syntax (eld/syntax) — for the always-dark code surface ---- */
@@ -188,20 +195,26 @@
   --primary-emphasis: var(--eld-purple-800);
   --primary-soft: color-mix(in oklab, var(--eld-purple-700) 7%, transparent);
 
-  /* One unblurred pixel of shade under the button, no glow: the rim is the
-   * button's edge, and any blur around it made that edge read as soft. */
-  --button-shadow: 0 1px 0 #2e10651f;
-  --button-shadow-hover: 0 1px 0 #2e106533;
+  /* Filled buttons are lit from above: a hairline highlight on the top edge, a
+   * soft inner sheen, a faint inner shade at the foot, and a short lift tinted
+   * with the face. Depth comes from light, so the rim can stay quiet. */
+  --button-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 12px 14px -12px rgb(255 255 255 / 0.16), inset 0 -10px 12px -10px rgb(24 8 60 / 0.16), 0 1px 1.5px rgb(46 16 101 / 0.24), 0 5px 12px -5px color-mix(in oklab, var(--eld-gradient-middle) 48%, transparent);
+  --button-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.26), inset 0 12px 14px -12px rgb(255 255 255 / 0.2), inset 0 -10px 12px -10px rgb(24 8 60 / 0.18), 0 1px 2px rgb(46 16 101 / 0.28), 0 8px 16px -6px color-mix(in oklab, var(--eld-gradient-middle) 56%, transparent);
+  --button-outline-shadow: var(--elevation-1);
 
   /* Status text/icons (--*-emphasis) and tinted surfaces (--*-soft) */
-  /* Compare series by identity. Reserve outcome hues for known direction. */
-  --chart-primary: #1564b4;
-  --chart-secondary: #ae510c;
-  --chart-tertiary: #087d77;
-  --chart-quaternary: #8653ac;
-  --chart-neutral: #667282;
-  --chart-positive: #12804d;
-  --chart-negative: #c13938;
+  /* Compare series by identity. Reserve outcome hues for known direction.
+   * Series lead with the brand violet, then its warm complement, a cool cyan
+   * and the brand rose: four hues that stay apart under protan and deutan
+   * vision (OKLab distance 9.7 or more on every pair) and clear 3:1 on cards.
+   * Positive is lighter than negative, so outcomes differ by luminance too. */
+  --chart-primary: #763ce4;
+  --chart-secondary: #e76d04;
+  --chart-tertiary: #089ac3;
+  --chart-quaternary: #d83486;
+  --chart-neutral: #4f4d5f;
+  --chart-positive: #12a451;
+  --chart-negative: #c32327;
 
   --info-emphasis: var(--eld-info-deep);
   --info-soft: color-mix(in oklab, var(--eld-info) 12%, transparent);
@@ -221,6 +234,16 @@
   --ring: var(--eld-purple-600);
 
   --hover: color-mix(in oklab, var(--eld-neutral-950) 4%, transparent);
+
+  /* Dims the page behind dialogs and sheets. Tinted with the accent's ink so
+   * the page recedes into the same family instead of going grey. */
+  --scrim: rgb(24 14 56 / 0.3);
+
+  /* Elevation. Shadows are cast in the accent's ink so raised surfaces sit in
+   * the same family as the page; dark surfaces need a denser, neutral shade. */
+  --elevation-1: 0 1px 2px rgb(46 16 101 / 0.07);
+  --elevation-2: 0 1px 2px rgb(46 16 101 / 0.06), 0 6px 16px -6px rgb(46 16 101 / 0.16);
+  --elevation-3: 0 2px 4px rgb(46 16 101 / 0.06), 0 16px 36px -12px rgb(46 16 101 / 0.24);
 
   /* Navigation surface (blurred bar) */
   --nav-background: color-mix(in oklab, var(--eld-neutral-50) 75%, transparent);
@@ -298,17 +321,19 @@
   --primary-emphasis: var(--eld-purple-300);
   --primary-soft: color-mix(in oklab, var(--eld-purple-400) 12%, transparent);
 
-  --button-shadow: 0 1px 0 #00000066;
-  --button-shadow-hover: 0 1px 0 #0000008c;
+  --button-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 12px 14px -12px rgb(255 255 255 / 0.14), inset 0 -10px 12px -10px rgb(12 4 32 / 0.2), 0 1px 2px rgb(0 0 0 / 0.5), 0 6px 14px -6px color-mix(in oklab, var(--eld-gradient-middle) 42%, transparent);
+  --button-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 12px 14px -12px rgb(255 255 255 / 0.18), inset 0 -10px 12px -10px rgb(12 4 32 / 0.22), 0 1px 2px rgb(0 0 0 / 0.55), 0 8px 18px -6px color-mix(in oklab, var(--eld-gradient-middle) 52%, transparent);
+  --button-outline-shadow: var(--elevation-1);
 
-  /* Compare series by identity. Reserve outcome hues for known direction. */
-  --chart-primary: #70baff;
-  --chart-secondary: #ffa566;
-  --chart-tertiary: #4bd7c3;
-  --chart-quaternary: #cca3fc;
-  --chart-neutral: #a4afbd;
-  --chart-positive: #51d598;
-  --chart-negative: #ff8176;
+  /* The same hues, stepped for the dark card: bright enough to clear 3:1,
+   * dim enough not to glare. */
+  --chart-primary: #9270f4;
+  --chart-secondary: #e3801c;
+  --chart-tertiary: #1dacdc;
+  --chart-quaternary: #e0458d;
+  --chart-neutral: #636076;
+  --chart-positive: #25bb73;
+  --chart-negative: #d73337;
 
   --info-emphasis: var(--eld-info-strong);
   --info-soft: color-mix(in oklab, var(--eld-info-strong) 14%, transparent);
@@ -328,6 +353,10 @@
   --ring: var(--eld-purple-400);
 
   --hover: color-mix(in oklab, var(--eld-neutral-50) 5%, transparent);
+  --scrim: rgb(4 2 12 / 0.62);
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --elevation-2: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -8px rgb(0 0 0 / 0.6);
+  --elevation-3: 0 2px 4px rgb(0 0 0 / 0.4), 0 20px 44px -14px rgb(0 0 0 / 0.75);
 
   --nav-background: color-mix(in oklab, var(--eld-neutral-950) 62%, transparent);
 
@@ -415,11 +444,11 @@
 
 /* Perceptual gradients keep the purple-to-rose transition smooth. OKLCH is
  * device independent; capable displays can render colors beyond sRGB. */
-@supports (background: linear-gradient(115deg in oklab, oklch(52% 0.19 295), oklch(53% 0.16 345))) {
+@supports (background: linear-gradient(115deg in oklab, oklch(52% 0.21 294), oklch(54% 0.185 346))) {
   :root {
-    --eld-gradient-start: oklch(52% 0.19 295);
-    --eld-gradient-middle: oklch(52% 0.18 307);
-    --eld-gradient-end: oklch(53% 0.16 345);
+    --eld-gradient-start: oklch(52% 0.21 294);
+    --eld-gradient-middle: oklch(52% 0.2 306);
+    --eld-gradient-end: oklch(54% 0.185 346);
     --eld-gradient-brand: linear-gradient(115deg in oklab, var(--eld-gradient-start), var(--eld-gradient-middle) 65%, var(--eld-gradient-end));
     --eld-gradient-hover: linear-gradient(115deg in oklab, color-mix(in oklab, var(--eld-gradient-start) 92%, black), color-mix(in oklab, var(--eld-gradient-middle) 92%, black) 65%, color-mix(in oklab, var(--eld-gradient-end) 92%, black));
   }
@@ -435,13 +464,12 @@
 :root,
 .dark,
 [data-theme="dark"] {
-  /* The rim follows all three fill stops, moved away from the face and from
-   * the page at once, so it reads as one hard line: deeper than the face on a
-   * light page, lighter than it on a dark one (below). A rim between the face
-   * and the page in tone looks like the face's edge blurring into the page.
+  /* The rim follows all three fill stops and sits one soft step from the face:
+   * a little deeper on a light page, a little lighter on a dark one (below).
+   * It defines the edge without drawing an outline around the gradient.
    * Layered backgrounds clip the face to padding-box and this rim to border-box. */
-  --button-border-background: linear-gradient(115deg, color-mix(in oklab, var(--eld-gradient-start) 68%, black), color-mix(in oklab, var(--eld-gradient-middle) 68%, black) 65%, color-mix(in oklab, var(--eld-gradient-end) 68%, black));
-  --button-border-hover-background: linear-gradient(115deg, color-mix(in oklab, var(--eld-gradient-start) 60%, black), color-mix(in oklab, var(--eld-gradient-middle) 60%, black) 65%, color-mix(in oklab, var(--eld-gradient-end) 60%, black));
+  --button-border-background: linear-gradient(115deg, color-mix(in oklab, var(--eld-gradient-start) 95%, black), color-mix(in oklab, var(--eld-gradient-middle) 95%, black) 65%, color-mix(in oklab, var(--eld-gradient-end) 95%, black));
+  --button-border-hover-background: linear-gradient(115deg, color-mix(in oklab, var(--eld-gradient-start) 90%, black), color-mix(in oklab, var(--eld-gradient-middle) 90%, black) 65%, color-mix(in oklab, var(--eld-gradient-end) 90%, black));
   --button-primary-background: var(--eld-gradient-brand);
   --button-primary-hover-background: var(--eld-gradient-hover);
   --button-accent-background: linear-gradient(115deg, var(--primary-soft), color-mix(in oklab, var(--eld-gradient-end) 10%, transparent));
@@ -449,8 +477,8 @@
 
 .dark,
 [data-theme="dark"] {
-  --button-border-background: linear-gradient(115deg, color-mix(in oklab, var(--eld-gradient-start) 72%, white), color-mix(in oklab, var(--eld-gradient-middle) 72%, white) 65%, color-mix(in oklab, var(--eld-gradient-end) 72%, white));
-  --button-border-hover-background: linear-gradient(115deg, color-mix(in oklab, var(--eld-gradient-start) 64%, white), color-mix(in oklab, var(--eld-gradient-middle) 64%, white) 65%, color-mix(in oklab, var(--eld-gradient-end) 64%, white));
+  --button-border-background: linear-gradient(115deg, color-mix(in oklab, var(--eld-gradient-start) 98%, white), color-mix(in oklab, var(--eld-gradient-middle) 98%, white) 65%, color-mix(in oklab, var(--eld-gradient-end) 98%, white));
+  --button-border-hover-background: linear-gradient(115deg, color-mix(in oklab, var(--eld-gradient-start) 95%, white), color-mix(in oklab, var(--eld-gradient-middle) 95%, white) 65%, color-mix(in oklab, var(--eld-gradient-end) 95%, white));
 }
 
 /* The selected theme also controls browser UI. light-dark() keeps paired
@@ -510,6 +538,53 @@
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC, U+10E60-10E7F, U+10EC0-10EFF, U+1EE00-1EEFF;
 }
 
+
+/* Wide-gamut color. The hex values above are the sRGB palette. On displays
+ * that cover Display P3, accents, status hues and chart series keep their
+ * OKLCH lightness and hue and gain chroma that sRGB cannot show. Lightness
+ * is what contrast depends on, so every pairing keeps its ratio
+ * (test/contrast.test.ts measures these values too). Neutrals, text and
+ * surfaces stay as they are. */
+@media (color-gamut: p3) {
+  @supports (color: oklch(0% 0 0)) {
+    :root {
+      --eld-purple-400: oklch(70.9% 0.177 294);
+      --eld-purple-500: oklch(60.6% 0.245 293);
+      --eld-purple-600: oklch(54.1% 0.292 293);
+      --eld-purple-700: oklch(49.1% 0.27 293);
+      --eld-gradient-start: oklch(52% 0.245 294);
+      --eld-gradient-middle: oklch(52% 0.235 306);
+      --eld-gradient-end: oklch(54% 0.218 346);
+      --eld-info: oklch(62% 0.213 258);
+      --eld-info-strong: oklch(74% 0.142 255);
+      --eld-info-deep: oklch(51% 0.25 262);
+      --eld-success: oklch(70% 0.216 152);
+      --eld-success-strong: oklch(76% 0.204 153);
+      --eld-success-deep: oklch(50% 0.165 153);
+      --eld-warning: oklch(80% 0.183 80);
+      --eld-warning-strong: oklch(80% 0.178 76);
+      --eld-warning-deep: oklch(52% 0.14 56);
+      --eld-danger: oklch(63% 0.26 26);
+      --eld-danger-strong: oklch(72% 0.198 22);
+      --eld-danger-deep: oklch(52% 0.229 27);
+      --chart-primary: oklch(53% 0.287 292);
+      --chart-secondary: oklch(67% 0.194 50);
+      --chart-tertiary: oklch(64% 0.146 225);
+      --chart-quaternary: oklch(60% 0.256 355);
+      --chart-positive: oklch(63% 0.201 151);
+      --chart-negative: oklch(53% 0.233 26);
+    }
+    .dark,
+    [data-theme="dark"] {
+      --chart-primary: oklch(64% 0.22 292);
+      --chart-secondary: oklch(69.5% 0.182 58);
+      --chart-tertiary: oklch(69.5% 0.159 228);
+      --chart-quaternary: oklch(63% 0.244 356);
+      --chart-positive: oklch(70% 0.195 156);
+      --chart-negative: oklch(58% 0.244 25);
+    }
+  }
+}
 
 /* Apply to a chart or its containing region. Preserve series identity and
    distinguish outcomes by luminance as well as hue. */

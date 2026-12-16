@@ -9,7 +9,7 @@
   "recordingLayoutGridGap1": "grid gap-1 border-t border-border pt-2",
   "pre": "rounded bg-muted p-2 whitespace-pre-wrap",
   "recordingList": "max-h-96 divide-y divide-border overflow-auto",
-  "recordingAction": "grid min-h-10 w-full cursor-pointer grid-cols-1 gap-1 rounded-md p-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-info-soft",
+  "recordingAction": "grid min-h-10 w-full cursor-pointer grid-cols-1 gap-1 rounded-md p-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-primary-soft",
   "recordingLabel": "flex flex-wrap gap-x-2",
   "textMutedForeground": "text-muted-foreground",
   "textDangerEmphasis": "text-danger-emphasis"

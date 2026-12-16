@@ -17,6 +17,6 @@
   "secondaryHeading": "font-medium text-muted-foreground",
   "textStart": "text-start",
   "layoutMaxH64DivideY": "max-h-64 divide-y divide-border overflow-auto",
-  "actionMinH10WFull": "min-h-10 w-full cursor-pointer hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-info-soft",
+  "actionMinH10WFull": "min-h-10 w-full cursor-pointer hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-primary-soft",
   "label": "text-start font-mono"
 }

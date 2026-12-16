@@ -5,3 +5,8 @@
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
 @import "@fontsource-variable/noto-sans-arabic";
+/* Dashboard faces for dense values and identifiers. Browsers fetch a file only
+ * when a rendered element uses the family, so pages without dashboards pay
+ * nothing beyond these declarations. */
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/atkinson-hyperlegible-mono";
