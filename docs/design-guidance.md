@@ -1,0 +1,323 @@
+# Design guidance for developer evidence views
+
+This guide covers the components that show a developer evidence about their
+software: coverage, test results, benchmarks, profiles, run timelines and
+history. It sets the type, color, space and disclosure rules those components
+share.
+
+The test for every decision here: a professional should be able to work in the
+interface for eight hours a day without fatigue, and find the one thing that
+changed without reading everything else.
+
+## Status
+
+These rules were developed in a mockup, not in shipped components. As of
+2026-12-16:
+
+- The live mockup is at
+  <https://static.elideusercontent.com/samples/control-room/index.html>, with
+  headline-number candidates at
+  <https://static.elideusercontent.com/samples/control-room/headline.html>.
+- `@elide-dev/tokens` does not yet carry the fonts or the palette described
+  here. It currently registers Atkinson Hyperlegible as the dashboard font,
+  which this guide supersedes.
+- Colors are given as the mockup's working values. Treat them as the proposal
+  to implement, and gate the final tokens with the contrast and
+  color-vision-deficiency tests in `packages/tokens/test/contrast.test.ts`.
+
+## Principles
+
+1. **Color is information.** A saturated color always means something, and the
+   same thing everywhere. The surroundings stay muted so that it stands out.
+2. **High information per pixel.** Every mark, word and pixel of padding has
+   to earn its place. Prefer a graphic to a sentence and a number to a label.
+3. **Progressive disclosure.** This is an interactive interface. The resting
+   state shows what fits; the rest appears on hover, focus or drill-down.
+4. **The graphic comes first.** When space runs short, secondary numbers and
+   labels go before the plot shrinks.
+5. **Hierarchy comes from type and space,** not from color, boxes or capitals.
+
+## Type
+
+Each kind of text has one slot and one font.
+
+| Slot | Font | Used for |
+|---|---|---|
+| Headline numbers | Geist | The one or two large figures at the top of a view |
+| Table values | Iosevka Aile | Numbers in rows and columns, deltas, axis ticks |
+| Text | Inter, or the system font | Labels, titles, captions, hints |
+| Identifiers | JetBrains Mono, or the system monospace | File, test and frame names, error messages |
+| Symbols | Elide Symbols (planned) | Arrows, marks and keys inside text and numbers |
+
+### Why each font holds its slot
+
+**Headline numbers: Geist.** A large number needs proportional digits and a
+narrow decimal point. Fixed-width digits leave visible gaps at 26 px: in a
+monospace font the point takes a full digit cell, so "64.4" reads as three
+separate things. Geist's point is 0.20 of the font size against a digit of
+0.66, and it has both proportional and tabular figures. Its zero is round and
+about 12% wider than its nine; if that reads as lopsided in a given view,
+Familjen Grotesk and Funnel Display have even digits and are the fallbacks to
+try.
+
+**Table values: Iosevka Aile.** In a column, fixed-width digits are an
+advantage: place values line up and a longer number is visibly a bigger
+number. Aile's digits are always one width (0.6 of the font size) while its
+letters are proportional, so unit suffixes stay compact. It also offers a
+choice of zero. The default is the plain zero; slashed and dotted zeros are
+available through the font's `cv76` character variant for views where 0 and O
+can be confused. Aile ships in fixed weights only, so it cannot take
+intermediate weights the way the other slots can.
+
+**Text: Inter, or the system font.** Labels should match the rest of the
+suite, so they use the existing text font. Components must also sit well in a
+host application that uses the operating system's font, so the text slot can
+be switched to the system stack. Values keep their own fonts in both modes.
+
+**Identifiers: JetBrains Mono.** Names of files, tests and stack frames are
+code, and developers compare them character by character. They keep the
+suite's code font.
+
+**Symbols: a dedicated font.** The packaged subsets of our text fonts contain
+few of the arrows and marks these views rely on, so the same symbol would
+otherwise come from a different fallback font on each operating system. A
+small symbol font, placed first in every stack and limited by `unicode-range`
+to the symbols we use, makes them identical everywhere.
+
+### Rules for setting numbers
+
+- **Proportional figures for a number that stands alone;** tabular figures
+  where numbers are compared down a column.
+- **Units are quieter than the number.** Set "ms", "%" and "MB" smaller, in
+  the secondary text color, in the text font, tight against the figure.
+- **Words do not use the value fonts.** In "4 failed", only the 4 is a value.
+- **No bold headline numbers.** Size carries the emphasis; weight stays
+  regular to medium.
+- **Compared numbers align for comparison.** Keep a before/after pair
+  together and align every row on the arrow between them: the before value
+  right-aligned to the arrow, the after value left-aligned from it. The width
+  of each number is then readable at a glance.
+
+### Sizes and weights
+
+| Text | Size | Weight |
+|---|---|---|
+| Headline number, overview strip | 26 px | regular to medium |
+| Headline number, in a card | 22–24 px | regular to medium |
+| Card title | 13.5 px | semibold |
+| Body, labels, table values | 13 px | 450 (light theme), 400 (dark theme) |
+| Deepest detail | 12 px | 450 |
+
+Nothing is set below 12 px. Do not force thin text rendering
+(`-webkit-font-smoothing: antialiased`): it noticeably thins text on macOS.
+System fonts often have no weight between regular and bold, so the system text
+mode asks for medium and needs checking on each platform.
+
+### Fonts considered and set aside
+
+- **Atkinson Hyperlegible Next and Mono.** Strong at telling look-alike
+  characters apart, but the zero is always slashed and cannot be switched.
+- **Monospace fonts for headlines** (Iosevka, Hyperlegible Mono, B612 Mono).
+  The full-width decimal point breaks large numbers apart.
+- **B612.** Designed for cockpit displays, but it has no proportional figures
+  and is the widest of the candidates.
+- **Condensed sans fonts for values** (IBM Plex Sans Condensed, Barlow Semi
+  Condensed, Archivo). Compact, but none offered a zero toggle.
+
+## Color
+
+### Where the approach comes from
+
+The palette follows the human-factors tradition of industrial control rooms,
+where operators watch dense displays for long shifts:
+
+- Faber Birren's functional color work for DuPont and his *Color for
+  Interiors* (chapter 16, chart 13), which coded industrial environments in
+  muted greens, blues and greys.
+- ANSI Z535.1, the safety color code that fixes what red, orange, yellow and
+  green mean.
+- NUREG-0700, the US Nuclear Regulatory Commission's human-system interface
+  design review guidelines.
+- ANSI/ISA-101, the standard for human-machine interfaces in process
+  automation, and the *High Performance HMI Handbook* that popularized its
+  grey-screen practice.
+
+Two articles give the history and the reasoning in readable form:
+
+- [Why so many control rooms were seafoam green](https://bethmathews.substack.com/p/why-so-many-control-rooms-were-seafoam)
+- [A history of the HMI](https://docs.synnaxlabs.com/blog/history-of-the-hmi)
+
+This is a working philosophy, not a period style. We take the reasoning and
+leave the look: no retro panels, no imitation hardware.
+
+### What is evidence and what is theory
+
+The sources mix tested findings with historical color theory. We rely on the
+first and treat the second as taste.
+
+| Claim | Standing |
+|---|---|
+| A saturated item in a muted field is found fast | Supported. Operators scan for the indicator that is out of line (reported from Honeywell's 1972 study). |
+| One color must keep one meaning | Supported. Inconsistent color meaning caused operator confusion (reported from EPRI's 1976 review). |
+| Too many alarms destroy the value of each | Supported by alarm-flood incident analyses. |
+| Text needs sufficient luminance contrast | Supported, and codified in WCAG. |
+| Green is restful; seafoam reduces fatigue | Birren's theory. Not established. |
+| Grey screens outperform colored ones | Weak. The studies changed several things at once, and a 2025 review found no strong evidence for any one scheme. |
+
+So the muted green-grey environment is a choice we make because it is calm
+and coordinated, not because it is proven to reduce fatigue. The rules about
+reserved, consistent, sparing color are the ones with evidence behind them.
+
+### The palette
+
+**Environment.** Backgrounds, panels and rules are desaturated green-greys at
+moderate lightness. Never pure white or pure black: both raise glare and
+leave no room above or below for emphasis.
+
+**Data at rest.** Bars, lines and cells showing a normal value are a
+low-saturation grey-blue. Normal data should be visible but should not ask
+for attention.
+
+**Signals.** These are the only saturated colors, and each has one meaning.
+
+| Color | Meaning | Never used for |
+|---|---|---|
+| Amber | Needs a look: a regression, a failed assertion, a missed target | Decoration, a chart series |
+| Red | Error, destructive action, data loss: a crash, a delete | Ordinary failures or "worse than before" |
+| Muted green | Improved | "Passing" or "normal", which stay grey |
+| Violet (brand) | Yours to act on: buttons, links, focus | Data |
+
+Red is deliberately scarce. A view full of red teaches people to ignore it,
+so a failed assertion is amber and red is kept for the crash and the
+irreversible action.
+
+**Working values** (OKLCH, light then dark theme):
+
+| Role | Light | Dark |
+|---|---|---|
+| Background | `oklch(94.5% 0.008 170)` | `oklch(22% 0.012 200)` |
+| Panel | `oklch(97.2% 0.006 170)` | `oklch(25.5% 0.013 200)` |
+| Text | `oklch(27% 0.015 220)` | `oklch(90% 0.01 180)` |
+| Secondary text | `oklch(37% 0.015 215)` | `oklch(81% 0.012 190)` |
+| Tertiary text | `oklch(45% 0.014 210)` | `oklch(71% 0.012 195)` |
+| Data at rest | `oklch(64% 0.032 228)` | `oklch(60% 0.03 225)` |
+| Amber fill | `oklch(74% 0.15 75)` | `oklch(77% 0.14 78)` |
+| Red fill | `oklch(57% 0.19 27)` | `oklch(66% 0.18 27)` |
+| Green fill | `oklch(62% 0.09 165)` | `oklch(72% 0.09 165)` |
+| Violet | `oklch(50% 0.2 292)` | `oklch(74% 0.14 292)` |
+
+Each signal also has a darker "ink" variant for text and a translucent "soft"
+variant for row backgrounds.
+
+### Accessibility and color vision
+
+**Contrast.** Against the panel, in the light and dark themes respectively:
+
+| Color | Light | Dark |
+|---|---|---|
+| Text | 13.9:1 | 11.7:1 |
+| Secondary text | 9.6:1 | 8.7:1 |
+| Tertiary text | 6.8:1 | 6.1:1 |
+| Amber, red and green text variants | 7.2–7.8:1 | 7.5–9.5:1 |
+| Violet | 6.1:1 | 6.5:1 |
+| Data at rest (fill) | 3.1:1 | 4.0:1 |
+| Red fill | 4.5:1 | 4.6:1 |
+| Green fill | 3.2:1 | 6.6:1 |
+| Amber fill | 2.2:1 | 7.5:1 |
+
+All text passes WCAG AA (4.5:1), and all but the violet and tertiary text
+pass AAA (7:1). One known gap: the amber fill on a light panel is 2.2:1,
+below the 3:1 that WCAG asks of graphical marks. Amber cannot be both that
+light and that contrasting. The rule that follows is therefore mandatory, not
+optional.
+
+**Never color alone.** Every signal carries a second cue: an arrow for
+direction (↑ ↓ ≈), a mark for outcome (✓ ✕), position on an axis, or a word.
+A view must remain correct in greyscale.
+
+**Color-blind mode.** Amber and green are the pair most at risk under
+red-green color vision deficiency. In the default palette every signal pair
+stays distinguishable in simulation (OKLab difference of 9 or more, against a
+target of 8). A color-blind mode goes further and switches "improved" from
+green to blue, which separates from amber by 19.6 or more. Ship that mode as
+a palette option alongside the existing accessible chart palette.
+
+**Forced colors.** Signals must survive the operating system's high-contrast
+mode, where author colors are replaced. The second cue above is what carries
+the meaning there.
+
+## Information per pixel
+
+The aim is a high ratio of information to pixels without exhausting the
+reader. Density comes from removing what does not inform, not from shrinking
+everything.
+
+- **Say it with a graphic or a number.** A bar with a target tick replaces
+  "coverage is below target". Words are for names and for hints that cannot
+  be drawn.
+- **Little text, and no capitals for structure.** No all-caps section labels
+  and no explanatory captions. One short title, plus the scope it applies to,
+  is enough for a card.
+- **Short friendly hints are welcome** where they prevent a misreading:
+  "lower is better", "newest right", "band is normal range".
+- **One headline per view.** Each card leads with a single number or state.
+  An overview strip holds about six gauges; more than that and none of them
+  can be large enough to read at a glance.
+- **Show deviation, not just value.** A gauge places the current value
+  against its normal band, so the out-of-line item is found by position
+  before any number is read.
+- **Use symbols deliberately.** Real Unicode arrows and marks carry direction
+  and outcome in one character, and they copy and read aloud correctly.
+- **Make values selectable and structure not.** Numbers, names and messages
+  can be selected and copied. Labels, units, hints, symbols and decorative
+  marks cannot, so a selection picks up clean data. In markup, values live in
+  `data`, `output`, `time`, `code` or `bdi` elements.
+
+## Use of space
+
+- **Tight and even.** Small radii (about 3 px in these views), compact rows,
+  and modest padding. Space separates groups; it does not decorate.
+- **Group by proximity before lines.** Use a rule or a box only where spacing
+  alone leaves the grouping ambiguous.
+- **Headlines stay on one line.** Truncate, never wrap. A wrapped headline
+  pushes the graphic down and changes the card's height.
+- **Columns size to their content,** and the plot takes what remains. Do not
+  give a numeric column a fixed width wider than its widest value.
+- **Order follows the eye.** In a comparison row, numbers sit on the left and
+  the name on the right, so figures form a column and names use the
+  remaining room.
+- **Layout must hold when fonts change.** Switching between Elide and system
+  text must not move the layout by more than a few pixels or cause overflow.
+
+## Progressive disclosure
+
+Rank the content of each view by importance. The top rank keeps its space;
+lower ranks drop out as the container narrows and stay reachable on demand.
+
+- **Resting state:** the headline, the graphic and the few values needed to
+  read it.
+- **On hover or focus:** the full text of anything truncated, and the values
+  a row had to drop. Disclosure must be reachable by keyboard and must never
+  cover the primary graphic.
+- **On drill-down:** individual cases, long messages and history.
+
+Size follows depth: the deeper the detail, the smaller the type, down to the
+12 px floor. A long assertion message fits on one line or is truncated; it
+does not get three lines of a card.
+
+Removal follows a fixed order, driven by container width, not viewport width.
+For a benchmark row: first the before/after values, then the axis labels,
+then the names are truncated. The plot is last to give up space.
+
+## Checklist for a new view
+
+- One headline, in the headline-number font, on one line.
+- Normal data is grey-blue; only deviations are colored.
+- Every colored signal has a second cue and reads correctly in greyscale.
+- Red appears only for errors, destructive actions or data loss.
+- Compared numbers are aligned for comparison.
+- Units are quieter than their numbers; words are not in a value font.
+- Values are selectable; labels and symbols are not.
+- Nothing wraps or overflows at narrow widths, in either text mode, in
+  either theme.
+- Truncated and dropped content is reachable by hover and by keyboard.
