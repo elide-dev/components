@@ -41,6 +41,7 @@ try {
   });
   await page.route("**/*", route => route.request().url().startsWith(server.resolvedUrls.local[0]) ? route.continue() : route.abort());
   await page.goto(server.resolvedUrls.local[0] + "catalog.html");
+  assert.deepEqual(errors, [], "Catalog initialization failed: " + errors.join(", "));
   const names = await page.evaluate(() => window.catalog.names);
   const manifest = JSON.parse(await readFile("../../packages/ui/dist/components.json"));
   const session = await page.context().newCDPSession(page);

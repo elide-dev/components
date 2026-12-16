@@ -47,7 +47,7 @@ sequence from install replay to portable component behavior and shared drawing.
 ├─────────────────────────────────────────────────────────────┤
 │  @elide-dev/icons    Lucide (react re-exports + raw SVG)          │  framework-agnostic
 ├─────────────────────────────────────────────────────────────┤
-│  @elide-dev/brand    logo geometry · svg/png/webp/avif renditions │  framework-agnostic
+│  @elide-dev/brand    logo geometry · svg/png/webp/avif renditions │  framework-free root, optional React and Lit exports
 ├─────────────────────────────────────────────────────────────┤
 │  @elide-dev/tokens   CSS vars · Tailwind theme · typed JS object  │  framework-agnostic
 └─────────────────────────────────────────────────────────────┘
@@ -152,7 +152,8 @@ components/
 ├─ COMPONENTS.md
 ├─ packages/
 │  ├─ tokens/              # @elide-dev/tokens  (done)
-│  ├─ brand/               # @elide-dev/brand   (done)
+│  ├─ brand/               # @elide-dev/brand (private)
+│  ├─ website/             # @elide-dev/website (private, depends on brand)
 │  ├─ ui/                  # @elide-dev/components      (exemplars landed)
 │  └─ icons/               # @elide-dev/icons   (planned)
 └─ apps/

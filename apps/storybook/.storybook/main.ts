@@ -8,12 +8,12 @@ const authoring = process.env["NODE_ENV"] === "development" && !process.env["VIT
 const config: StorybookConfig = {
   env: (env) => ({ ...env, STORYBOOK_REVISION: process.env["GITHUB_SHA"] || "main" }),
   refs: catalogRefs(process.env["ELIDE_STORYBOOK_REFS"]),
-  stories: ["../stories/**/*.stories.tsx", "../../../packages/ui/src/**/*.stories.@(ts|tsx|mdx)"],
+  stories: ["../stories/**/*.stories.tsx", "../../../packages/website/src/stories/**/*.stories.tsx", "../../../packages/ui/src/**/*.stories.@(ts|tsx|mdx)"],
   storySorts: [{
     method: "alphabetical",
     order: [
       "Software Engineering", ["Coverage", "Testing", "Benchmarking", "Docs"],
-      "Data visualization", "Composites", "Primitives", "Foundations",
+      "Website", "Data visualization", "Composites", "Primitives", "Foundations",
     ],
   }],
   addons: [

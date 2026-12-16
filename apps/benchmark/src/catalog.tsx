@@ -1,5 +1,7 @@
 import { createElement, type ComponentType, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import { ElideLogo } from "@elide-dev/brand/logo";
+import "@elide-dev/brand/styles.css";
 import * as ui from "@elide-dev/components";
 import { fixtures } from "./primitive-fixtures";
 import selected from "./catalog-stories.json";
@@ -14,12 +16,27 @@ type Example = {
   loaders?: Array<() => Promise<Args>>;
 };
 type Stories = Record<string, Example> & { default: Example };
-const stories = import.meta.glob<Stories>("../../../packages/ui/src/stories/*.stories.tsx");
-const definitions = import.meta.glob("../../../packages/elements/dist/define/*.js");
+// Branded examples live in Storybook so the public UI package stays independent.
+const storyModules = import.meta.glob<Stories>([
+  "../../../packages/ui/src/stories/*.stories.tsx",
+  "../../storybook/stories/AppNav.stories.tsx",
+]);
+const stories = new Map<string, () => Promise<Stories>>();
+for (const [path, load] of Object.entries(storyModules)) {
+  const name = path.slice(path.lastIndexOf("/") + 1, -".stories.tsx".length);
+  if (stories.has(name)) throw Error("Duplicate fixture " + name);
+  stories.set(name, load);
+}
+const definitions = {
+  ...import.meta.glob("../../../packages/elements/dist/define/*.js"),
+  "logo.js": () => import("@elide-dev/brand/define/logo"),
+};
 const container = document.getElementById("root")!;
 const root = createRoot(container);
 const frame = () => new Promise<number>(resolve => requestAnimationFrame(resolve));
 const workloads = new Map<string, () => Promise<() => ReactNode>>();
+// Keep both logo budgets even though Brand is outside the public catalog.
+workloads.set("ElideLogo", async () => () => <ElideLogo form="full" variant="gradient" format="svg" height={48} />);
 workloads.set("composition", async () => () => (
   <ui.I18nProvider locale="en">
     <ui.SidebarItem label="API" href="#api" />
@@ -40,9 +57,9 @@ for (const [name, render] of Object.entries(fixtures)) {
   workloads.set(name, async () => () => render(true));
 }
 for (const [name, example] of Object.entries(selected)) {
+  const load = stories.get(name);
+  if (!load) throw Error("Missing fixture " + name);
   workloads.set(name, async () => {
-    const load = stories["../../../packages/ui/src/stories/" + name + ".stories.tsx"];
-    if (!load) throw Error("Missing fixture " + name);
     const module = await load();
     const meta = module.default;
     const story = module[example];
@@ -84,7 +101,7 @@ for (const [path, load] of Object.entries(definitions)) {
 
 async function elementArgs(key: string) {
   const story = key.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join("");
-  const load = stories["../../../packages/ui/src/stories/" + story + ".stories.tsx"];
+  const load = stories.get(story);
   if (!load) throw Error("Missing element fixture " + key);
   const module = await load();
   if (!module.default.args) throw Error("Missing element props " + key);
@@ -93,6 +110,7 @@ async function elementArgs(key: string) {
 
 type Fiber = { type: unknown; elementType: unknown; child: Fiber | null; sibling: Fiber | null };
 const exportsByType = new Map<unknown, string>(Object.entries(ui).map(([name, type]) => [type, name]));
+exportsByType.set(ElideLogo, "ElideLogo");
 function mounted(fiber: Fiber | null, names: Set<string>) {
   for (let node = fiber; node; node = node.sibling) {
     const name = exportsByType.get(node.elementType) ?? exportsByType.get(node.type);
@@ -112,7 +130,10 @@ async function update() {
     } else {
       root.render(render());
     }
-    const now = await frame();
+    // Chromium can deliver two callbacks with the same frame timestamp.
+    // Measure through the next refresh without issuing another update.
+    const timestamp = await frame();
+    const now = timestamp === last ? await frame() : timestamp;
     intervals.push(now - last);
     last = now;
   }

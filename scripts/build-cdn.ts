@@ -35,7 +35,7 @@ try {
   await rm(aggregate);
 }
 for (const entry of entries) await bundle(basename(entry, ".js"), entry);
-for (const pkg of ["brand", "tokens"]) await bundle(pkg, `packages/${pkg}/dist/index.js`);
+await bundle("tokens", "packages/tokens/dist/index.js");
 
 for (const path of ["elements/dist/custom-elements.json", "ui/dist/components.json", "tokens/src/tokens.css"]) {
   await copyFile(`packages/${path}`, `${out}/${basename(path)}`);

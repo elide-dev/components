@@ -1,6 +1,5 @@
 /** Public shadow parts, shared with the custom elements manifest. */
 export const parts = {
-  artwork: 'artwork',
   badge: 'badge',
   body: 'body',
   button: 'button',
@@ -30,7 +29,6 @@ export const elementParts = {
   'eld-playback': [parts.frame, parts.body],
   'eld-terminal': [parts.frame, parts.body],
   'eld-code-block': [parts.frame, parts.body],
-  'eld-logo': [parts.artwork],
   'eld-copy-command': [parts.frame, parts.button],
 } as const;
 

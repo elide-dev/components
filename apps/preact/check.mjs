@@ -18,11 +18,16 @@ async function load(page, platform, mode) {
     await page.goto(`http://127.0.0.1:4188/${path}`, { waitUntil: "commit" });
     if (mode === "hydrate") {
       heading = await page.getByRole("heading", { level: 1 }).elementHandle();
+      await page.locator("#setup").getByText("robot, install elide.dev").waitFor();
       assert.ok(heading, "Content must exist before JavaScript executes");
     }
   } finally { release(); }
   await page.waitForFunction(expected => document.documentElement.dataset.renderMode === expected, mode);
   if (heading) assert.equal(await heading.evaluate(el => el === document.querySelector("h1")), true, "Hydration must preserve server DOM");
+  const setup = page.locator("#setup");
+  await setup.getByRole("tab", { name: "Docker" }).click();
+  await setup.getByRole("tabpanel").getByText("docker run --rm -it elide.dev/elide").waitFor();
+  assert.equal(await setup.getByRole("tabpanel").count(), 1);
   const inventory = page.getByRole("region", { name: "Patch inventory" });
   const table = inventory.getByRole("table", { name: "Repositories" });
   await inventory.getByRole("button", { name: "All repositories" }).press("Enter");

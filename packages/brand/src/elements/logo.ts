@@ -1,5 +1,4 @@
 import { css as classes } from './logo-classes.js';
-import { parts } from './styles.js';
 import { LitElement, css, html, svg, nothing } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import {
@@ -7,7 +6,9 @@ import {
   FULL_VIEWBOX, SQUARE_VIEWBOX, FULL_ASPECT, SQUARE_ASPECT,
   assetPath, resolveVariant, isThemed, SCALES, BASE_SIZE, DEFAULT_ASSET_BASE,
   type BrandForm, type BrandVariant, type BrandFormat, type BrandTheme,
-} from '#logo-artwork';
+} from '../index.js';
+
+const parts = { artwork: 'artwork' } as const;
 
 /** Portable brand mark. Import define/logo separately to register eld-logo. */
 export class ElideLogoElement extends LitElement {

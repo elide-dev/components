@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ElideLogo } from '../elements/logo';
-import { ElideLogo as Legacy } from '../components/elide-logo';
+import { ElideLogo } from '@elide-dev/brand/react-element';
+import { ElideLogo as Legacy } from '@elide-dev/brand/logo';
 
 const meta = {
-  title: 'Foundations/Brand/ElideLogoElement',
+  title: 'Brand/ElideLogoElement',
   tags: ['web-component', 'shadow-dom'],
   id: 'brand-elidelogoelement',
   component: ElideLogo,

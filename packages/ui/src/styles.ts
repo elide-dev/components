@@ -41,7 +41,6 @@ import { dialogClasses } from "./lib/styles/dialog";
 import { docletSearchClasses } from "./lib/styles/doclet-search";
 import { docletClasses } from "./lib/styles/doclet";
 import { dropdownMenuClasses } from "./lib/styles/dropdown-menu";
-import { elideLogoClasses } from "./lib/styles/elide-logo";
 import { evidenceHandoffClasses } from "./lib/styles/evidence-handoff";
 import { explorerClasses } from "./lib/styles/explorer";
 import { failureInspectorClasses } from "./lib/styles/failure-inspector";
@@ -133,7 +132,6 @@ export {
   docletSearchClasses,
   docletClasses,
   dropdownMenuClasses,
-  elideLogoClasses,
   evidenceHandoffClasses,
   explorerClasses,
   failureInspectorClasses,
@@ -226,7 +224,6 @@ export const componentClasses = {
   docletSearch: docletSearchClasses,
   doclet: docletClasses,
   dropdownMenu: dropdownMenuClasses,
-  elideLogo: elideLogoClasses,
   evidenceHandoff: evidenceHandoffClasses,
   explorer: explorerClasses,
   failureInspector: failureInspectorClasses,

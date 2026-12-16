@@ -1,0 +1,268 @@
+syntax = "proto3";
+
+package elide.website.v1;
+
+import "elide/components/v1/common.proto";
+
+// Website slots and event handlers resolve through the consumer's binding map.
+message FooterGroup {
+  string title = 1;
+  elide.components.v1.Slot links = 2 [(elide.components.v1.required_prop) = true];
+}
+
+message WebsiteLogo {
+  string name = 1;
+  elide.components.v1.Slot logo = 2;
+  optional string href = 3;
+}
+
+message FaqEntry {
+  string question = 1;
+  elide.components.v1.Slot answer = 2 [(elide.components.v1.required_prop) = true];
+}
+
+message WebsiteRelease {
+  string id = 1;
+  string version = 2;
+  string date_time = 3;
+  string date = 4;
+  elide.components.v1.Slot content = 5 [(elide.components.v1.required_prop) = true];
+}
+
+message StripMeasurement {
+  string label = 1;
+  optional string version = 2;
+  double value = 3;
+  double stddev = 4;
+}
+
+message DemoPanel {
+  string id = 1;
+  string label = 2;
+  elide.components.v1.Slot content = 3 [(elide.components.v1.required_prop) = true];
+}
+
+message InstallMethod {
+  string id = 1;
+  string label = 2;
+  string command = 3;
+  optional string prompt = 4;
+  elide.components.v1.Slot details = 5;
+}
+
+message StatSlide {
+  string id = 1;
+  string label = 2;
+  elide.components.v1.Slot value = 3 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot detail = 4;
+}
+
+message RadioOption {
+  string value = 1;
+  string label = 2;
+  optional bool disabled = 3;
+}
+
+message ContainerProps {
+  elide.components.v1.Slot children = 1 [(elide.components.v1.required_prop) = true];
+  optional string class_name = 2;
+}
+
+message MarketingNavProps {
+  string label = 1;
+  elide.components.v1.Slot brand = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot links = 3 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot actions = 4;
+  string menu = 5;
+  optional string class_name = 6;
+}
+
+message MarketingHeroProps {
+  elide.components.v1.Slot eyebrow = 1;
+  elide.components.v1.Slot heading = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot description = 3;
+  elide.components.v1.Slot actions = 4;
+  elide.components.v1.Slot children = 5;
+  optional string class_name = 6;
+}
+
+message FeatureSectionProps {
+  elide.components.v1.Slot eyebrow = 1;
+  elide.components.v1.Slot heading = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot description = 3;
+  elide.components.v1.Slot actions = 4;
+  elide.components.v1.Slot children = 5;
+  string id = 6;
+  optional bool split = 7;
+  optional string class_name = 8;
+}
+
+message MarketingFooterProps {
+  elide.components.v1.Slot brand = 1 [(elide.components.v1.required_prop) = true];
+  repeated FooterGroup groups = 2;
+  elide.components.v1.Slot legal = 3 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot controls = 4;
+  optional string class_name = 5;
+}
+
+message LogoStripProps {
+  string label = 1;
+  repeated WebsiteLogo items = 2;
+  optional string class_name = 3;
+}
+
+message FaqProps {
+  repeated FaqEntry items = 1;
+  optional string class_name = 2;
+}
+
+message ArticleHeaderProps {
+  string title = 1;
+  elide.components.v1.Slot meta = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot summary = 3;
+  elide.components.v1.Slot artwork = 4;
+  optional string class_name = 5;
+}
+
+message BlogCardProps {
+  string title = 1;
+  elide.components.v1.Slot meta = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot summary = 3;
+  elide.components.v1.Slot artwork = 4;
+  string href = 5;
+  optional string class_name = 6;
+}
+
+message ReleaseTimelineProps {
+  repeated WebsiteRelease releases = 1;
+  optional string class_name = 2;
+}
+
+message BenchmarkStripPlotProps {
+  string caption = 1;
+  string unit = 2;
+  repeated StripMeasurement rows = 3;
+  optional string class_name = 4;
+}
+
+message PassRateMeterProps {
+  string label = 1;
+  double percent = 2;
+  optional string class_name = 3;
+}
+
+message EvidencePanelProps {
+  elide.components.v1.Slot caption = 1 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot children = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot sources = 3 [(elide.components.v1.required_prop) = true];
+  optional string class_name = 4;
+}
+
+message DemoDeckProps {
+  string label = 1;
+  repeated DemoPanel items = 2;
+  optional string value = 3;
+  elide.components.v1.HostBinding on_value_change = 4;
+  optional string class_name = 5;
+}
+
+message InstallChooserProps {
+  string label = 1;
+  repeated InstallMethod methods = 2;
+  optional string value = 3;
+  elide.components.v1.HostBinding on_value_change = 4;
+  elide.components.v1.HostBinding on_copy_action = 5;
+  optional string class_name = 6;
+}
+
+message EditorFrameProps {
+  string title = 1;
+  elide.components.v1.Slot tools = 2;
+  elide.components.v1.Slot children = 3 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot status = 4;
+  optional string class_name = 5;
+}
+
+message MediaDialogProps {
+  string title = 1;
+  elide.components.v1.Slot trigger = 2 [(elide.components.v1.required_prop) = true];
+  elide.components.v1.Slot children = 3 [(elide.components.v1.required_prop) = true];
+  optional string class_name = 4;
+}
+
+message StatCarouselProps {
+  string label = 1;
+  repeated StatSlide items = 2;
+  optional uint32 interval_ms = 3;
+  optional string class_name = 4;
+}
+
+message InputProps {
+  optional string name = 1;
+  optional string id = 2;
+  optional bool disabled = 3;
+  optional bool required = 4;
+  elide.components.v1.HostBinding on_change = 5;
+  optional string type = 6;
+  optional string placeholder = 7;
+  elide.components.v1.TextOrNumber value = 8;
+  optional string class_name = 9;
+}
+
+message TextareaProps {
+  optional string name = 1;
+  optional string id = 2;
+  optional bool disabled = 3;
+  optional bool required = 4;
+  elide.components.v1.HostBinding on_change = 5;
+  optional string placeholder = 6;
+  optional uint32 rows = 7;
+  elide.components.v1.TextOrNumber value = 8;
+  optional string class_name = 9;
+}
+
+message CheckboxProps {
+  optional string name = 1;
+  optional string id = 2;
+  optional bool disabled = 3;
+  optional bool required = 4;
+  elide.components.v1.HostBinding on_change = 5;
+  optional bool checked = 6;
+  optional string class_name = 7;
+}
+
+message FieldProps {
+  string id = 1;
+  string label = 2;
+  elide.components.v1.Slot description = 3;
+  elide.components.v1.Slot error = 4;
+  elide.components.v1.Slot children = 5 [(elide.components.v1.required_prop) = true];
+  optional string class_name = 6;
+}
+
+message RadioGroupProps {
+  string label = 1;
+  string name = 2;
+  repeated RadioOption options = 3;
+  optional string value = 4;
+  elide.components.v1.HostBinding on_value_change = 5;
+  optional string class_name = 6;
+}
+
+message FormStatusProps {
+  elide.components.v1.Slot children = 1;
+  optional bool error = 2;
+  optional string class_name = 3;
+}
+
+message NewsletterSignupProps {
+  string label = 1;
+  string submit = 2;
+  optional string placeholder = 3;
+  optional bool pending = 4;
+  elide.components.v1.Slot status = 5;
+  optional bool error = 6;
+  optional string action = 7;
+  elide.components.v1.HostBinding on_submit = 8;
+  optional string class_name = 9;
+}

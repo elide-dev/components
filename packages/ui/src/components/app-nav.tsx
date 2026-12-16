@@ -5,7 +5,6 @@ import * as React from "react";
 import { ChevronDown, Globe, History, Search, Sparkles, Sun } from "lucide-react";
 import { mergeClassName } from "../lib/utils";
 import { Button } from "./button";
-import { ElideMark, ElideWordmark } from "./elide-logo";
 import { useMessages } from "../i18n/context";
 
 const activeLink = css.link + " " + css.activeLink;
@@ -26,7 +25,7 @@ export interface NavLink {
 
 export interface AppNavProps extends React.ComponentProps<"nav"> {
   links: NavLink[];
-  /** Defaults to a text/mark fallback — pass your own logo element to override. */
+  /** Optional brand slot. Omit for an unbranded navigation bar. */
   logo?: React.ReactNode;
   searchPlaceholder?: string;
   /** Current locale label shown in the switcher (e.g. "EN"). */
@@ -37,25 +36,6 @@ export interface AppNavProps extends React.ComponentProps<"nav"> {
   onThemeToggle?: () => void;
   onLocaleClick?: () => void;
 }
-
-/**
- * The nav's brand lockup: the hexagon badge beside the standalone wordmark.
- *
- * This is composed here rather than reaching for `<ElideLogo form="full" />`
- * because the two are different artwork. The official full lockup pairs an
- * *outlined* glyph with a narrower wordmark; the nav has always used the filled
- * badge and the wider wordmark cut, and that is what ships on every docs page.
- * To adopt the official lockup instead, pass `logo={<ElideLogo variant="blend"
- * height={24} />}`.
- */
-const defaultLogo = (
-  <span className={css.brand}>
-    {/* The mark carries the accessible name, so the wordmark beside it is
-        decorative — otherwise the brand would be announced twice. */}
-    <ElideMark className={css.mark} />
-    <ElideWordmark aria-hidden className={css.wordmark} />
-  </span>
-);
 
 export const AppNav = React.memo(function AppNav({
   links,
@@ -82,7 +62,7 @@ export const AppNav = React.memo(function AppNav({
       {...props}
     >
       <div className={css.brandGroup}>
-        {logo ?? defaultLogo}
+        {logo}
         <span className={css.version}>
           {m.appNav.docsBadge}
         </span>

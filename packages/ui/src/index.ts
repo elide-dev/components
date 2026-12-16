@@ -96,10 +96,6 @@ export {
 export { navigationClasses, type NavigationStyle, type NavigationClass } from "./lib/navigation-styles";
 export { AppNav, type AppNavProps, type NavLink } from "./components/app-nav";
 export {
-  ElideLogo, ElideMark, ElideWordmark,
-  type ElideLogoProps, type ElideLogoForm, type ElideLogoVariant, type ElideLogoFormat,
-} from "./components/elide-logo";
-export {
   SectionTabs, type SectionTabsProps, type SectionTabItem, type SectionTabsVersion,
 } from "./components/section-tabs";
 export {

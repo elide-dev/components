@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { ElideLogo } from "../components/elide-logo";
-import { AppNav } from "../components/app-nav";
+import { ElideLogo } from "@elide-dev/brand/logo";
+import { NavLogo } from "./NavLogo";
+import { AppNav } from "@elide-dev/components/components/app-nav";
 
 const meta = {
-  title: "Foundations/Brand/ElideLogo",
+  title: "Brand/ElideLogo",
   id: "brand-elidelogo",
   component: ElideLogo,
   parameters: { layout: "centered" },
@@ -201,15 +202,13 @@ export const Sizes: Story = {
 };
 
 /**
- * The nav keeps its own lockup — the filled badge beside the wider wordmark
- * cut — which is different artwork from `<ElideLogo form="full" />`. Pass
- * `logo` to adopt the official lockup instead.
+ * Compare the docs navigation badge and wordmark with the full lockup.
  */
 export const InAppNav: Story = {
   parameters: { layout: "fullscreen" },
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <AppNav aria-label="Default logo navigation" links={[{ label: "Docs", href: "#docs", active: true }, { label: "Blog", href: "#blog" }]} />
+      <AppNav aria-label="Docs navigation" logo={<NavLogo />} links={[{ label: "Docs", href: "#docs", active: true }, { label: "Blog", href: "#blog" }]} />
       <AppNav
         aria-label="Custom logo navigation"
         links={[{ label: "Docs", href: "#docs", active: true }, { label: "Blog", href: "#blog" }]}

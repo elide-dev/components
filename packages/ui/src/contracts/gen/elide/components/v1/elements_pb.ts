@@ -6,15 +6,13 @@ import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Cast, CastJson, CodeLineList, CodeLineListJson } from "./code_pb";
 import { file_elide_components_v1_code } from "./code_pb";
-import type { LogoForm, LogoFormat, LogoFormatJson, LogoFormJson, LogoVariant, LogoVariantJson } from "./presentation_pb";
-import { file_elide_components_v1_presentation } from "./presentation_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file elide/components/v1/elements.proto.
  */
 export const file_elide_components_v1_elements: GenFile = /*@__PURE__*/
-  fileDesc("CiJlbGlkZS9jb21wb25lbnRzL3YxL2VsZW1lbnRzLnByb3RvEhNlbGlkZS5jb21wb25lbnRzLnYxIpgBChJTZWxlY3RFbGVtZW50UHJvcHMSEgoFbGFiZWwYASABKAlIAIgBARISCgV2YWx1ZRgCIAEoCUgBiAEBEhUKCHJlcXVpcmVkGAMgASgISAKIAQESFQoIZGlzYWJsZWQYBCABKAhIA4gBAUIICgZfbGFiZWxCCAoGX3ZhbHVlQgsKCV9yZXF1aXJlZEILCglfZGlzYWJsZWQilgMKEExvZ29FbGVtZW50UHJvcHMSMAoEZm9ybRgBIAEoDjIdLmVsaWRlLmNvbXBvbmVudHMudjEuTG9nb0Zvcm1IAIgBARI2Cgd2YXJpYW50GAIgASgOMiAuZWxpZGUuY29tcG9uZW50cy52MS5Mb2dvVmFyaWFudEgBiAEBEjQKBmZvcm1hdBgDIAEoDjIfLmVsaWRlLmNvbXBvbmVudHMudjEuTG9nb0Zvcm1hdEgCiAEBEhMKBmxpbmtlZBgEIAEoCEgDiAEBEhMKBmhlaWdodBgFIAEoAUgEiAEBEh0KEGFjY2Vzc2libGVfbGFiZWwYBiABKAlIBYgBARIXCgpkZWNvcmF0aXZlGAcgASgISAaIAQESFwoKYXNzZXRfYmFzZRgIIAEoCUgHiAEBQgcKBV9mb3JtQgoKCF92YXJpYW50QgkKB19mb3JtYXRCCQoHX2xpbmtlZEIJCgdfaGVpZ2h0QhMKEV9hY2Nlc3NpYmxlX2xhYmVsQg0KC19kZWNvcmF0aXZlQg0KC19hc3NldF9iYXNlIr0BChdDb3B5Q29tbWFuZEVsZW1lbnRQcm9wcxIUCgdjb21tYW5kGAEgASgJSACIAQESEwoGcHJvbXB0GAIgASgJSAGIAQESEgoFbGFiZWwYAyABKAlIAogBARIUCgdzdWNjZXNzGAQgASgJSAOIAQESFAoHZmFpbHVyZRgFIAEoCUgEiAEBQgoKCF9jb21tYW5kQgkKB19wcm9tcHRCCAoGX2xhYmVsQgoKCF9zdWNjZXNzQgoKCF9mYWlsdXJlIoIBChBDb2RlRWxlbWVudFByb3BzEhIKBWxhYmVsGAEgASgJSACIAQESEwoGc291cmNlGAIgASgJSAGIAQESMAoFbGluZXMYAyABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkNvZGVMaW5lTGlzdEIICgZfbGFiZWxCCQoHX3NvdXJjZSKvAgoUUGxheWJhY2tFbGVtZW50UHJvcHMSEgoFbGFiZWwYASABKAlIAIgBARITCgZzb3VyY2UYAiABKAlIAYgBARIwCgVsaW5lcxgDIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuQ29kZUxpbmVMaXN0EicKBGNhc3QYBCABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLkNhc3QSFwoKcGxheV9sYWJlbBgFIAEoCUgCiAEBEhgKC3BhdXNlX2xhYmVsGAYgASgJSAOIAQESGgoNcmVzdGFydF9sYWJlbBgHIAEoCUgEiAEBQggKBl9sYWJlbEIJCgdfc291cmNlQg0KC19wbGF5X2xhYmVsQg4KDF9wYXVzZV9sYWJlbEIQCg5fcmVzdGFydF9sYWJlbGIGcHJvdG8z", [file_elide_components_v1_code, file_elide_components_v1_presentation]);
+  fileDesc("CiJlbGlkZS9jb21wb25lbnRzL3YxL2VsZW1lbnRzLnByb3RvEhNlbGlkZS5jb21wb25lbnRzLnYxIpgBChJTZWxlY3RFbGVtZW50UHJvcHMSEgoFbGFiZWwYASABKAlIAIgBARISCgV2YWx1ZRgCIAEoCUgBiAEBEhUKCHJlcXVpcmVkGAMgASgISAKIAQESFQoIZGlzYWJsZWQYBCABKAhIA4gBAUIICgZfbGFiZWxCCAoGX3ZhbHVlQgsKCV9yZXF1aXJlZEILCglfZGlzYWJsZWQivQEKF0NvcHlDb21tYW5kRWxlbWVudFByb3BzEhQKB2NvbW1hbmQYASABKAlIAIgBARITCgZwcm9tcHQYAiABKAlIAYgBARISCgVsYWJlbBgDIAEoCUgCiAEBEhQKB3N1Y2Nlc3MYBCABKAlIA4gBARIUCgdmYWlsdXJlGAUgASgJSASIAQFCCgoIX2NvbW1hbmRCCQoHX3Byb21wdEIICgZfbGFiZWxCCgoIX3N1Y2Nlc3NCCgoIX2ZhaWx1cmUiggEKEENvZGVFbGVtZW50UHJvcHMSEgoFbGFiZWwYASABKAlIAIgBARITCgZzb3VyY2UYAiABKAlIAYgBARIwCgVsaW5lcxgDIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuQ29kZUxpbmVMaXN0QggKBl9sYWJlbEIJCgdfc291cmNlIq8CChRQbGF5YmFja0VsZW1lbnRQcm9wcxISCgVsYWJlbBgBIAEoCUgAiAEBEhMKBnNvdXJjZRgCIAEoCUgBiAEBEjAKBWxpbmVzGAMgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5Db2RlTGluZUxpc3QSJwoEY2FzdBgEIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuQ2FzdBIXCgpwbGF5X2xhYmVsGAUgASgJSAKIAQESGAoLcGF1c2VfbGFiZWwYBiABKAlIA4gBARIaCg1yZXN0YXJ0X2xhYmVsGAcgASgJSASIAQFCCAoGX2xhYmVsQgkKB19zb3VyY2VCDQoLX3BsYXlfbGFiZWxCDgoMX3BhdXNlX2xhYmVsQhAKDl9yZXN0YXJ0X2xhYmVsYgZwcm90bzM", [file_elide_components_v1_code]);
 
 /**
  * Custom element properties. Omit fields to leave initial values alone.
@@ -80,111 +78,6 @@ export type SelectElementPropsJson = {
  */
 export const SelectElementPropsSchema: GenMessage<SelectElementProps, {jsonType: SelectElementPropsJson}> = /*@__PURE__*/
   messageDesc(file_elide_components_v1_elements, 0);
-
-/**
- * Defaults to the full gradient SVG, unlinked with accessible label "Elide".
- *
- * @generated from message elide.components.v1.LogoElementProps
- */
-export type LogoElementProps = Message<"elide.components.v1.LogoElementProps"> & {
-  /**
-   * @generated from field: optional elide.components.v1.LogoForm form = 1;
-   */
-  form?: LogoForm | undefined;
-
-  /**
-   * @generated from field: optional elide.components.v1.LogoVariant variant = 2;
-   */
-  variant?: LogoVariant | undefined;
-
-  /**
-   * @generated from field: optional elide.components.v1.LogoFormat format = 3;
-   */
-  format?: LogoFormat | undefined;
-
-  /**
-   * @generated from field: optional bool linked = 4;
-   */
-  linked?: boolean | undefined;
-
-  /**
-   * Height in CSS pixels. Omit for the intrinsic height.
-   *
-   * @generated from field: optional double height = 5;
-   */
-  height?: number | undefined;
-
-  /**
-   * @generated from field: optional string accessible_label = 6;
-   */
-  accessibleLabel?: string | undefined;
-
-  /**
-   * @generated from field: optional bool decorative = 7;
-   */
-  decorative?: boolean | undefined;
-
-  /**
-   * @generated from field: optional string asset_base = 8;
-   */
-  assetBase?: string | undefined;
-};
-
-/**
- * Defaults to the full gradient SVG, unlinked with accessible label "Elide".
- *
- * @generated from message elide.components.v1.LogoElementProps
- */
-export type LogoElementPropsJson = {
-  /**
-   * @generated from field: optional elide.components.v1.LogoForm form = 1;
-   */
-  form?: LogoFormJson;
-
-  /**
-   * @generated from field: optional elide.components.v1.LogoVariant variant = 2;
-   */
-  variant?: LogoVariantJson;
-
-  /**
-   * @generated from field: optional elide.components.v1.LogoFormat format = 3;
-   */
-  format?: LogoFormatJson;
-
-  /**
-   * @generated from field: optional bool linked = 4;
-   */
-  linked?: boolean;
-
-  /**
-   * Height in CSS pixels. Omit for the intrinsic height.
-   *
-   * @generated from field: optional double height = 5;
-   */
-  height?: number | "NaN" | "Infinity" | "-Infinity";
-
-  /**
-   * @generated from field: optional string accessible_label = 6;
-   */
-  accessibleLabel?: string;
-
-  /**
-   * @generated from field: optional bool decorative = 7;
-   */
-  decorative?: boolean;
-
-  /**
-   * @generated from field: optional string asset_base = 8;
-   */
-  assetBase?: string;
-};
-
-/**
- * Describes the message elide.components.v1.LogoElementProps.
- * Use `create(LogoElementPropsSchema)` to create a new message.
- */
-export const LogoElementPropsSchema: GenMessage<LogoElementProps, {jsonType: LogoElementPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_elements, 1);
 
 /**
  * Defaults to an empty command with a "$" prompt and a "Copy command" button.
@@ -255,7 +148,7 @@ export type CopyCommandElementPropsJson = {
  * Use `create(CopyCommandElementPropsSchema)` to create a new message.
  */
 export const CopyCommandElementPropsSchema: GenMessage<CopyCommandElementProps, {jsonType: CopyCommandElementPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_elements, 2);
+  messageDesc(file_elide_components_v1_elements, 1);
 
 /**
  * eld-code-block and eld-terminal share the same input properties.
@@ -308,7 +201,7 @@ export type CodeElementPropsJson = {
  * Use `create(CodeElementPropsSchema)` to create a new message.
  */
 export const CodeElementPropsSchema: GenMessage<CodeElementProps, {jsonType: CodeElementPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_elements, 3);
+  messageDesc(file_elide_components_v1_elements, 2);
 
 /**
  * Defaults to "Terminal recording" with Play, Pause and Restart controls.
@@ -401,5 +294,5 @@ export type PlaybackElementPropsJson = {
  * Use `create(PlaybackElementPropsSchema)` to create a new message.
  */
 export const PlaybackElementPropsSchema: GenMessage<PlaybackElementProps, {jsonType: PlaybackElementPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_elements, 4);
+  messageDesc(file_elide_components_v1_elements, 3);
 

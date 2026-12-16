@@ -1,0 +1,75 @@
+{
+  "name": "@elide-dev/website",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "license": "Apache-2.0 OR MIT",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./proto": {
+      "types": "./dist/proto.d.ts",
+      "import": "./dist/proto.js"
+    },
+    "./demos": {
+      "types": "./dist/components/website-demos.d.ts",
+      "import": "./dist/components/website-demos.js"
+    },
+    "./forms": {
+      "types": "./dist/components/website-forms.d.ts",
+      "import": "./dist/components/website-forms.js"
+    },
+    "./editorial": {
+      "types": "./dist/components/website-editorial.d.ts",
+      "import": "./dist/components/website-editorial.js"
+    },
+    "./evidence": {
+      "types": "./dist/components/website-evidence.d.ts",
+      "import": "./dist/components/website-evidence.js"
+    },
+    "./layout": {
+      "types": "./dist/components/website-layout.d.ts",
+      "import": "./dist/components/website-layout.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "scripts": {
+    "build": "tsup && cp src/component-styles.css dist/styles.css",
+    "lint": "tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@elide-dev/components": ">=0.7.0",
+    "react": ">=19.2.8",
+    "react-dom": ">=19.2.8"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0",
+    "@elide-dev/brand": "workspace:*"
+  },
+  "devDependencies": {
+    "@storybook/react-vite": "^11.0.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "^11.0.5",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "@elide-dev/components": "workspace:*",
+    "lucide-react": "^1.91.0",
+    "@vitest/coverage-v8": "^5.1.2"
+  }
+}

@@ -1,136 +1,19 @@
 # Elide elements
 
-The first portable component is `<eld-logo>`, built with Lit and the exact
-geometry bundled at build time. It requires neither React nor Tailwind. The existing
-React logo, legacy mark, and standalone wordmark remain available unchanged.
-
-The included stylesheet is optional. To use your colors, set `data-eld-accent`
-and `--eld-accent` on a containing element. Custom properties inherit into the
-shadow roots. Use your own image or SVG in place of `<eld-logo>` for a custom mark.
-
-## Browser usage
-
-```ts
-import '@elide-dev/elements/tokens.css'; // theme variables; no Tailwind compilation
-import '@elide-dev/elements/define/logo';
-```
-
-```html
-<eld-logo form="full" variant="blend" height="40" accessible-label="Elide"></eld-logo>
-<eld-logo form="square" variant="mono" decorative></eld-logo>
-```
-
-The definition entry registers the tag; `@elide-dev/elements/logo` exports
-`ElideLogoElement` and `defineLogo()` without registering it. Use one version per
-document. Incompatible duplicate registrations throw rather than silently using
-the wrong constructor. Inputs can be set before upgrade through ordinary HTML
-attributes or updated afterward as typed properties.
-
-| Property | Attribute | Default |
-| --- | --- | --- |
-| `form` | `form` | `full` (`full`, `square`) |
-| `variant` | `variant` | `gradient` (`gradient`, `mono`, `blend`) |
-| `format` | `format` | `svg` (`svg`, `png`, `webp`, `avif`) |
-| `linked` | `linked` | false; use an external SVG image |
-| `height` | `height` | 24 px; width follows artwork aspect |
-| `accessibleLabel` | `accessible-label` | `Elide` |
-| `decorative` | `decorative` | false; hide the artwork from assistive technology |
-| `assetBase` | `asset-base` | `/brand` |
-
-Boolean attributes use HTML presence semantics: omit `decorative` for false;
-`decorative="false"` still means true. Invalid form/variant/format values fall
-back to defaults, as do nonpositive/nonfinite heights. Properties do not reflect
-back to attributes. Await `element.updateComplete` to observe an update.
-
-SVG is inline by default. For linked SVG or raster formats, serve
-the optional Elide artwork beneath `assetBase`. Raster images include 2x/3x source sets.
-Both theme cuts may download; CSS chooses the visible image, independently of OS
-preference. Theme selection uses inherited `--eld-brand-light-display` and
-`--eld-brand-dark-display` variables from tokens. Explicit light subtrees reset
-these asset selectors; this does not add a complete nested light palette to the
-existing token system.
-
-## Styling and semantics
-
-Classes/styles target the custom-element host. Use `--eld-logo-height` to resize
-the artwork through CSS, and `--eld-logo-color` or `color` for mono/blend fills.
-The default color is `--foreground` when tokens are present. `::part(artwork)`
-exposes the named visual frame. Internal SVG selectors do not cross the shadow
-boundary. The host is inline-block with a middle baseline alignment.
-
-The internal frame owns the accessible image name, including in no-JavaScript
-SSR and when raster theme cuts swap. Do not add a second image role/name to the
-host; use `accessible-label` and `decorative`. Native `title` retains its usual
-HTML meaning. Put the logo inside an ordinary link for navigation.
-
-## React and Preact
-
-```tsx
-import { ElideLogo } from '@elide-dev/components/elements/logo';
-
-<ElideLogo variant="blend" height={40} title="Elide" />
-```
-
-This additive adapter accepts the existing logo props, maps `title` to the
-accessible label and `markOnly` to square form, and forwards a ref to
-`ElideLogoElement`. It does not replace `@elide-dev/components/components/elide-logo`.
-Changing native SVG/image refs or descendant CSS is a consumer migration.
-Existing React HTML event props are attached to the host. Preact uses the same
-`preact/compat` [setup in the integration guide](../../docs/integration.md#preact).
-
-The adapter is for client rendering. Ordinary React SSR emits a host without
-its shadow content. Use the existing React logo for React SSR, or the explicit
-server renderer below for a static website. No general React/Lit SSR integration
-is claimed by this pilot.
+Native Web Components built with Lit. Registration is opt-in per element.
+The optional tokens stylesheet supplies colors. Set `data-eld-accent` and
+`--eld-accent` on an ancestor to customize them across shadow roots.
 
 ## Server rendering
 
-```ts
-// Node/server entry, deliberately unavailable through browser export conditions.
-import { renderLogo } from '@elide-dev/elements/ssr';
-const markup = renderLogo({ variant: 'blend', height: 40 });
-```
-
-Insert this trusted rendered markup through the site's HTML output mechanism.
-The helper escapes input strings and emits declarative shadow DOM, SVG/images,
-accessible semantics, and critical styles. The page still loads token CSS once.
-Static use requires **no client JavaScript** in browsers supporting declarative
-shadow DOM. Plain brand SVG assets remain an alternative for other contexts.
-
-For later interactive updates, load hydration support **before any Lit import**:
+Import `renderCopyCommand` or `renderCodeBlock` from `@elide-dev/elements/ssr`
+in the server build. For interactive updates load hydration support before
+importing any Lit modules in the browser.
 
 ```ts
 import '@lit-labs/ssr-client/lit-element-hydrate-support.js';
-await import('@elide-dev/elements/define/logo');
+await import('@elide-dev/elements/define/copy-command');
 ```
-
-Install `@lit-labs/ssr-client` in the consumer if upgrading SSR markup. The fixture
-pins version 1.1.8; the server package pins `@lit-labs/ssr` 4.1.0. These Lit Labs
-APIs remain experimental. The stylesheet contains dynamic size values, so a
-strict CSP deployment must explicitly validate its inline-style policy.
-
-## Validation and scope
-
-Run `bun run test:elements` from the root. The production consumer verifies:
-no React/server runtime in the plain bundle; a 14 KB gzip JS ceiling including
-Lit; no-JavaScript SSR; retained SVG identity/geometry through hydration; theme
-selection; accessible/decorative modes; property updates; and 60 comparisons
-against the existing React rendering per browser. Pixel comparisons permit at
-most 0.1 mean absolute error per 8-bit channel for antialiasing differences.
-
-Run `BROWSERS=firefox,webkit node check.mjs` in `apps/elements` after building to
-exercise the other installed Playwright engines. `bun run test:preact` verifies
-adapter property updates in the existing Preact client/hydration fixture.
-Storybook's `Brand/ElideLogoElement` stories provide the visual review surface.
-
-The [performance harness](../../apps/elements/perf/README.md) independently builds
-static SVG, React, Lit, and React-adapter consumers. It measures startup, local
-and bulk updates, CSS theme changes, idle activity, sampled allocations, and
-retained memory. Run its timed measurements separately from correctness tests.
-
-These measurements cover the logo. See the
-[Web Components architecture](../../docs/web-components-architecture.md)
-for the design and evaluation criteria.
 
 ## Copy command
 
@@ -143,7 +26,7 @@ Import `@elide-dev/elements/define/copy-command` or pass a local registry to
 
 Set prompt, label, success and failure to localize the UI. The prompt is excluded
 from clipboard text. On the server renderCopyCommand(command, label) emits readable
-markup with a disabled button until hydration. Follow the logo hydration order.
+markup with a disabled button until hydration. Use the hydration order above.
 The build emits custom-elements.json with public Lit properties and CSS parts.
 
 ## Portable code and recordings

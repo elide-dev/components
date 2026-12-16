@@ -64,11 +64,12 @@ async function main() {
       const svg = Buffer.from(renderSvg(name, size));
       const suffix = scale === 1 ? "" : `@${scale}x`;
 
-      for (const [format, encode] of Object.entries(ENCODERS)) {
+      const outputs = Object.entries(ENCODERS).map(([format, encode]) => {
         const file = path.join(ASSETS, format, `${name}${suffix}.${format}`);
-        await encode(sharp(svg)).toFile(file);
-        count++;
-      }
+        return encode(sharp(svg)).toFile(file);
+      });
+      await Promise.all(outputs);
+      count += outputs.length;
     }
   }
 

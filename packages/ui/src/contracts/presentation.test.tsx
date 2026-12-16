@@ -39,13 +39,7 @@ it("preserves default, explicit and empty content across presentation components
   roundTrip("ReadingProgress", { id: "reading", className: "article" });
 });
 
-it("preserves dimensions, logo assets and decorative intent", () => {
-  roundTrip("ElideLogo", {
-    form: "square", format: "webp", variant: "blend", linked: false, decorative: false,
-    assetBase: "/assets/", height: 32, title: "Elide",
-  });
-  roundTrip("ElideMark", { width: "1em", height: "1em" });
-  roundTrip("ElideWordmark", { width: 80, height: 20 });
+it("preserves assistant icon dimensions", () => {
   roundTrip("ClaudeIcon", { title: "Claude", width: 16 });
   roundTrip("MarkdownIcon", { height: "100%" });
   roundTrip("OpenAIIcon", { className: "assistant" });
@@ -79,9 +73,7 @@ it("rejects malformed records, unbound references and unsupported props with con
   expect(() => contractProps("Button", { children: <em>Save</em> })).toThrow("Button.children");
   expect(() => fromComponentJson("Callout", '{"unexpected":true}')).toThrow(/unexpected/);
   expect(() => fromComponentJson("CardGrid", { columns: 4 })).toThrow("CardGrid.columns");
-  expect(() => fromComponentJson("ElideLogo", { height: "NaN" })).toThrow("ElideLogo.height");
   expect(() => fromComponentJson("ThemeProvider", {})).toThrow("ThemeProvider.children");
-  expect(() => fromComponentJson("ElideMark", { width: {} })).toThrow("ElideMark.width");
   // @ts-expect-error A host ref is outside the serialized contract.
   expect(() => contractProps("Button", { ref: { current: null } })).toThrow("Button.ref");
   // @ts-expect-error The message and component must agree.

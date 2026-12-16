@@ -1,7 +1,11 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
 import { elideLogoClasses as css } from "../lib/styles/elide-logo";
-import { render, screen } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, it, expect } from "vitest";
 import { ElideLogo, ElideMark, ElideWordmark } from "./elide-logo";
+
+afterEach(cleanup);
 
 /** The single <svg> rendered in vector mode. */
 function svg(container: HTMLElement): SVGSVGElement {

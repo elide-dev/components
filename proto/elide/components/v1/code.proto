@@ -641,6 +641,7 @@ message TerminalRecordingOptions {
   optional bool controls = 10;
   HostBinding on_time_update = 11;
   HostBinding on_marker = 12;
+  HostBinding on_ended = 13;
 }
 
 message TerminalRecording {

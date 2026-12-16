@@ -1,7 +1,7 @@
 {
   "name": "@elide-dev/brand",
   "version": "0.2.0",
-  "description": "Elide's brand artwork — logo geometry, generated SVG, and png/webp/avif renditions. No framework dependency; safe to consume from any repo.",
+  "description": "Elide artwork and assets with optional React, Lit, SSR and Protobuf entry points.",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
   "exports": {
@@ -9,20 +9,45 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./assets/*": "./assets/*"
+    "./assets/*": "./assets/*",
+    "./proto": {
+      "types": "./dist/proto.d.ts",
+      "import": "./dist/proto.js"
+    },
+    "./logo": {
+      "types": "./dist/components/elide-logo.d.ts",
+      "import": "./dist/components/elide-logo.js"
+    },
+    "./element": {
+      "types": "./dist/elements/logo.d.ts",
+      "import": "./dist/elements/logo.js"
+    },
+    "./react-element": {
+      "types": "./dist/elements/react-logo.d.ts",
+      "import": "./dist/elements/react-logo.js"
+    },
+    "./define/logo": {
+      "types": "./dist/elements/define/logo.d.ts",
+      "import": "./dist/elements/define/logo.js"
+    },
+    "./ssr": {
+      "types": "./dist/elements/ssr.d.ts",
+      "import": "./dist/elements/ssr.js"
+    },
+    "./brand.css": "./dist/brand.css",
+    "./styles.css": "./dist/styles.css"
   },
   "files": [
     "dist",
-    "src",
     "assets",
-    "!src/**/*.test.ts"
+    "LOGO.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsup && cat src/brand.css src/component-styles.css > dist/styles.css && cp src/brand.css dist/brand.css",
     "build:assets": "bun scripts/build-assets.mjs",
-    "dev": "tsc -p tsconfig.json --watch",
+    "dev": "tsup --watch",
     "lint": "tsc -p tsconfig.test.json --noEmit && eslint src scripts",
-    "test": "vitest run",
+    "test": "node --test test/ssr.test.mjs && vitest run",
     "verify:assets": "bun scripts/verify-fidelity.mjs"
   },
   "devDependencies": {
@@ -32,12 +57,40 @@
     "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "typescript-eslint": "^8.75.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "@vitest/coverage-v8": "^5.1.2"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/elide-dev/components.git",
     "directory": "packages/brand"
   },
-  "private": true
+  "private": true,
+  "sideEffects": [
+    "./dist/elements/define/logo.js",
+    "**/*.css"
+  ],
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0",
+    "tailwind-merge": "^3.7.3",
+    "lit": "3.3.3",
+    "@lit/react": "1.0.8",
+    "@lit-labs/ssr": "4.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=19.2.8"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
 }

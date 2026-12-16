@@ -51,7 +51,6 @@ const guidance = {
   NativeSelect: { element: "eld-select", action: "combobox" },
   Button: { example: '<Button variant="outline">Details</Button>', action: 'button' },
   CopyCommand: { element: 'eld-copy-command', example: '<CopyCommand command="bun add @elide-dev/components" />', action: 'button' },
-  ElideLogo: { element: 'eld-logo', example: '<ElideLogo height={40} />' },
   CodeBlock: { element: 'eld-code-block', example: '<CodeBlock code="print(42)" lang="python" />' },
   Terminal: { element: 'eld-terminal' },
 };

@@ -142,13 +142,14 @@ describe("Terminal — recordings", () => {
     const { report, observers } = viewport();
     const onTimeUpdate = vi.fn();
     const onMarker = vi.fn();
+    const onEnded = vi.fn();
     const props = fromComponentJson("Terminal", {
       code: "$ x",
       recording: { options: {
         cast: { source: cast }, poster: { frame: "POSTER_FRAME_FIRST" },
-        onTimeUpdate: { name: "time" }, onMarker: { name: "marker" },
+        onTimeUpdate: { name: "time" }, onMarker: { name: "marker" }, onEnded: { name: "end" },
       } },
-    }, { time: onTimeUpdate, marker: onMarker });
+    }, { time: onTimeUpdate, marker: onMarker, end: onEnded });
     const { container } = render(<Terminal {...props} />);
     expect(observers).toHaveLength(1);
     report(1);
@@ -165,12 +166,17 @@ describe("Terminal — recordings", () => {
     report(0.1);
     expect(onTimeUpdate).toHaveBeenCalledExactlyOnceWith(0.85);
     expect(onMarker).not.toHaveBeenCalled();
+    expect(onEnded).not.toHaveBeenCalled();
     expect(slider).toHaveValue("0.85");
     expect(container.querySelector('pre[aria-hidden="true"]')).toHaveTextContent("Hello from Elide!");
     expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
     report(0);
     act(() => { vi.advanceTimersByTime(500); });
     report(1);
+    expect(onEnded).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    act(() => { vi.advanceTimersByTime(1100); });
+    expect(onEnded).toHaveBeenCalledTimes(2);
     expect(slider).toHaveValue("1");
     expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
     expect(vi.getTimerCount()).toBe(0);

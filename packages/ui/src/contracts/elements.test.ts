@@ -8,11 +8,6 @@ it("keeps omitted element properties separate from explicit empty and false valu
   roundTrip("eld-select", {});
   roundTrip("eld-select", { label: "Runtime", value: "", required: false, disabled: false });
   roundTrip("eld-select", { label: "Runtime", value: "jvm", required: true, disabled: true });
-  roundTrip("eld-logo", {
-    form: "square", variant: "mono", format: "svg", height: 24,
-    accessibleLabel: "Elide", decorative: false, linked: false, assetBase: "./assets/",
-  });
-  roundTrip("eld-logo", { accessibleLabel: "", decorative: true });
   roundTrip("eld-copy-command", {
     command: "elide run main.ts", prompt: "", label: "Copy example", success: "Done", failure: "Copy manually",
   });

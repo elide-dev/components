@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file elide/components/v1/presentation.proto.
  */
 export const file_elide_components_v1_presentation: GenFile = /*@__PURE__*/
-  fileDesc("CiZlbGlkZS9jb21wb25lbnRzL3YxL3ByZXNlbnRhdGlvbi5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSKRBAoLQnV0dG9uUHJvcHMSOAoHdmFyaWFudBgBIAEoDjIiLmVsaWRlLmNvbXBvbmVudHMudjEuQnV0dG9uVmFyaWFudEgAiAEBEjIKBHNpemUYAiABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblNpemVIAYgBARIVCghkaXNhYmxlZBgDIAEoCEgCiAEBEjIKBHR5cGUYBCABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblR5cGVIA4gBARIPCgJpZBgFIAEoCUgEiAEBEhEKBG5hbWUYBiABKAlIBYgBARItCgV2YWx1ZRgHIAEoCzIeLmVsaWRlLmNvbXBvbmVudHMudjEuRm9ybVZhbHVlEjIKCG9uX2NsaWNrGAggASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5Ib3N0QmluZGluZxIyCgZyZW5kZXIYCSABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RSZWZlcmVuY2USFwoKY2xhc3NfbmFtZRgKIAEoCUgGiAEBEisKCGNoaWxkcmVuGAsgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgsKCV9kaXNhYmxlZEIHCgVfdHlwZUIFCgNfaWRCBwoFX25hbWVCDQoLX2NsYXNzX25hbWUi/AEKCkJhZGdlUHJvcHMSNwoHdmFyaWFudBgBIAEoDjIhLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VWYXJpYW50SACIAQESMQoEc2l6ZRgCIAEoDjIeLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VTaXplSAGIAQESEAoDZG90GAMgASgISAKIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgDiAEBEisKCGNoaWxkcmVuGAUgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgYKBF9kb3RCDQoLX2NsYXNzX25hbWUi8QEKEFN0YXR1c0JhZGdlUHJvcHMSLgoGc3RhdHVzGAEgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5BcGlTdGF0dXMSEgoFbGFiZWwYAiABKAlIAIgBARIxCgRzaXplGAMgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5CYWRnZVNpemVIAYgBARIXCgpjbGFzc19uYW1lGAQgASgJSAKIAQESKwoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCCAoGX2xhYmVsQgcKBV9zaXplQg0KC19jbGFzc19uYW1lIssBCgxDYWxsb3V0UHJvcHMSMwoEdG9uZRgBIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuQ2FsbG91dFRvbmVIAIgBARIoCgV0aXRsZRgCIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdBIXCgpjbGFzc19uYW1lGAMgASgJSAGIAQESKwoIY2hpbGRyZW4YBCABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBwoFX3RvbmVCDQoLX2NsYXNzX25hbWUihgEKDUNhcmRHcmlkUHJvcHMSFAoHY29sdW1ucxgBIAEoDUgAiAEBEhcKCmNsYXNzX25hbWUYAiABKAlIAYgBARIrCghjaGlsZHJlbhgDIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIKCghfY29sdW1uc0INCgtfY2xhc3NfbmFtZSKJAQoQQ29weUNvbW1hbmRQcm9wcxIPCgdjb21tYW5kGAEgASgJEhMKBnByb21wdBgCIAEoCUgAiAEBEhIKBWxhYmVsGAMgASgJSAGIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgCiAEBQgkKB19wcm9tcHRCCAoGX2xhYmVsQg0KC19jbGFzc19uYW1lIroBCg9Db3B5QnV0dG9uUHJvcHMSDQoFdmFsdWUYASABKAkSEgoFbGFiZWwYAiABKAlIAIgBARIXCgpjb3B5X2xhYmVsGAMgASgJSAGIAQESGQoMY29waWVkX2xhYmVsGAQgASgJSAKIAQESFwoKY2xhc3NfbmFtZRgFIAEoCUgDiAEBQggKBl9sYWJlbEINCgtfY29weV9sYWJlbEIPCg1fY29waWVkX2xhYmVsQg0KC19jbGFzc19uYW1lItADCg5FbGlkZUxvZ29Qcm9wcxIwCgRmb3JtGAEgASgOMh0uZWxpZGUuY29tcG9uZW50cy52MS5Mb2dvRm9ybUgAiAEBEjYKB3ZhcmlhbnQYAiABKA4yIC5lbGlkZS5jb21wb25lbnRzLnYxLkxvZ29WYXJpYW50SAGIAQESNAoGZm9ybWF0GAMgASgOMh8uZWxpZGUuY29tcG9uZW50cy52MS5Mb2dvRm9ybWF0SAKIAQESEwoGbGlua2VkGAQgASgISAOIAQESEwoGaGVpZ2h0GAUgASgBSASIAQESEgoFdGl0bGUYBiABKAlIBYgBARIXCgpkZWNvcmF0aXZlGAcgASgISAaIAQESFwoKYXNzZXRfYmFzZRgIIAEoCUgHiAEBEhoKCW1hcmtfb25seRgJIAEoCEICGAFICIgBARIXCgpjbGFzc19uYW1lGAogASgJSAmIAQFCBwoFX2Zvcm1CCgoIX3ZhcmlhbnRCCQoHX2Zvcm1hdEIJCgdfbGlua2VkQgkKB19oZWlnaHRCCAoGX3RpdGxlQg0KC19kZWNvcmF0aXZlQg0KC19hc3NldF9iYXNlQgwKCl9tYXJrX29ubHlCDQoLX2NsYXNzX25hbWUivwEKEkFzc2lzdGFudEljb25Qcm9wcxISCgV0aXRsZRgBIAEoCUgAiAEBEjAKBXdpZHRoGAIgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5UZXh0T3JOdW1iZXISMQoGaGVpZ2h0GAMgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5UZXh0T3JOdW1iZXISFwoKY2xhc3NfbmFtZRgEIAEoCUgBiAEBQggKBl90aXRsZUINCgtfY2xhc3NfbmFtZSKgAQoRQnJhbmRBcnR3b3JrUHJvcHMSMAoFd2lkdGgYASABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLlRleHRPck51bWJlchIxCgZoZWlnaHQYAiABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLlRleHRPck51bWJlchIXCgpjbGFzc19uYW1lGAMgASgJSACIAQFCDQoLX2NsYXNzX25hbWUiuwEKElRoZW1lUHJvdmlkZXJQcm9wcxI2Cg1kZWZhdWx0X3RoZW1lGAEgASgOMhouZWxpZGUuY29tcG9uZW50cy52MS5UaGVtZUgAiAEBEhgKC3N0b3JhZ2Vfa2V5GAIgASgJSAGIAQESMQoIY2hpbGRyZW4YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAFCEAoOX2RlZmF1bHRfdGhlbWVCDgoMX3N0b3JhZ2Vfa2V5In0KDlRyYW5zbGF0aW9uTWFwEj0KBWl0ZW1zGAEgAygLMi4uZWxpZGUuY29tcG9uZW50cy52MS5UcmFuc2xhdGlvbk1hcC5JdGVtc0VudHJ5GiwKCkl0ZW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKaAQoKQ2F0YWxvZ01hcBI5CgVpdGVtcxgBIAMoCzIqLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcC5JdGVtc0VudHJ5GlEKCkl0ZW1zRW50cnkSCwoDa2V5GAEgASgJEjIKBXZhbHVlGAIgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5UcmFuc2xhdGlvbk1hcDoCOAEioQIKFU1lc3NhZ2VzUHJvdmlkZXJQcm9wcxIxCghtZXNzYWdlcxgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcBITCgZsb2NhbGUYAiABKAlIAIgBARI6CglkaXJlY3Rpb24YAyABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLlRleHREaXJlY3Rpb25IAYgBARIgChN0cmFuc2xhdGVfbGFuZG1hcmtzGAQgASgISAKIAQESMQoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAFCCQoHX2xvY2FsZUIMCgpfZGlyZWN0aW9uQhYKFF90cmFuc2xhdGVfbGFuZG1hcmtzIsUCChFJMThuUHJvdmlkZXJQcm9wcxIxCghtZXNzYWdlcxgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcBITCgZsb2NhbGUYAiABKAlIAIgBARI6CglkaXJlY3Rpb24YAyABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLlRleHREaXJlY3Rpb25IAYgBARIgChN0cmFuc2xhdGVfbGFuZG1hcmtzGAQgASgISAKIAQESMQoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAESFwoKY2xhc3NfbmFtZRgGIAEoCUgDiAEBQgkKB19sb2NhbGVCDAoKX2RpcmVjdGlvbkIWChRfdHJhbnNsYXRlX2xhbmRtYXJrc0INCgtfY2xhc3NfbmFtZSKsAQoURGVmZXJyZWRDb250ZW50UHJvcHMSPwoUaW50cmluc2ljX2Jsb2NrX3NpemUYASABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLlRleHRPck51bWJlchIXCgpjbGFzc19uYW1lGAIgASgJSACIAQESKwoIY2hpbGRyZW4YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCDQoLX2NsYXNzX25hbWUiVgoUUmVhZGluZ1Byb2dyZXNzUHJvcHMSDwoCaWQYASABKAlIAIgBARIXCgpjbGFzc19uYW1lGAIgASgJSAGIAQFCBQoDX2lkQg0KC19jbGFzc19uYW1lKk8KCExvZ29Gb3JtEhkKFUxPR09fRk9STV9VTlNQRUNJRklFRBAAEhIKDkxPR09fRk9STV9GVUxMEAESFAoQTE9HT19GT1JNX1NRVUFSRRACKnUKC0xvZ29WYXJpYW50EhwKGExPR09fVkFSSUFOVF9VTlNQRUNJRklFRBAAEhUKEUxPR09fVkFSSUFOVF9NT05PEAESGQoVTE9HT19WQVJJQU5UX0dSQURJRU5UEAISFgoSTE9HT19WQVJJQU5UX0JMRU5EEAMqfwoKTG9nb0Zvcm1hdBIbChdMT0dPX0ZPUk1BVF9VTlNQRUNJRklFRBAAEhMKD0xPR09fRk9STUFUX1NWRxABEhMKD0xPR09fRk9STUFUX1BORxACEhQKEExPR09fRk9STUFUX1dFQlAQAxIUChBMT0dPX0ZPUk1BVF9BVklGEAQq1QEKDUJ1dHRvblZhcmlhbnQSHgoaQlVUVE9OX1ZBUklBTlRfVU5TUEVDSUZJRUQQABIaChZCVVRUT05fVkFSSUFOVF9QUklNQVJZEAESGwoXQlVUVE9OX1ZBUklBTlRfR1JBRElFTlQQAhIaChZCVVRUT05fVkFSSUFOVF9PVVRMSU5FEAMSGAoUQlVUVE9OX1ZBUklBTlRfR0hPU1QQBBIcChhCVVRUT05fVkFSSUFOVF9DSEFOR0VMT0cQBRIXChNCVVRUT05fVkFSSUFOVF9OVUxMEAYqqgEKCkJ1dHRvblNpemUSGwoXQlVUVE9OX1NJWkVfVU5TUEVDSUZJRUQQABISCg5CVVRUT05fU0laRV9TTRABEhIKDkJVVFRPTl9TSVpFX01EEAISEgoOQlVUVE9OX1NJWkVfTEcQAxIUChBCVVRUT05fU0laRV9JQ09OEAQSFwoTQlVUVE9OX1NJWkVfSUNPTl9TTRAFEhQKEEJVVFRPTl9TSVpFX05VTEwQBipwCgpCdXR0b25UeXBlEhsKF0JVVFRPTl9UWVBFX1VOU1BFQ0lGSUVEEAASFgoSQlVUVE9OX1RZUEVfQlVUVE9OEAESFgoSQlVUVE9OX1RZUEVfU1VCTUlUEAISFQoRQlVUVE9OX1RZUEVfUkVTRVQQAyrOAQoMQmFkZ2VWYXJpYW50Eh0KGUJBREdFX1ZBUklBTlRfVU5TUEVDSUZJRUQQABIZChVCQURHRV9WQVJJQU5UX1BSSU1BUlkQARIZChVCQURHRV9WQVJJQU5UX05FVVRSQUwQAhIbChdCQURHRV9WQVJJQU5UX1NVUFBPUlRFRBADEhkKFUJBREdFX1ZBUklBTlRfUEFSVElBTBAEEhkKFUJBREdFX1ZBUklBTlRfTUlTU0lORxAFEhYKEkJBREdFX1ZBUklBTlRfTlVMTBAGKmIKCUJhZGdlU2l6ZRIaChZCQURHRV9TSVpFX1VOU1BFQ0lGSUVEEAASEQoNQkFER0VfU0laRV9TTRABEhEKDUJBREdFX1NJWkVfTUQQAhITCg9CQURHRV9TSVpFX05VTEwQAyqoAQoLQ2FsbG91dFRvbmUSHAoYQ0FMTE9VVF9UT05FX1VOU1BFQ0lGSUVEEAASFQoRQ0FMTE9VVF9UT05FX05PVEUQARIUChBDQUxMT1VUX1RPTkVfVElQEAISGgoWQ0FMTE9VVF9UT05FX0lNUE9SVEFOVBADEhgKFENBTExPVVRfVE9ORV9XQVJOSU5HEAQSGAoUQ0FMTE9VVF9UT05FX0NBVVRJT04QBSo/CgVUaGVtZRIVChFUSEVNRV9VTlNQRUNJRklFRBAAEg8KC1RIRU1FX0xJR0hUEAESDgoKVEhFTUVfREFSSxACKl8KDVRleHREaXJlY3Rpb24SHgoaVEVYVF9ESVJFQ1RJT05fVU5TUEVDSUZJRUQQABIWChJURVhUX0RJUkVDVElPTl9MVFIQARIWChJURVhUX0RJUkVDVElPTl9SVEwQAmIGcHJvdG8z", [file_elide_components_v1_common, file_elide_components_v1_navigation]);
+  fileDesc("CiZlbGlkZS9jb21wb25lbnRzL3YxL3ByZXNlbnRhdGlvbi5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSKRBAoLQnV0dG9uUHJvcHMSOAoHdmFyaWFudBgBIAEoDjIiLmVsaWRlLmNvbXBvbmVudHMudjEuQnV0dG9uVmFyaWFudEgAiAEBEjIKBHNpemUYAiABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblNpemVIAYgBARIVCghkaXNhYmxlZBgDIAEoCEgCiAEBEjIKBHR5cGUYBCABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblR5cGVIA4gBARIPCgJpZBgFIAEoCUgEiAEBEhEKBG5hbWUYBiABKAlIBYgBARItCgV2YWx1ZRgHIAEoCzIeLmVsaWRlLmNvbXBvbmVudHMudjEuRm9ybVZhbHVlEjIKCG9uX2NsaWNrGAggASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5Ib3N0QmluZGluZxIyCgZyZW5kZXIYCSABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RSZWZlcmVuY2USFwoKY2xhc3NfbmFtZRgKIAEoCUgGiAEBEisKCGNoaWxkcmVuGAsgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgsKCV9kaXNhYmxlZEIHCgVfdHlwZUIFCgNfaWRCBwoFX25hbWVCDQoLX2NsYXNzX25hbWUi/AEKCkJhZGdlUHJvcHMSNwoHdmFyaWFudBgBIAEoDjIhLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VWYXJpYW50SACIAQESMQoEc2l6ZRgCIAEoDjIeLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VTaXplSAGIAQESEAoDZG90GAMgASgISAKIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgDiAEBEisKCGNoaWxkcmVuGAUgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgYKBF9kb3RCDQoLX2NsYXNzX25hbWUi8QEKEFN0YXR1c0JhZGdlUHJvcHMSLgoGc3RhdHVzGAEgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5BcGlTdGF0dXMSEgoFbGFiZWwYAiABKAlIAIgBARIxCgRzaXplGAMgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5CYWRnZVNpemVIAYgBARIXCgpjbGFzc19uYW1lGAQgASgJSAKIAQESKwoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCCAoGX2xhYmVsQgcKBV9zaXplQg0KC19jbGFzc19uYW1lIssBCgxDYWxsb3V0UHJvcHMSMwoEdG9uZRgBIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuQ2FsbG91dFRvbmVIAIgBARIoCgV0aXRsZRgCIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdBIXCgpjbGFzc19uYW1lGAMgASgJSAGIAQESKwoIY2hpbGRyZW4YBCABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBwoFX3RvbmVCDQoLX2NsYXNzX25hbWUihgEKDUNhcmRHcmlkUHJvcHMSFAoHY29sdW1ucxgBIAEoDUgAiAEBEhcKCmNsYXNzX25hbWUYAiABKAlIAYgBARIrCghjaGlsZHJlbhgDIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIKCghfY29sdW1uc0INCgtfY2xhc3NfbmFtZSKJAQoQQ29weUNvbW1hbmRQcm9wcxIPCgdjb21tYW5kGAEgASgJEhMKBnByb21wdBgCIAEoCUgAiAEBEhIKBWxhYmVsGAMgASgJSAGIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgCiAEBQgkKB19wcm9tcHRCCAoGX2xhYmVsQg0KC19jbGFzc19uYW1lIroBCg9Db3B5QnV0dG9uUHJvcHMSDQoFdmFsdWUYASABKAkSEgoFbGFiZWwYAiABKAlIAIgBARIXCgpjb3B5X2xhYmVsGAMgASgJSAGIAQESGQoMY29waWVkX2xhYmVsGAQgASgJSAKIAQESFwoKY2xhc3NfbmFtZRgFIAEoCUgDiAEBQggKBl9sYWJlbEINCgtfY29weV9sYWJlbEIPCg1fY29waWVkX2xhYmVsQg0KC19jbGFzc19uYW1lIr8BChJBc3Npc3RhbnRJY29uUHJvcHMSEgoFdGl0bGUYASABKAlIAIgBARIwCgV3aWR0aBgCIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEjEKBmhlaWdodBgDIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEhcKCmNsYXNzX25hbWUYBCABKAlIAYgBAUIICgZfdGl0bGVCDQoLX2NsYXNzX25hbWUiuwEKElRoZW1lUHJvdmlkZXJQcm9wcxI2Cg1kZWZhdWx0X3RoZW1lGAEgASgOMhouZWxpZGUuY29tcG9uZW50cy52MS5UaGVtZUgAiAEBEhgKC3N0b3JhZ2Vfa2V5GAIgASgJSAGIAQESMQoIY2hpbGRyZW4YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAFCEAoOX2RlZmF1bHRfdGhlbWVCDgoMX3N0b3JhZ2Vfa2V5In0KDlRyYW5zbGF0aW9uTWFwEj0KBWl0ZW1zGAEgAygLMi4uZWxpZGUuY29tcG9uZW50cy52MS5UcmFuc2xhdGlvbk1hcC5JdGVtc0VudHJ5GiwKCkl0ZW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKaAQoKQ2F0YWxvZ01hcBI5CgVpdGVtcxgBIAMoCzIqLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcC5JdGVtc0VudHJ5GlEKCkl0ZW1zRW50cnkSCwoDa2V5GAEgASgJEjIKBXZhbHVlGAIgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5UcmFuc2xhdGlvbk1hcDoCOAEioQIKFU1lc3NhZ2VzUHJvdmlkZXJQcm9wcxIxCghtZXNzYWdlcxgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcBITCgZsb2NhbGUYAiABKAlIAIgBARI6CglkaXJlY3Rpb24YAyABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLlRleHREaXJlY3Rpb25IAYgBARIgChN0cmFuc2xhdGVfbGFuZG1hcmtzGAQgASgISAKIAQESMQoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAFCCQoHX2xvY2FsZUIMCgpfZGlyZWN0aW9uQhYKFF90cmFuc2xhdGVfbGFuZG1hcmtzIsUCChFJMThuUHJvdmlkZXJQcm9wcxIxCghtZXNzYWdlcxgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcBITCgZsb2NhbGUYAiABKAlIAIgBARI6CglkaXJlY3Rpb24YAyABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLlRleHREaXJlY3Rpb25IAYgBARIgChN0cmFuc2xhdGVfbGFuZG1hcmtzGAQgASgISAKIAQESMQoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAESFwoKY2xhc3NfbmFtZRgGIAEoCUgDiAEBQgkKB19sb2NhbGVCDAoKX2RpcmVjdGlvbkIWChRfdHJhbnNsYXRlX2xhbmRtYXJrc0INCgtfY2xhc3NfbmFtZSKsAQoURGVmZXJyZWRDb250ZW50UHJvcHMSPwoUaW50cmluc2ljX2Jsb2NrX3NpemUYASABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLlRleHRPck51bWJlchIXCgpjbGFzc19uYW1lGAIgASgJSACIAQESKwoIY2hpbGRyZW4YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCDQoLX2NsYXNzX25hbWUiVgoUUmVhZGluZ1Byb2dyZXNzUHJvcHMSDwoCaWQYASABKAlIAIgBARIXCgpjbGFzc19uYW1lGAIgASgJSAGIAQFCBQoDX2lkQg0KC19jbGFzc19uYW1lKtUBCg1CdXR0b25WYXJpYW50Eh4KGkJVVFRPTl9WQVJJQU5UX1VOU1BFQ0lGSUVEEAASGgoWQlVUVE9OX1ZBUklBTlRfUFJJTUFSWRABEhsKF0JVVFRPTl9WQVJJQU5UX0dSQURJRU5UEAISGgoWQlVUVE9OX1ZBUklBTlRfT1VUTElORRADEhgKFEJVVFRPTl9WQVJJQU5UX0dIT1NUEAQSHAoYQlVUVE9OX1ZBUklBTlRfQ0hBTkdFTE9HEAUSFwoTQlVUVE9OX1ZBUklBTlRfTlVMTBAGKqoBCgpCdXR0b25TaXplEhsKF0JVVFRPTl9TSVpFX1VOU1BFQ0lGSUVEEAASEgoOQlVUVE9OX1NJWkVfU00QARISCg5CVVRUT05fU0laRV9NRBACEhIKDkJVVFRPTl9TSVpFX0xHEAMSFAoQQlVUVE9OX1NJWkVfSUNPThAEEhcKE0JVVFRPTl9TSVpFX0lDT05fU00QBRIUChBCVVRUT05fU0laRV9OVUxMEAYqcAoKQnV0dG9uVHlwZRIbChdCVVRUT05fVFlQRV9VTlNQRUNJRklFRBAAEhYKEkJVVFRPTl9UWVBFX0JVVFRPThABEhYKEkJVVFRPTl9UWVBFX1NVQk1JVBACEhUKEUJVVFRPTl9UWVBFX1JFU0VUEAMqzgEKDEJhZGdlVmFyaWFudBIdChlCQURHRV9WQVJJQU5UX1VOU1BFQ0lGSUVEEAASGQoVQkFER0VfVkFSSUFOVF9QUklNQVJZEAESGQoVQkFER0VfVkFSSUFOVF9ORVVUUkFMEAISGwoXQkFER0VfVkFSSUFOVF9TVVBQT1JURUQQAxIZChVCQURHRV9WQVJJQU5UX1BBUlRJQUwQBBIZChVCQURHRV9WQVJJQU5UX01JU1NJTkcQBRIWChJCQURHRV9WQVJJQU5UX05VTEwQBipiCglCYWRnZVNpemUSGgoWQkFER0VfU0laRV9VTlNQRUNJRklFRBAAEhEKDUJBREdFX1NJWkVfU00QARIRCg1CQURHRV9TSVpFX01EEAISEwoPQkFER0VfU0laRV9OVUxMEAMqqAEKC0NhbGxvdXRUb25lEhwKGENBTExPVVRfVE9ORV9VTlNQRUNJRklFRBAAEhUKEUNBTExPVVRfVE9ORV9OT1RFEAESFAoQQ0FMTE9VVF9UT05FX1RJUBACEhoKFkNBTExPVVRfVE9ORV9JTVBPUlRBTlQQAxIYChRDQUxMT1VUX1RPTkVfV0FSTklORxAEEhgKFENBTExPVVRfVE9ORV9DQVVUSU9OEAUqPwoFVGhlbWUSFQoRVEhFTUVfVU5TUEVDSUZJRUQQABIPCgtUSEVNRV9MSUdIVBABEg4KClRIRU1FX0RBUksQAipfCg1UZXh0RGlyZWN0aW9uEh4KGlRFWFRfRElSRUNUSU9OX1VOU1BFQ0lGSUVEEAASFgoSVEVYVF9ESVJFQ1RJT05fTFRSEAESFgoSVEVYVF9ESVJFQ1RJT05fUlRMEAJiBnByb3RvMw", [file_elide_components_v1_common, file_elide_components_v1_navigation]);
 
 /**
  * Variant and size default to the theme. NULL explicitly clears a variant. The host resolves render and on_click.
@@ -522,129 +522,6 @@ export const CopyButtonPropsSchema: GenMessage<CopyButtonProps, {jsonType: CopyB
   messageDesc(file_elide_components_v1_presentation, 6);
 
 /**
- * Height in pixels. Use square form in place of the legacy mark_only flag.
- *
- * @generated from message elide.components.v1.ElideLogoProps
- */
-export type ElideLogoProps = Message<"elide.components.v1.ElideLogoProps"> & {
-  /**
-   * @generated from field: optional elide.components.v1.LogoForm form = 1;
-   */
-  form?: LogoForm | undefined;
-
-  /**
-   * @generated from field: optional elide.components.v1.LogoVariant variant = 2;
-   */
-  variant?: LogoVariant | undefined;
-
-  /**
-   * @generated from field: optional elide.components.v1.LogoFormat format = 3;
-   */
-  format?: LogoFormat | undefined;
-
-  /**
-   * @generated from field: optional bool linked = 4;
-   */
-  linked?: boolean | undefined;
-
-  /**
-   * @generated from field: optional double height = 5;
-   */
-  height?: number | undefined;
-
-  /**
-   * @generated from field: optional string title = 6;
-   */
-  title?: string | undefined;
-
-  /**
-   * @generated from field: optional bool decorative = 7;
-   */
-  decorative?: boolean | undefined;
-
-  /**
-   * @generated from field: optional string asset_base = 8;
-   */
-  assetBase?: string | undefined;
-
-  /**
-   * @generated from field: optional bool mark_only = 9 [deprecated = true];
-   * @deprecated
-   */
-  markOnly?: boolean | undefined;
-
-  /**
-   * @generated from field: optional string class_name = 10;
-   */
-  className?: string | undefined;
-};
-
-/**
- * Height in pixels. Use square form in place of the legacy mark_only flag.
- *
- * @generated from message elide.components.v1.ElideLogoProps
- */
-export type ElideLogoPropsJson = {
-  /**
-   * @generated from field: optional elide.components.v1.LogoForm form = 1;
-   */
-  form?: LogoFormJson;
-
-  /**
-   * @generated from field: optional elide.components.v1.LogoVariant variant = 2;
-   */
-  variant?: LogoVariantJson;
-
-  /**
-   * @generated from field: optional elide.components.v1.LogoFormat format = 3;
-   */
-  format?: LogoFormatJson;
-
-  /**
-   * @generated from field: optional bool linked = 4;
-   */
-  linked?: boolean;
-
-  /**
-   * @generated from field: optional double height = 5;
-   */
-  height?: number | "NaN" | "Infinity" | "-Infinity";
-
-  /**
-   * @generated from field: optional string title = 6;
-   */
-  title?: string;
-
-  /**
-   * @generated from field: optional bool decorative = 7;
-   */
-  decorative?: boolean;
-
-  /**
-   * @generated from field: optional string asset_base = 8;
-   */
-  assetBase?: string;
-
-  /**
-   * @generated from field: optional bool mark_only = 9 [deprecated = true];
-   * @deprecated
-   */
-  markOnly?: boolean;
-
-  /**
-   * @generated from field: optional string class_name = 10;
-   */
-  className?: string;
-};
-
-/**
- * Describes the message elide.components.v1.ElideLogoProps.
- * Use `create(ElideLogoPropsSchema)` to create a new message.
- */
-export const ElideLogoPropsSchema: GenMessage<ElideLogoProps, {jsonType: ElideLogoPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 7);
-
-/**
  * Omit title for decorative marks.
  *
  * @generated from message elide.components.v1.AssistantIconProps
@@ -703,58 +580,7 @@ export type AssistantIconPropsJson = {
  * Use `create(AssistantIconPropsSchema)` to create a new message.
  */
 export const AssistantIconPropsSchema: GenMessage<AssistantIconProps, {jsonType: AssistantIconPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 8);
-
-/**
- * SVG dimensions in user units or CSS lengths.
- *
- * @generated from message elide.components.v1.BrandArtworkProps
- */
-export type BrandArtworkProps = Message<"elide.components.v1.BrandArtworkProps"> & {
-  /**
-   * @generated from field: elide.components.v1.TextOrNumber width = 1;
-   */
-  width?: TextOrNumber | undefined;
-
-  /**
-   * @generated from field: elide.components.v1.TextOrNumber height = 2;
-   */
-  height?: TextOrNumber | undefined;
-
-  /**
-   * @generated from field: optional string class_name = 3;
-   */
-  className?: string | undefined;
-};
-
-/**
- * SVG dimensions in user units or CSS lengths.
- *
- * @generated from message elide.components.v1.BrandArtworkProps
- */
-export type BrandArtworkPropsJson = {
-  /**
-   * @generated from field: elide.components.v1.TextOrNumber width = 1;
-   */
-  width?: TextOrNumberJson;
-
-  /**
-   * @generated from field: elide.components.v1.TextOrNumber height = 2;
-   */
-  height?: TextOrNumberJson;
-
-  /**
-   * @generated from field: optional string class_name = 3;
-   */
-  className?: string;
-};
-
-/**
- * Describes the message elide.components.v1.BrandArtworkProps.
- * Use `create(BrandArtworkPropsSchema)` to create a new message.
- */
-export const BrandArtworkPropsSchema: GenMessage<BrandArtworkProps, {jsonType: BrandArtworkPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 9);
+  messageDesc(file_elide_components_v1_presentation, 7);
 
 /**
  * Omitted default theme follows the host system.
@@ -805,7 +631,7 @@ export type ThemeProviderPropsJson = {
  * Use `create(ThemeProviderPropsSchema)` to create a new message.
  */
 export const ThemeProviderPropsSchema: GenMessage<ThemeProviderProps, {jsonType: ThemeProviderPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 10);
+  messageDesc(file_elide_components_v1_presentation, 8);
 
 /**
  * @generated from message elide.components.v1.TranslationMap
@@ -832,7 +658,7 @@ export type TranslationMapJson = {
  * Use `create(TranslationMapSchema)` to create a new message.
  */
 export const TranslationMapSchema: GenMessage<TranslationMap, {jsonType: TranslationMapJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 11);
+  messageDesc(file_elide_components_v1_presentation, 9);
 
 /**
  * @generated from message elide.components.v1.CatalogMap
@@ -859,7 +685,7 @@ export type CatalogMapJson = {
  * Use `create(CatalogMapSchema)` to create a new message.
  */
 export const CatalogMapSchema: GenMessage<CatalogMap, {jsonType: CatalogMapJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 12);
+  messageDesc(file_elide_components_v1_presentation, 10);
 
 /**
  * Overrides are keyed by component and message. Locale is a BCP 47 language tag.
@@ -930,7 +756,7 @@ export type MessagesProviderPropsJson = {
  * Use `create(MessagesProviderPropsSchema)` to create a new message.
  */
 export const MessagesProviderPropsSchema: GenMessage<MessagesProviderProps, {jsonType: MessagesProviderPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 13);
+  messageDesc(file_elide_components_v1_presentation, 11);
 
 /**
  * @generated from message elide.components.v1.I18nProviderProps
@@ -1007,7 +833,7 @@ export type I18nProviderPropsJson = {
  * Use `create(I18nProviderPropsSchema)` to create a new message.
  */
 export const I18nProviderPropsSchema: GenMessage<I18nProviderProps, {jsonType: I18nProviderPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 14);
+  messageDesc(file_elide_components_v1_presentation, 12);
 
 /**
  * A number is a size in pixels. Strings are CSS lengths.
@@ -1058,7 +884,7 @@ export type DeferredContentPropsJson = {
  * Use `create(DeferredContentPropsSchema)` to create a new message.
  */
 export const DeferredContentPropsSchema: GenMessage<DeferredContentProps, {jsonType: DeferredContentPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 15);
+  messageDesc(file_elide_components_v1_presentation, 13);
 
 /**
  * Decorative scroll indicator. The host supplies scroll position.
@@ -1099,115 +925,7 @@ export type ReadingProgressPropsJson = {
  * Use `create(ReadingProgressPropsSchema)` to create a new message.
  */
 export const ReadingProgressPropsSchema: GenMessage<ReadingProgressProps, {jsonType: ReadingProgressPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 16);
-
-/**
- * @generated from enum elide.components.v1.LogoForm
- */
-export enum LogoForm {
-  /**
-   * @generated from enum value: LOGO_FORM_UNSPECIFIED = 0;
-   */
-  UNSPECIFIED = 0,
-
-  /**
-   * @generated from enum value: LOGO_FORM_FULL = 1;
-   */
-  FULL = 1,
-
-  /**
-   * @generated from enum value: LOGO_FORM_SQUARE = 2;
-   */
-  SQUARE = 2,
-}
-
-/**
- * @generated from enum elide.components.v1.LogoForm
- */
-export type LogoFormJson = "LOGO_FORM_UNSPECIFIED" | "LOGO_FORM_FULL" | "LOGO_FORM_SQUARE";
-
-/**
- * Describes the enum elide.components.v1.LogoForm.
- */
-export const LogoFormSchema: GenEnum<LogoForm, LogoFormJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_presentation, 0);
-
-/**
- * @generated from enum elide.components.v1.LogoVariant
- */
-export enum LogoVariant {
-  /**
-   * @generated from enum value: LOGO_VARIANT_UNSPECIFIED = 0;
-   */
-  UNSPECIFIED = 0,
-
-  /**
-   * @generated from enum value: LOGO_VARIANT_MONO = 1;
-   */
-  MONO = 1,
-
-  /**
-   * @generated from enum value: LOGO_VARIANT_GRADIENT = 2;
-   */
-  GRADIENT = 2,
-
-  /**
-   * @generated from enum value: LOGO_VARIANT_BLEND = 3;
-   */
-  BLEND = 3,
-}
-
-/**
- * @generated from enum elide.components.v1.LogoVariant
- */
-export type LogoVariantJson = "LOGO_VARIANT_UNSPECIFIED" | "LOGO_VARIANT_MONO" | "LOGO_VARIANT_GRADIENT" | "LOGO_VARIANT_BLEND";
-
-/**
- * Describes the enum elide.components.v1.LogoVariant.
- */
-export const LogoVariantSchema: GenEnum<LogoVariant, LogoVariantJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_presentation, 1);
-
-/**
- * @generated from enum elide.components.v1.LogoFormat
- */
-export enum LogoFormat {
-  /**
-   * @generated from enum value: LOGO_FORMAT_UNSPECIFIED = 0;
-   */
-  UNSPECIFIED = 0,
-
-  /**
-   * @generated from enum value: LOGO_FORMAT_SVG = 1;
-   */
-  SVG = 1,
-
-  /**
-   * @generated from enum value: LOGO_FORMAT_PNG = 2;
-   */
-  PNG = 2,
-
-  /**
-   * @generated from enum value: LOGO_FORMAT_WEBP = 3;
-   */
-  WEBP = 3,
-
-  /**
-   * @generated from enum value: LOGO_FORMAT_AVIF = 4;
-   */
-  AVIF = 4,
-}
-
-/**
- * @generated from enum elide.components.v1.LogoFormat
- */
-export type LogoFormatJson = "LOGO_FORMAT_UNSPECIFIED" | "LOGO_FORMAT_SVG" | "LOGO_FORMAT_PNG" | "LOGO_FORMAT_WEBP" | "LOGO_FORMAT_AVIF";
-
-/**
- * Describes the enum elide.components.v1.LogoFormat.
- */
-export const LogoFormatSchema: GenEnum<LogoFormat, LogoFormatJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_presentation, 2);
+  messageDesc(file_elide_components_v1_presentation, 14);
 
 /**
  * @generated from enum elide.components.v1.ButtonVariant
@@ -1258,7 +976,7 @@ export type ButtonVariantJson = "BUTTON_VARIANT_UNSPECIFIED" | "BUTTON_VARIANT_P
  * Describes the enum elide.components.v1.ButtonVariant.
  */
 export const ButtonVariantSchema: GenEnum<ButtonVariant, ButtonVariantJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_presentation, 3);
+  enumDesc(file_elide_components_v1_presentation, 0);
 
 /**
  * @generated from enum elide.components.v1.ButtonSize
@@ -1309,7 +1027,7 @@ export type ButtonSizeJson = "BUTTON_SIZE_UNSPECIFIED" | "BUTTON_SIZE_SM" | "BUT
  * Describes the enum elide.components.v1.ButtonSize.
  */
 export const ButtonSizeSchema: GenEnum<ButtonSize, ButtonSizeJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_presentation, 4);
+  enumDesc(file_elide_components_v1_presentation, 1);
 
 /**
  * @generated from enum elide.components.v1.ButtonType
@@ -1345,7 +1063,7 @@ export type ButtonTypeJson = "BUTTON_TYPE_UNSPECIFIED" | "BUTTON_TYPE_BUTTON" | 
  * Describes the enum elide.components.v1.ButtonType.
  */
 export const ButtonTypeSchema: GenEnum<ButtonType, ButtonTypeJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_presentation, 5);
+  enumDesc(file_elide_components_v1_presentation, 2);
 
 /**
  * @generated from enum elide.components.v1.BadgeVariant
@@ -1396,7 +1114,7 @@ export type BadgeVariantJson = "BADGE_VARIANT_UNSPECIFIED" | "BADGE_VARIANT_PRIM
  * Describes the enum elide.components.v1.BadgeVariant.
  */
 export const BadgeVariantSchema: GenEnum<BadgeVariant, BadgeVariantJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_presentation, 6);
+  enumDesc(file_elide_components_v1_presentation, 3);
 
 /**
  * @generated from enum elide.components.v1.BadgeSize
@@ -1432,7 +1150,7 @@ export type BadgeSizeJson = "BADGE_SIZE_UNSPECIFIED" | "BADGE_SIZE_SM" | "BADGE_
  * Describes the enum elide.components.v1.BadgeSize.
  */
 export const BadgeSizeSchema: GenEnum<BadgeSize, BadgeSizeJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_presentation, 7);
+  enumDesc(file_elide_components_v1_presentation, 4);
 
 /**
  * @generated from enum elide.components.v1.CalloutTone
@@ -1478,7 +1196,7 @@ export type CalloutToneJson = "CALLOUT_TONE_UNSPECIFIED" | "CALLOUT_TONE_NOTE" |
  * Describes the enum elide.components.v1.CalloutTone.
  */
 export const CalloutToneSchema: GenEnum<CalloutTone, CalloutToneJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_presentation, 8);
+  enumDesc(file_elide_components_v1_presentation, 5);
 
 /**
  * @generated from enum elide.components.v1.Theme
@@ -1509,7 +1227,7 @@ export type ThemeJson = "THEME_UNSPECIFIED" | "THEME_LIGHT" | "THEME_DARK";
  * Describes the enum elide.components.v1.Theme.
  */
 export const ThemeSchema: GenEnum<Theme, ThemeJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_presentation, 9);
+  enumDesc(file_elide_components_v1_presentation, 6);
 
 /**
  * @generated from enum elide.components.v1.TextDirection
@@ -1540,5 +1258,5 @@ export type TextDirectionJson = "TEXT_DIRECTION_UNSPECIFIED" | "TEXT_DIRECTION_L
  * Describes the enum elide.components.v1.TextDirection.
  */
 export const TextDirectionSchema: GenEnum<TextDirection, TextDirectionJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_presentation, 10);
+  enumDesc(file_elide_components_v1_presentation, 7);
 

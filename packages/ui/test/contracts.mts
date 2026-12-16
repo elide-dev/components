@@ -20,7 +20,6 @@ fromComponentJson("Button", saved);
 
 const trend: ChartJson<"Sparkline"> = toComponentJson("Sparkline", { label: "Time", values: [0, null, 5] });
 fromComponentJson("Sparkline", trend);
-contractProps("eld-logo", { form: "square", height: 28 });
 
 // @ts-expect-error Only generated enum names are valid in ProtoJSON.
 fromComponentJson("Button", { variant: "outline" });
@@ -29,7 +28,7 @@ expandProps("Callout", message);
 // @ts-expect-error CopyCommand requires a command.
 contractProps("CopyCommand", {});
 // @ts-expect-error DOM methods are outside the element property contract.
-contractProps("eld-logo", { focus: () => {} });
+contractProps("eld-select", { focus: () => {} });
 
 import { navigationClasses, type NavigationClass, type NavigationStyle } from "@elide-dev/components";
 const navigationKey: NavigationStyle = "tocLink";

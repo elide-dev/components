@@ -13,7 +13,7 @@ import tseslint from "typescript-eslint";
  * tooling that never ships.
  */
 export default tseslint.config(
-  { ignores: ["dist/**", "assets/**"] },
+  { ignores: ["dist/**", "assets/**", "src/gen/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

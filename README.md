@@ -156,7 +156,6 @@ import "@elide-dev/elements/define/copy-command";
 
 | Tag | What it brings to a page |
 | --- | --- |
-| [`<eld-logo>`](./packages/elements/README.md#server-rendering) | Theme-aware artwork with a static, zero-JavaScript rendering option via declarative Shadow DOM |
 | [`<eld-copy-command>`](./packages/elements/README.md#copy-command) | A localized copy button that leaves the prompt behind |
 | [`<eld-code-block>`](./packages/elements/README.md#portable-code-and-recordings) | Source text or precomputed Shiki tokens |
 | [`<eld-terminal>` and `<eld-playback>`](./packages/elements/README.md#portable-code-and-recordings) | ANSI output and recordings using the [same playback engine](./packages/code-core) as React |

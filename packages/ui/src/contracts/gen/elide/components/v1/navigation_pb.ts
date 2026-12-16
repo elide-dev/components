@@ -77,7 +77,7 @@ export type AppNavProps = Message<"elide.components.v1.AppNavProps"> & {
   links: NavLink[];
 
   /**
-   * The built-in brand lockup is used when omitted.
+   * Optional brand slot supplied by the host.
    *
    * @generated from field: elide.components.v1.Slot logo = 2;
    */
@@ -140,7 +140,7 @@ export type AppNavPropsJson = {
   links?: NavLinkJson[];
 
   /**
-   * The built-in brand lockup is used when omitted.
+   * Optional brand slot supplied by the host.
    *
    * @generated from field: elide.components.v1.Slot logo = 2;
    */

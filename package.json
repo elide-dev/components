@@ -10,9 +10,11 @@
     "apps/*"
   ],
   "scripts": {
-    "styles:generate": "node packages/ui/scripts/styles.mjs --workspace --write",
-    "styles:check": "node packages/ui/scripts/styles.mjs --workspace",
+    "styles:generate": "node packages/ui/scripts/styles.mjs --workspace --write && node packages/ui/scripts/styles.mjs --website --write && node packages/ui/scripts/styles.mjs --brand --write",
+    "styles:check": "node packages/ui/scripts/styles.mjs --workspace && node packages/ui/scripts/styles.mjs --website && node packages/ui/scripts/styles.mjs --brand",
     "build": "turbo run build",
+    "pack:brand": "turbo run build --filter=@elide-dev/brand && node scripts/pack-private.mjs brand",
+    "pack:website": "turbo run build --filter=@elide-dev/website && node scripts/pack-private.mjs website",
     "build:cdn": "turbo run build --filter=@elide-dev/components --filter=@elide-dev/elements && bun scripts/build-cdn.ts",
     "perf": "turbo run build --filter=@elide-dev/benchmark && bun run --cwd apps/benchmark perf",
     "perf:catalog": "turbo run build --filter=@elide-dev/benchmark && cd apps/benchmark && node profiling/catalog.mjs",

@@ -6,3 +6,30 @@ plugins:
     opt:
       - target=ts
       - json_types=true
+    exclude_types:
+      - elide.website.v1
+      - elide.components.v1.ElideLogoProps
+      - elide.components.v1.BrandArtworkProps
+      - elide.components.v1.LogoElementProps
+      - elide.components.v1.LogoForm
+      - elide.components.v1.LogoVariant
+      - elide.components.v1.LogoFormat
+  - local: packages/ui/node_modules/.bin/protoc-gen-es
+    out: packages/website/src/gen
+    opt:
+      - target=ts
+      - json_types=true
+    types:
+      - elide.website.v1
+  - local: packages/ui/node_modules/.bin/protoc-gen-es
+    out: packages/brand/src/gen
+    opt:
+      - target=ts
+      - json_types=true
+    types:
+      - elide.components.v1.ElideLogoProps
+      - elide.components.v1.BrandArtworkProps
+      - elide.components.v1.LogoElementProps
+      - elide.components.v1.LogoForm
+      - elide.components.v1.LogoVariant
+      - elide.components.v1.LogoFormat

@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { AppNav } from "../components/app-nav";
+import { AppNav } from "@elide-dev/components/components/app-nav";
+import { NavLogo } from "./NavLogo";
 
 const meta = {
   title: "Composites/AppNav",
   component: AppNav,
+  args: { logo: <NavLogo /> },
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof AppNav>;
 
@@ -28,6 +30,7 @@ export const Default: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
+    await expect(canvas.getByRole("img", { name: "Elide" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Docs" })).toHaveAttribute(
       "aria-current",
       "page",

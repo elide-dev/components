@@ -14,7 +14,7 @@ message NavLink {
 
 message AppNavProps {
   repeated NavLink links = 1;
-  // The built-in brand lockup is used when omitted.
+  // Optional brand slot supplied by the host.
   Slot logo = 2;
   optional string search_placeholder = 3;
   // Display label, defaulting to the current locale in uppercase.

@@ -26,7 +26,7 @@ export type CssClass = keyof typeof css;
     "guide-index", "guide-prev", "in-package", "nav-children-wrap", "nav-packages",
   ]);
   classes("apps/benchmark/src/classes.ts", ["style", "performance"].map(name => read("apps/benchmark/src/" + name + ".css")));
-  for (const file of globSync("packages/elements/src/*.ts", { cwd: root })) {
+  for (const file of globSync(["packages/elements/src/*.ts", "packages/brand/src/elements/*.ts"], { cwd: root })) {
     const source = read(file);
     const sheets = [...source.matchAll(/css`([^`]+)`/g)].map(match => match[1]);
     if (sheets.length) classes(file.replace(/\.ts$/, "-classes.ts"), sheets);
