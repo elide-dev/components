@@ -6263,15 +6263,65 @@
   .e_LtdVHB {
     z-index: 50;
     pointer-events: none;
-    opacity: 1;
-    transition: opacity .12s ease-out;
     position: fixed;
     top: 0;
     left: 0;
   }
 
+  .e_VH2iCH, .e_vuJpns {
+    opacity: 1;
+    transition: opacity .12s ease-out;
+  }
+
   .e_LtdVHB[hidden] {
     display: none;
+  }
+
+  .e_vuJpns {
+    --halo-top: var(--eld-hover-halo-reach, 32px);
+    --halo-right: var(--eld-hover-halo-reach, 32px);
+    --halo-bottom: var(--eld-hover-halo-reach, 32px);
+    --halo-left: var(--eld-hover-halo-reach, 32px);
+    inset: calc(-1 * var(--halo-top)) calc(-1 * var(--halo-right)) calc(-1 * var(--halo-bottom)) calc(-1 * var(--halo-left));
+    pointer-events: none;
+    background: color-mix(in oklab, var(--background) var(--eld-hover-halo-fade, 30%), transparent);
+    backdrop-filter: blur(var(--eld-hover-halo-blur, 3px));
+    mask-image: linear-gradient(to right, transparent, #000 var(--halo-left), #000 calc(100% - var(--halo-right)), transparent),
+      linear-gradient(to bottom, transparent, #000 var(--halo-top), #000 calc(100% - var(--halo-bottom)), transparent),
+      linear-gradient(#000, #000);
+    mask-size: 100% 100%, 100% 100%, var(--hole-w, 0px) var(--hole-h, 0px);
+    mask-position: 0 0, 0 0, calc(var(--halo-left) + var(--hole-x, 0px)) calc(var(--halo-top) + var(--hole-y, 0px));
+    position: absolute;
+    mask-repeat: no-repeat;
+    mask-composite: intersect, subtract, add;
+  }
+
+  .e_LtdVHB[data-side="top"] .e_vuJpns {
+    --halo-bottom: 0px;
+  }
+
+  .e_LtdVHB[data-side="bottom"] .e_vuJpns {
+    --halo-top: 0px;
+  }
+
+  .e_LtdVHB[data-side="left"] .e_vuJpns {
+    --halo-right: 0px;
+  }
+
+  .e_LtdVHB[data-side="right"] .e_vuJpns {
+    --halo-left: 0px;
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .e_vuJpns {
+      background: color-mix(in oklab, var(--background) calc(var(--eld-hover-halo-fade, 30%) + 15%), transparent);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .e_vuJpns {
+      display: none;
+    }
   }
 
   .e_LtdVHB[data-sheet] .e_VH2iCH {
@@ -6280,13 +6330,13 @@
   }
 
   @starting-style {
-    .e_LtdVHB {
+    .e_VH2iCH, .e_vuJpns {
       opacity: 0;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .e_LtdVHB {
+    .e_VH2iCH, .e_vuJpns {
       transition: none;
     }
   }
@@ -6310,6 +6360,7 @@
     padding: 8px 10px;
     line-height: 1.4;
     display: grid;
+    position: relative;
   }
 
   .e_kV1bFr {

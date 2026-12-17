@@ -177,6 +177,21 @@ describe("HoverCardLayer", () => {
     expect(card()).toHaveAttribute("hidden");
   });
 
+  it("draws a halo behind an open card that leaves out its target, unless turned off", () => {
+    const { unmount } = page();
+    const one = screen.getByRole("button", { name: "one" });
+    act(() => one.focus());
+    const halo = card().querySelector("[data-halo]") as HTMLElement;
+    expect(halo).not.toBeNull();
+    expect(halo.compareDocumentPosition(card().querySelector("[data-card]")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card().style.getPropertyValue("--hole-w")).toMatch(/px$/);
+    unmount();
+    render(<><HoverCardLayer resolve={resolve} halo={false} /><button type="button" data-eld-card="test:t1">bare</button></>);
+    act(() => screen.getByRole("button", { name: "bare" }).focus());
+    expect(card().querySelector("[data-card]")).not.toBeNull();
+    expect(card().querySelector("[data-halo]")).toBeNull();
+  });
+
   it("stands in for a target's plain hint, and leaves hints without a card to HintLayer", () => {
     render(<>
       <HintLayer />

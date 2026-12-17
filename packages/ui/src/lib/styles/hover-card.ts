@@ -2,6 +2,7 @@
 export const hoverCardClasses = {
   "layer": "e_LtdVHB",
   "card": "e_VH2iCH",
+  "halo": "e_vuJpns",
   "head": "e_kV1bFr",
   "state": "e_b5yoRA",
   "corner": "e_XS_mDN",

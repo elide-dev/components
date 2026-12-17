@@ -350,6 +350,8 @@ message HoverCardLayerProps {
   // Milliseconds after the pointer leaves a target before its card closes.
   optional uint32 close_delay = 2;
   optional string class_name = 3;
+  // Blurs and fades the page around an open card, never over its target. On unless false.
+  optional bool halo = 5;
   // Host action returning a target's card model from its kind and id.
   HostBinding resolve = 4 [(required_prop) = true];
 }

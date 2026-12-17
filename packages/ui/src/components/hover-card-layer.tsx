@@ -18,6 +18,12 @@ export interface HoverCardLayerProps {
   openDelay?: number | undefined;
   /** Milliseconds after the pointer leaves a target before its card closes. */
   closeDelay?: number | undefined;
+  /**
+   * Blurs and fades the page just around an open card, never over its target, so the card reads cleanly over a
+   * dense graphic. Tune it with the `--eld-hover-halo-reach`, `--eld-hover-halo-blur` and `--eld-hover-halo-fade`
+   * custom properties.
+   */
+  halo?: boolean | undefined;
   className?: string | undefined;
 }
 
@@ -70,7 +76,7 @@ function release(root: ParentNode & Node) {
  *
  * Mount it once per page, beside `HintLayer`: plain `title` hints keep working wherever `resolve` gives no card.
  */
-export function HoverCardLayer({ resolve, labels, openDelay = 150, closeDelay = 80, className }: HoverCardLayerProps) {
+export function HoverCardLayer({ resolve, labels, openDelay = 150, closeDelay = 80, halo = true, className }: HoverCardLayerProps) {
   const id = useId();
   const [shown, setShown] = useState<Shown | null>(null);
   // Bumped to place the card again where it stays open through a scroll.
@@ -256,10 +262,15 @@ export function HoverCardLayer({ resolve, labels, openDelay = 150, closeDelay = 
     el.dataset["side"] = place.side;
     if (place.sheet) el.dataset["sheet"] = place.sheet;
     else delete el.dataset["sheet"];
+    // The target's rectangle, a little larger, relative to the card: the halo leaves it out.
+    const origin = el.getBoundingClientRect(), target = anchor.getBoundingClientRect();
+    for (const [name, value] of [["x", target.left - origin.left - 2], ["y", target.top - origin.top - 2],
+      ["w", target.width + 4], ["h", target.height + 4]] as const) el.style.setProperty(`--hole-${name}`, `${Math.round(value)}px`);
   }, [shown, model, placed]);
 
   return (
     <div ref={layer} id={id} role="tooltip" hidden={!model} className={cn(css.layer, className)}>
+      {model && halo && <div aria-hidden data-halo="" className={css.halo} />}
       {model && <HoverCard model={model} labels={labels} />}
     </div>
   );
