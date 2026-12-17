@@ -164,7 +164,13 @@ const messages: Messages = {
     "errored": "Error",
     "skipped": "Omitidos",
     "unreported": "Sin resultado",
-    "reveal": "Mostrar selección"
+    "reveal": "Mostrar selección",
+    "passedCount": "{count} superadas",
+    "more": "… {count} más",
+    "moreProblems": "… {count} problemas más, {passed} superadas",
+    "allGroups": "Mostrar todos los grupos ({count})",
+    "fewerGroups": "Mostrar menos grupos",
+    "groupsPassed": "{count} grupos, todos superados"
   },
   "coverageMeter": {
     "value": "{covered} de {total} líneas cubiertas ({percent})",

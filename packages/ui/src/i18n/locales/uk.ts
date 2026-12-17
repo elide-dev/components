@@ -164,7 +164,13 @@ const messages: Messages = {
     "errored": "Помилка",
     "skipped": "Пропущено",
     "unreported": "Немає даних",
-    "reveal": "Показати вибране"
+    "reveal": "Показати вибране",
+    "passedCount": "пройдено: {count}",
+    "more": "… ще {count}",
+    "moreProblems": "… ще проблем: {count}, пройдено: {passed}",
+    "allGroups": "Показати всі групи ({count})",
+    "fewerGroups": "Показати менше груп",
+    "groupsPassed": "Груп: {count}, усі пройдено"
   },
   "coverageMeter": {
     "value": "Покрито рядків: {covered} з {total} ({percent})",

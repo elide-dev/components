@@ -162,7 +162,13 @@
     "errored": "錯誤",
     "skipped": "略過",
     "unreported": "未回報",
-    "reveal": "顯示所選項目"
+    "reveal": "顯示所選項目",
+    "passedCount": "{count} 個通過",
+    "more": "… 還有 {count} 個",
+    "moreProblems": "… 還有 {count} 個問題，{passed} 個通過",
+    "allGroups": "顯示所有群組 ({count})",
+    "fewerGroups": "顯示較少群組",
+    "groupsPassed": "{count} 個群組，全部通過"
   },
   "coverageMeter": {
     "value": "已覆蓋 {total} 行中的 {covered} 行（{percent}）",

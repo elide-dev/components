@@ -164,7 +164,13 @@ const messages: Messages = {
     "errored": "오류",
     "skipped": "건너뜀",
     "unreported": "미보고",
-    "reveal": "선택 항목 표시"
+    "reveal": "선택 항목 표시",
+    "passedCount": "{count}개 통과",
+    "more": "… {count}개 더",
+    "moreProblems": "… 문제 {count}개 더, {passed}개 통과",
+    "allGroups": "모든 그룹 보기 ({count})",
+    "fewerGroups": "그룹 줄여 보기",
+    "groupsPassed": "그룹 {count}개, 모두 통과"
   },
   "coverageMeter": {
     "value": "{total}줄 중 {covered}줄 실행됨({percent})",

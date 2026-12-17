@@ -98,6 +98,7 @@ for (const symbol of exports) {
     if (key === 'onCopyAction') continue;
     // Summaries link out through the host's own addresses, which only the host can compute.
     if (key === 'href' && (name === 'AnalysisFindings' || name === 'TestReport')) continue;
+    if (key === 'groupHref' && name === 'TestGrid') continue;
     assert.ok(local.has(key), `${name}.${key} needs a wire field or a host-only declaration`);
   }
   const story = 'src/stories/' + name + '.stories.tsx';

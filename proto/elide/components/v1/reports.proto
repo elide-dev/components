@@ -284,8 +284,10 @@ message TestGridProps {
   // Host action receiving the observation ID.
   HostBinding on_select = 5;
   optional string class_name = 6;
-  // Overview draws every result as a small cell, boxed by group.
+  // Overview boxes each group's problems, worst groups first, and counts the passes.
   optional TestGridLayout layout = 7;
+  // Host action receiving a group to list whole, when the overview has no group links.
+  HostBinding on_group = 8;
 }
 
 enum TestGridLayout {
@@ -402,6 +404,8 @@ message TestReportProps {
   NullableString selected_id = 12;
   // Host action receiving the picked case ID.
   HostBinding on_select = 13;
+  // The group the host addresses: it opens with every case listed and takes focus.
+  NullableString selected_group = 14;
 }
 
 // The original outcome lives on the exact result, independently of retries.

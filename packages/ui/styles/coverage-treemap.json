@@ -13,7 +13,7 @@
   "tick": "absolute -inset-y-[3px] w-px -translate-x-1/2 bg-foreground rtl:translate-x-1/2",
   "body": "grid min-w-0 items-stretch gap-x-4 gap-y-3 @min-[46rem]/coverage:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
   "map": "relative min-h-64 min-w-0",
-  "mapOnly": "[&>div]:h-40 [&>div]:min-h-0",
+  "mapOnly": "h-full min-h-40 grid-rows-[minmax(0,1fr)] [&>div]:h-full [&>div]:min-h-40",
   "group": "absolute flex min-w-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-dense px-0.5 font-mono text-detail whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
   "groupValue": "eld-coverage-mark eld-coverage-ink shrink-0 font-value tabular-nums [font-feature-settings:var(--eld-value-features)]",
   "groupName": "min-w-0 truncate",

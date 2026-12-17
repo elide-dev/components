@@ -23,9 +23,27 @@ export const testGridClasses = {
   "group": "e_AaX7LA",
   "qualifier": "e_A7QsZ5",
   "overview": "e_eE60kO",
-  "box": "e_fYAkC7",
   "dot": "e_r7FCMF",
-  "pending": "e_gggVDv"
+  "pending": "e_gggVDv",
+  "boxes": "e_x6DS7h",
+  "box": "e_fYAkC7",
+  "boxErrored": "e_PSrIG0",
+  "boxFailed": "e_JIq40Q",
+  "boxQuiet": "e_wZPDnu",
+  "boxPassed": "e_2lRvRS",
+  "boxHead": "e_WKUKyd",
+  "boxMark": "e_Npop8v",
+  "boxCount": "e_zxBT2h",
+  "groupLink": "e_1N_-63",
+  "groupName": "e_vlN3j1",
+  "cells": "e_3kLxu0",
+  "more": "e_PnzJsZ",
+  "disclosure": "e_7DHIEW",
+  "chevron": "e_di57i8",
+  "passing": "e_TpFMYf",
+  "passedList": "e_jO0bKz",
+  "passedRow": "e_cYnJtz",
+  "passedCount": "e_PO95f8"
 } as const;
 
 export type TestGridStyle = keyof typeof testGridClasses;

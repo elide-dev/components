@@ -164,7 +164,13 @@ const messages: Messages = {
     "errored": "שגיאה",
     "skipped": "דולגו",
     "unreported": "לא דווחו",
-    "reveal": "הצגת הבחירה"
+    "reveal": "הצגת הבחירה",
+    "passedCount": "{count} עברו",
+    "more": "… עוד {count}",
+    "moreProblems": "… עוד {count} בעיות, {passed} עברו",
+    "allGroups": "הצגת כל הקבוצות ({count})",
+    "fewerGroups": "הצגת פחות קבוצות",
+    "groupsPassed": "{count} קבוצות, כולן עברו"
   },
   "coverageMeter": {
     "value": "כיסוי של {covered} מתוך {total} שורות ({percent})",

@@ -83,17 +83,19 @@ it("boxes a large run in an overview grid and opens a failing group to its failu
     outcome: index === 40 ? "failed" : "passed", durationMs: 1,
   }))
   render(<TestReport title="Tests" state="finished" tests={tests} />)
-  expect(within(screen.getByRole("toolbar", { name: "Every test" })).getAllByRole("button")).toHaveLength(70)
-  const [a, b] = screen.getAllByRole("button", { expanded: false })
+  expect(screen.getByRole("toolbar", { name: "Every test" }).querySelectorAll("[data-id]")).toHaveLength(1)
+  const [a, b] = screen.getAllByRole("button", { expanded: false }).filter(node => node.hasAttribute("data-group-head"))
   await user.click(b!)
   const group = within(b!.parentElement!)
   expect(group.getAllByText(/^case \d+$/).map(node => node.textContent)).toEqual(["case 40"])
   await user.click(group.getByRole("button", { name: "Show 34 more" }))
   expect(group.getAllByText(/^case \d+$/)).toHaveLength(35)
   expect(group.getAllByText(/^case \d+$/)[0]).toHaveTextContent("case 40")
-  await user.click(screen.getByRole("button", { name: /case 3 · Passed/ }))
-  expect(a).toHaveAttribute("aria-expanded", "true")
-  expect(screen.getByText("case 3").closest("[aria-current]")).toHaveAttribute("aria-current", "true")
+  // The overview counts a group's passes; following the count opens the whole group.
+  await user.click(screen.getByRole("button", { name: "… 34 more" }))
+  expect(b).toHaveAttribute("aria-expanded", "true")
+  expect(b).toHaveFocus()
+  expect(a).toHaveAttribute("aria-expanded", "false")
 })
 
 it("lands an addressed case on its failure with its group open, and links a tile's newest failure", async () => {

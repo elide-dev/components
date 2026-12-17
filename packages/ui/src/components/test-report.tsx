@@ -40,6 +40,8 @@ export interface TestReportProps {
   layout?: "report" | "tile";
   /** The case the host addresses: its group opens, and the case scrolls into view and takes focus. */
   selectedId?: string | null | undefined;
+  /** The group (file or class) the host addresses: it opens with every case listed and takes focus. */
+  selectedGroup?: string | null | undefined;
   /** The reader picked a case, from the overview or the case list. */
   onSelect?: ((id: string) => void) | undefined;
   /** In a tile, links the newest failure to the full report, which the host addresses. */
@@ -250,7 +252,8 @@ function useReplay(state: TestRunState, tests: readonly TestCase[], elapsedMs: n
  * replayed at its own pace.
  */
 export function TestReport({
-  title, project, state, tests, elapsedMs, startedAt, environment, appPrefixes, sourceMaps, layout = "report", selectedId, onSelect, href,
+  title, project, state, tests, elapsedMs, startedAt, environment, appPrefixes, sourceMaps, layout = "report", selectedId, selectedGroup,
+  onSelect, href,
   className,
 }: TestReportProps) {
   const { testReport: m } = useMessages();
@@ -276,14 +279,21 @@ export function TestReport({
   useEffect(() => {
     if (selectedId) reveal(tests.find(test => test.id === selectedId), true);
   }, [selectedId, tests, reveal]);
+  const revealGroup = groups.revealGroup;
+  useEffect(() => {
+    if (selectedGroup && tests.some(test => test.file === selectedGroup)) revealGroup(selectedGroup, true);
+  }, [selectedGroup, tests, revealGroup]);
   // An addressed case lands on its failure when it has one, else on its row in the open group.
   useEffect(() => {
-    if (!groups.moves || !groups.focus) return;
-    const id = CSS.escape(groups.focus);
-    const target = root.current?.querySelector<HTMLElement>(`[data-failure="${id}"]`) ?? root.current?.querySelector<HTMLElement>(`[data-case="${id}"]`);
+    if (!groups.moves) return;
+    const group = groups.focusGroup;
+    const id = groups.focus ? CSS.escape(groups.focus) : undefined;
+    const target = group !== undefined
+      ? root.current?.querySelector<HTMLElement>(`[data-group-head="${CSS.escape(group)}"]`)
+      : id === undefined ? undefined : (root.current?.querySelector<HTMLElement>(`[data-failure="${id}"]`) ?? root.current?.querySelector<HTMLElement>(`[data-case="${id}"]`));
     target?.scrollIntoView?.({ block: "center" });
     target?.focus({ preventScroll: true });
-  }, [groups.moves, groups.focus]);
+  }, [groups.moves, groups.focus, groups.focusGroup]);
   const pick = (id: string) => {
     groups.reveal(shown.find(test => test.id === id));
     onSelect?.(id);
@@ -325,7 +335,7 @@ export function TestReport({
 
       {shownState !== "waiting" && summary.total > CELLS && (
         <TestGrid layout="overview" label={m.overview} results={shown.map(gridResult)}
-          selectedId={groups.focus ?? null} onSelect={pick} />
+          selectedId={groups.focus ?? null} onSelect={pick} onGroup={file => groups.revealGroup(file, true)} />
       )}
 
       <FailureList failures={failures} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={groups.focus} />
@@ -453,6 +463,7 @@ function useGroups() {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [full, setFull] = useState<ReadonlySet<string>>(new Set());
   const [focus, setFocus] = useState<string>();
+  const [focusGroup, setFocusGroup] = useState<string>();
   // Counts reveals that should also move keyboard focus, so a repeat of the same case still does.
   const [moves, setMoves] = useState(0);
   const reveal = useCallback((test: TestCase | undefined, move = false) => {
@@ -461,10 +472,18 @@ function useGroups() {
     setOpen(add);
     setFull(add);
     setFocus(test.id);
+    setFocusGroup(undefined);
+    if (move) setMoves(count => count + 1);
+  }, []);
+  const revealGroup = useCallback((file: string, move = false) => {
+    const add = (set: ReadonlySet<string>) => set.has(file) ? set : new Set(set).add(file);
+    setOpen(add);
+    setFull(add);
+    setFocusGroup(file);
     if (move) setMoves(count => count + 1);
   }, []);
   return {
-    open, full, focus, moves,
+    open, full, focus, focusGroup, moves, revealGroup,
     toggle(file: string) {
       setOpen(set => { const next = new Set(set); if (!next.delete(file)) next.add(file); return next; });
     },
@@ -517,7 +536,7 @@ function CaseList({ shown, finished, busy, total, duration, groups, onPick }: {
             : all ? [...problems, ...file.tests.filter(test => !problems.includes(test))] : problems;
           return (
             <div key={file.file} className={cn(css.group, groupBorders[state])}>
-              <button type="button" className={css.groupHead} aria-expanded={expanded} onClick={() => groups.toggle(file.file)}>
+              <button type="button" className={css.groupHead} data-group-head={file.file} aria-expanded={expanded} onClick={() => groups.toggle(file.file)}>
                 <span aria-hidden className={css.chevron}>{expanded ? "▾" : "▸"}</span>
                 <SourcePath path={file.file} className={css.path} />
                 <span className={css.result}><FileResult file={file} /></span>
