@@ -39,6 +39,9 @@ it("opens a native dialog whose choices apply at once and follow the theme switc
   await user.click(screen.getByRole("button", { name: "Reset to defaults" }));
   expect(reset).toHaveBeenCalledOnce();
   expect(screen.getByRole("radio", { name: /^Default/ })).toBeChecked();
+  await user.click(screen.getByRole("button", { name: "Done" }));
+  expect(dialog).not.toHaveAttribute("open");
+  await user.click(open);
   await user.click(screen.getByRole("button", { name: "Close" }));
   expect(dialog).not.toHaveAttribute("open");
 });

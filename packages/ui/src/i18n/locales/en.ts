@@ -297,7 +297,11 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "coverageMet": "Met",
     "themeSystem": "System",
     "themeLight": "Light",
-    "themeDark": "Dark"
+    "themeDark": "Dark",
+    "done": "Done",
+    "runFailed": "Run failed",
+    "runSucceeded": "Run succeeded",
+    "runCanceled": "Run canceled"
   }
 } as const);
 export default messages;

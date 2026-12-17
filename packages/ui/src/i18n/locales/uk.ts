@@ -296,7 +296,11 @@ const messages: Messages = {
     "coverageMet": "Досягнуто",
     "themeSystem": "Системна",
     "themeLight": "Світла",
-    "themeDark": "Темна"
+    "themeDark": "Темна",
+    "done": "Готово",
+    "runFailed": "Запуск не вдався",
+    "runSucceeded": "Запуск успішний",
+    "runCanceled": "Запуск скасовано"
   }
 };
 export default messages;

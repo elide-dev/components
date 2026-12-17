@@ -296,7 +296,11 @@ const messages: Messages = {
     "coverageMet": "達標",
     "themeSystem": "跟隨系統",
     "themeLight": "淺色",
-    "themeDark": "深色"
+    "themeDark": "深色",
+    "done": "完成",
+    "runFailed": "執行失敗",
+    "runSucceeded": "執行成功",
+    "runCanceled": "執行已取消"
   }
 };
 export default messages;

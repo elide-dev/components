@@ -296,7 +296,11 @@ const messages: Messages = {
     "coverageMet": "הושג",
     "themeSystem": "מערכת",
     "themeLight": "בהיר",
-    "themeDark": "כהה"
+    "themeDark": "כהה",
+    "done": "סיום",
+    "runFailed": "ההרצה נכשלה",
+    "runSucceeded": "ההרצה הצליחה",
+    "runCanceled": "ההרצה בוטלה"
   }
 };
 export default messages;

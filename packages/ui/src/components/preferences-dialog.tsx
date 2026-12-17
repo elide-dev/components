@@ -8,6 +8,8 @@ import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { NativeDialog } from "./native-dialog";
 import { RadioGroup } from "./radio-group";
+import { RunVerdict } from "./run-verdict";
+import { testReportClasses as report } from "../lib/styles/test-report";
 import { type ThemePreference, useThemePreference } from "./theme-context";
 
 /** The colour-vision settings the tokens implement, as `data-eld-color-vision` values; `default` sets none. */
@@ -24,6 +26,8 @@ export interface PreferencesDialogProps {
   className?: string;
 }
 
+const bars = { passed: report.fillPassed, failed: report.fillFailed, errored: report.fillErrored, skipped: report.fillSkipped };
+
 /** A titled group of preferences under a quiet heading. */
 export function PreferenceSection({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -34,13 +38,21 @@ export function PreferenceSection({ title, children }: { title: React.ReactNode;
   );
 }
 
-/** The status colours as the page draws them, as a small legend, so a setting shows its effect at once. */
-function Legend() {
+/** A slice of a report as the page draws it, so a setting shows its effect at once. */
+function Preview() {
   const { preferences: m, testGrid: t } = useMessages();
   const states = ["passed", "failed", "errored", "skipped"] as const;
+  const bar = [["passed", 30, bars.passed], ["failed", 3, bars.failed], ["errored", 2, bars.errored], ["skipped", 2, bars.skipped]] as const;
+  const cells = ["errored", "failed", "failed", "skipped", "passed", "passed", "passed", "passed", "passed", "passed"] as const;
   return (
-    <figure className={css.legend} aria-label={m.preview}>
-      <figcaption className={css.legendTitle}>{m.preview}</figcaption>
+    <figure className={css.preview} aria-label={m.preview}>
+      <figcaption className={css.previewTitle}>{m.preview}</figcaption>
+      <div aria-hidden className={css.bar}>
+        {bar.map(([state, grow, fill]) => <span key={state} className={fill} style={{ flexGrow: grow }} />)}
+      </div>
+      <div aria-hidden className={css.cells}>
+        {cells.map((state, at) => <span key={at} className={cn(css.cell, tints[state])}>{outcomeGlyphs[state]}</span>)}
+      </div>
       <ul className={css.legendItems}>
         {states.map(state => (
           <li key={state} className={css.legendItem}>
@@ -55,13 +67,18 @@ function Legend() {
           </li>
         ))}
       </ul>
+      <div className={css.verdicts}>
+        <RunVerdict verdict="failed" label={m.runFailed} />
+        <RunVerdict verdict="succeeded" label={m.runSucceeded} />
+        <RunVerdict verdict="canceled" label={m.runCanceled} />
+      </div>
     </figure>
   );
 }
 
 /**
  * A button that opens the page's preferences in a native dialog: the theme, kept in step with any theme switch, and
- * the colour-vision setting with a legend of the status colours. Changes apply at once; the host stores them.
+ * the colour-vision setting, beside a slice of a report drawn with them. Changes apply at once; the host stores them.
  */
 export function PreferencesDialog({ colorVision, onColorVisionChange, onReset, children, className }: PreferencesDialogProps) {
   const { preferences: m } = useMessages();
@@ -78,19 +95,28 @@ export function PreferencesDialog({ colorVision, onColorVisionChange, onReset, c
         title={m.open} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
         <SlidersHorizontal aria-hidden />
       </Button>
-      <NativeDialog open={open} onClose={() => setOpen(false)} title={m.title}
-        footer={<Button type="button" variant="outline" size="sm" onClick={onReset}>{m.reset}</Button>}>
-        <PreferenceSection title={m.appearance}>
-          <RadioGroup legend={m.theme} layout="row" variant="segmented" name="eld-preference-theme"
-            value={preference} onValueChange={setPreference} options={themes} />
-        </PreferenceSection>
-        <PreferenceSection title={m.colorVision}>
-          <RadioGroup legend={m.mode} layout="row" name="eld-preference-color-vision" value={colorVision}
-            onValueChange={onColorVisionChange}
-            options={colorVisions.map(value => ({ value, label: m[value], description: m[`${value}Description`] }))} />
-          <Legend />
-        </PreferenceSection>
-        {children}
+      <NativeDialog open={open} onClose={() => setOpen(false)} title={m.title} className={css.dialog}
+        footer={<>
+          <Button type="button" variant="outline" size="sm" onClick={onReset}>{m.reset}</Button>
+          <Button type="button" variant="primary" size="sm" onClick={() => setOpen(false)}>{m.done}</Button>
+        </>}>
+        <div className={css.layout}>
+          <div className={css.columns}>
+            <div className={css.controls}>
+              <PreferenceSection title={m.appearance}>
+                <RadioGroup legend={m.theme} variant="segmented" name="eld-preference-theme"
+                  value={preference} onValueChange={setPreference} options={themes} />
+              </PreferenceSection>
+              <PreferenceSection title={m.colorVision}>
+                <RadioGroup legend={m.mode} name="eld-preference-color-vision" value={colorVision}
+                  onValueChange={onColorVisionChange}
+                  options={colorVisions.map(value => ({ value, label: m[value], description: m[`${value}Description`] }))} />
+              </PreferenceSection>
+              {children}
+            </div>
+            <Preview />
+          </div>
+        </div>
       </NativeDialog>
     </>
   );

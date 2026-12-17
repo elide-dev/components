@@ -296,7 +296,11 @@ const messages: Messages = {
     "coverageMet": "مستوفاة",
     "themeSystem": "النظام",
     "themeLight": "فاتح",
-    "themeDark": "داكن"
+    "themeDark": "داكن",
+    "done": "تم",
+    "runFailed": "فشل التشغيل",
+    "runSucceeded": "نجح التشغيل",
+    "runCanceled": "أُلغي التشغيل"
   }
 };
 export default messages;

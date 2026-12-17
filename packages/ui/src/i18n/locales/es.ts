@@ -296,7 +296,11 @@ const messages: Messages = {
     "coverageMet": "Alcanzada",
     "themeSystem": "Sistema",
     "themeLight": "Claro",
-    "themeDark": "Oscuro"
+    "themeDark": "Oscuro",
+    "done": "Listo",
+    "runFailed": "Ejecución fallida",
+    "runSucceeded": "Ejecución correcta",
+    "runCanceled": "Ejecución cancelada"
   }
 };
 export default messages;
