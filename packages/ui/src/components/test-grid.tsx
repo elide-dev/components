@@ -36,8 +36,12 @@ export interface TestGridProps {
   /** Start on a specific outcome when the report contains it. */
   initialFilter?: TestOutcome;
   onSelect?: (id: string) => void;
-  /** "overview" boxes each group's problems, worst groups first, for a whole run at a glance; "list" pages them. */
+  /** "overview" packs a box of cells per group, worst groups first, for a whole run at a glance; "list" pages them. */
   layout?: "list" | "overview";
+  /** In an overview, the cells a group draws at full width before it counts the rest; fewer fit a narrow overview. */
+  groupCells?: number;
+  /** In an overview, the groups drawn before the rest are counted; 0 draws them all. */
+  maxGroups?: number;
   /** In an overview, links a group's name and its count of the rest to where the host lists the whole group. */
   groupHref?: ((group: string) => string) | undefined;
   /** In an overview without links, opens a whole group in the host. */
@@ -73,9 +77,9 @@ export function TestGrid({ layout = "list", ...props }: TestGridProps) {
 }
 
 /** How much a result needs attention: what orders cells within a group and groups within the overview. */
-const severity: Record<TestOutcome, number> = { errored: 0, failed: 1, unreported: 2, skipped: 3, passed: 4 };
-/** Rows of cells a group draws before it counts the rest. */
-const GROUP_ROWS = 3;
+const severity: Record<TestOutcome, number> = { errored: 0, failed: 1, skipped: 2, unreported: 3, passed: 4 };
+/** Cells a group draws before it counts the rest: three rows at full width. */
+const GROUP_CELLS = 48;
 /** Cells across one group at most, and each cell's pitch: 15px and a 2px gap. */
 const GROUP_COLUMNS = 16;
 const PITCH = 17;
@@ -113,7 +117,9 @@ function useWidth(ref: React.RefObject<HTMLElement | null>) {
  * as many across as the width allows, and counts the rest as a link to the whole group; problems give way only to
  * other problems. Arrow keys move along the cells drawn.
  */
-function TestGridOverview({ results, label, selectedId, onSelect, onGroup, groupHref, className }: Omit<TestGridProps, "layout">) {
+function TestGridOverview({
+  results, label, selectedId, onSelect, onGroup, groupHref, groupCells = GROUP_CELLS, maxGroups = GROUPS, className,
+}: Omit<TestGridProps, "layout">) {
   const { testGrid: m } = useMessages();
   const { locale } = useLocale();
   const number = countFormat(locale);
@@ -124,8 +130,8 @@ function TestGridOverview({ results, label, selectedId, onSelect, onGroup, group
   const width = useWidth(root);
   const selected = selectedId === undefined ? localId : selectedId;
   // A box is at most GROUP_COLUMNS cells across and never wider than the overview.
-  const columns = Math.max(4, Math.min(GROUP_COLUMNS, Math.floor(((width ?? GROUP_COLUMNS * PITCH) - 16) / PITCH)));
-  const budget = columns * GROUP_ROWS;
+  const columns = width === null ? GROUP_COLUMNS : Math.max(4, Math.min(GROUP_COLUMNS, Math.floor((width - 16) / PITCH)));
+  const budget = columns * Math.max(1, Math.ceil(groupCells / GROUP_COLUMNS));
   const groups = useMemo(() => {
     const byGroup = new Map<string, OverviewGroup & { rest: TestResult[] }>();
     for (const row of results) {
@@ -143,10 +149,17 @@ function TestGridOverview({ results, label, selectedId, onSelect, onGroup, group
       .map(({ rest, ...entry }) => ({ ...entry, cells: [...entry.cells.sort((a, b) => severity[a.outcome] - severity[b.outcome]), ...rest] }))
       .sort((a, b) => severity[a.worst] - severity[b.worst] || a.group.localeCompare(b.group, locale));
   }, [results, locale]);
-  const visible = allGroups ? groups : groups.slice(0, GROUPS);
+  const visible = allGroups || maxGroups <= 0 ? groups : groups.slice(0, maxGroups);
   const cells = visible.flatMap(entry => entry.cells.slice(0, budget));
   const active = cells.find(row => row.id === cursor) ?? cells.find(row => row.id === selected) ?? cells[0];
   const name = (row: TestResult) => [row.group, row.label, row.detail, m[row.outcome]].filter(Boolean).join(" · ");
+  // The hint of a box or of its count of the rest: how many of each outcome, worst first.
+  const tally = (rows: readonly TestResult[]) => {
+    const counts: Partial<Record<TestOutcome, number>> = {};
+    for (const row of rows) if (!row.pending) counts[row.outcome] = (counts[row.outcome] ?? 0) + 1;
+    return (Object.keys(severity) as TestOutcome[]).filter(key => counts[key])
+      .map(key => `${m[key]} ${number.format(counts[key]!)}`).join(" · ");
+  };
   const groupLink = (entry: OverviewGroup, children: React.ReactNode, title?: string) => groupHref
     ? <a href={groupHref(entry.group)} className={css.groupLink} title={title}>{children}</a>
     : onGroup
@@ -176,7 +189,7 @@ function TestGridOverview({ results, label, selectedId, onSelect, onGroup, group
               className={cn(css.box, boxTones[entry.worst])}>
               <div className={css.boxHead}>
                 {entry.problems > 0 && <span aria-hidden className={cn(css.boxMark, inks[entry.worst])}>{outcomeGlyphs[entry.worst]}</span>}
-                {groupLink(entry, <GroupName group={entry.group} />, entry.group)}
+                {groupLink(entry, <GroupName group={entry.group} />, [entry.group, tally(entry.cells)].filter(Boolean).join("\n"))}
                 {entry.problems > 0 && <span className={cn(css.boxCount, inks[entry.worst])}>{number.format(entry.problems)}</span>}
               </div>
               <div data-eld-graphic="" className={css.cells} style={{ maxInlineSize: columns * PITCH }}>
@@ -195,14 +208,14 @@ function TestGridOverview({ results, label, selectedId, onSelect, onGroup, group
               </div>
               {hidden > 0 && groupLink(entry, <span className={css.more}>{hiddenProblems
                 ? formatMessage(m.moreProblems, { count: number.format(hiddenProblems), passed: number.format(hidden - hiddenProblems) })
-                : formatMessage(m.more, { count: number.format(hidden) })}</span>)}
+                : formatMessage(m.more, { count: number.format(hidden) })}</span>, tally(entry.cells.slice(budget)) || undefined)}
             </div>
           );
         })}
       </div>
-      {groups.length > GROUPS && (
+      {maxGroups > 0 && groups.length > maxGroups && (
         <button type="button" className={css.disclosure} aria-expanded={allGroups} onClick={() => setAllGroups(!allGroups)}>
-          {allGroups ? m.fewerGroups : formatMessage(m.moreGroups, { count: number.format(groups.length - GROUPS) })}
+          {allGroups ? m.fewerGroups : formatMessage(m.moreGroups, { count: number.format(groups.length - maxGroups) })}
         </button>
       )}
     </div>

@@ -87,6 +87,42 @@ export const DenseRun: Story = {
   },
 };
 
+/** A run of `count` results over files of about `perFile`, with problems at the given indexes. */
+function run(count: number, perFile: number, problems: (i: number) => TestGridProps["results"][number]["outcome"]) {
+  return Array.from({ length: count }, (_, i) => ({
+    id: `t${i}`, label: `case ${i + 1}`, outcome: problems(i),
+    group: `src/suite/part-${String(Math.floor(i / perFile) + 1).padStart(2, "0")}.test.ts`,
+  }));
+}
+
+export const Overview: Story = {
+  args: {
+    layout: "overview",
+    label: "Every test",
+    results: run(369, 27, i => i === 40 ? "errored" : i % 61 === 7 ? "failed" : i % 47 === 3 ? "skipped" : "passed"),
+  },
+  play: async ({ canvasElement }) => {
+    const groups = within(canvasElement).getAllByRole("group");
+    await expect(groups).toHaveLength(12);
+    await expect(groups[0]).toHaveAccessibleName("src/suite/part-02.test.ts");
+  },
+};
+
+export const LargeOverview: Story = {
+  args: {
+    layout: "overview",
+    label: "Every test",
+    results: run(5000, 100, i => i % 125 === 60 ? "failed" : "passed"),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("group")).toHaveLength(12);
+    await userEvent.click(canvas.getByRole("button", { name: "… 38 more groups" }));
+    await expect(canvas.getAllByRole("group")).toHaveLength(50);
+    releaseFocus();
+  },
+};
+
 export const IndependentReports: Story = {
   render: args => (
     <div className="grid gap-4 lg:grid-cols-2">

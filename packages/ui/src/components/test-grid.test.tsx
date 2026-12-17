@@ -1,6 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
+import { testGridClasses as css } from "../lib/styles/test-grid";
+import { HintLayer } from "./hint-layer";
 import { TestGrid, type TestResult } from "./test-grid";
 
 const results: TestResult[] = [
@@ -58,49 +60,121 @@ it("bounds both views and filters the entire input, including off-page failures"
   expect(screen.getByRole("button", { name: "All 0" })).toBeVisible();
 });
 
-it("boxes each group's problems worst first, counts its passes and moves along the cells with the arrow keys", async () => {
+const cellsOf = (group: string) =>
+  [...screen.getByRole("group", { name: group }).querySelectorAll<HTMLElement>("[data-id]")].map(node => node.dataset["id"])
+const many = (count: number, outcome: TestResult["outcome"], group: string, prefix: string = outcome): TestResult[] =>
+  Array.from({ length: count }, (_, i) => ({ id: `${group}:${prefix}${i}`, label: `${prefix} ${i}`, outcome, group }))
+
+it("packs every result as a cell, problems first then passes, and moves along them with the arrow keys", async () => {
   const user = userEvent.setup()
   const onSelect = vi.fn()
-  const results = [
-    { id: "a1", label: "one", outcome: "passed", group: "src/a.test.ts" },
-    { id: "a2", label: "two", outcome: "failed", group: "src/a.test.ts" },
-    { id: "b1", label: "three", outcome: "skipped", group: "src/b.test.ts" },
-    { id: "c1", label: "four", outcome: "errored", group: "src/c.test.ts" },
-    { id: "d1", label: "five", outcome: "passed", group: "src/d.test.ts" },
-    { id: "e1", label: "six", outcome: "passed", group: "src/e.test.ts" },
-  ] as const
-  render(<TestGrid layout="overview" label="Every test" results={results} onSelect={onSelect}
-    groupHref={group => `#group=${group}`} />)
-  const toolbar = screen.getByRole("toolbar", { name: "Every test" })
-  expect(within(toolbar).getAllByRole("group").map(node => node.getAttribute("aria-label")))
-    .toEqual(["src/c.test.ts", "src/a.test.ts", "src/b.test.ts"])
-  // Only problems are cells; a group's passes are a count linking to the whole group.
-  expect(within(toolbar).getAllByRole("button").map(node => node.getAttribute("aria-label")))
-    .toEqual(["src/c.test.ts · four · Error", "src/a.test.ts · two · Failed", "src/b.test.ts · three · Skipped"])
-  expect(screen.getByRole("link", { name: "… 1 more" })).toHaveAttribute("href", "#group=src/a.test.ts")
-  const passing = screen.getByRole("button", { name: /2 groups, all passed/ })
-  expect(passing).toHaveAttribute("aria-expanded", "false")
-  await user.click(passing)
-  expect(screen.getByRole("group", { name: "src/d.test.ts" })).toHaveTextContent("d.test.ts1 passed")
-  const first = within(toolbar).getAllByRole("button")[0]!
-  first.focus()
+  const results: TestResult[] = [
+    { id: "p1", label: "one", outcome: "passed", group: "src/a.test.ts" },
+    { id: "u1", label: "two", outcome: "unreported", group: "src/a.test.ts" },
+    { id: "s1", label: "three", outcome: "skipped", group: "src/a.test.ts" },
+    { id: "f1", label: "four", outcome: "failed", group: "src/a.test.ts" },
+    { id: "p2", label: "five", outcome: "passed", group: "src/a.test.ts" },
+    { id: "e1", label: "six", outcome: "errored", group: "src/a.test.ts" },
+  ]
+  render(<TestGrid layout="overview" label="Every test" results={results} onSelect={onSelect} />)
+  expect(cellsOf("src/a.test.ts")).toEqual(["e1", "f1", "s1", "u1", "p1", "p2"])
+  const cells = within(screen.getByRole("toolbar", { name: "Every test" })).getAllByRole("button")
+  expect(cells[0]).toHaveAccessibleName("src/a.test.ts · six · Error")
+  cells[0]!.focus()
   await user.keyboard("{ArrowRight}{Enter}")
-  expect(onSelect).toHaveBeenCalledExactlyOnceWith("a2")
-  expect(screen.getByRole("button", { name: /two/ })).toHaveAttribute("aria-pressed", "true")
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith("f1")
+  expect(cells[1]).toHaveAttribute("aria-pressed", "true")
 })
 
-it("caps a large run: cells per group, groups before a disclosure", async () => {
+it("shows a box's failures and its passes together when both fit the default budget", () => {
+  const group = "src/a.test.ts"
+  render(<TestGrid layout="overview" label="Every test" results={[...many(40, "passed", group), ...many(2, "failed", group)]} />)
+  const ids = cellsOf(group)
+  expect(ids).toHaveLength(42)
+  expect(ids.slice(0, 2)).toEqual([`${group}:failed0`, `${group}:failed1`])
+  expect(ids.slice(2).every(id => id!.includes(":passed"))).toBe(true)
+  expect(screen.queryByText(/more/)).toBeNull()
+})
+
+it("counts the cells past a box's budget in a link to the whole group, cutting passes before problems", () => {
+  const a = "src/a.test.ts", b = "src/b.test.ts"
+  render(<TestGrid layout="overview" label="Every test" groupCells={16} groupHref={group => `#group=${group}`}
+    results={[...many(30, "passed", a), ...many(3, "failed", a), ...many(2, "skipped", a),
+      ...many(5, "passed", b), ...many(20, "failed", b), ...many(4, "errored", b)]} />)
+  // 35 results, 16 drawn: every problem, then passes; the rest are counted.
+  expect(cellsOf(a)).toHaveLength(16)
+  expect(cellsOf(a).slice(0, 5)).toEqual([`${a}:failed0`, `${a}:failed1`, `${a}:failed2`, `${a}:skipped0`, `${a}:skipped1`])
+  expect(screen.getByRole("link", { name: "… 19 more" })).toHaveAttribute("href", `#group=${a}`)
+  // 24 problems alone exceed the budget: errors lead, no pass is drawn, and the count names the failures.
+  expect(cellsOf(b).slice(0, 4)).toEqual([0, 1, 2, 3].map(i => `${b}:errored${i}`))
+  expect(cellsOf(b).some(id => id!.includes(":passed"))).toBe(false)
+  expect(screen.getByRole("link", { name: "… 8 more failures, 5 more" })).toHaveAttribute("href", `#group=${b}`)
+})
+
+it("tones each box by its worst result and orders boxes worst first, then by name", async () => {
   const user = userEvent.setup()
-  const run = (count: number, failing: (i: number) => boolean) => Array.from({ length: count }, (_, i) => ({
-    id: `t${i}`, label: `case ${i}`, group: `src/g${Math.floor(i / 100)}.test.ts`,
-    outcome: failing(i) ? "failed" as const : "passed" as const,
+  const onGroup = vi.fn()
+  render(<TestGrid layout="overview" label="Every test" onGroup={onGroup} results={[
+    ...many(2, "passed", "src/z-pass.test.ts"), ...many(1, "passed", "src/a-pass.test.ts"),
+    ...many(1, "skipped", "src/skip.test.ts"), ...many(1, "passed", "src/skip.test.ts"),
+    ...many(1, "failed", "src/fail.test.ts"), ...many(1, "skipped", "src/fail.test.ts"),
+    ...many(1, "errored", "src/error.test.ts"), ...many(3, "failed", "src/error.test.ts"),
+  ]} />)
+  const boxes = screen.getAllByRole("group")
+  expect(boxes.map(node => node.getAttribute("aria-label")))
+    .toEqual(["src/error.test.ts", "src/fail.test.ts", "src/skip.test.ts", "src/a-pass.test.ts", "src/z-pass.test.ts"])
+  expect(boxes.map(node => [css.boxErrored, css.boxFailed, css.boxQuiet, css.boxPassed].findIndex(tone => node.classList.contains(tone))))
+    .toEqual([0, 1, 2, 3, 3])
+  // The header repeats the tone without colour: the worst outcome's glyph and the count of problems.
+  expect(boxes[0]!.firstElementChild).toHaveTextContent("!error.test.ts4")
+  expect(boxes[1]!.firstElementChild).toHaveTextContent("✕fail.test.ts2")
+  expect(boxes[4]!.firstElementChild).toHaveTextContent(/^z-pass\.test\.ts$/)
+  await user.click(screen.getByRole("button", { name: "fail.test.ts" }))
+  expect(onGroup).toHaveBeenCalledExactlyOnceWith("src/fail.test.ts")
+})
+
+it("caps the boxes of a large run and counts the rest", async () => {
+  const user = userEvent.setup()
+  const run = Array.from({ length: 5000 }, (_, i): TestResult => ({
+    id: `t${i}`, label: `case ${i}`, group: `src/g${String(Math.floor(i / 100)).padStart(2, "0")}.test.ts`,
+    outcome: i % 125 === 0 ? "failed" : "passed",
   }))
-  const { rerender } = render(<TestGrid layout="overview" label="Every test" results={run(5000, i => i % 125 === 0)} />)
-  expect(within(screen.getByRole("toolbar")).getAllByRole("button")).toHaveLength(8)
-  await user.click(screen.getByRole("button", { name: "Show all groups (40)" }))
-  expect(within(screen.getByRole("toolbar")).getAllByRole("button")).toHaveLength(40)
-  rerender(<TestGrid layout="overview" label="Every test" results={run(300, () => true)} />)
-  // Three groups of 100 failures each show 40 cells and count the rest.
-  expect(within(screen.getByRole("toolbar")).getAllByRole("button")).toHaveLength(120)
-  expect(screen.getAllByText("… 60 more problems, 0 passed")).toHaveLength(3)
+  const { rerender } = render(<TestGrid layout="overview" label="Every test" results={run} />)
+  expect(screen.getAllByRole("group")).toHaveLength(12)
+  expect(cellsOf("src/g00.test.ts")).toHaveLength(48)
+  expect(within(screen.getByRole("group", { name: "src/g00.test.ts" })).getByText("… 52 more")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "… 38 more groups" }))
+  expect(screen.getAllByRole("group")).toHaveLength(50)
+  rerender(<TestGrid layout="overview" label="Every test" results={run} maxGroups={0} />)
+  expect(screen.getAllByRole("group")).toHaveLength(50)
+  expect(screen.queryByRole("button", { name: /groups/ })).toBeNull()
+})
+
+it("opens a hover card for a cell, a box header and the count of the rest, on hover and on keyboard focus", () => {
+  const group = "src/a.test.ts"
+  render(<>
+    <HintLayer />
+    <TestGrid layout="overview" label="Every test" groupCells={16} groupHref={name => `#group=${name}`} results={[
+      { id: "slow", label: "resolves", outcome: "failed", detail: "1.2 s", group },
+      ...many(1, "errored", group), ...many(2, "skipped", group), ...many(30, "passed", group),
+    ]} />
+  </>)
+  const card = screen.getByRole("tooltip", { hidden: true })
+  const opens = (target: HTMLElement, text: string) => {
+    fireEvent.pointerOver(target, { pointerType: "mouse" })
+    expect(card).toBeVisible()
+    expect(card.textContent).toBe(text)
+    fireEvent.pointerOver(document.body, { pointerType: "mouse" })
+    expect(card).not.toBeVisible()
+    act(() => target.focus())
+    expect(card).toBeVisible()
+    expect(card.textContent).toBe(text)
+    expect(target).toHaveAttribute("aria-describedby", card.id)
+    act(() => target.blur())
+    expect(card).not.toBeVisible()
+  }
+  opens(screen.getByRole("button", { name: /resolves/ }), "src/a.test.ts · resolves · 1.2 s · Failed")
+  opens(screen.getByRole("link", { name: "a.test.ts" }), "src/a.test.ts\nError 1 · Failed 1 · Skipped 2 · Passed 30")
+  // 34 results, 16 drawn: the 18 counted are all passes.
+  opens(screen.getByRole("link", { name: "… 18 more" }), "Passed 18")
 })
