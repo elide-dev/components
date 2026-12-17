@@ -241,7 +241,11 @@
     "outcomeUnreported": "未回報",
     "outcomePending": "尚未執行",
     "outcomeRunning": "執行中",
-    "latest": "最新失敗"
+    "latest": "最新失敗",
+    "casesLabel": "依案例分組的測試",
+    "casesFailing": "{cases} 個案例中有 {failing} 個失敗",
+    "caseSegment": "{group}：{state}，{tests} 個測試",
+    "caseRun": "{cases} 個案例：{state}，{tests} 個測試"
   },
   "analysisFindings": {
     "places": "{count} 處",

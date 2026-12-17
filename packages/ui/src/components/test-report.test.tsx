@@ -2,7 +2,7 @@ import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, it } from "vitest"
 import { appPrefixes, finishedRun, passingRun, runningRun } from "../stories/fixtures/test-run"
-import { TestReport, type TestCase } from "./test-report"
+import { caseSegments, TestReport, type TestCase } from "./test-report"
 
 const base = { title: "Unit tests", project: "elide-compiler", environment: ["bun 1.4.4", "linux x64"], appPrefixes }
 
@@ -114,3 +114,45 @@ it("lands an addressed case on its failure with its group open, and links a tile
   rerender(<TestReport title="" state="finished" tests={tests} layout="tile" href={id => `tests/#case=${id}`} />);
   expect(screen.getByRole("link", { name: "subtracts" })).toHaveAttribute("href", "tests/#case=a2");
 });
+
+const caseRun = (files: Record<string, readonly NonNullable<TestCase["outcome"]>[]>): TestCase[] =>
+  Object.entries(files).flatMap(([file, outcomes]) => outcomes.map((outcome, i) => ({ id: `${file}#${i}`, name: `t${i}`, file, outcome })))
+
+it("draws one segment per case, worst first, as wide as its tests", async () => {
+  const tests = caseRun({
+    "b.test.ts": ["passed", "passed", "passed"], "a.test.ts": ["passed", "failed"],
+    "c.test.ts": ["skipped"], "d.test.ts": ["errored", "passed", "passed", "passed"],
+  })
+  expect(caseSegments(tests).map(s => [s.group, s.state, s.tests])).toEqual([
+    ["d.test.ts", "errored", 4], ["a.test.ts", "failed", 2], ["c.test.ts", "skipped", 1], ["b.test.ts", "passed", 3],
+  ])
+  render(<TestReport title="Tests" state="finished" tests={tests} bar="cases" groupHref={group => `#tests/group=${group}`} />)
+  const bar = screen.getByRole("group", { name: "Tests by case" })
+  expect(bar).toHaveAccessibleDescription("2 of 4 cases have failures; 10 of 10, 1 failed, 1 errored")
+  const links = within(bar).getAllByRole("link")
+  expect(links.map(link => link.getAttribute("href"))).toEqual(["#tests/group=d.test.ts", "#tests/group=a.test.ts", "#tests/group=c.test.ts", "#tests/group=b.test.ts"])
+  expect(links[1]).toHaveAccessibleName("a.test.ts: failed assertion, 2 tests")
+  expect(links.filter(link => link.tabIndex === 0)).toHaveLength(1)
+  links[0]!.focus()
+  await userEvent.keyboard("{ArrowRight}")
+  expect(links[1]).toHaveFocus()
+  await userEvent.keyboard("{End}")
+  expect(links[3]).toHaveFocus()
+  expect(links[3]!.tabIndex).toBe(0)
+})
+
+it("merges neighbouring cases of one colour past 150 cases", () => {
+  const files = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`f${String(i).padStart(3, "0")}.ts`, [i < 3 ? "failed" : "passed"] as NonNullable<TestCase["outcome"]>[]]))
+  const segments = caseSegments(caseRun(files))
+  expect(segments.map(s => [s.state, s.cases])).toEqual([["failed", 3], ["passed", 197]])
+})
+
+it("colours the pass rate by the tests' verdict", () => {
+  const { rerender } = render(<TestReport title="Tests" state="finished" tests={caseRun({ "a.ts": ["passed", "passed"] })} />)
+  const all = screen.getByText("100%").className
+  rerender(<TestReport title="Tests" state="finished" tests={caseRun({ "a.ts": ["passed", "failed"] })} />)
+  const failed = screen.getByText("50.0%").className
+  rerender(<TestReport title="Tests" state="finished" tests={caseRun({ "a.ts": ["passed", "errored", "failed"] })} />)
+  const errored = screen.getByText("33.3%").className
+  expect(new Set([all, failed, errored]).size).toBe(3)
+})

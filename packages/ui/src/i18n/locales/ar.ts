@@ -243,7 +243,11 @@ const messages: Messages = {
     "outcomeUnreported": "لم يُبلغ عنه",
     "outcomePending": "لم يُنفذ بعد",
     "outcomeRunning": "قيد التشغيل",
-    "latest": "آخر إخفاق"
+    "latest": "آخر إخفاق",
+    "casesLabel": "الاختبارات حسب الحالة",
+    "casesFailing": "{failing} من {cases} حالات فيها إخفاقات",
+    "caseSegment": "{group}: {state}، {tests} اختبارات",
+    "caseRun": "{cases} حالات: {state}، {tests} اختبارات"
   },
   "analysisFindings": {
     "places": "المواضع: {count}",

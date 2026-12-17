@@ -243,7 +243,11 @@ const messages: Messages = {
     "outcomeUnreported": "non signalé",
     "outcomePending": "pas encore exécuté",
     "outcomeRunning": "en cours",
-    "latest": "Dernier échec"
+    "latest": "Dernier échec",
+    "casesLabel": "Tests par cas",
+    "casesFailing": "{failing} cas sur {cases} en échec",
+    "caseSegment": "{group} : {state}, {tests} tests",
+    "caseRun": "{cases} cas : {state}, {tests} tests"
   },
   "analysisFindings": {
     "places": "{count} emplacements",

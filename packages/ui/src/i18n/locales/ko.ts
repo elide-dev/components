@@ -243,7 +243,11 @@ const messages: Messages = {
     "outcomeUnreported": "보고되지 않음",
     "outcomePending": "아직 실행되지 않음",
     "outcomeRunning": "실행 중",
-    "latest": "최근 실패"
+    "latest": "최근 실패",
+    "casesLabel": "케이스별 테스트",
+    "casesFailing": "{cases}개 케이스 중 {failing}개에 실패 있음",
+    "caseSegment": "{group}: {state}, 테스트 {tests}개",
+    "caseRun": "케이스 {cases}개: {state}, 테스트 {tests}개"
   },
   "analysisFindings": {
     "places": "{count}곳",

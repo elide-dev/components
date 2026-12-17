@@ -379,6 +379,12 @@ enum TestReportLayout {
   TEST_REPORT_LAYOUT_TILE = 2;
 }
 
+enum TestReportBar {
+  TEST_REPORT_BAR_UNSPECIFIED = 0;
+  TEST_REPORT_BAR_TESTS = 1;
+  TEST_REPORT_BAR_CASES = 2;
+}
+
 enum TestRunState {
   TEST_RUN_STATE_UNSPECIFIED = 0;
   TEST_RUN_STATE_WAITING = 1;
@@ -414,6 +420,8 @@ message TestReportProps {
   HostBinding on_select = 13;
   // The group the host addresses: it opens with every case listed and takes focus.
   NullableString selected_group = 14;
+  // "cases" draws a segment per case, as wide as its tests and coloured by its worst result; "tests", the default, a cell per test.
+  optional TestReportBar bar = 15;
 }
 
 // The original outcome lives on the exact result, independently of retries.

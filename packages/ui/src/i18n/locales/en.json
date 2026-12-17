@@ -241,7 +241,11 @@
     "outcomeUnreported": "unreported",
     "outcomePending": "not run yet",
     "outcomeRunning": "running",
-    "latest": "Latest failure"
+    "latest": "Latest failure",
+    "casesLabel": "Tests by case",
+    "casesFailing": "{failing} of {cases} cases have failures",
+    "caseSegment": "{group}: {state}, {tests} tests",
+    "caseRun": "{cases} cases: {state}, {tests} tests"
   },
   "analysisFindings": {
     "places": "{count} places",

@@ -243,7 +243,11 @@ const messages: Messages = {
     "outcomeUnreported": "нет данных",
     "outcomePending": "ещё не выполнен",
     "outcomeRunning": "выполняется",
-    "latest": "Последний сбой"
+    "latest": "Последний сбой",
+    "casesLabel": "Тесты по наборам",
+    "casesFailing": "Сбои в {failing} из {cases} наборов",
+    "caseSegment": "{group}: {state}, тестов: {tests}",
+    "caseRun": "Наборов: {cases}; {state}, тестов: {tests}"
   },
   "analysisFindings": {
     "places": "мест: {count}",

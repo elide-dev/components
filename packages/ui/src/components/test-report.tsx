@@ -3,7 +3,7 @@ import {
   canReplay, caseState, failureCues, flooredPercent, remainingMs, replayAt, replayDuration, runSummary, testFailures, testFiles,
   type CaseState, type TestCase, type TestFailure, type TestRunState,
 } from "@elide-dev/code-core/test-report";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { testReportClasses as css } from "../lib/styles/test-report";
 import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
@@ -46,6 +46,13 @@ export interface TestReportProps {
   onSelect?: ((id: string) => void) | undefined;
   /** In a tile, links the newest failure to the full report, which the host addresses. */
   href?: ((caseId: string) => string) | undefined;
+  /**
+   * What the bar draws: "tests", the default, gives every test the same width; "cases" draws one segment per
+   * case (test file or class), as wide as its tests and coloured by its worst result, in the overview's order.
+   */
+  bar?: "tests" | "cases";
+  /** Link to a case by its group, for the segments of a "cases" bar. Without it a segment opens its group here. */
+  groupHref?: ((group: string) => string) | undefined;
   className?: string;
 }
 
@@ -172,7 +179,7 @@ function Rate({ state, summary, remaining, steady, duration }: {
   const rate = summary.passRate;
   if (state === "finished" && rate !== null) {
     return (
-      <span className={rate >= 1 ? css.rateAll : css.rate}
+      <span className={rateClass(summary)}
         title={formatMessage(m.rateTitle, { passed: number.format(summary.counts.passed), ran: number.format(summary.ran) })}>
         {rate >= 1 ? whole.format(1) : percent.format(flooredPercent(rate))}
       </span>
@@ -180,6 +187,100 @@ function Rate({ state, summary, remaining, steady, duration }: {
   }
   if (steady && remaining !== null) return <>{formatMessage(m.remaining, { time: duration.clock(Math.max(1000, remaining + 999)) })}</>;
   return null;
+}
+
+/**
+ * The pass rate takes the colour of the tests' part of the verdict: errored, failed, all passed, or neutral when
+ * the run did not finish every test.
+ */
+function rateClass({ counts }: Summary) {
+  if (counts.errored) return css.rateErrored;
+  if (counts.failed) return css.rateFailed;
+  if (counts.running || counts.pending) return css.rate;
+  return css.ratePassed;
+}
+
+/** Cases past which neighbouring segments of the same colour merge. */
+const CASE_SEGMENTS = 150;
+/** Overview order: a case sorts by its worst result, pending with unreported. */
+const caseOrder: Record<CaseState, number> = { errored: 0, failed: 1, skipped: 2, unreported: 3, running: 3, pending: 3, passed: 4 };
+
+interface CaseSegment { group: string; cases: number; tests: number; state: CaseState; failing: number }
+
+/** One segment per case, in the overview's order, coloured by the case's worst result. */
+export function caseSegments(tests: readonly TestCase[], locale?: string): CaseSegment[] {
+  const groups = new Map<string, Record<CaseState, number>>();
+  for (const test of tests) {
+    let counts = groups.get(test.file);
+    if (!counts) groups.set(test.file, counts = { passed: 0, failed: 0, errored: 0, skipped: 0, unreported: 0, running: 0, pending: 0 });
+    counts[caseState(test)]++;
+  }
+  const rows = [...groups].map(([group, counts]) => {
+    const tests = Object.values(counts).reduce((a, b) => a + b, 0);
+    const state: CaseState = counts.errored ? "errored" : counts.failed ? "failed"
+      : counts.running || (counts.pending && counts.pending < tests) ? "running" : counts.pending ? "pending"
+      : counts.passed ? "passed" : counts.unreported ? "unreported" : "skipped";
+    const worst = (Object.keys(caseOrder) as CaseState[]).filter(key => counts[key]).reduce((a, b) => caseOrder[a] <= caseOrder[b] ? a : b);
+    return { group, cases: 1, tests, state, failing: counts.errored || counts.failed ? 1 : 0, order: caseOrder[worst] };
+  }).sort((a, b) => a.order - b.order || a.group.localeCompare(b.group, locale));
+  const segments: CaseSegment[] = rows.map(({ group, cases, tests, state, failing }) => ({ group, cases, tests, state, failing }));
+  if (segments.length <= CASE_SEGMENTS) return segments;
+  const merged: CaseSegment[] = [];
+  for (const segment of segments) {
+    const last = merged.at(-1);
+    if (last && last.state === segment.state) Object.assign(last, { cases: last.cases + segment.cases, tests: last.tests + segment.tests, failing: last.failing + segment.failing });
+    else merged.push({ ...segment });
+  }
+  return merged;
+}
+
+/**
+ * The run by case: a segment per case, as wide as its tests, linking to it. One tab stop; the arrow keys move
+ * between segments. Segment widths are not the pass proportion, so the description gives cases and tests.
+ */
+function CaseBar({ state, summary, shown, groupHref, onGroup }: {
+  state: TestRunState; summary: Summary; shown: readonly TestCase[];
+  groupHref: TestReportProps["groupHref"]; onGroup: (group: string) => void;
+}) {
+  const { testReport: m } = useMessages();
+  const { locale } = useLocale();
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const segments = useMemo(() => state === "waiting" ? [] : caseSegments(shown, locale), [state, shown, locale]);
+  const [active, setActive] = useState(0);
+  const description = useId();
+  const cases = segments.reduce((sum, segment) => sum + segment.cases, 0);
+  const failing = segments.reduce((sum, segment) => sum + segment.failing, 0);
+  const text = [formatMessage(m.casesFailing, { failing: number.format(failing), cases: number.format(cases) }),
+    progressLabel(m, number, summary)].join("; ");
+  const current = Math.min(active, Math.max(0, segments.length - 1));
+  const move = (event: React.KeyboardEvent<HTMLElement>) => {
+    const last = segments.length - 1;
+    const next = { ArrowRight: current + 1, ArrowDown: current + 1, ArrowLeft: current - 1, ArrowUp: current - 1, Home: 0, End: last }[event.key];
+    if (next === undefined || last < 0) return;
+    event.preventDefault();
+    const index = Math.max(0, Math.min(last, next));
+    setActive(index);
+    event.currentTarget.querySelectorAll<HTMLElement>("[data-case-segment]")[index]?.focus();
+  };
+  return (
+    <span role="group" aria-label={m.casesLabel} aria-describedby={description} title={text} data-eld-graphic=""
+      className={css.track} onKeyDown={move}>
+      <span id={description} hidden>{text}</span>
+      {segments.map((segment, index) => {
+        const label = segment.cases > 1
+          ? formatMessage(m.caseRun, { cases: number.format(segment.cases), tests: number.format(segment.tests), state: m[outcomeLabels[segment.state]] })
+          : formatMessage(m.caseSegment, { group: segment.group, tests: number.format(segment.tests), state: m[outcomeLabels[segment.state]] });
+        const common = {
+          "data-case-segment": "", "aria-label": label, title: label, tabIndex: index === current ? 0 : -1,
+          className: cn(css.caseSegment, fills[segment.state]), style: { flexGrow: segment.tests },
+          onFocus: () => setActive(index),
+        };
+        return groupHref
+          ? <a key={segment.group} href={groupHref(segment.group)} {...common} />
+          : <button key={segment.group} type="button" {...common} onClick={() => onGroup(segment.group)} />;
+      })}
+    </span>
+  );
 }
 
 /** One cell per test for small runs, proportional segments for large ones. */
@@ -253,7 +354,7 @@ function useReplay(state: TestRunState, tests: readonly TestCase[], elapsedMs: n
  */
 export function TestReport({
   title, project, state, tests, elapsedMs, startedAt, environment, appPrefixes, sourceMaps, layout = "report", selectedId, selectedGroup,
-  onSelect, href,
+  onSelect, href, bar: barMode = "tests", groupHref,
   className,
 }: TestReportProps) {
   const { testReport: m } = useMessages();
@@ -303,7 +404,9 @@ export function TestReport({
   // Render -------------------------------------------------------------------
   const say = <Say state={shownState} summary={summary} />;
   const rate = <Rate state={shownState} summary={summary} remaining={remaining} steady={steady} duration={duration} />;
-  const bar = <Bar state={shownState} summary={summary} shown={shown} label={progressText} />;
+  const bar = barMode === "cases"
+    ? <CaseBar state={shownState} summary={summary} shown={shown} groupHref={groupHref} onGroup={file => groups.revealGroup(file, true)} />
+    : <Bar state={shownState} summary={summary} shown={shown} label={progressText} />;
   const clockText = elapsed !== undefined ? <span title={m.elapsed}><Measure text={duration.clock(elapsed)} /></span> : null;
   const statusRegion = <div ref={status} role="status" className={css.status} />;
 

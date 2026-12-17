@@ -243,7 +243,11 @@ const messages: Messages = {
     "outcomeUnreported": "未报告",
     "outcomePending": "尚未运行",
     "outcomeRunning": "运行中",
-    "latest": "最新失败"
+    "latest": "最新失败",
+    "casesLabel": "按用例分组的测试",
+    "casesFailing": "{cases} 个用例中有 {failing} 个失败",
+    "caseSegment": "{group}：{state}，{tests} 个测试",
+    "caseRun": "{cases} 个用例：{state}，{tests} 个测试"
   },
   "analysisFindings": {
     "places": "{count} 处",

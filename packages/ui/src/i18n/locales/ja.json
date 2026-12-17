@@ -241,7 +241,11 @@
     "outcomeUnreported": "未報告",
     "outcomePending": "未実行",
     "outcomeRunning": "実行中",
-    "latest": "最新の失敗"
+    "latest": "最新の失敗",
+    "casesLabel": "ケース別のテスト",
+    "casesFailing": "{cases} ケース中 {failing} ケースに失敗あり",
+    "caseSegment": "{group}: {state}、{tests} 件のテスト",
+    "caseRun": "{cases} ケース: {state}、{tests} 件のテスト"
   },
   "analysisFindings": {
     "places": "{count} か所",
