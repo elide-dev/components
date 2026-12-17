@@ -1,7 +1,7 @@
 import { countFormat } from "../i18n/formatters";
 import { testGridClasses as css } from "../lib/styles/test-grid";
 import { packTests } from "@elide-dev/code-core/test-packing";
-import { testGroups, testPage, testViewer, updateTestViewer, type TestIntent } from "@elide-dev/code-core/test-report";
+import { caseRank, testGroups, testPage, testViewer, updateTestViewer, type TestIntent } from "@elide-dev/code-core/test-report";
 import type * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatMessage } from "../i18n/format";
@@ -83,7 +83,7 @@ export function TestGrid({ layout = "list", ...props }: TestGridProps) {
 }
 
 /** How much a result needs attention: what orders cells within a group and groups within the overview. */
-const severity: Record<TestOutcome, number> = { errored: 0, failed: 1, skipped: 2, unreported: 3, passed: 4 };
+const severity: Record<TestOutcome, number> = caseRank;
 /** Cells a group draws before it counts the rest. */
 const GROUP_CELLS = 48;
 /**

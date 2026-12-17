@@ -1,4 +1,4 @@
-import type { CaseState } from "@elide-dev/code-core/test-report";
+import { caseStates, type CaseState } from "@elide-dev/code-core/test-report";
 import type * as React from "react";
 import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
@@ -222,7 +222,7 @@ function Name({ name, line, className = css.where }: { name: string; line?: numb
   return <bdi dir="ltr" className={className}>{name}{suffix && <span className={css.muted}>{suffix}</span>}</bdi>;
 }
 
-const order = ["errored", "failed", "skipped", "unreported", "pending", "running", "passed"] as const satisfies readonly CaseState[];
+const order = caseStates;
 const fills: Record<CaseState, string> = {
   errored: css.fillErrored, failed: css.fillFailed, skipped: css.fillQuiet, unreported: css.fillQuiet,
   pending: css.fillQuiet, running: css.fillQuiet, passed: css.fillPassed,

@@ -1,6 +1,10 @@
 import type { ElideExceptionSummary } from "./stack-trace.js";
 
-export const outcomes = ["passed", "failed", "errored", "skipped", "unreported"] as const;
+/**
+ * Outcomes worst first. Every count line, bar, box, filter and legend reads in this order, left to right (mirrored
+ * under RTL); `caseStates` and `caseRank` extend it to unfinished cases.
+ */
+export const outcomes = ["errored", "failed", "skipped", "unreported", "passed"] as const;
 export type TestOutcome = typeof outcomes[number];
 
 export interface TestResult {
@@ -135,6 +139,12 @@ export interface TestCase {
 }
 
 export type CaseState = TestOutcome | "running" | "pending";
+
+/** `outcomes` with unfinished cases beside unreported ones: a case without a result needs no more attention than that. */
+export const caseStates = ["errored", "failed", "skipped", "unreported", "running", "pending", "passed"] as const satisfies readonly CaseState[];
+
+/** Sort key from `caseStates`: unreported, running and pending share a rank. */
+export const caseRank: Record<CaseState, number> = { errored: 0, failed: 1, skipped: 2, unreported: 3, running: 3, pending: 3, passed: 4 };
 
 export function caseState(test: TestCase): CaseState {
   return test.outcome ?? (test.running ? "running" : "pending");

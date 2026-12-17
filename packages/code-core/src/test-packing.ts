@@ -40,6 +40,7 @@
  * between them: the way back is held too.
  */
 
+/** `outcomes` from `test-report`, with unreported and unfinished results as `other`. */
 export const testPackingOutcomes = ["errored", "failed", "skipped", "other", "passed"] as const;
 export type TestPackingOutcome = typeof testPackingOutcomes[number];
 export type TestPackingCounts = Record<TestPackingOutcome, number>;

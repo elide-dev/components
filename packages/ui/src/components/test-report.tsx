@@ -1,6 +1,6 @@
 import type * as React from "react";
 import {
-  canReplay, caseState, failureCues, flooredPercent, remainingMs, replayAt, replayDuration, runSummary, testFailures, testFiles,
+  canReplay, caseRank, caseState, caseStates, failureCues, flooredPercent, remainingMs, replayAt, replayDuration, runSummary, testFailures, testFiles,
   type CaseState, type TestCase, type TestFailure, type TestRunState,
 } from "@elide-dev/code-core/test-report";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -69,7 +69,7 @@ const outcomeLabels = {
   passed: "outcomePassed", failed: "outcomeFailed", errored: "outcomeErrored", skipped: "outcomeSkipped",
   unreported: "outcomeUnreported", pending: "outcomePending", running: "outcomeRunning",
 } as const satisfies Record<CaseState, string>;
-const order: readonly CaseState[] = ["passed", "failed", "errored", "skipped", "unreported", "running", "pending"];
+const order = caseStates;
 
 function Badge({ state }: { state: CaseState }) {
   const { testReport: m } = useMessages();
@@ -140,8 +140,9 @@ function Problems({ counts, strong }: { counts: { failed: number; errored: numbe
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const Tag = strong ? "b" : "span";
   return join([
-    counts.failed > 0 && <Tag key="f" className={cn(strong && css.strong, css.failedInk)}>{formatMessage(m.failed, { count: number.format(counts.failed) })}</Tag>,
+    // In `outcomes` order, as the bar reads.
     counts.errored > 0 && <Tag key="e" className={cn(strong && css.strong, css.erroredInk)}>{formatMessage(m.errored, { count: number.format(counts.errored) })}</Tag>,
+    counts.failed > 0 && <Tag key="f" className={cn(strong && css.strong, css.failedInk)}>{formatMessage(m.failed, { count: number.format(counts.failed) })}</Tag>,
   ].filter(Boolean));
 }
 
@@ -203,7 +204,7 @@ function rateClass({ counts }: Summary) {
 /** Cases past which neighbouring segments of the same colour merge. */
 const CASE_SEGMENTS = 150;
 /** Overview order: a case sorts by its worst result, pending with unreported. */
-const caseOrder: Record<CaseState, number> = { errored: 0, failed: 1, skipped: 2, unreported: 3, running: 3, pending: 3, passed: 4 };
+const caseOrder = caseRank;
 
 interface CaseSegment { group: string; cases: number; tests: number; state: CaseState; failing: number }
 
@@ -305,8 +306,8 @@ function Bar({ state, summary, shown, label }: { state: TestRunState; summary: S
 function progressLabel(m: ReturnType<typeof useMessages>["testReport"], number: Intl.NumberFormat, summary: Summary) {
   const { counts, total, done } = summary;
   return [formatMessage(m.progress, { done: number.format(done), total: number.format(total) }),
-    counts.failed ? formatMessage(m.failed, { count: number.format(counts.failed) }) : "",
-    counts.errored ? formatMessage(m.errored, { count: number.format(counts.errored) }) : ""].filter(Boolean).join(", ");
+    counts.errored ? formatMessage(m.errored, { count: number.format(counts.errored) }) : "",
+    counts.failed ? formatMessage(m.failed, { count: number.format(counts.failed) }) : ""].filter(Boolean).join(", ");
 }
 
 /** Replays a finished run at its own pace, with focus moving into the player and back. */

@@ -3,6 +3,7 @@ import {
   packTests, testPackingOrder, testPackingOutcomes, type PackedBox, type TestPacking, type TestPackingGroup,
   type TestPackingOptions,
 } from "../src/test-packing.ts"
+import { caseRank, caseStates, outcomes } from "../src/test-report.ts"
 
 // The defaults of packTests: a 15px cell and 2px gap, 7px of padding and border a side, a 20px header, 6px between boxes.
 const P = 17, GAP = 2, X = 14, Y = 34, G = 6
@@ -504,3 +505,8 @@ test("filling reports its numbers", () => {
     } boxes, ${previous.more?.count} collapsed), ${time(() => packTests(groups, { width: 1200, height: 20000 }))}ms at 1200x20000, ${
     time(() => packTests(groups, { width: 1201, height: 801, previous }))}ms held`)
 })
+
+test("packs in the one outcome order, unreported and unfinished results as other", () => {
+  expect([...testPackingOutcomes]).toEqual(outcomes.map(outcome => outcome === "unreported" ? "other" : outcome));
+  expect(caseStates.map(state => caseRank[state])).toEqual([...caseStates.map(state => caseRank[state])].sort((a, b) => a - b));
+});

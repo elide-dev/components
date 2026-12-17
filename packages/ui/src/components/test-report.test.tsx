@@ -17,7 +17,7 @@ it("grows while running without moving rows, and surfaces failures as they happe
   render(<TestReport {...base} state="running" tests={runningRun} elapsedMs={4000} />)
   expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "10")
   expect(screen.getByText("10 of 21")).toBeVisible()
-  expect(screen.getByText("10 of 21").parentElement).toHaveTextContent("10 of 21, 2 failed, 1 errored")
+  expect(screen.getByText("10 of 21").parentElement).toHaveTextContent("10 of 21, 1 errored, 2 failed")
   expect(screen.getByText("about 5 s left")).toBeVisible()
   expect(screen.getByRole("heading", { name: /Failures/ })).toHaveTextContent("Failures3")
   expect(screen.getAllByRole("img", { name: "running" })).toHaveLength(1)
@@ -33,7 +33,7 @@ it("grows while running without moving rows, and surfaces failures as they happe
 it("settles into the final report: failures, a floored pass rate and collapsed passing files", () => {
   render(<TestReport {...base} state="finished" tests={finishedRun} elapsedMs={406} startedAt="2026-12-16T14:02:00Z" />)
   const verdict = screen.getByText("2 failed").parentElement!
-  expect(verdict).toHaveTextContent("2 failed, 1 errored, 2 skipped of 21")
+  expect(verdict).toHaveTextContent("1 errored, 2 failed, 2 skipped of 21")
   // 16 of 19 that ran is 84.21%: floored, never rounded up.
   expect(screen.getByText("84.2%")).toHaveAttribute("title", "16 of 19 run, skipped excluded")
   expect(screen.queryByText("emits ES2022")).toBeNull()
@@ -128,7 +128,7 @@ it("draws one segment per case, worst first, as wide as its tests", async () => 
   ])
   render(<TestReport title="Tests" state="finished" tests={tests} bar="cases" groupHref={group => `#tests/group=${group}`} />)
   const bar = screen.getByRole("group", { name: "Tests by case" })
-  expect(bar).toHaveAccessibleDescription("2 of 4 cases have failures; 10 of 10, 1 failed, 1 errored")
+  expect(bar).toHaveAccessibleDescription("2 of 4 cases have failures; 10 of 10, 1 errored, 1 failed")
   const links = within(bar).getAllByRole("link")
   expect(links.map(link => link.getAttribute("href"))).toEqual(["#tests/group=d.test.ts", "#tests/group=a.test.ts", "#tests/group=c.test.ts", "#tests/group=b.test.ts"])
   expect(links[1]).toHaveAccessibleName("a.test.ts: failed assertion, 2 tests")

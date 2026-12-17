@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { useState } from "react";
+import { outcomes } from "@elide-dev/code-core/test-report";
 import { useMessages } from "../i18n/context";
 import { Monitor, Moon, SlidersHorizontal, Sun } from "../lib/icons";
 import { outcomeGlyphs, tints } from "../lib/outcome";
@@ -41,8 +42,8 @@ export function PreferenceSection({ title, children }: { title: React.ReactNode;
 /** A slice of a report as the page draws it, so a setting shows its effect at once. */
 function Preview() {
   const { preferences: m, testGrid: t } = useMessages();
-  const states = ["passed", "failed", "errored", "skipped"] as const;
-  const bar = [["passed", 30, bars.passed], ["failed", 3, bars.failed], ["errored", 2, bars.errored], ["skipped", 2, bars.skipped]] as const;
+  const states = outcomes.filter(outcome => outcome !== "unreported");
+  const bar = [["errored", 2, bars.errored], ["failed", 3, bars.failed], ["skipped", 2, bars.skipped], ["passed", 30, bars.passed]] as const;
   const cells = ["errored", "failed", "failed", "skipped", "passed", "passed", "passed", "passed", "passed", "passed"] as const;
   return (
     <figure className={css.preview} aria-label={m.preview}>
