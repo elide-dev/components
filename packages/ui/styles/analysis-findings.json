@@ -8,7 +8,7 @@
   "layoutFlexFlexWrap": "flex flex-wrap items-center justify-between gap-x-2 border-b border-border @md:justify-start @md:gap-x-5",
   "action": "inline-flex min-h-10 cursor-pointer items-center gap-1 border-b-2 border-transparent text-detail font-medium text-muted-foreground hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground select-none",
   "fontMono": "font-mono",
-  "layoutGridGridCols2": "grid grid-cols-2 gap-2 @md:grid-cols-[1fr_1fr_1.2fr]",
+  "layoutGridGridCols2": "grid grid-cols-2 gap-2 @md:grid-cols-[minmax(0,14rem)_minmax(0,14rem)_minmax(0,18rem)]",
   "label": "col-span-2 flex items-center gap-2 text-detail text-muted-foreground @md:col-span-1 select-none",
   "select": "flex-1 text-foreground",
   "actionButton": "cursor-pointer justify-self-start text-start text-detail underline wrap-anywhere",
@@ -37,9 +37,9 @@
   "countValue": "m-0 font-value text-[18px] text-foreground tabular-nums [font-feature-settings:var(--eld-value-features)]",
   "countZero": "m-0 font-value text-[18px] text-subtle-foreground tabular-nums [font-feature-settings:var(--eld-value-features)]",
   "summaryList": "m-0 grid list-none gap-0 p-0",
-  "summaryRow": "grid min-w-0 grid-cols-[5.25rem_minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-3 border-t border-border py-1 text-detail",
+  "summaryRow": "grid min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] items-baseline gap-x-3 border-t border-border py-1 text-detail @min-[32rem]:grid-cols-[5.25rem_minmax(0,1fr)_minmax(0,auto)]",
   "summaryMessage": "min-w-0 truncate",
-  "summaryWhere": "min-w-0 max-w-[40cqi] truncate font-mono text-muted-foreground",
+  "summaryWhere": "col-start-2 min-w-0 truncate font-mono text-muted-foreground @min-[32rem]:col-start-auto @min-[32rem]:max-w-[40cqi]",
   "repeatCount": "font-sans",
   "summaryMore": "m-0 text-detail text-subtle-foreground select-none"
 }

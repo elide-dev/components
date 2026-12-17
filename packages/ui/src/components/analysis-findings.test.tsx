@@ -60,3 +60,15 @@ it("distinguishes unavailable, complete and truncated reports even with zero row
   expect(screen.getByText("Partial report · 0 / 45")).toBeVisible();
   expect(screen.queryByText(labels.clean)).toBeNull();
 });
+
+it("gives every place its own message when the repeats quote different values", async () => {
+  const user = userEvent.setup();
+  const row = (id: string, path: string, uses: number) => ({
+    id, severity: "warning" as const, status: "new" as const, tool: "oxlint", rule: "no-explicit-any", path, line: 1,
+    message: `Unexpected any (${uses} uses).`,
+  });
+  render(<AnalysisFindings {...props} findings={[row("a", "a.ts", 3), row("b", "b.ts", 5)]} />);
+  await user.click(screen.getByRole("button", { name: /2 places/ }));
+  expect(screen.getAllByText("Unexpected any (3 uses).")).toHaveLength(2);
+  expect(screen.getByText("Unexpected any (5 uses).")).toBeVisible();
+});

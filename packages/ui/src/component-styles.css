@@ -384,7 +384,7 @@
     grid-column-start: 1;
   }
 
-  .e_pFcZ7j, .e__pvR5S, .e_0sUEEC, .e_O4gGqw, .e_DXXUbs, .e__49pg5, .e_6TrVby, .e_BE2Wn5, .e_9lE-i3 {
+  .e_pFcZ7j, .e__pvR5S, .e_bVsVGI, .e_0sUEEC, .e_O4gGqw, .e_DXXUbs, .e__49pg5, .e_6TrVby, .e_BE2Wn5, .e_9lE-i3 {
     grid-column-start: 2;
   }
 
@@ -1058,10 +1058,6 @@
     max-width: calc(var(--spacing, .25rem) * 12);
   }
 
-  .e_bVsVGI {
-    max-width: 40cqi;
-  }
-
   .e_E6zjyi {
     max-width: 44rem;
   }
@@ -1335,7 +1331,7 @@
   }
 
   .e_o06ncK {
-    grid-template-columns: 5.25rem minmax(0, 1fr) minmax(0, auto);
+    grid-template-columns: 5.25rem minmax(0, 1fr);
   }
 
   .e_jKecrS {
@@ -4623,6 +4619,13 @@
     }
   }
 
+  @container elide-stat-strip (width < 34rem) {
+    .e_D17IbN {
+      margin-inline-start: 0;
+      display: block;
+    }
+  }
+
   @container (width < 32rem) {
     .e_B42dnl {
       grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
@@ -4698,12 +4701,12 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .e_mPVbdt {
-      grid-template-columns: 1fr 1fr 1.2fr;
-    }
-
     .e_uAOFr9 {
       grid-template-columns: 5.25rem 1fr auto;
+    }
+
+    .e_mPVbdt {
+      grid-template-columns: minmax(0, 14rem) minmax(0, 14rem) minmax(0, 18rem);
     }
 
     .e_37_qoP {
@@ -4744,12 +4747,20 @@
       grid-column-start: 2;
     }
 
+    .e_bVsVGI {
+      grid-column-start: auto;
+    }
+
     .e_0NtWTY {
       grid-row-start: 1;
     }
 
     .e_x3MqrR {
       display: grid;
+    }
+
+    .e_bVsVGI {
+      max-width: 40cqi;
     }
 
     .e_qpeiZV {
@@ -4766,6 +4777,10 @@
 
     .e_FAzjtf {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .e_o06ncK {
+      grid-template-columns: 5.25rem minmax(0, 1fr) minmax(0, auto);
     }
 
     .e_JA_gLp {
@@ -5381,6 +5396,11 @@
     white-space: nowrap;
     min-width: 0;
     overflow: hidden;
+  }
+
+  .e_Zbm1ed > div {
+    height: calc(var(--spacing, .25rem) * 40);
+    min-height: 0;
   }
 
   @container (width >= 116px) and (height >= 56px) {

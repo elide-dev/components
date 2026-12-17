@@ -221,6 +221,8 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
   const number = countFormat(locale);
   const { lead, rows } = group;
   const repeated = rows.length > 1;
+  // When the places quote different names or numbers, each says its own; otherwise the heading says it once.
+  const varied = rows.some(row => row.message !== lead.message);
   const status = rows.some(row => row.status === "new") ? "new" : lead.status;
   return (
     <li className={css.row} aria-current={!repeated && lead.id === selected ? "true" : undefined}>
@@ -247,7 +249,7 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
           {rows.map(row => (
             <li key={row.id} className={css.place} aria-current={row.id === selected ? "true" : undefined}>
               <SourcePath path={row.path} suffix={lines(row)} />
-              {row.message !== lead.message && <span className={css.placeMessage}>{row.message}</span>}
+              {varied && <span className={css.placeMessage}>{row.message}</span>}
               <OpenButton row={row} selected={selected} selectedRow={selectedRow} onChoose={onChoose} />
             </li>
           ))}
