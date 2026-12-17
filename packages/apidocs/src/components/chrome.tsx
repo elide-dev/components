@@ -244,7 +244,7 @@ export interface PageMeta {
   kind: "module" | "package" | "type" | "guide" | "index" | "notfound";
   /** The declaration's stable id. */
   id?: string;
-  /** The qualified name as it is written and imported: a nested type's with dots (p.Outer.Inner). */
+  /** The qualified name, nested types joined with dots. */
   name?: string;
   package?: string;
   language?: string;
