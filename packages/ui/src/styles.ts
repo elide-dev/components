@@ -52,6 +52,7 @@ import { failureInspectorClasses } from "./lib/styles/failure-inspector";
 import { fileSourceViewerClasses } from "./lib/styles/file-source-viewer";
 import { filterBarClasses } from "./lib/styles/filter-bar";
 import { hintLayerClasses } from "./lib/styles/hint-layer";
+import { hoverCardClasses } from "./lib/styles/hover-card";
 import { installInstructionsClasses } from "./lib/styles/install-instructions";
 import { linePlotClasses } from "./lib/styles/line-plot";
 import { measureClasses } from "./lib/styles/measure";
@@ -160,6 +161,7 @@ export {
   fileSourceViewerClasses,
   filterBarClasses,
   hintLayerClasses,
+  hoverCardClasses,
   installInstructionsClasses,
   linePlotClasses,
   measureClasses,
@@ -269,6 +271,7 @@ export const componentClasses = {
   fileSourceViewer: fileSourceViewerClasses,
   filterBar: filterBarClasses,
   hintLayer: hintLayerClasses,
+  hoverCard: hoverCardClasses,
   installInstructions: installInstructionsClasses,
   linePlot: linePlotClasses,
   measure: measureClasses,

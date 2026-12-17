@@ -1,0 +1,322 @@
+@layer components {
+  /* The one positioned element of a page's hover cards. Script sets left and top; nothing here takes pointer events,
+     so the card never comes between the pointer and the graphic. */
+  .layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 120ms ease-out;
+  }
+
+  .layer[hidden] {
+    display: none;
+  }
+
+  /* Fades in when it opens. Moving between targets keeps it shown, so that change is instant. */
+  @starting-style {
+    .layer {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .layer {
+      transition: none;
+    }
+  }
+
+  .card {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    inline-size: max-content;
+    min-inline-size: min(15rem, calc(100vw - 1rem));
+    max-inline-size: min(21.25rem, calc(100vw - 1rem));
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--eld-radius-dense);
+    background: var(--popover);
+    box-shadow: var(--elevation-2);
+    color: var(--popover-foreground);
+    font-family: var(--eld-font-sans);
+    font-size: var(--eld-text-data);
+    font-weight: var(--eld-weight-data);
+    line-height: 1.4;
+    text-align: start;
+  }
+
+  .head {
+    display: flex;
+    min-inline-size: 0;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .state {
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .aside {
+    min-inline-size: 0;
+    margin-inline-start: auto;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--eld-text-detail);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .icon {
+    display: inline-grid;
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    place-items: center;
+    user-select: none;
+  }
+
+  .glyph {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+
+  /* A name: an identifier, at most two lines. */
+  .title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-family: var(--eld-font-mono);
+    font-size: var(--eld-text-detail);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .where {
+    display: block;
+    min-inline-size: 0;
+    font-family: var(--eld-font-mono);
+    font-size: var(--eld-text-detail);
+  }
+
+  .message {
+    display: -webkit-box;
+    overflow: hidden;
+    font-family: var(--eld-font-mono);
+    font-size: var(--eld-text-detail);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+
+  .prose {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  /* A group below a hairline: spacing alone does not separate a message from the facts under it. */
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding-block-start: 6px;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 2px 12px;
+    align-items: baseline;
+    margin: 0;
+  }
+
+  .label {
+    color: var(--muted-foreground);
+    font-size: var(--eld-text-detail);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .value {
+    min-inline-size: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .number {
+    font-family: var(--eld-font-value);
+    font-feature-settings: var(--eld-value-features);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .code {
+    font-family: var(--eld-font-mono);
+    font-size: var(--eld-text-detail);
+  }
+
+  .quiet {
+    color: var(--muted-foreground);
+    font-size: var(--eld-text-detail);
+    user-select: none;
+  }
+
+  .sep {
+    color: var(--subtle-foreground);
+    user-select: none;
+  }
+
+  .foot {
+    color: var(--subtle-foreground);
+    font-size: var(--eld-text-detail);
+    user-select: none;
+  }
+
+  /* The card's one large figure, with what it counts beside it. */
+  .lead {
+    display: flex;
+    min-inline-size: 0;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .figure {
+    font-family: var(--eld-font-headline);
+    font-size: 1.125rem;
+    font-variant-numeric: proportional-nums;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .leadRest {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+
+  .caution {
+    color: var(--signal-caution-ink);
+  }
+
+  .error {
+    color: var(--signal-error-ink);
+  }
+
+  .low {
+    color: var(--coverage-low);
+  }
+
+  .partial {
+    color: var(--coverage-partial);
+  }
+
+  .muted {
+    color: var(--muted-foreground);
+  }
+
+  /* Expected over actual, one line each. */
+  .diff {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0 8px;
+    font-family: var(--eld-font-mono);
+    font-size: var(--eld-text-detail);
+  }
+
+  .diffSign {
+    color: var(--subtle-foreground);
+    user-select: none;
+  }
+
+  .diffSignActual {
+    color: var(--signal-caution-ink);
+    user-select: none;
+  }
+
+  .diffValue {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .diffExpected {
+    color: var(--muted-foreground);
+  }
+
+  /* Meters and segmented bars are SVG, sized by attributes: no style attribute is needed to draw a share. */
+  .bar {
+    display: block;
+    inline-size: 100%;
+    block-size: 6px;
+    overflow: visible;
+    user-select: none;
+  }
+
+  .track {
+    fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+  }
+
+  .fillRest {
+    fill: var(--data-rest);
+  }
+
+  .fillPassed {
+    fill: var(--signal-improved);
+  }
+
+  .fillFailed {
+    fill: var(--signal-caution);
+  }
+
+  .fillErrored {
+    fill: var(--signal-error);
+  }
+
+  .fillQuiet {
+    fill: color-mix(in oklab, var(--foreground) 26%, transparent);
+  }
+
+  .tick {
+    fill: var(--foreground);
+  }
+
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tallyItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .srOnly {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

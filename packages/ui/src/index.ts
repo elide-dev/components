@@ -151,6 +151,8 @@ export { CoverageTreemap, type CoverageTreemapProps, type CoverageFile } from ".
 export { StackTrace, type StackTraceProps, type ElideExceptionSummary } from "./components/stack-trace";
 export { SourcePath, type SourcePathProps } from "./components/source-path";
 export { HintLayer } from "./components/hint-layer";
+export * from "./components/hover-card-layer";
+export * from "./components/hover-cards";
 export { NativeDialog, type NativeDialogProps } from "./components/native-dialog";
 export { RunVerdict, type RunVerdictProps, type RunVerdictState } from "./components/run-verdict";
 export { RadioGroup, type RadioGroupProps, type RadioOption } from "./components/radio-group";
