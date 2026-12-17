@@ -52,7 +52,7 @@ export const BuildDiagnostics: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "New 1" }));
-    const result = canvas.getByRole("button", { name: /numeric port/ });
+    const result = canvas.getByRole("button", { name: "bootstrap.ts:6–8" });
     result.focus();
     await userEvent.keyboard("{Enter}");
     await expect(canvasElement.querySelector("#diagnostic-L7")).toBeVisible();

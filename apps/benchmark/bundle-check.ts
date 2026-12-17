@@ -79,10 +79,10 @@ for (const locale of supportedLocales) {
   if (!result.success) throw new AggregateError(result.logs, `Failed to bundle ${locale}`);
   const source = await result.outputs[0].text();
   const bytes = gzipSync(source).byteLength;
-  // 3 KB: catalogs carry the code surfaces' strings (terminal, recordings,
-  // scenes, decorations) and, since the local reports, test, trace and
-  // coverage strings. Cyrillic compresses least (ru ≈ 2.9 KB, en ≈ 2.1 KB).
-  if (bytes > 3000) throw new Error(`${locale} catalog exceeds 3 KB gzip: ${bytes}`);
+  // 4.5 KB: catalogs carry the code surfaces' strings (terminal, recordings,
+  // scenes, decorations) and the local reports' test, trace, coverage and
+  // hover card strings. Cyrillic compresses least (ru ≈ 4.3 KB, en ≈ 3.1 KB).
+  if (bytes > 4500) throw new Error(`${locale} catalog exceeds 4.5 KB gzip: ${bytes}`);
   if (/createContext|react|createElement/.test(source)) throw new Error(`${locale} imports UI runtime code`);
   console.log(`Locale ${locale}: ${bytes} bytes gzip, no runtime dependencies.`);
 }
@@ -103,6 +103,7 @@ try {
     if (source.includes(label) || source.includes(escaped)) throw new Error(`Hebrew consumer also bundles ${other}`);
   }
   const bytes = gzipSync(source).byteLength;
-  if (bytes > 6500) throw new Error(`Localized provider exceeds 6.5 KB gzip: ${bytes}`);
+  // The provider and the Hebrew catalog, which carries the reports' strings (≈ 3.7 KB of it).
+  if (bytes > 7500) throw new Error(`Localized provider exceeds 7.5 KB gzip: ${bytes}`);
   console.log(`Hebrew provider + catalog: ${bytes} bytes gzip; unrelated catalogs excluded.`);
 } finally { await Bun.file(entry).delete(); }
