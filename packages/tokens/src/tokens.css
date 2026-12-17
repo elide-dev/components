@@ -791,14 +791,20 @@
 }
 
 /* No hue (achromatopsia): lightness alone orders the tiers, and good news
-   is the strongest ink on the page. Marks and arrows carry the rest. */
+   is the strongest ink on the page. Marks and arrows carry the rest. The
+   error and caution fills lose their hue too, so no status keeps a colour
+   the reader cannot see. */
 [data-eld-color-vision="achromatopsia"],
 [data-eld-color-vision="achromatopsia"] :where(.dark, [data-theme]) {
   --signal-improved: light-dark(oklch(30% 0 0), oklch(92% 0 0));
   --signal-improved-ink: light-dark(oklch(22% 0 0), oklch(96% 0 0));
   --signal-improved-soft: color-mix(in oklab, var(--signal-improved) 16%, transparent);
   --signal-improved-foreground: light-dark(#ffffff, oklch(18% 0 0));
+  --signal-caution: light-dark(oklch(66% 0 0), oklch(62% 0 0));
+  --signal-caution-soft: color-mix(in oklab, var(--signal-caution) 18%, transparent);
   --signal-caution-ink: light-dark(oklch(40% 0 0), oklch(82% 0 0));
+  --signal-error: light-dark(oklch(48% 0 0), oklch(78% 0 0));
+  --signal-error-soft: color-mix(in oklab, var(--signal-error) 14%, transparent);
   --signal-error-ink: light-dark(oklch(50% 0 0), oklch(70% 0 0));
   --coverage-low: light-dark(oklch(50% 0 0), oklch(68% 0 0));
   --coverage-partial: light-dark(oklch(38% 0 0), oklch(82% 0 0));
