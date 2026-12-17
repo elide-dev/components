@@ -53,6 +53,20 @@ workloads.set("composition", async () => () => (
     </ui.DropdownMenu>
   </ui.I18nProvider>
 ));
+// Public parts that no story renders on its own: ApiMethod draws its parameters as doclet rows, and coverage
+// stories show the summary beside heavier views.
+workloads.set("ParamRow", async () => () => (
+  <ui.ParamRow name="path" type="string" defaultValue={'"."'} description="Where to start reading." />
+));
+workloads.set("CoverageSummary", async () => () => (
+  <ui.I18nProvider locale="en">
+    <ui.CoverageSummary label="Coverage" thresholds={{ low: 0.5, high: 0.9 }} metrics={[
+      { label: "Lines", covered: 192, total: 291 },
+      { label: "Branches", covered: 61, total: 84 },
+      { label: "Functions", covered: 17, total: 38 },
+    ]} />
+  </ui.I18nProvider>
+));
 for (const [name, render] of Object.entries(fixtures)) {
   workloads.set(name, async () => () => render(true));
 }
