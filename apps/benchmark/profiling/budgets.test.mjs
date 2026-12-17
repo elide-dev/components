@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkCatalog, checkSSR, checkInteractions } from "./budgets.mjs";
 import { rounds } from "./gate-metrics.mjs";
+import { scenarios } from "./browser.mjs";
+import interactions from "./interaction-limits.json" with { type: "json" };
 
 const manifest = { components: [{ name: "Foo" }], elements: { "eld-foo": "Props" } };
 const limits = { fixture: { cpuMs: 10, allocatedKiB: 1, heapKiB: 1 } };
@@ -40,4 +42,29 @@ test("catalog fails on missing counters, retained objects, allocation or CPU and
     result.samples.forEach(s => Object.assign(s, bad));
     assert.throws(() => verify(result));
   }
+});
+
+test("interaction CPU over budget passes only when its instructions fit the budget at main's speed", () => {
+  const scenario = (cpuMs, instructions) => Array.from({ length: rounds }, () => ({
+    cpuMs, instructions, heapBytes: 0, heapDelta: 0, intervals: [16],
+  }));
+  const results = Object.fromEntries(Object.keys(interactions).filter(name => name in scenarios).map(name => [name, {
+    samples: scenario(1, 1e6), renderMs: [1], unmounted: Array(rounds + 1).fill({ heapBytes: 0, nodes: 0, listeners: 0, documents: 0 }),
+  }]));
+  for (const name of Object.keys(scenarios)) if (scenarios[name].page === "primitives") {
+    results[name].samples.forEach(s => s.intervals = Array(scenarios[name].frames).fill(16));
+  }
+  checkInteractions(results);
+  const limit = interactions.button.cpuMs;
+  // Twice the budget for the same work main did in half the budget: a busy runner.
+  results.button.samples = results.button.samples.map(s => ({ ...s, cpuMs: limit * 2, instructions: 50e6 }));
+  const main = { button: { samples: scenario(limit / 2, 50e6) } };
+  assert.throws(() => checkInteractions(results), /button cpuMs/);
+  checkInteractions(results, main);
+  // Three times main's work no longer fits the budget at main's speed.
+  results.button.samples.forEach(s => s.instructions = 150e6);
+  assert.throws(() => checkInteractions(results, main), /instructions exceed/);
+  // Without instruction counts, time alone decides.
+  results.button.samples.forEach(s => s.instructions = null);
+  assert.throws(() => checkInteractions(results, main), /button cpuMs/);
 });
