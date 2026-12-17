@@ -121,3 +121,15 @@ describe("source maps", () => {
     expect(remapTrace(trace, {})).toBe(trace);
   });
 });
+
+describe("Kotlin backquoted test names", () => {
+  test("keep a frame whose method name has spaces", () => {
+    const { exceptions: [exception] } = parseStackTrace([
+      "org.opentest4j.AssertionFailedError: expected: <1235> but was: <1234.5>",
+      "\tat org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)",
+      "\tat com.acme.billing.InvoiceTest.rounds to cents(InvoiceTest.kt:93)",
+      "\tat com.acme.billing.Money.rounded(Money.kt:47)",
+    ].join("\n"));
+    expect(exception!.frames.map(frame => frame.fn)).toEqual(["assertEquals", "rounds to cents", "rounded"]);
+  });
+});
