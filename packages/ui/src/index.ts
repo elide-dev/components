@@ -148,6 +148,7 @@ export { quantityParts, type NumberPart } from "./lib/quantity-parts";
 export { SourceInspector, type SourceInspectorProps, type SourceInspection, type SourceMark } from "./components/source-inspector";
 export { CoverageTreemap, type CoverageTreemapProps, type CoverageFile } from "./components/coverage-treemap";
 export { StackTrace, type StackTraceProps, type ElideExceptionSummary } from "./components/stack-trace";
+export { SourcePath, type SourcePathProps } from "./components/source-path";
 export { TestReport, type TestReportProps, type TestCase, type TestFailure, type TestRunState } from "./components/test-report";
 export { MetricReadout, type MetricReadoutProps, type MetricState } from "./components/metric-readout";
 export { InstallInstructions, type InstallInstructionsProps, type InstallRecipe, type InstallStep } from "./components/install-instructions";

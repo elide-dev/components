@@ -212,7 +212,9 @@ const messages: Messages = {
     "rateTitle": "نجح {passed} من {ran} نُفذت، دون المتخطاة",
     "remaining": "يتبقى نحو {time}",
     "failures": "الإخفاقات",
-    "files": "الملفات",
+    "cases": "الحالات",
+    "showMore": "عرض {count} أخرى",
+    "overview": "كل الاختبارات",
     "tests": "{count} اختبارات",
     "running": "قيد التشغيل",
     "replay": "إعادة التشغيل",
@@ -236,6 +238,10 @@ const messages: Messages = {
     "outcomeUnreported": "لم يُبلغ عنه",
     "outcomePending": "لم يُنفذ بعد",
     "outcomeRunning": "قيد التشغيل"
+  },
+  "analysisFindings": {
+    "places": "المواضع: {count}",
+    "more": "{count} أخرى"
   },
   "sourceInspector": {
     "unavailable": "المصدر غير متاح"

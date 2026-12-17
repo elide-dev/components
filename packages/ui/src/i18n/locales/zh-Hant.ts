@@ -212,7 +212,9 @@ const messages: Messages = {
     "rateTitle": "已執行 {ran} 個，通過 {passed} 個（不含略過）",
     "remaining": "約剩 {time}",
     "failures": "失敗",
-    "files": "檔案",
+    "cases": "用例",
+    "showMore": "再顯示 {count} 項",
+    "overview": "全部測試",
     "tests": "{count} 個測試",
     "running": "執行中",
     "replay": "重播",
@@ -236,6 +238,10 @@ const messages: Messages = {
     "outcomeUnreported": "未回報",
     "outcomePending": "尚未執行",
     "outcomeRunning": "執行中"
+  },
+  "analysisFindings": {
+    "places": "{count} 處",
+    "more": "另外 {count} 項"
   },
   "sourceInspector": {
     "unavailable": "原始碼無法使用"

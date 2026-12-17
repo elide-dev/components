@@ -57,3 +57,21 @@ it("bounds both views and filters the entire input, including off-page failures"
   expect(screen.queryByRole("toolbar")).toBeNull();
   expect(screen.getByRole("button", { name: "All 0" })).toBeVisible();
 });
+
+it("boxes every result by group in the overview and moves along the run with the arrow keys", async () => {
+  const user = userEvent.setup()
+  const onSelect = vi.fn()
+  const results = [
+    { id: "a1", label: "one", outcome: "passed", group: "src/a.test.ts" },
+    { id: "a2", label: "two", outcome: "failed", group: "src/a.test.ts" },
+    { id: "b1", label: "three", outcome: "skipped", group: "src/b.test.ts" },
+  ] as const
+  render(<TestGrid layout="overview" label="Every test" results={results} onSelect={onSelect} />)
+  expect(screen.getAllByRole("group").map(node => node.getAttribute("aria-label"))).toEqual(["src/a.test.ts", "src/b.test.ts"])
+  expect(screen.queryByRole("list")).toBeNull()
+  const first = screen.getByRole("button", { name: /one/ })
+  first.focus()
+  await user.keyboard("{ArrowRight}{Enter}")
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith("a2")
+  expect(screen.getByRole("button", { name: /two/ })).toHaveAttribute("aria-pressed", "true")
+})

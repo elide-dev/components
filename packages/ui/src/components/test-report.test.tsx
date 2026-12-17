@@ -2,14 +2,14 @@ import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, it } from "vitest"
 import { appPrefixes, finishedRun, passingRun, runningRun } from "../stories/fixtures/test-run"
-import { TestReport } from "./test-report"
+import { TestReport, type TestCase } from "./test-report"
 
 const base = { title: "Unit tests", project: "elide-compiler", environment: ["bun 1.4.4", "linux x64"], appPrefixes }
 
 it("starts empty and waits for tests", () => {
   render(<TestReport {...base} state="waiting" tests={[]} elapsedMs={300} />)
   expect(screen.getByText("Waiting for tests")).toBeVisible()
-  expect(screen.queryByRole("heading", { name: /Files/ })).toBeNull()
+  expect(screen.queryByRole("heading", { name: /Cases/ })).toBeNull()
   expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0")
 })
 
@@ -23,8 +23,8 @@ it("grows while running without moving rows, and surfaces failures as they happe
   expect(screen.getAllByRole("img", { name: "running" })).toHaveLength(1)
   expect(screen.getAllByRole("img", { name: "not run yet" })).toHaveLength(10)
   // Every file is listed from the start, in collection order.
-  const files = screen.getByRole("heading", { name: /Files/ }).parentElement!
-  expect(within(files).getAllByText(/\.test\.ts$/, { selector: "bdi" }).map(node => node.textContent)).toEqual([
+  const files = screen.getByRole("heading", { name: /Cases/ }).parentElement!
+  expect(within(files).getAllByRole("button", { expanded: true }).map(node => node.querySelector("bdi")!.textContent)).toEqual([
     "src/parser/grammar.test.ts", "src/resolve/imports.test.ts", "src/worker/pool.test.ts", "src/emit/js.test.ts", "src/cli/flags.test.ts",
   ])
   expect(screen.queryByRole("button", { name: /Replay/ })).toBeNull()
@@ -74,4 +74,24 @@ it("draws a tile with only the verdict, the bar and the newest failure", () => {
   expect(screen.queryByText("recovers from a missing brace")).toBeNull()
   expect(screen.queryByRole("heading")).toHaveTextContent("Unit tests")
   expect(screen.queryByRole("button", { name: /Replay/ })).toBeNull()
+})
+
+it("boxes a large run in an overview grid and opens a failing group to its failures first", async () => {
+  const user = userEvent.setup()
+  const tests: TestCase[] = Array.from({ length: 70 }, (_, index) => ({
+    id: `t${index}`, name: `case ${index}`, file: index < 35 ? "src/a.test.ts" : "src/b.test.ts",
+    outcome: index === 40 ? "failed" : "passed", durationMs: 1,
+  }))
+  render(<TestReport title="Tests" state="finished" tests={tests} />)
+  expect(within(screen.getByRole("toolbar", { name: "Every test" })).getAllByRole("button")).toHaveLength(70)
+  const [a, b] = screen.getAllByRole("button", { expanded: false })
+  await user.click(b!)
+  const group = within(b!.parentElement!)
+  expect(group.getAllByText(/^case \d+$/).map(node => node.textContent)).toEqual(["case 40"])
+  await user.click(group.getByRole("button", { name: "Show 34 more" }))
+  expect(group.getAllByText(/^case \d+$/)).toHaveLength(35)
+  expect(group.getAllByText(/^case \d+$/)[0]).toHaveTextContent("case 40")
+  await user.click(screen.getByRole("button", { name: /case 3 · Passed/ }))
+  expect(a).toHaveAttribute("aria-expanded", "true")
+  expect(screen.getByText("case 3").closest("[aria-current]")).toHaveAttribute("aria-current", "true")
 })

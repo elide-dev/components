@@ -38,8 +38,6 @@ export const testReportClasses = {
   "locationFile": "e_-RiLdx",
   "body": "e_9lE-i3",
   "message": "e_Xiqig7",
-  "files": "e_KwnUjs",
-  "row": "e_WkRrr3",
   "path": "e_g2H_qn",
   "folder": "e_0Pv3yJ",
   "result": "e_G2zYp1",
@@ -65,7 +63,19 @@ export const testReportClasses = {
   "tileVerdict": "e_Ijgcky",
   "tileSay": "e_nhuwuG",
   "tileFailure": "e_jKecrS",
-  "tileName": "e_zFX85M"
+  "tileName": "e_zFX85M",
+  "groups": "e_p_awoB",
+  "group": "e_Uf5VDD",
+  "groupErrored": "e_FzNymh",
+  "groupFailed": "e_Vq4f8-",
+  "groupPassed": "e_l1Y9IN",
+  "groupRunning": "e_wuUi6p",
+  "groupQuiet": "e_Pd0EYi",
+  "groupHead": "e_QtFzzX",
+  "chevron": "e_tVRNcS",
+  "cases": "e_bxVphg",
+  "caseRow": "e_dROj3A",
+  "more": "e_2SG0hu"
 } as const;
 
 export type TestReportStyle = keyof typeof testReportClasses;

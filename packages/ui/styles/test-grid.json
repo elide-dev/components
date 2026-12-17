@@ -20,5 +20,8 @@
   "cell": "cursor-pointer hover:outline-1 hover:outline-offset-1 hover:outline-border-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring aria-pressed:outline-2 aria-pressed:outline-offset-1 aria-pressed:outline-action",
   "groupRow": "border-t border-border px-2 pt-2 pb-1 text-start first:border-t-0",
   "group": "font-mono text-detail wrap-anywhere text-foreground",
-  "qualifier": "text-subtle-foreground"
+  "qualifier": "text-subtle-foreground",
+  "overview": "flex min-w-0 flex-wrap items-start gap-1 select-none",
+  "box": "flex max-w-[calc(14*13px+6px)] flex-wrap gap-px rounded-dense border border-border p-0.5",
+  "dot": "inline-grid size-3 flex-none cursor-pointer place-items-center rounded-[2px] text-[8px] leading-none font-semibold hover:outline-1 hover:outline-offset-1 hover:outline-border-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring aria-pressed:outline-2 aria-pressed:outline-offset-1 aria-pressed:outline-action"
 }

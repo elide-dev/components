@@ -1,5 +1,5 @@
 {
-  "root": "flex h-[46px] items-center gap-1 border-b border-border bg-background px-[22px]",
+  "root": "flex h-[46px] items-center gap-1 border-b border-border bg-background px-[22px] select-none",
   "link": "relative px-3 py-3.5 text-[13.5px] transition-colors duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none",
   "activeLink": "font-semibold text-[var(--primary-emphasis)]",
   "indicator": "absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-[var(--primary)]",

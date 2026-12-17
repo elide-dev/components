@@ -9,6 +9,7 @@ import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { cn, keyed } from "../lib/utils";
 import { CopyButton } from "./copy-button";
+import { SourcePath } from "./source-path";
 
 export type { ElideExceptionSummary };
 
@@ -231,7 +232,7 @@ function Frames({ exception, id, polyglot, open, toggle }: {
 function FrameName({ frame }: { frame: StackFrame }) {
   const owner = frame.owner ? splitQualified(frame.owner) : null;
   return (
-    <span className={css.fn}>
+    <span className={css.fn} title={[frame.owner && `${frame.owner}${frame.separator ?? "."}`, frame.fn ?? "<anonymous>"].filter(Boolean).join("")}>
       {frame.async && <span className={css.modifier}>{keywords.async} </span>}
       {frame.construct && <span className={css.modifier}>{keywords.new} </span>}
       {frame.scope && <span className={css.modifier}>{frame.scope} </span>}
@@ -245,15 +246,12 @@ function FrameName({ frame }: { frame: StackFrame }) {
 function FrameLocation({ frame }: { frame: StackFrame }) {
   const { stackTrace: m } = useMessages();
   if (!frame.file) return <span className={css.at} />;
-  // A path's folder is shaded, never spaced: the file name is one unbroken run with it.
-  const cut = Math.max(frame.file.lastIndexOf("/"), frame.file.lastIndexOf("\\")) + 1;
-  const folder = frame.file.slice(0, cut), file = frame.file.slice(cut);
   const position = [frame.line, frame.column].filter(value => value !== undefined).join(":") + (frame.endColumn !== undefined ? `-${frame.endColumn}` : "");
   return (
     <span className={css.at} title={frame.generated
       ? `${frame.file}\n${formatMessage(m.generated, { location: [frame.generated.file, frame.generated.line, frame.generated.column].filter(part => part !== undefined).join(":") })}`
       : frame.file}>
-      {folder}<span className={css.file}>{file}</span>
+      <SourcePath path={frame.file} />
       {position && <>:<span className={css.number}>{position}</span></>}
     </span>
   );

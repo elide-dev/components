@@ -213,7 +213,9 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "rateTitle": "{passed} of {ran} run, skipped excluded",
     "remaining": "about {time} left",
     "failures": "Failures",
-    "files": "Files",
+    "cases": "Cases",
+    "showMore": "Show {count} more",
+    "overview": "Every test",
     "tests": "{count} tests",
     "running": "running",
     "replay": "Replay",
@@ -237,6 +239,10 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "outcomeUnreported": "unreported",
     "outcomePending": "not run yet",
     "outcomeRunning": "running"
+  },
+  "analysisFindings": {
+    "places": "{count} places",
+    "more": "{count} more"
   },
   "sourceInspector": {
     "unavailable": "Source unavailable"

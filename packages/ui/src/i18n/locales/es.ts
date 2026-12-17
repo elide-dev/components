@@ -212,7 +212,9 @@ const messages: Messages = {
     "rateTitle": "{passed} de {ran} ejecutadas, sin contar omitidas",
     "remaining": "faltan unos {time}",
     "failures": "Fallos",
-    "files": "Archivos",
+    "cases": "Casos",
+    "showMore": "Mostrar {count} más",
+    "overview": "Todas las pruebas",
     "tests": "{count} pruebas",
     "running": "en curso",
     "replay": "Repetir",
@@ -236,6 +238,10 @@ const messages: Messages = {
     "outcomeUnreported": "sin informar",
     "outcomePending": "aún no ejecutada",
     "outcomeRunning": "en curso"
+  },
+  "analysisFindings": {
+    "places": "{count} lugares",
+    "more": "{count} más"
   },
   "sourceInspector": {
     "unavailable": "Código no disponible"

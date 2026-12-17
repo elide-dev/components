@@ -212,7 +212,9 @@ const messages: Messages = {
     "rateTitle": "{passed} sur {ran} exécutés, ignorés exclus",
     "remaining": "encore environ {time}",
     "failures": "Échecs",
-    "files": "Fichiers",
+    "cases": "Cas",
+    "showMore": "Afficher {count} de plus",
+    "overview": "Tous les tests",
     "tests": "{count} tests",
     "running": "en cours",
     "replay": "Rejouer",
@@ -236,6 +238,10 @@ const messages: Messages = {
     "outcomeUnreported": "non signalé",
     "outcomePending": "pas encore exécuté",
     "outcomeRunning": "en cours"
+  },
+  "analysisFindings": {
+    "places": "{count} emplacements",
+    "more": "{count} de plus"
   },
   "sourceInspector": {
     "unavailable": "Source indisponible"

@@ -10,6 +10,7 @@ import { formatMessage } from "../i18n/format";
 import { cn } from "../lib/utils";
 import { OutcomeMark } from "./test-outcome";
 import type { CoverageThresholds } from "./coverage-meter";
+import { SourcePath } from "./source-path";
 
 export interface CoverageFile {
   /** Unique, repository-relative path with forward slashes. */
@@ -283,13 +284,11 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
             </li>
           )}
           {measuredRows.map(row => {
-            const slash = row.path.lastIndexOf("/");
             const name = nameOf(row.path);
-            const folderLength = Math.max(0, slash + 1 - prefix.length);
             const fraction = row.covered / row.total;
             return (
               <li key={row.path} className={cn(css.row, css.mark)} style={coverage(fraction, stops)}>
-                <bdi className={css.path}><span className={css.folder}>{name.slice(0, folderLength)}</span>{name.slice(folderLength)}</bdi>
+                <SourcePath path={name} className={css.path} />
                 {/* The track draws missed lines on a scale shared by every row, which a native meter cannot. */}
                 {/* oxlint-disable-next-line react-doctor/prefer-tag-over-role */}
                 <span className={css.track} role="meter" aria-label={row.path} aria-valuemin={0} aria-valuemax={row.total} aria-valuenow={row.covered}

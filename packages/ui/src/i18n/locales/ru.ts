@@ -212,7 +212,9 @@ const messages: Messages = {
     "rateTitle": "Пройдено {passed} из {ran} выполненных, без пропущенных",
     "remaining": "осталось около {time}",
     "failures": "Сбои",
-    "files": "Файлы",
+    "cases": "Наборы",
+    "showMore": "Показать ещё: {count}",
+    "overview": "Все тесты",
     "tests": "Тестов: {count}",
     "running": "выполняется",
     "replay": "Повтор",
@@ -236,6 +238,10 @@ const messages: Messages = {
     "outcomeUnreported": "нет данных",
     "outcomePending": "ещё не выполнен",
     "outcomeRunning": "выполняется"
+  },
+  "analysisFindings": {
+    "places": "мест: {count}",
+    "more": "ещё: {count}"
   },
   "sourceInspector": {
     "unavailable": "Исходный код недоступен"

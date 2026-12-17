@@ -10,42 +10,45 @@ it("maps equivalent SARIF and build evidence to the same range and related locat
   expect(sarifFindings).toEqual([diagnostics[0]]);
 });
 
-it("reconciles the file and rule summary to the list and selects by stable ID after sorting", async () => {
+it("rolls repeats of one rule into a row that opens to its places, and selects by stable ID", async () => {
   const user = userEvent.setup();
   const onSelect = vi.fn();
   render(<AnalysisFindings {...props} onSelect={onSelect} />);
-  const table = within(screen.getByRole("table"));
-  const list = within(screen.getByRole("list"));
-  const count = table.getAllByRole("button").reduce((sum, cell) => sum + Number(cell.textContent), 0);
-  expect(count).toEqual(list.getAllByRole("listitem").length);
-  const pool = table.getByRole("button", { name: /pool.ts · ESLint no-var/ });
-  await user.click(pool);
-  expect(list.getAllByRole("listitem")).toHaveLength(2);
-  await user.click(pool);
-  await user.selectOptions(screen.getByRole("combobox", { name: "Sort by" }), "file");
-  const last = list.getAllByRole("button").at(-1)!;
-  expect(last).toHaveTextContent("pool.ts:3");
-  await user.click(last);
+  expect(screen.queryByRole("table")).toBeNull();
+  const list = within(screen.getByRole("list", { name: labels.results }));
+  expect(list.getAllByRole("listitem")).toHaveLength(3);
+  const repeat = list.getByRole("button", { name: /3 places/ });
+  expect(repeat).toHaveAttribute("aria-expanded", "false");
+  await user.click(repeat);
+  expect(repeat).toHaveAttribute("aria-expanded", "true");
+  await user.click(list.getByRole("button", { name: "pool.ts:3" }));
   expect(onSelect).toHaveBeenCalledExactlyOnceWith("idle");
 });
 
 it("retains a selected finding through independent filters and restores keyboard focus on reveal", async () => {
   const user = userEvent.setup();
   render(<AnalysisFindings {...props} />);
-  const result = () => screen.getByRole("button", { name: /numeric port/ });
+  const result = () => screen.getByRole("button", { name: "bootstrap.ts:6–8" });
   await user.click(result());
   await user.click(screen.getByRole("button", { name: "Existing 3" }));
   await user.selectOptions(screen.getByRole("combobox", { name: "All tools" }), "ESLint");
-  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  expect(screen.getByRole("button", { name: /2 places/ })).toBeVisible();
   await user.selectOptions(screen.getByRole("combobox", { name: "All severities" }), "error");
   expect(screen.getByText("No matching findings")).toBeVisible();
-  expect(screen.queryByRole("table")).toBeNull();
   const reveal = screen.getByRole("button", { name: /Reveal selection/ });
   reveal.focus();
   await user.keyboard("{Enter}");
   expect(result()).toHaveFocus();
   expect(result()).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getAllByRole("listitem")).toHaveLength(5);
+  expect(within(screen.getByRole("list", { name: labels.results })).getAllByRole("listitem")).toHaveLength(3);
+});
+
+it("summarizes open findings by severity with repeats rolled up", () => {
+  render(<AnalysisFindings {...props} layout="summary" />);
+  const counts = screen.getAllByRole("definition").map(node => node.textContent);
+  expect(counts).toEqual(["2", "2", "0"]);
+  expect(screen.getByText("2 places")).toBeVisible();
+  expect(screen.queryByRole("combobox")).toBeNull();
 });
 
 it("distinguishes unavailable, complete and truncated reports even with zero rows", () => {

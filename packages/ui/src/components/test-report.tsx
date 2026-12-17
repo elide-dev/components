@@ -3,15 +3,17 @@ import {
   canReplay, caseState, failureCues, flooredPercent, remainingMs, replayAt, replayDuration, runSummary, testFailures, testFiles,
   type CaseState, type TestCase, type TestFailure, type TestRunState,
 } from "@elide-dev/code-core/test-report";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { testReportClasses as css } from "../lib/styles/test-report";
 import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { useLocale } from "../i18n/locale-context";
 import { cn } from "../lib/utils";
+import { SourcePath } from "./source-path";
 import { StackTrace } from "./stack-trace";
 import { Measure } from "./measure";
 import { OutcomeMark, ValueDiff } from "./test-outcome";
+import { TestGrid, type TestResult } from "./test-grid";
 import { usePlayback } from "./use-playback";
 
 export type { TestCase, TestFailure, TestRunState };
@@ -38,7 +40,7 @@ export interface TestReportProps {
   className?: string;
 }
 
-/** Above this many tests the bar draws proportional segments instead of one cell per test, and only busy files expand. */
+/** Above this many tests the bar draws proportional segments instead of one cell per test, and an overview grid shows each. */
 const CELLS = 60;
 const SPEEDS = [0.5, 1, 2, 4, 10];
 const ANNOUNCE_EVERY = 10_000;
@@ -58,11 +60,6 @@ function Badge({ state }: { state: CaseState }) {
   return <OutcomeMark state={state} label={m[outcomeLabels[state]]} />;
 }
 
-/** A path with its folder shaded: one unbroken run of text, never spaced apart. */
-function Path({ path, className }: { path: string; className?: string }) {
-  const cut = path.lastIndexOf("/") + 1;
-  return <bdi dir="ltr" className={className}><span className={css.folder}>{path.slice(0, cut)}</span>{path.slice(cut)}</bdi>;
-}
 
 function useDuration() {
   const { locale } = useLocale();
@@ -282,6 +279,7 @@ export function TestReport({ title, project, state, tests, elapsedMs, startedAt,
   const steady = useSteadyEstimate(remaining, running);
   const progressText = progressLabel(m, number, summary);
 
+  const groups = useGroups();
   const root = useRef<HTMLDivElement>(null);
   const status = useAnnouncement({ state, replaying, done: summary.done, firstFailure: failures[0]?.name, progressText, root });
 
@@ -317,10 +315,15 @@ export function TestReport({ title, project, state, tests, elapsedMs, startedAt,
         </div>
       </div>
 
+      {shownState !== "waiting" && summary.total > CELLS && (
+        <TestGrid layout="overview" label={m.overview} results={shown.map(gridResult)}
+          selectedId={groups.focus ?? null} onSelect={id => groups.reveal(shown.find(test => test.id === id))} />
+      )}
+
       <FailureList failures={failures} appPrefixes={appPrefixes} sourceMaps={sourceMaps} />
 
       {shownState !== "waiting" && (
-        <FileList shown={shown} finished={finished} busy={running} total={summary.total} duration={duration} />
+        <CaseList shown={shown} finished={finished} busy={running} total={summary.total} duration={duration} groups={groups} />
       )}
 
       {replaying && (
@@ -420,30 +423,99 @@ function TileFailure({ test }: { test: TestCase | undefined }) {
   );
 }
 
-/** Files with their result and time; busy files and files with failures list their tests. */
-function FileList({ shown, finished, busy, total, duration }: {
-  shown: readonly TestCase[]; finished: boolean; busy: boolean; total: number; duration: Duration;
+/** A result for the overview grid: one cell per test, boxed by its group. */
+function gridResult(test: TestCase): TestResult {
+  const state = caseState(test);
+  return {
+    id: test.id, label: [...test.suite ?? [], test.name].join(" › "), group: test.file,
+    outcome: state === "running" || state === "pending" ? "unreported" : state,
+  };
+}
+
+/** Which case groups are open, which show every case, and the case the reader jumped to. */
+function useGroups() {
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [full, setFull] = useState<ReadonlySet<string>>(new Set());
+  const [focus, setFocus] = useState<string>();
+  const add = (set: ReadonlySet<string>, key: string) => new Set(set).add(key);
+  return {
+    open, full, focus,
+    toggle(file: string) {
+      setOpen(set => { const next = new Set(set); if (!next.delete(file)) next.add(file); return next; });
+    },
+    showAll(file: string) { setFull(set => add(set, file)); },
+    /** Opens a case's group with every case listed, and brings the case into view. */
+    reveal(test: TestCase | undefined) {
+      if (!test) return;
+      setOpen(set => add(set, test.file));
+      setFull(set => add(set, test.file));
+      setFocus(test.id);
+    },
+  };
+}
+type Groups = ReturnType<typeof useGroups>;
+
+const groupBorders: Record<CaseState, string> = {
+  errored: css.groupErrored, failed: css.groupFailed, passed: css.groupPassed, skipped: css.groupQuiet,
+  unreported: css.groupQuiet, running: css.groupRunning, pending: css.groupQuiet,
+};
+
+/** A group's status, as its border draws it: the worst finished outcome, or running while any case runs. */
+function groupState(counts: Record<CaseState, number>): CaseState {
+  if (counts.errored) return "errored";
+  if (counts.failed) return "failed";
+  if (counts.running) return "running";
+  if (counts.passed) return "passed";
+  return counts.pending ? "pending" : "skipped";
+}
+
+/**
+ * Case groups (files, or classes on the JVM) with their result and time. A group opens on demand; a failing group
+ * opens to its failed cases first, and groups with running cases open while the run lasts.
+ */
+function CaseList({ shown, finished, busy, total, duration, groups }: {
+  shown: readonly TestCase[]; finished: boolean; busy: boolean; total: number; duration: Duration; groups: Groups;
 }) {
   const { testReport: m } = useMessages();
   const { locale } = useLocale();
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const files = testFiles(shown);
+  const focused = useRef<HTMLDivElement>(null);
+  useEffect(() => { focused.current?.scrollIntoView?.({ block: "nearest" }); }, [groups.focus]);
   return (
     <section className={css.section} aria-busy={busy}>
-      <h3 className={css.heading}>{m.files}<span className={css.count}>{number.format(files.length)}</span></h3>
-      <div className={css.files}>
+      <h3 className={css.heading}>{m.cases}<span className={css.count}>{number.format(files.length)}</span></h3>
+      <div className={css.groups}>
         {files.map(file => {
-          const expanded = file.counts.failed > 0 || file.counts.errored > 0
-            || (!finished && (total <= CELLS || file.counts.running > 0));
+          const state = groupState(file.counts);
+          const expanded = groups.open.has(file.file) || (!finished && (total <= CELLS || file.counts.running > 0));
+          const problems = file.tests.filter(test => test.outcome === "failed" || test.outcome === "errored");
+          const all = groups.full.has(file.file) || !finished || !problems.length;
+          // Problems lead; the rest follow in run order once asked for.
+          const listed = !finished || !problems.length ? file.tests
+            : all ? [...problems, ...file.tests.filter(test => !problems.includes(test))] : problems;
           return (
-            <Fragment key={file.file}>
-              <div className={css.row}>
-                <Path path={file.file} className={css.path} />
+            <div key={file.file} className={cn(css.group, groupBorders[state])}>
+              <button type="button" className={css.groupHead} aria-expanded={expanded} onClick={() => groups.toggle(file.file)}>
+                <span aria-hidden className={css.chevron}>{expanded ? "▾" : "▸"}</span>
+                <SourcePath path={file.file} className={css.path} />
                 <span className={css.result}><FileResult file={file} /></span>
                 <span className={css.time}>{file.done === file.total ? <Measure text={duration.exact(file.durationMs)} /> : ""}</span>
-              </div>
-              {expanded && file.tests.map(test => <TestRow key={test.id} test={test} duration={duration} />)}
-            </Fragment>
+              </button>
+              {expanded && (
+                <div className={css.cases}>
+                  {listed.map(test => (
+                    <TestRow key={test.id} test={test} duration={duration}
+                      {...(test.id === groups.focus ? { rowRef: focused } : {})} />
+                  ))}
+                  {!all && (
+                    <button type="button" className={css.more} onClick={() => groups.showAll(file.file)}>
+                      {formatMessage(m.showMore, { count: number.format(file.tests.length - problems.length) })}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           );
         })}
       </div>
@@ -461,13 +533,12 @@ function FileResult({ file }: { file: ReturnType<typeof testFiles>[number] }) {
   return <span className={css.subtle}>{m.running}</span>;
 }
 
-function TestRow({ test, duration }: { test: TestCase; duration: Duration }) {
+function TestRow({ test, duration, rowRef }: { test: TestCase; duration: Duration; rowRef?: React.Ref<HTMLDivElement> }) {
   const key = caseState(test);
   const timed = test.outcome && test.outcome !== "skipped" && test.durationMs !== undefined;
   return (
-    <div className={css.row}>
+    <div ref={rowRef} className={css.caseRow} aria-current={rowRef ? "true" : undefined}>
       <span className={key === "pending" ? css.testPending : css.test}><Badge state={key} /><span className={css.testName}>{test.name}</span></span>
-      <span />
       <span className={css.testTime}>{timed ? <Measure text={duration.exact(test.durationMs ?? 0)} /> : ""}</span>
     </div>
   );
@@ -540,8 +611,8 @@ function Failure({ test, appPrefixes, sourceMaps }: {
       <span className={css.name}>
         {test.suite?.length ? <span className={css.crumb}>{test.suite.join(" › ")} › </span> : null}{test.name}
       </span>
-      <span className={css.location}>
-        <Path path={where} />{line !== undefined && `:${line}`}
+      <span className={css.location} title={line !== undefined ? `${where}:${line}` : where}>
+        <SourcePath path={where} suffix={line !== undefined && `:${line}`} />
       </span>
       <div className={css.body}>
         {failure && <FailureBody failure={failure} detail={detail} appPrefixes={appPrefixes} sourceMaps={sourceMaps} />}

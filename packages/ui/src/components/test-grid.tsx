@@ -7,8 +7,9 @@ import { useLocale } from "../i18n/locale-context";
 import { splitQualified } from "@elide-dev/code-core/stack-trace";
 import { cn } from "../lib/utils";
 import { Measure } from "./measure";
-import { outcomeCell, outcomeGlyphs } from "../lib/outcome";
+import { outcomeCell, outcomeGlyphs, tints } from "../lib/outcome";
 import { OutcomeMark } from "./test-outcome";
+import { SourcePath } from "./source-path";
 
 export type TestOutcome = "passed" | "failed" | "errored" | "skipped" | "unreported";
 
@@ -31,6 +32,8 @@ export interface TestGridProps {
   /** Start on a specific outcome when the report contains it. */
   initialFilter?: TestOutcome;
   onSelect?: (id: string) => void;
+  /** "overview" packs every result into one small box per group, for a whole run at a glance; "list" pages them. */
+  layout?: "list" | "overview";
   className?: string;
 }
 
@@ -50,14 +53,70 @@ export function OutcomeBadge({ outcome }: { outcome: TestOutcome }) {
 
 /** A group label is usually a folder or suite path: its qualifier is shaded, never spaced. */
 function GroupLabel({ group }: { group: string }) {
+  if (/[/\\]/.test(group)) return <SourcePath path={group} className={css.group} />;
   const [qualifier, name] = splitQualified(group);
   return <bdi dir="ltr" className={css.group}><span className={css.qualifier}>{qualifier}</span>{name}</bdi>;
 }
 
 const control = css.control;
 
+export function TestGrid({ layout = "list", ...props }: TestGridProps) {
+  return layout === "overview" ? <TestGridOverview {...props} /> : <TestGridList {...props} />;
+}
+
+/** Every result as a small cell, boxed with its neighbours in the same group. Arrow keys move along the run. */
+function TestGridOverview({ results, label, selectedId, onSelect, className }: Omit<TestGridProps, "layout">) {
+  const { testGrid: m } = useMessages();
+  const [localId, setLocalId] = useState<string | null>(null);
+  const [cursor, setCursor] = useState<string>();
+  const selected = selectedId === undefined ? localId : selectedId;
+  const boxes = useMemo(() => {
+    const out: { group: string; rows: TestResult[] }[] = [];
+    for (const row of results) {
+      const group = row.group ?? "";
+      const last = out.at(-1);
+      if (last && last.group === group) last.rows.push(row);
+      else out.push({ group, rows: [row] });
+    }
+    return out;
+  }, [results]);
+  const active = results.find(row => row.id === cursor) ?? results.find(row => row.id === selected) ?? results[0];
+  const name = (row: TestResult) => [row.group, row.label, row.detail, m[row.outcome]].filter(Boolean).join(" · ");
+  return (
+    <div role="toolbar" aria-label={label} className={cn(css.overview, className)}
+      onKeyDown={event => {
+        const from = results.findIndex(row => row.id === (event.target as HTMLElement).dataset["id"]);
+        if (from < 0) return;
+        const step = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
+        const to = event.key === "ArrowRight" ? from + step : event.key === "ArrowLeft" ? from - step
+          : event.key === "Home" ? 0 : event.key === "End" ? results.length - 1 : undefined;
+        if (to === undefined || !results[to]) return;
+        event.preventDefault();
+        setCursor(results[to].id);
+        event.currentTarget.querySelector<HTMLElement>(`[data-id="${CSS.escape(results[to].id)}"]`)?.focus();
+      }}>
+      {boxes.map(({ group, rows }) => (
+        <div key={rows[0]!.id} role="group" aria-label={group || undefined} title={group || undefined} className={css.box}>
+          {rows.map(row => (
+            <button type="button" key={row.id} data-id={row.id} aria-label={name(row)} title={name(row)}
+              aria-pressed={row.id === selected} tabIndex={row.id === active?.id ? 0 : -1}
+              className={cn(css.dot, tints[row.outcome])}
+              onClick={() => {
+                if (selectedId === undefined) setLocalId(row.id);
+                setCursor(row.id);
+                onSelect?.(row.id);
+              }}>
+              <span aria-hidden>{outcomeGlyphs[row.outcome]}</span>
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** One ordered page drives both the packed overview and the exact list. */
-export function TestGrid({ results, label, selectedId, initialFilter, onSelect, className }: TestGridProps) {
+function TestGridList({ results, label, selectedId, initialFilter, onSelect, className }: Omit<TestGridProps, "layout">) {
   const { testGrid: m, pageFooterNav } = useMessages();
   const { locale } = useLocale();
   const number = countFormat(locale);

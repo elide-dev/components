@@ -212,7 +212,9 @@ const messages: Messages = {
     "rateTitle": "{passed} מתוך {ran} שרצו, ללא שדולגו",
     "remaining": "נותרו כ־{time}",
     "failures": "כשלים",
-    "files": "קבצים",
+    "cases": "מקרים",
+    "showMore": "הצגת {count} נוספים",
+    "overview": "כל הבדיקות",
     "tests": "{count} בדיקות",
     "running": "רץ",
     "replay": "הפעלה חוזרת",
@@ -236,6 +238,10 @@ const messages: Messages = {
     "outcomeUnreported": "לא דווח",
     "outcomePending": "עוד לא רץ",
     "outcomeRunning": "רץ"
+  },
+  "analysisFindings": {
+    "places": "{count} מקומות",
+    "more": "{count} נוספים"
   },
   "sourceInspector": {
     "unavailable": "המקור אינו זמין"

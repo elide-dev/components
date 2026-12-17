@@ -21,7 +21,10 @@ export const testGridClasses = {
   "cell": "e_xAjcmv",
   "groupRow": "e_WGtFzX",
   "group": "e_AaX7LA",
-  "qualifier": "e_A7QsZ5"
+  "qualifier": "e_A7QsZ5",
+  "overview": "e_eE60kO",
+  "box": "e_fYAkC7",
+  "dot": "e_r7FCMF"
 } as const;
 
 export type TestGridStyle = keyof typeof testGridClasses;

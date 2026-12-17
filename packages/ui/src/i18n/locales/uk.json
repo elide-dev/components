@@ -210,7 +210,9 @@
     "rateTitle": "Пройдено {passed} з {ran} виконаних, без пропущених",
     "remaining": "залишилось близько {time}",
     "failures": "Збої",
-    "files": "Файли",
+    "cases": "Набори",
+    "showMore": "Показати ще: {count}",
+    "overview": "Усі тести",
     "tests": "Тестів: {count}",
     "running": "виконується",
     "replay": "Повтор",
@@ -234,6 +236,10 @@
     "outcomeUnreported": "немає даних",
     "outcomePending": "ще не виконано",
     "outcomeRunning": "виконується"
+  },
+  "analysisFindings": {
+    "places": "місць: {count}",
+    "more": "ще: {count}"
   },
   "sourceInspector": {
     "unavailable": "Код недоступний"

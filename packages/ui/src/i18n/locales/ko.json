@@ -210,7 +210,9 @@
     "rateTitle": "실행 {ran}개 중 {passed}개 통과(건너뜀 제외)",
     "remaining": "약 {time} 남음",
     "failures": "실패",
-    "files": "파일",
+    "cases": "케이스",
+    "showMore": "{count}개 더 보기",
+    "overview": "모든 테스트",
     "tests": "테스트 {count}개",
     "running": "실행 중",
     "replay": "다시 보기",
@@ -234,6 +236,10 @@
     "outcomeUnreported": "보고되지 않음",
     "outcomePending": "아직 실행되지 않음",
     "outcomeRunning": "실행 중"
+  },
+  "analysisFindings": {
+    "places": "{count}곳",
+    "more": "{count}개 더"
   },
   "sourceInspector": {
     "unavailable": "소스 사용 불가"

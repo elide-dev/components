@@ -79,6 +79,7 @@ import { sessionReplayClasses } from "./lib/styles/session-replay";
 import { sheetClasses } from "./lib/styles/sheet";
 import { sidebarClasses } from "./lib/styles/sidebar";
 import { sourceInspectorClasses } from "./lib/styles/source-inspector";
+import { sourcePathClasses } from "./lib/styles/source-path";
 import { sparklineClasses } from "./lib/styles/sparkline";
 import { stackTraceClasses } from "./lib/styles/stack-trace";
 import { statStripClasses } from "./lib/styles/stat-strip";
@@ -180,6 +181,7 @@ export {
   sheetClasses,
   sidebarClasses,
   sourceInspectorClasses,
+  sourcePathClasses,
   sparklineClasses,
   stackTraceClasses,
   statStripClasses,
@@ -282,6 +284,7 @@ export const componentClasses = {
   sheet: sheetClasses,
   sidebar: sidebarClasses,
   sourceInspector: sourceInspectorClasses,
+  sourcePath: sourcePathClasses,
   sparkline: sparklineClasses,
   stackTrace: stackTraceClasses,
   statStrip: statStripClasses,

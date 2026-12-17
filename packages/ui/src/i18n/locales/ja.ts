@@ -212,7 +212,9 @@ const messages: Messages = {
     "rateTitle": "実行 {ran} 件中 {passed} 件成功（スキップを除く）",
     "remaining": "残り約 {time}",
     "failures": "失敗",
-    "files": "ファイル",
+    "cases": "ケース",
+    "showMore": "さらに {count} 件を表示",
+    "overview": "すべてのテスト",
     "tests": "テスト {count} 件",
     "running": "実行中",
     "replay": "リプレイ",
@@ -236,6 +238,10 @@ const messages: Messages = {
     "outcomeUnreported": "未報告",
     "outcomePending": "未実行",
     "outcomeRunning": "実行中"
+  },
+  "analysisFindings": {
+    "places": "{count} か所",
+    "more": "他 {count} 件"
   },
   "sourceInspector": {
     "unavailable": "ソースを表示できません"
