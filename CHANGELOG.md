@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.9.0](https://github.com/elide-dev/components/compare/v0.8.0...v0.9.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **website:** Elide logos, element registration, SSR and their wire contracts move to the private @elide-dev/website package. AppNav now renders only caller-supplied branding.
+
+### Features
+
+* **tokens,ui:** refresh color, add dashboard font stacks and a selection policy ([0acb373](https://github.com/elide-dev/components/commit/0acb373ea61e314e569e3d445265b9a54e356afb))
+* **ui,tokens,code-core:** local reports, stack traces, terminal truecolor and a consistency sweep ([0f588af](https://github.com/elide-dev/components/commit/0f588af44218d14f3cfed24948349f13c192b455))
+* **ui:** draw icons from a bundled icon font ([ccc7e3f](https://github.com/elide-dev/components/commit/ccc7e3ffdf901af0b41825f6d26a2095270fbae5))
+* **website:** add a private Website package and move Elide branding out of public bundles ([#188](https://github.com/elide-dev/components/issues/188)) ([4befd5a](https://github.com/elide-dev/components/commit/4befd5a9f3d0557014f6cacbb783163e7be17154))
+
+
+### Bug Fixes
+
+* **apidocs:** metric-matched fallbacks for Inter and Instrument Sans ([a825df2](https://github.com/elide-dev/components/commit/a825df2f1e289496c74116798ab9bf51c0e34173))
+* **apidocs:** use logical dimensions for catalog search ([#193](https://github.com/elide-dev/components/issues/193)) ([9d3e63b](https://github.com/elide-dev/components/commit/9d3e63b3d491ca6b2109ac0ec894b6ca4edf0541))
+* **ui:** compute coverage colour blends in the treemap instead of CSS ([78a03df](https://github.com/elide-dev/components/commit/78a03df99cb17d4f14076b09baef32da480df08e))
+* **ui:** flatten coverage colours to single color-mix for Safari ([67eab08](https://github.com/elide-dev/components/commit/67eab085b596ca2893b2e39ed48236aba2edfeeb))
+
+
+### Performance Improvements
+
+* **benchmark:** budget the command palette for the scroll-quiet mark ([b09a7f1](https://github.com/elide-dev/components/commit/b09a7f1ca410ba76bd4a3f9582e5ad87fb941416))
+* **tokens:** keep scroll-quiet from restyling every row while scrolling ([b741ef0](https://github.com/elide-dev/components/commit/b741ef0d3953f0eab15e61f952c967decf6f66dd))
+* **ui,benchmark:** draw smoothed chart lines without D3, measure the new components ([f1ca10e](https://github.com/elide-dev/components/commit/f1ca10ede860a34673e9c8dba88228fd5a08c7a0))
+* **ui,benchmark:** fix the transition gate and trim API diff allocations ([3b3f07c](https://github.com/elide-dev/components/commit/3b3f07ce5efa12ba8dc0eac2d784e0529a02f134))
+
 ## [0.8.0](https://github.com/elide-dev/components/compare/v0.7.0...v0.8.0) (2026-12-15)
 
 
