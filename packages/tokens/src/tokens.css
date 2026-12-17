@@ -904,6 +904,10 @@
   --primary-emphasis: color-mix(in oklab, var(--primary) 65%, var(--foreground));
   --primary-soft: color-mix(in oklab, var(--primary) 12%, transparent);
   --ring: var(--primary-emphasis);
+  /* Links, pressed controls and other calls to act follow the accent too, in every environment. */
+  --signal-action: var(--primary-emphasis);
+  --signal-action-foreground: var(--primary-foreground);
+  --signal-action-soft: var(--primary-soft);
   --eld-gradient-brand: linear-gradient(var(--primary), var(--primary));
   --eld-gradient-hover: linear-gradient(var(--primary-hover), var(--primary-hover));
   --button-primary-background: var(--eld-gradient-brand);
