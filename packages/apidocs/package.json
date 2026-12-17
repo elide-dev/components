@@ -33,7 +33,7 @@
   ],
   "scripts": {
     "audit": "bun scripts/audit.ts",
-    "build": "bun scripts/gen-types.ts --check && bun scripts/gen-artwork.ts --check && vite build --config vite.render.config.ts && vite build --config vite.client.config.ts && bun scripts/assets.ts",
+    "build": "bun scripts/gen-types.ts --check && bun scripts/gen-artwork.ts --check && bun scripts/gen-social.ts --check && vite build --config vite.render.config.ts && vite build --config vite.client.config.ts && bun scripts/assets.ts",
     "dev": "bun scripts/dev.ts",
     "sample": "bun scripts/sample.ts",
     "generate": "bun scripts/gen-types.ts && bun scripts/gen-artwork.ts",

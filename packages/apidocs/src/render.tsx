@@ -13,9 +13,9 @@ import { renderToString } from "preact-render-to-string";
 import { DeprecatedPage, IndexAllPage, PackagesIndexPage, TypesIndexPage } from "./indexes";
 import { Ctx, type Outputs, outputsOf, type PageContext } from "./context";
 import { bootScript, kindGlyph, NAV_SCRIPT, NavTree, navScript } from "./components/chrome";
-import { CARD_FONT, type CardDetail, cardMarkup, cardPath, hasCard, type Tone } from "./social";
+import { CARD_FONT, type CardDetail, type CardLanguage, type CardMetric, type CardStats, cardMarkup, cardPath, hasCard, type Tone } from "./social";
 import { contractRows, deprecatedIndexMarkdown, frontmatter, guideMarkdown, guideTwin, indexAllMarkdown, indexAllParts, indexMarkdown, indexTwin, moduleTwin, NOT_FOUND, notFoundMarkdown, packageMarkdown, packagesIndexMarkdown, packageTwin, type TwinMeta, typeMarkdown, typesIndexMarkdown, typeTwin } from "./markdown";
-import type { Model } from "./model";
+import type { Model, Type } from "./model";
 import { GuidePage } from "./narrative";
 import { IndexPage, NotFoundPage, PackagePage, TypePage } from "./pages";
 import { buildSite, linkIndex, exampleMember, fragment, tokenText, DEPRECATED_PAGE, INDEX, INDEX_ALL_PAGE, indexPages, isThrowable, overviewGuide, PACKAGES_PAGE, packagePage, type Site, TYPES_PAGE, typePage } from "./site";
@@ -96,7 +96,9 @@ export function render(modelInput: Model | string, themeInput?: Theme | string, 
 
   html(INDEX, site.language, <IndexPage />);
   section(INDEX, moduleTwin(site), dest => indexMarkdown(site, symbols, dest, theme),
-    { glyph: theme.favicon ? { svg: theme.favicon, tone: "accent" } : { letter: "{}", tone: "accent" } });
+    { glyph: theme.favicon ? { svg: theme.favicon, tone: "accent" } : { letter: "{}", tone: "accent" },
+      stats: cardStats([["package", site.packages.length], ["type", site.packages.flatMap(p => p.types ?? []).length], ["member", membersIn(site.packages.flatMap(p => p.types ?? []))]],
+        site.packages.flatMap(p => p.types ?? [])) });
   pages.push({ page: INDEX, title: `${model.module.name} overview`, summary: overviewSummary(site), symbol: "module" });
   // Guides come right after the overview in llms-full.txt: agents should read them before the reference. The
   // overview guide is the index page, already written.
@@ -118,14 +120,17 @@ export function render(modelInput: Model | string, themeInput?: Theme | string, 
     html(page, site.language, <PackagePage pkg={pkg} />);
     section(page, packageTwin(pkg), dest => packageMarkdown(site, pkg, symbols, dest, theme),
       // The overview's count: top-level types, as the package lists them.
-      { trail: ((n: number) => (n === 1 ? "1 type" : `${n} types`))((pkg.types ?? []).filter(t => !t.enclosing).length), glyph: { letter: "{}", tone: "keyword" } });
+      { trail: site.model.module.name, glyph: { letter: "{}", tone: "keyword" },
+        stats: cardStats([["type", (pkg.types ?? []).filter(t => !t.enclosing).length], ["member", membersIn(pkg.types ?? [])]], pkg.types ?? [],
+          [pkg.since ? { value: pkg.since, prefix: "since" } : undefined, pkg.deprecated ? { value: "deprecated", tone: "warn" } : undefined]) });
     pages.push({ page, title: `Package ${pkg.name}`, summary: summaryText(pkg.doc), symbol: "package" });
     for (const type of pkg.types ?? []) {
       const tpage = typePage(pkg, type);
       html(tpage, type.language, <TypePage type={type} />);
       const glyph = kindGlyph(type);
       section(tpage, typeTwin(type), dest => typeMarkdown(site, type, symbols, dest, theme),
-        { trail: pkg.name || undefined, glyph: { letter: glyph.letter, tone: glyph.tone as Tone }, code: type.signature });
+        { trail: pkg.name || undefined, glyph: { letter: glyph.letter, tone: glyph.tone as Tone }, code: type.signature,
+          stats: typeStats(type) });
       pages.push({ page: tpage, title: `${type.name} (${typeKindWord(type)} in ${pkg.name})`, summary: [summaryText(type.doc), contractRows(type).join(" ").slice(0, 600)].filter(Boolean).join(" "), symbol: typeSymbolKey(type.kind, isThrowable(type)) });
     }
   }
@@ -355,4 +360,34 @@ function escapeXml(s: string): string {
 
 function oneLine(text: string): string {
   return text.replace(/\s+/g, " ").trim();
+}
+
+const plural = (n: number, word: string) => (n === 1 ? word : `${word}s`);
+
+/** The members a list of types declares, nested types' included. */
+function membersIn(types: Type[]): number {
+  return types.reduce((sum, t) => sum + (t.members?.length ?? 0), 0);
+}
+
+/** A card's numbers: nonzero counts, extra metrics, and the languages weighted by their types. */
+function cardStats(counts: [string, number][], types: Type[], extra: (CardMetric | undefined)[] = []): CardStats {
+  const byLanguage = new Map<string, number>();
+  for (const t of types) byLanguage.set(t.language, (byLanguage.get(t.language) ?? 0) + 1);
+  const languages: CardLanguage[] = [...byLanguage].sort((a, b) => b[1] - a[1]).map(([name, weight]) => ({ name: name.charAt(0).toUpperCase() + name.slice(1), weight }));
+  return {
+    metrics: [...counts.filter(([, n]) => n > 0).map(([word, n]) => ({ value: n, label: plural(n, word) })), ...extra.filter(m => m !== undefined)],
+    languages,
+  };
+}
+
+/** A type's card numbers: its members by kind, since and deprecation; its language as the whole bar. */
+function typeStats(type: Type): CardStats {
+  const kinds = new Map<string, number>();
+  const word: Record<string, string> = { constructor: "constructor", method: "method", function: "function", field: "field", property: "property", enumConstant: "constant", annotationElement: "element" };
+  for (const m of type.members ?? []) kinds.set(word[m.kind] ?? m.kind, (kinds.get(word[m.kind] ?? m.kind) ?? 0) + 1);
+  const counts = [...kinds].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([w, n]) => ({ value: n, label: w === "property" && n !== 1 ? "properties" : plural(n, w) }));
+  return {
+    metrics: [...counts, ...(type.deprecated ? [{ value: "deprecated", tone: "warn" as const }] : type.since ? [{ value: type.since, prefix: "since" }] : [])],
+    languages: [{ name: type.language.charAt(0).toUpperCase() + type.language.slice(1), weight: 1 }],
+  };
 }
