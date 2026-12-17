@@ -39,11 +39,7 @@ export const testGridClasses = {
   "cells": "e_3kLxu0",
   "more": "e_PnzJsZ",
   "disclosure": "e_7DHIEW",
-  "chevron": "e_di57i8",
-  "passing": "e_TpFMYf",
-  "passedList": "e_jO0bKz",
-  "passedRow": "e_cYnJtz",
-  "passedCount": "e_PO95f8"
+  "groupText": "e_QUrMcF"
 } as const;
 
 export type TestGridStyle = keyof typeof testGridClasses;

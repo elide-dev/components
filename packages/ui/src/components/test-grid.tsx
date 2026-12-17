@@ -2,7 +2,7 @@ import { countFormat } from "../i18n/formatters";
 import { testGridClasses as css } from "../lib/styles/test-grid";
 import { testGroups, testPage, testViewer, updateTestViewer, type TestIntent } from "@elide-dev/code-core/test-report";
 import type * as React from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { formatMessage } from "../i18n/format";
 import { useMessages } from "../i18n/context";
 import { useLocale } from "../i18n/locale-context";
@@ -74,29 +74,44 @@ export function TestGrid({ layout = "list", ...props }: TestGridProps) {
 
 /** How much a result needs attention: what orders cells within a group and groups within the overview. */
 const severity: Record<TestOutcome, number> = { errored: 0, failed: 1, unreported: 2, skipped: 3, passed: 4 };
-/** Cells a group shows before it counts the rest. */
-const GROUP_CELLS = 40;
-/** Groups needing attention shown before "Show all groups". */
-const GROUPS = 8;
+/** Rows of cells a group draws before it counts the rest. */
+const GROUP_ROWS = 3;
+/** Cells across one group at most, and each cell's pitch: 15px and a 2px gap. */
+const GROUP_COLUMNS = 16;
+const PITCH = 17;
+/** Groups drawn before the rest are counted. */
+const GROUPS = 12;
 
 interface OverviewGroup {
   group: string;
-  rows: TestResult[];
-  /** Results needing attention, worst first. */
-  shown: TestResult[];
+  /** Problems first, worst first, then passes and results not reached yet, in run order. */
+  cells: TestResult[];
+  problems: number;
   worst: TestOutcome;
-  passed: number;
-  pending: number;
 }
 
 const boxTones: Record<TestOutcome, string> = {
   errored: css.boxErrored, failed: css.boxFailed, unreported: css.boxQuiet, skipped: css.boxQuiet, passed: css.boxPassed,
 };
 
+/** Width of an element as it changes, or null before it is measured. */
+function useWidth(ref: React.RefObject<HTMLElement | null>) {
+  const [width, setWidth] = useState<number | null>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry!.contentRect.width) || null));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
+}
+
 /**
- * One box per group holding only the results that need attention, failures first; passes are a quiet count. Each
- * box takes the tone of its worst result, groups needing attention lead, and groups that all passed fold into one
- * row. Arrow keys move along the cells shown.
+ * Every result as a cell, packed in one box per group with problems first. A box takes the tone of its worst result,
+ * with that result's glyph and count in its header; boxes needing attention lead. Each box draws a few rows of cells,
+ * as many across as the width allows, and counts the rest as a link to the whole group; problems give way only to
+ * other problems. Arrow keys move along the cells drawn.
  */
 function TestGridOverview({ results, label, selectedId, onSelect, onGroup, groupHref, className }: Omit<TestGridProps, "layout">) {
   const { testGrid: m } = useMessages();
@@ -105,108 +120,91 @@ function TestGridOverview({ results, label, selectedId, onSelect, onGroup, group
   const [localId, setLocalId] = useState<string | null>(null);
   const [cursor, setCursor] = useState<string>();
   const [allGroups, setAllGroups] = useState(false);
-  const [passedOpen, setPassedOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const width = useWidth(root);
   const selected = selectedId === undefined ? localId : selectedId;
-  const { attention, passing } = useMemo(() => {
-    const byGroup = new Map<string, OverviewGroup>();
+  // A box is at most GROUP_COLUMNS cells across and never wider than the overview.
+  const columns = Math.max(4, Math.min(GROUP_COLUMNS, Math.floor(((width ?? GROUP_COLUMNS * PITCH) - 16) / PITCH)));
+  const budget = columns * GROUP_ROWS;
+  const groups = useMemo(() => {
+    const byGroup = new Map<string, OverviewGroup & { rest: TestResult[] }>();
     for (const row of results) {
       const group = row.group ?? "";
-      const entry = byGroup.get(group) ?? { group, rows: [], shown: [], worst: "passed", passed: 0, pending: 0 };
-      entry.rows.push(row);
-      if (row.pending) entry.pending++;
-      else if (row.outcome === "passed") entry.passed++;
+      const entry = byGroup.get(group) ?? { group, cells: [], rest: [], problems: 0, worst: "passed" };
+      if (row.pending || row.outcome === "passed") entry.rest.push(row);
       else {
-        entry.shown.push(row);
+        entry.cells.push(row);
+        entry.problems++;
         if (severity[row.outcome] < severity[entry.worst]) entry.worst = row.outcome;
       }
       byGroup.set(group, entry);
     }
-    const groups = [...byGroup.values()];
-    for (const entry of groups) entry.shown.sort((a, b) => severity[a.outcome] - severity[b.outcome]);
-    const byName = (a: OverviewGroup, b: OverviewGroup) => a.group.localeCompare(b.group, locale);
-    return {
-      attention: groups.filter(entry => entry.shown.length).sort((a, b) => severity[a.worst] - severity[b.worst] || byName(a, b)),
-      passing: groups.filter(entry => !entry.shown.length).sort(byName),
-    };
+    return [...byGroup.values()]
+      .map(({ rest, ...entry }) => ({ ...entry, cells: [...entry.cells.sort((a, b) => severity[a.outcome] - severity[b.outcome]), ...rest] }))
+      .sort((a, b) => severity[a.worst] - severity[b.worst] || a.group.localeCompare(b.group, locale));
   }, [results, locale]);
-  const visibleGroups = allGroups ? attention : attention.slice(0, GROUPS);
-  const cells = visibleGroups.flatMap(entry => entry.shown.slice(0, GROUP_CELLS));
+  const visible = allGroups ? groups : groups.slice(0, GROUPS);
+  const cells = visible.flatMap(entry => entry.cells.slice(0, budget));
   const active = cells.find(row => row.id === cursor) ?? cells.find(row => row.id === selected) ?? cells[0];
   const name = (row: TestResult) => [row.group, row.label, row.detail, m[row.outcome]].filter(Boolean).join(" · ");
   const groupLink = (entry: OverviewGroup, children: React.ReactNode, title?: string) => groupHref
     ? <a href={groupHref(entry.group)} className={css.groupLink} title={title}>{children}</a>
     : onGroup
       ? <button type="button" className={css.groupLink} title={title} onClick={() => onGroup(entry.group)}>{children}</button>
-      : <span title={title}>{children}</span>;
-  const quiet = (entry: OverviewGroup) => (
-    <div key={entry.group} role="group" aria-label={entry.group || undefined} className={css.passedRow}>
-      {groupLink(entry, <GroupName group={entry.group} />, entry.group)}
-      <span className={css.passedCount}>{formatMessage(m.passedCount, { count: number.format(entry.passed) })}</span>
-    </div>
-  );
+      : <span className={css.groupText} title={title}>{children}</span>;
   if (!results.length) return null;
   return (
-    <div className={cn(css.overview, className)}>
-      {cells.length > 0 && (
-        <div role="toolbar" aria-label={label} className={css.boxes}
-          onKeyDown={event => {
-            const from = cells.findIndex(row => row.id === (event.target as HTMLElement).dataset["id"]);
-            if (from < 0) return;
-            const step = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
-            const to = event.key === "ArrowRight" ? from + step : event.key === "ArrowLeft" ? from - step
-              : event.key === "Home" ? 0 : event.key === "End" ? cells.length - 1 : undefined;
-            if (to === undefined || !cells[to]) return;
-            event.preventDefault();
-            setCursor(cells[to].id);
-            event.currentTarget.querySelector<HTMLElement>(`[data-id="${CSS.escape(cells[to].id)}"]`)?.focus();
-          }}>
-          {visibleGroups.map(entry => {
-            const hidden = entry.shown.length - Math.min(entry.shown.length, GROUP_CELLS);
-            const rest = entry.passed + entry.pending + hidden;
-            return (
-              <div key={entry.group} role="group" aria-label={entry.group || undefined} data-group={entry.group}
-                className={cn(css.box, boxTones[entry.worst])}>
-                <div className={css.boxHead}>
-                  <span aria-hidden className={cn(css.boxMark, inks[entry.worst])}>{outcomeGlyphs[entry.worst]}</span>
-                  {groupLink(entry, <GroupName group={entry.group} />, entry.group)}
-                  <span className={cn(css.boxCount, inks[entry.worst])}>{number.format(entry.shown.length)}</span>
-                </div>
-                <div data-eld-graphic="" className={css.cells}>
-                  {entry.shown.slice(0, GROUP_CELLS).map(row => (
-                    <button type="button" key={row.id} data-id={row.id} aria-label={name(row)} title={name(row)}
-                      aria-pressed={row.id === selected} tabIndex={row.id === active?.id ? 0 : -1}
-                      className={cn(css.dot, tints[row.outcome])}
-                      onClick={() => {
-                        if (selectedId === undefined) setLocalId(row.id);
-                        setCursor(row.id);
-                        onSelect?.(row.id);
-                      }}>
-                      <span aria-hidden>{outcomeGlyphs[row.outcome]}</span>
-                    </button>
-                  ))}
-                  {rest > 0 && groupLink(entry, <span className={css.more}>{hidden
-                    ? formatMessage(m.moreProblems, { count: number.format(hidden), passed: number.format(entry.passed) })
-                    : formatMessage(m.more, { count: number.format(rest) })}</span>)}
-                </div>
+    <div ref={root} className={cn(css.overview, className)}>
+      <div role="toolbar" aria-label={label} className={css.boxes}
+        onKeyDown={event => {
+          const from = cells.findIndex(row => row.id === (event.target as HTMLElement).dataset["id"]);
+          if (from < 0) return;
+          const step = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
+          const to = event.key === "ArrowRight" ? from + step : event.key === "ArrowLeft" ? from - step
+            : event.key === "Home" ? 0 : event.key === "End" ? cells.length - 1 : undefined;
+          if (to === undefined || !cells[to]) return;
+          event.preventDefault();
+          setCursor(cells[to].id);
+          event.currentTarget.querySelector<HTMLElement>(`[data-id="${CSS.escape(cells[to].id)}"]`)?.focus();
+        }}>
+        {visible.map(entry => {
+          const drawn = entry.cells.slice(0, budget);
+          const hidden = entry.cells.length - drawn.length;
+          const hiddenProblems = Math.max(0, entry.problems - budget);
+          return (
+            <div key={entry.group} role="group" aria-label={entry.group || undefined} data-group={entry.group}
+              className={cn(css.box, boxTones[entry.worst])}>
+              <div className={css.boxHead}>
+                {entry.problems > 0 && <span aria-hidden className={cn(css.boxMark, inks[entry.worst])}>{outcomeGlyphs[entry.worst]}</span>}
+                {groupLink(entry, <GroupName group={entry.group} />, entry.group)}
+                {entry.problems > 0 && <span className={cn(css.boxCount, inks[entry.worst])}>{number.format(entry.problems)}</span>}
               </div>
-            );
-          })}
-        </div>
-      )}
-      {attention.length > GROUPS && (
+              <div data-eld-graphic="" className={css.cells} style={{ maxInlineSize: columns * PITCH }}>
+                {drawn.map(row => (
+                  <button type="button" key={row.id} data-id={row.id} aria-label={name(row)} title={name(row)}
+                    aria-pressed={row.id === selected} tabIndex={row.id === active?.id ? 0 : -1}
+                    className={cn(css.dot, row.pending ? css.pending : tints[row.outcome])}
+                    onClick={() => {
+                      if (selectedId === undefined) setLocalId(row.id);
+                      setCursor(row.id);
+                      onSelect?.(row.id);
+                    }}>
+                    <span aria-hidden>{row.pending ? "" : outcomeGlyphs[row.outcome]}</span>
+                  </button>
+                ))}
+              </div>
+              {hidden > 0 && groupLink(entry, <span className={css.more}>{hiddenProblems
+                ? formatMessage(m.moreProblems, { count: number.format(hiddenProblems), passed: number.format(hidden - hiddenProblems) })
+                : formatMessage(m.more, { count: number.format(hidden) })}</span>)}
+            </div>
+          );
+        })}
+      </div>
+      {groups.length > GROUPS && (
         <button type="button" className={css.disclosure} aria-expanded={allGroups} onClick={() => setAllGroups(!allGroups)}>
-          {allGroups ? m.fewerGroups : formatMessage(m.allGroups, { count: number.format(attention.length) })}
+          {allGroups ? m.fewerGroups : formatMessage(m.moreGroups, { count: number.format(groups.length - GROUPS) })}
         </button>
       )}
-      {passing.length > 0 && (attention.length === 0 && passing.length === 1 ? quiet(passing[0]!) : (
-        <div className={css.passing}>
-          <button type="button" className={css.disclosure} aria-expanded={passedOpen} onClick={() => setPassedOpen(!passedOpen)}>
-            <span aria-hidden className={css.chevron}>{passedOpen ? "▾" : "▸"}</span>
-            {formatMessage(m.groupsPassed, { count: number.format(passing.length) })}
-          </button>
-          {passedOpen && <div className={css.passedList}>{passing.map(quiet)}</div>}
-        </div>
-      ))}
     </div>
   );
 }
