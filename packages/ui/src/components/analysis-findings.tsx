@@ -240,11 +240,14 @@ function FindingsList({ findings, partial, total, labels, selectedId, onSelect, 
   );
 }
 
+/** A row's severity as its glyph alone: the counts above the list say what each glyph means, and the word stays
+ * the glyph's accessible name and hint. Glyphs differ in shape, not only colour. */
 function Severity({ row, labels }: { row: AnalysisFinding; labels: Labels }) {
   const { color, icon: Icon } = levels[row.severity];
   return (
-    <span className={cn(css.severity, row.status === "resolved" ? css.textMutedForeground : color)}>
-      <Icon size={14} aria-hidden />{labels[row.severity]}
+    <span role="img" aria-label={labels[row.severity]} title={labels[row.severity]}
+      className={cn(css.severity, row.status === "resolved" ? css.textMutedForeground : color)}>
+      <Icon size={14} aria-hidden />
     </span>
   );
 }

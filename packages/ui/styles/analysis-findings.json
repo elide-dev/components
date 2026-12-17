@@ -17,7 +17,7 @@
   "list": "grid min-w-0 grid-cols-[max-content_minmax(0,1fr)_auto] @3xl:grid-cols-[max-content_minmax(0,1fr)_minmax(0,max-content)_minmax(0,max-content)_auto_auto]",
   "row": "col-span-full grid min-w-0 grid-cols-subgrid items-baseline gap-x-3 gap-y-0.5 border-b border-border px-1.5 py-1.5 aria-[current=true]:bg-primary-soft",
   "resolved": "text-subtle-foreground [&_*]:text-subtle-foreground",
-  "severity": "inline-flex items-center gap-1 self-center text-detail font-medium whitespace-nowrap select-none",
+  "severity": "inline-grid size-4 place-items-center self-center select-none",
   "message": "col-span-2 min-w-0 text-[13px] font-normal wrap-anywhere @3xl:col-span-1",
   "where": "col-start-2 min-w-0 font-mono text-detail @3xl:col-start-auto",
   "rule": "col-start-2 min-w-0 truncate font-mono text-detail text-subtle-foreground @3xl:col-start-auto",
