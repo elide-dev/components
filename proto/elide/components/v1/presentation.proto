@@ -232,3 +232,33 @@ message ReadingProgressProps {
   optional string id = 1;
   optional string class_name = 2;
 }
+
+// A path shaded from source root to file name; folders give way first when it does not fit.
+message SourcePathProps {
+  string path = 1;
+  // A line or position, drawn after the name.
+  optional string suffix = 2;
+  optional string class_name = 3;
+  // Defaults to the path.
+  optional string title = 4;
+}
+
+// A duration in the reader's locale, with seconds above one second.
+message DurationProps {
+  double ms = 1;
+  optional string class_name = 2;
+}
+
+// A size in decimal units in the reader's locale.
+message ByteSizeProps {
+  double bytes = 1;
+  optional string class_name = 2;
+}
+
+// Shows every title on the page as a card on hover, keyboard focus or tap. Mount once.
+message HintLayerProps {}
+
+// Cycles the stored theme through system, light and dark.
+message ThemeSwitchProps {
+  optional string class_name = 1;
+}

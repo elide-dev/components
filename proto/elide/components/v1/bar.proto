@@ -66,6 +66,8 @@ message SuiteResult {
   optional string group = 5;
   // Confirmed cross-release identity including mode. Defaults to id.
   optional string case_id = 6;
+  // Not reached yet, as in a replay: drawn as an empty cell.
+  optional bool pending = 7;
 }
 
 message SuiteRelease {

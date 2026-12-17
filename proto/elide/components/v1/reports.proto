@@ -85,6 +85,16 @@ message AnalysisFindingsProps {
   // Required host action receiving the selected observation ID.
   HostBinding on_select = 6 [(required_prop) = true];
   optional string class_name = 7;
+  // Summary draws the counts by severity and the leading findings, for dashboards.
+  optional AnalysisFindingsLayout layout = 8;
+  // The list's severity filter when it first draws.
+  optional FindingSeverity initial_severity = 9;
+}
+
+enum AnalysisFindingsLayout {
+  ANALYSIS_FINDINGS_LAYOUT_UNSPECIFIED = 0;
+  ANALYSIS_FINDINGS_LAYOUT_LIST = 1;
+  ANALYSIS_FINDINGS_LAYOUT_SUMMARY = 2;
 }
 
 // Maps to the ordered [low, high] tuple in the run's measurement unit.
@@ -192,6 +202,14 @@ message CoverageTreemapProps {
   optional CoverageTreemapLabels labels = 7;
   // What tile area stands for. Unspecified is executable lines.
   optional CoverageTreemapSize size = 8;
+  // Map draws only the tiles, sized to fill their container, for dashboards.
+  optional CoverageTreemapVariant variant = 9;
+}
+
+enum CoverageTreemapVariant {
+  COVERAGE_TREEMAP_VARIANT_UNSPECIFIED = 0;
+  COVERAGE_TREEMAP_VARIANT_FULL = 1;
+  COVERAGE_TREEMAP_VARIANT_MAP = 2;
 }
 
 enum CoverageTreemapSize {
@@ -266,6 +284,14 @@ message TestGridProps {
   // Host action receiving the observation ID.
   HostBinding on_select = 5;
   optional string class_name = 6;
+  // Overview draws every result as a small cell, boxed by group.
+  optional TestGridLayout layout = 7;
+}
+
+enum TestGridLayout {
+  TEST_GRID_LAYOUT_UNSPECIFIED = 0;
+  TEST_GRID_LAYOUT_LIST = 1;
+  TEST_GRID_LAYOUT_OVERVIEW = 2;
 }
 
 // One frame of Elide's structured exception (StackFrame in its protocol).
@@ -372,6 +398,10 @@ message TestReportProps {
   SourceMapJsonMap source_maps = 10;
   // "tile" draws only the verdict, the bar and the newest failure, for dashboards.
   optional TestReportLayout layout = 11;
+  // The case the host addresses: its group opens, and the case comes into view with focus.
+  NullableString selected_id = 12;
+  // Host action receiving the picked case ID.
+  HostBinding on_select = 13;
 }
 
 // The original outcome lives on the exact result, independently of retries.

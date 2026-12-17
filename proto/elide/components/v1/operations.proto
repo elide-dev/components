@@ -74,6 +74,10 @@ message RunTimelineProps {
   RunTimelineLabels labels = 3 [(required_prop) = true];
   MetricReadoutProps metric = 4;
   optional string class_name = 5;
+  // The step or attempt the host addresses: it opens and comes into view with focus.
+  NullableString selected_id = 6;
+  // Host action receiving the picked attempt ID and its step ID.
+  HostBinding on_select = 7;
 }
 
 enum SessionKind {

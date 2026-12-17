@@ -96,6 +96,8 @@ for (const symbol of exports) {
     if (name === 'Select' && key === 'onItemHighlighted') continue;
     // A copy report is a host callback wherever a copy button is passed through.
     if (key === 'onCopyAction') continue;
+    // Summaries link out through the host's own addresses, which only the host can compute.
+    if (key === 'href' && (name === 'AnalysisFindings' || name === 'TestReport')) continue;
     assert.ok(local.has(key), `${name}.${key} needs a wire field or a host-only declaration`);
   }
   const story = 'src/stories/' + name + '.stories.tsx';
