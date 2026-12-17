@@ -110,15 +110,9 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 90
-      - name: Publish measured Chromium durations to CodSpeed
-        uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
-        env:
-          # The browser has already run. Profiling the reporter adds no data.
-          CODSPEED_PROFILER_ENABLED: "false"
-          TMPDIR: ${{ runner.temp }}
-        with:
-          mode: walltime
-          run: node apps/benchmark/profiling/codspeed.mjs
+      # Chromium walltimes no longer go to CodSpeed: on this shared runner they drift with the machine's load, and
+      # CodSpeed turned the drift into failing regression checks. profiling/codspeed.mjs can publish them again from
+      # a CodSpeed Macro Runner. The SSR memory benchmarks still report.
 
       - name: Chromium V8 optimization
         id: jit

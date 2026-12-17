@@ -7,32 +7,53 @@ import catalog from "./catalog-limits.json" with { type: "json" };
 
 const pick = (values, percentile) => values.toSorted((a, b) => a - b)[Math.ceil(values.length * percentile) - 1];
 
-function check(name, values, limit, percentile = 0.75) {
-  assert.ok(values.length && values.every(Number.isFinite), name + " missing counter");
-  assert.ok(Number.isFinite(limit), name + " missing limit");
-  const measured = pick(values, percentile);
-  assert.ok(measured <= limit, name + " measured " + measured.toFixed(2) + " exceeds " + limit);
+// Two kinds of budget. Counts, sizes and post-GC heap repeat run to run and fail the build. Times stretch whenever
+// something else holds the shared runner, so on their own they only warn: a busy machine is not a regression.
+export const warnings = [];
+function warn(message) {
+  warnings.push(message);
+  console.log("::warning title=Timing budget::" + message);
 }
 
-// CPU time on a shared runner stretches whenever something else holds the machine, while the instructions retired stay
-// put. A scenario over its CPU budget still passes when the work it did fits the budget at the speed main measured on
-// the same processor: a real regression retires more instructions and fails either way.
+function measured(name, values, limit, percentile) {
+  assert.ok(values.length && values.every(Number.isFinite), name + " missing counter");
+  assert.ok(Number.isFinite(limit), name + " missing limit");
+  return pick(values, percentile);
+}
+
+function check(name, values, limit, percentile = 0.75) {
+  const value = measured(name, values, limit, percentile);
+  assert.ok(value <= limit, name + " measured " + value.toFixed(2) + " exceeds " + limit);
+}
+
+function timing(name, values, limit, percentile = 0.75) {
+  const value = measured(name, values, limit, percentile);
+  if (value > limit) warn(name + " measured " + value.toFixed(2) + " exceeds " + limit);
+}
+
+// Allocation comes from one sampling pass, which wanders by tens of KiB: warn inside that spread, fail beyond it.
+function sampled(name, value, limit) {
+  const spread = Math.max(limit / 4, 64);
+  const kib = measured(name, [value], limit, 1);
+  assert.ok(kib <= limit + spread, name + " measured " + kib.toFixed(2) + " exceeds " + limit + " by more than sampling spread");
+  if (kib > limit) warn(name + " measured " + kib.toFixed(2) + " exceeds " + limit + ", within sampling spread");
+}
+
+// CPU over budget is a regression only when the work grew with it: the instructions retired don't stretch on a busy
+// runner. Over budget with the same work as main, or without counters to tell, it warns.
+export const workGrowth = 1.1;
 function checkCpu(name, samples, limit, reference) {
-  const times = samples.map(s => s.cpuMs);
+  const time = measured(name + " cpuMs", samples.map(s => s.cpuMs), limit, 0.75);
+  if (time <= limit) return;
   const counts = samples.map(s => s.instructions);
-  const base = reference?.samples;
-  if (!counts.every(Number.isFinite) || !base?.every(s => Number.isFinite(s.instructions) && s.cpuMs > 0)) {
-    return check(name + " cpuMs", times, limit);
-  }
-  assert.ok(times.every(Number.isFinite), name + " cpuMs missing counter");
-  if (pick(times, 0.75) <= limit) return;
-  const perMs = pick(base.map(s => s.instructions), 0.5) / pick(base.map(s => s.cpuMs), 0.5);
+  const base = reference?.samples?.map(s => s.instructions);
+  const over = name + " cpuMs measured " + time.toFixed(2) + " exceeds " + limit;
+  if (!counts.every(Number.isFinite) || !base?.length || !base.every(Number.isFinite)) return warn(over + " (no instruction counts to tell why)");
   const work = pick(counts, 0.75);
-  assert.ok(work <= limit * perMs, name + " cpuMs measured " + pick(times, 0.75).toFixed(2) + " exceeds " + limit +
-    ", and its " + (work / 1e6).toFixed(0) + "M instructions exceed the " + (limit * perMs / 1e6).toFixed(0) +
-    "M that fit at main's speed");
-  console.log("::notice::" + name + " took " + pick(times, 0.75).toFixed(2) + " ms CPU (limit " + limit + ") for " +
-    (work / 1e6).toFixed(0) + "M instructions, within the " + (limit * perMs / 1e6).toFixed(0) + "M main's speed allows");
+  const main = pick(base, 0.5);
+  assert.ok(work <= main * workGrowth, over + ", and its " + (work / 1e6).toFixed(0) + "M instructions grew " +
+    ((work / main - 1) * 100).toFixed(0) + "% over main's " + (main / 1e6).toFixed(0) + "M");
+  warn(over + " doing main's work (" + (work / 1e6).toFixed(0) + "M instructions against " + (main / 1e6).toFixed(0) + "M)");
 }
 
 export function checkSSR(name, samples) {
@@ -48,7 +69,7 @@ function cadence(name, samples, frames) {
     return Math.max(...intervals);
   });
   // At 60 Hz these short sequences cannot afford even one missed refresh.
-  check(name + " slowest frame (ms)", periods, 1000 / 60 / 0.99, 0.5);
+  timing(name + " slowest frame (ms)", periods, 1000 / 60 / 0.99, 0.5);
 }
 
 export function checkInteractions(results, baseline = {}) {
@@ -60,7 +81,7 @@ export function checkInteractions(results, baseline = {}) {
     for (const key of ["heapBytes", "heapDelta"]) {
       check(name + " " + key, samples.map(s => s[key]), limits?.[key]);
     }
-    check(name + " render p95", renderMs, 8, 0.95);
+    timing(name + " render p95", renderMs, 8, 0.95);
     if (scenarios[name].page !== "primitives") continue;
     cadence(name, samples, scenarios[name].frames);
     assert.equal(unmounted.length, rounds + 1);
@@ -78,10 +99,10 @@ export function checkCatalog(manifest, results, limits = catalog) {
     for (const key of mounted) covered.add(key);
     const limit = limits[name];
     cadence(name, samples, 6);
-    check(name + " CPU ms", samples.map(s => s.cpuMs), limit.cpuMs);
+    timing(name + " CPU ms", samples.map(s => s.cpuMs), limit.cpuMs);
     check(name + " heap KiB", samples.map(s => s.heapBytes / 1024), limit.heapKiB);
     assert.ok(allocated > 0, name + " missing allocation sample");
-    check(name + " allocated KiB", [allocated / 1024], limit.allocatedKiB);
+    sampled(name + " allocated KiB", allocated / 1024, limit.allocatedKiB);
     for (const key of ["Nodes", "JSEventListeners", "Documents"]) check(name + " retained " + key, [retained[key]], 0);
     check(name + " retained heap KiB", [retained.JSHeapUsedSize / 1024], 768);
   }
