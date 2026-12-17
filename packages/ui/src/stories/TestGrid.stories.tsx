@@ -103,22 +103,24 @@ export const Overview: Story = {
   },
   play: async ({ canvasElement }) => {
     const groups = within(canvasElement).getAllByRole("group");
-    await expect(groups).toHaveLength(12);
+    await expect(groups).toHaveLength(14);
     await expect(groups[0]).toHaveAccessibleName("src/suite/part-02.test.ts");
   },
 };
 
+/** A large run held to a card's height: passes are counted first, then the groups that do not fit form one tile. */
 export const LargeOverview: Story = {
   args: {
     layout: "overview",
     label: "Every test",
+    maxHeight: 260,
     results: run(5000, 100, i => i % 125 === 60 ? "failed" : "passed"),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole("group")).toHaveLength(12);
-    await userEvent.click(canvas.getByRole("button", { name: "… 38 more groups" }));
-    await expect(canvas.getAllByRole("group")).toHaveLength(50);
+    const drawn = canvas.getAllByRole("group").length;
+    await expect(drawn).toBeLessThan(50);
+    await expect(canvas.getByText(`… ${50 - drawn} more groups`)).toBeVisible();
     releaseFocus();
   },
 };

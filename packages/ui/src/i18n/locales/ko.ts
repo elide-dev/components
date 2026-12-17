@@ -167,8 +167,8 @@ const messages: Messages = {
     "reveal": "선택 항목 표시",
     "more": "… {count}개 더",
     "moreProblems": "… 실패 {count}개 더, {passed}개 더",
-    "fewerGroups": "그룹 줄여 보기",
-    "moreGroups": "… 그룹 {count}개 더"
+    "moreGroups": "… 그룹 {count}개 더",
+    "moreGroupsDetail": "테스트 {tests}개, 확인 필요 {problems}개"
   },
   "coverageMeter": {
     "value": "{total}줄 중 {covered}줄 실행됨({percent})",

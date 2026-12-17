@@ -167,8 +167,8 @@ const messages: Messages = {
     "reveal": "הצגת הבחירה",
     "more": "… עוד {count}",
     "moreProblems": "… עוד {count} כשלים, ועוד {passed}",
-    "fewerGroups": "הצגת פחות קבוצות",
-    "moreGroups": "… עוד {count} קבוצות"
+    "moreGroups": "… עוד {count} קבוצות",
+    "moreGroupsDetail": "{tests} בדיקות, {problems} דורשות תשומת לב"
   },
   "coverageMeter": {
     "value": "כיסוי של {covered} מתוך {total} שורות ({percent})",

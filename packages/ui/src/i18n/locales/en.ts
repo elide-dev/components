@@ -168,8 +168,8 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "reveal": "Reveal selection",
     "more": "… {count} more",
     "moreProblems": "… {count} more failures, {passed} more",
-    "fewerGroups": "Show fewer groups",
-    "moreGroups": "… {count} more groups"
+    "moreGroups": "… {count} more groups",
+    "moreGroupsDetail": "{tests} tests, {problems} needing attention"
   },
   "coverageMeter": {
     "value": "{covered} of {total} lines covered ({percent})",

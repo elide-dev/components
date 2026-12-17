@@ -167,8 +167,8 @@ const messages: Messages = {
     "reveal": "Показать выбранное",
     "more": "… ещё {count}",
     "moreProblems": "… ещё сбоев: {count}, ещё: {passed}",
-    "fewerGroups": "Показать меньше групп",
-    "moreGroups": "… ещё групп: {count}"
+    "moreGroups": "… ещё групп: {count}",
+    "moreGroupsDetail": "Тестов: {tests}, требуют внимания: {problems}"
   },
   "coverageMeter": {
     "value": "Покрыто строк: {covered} из {total} ({percent})",

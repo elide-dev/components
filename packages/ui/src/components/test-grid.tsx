@@ -1,5 +1,6 @@
 import { countFormat } from "../i18n/formatters";
 import { testGridClasses as css } from "../lib/styles/test-grid";
+import { packTests } from "@elide-dev/code-core/test-packing";
 import { testGroups, testPage, testViewer, updateTestViewer, type TestIntent } from "@elide-dev/code-core/test-report";
 import type * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -38,10 +39,10 @@ export interface TestGridProps {
   onSelect?: (id: string) => void;
   /** "overview" packs a box of cells per group, worst groups first, for a whole run at a glance; "list" pages them. */
   layout?: "list" | "overview";
-  /** In an overview, the cells a group draws at full width before it counts the rest; fewer fit a narrow overview. */
+  /** In an overview, the cells a group asks for before it counts the rest. */
   groupCells?: number;
-  /** In an overview, the groups drawn before the rest are counted; 0 draws them all. */
-  maxGroups?: number;
+  /** In an overview, the height to stay within: passes are counted first, then trailing groups collapse into a tile. */
+  maxHeight?: number;
   /** In an overview, links a group's name and its count of the rest to where the host lists the whole group. */
   groupHref?: ((group: string) => string) | undefined;
   /** In an overview without links, opens a whole group in the host. */
@@ -78,17 +79,18 @@ export function TestGrid({ layout = "list", ...props }: TestGridProps) {
 
 /** How much a result needs attention: what orders cells within a group and groups within the overview. */
 const severity: Record<TestOutcome, number> = { errored: 0, failed: 1, skipped: 2, unreported: 3, passed: 4 };
-/** Cells a group draws before it counts the rest: three rows at full width. */
+/** Cells a group draws before it counts the rest. */
 const GROUP_CELLS = 48;
-/** Cells across one group at most, and each cell's pitch: 15px and a 2px gap. */
-const GROUP_COLUMNS = 16;
-const PITCH = 17;
-/** Groups drawn before the rest are counted. */
-const GROUPS = 12;
+/**
+ * The overview's geometry in pixels, which the packing reads and the styles draw: a 15px cell and 2px gap, a box's
+ * 16px header and 4px under it, 6px padding inside a 1px border, and 6px between boxes. Keep these and
+ * `styles/test-grid.json` in step, or boxes overlap.
+ */
+const GEOMETRY = { cell: 15, cellGap: 2, header: 20, padding: 6, border: 1, gap: 6 } as const;
 
 interface OverviewGroup {
   group: string;
-  /** Problems first, worst first, then passes and results not reached yet, in run order. */
+  /** Worst first: errors, failures, skips, unreported and pending, then passes, each in run order. */
   cells: TestResult[];
   problems: number;
   worst: TestOutcome;
@@ -111,46 +113,57 @@ function useWidth(ref: React.RefObject<HTMLElement | null>) {
   return width;
 }
 
+/** Packing order of a result: the packing draws problems, then unreported and pending results, then passes. */
+const rank = (row: TestResult) => row.pending ? 3 : severity[row.outcome];
+
 /**
- * Every result as a cell, packed in one box per group with problems first. A box takes the tone of its worst result,
- * with that result's glyph and count in its header; boxes needing attention lead. Each box draws a few rows of cells,
- * as many across as the width allows, and counts the rest as a link to the whole group; problems give way only to
- * other problems. Arrow keys move along the cells drawn.
+ * Every result as a cell, in one box per group, packed into justified rows by `packTests`: boxes needing attention
+ * lead, each takes the tone of its worst result with that result's glyph and count in its header, and draws its
+ * worst cells first. What a box cannot draw is counted as a link to the whole group; groups that do not fit within
+ * `maxHeight` collapse into one tile counting them. Arrow keys move between cells, up and down across boxes.
  */
 function TestGridOverview({
-  results, label, selectedId, onSelect, onGroup, groupHref, groupCells = GROUP_CELLS, maxGroups = GROUPS, className,
+  results, label, selectedId, onSelect, onGroup, groupHref, groupCells = GROUP_CELLS, maxHeight, className,
 }: Omit<TestGridProps, "layout">) {
   const { testGrid: m } = useMessages();
   const { locale } = useLocale();
   const number = countFormat(locale);
   const [localId, setLocalId] = useState<string | null>(null);
   const [cursor, setCursor] = useState<string>();
-  const [allGroups, setAllGroups] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const width = useWidth(root);
+  const measured = useWidth(root);
+  // Before it is measured, as on a server or in a test, the overview packs for a typical card.
+  const width = measured ?? 640;
   const selected = selectedId === undefined ? localId : selectedId;
-  // A box is at most GROUP_COLUMNS cells across and never wider than the overview.
-  const columns = width === null ? GROUP_COLUMNS : Math.max(4, Math.min(GROUP_COLUMNS, Math.floor((width - 16) / PITCH)));
-  const budget = columns * Math.max(1, Math.ceil(groupCells / GROUP_COLUMNS));
   const groups = useMemo(() => {
-    const byGroup = new Map<string, OverviewGroup & { rest: TestResult[] }>();
+    const byGroup = new Map<string, OverviewGroup>();
     for (const row of results) {
       const group = row.group ?? "";
-      const entry = byGroup.get(group) ?? { group, cells: [], rest: [], problems: 0, worst: "passed" };
-      if (row.pending || row.outcome === "passed") entry.rest.push(row);
-      else {
-        entry.cells.push(row);
+      const entry = byGroup.get(group) ?? { group, cells: [], problems: 0, worst: "passed" };
+      entry.cells.push(row);
+      if (!row.pending && row.outcome !== "passed") {
         entry.problems++;
         if (severity[row.outcome] < severity[entry.worst]) entry.worst = row.outcome;
       }
       byGroup.set(group, entry);
     }
     return [...byGroup.values()]
-      .map(({ rest, ...entry }) => ({ ...entry, cells: [...entry.cells.sort((a, b) => severity[a.outcome] - severity[b.outcome]), ...rest] }))
+      .map(entry => ({ ...entry, cells: entry.cells.map((row, at) => [row, at] as const)
+        .sort(([a, i], [b, j]) => rank(a) - rank(b) || i - j).map(([row]) => row) }))
       .sort((a, b) => severity[a.worst] - severity[b.worst] || a.group.localeCompare(b.group, locale));
   }, [results, locale]);
-  const visible = allGroups || maxGroups <= 0 ? groups : groups.slice(0, maxGroups);
-  const cells = visible.flatMap(entry => entry.cells.slice(0, budget));
+  const packing = useMemo(() => packTests(groups.map(entry => {
+    const counts = { errored: 0, failed: 0, skipped: 0, other: 0, passed: 0 };
+    for (const row of entry.cells) {
+      if (row.pending || row.outcome === "unreported") counts.other++;
+      else counts[row.outcome]++;
+    }
+    return { id: entry.group, label: entry.group, ...counts };
+  }), {
+    ...GEOMETRY, width, maxCells: groupCells, ordered: true, ...(maxHeight === undefined ? {} : { maxHeight }),
+  }), [groups, width, groupCells, maxHeight]);
+  const drawn = packing.boxes.map(box => groups[box.index]!.cells.slice(0, box.cells));
+  const cells = drawn.flat();
   const active = cells.find(row => row.id === cursor) ?? cells.find(row => row.id === selected) ?? cells[0];
   const name = (row: TestResult) => [row.group, row.label, row.detail, m[row.outcome]].filter(Boolean).join(" · ");
   // The hint of a box or of its count of the rest: how many of each outcome, worst first.
@@ -160,40 +173,66 @@ function TestGridOverview({
     return (Object.keys(severity) as TestOutcome[]).filter(key => counts[key])
       .map(key => `${m[key]} ${number.format(counts[key]!)}`).join(" · ");
   };
-  const groupLink = (entry: OverviewGroup, children: React.ReactNode, title?: string) => groupHref
-    ? <a href={groupHref(entry.group)} className={css.groupLink} title={title}>{children}</a>
+  const groupLink = (entry: OverviewGroup, children: React.ReactNode, title?: string, className: string = css.groupLink) => groupHref
+    ? <a href={groupHref(entry.group)} className={className} title={title}>{children}</a>
     : onGroup
-      ? <button type="button" className={css.groupLink} title={title} onClick={() => onGroup(entry.group)}>{children}</button>
-      : <span className={css.groupText} title={title}>{children}</span>;
+      ? <button type="button" className={className} title={title} onClick={() => onGroup(entry.group)}>{children}</button>
+      : <span className={cn(className, css.groupText)} title={title}>{children}</span>;
+  /** The cell a key moves to from `id`: along the cells, or up and down to the nearest cell in the next row. */
+  function step(id: string, key: string, rtl: boolean): TestResult | undefined {
+    const from = cells.findIndex(row => row.id === id);
+    if (from < 0) return undefined;
+    const along = rtl ? -1 : 1;
+    if (key === "ArrowRight") return cells[from + along];
+    if (key === "ArrowLeft") return cells[from - along];
+    if (key === "Home") return cells[0];
+    if (key === "End") return cells.at(-1);
+    if (key !== "ArrowUp" && key !== "ArrowDown") return undefined;
+    const at = packing.boxes.findIndex((_, b) => drawn[b]!.some(row => row.id === id));
+    const box = packing.boxes[at]!;
+    const k = drawn[at]!.findIndex(row => row.id === id);
+    const column = k % box.columns, line = Math.floor(k / box.columns) + (key === "ArrowDown" ? 1 : -1);
+    if (line >= 0 && line * box.columns < drawn[at]!.length) return drawn[at]![Math.min(line * box.columns + column, drawn[at]!.length - 1)];
+    // Into the next or previous row of boxes, at the box under the cell.
+    const row = packing.rows[box.row + (key === "ArrowDown" ? 1 : -1)];
+    if (!row) return undefined;
+    const x = box.x + GEOMETRY.border + GEOMETRY.padding + column * (GEOMETRY.cell + GEOMETRY.cellGap);
+    let best = row.first;
+    for (let b = row.first; b < row.first + row.count; b++) if (packing.boxes[b]!.x <= x) best = b;
+    const target = packing.boxes[best]!, list = drawn[best]!;
+    const col = Math.min(target.columns - 1, Math.max(0, Math.floor((x - target.x - GEOMETRY.border - GEOMETRY.padding) / (GEOMETRY.cell + GEOMETRY.cellGap))));
+    const lines = Math.ceil(list.length / target.columns);
+    const pick = key === "ArrowDown" ? col : (lines - 1) * target.columns + col;
+    return list[Math.min(pick, list.length - 1)];
+  }
   if (!results.length) return null;
   return (
     <div ref={root} className={cn(css.overview, className)}>
-      <div role="toolbar" aria-label={label} className={css.boxes}
+      <div role="toolbar" aria-label={label} className={css.boxes} style={{ blockSize: packing.height }}
         onKeyDown={event => {
-          const from = cells.findIndex(row => row.id === (event.target as HTMLElement).dataset["id"]);
-          if (from < 0) return;
-          const step = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
-          const to = event.key === "ArrowRight" ? from + step : event.key === "ArrowLeft" ? from - step
-            : event.key === "Home" ? 0 : event.key === "End" ? cells.length - 1 : undefined;
-          if (to === undefined || !cells[to]) return;
+          const id = (event.target as HTMLElement).dataset["id"];
+          if (id === undefined) return;
+          const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+          const to = step(id, event.key, rtl);
+          if (!to) return;
           event.preventDefault();
-          setCursor(cells[to].id);
-          event.currentTarget.querySelector<HTMLElement>(`[data-id="${CSS.escape(cells[to].id)}"]`)?.focus();
+          setCursor(to.id);
+          event.currentTarget.querySelector<HTMLElement>(`[data-id="${CSS.escape(to.id)}"]`)?.focus();
         }}>
-        {visible.map(entry => {
-          const drawn = entry.cells.slice(0, budget);
-          const hidden = entry.cells.length - drawn.length;
-          const hiddenProblems = Math.max(0, entry.problems - budget);
+        {packing.boxes.map((box, b) => {
+          const entry = groups[box.index]!;
+          const shown = drawn[b]!;
           return (
             <div key={entry.group} role="group" aria-label={entry.group || undefined} data-group={entry.group}
-              className={cn(css.box, boxTones[entry.worst])}>
+              className={cn(css.box, boxTones[entry.worst])}
+              style={{ insetInlineStart: box.x, insetBlockStart: box.y, inlineSize: box.w, blockSize: box.h }}>
               <div className={css.boxHead}>
                 {entry.problems > 0 && <span aria-hidden className={cn(css.boxMark, inks[entry.worst])}>{outcomeGlyphs[entry.worst]}</span>}
                 {groupLink(entry, <GroupName group={entry.group} />, [entry.group, tally(entry.cells)].filter(Boolean).join("\n"))}
                 {entry.problems > 0 && <span className={cn(css.boxCount, inks[entry.worst])}>{number.format(entry.problems)}</span>}
               </div>
-              <div data-eld-graphic="" className={css.cells} style={{ maxInlineSize: columns * PITCH }}>
-                {drawn.map(row => (
+              <div data-eld-graphic="" className={css.cells} style={{ gridTemplateColumns: `repeat(${box.columns}, ${GEOMETRY.cell}px)` }}>
+                {shown.map(row => (
                   <button type="button" key={row.id} data-id={row.id} aria-label={name(row)} title={name(row)}
                     aria-pressed={row.id === selected} tabIndex={row.id === active?.id ? 0 : -1}
                     className={cn(css.dot, row.pending ? css.pending : tints[row.outcome])}
@@ -205,19 +244,29 @@ function TestGridOverview({
                     <span aria-hidden>{row.pending ? "" : outcomeGlyphs[row.outcome]}</span>
                   </button>
                 ))}
+                {box.more && (
+                  <span className={css.moreSlot} style={{ gridRow: box.more.row + 1, gridColumn: `${box.more.column + 1} / span ${box.more.span}` }}>
+                    {groupLink(entry, box.more.problems > 0
+                      ? formatMessage(m.moreProblems, { count: number.format(box.more.problems), passed: number.format(box.more.count - box.more.problems) })
+                      : formatMessage(m.more, { count: number.format(box.more.count) }),
+                    tally(entry.cells.slice(box.cells)) || undefined, css.more)}
+                  </span>
+                )}
               </div>
-              {hidden > 0 && groupLink(entry, <span className={css.more}>{hiddenProblems
-                ? formatMessage(m.moreProblems, { count: number.format(hiddenProblems), passed: number.format(hidden - hiddenProblems) })
-                : formatMessage(m.more, { count: number.format(hidden) })}</span>, tally(entry.cells.slice(budget)) || undefined)}
             </div>
           );
         })}
+        {packing.more && (
+          <div className={cn(css.box, css.boxQuiet, css.moreGroups)} tabIndex={0}
+            title={packing.more.ids.slice(0, 12).join("\n") + (packing.more.ids.length > 12 ? "\n…" : "")}
+            style={{ insetInlineStart: packing.more.x, insetBlockStart: packing.more.y, inlineSize: packing.more.w, blockSize: packing.more.h }}>
+            <span>{formatMessage(m.moreGroups, { count: number.format(packing.more.count) })}</span>
+            <span className={css.moreDetail}>{formatMessage(m.moreGroupsDetail, {
+              tests: number.format(packing.more.tests), problems: number.format(packing.more.problems),
+            })}</span>
+          </div>
+        )}
       </div>
-      {maxGroups > 0 && groups.length > maxGroups && (
-        <button type="button" className={css.disclosure} aria-expanded={allGroups} onClick={() => setAllGroups(!allGroups)}>
-          {allGroups ? m.fewerGroups : formatMessage(m.moreGroups, { count: number.format(groups.length - maxGroups) })}
-        </button>
-      )}
     </div>
   );
 }

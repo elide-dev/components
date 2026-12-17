@@ -101,10 +101,10 @@ it("counts the cells past a box's budget in a link to the whole group, cutting p
   render(<TestGrid layout="overview" label="Every test" groupCells={16} groupHref={group => `#group=${group}`}
     results={[...many(30, "passed", a), ...many(3, "failed", a), ...many(2, "skipped", a),
       ...many(5, "passed", b), ...many(20, "failed", b), ...many(4, "errored", b)]} />)
-  // 35 results, 16 drawn: every problem, then passes; the rest are counted.
-  expect(cellsOf(a)).toHaveLength(16)
+  // 35 results in 16 slots: every problem, then passes, then three slots for the count of the rest.
+  expect(cellsOf(a)).toHaveLength(13)
   expect(cellsOf(a).slice(0, 5)).toEqual([`${a}:failed0`, `${a}:failed1`, `${a}:failed2`, `${a}:skipped0`, `${a}:skipped1`])
-  expect(screen.getByRole("link", { name: "… 19 more" })).toHaveAttribute("href", `#group=${a}`)
+  expect(screen.getByRole("link", { name: "… 22 more" })).toHaveAttribute("href", `#group=${a}`)
   // 24 problems alone exceed the budget: errors lead, no pass is drawn, and the count names the failures.
   expect(cellsOf(b).slice(0, 4)).toEqual([0, 1, 2, 3].map(i => `${b}:errored${i}`))
   expect(cellsOf(b).some(id => id!.includes(":passed"))).toBe(false)
@@ -133,21 +133,23 @@ it("tones each box by its worst result and orders boxes worst first, then by nam
   expect(onGroup).toHaveBeenCalledExactlyOnceWith("src/fail.test.ts")
 })
 
-it("caps the boxes of a large run and counts the rest", async () => {
-  const user = userEvent.setup()
+it("packs a large run within a height and counts the groups that do not fit", () => {
   const run = Array.from({ length: 5000 }, (_, i): TestResult => ({
     id: `t${i}`, label: `case ${i}`, group: `src/g${String(Math.floor(i / 100)).padStart(2, "0")}.test.ts`,
     outcome: i % 125 === 0 ? "failed" : "passed",
   }))
   const { rerender } = render(<TestGrid layout="overview" label="Every test" results={run} />)
-  expect(screen.getAllByRole("group")).toHaveLength(12)
-  expect(cellsOf("src/g00.test.ts")).toHaveLength(48)
-  expect(within(screen.getByRole("group", { name: "src/g00.test.ts" })).getByText("… 52 more")).toBeVisible()
-  await user.click(screen.getByRole("button", { name: "… 38 more groups" }))
   expect(screen.getAllByRole("group")).toHaveLength(50)
-  rerender(<TestGrid layout="overview" label="Every test" results={run} maxGroups={0} />)
-  expect(screen.getAllByRole("group")).toHaveLength(50)
-  expect(screen.queryByRole("button", { name: /groups/ })).toBeNull()
+  expect(screen.queryByText(/more groups/)).toBeNull()
+  // Groups with a failure lead; each counts what it does not draw.
+  expect(screen.getAllByRole("group")[0]).toHaveAttribute("aria-label", "src/g00.test.ts")
+  expect(within(screen.getByRole("group", { name: "src/g00.test.ts" })).getByText(/^… \d+ more$/)).toBeVisible()
+  rerender(<TestGrid layout="overview" label="Every test" results={run} maxHeight={200} />)
+  const drawn = screen.getAllByRole("group").length
+  expect(drawn).toBeLessThan(50)
+  expect(screen.getByText(`… ${50 - drawn} more groups`)).toBeVisible()
+  const toolbar = screen.getByRole("toolbar", { name: "Every test" })
+  expect(parseFloat(toolbar.style.blockSize)).toBeLessThanOrEqual(200)
 })
 
 it("opens a hover card for a cell, a box header and the count of the rest, on hover and on keyboard focus", () => {
@@ -175,6 +177,21 @@ it("opens a hover card for a cell, a box header and the count of the rest, on ho
   }
   opens(screen.getByRole("button", { name: /resolves/ }), "src/a.test.ts · resolves · 1.2 s · Failed")
   opens(screen.getByRole("link", { name: "a.test.ts" }), "src/a.test.ts\nError 1 · Failed 1 · Skipped 2 · Passed 30")
-  // 34 results, 16 drawn: the 18 counted are all passes.
-  opens(screen.getByRole("link", { name: "… 18 more" }), "Passed 18")
+  // 34 results, 13 drawn: the 21 counted are all passes.
+  opens(screen.getByRole("link", { name: "… 21 more" }), "Passed 21")
+})
+
+it("moves up and down a box's lines and across rows of boxes with the arrow keys", async () => {
+  const user = userEvent.setup()
+  const a = "src/a.test.ts"
+  render(<TestGrid layout="overview" label="Every test" results={[...many(40, "failed", a), ...many(3, "passed", "src/b.test.ts")]} />)
+  const box = screen.getByRole("group", { name: a })
+  const grid = box.querySelector<HTMLElement>("[data-eld-graphic]")!
+  const columns = grid.style.gridTemplateColumns.match(/repeat\((\d+)/)![1]
+  const first = cellsOf(a)[0]!
+  act(() => box.querySelector<HTMLElement>(`[data-id="${first}"]`)!.focus())
+  await user.keyboard("{ArrowDown}")
+  expect(document.activeElement).toHaveAttribute("data-id", cellsOf(a)[Number(columns)])
+  await user.keyboard("{ArrowUp}")
+  expect(document.activeElement).toHaveAttribute("data-id", first)
 })

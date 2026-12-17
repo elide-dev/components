@@ -288,10 +288,12 @@ message TestGridProps {
   optional TestGridLayout layout = 7;
   // Host action receiving a group to list whole, when the overview has no group links.
   HostBinding on_group = 8;
-  // Cells an overview box draws before it counts the rest; fewer on a narrow overview.
+  // Cells an overview box asks for before it counts the rest.
   optional uint32 group_cells = 9;
-  // Boxes an overview draws before it counts the rest; 0 draws every one.
-  optional uint32 max_groups = 10;
+  reserved 10;
+  reserved "max_groups";
+  // Height an overview stays within; groups that do not fit collapse into one tile.
+  optional uint32 max_height = 11;
 }
 
 enum TestGridLayout {

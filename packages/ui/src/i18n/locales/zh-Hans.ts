@@ -167,8 +167,8 @@ const messages: Messages = {
     "reveal": "显示所选项",
     "more": "… 还有 {count} 个",
     "moreProblems": "… 还有 {count} 个失败，另有 {passed} 个",
-    "fewerGroups": "显示较少分组",
-    "moreGroups": "… 还有 {count} 个分组"
+    "moreGroups": "… 还有 {count} 个分组",
+    "moreGroupsDetail": "{tests} 个测试，{problems} 个需关注"
   },
   "coverageMeter": {
     "value": "已覆盖 {total} 行中的 {covered} 行（{percent}）",
