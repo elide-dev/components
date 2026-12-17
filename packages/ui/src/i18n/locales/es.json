@@ -269,5 +269,24 @@
     "system": "sistema",
     "light": "claro",
     "dark": "oscuro"
+  },
+  "preferences": {
+    "open": "Preferencias",
+    "title": "Preferencias",
+    "theme": "Tema",
+    "colorVision": "Visión del color",
+    "preview": "Vista previa de los colores de estado",
+    "coverage": "Cobertura",
+    "reset": "Restablecer valores predeterminados",
+    "default": "Predeterminado",
+    "defaultDescription": "Los colores de estado habituales.",
+    "protanopia": "Rojo débil (protanopía)",
+    "protanopiaDescription": "Lo superado se vuelve azul y se distingue de los fallos.",
+    "deuteranopia": "Verde débil (deuteranopía)",
+    "deuteranopiaDescription": "Lo superado se vuelve azul y se distingue de los fallos.",
+    "tritanopia": "Azul débil (tritanopía)",
+    "tritanopiaDescription": "El ámbar y los niveles de cobertura difieren más en luminosidad.",
+    "achromatopsia": "Sin color (acromatopsia)",
+    "achromatopsiaDescription": "El estado se lee solo por la luminosidad y sus marcas."
   }
 }

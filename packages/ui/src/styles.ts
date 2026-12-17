@@ -57,6 +57,7 @@ import { linePlotClasses } from "./lib/styles/line-plot";
 import { measureClasses } from "./lib/styles/measure";
 import { metricReadoutClasses } from "./lib/styles/metric-readout";
 import { mobileNavClasses } from "./lib/styles/mobile-nav";
+import { nativeDialogClasses } from "./lib/styles/native-dialog";
 import { navigationMenuClasses } from "./lib/styles/navigation-menu";
 import { navigationClasses } from "./lib/navigation-styles";
 import { packageCoordinateClasses } from "./lib/styles/package-coordinate";
@@ -65,6 +66,7 @@ import { paginationClasses } from "./lib/styles/pagination";
 import { patchViewerClasses } from "./lib/styles/patch-viewer";
 import { pieChartClasses } from "./lib/styles/pie-chart";
 import { popoverClasses } from "./lib/styles/popover";
+import { preferencesDialogClasses } from "./lib/styles/preferences-dialog";
 import { profileFlameGraphClasses } from "./lib/styles/profile-flame-graph";
 import { qualifiedNameClasses } from "./lib/styles/qualified-name";
 import { readingProgressClasses } from "./lib/styles/reading-progress";
@@ -161,6 +163,7 @@ export {
   measureClasses,
   metricReadoutClasses,
   mobileNavClasses,
+  nativeDialogClasses,
   navigationMenuClasses,
   navigationClasses,
   packageCoordinateClasses,
@@ -169,6 +172,7 @@ export {
   patchViewerClasses,
   pieChartClasses,
   popoverClasses,
+  preferencesDialogClasses,
   profileFlameGraphClasses,
   qualifiedNameClasses,
   readingProgressClasses,
@@ -266,6 +270,7 @@ export const componentClasses = {
   measure: measureClasses,
   metricReadout: metricReadoutClasses,
   mobileNav: mobileNavClasses,
+  nativeDialog: nativeDialogClasses,
   navigationMenu: navigationMenuClasses,
   navigation: navigationClasses,
   packageCoordinate: packageCoordinateClasses,
@@ -274,6 +279,7 @@ export const componentClasses = {
   patchViewer: patchViewerClasses,
   pieChart: pieChartClasses,
   popover: popoverClasses,
+  preferencesDialog: preferencesDialogClasses,
   profileFlameGraph: profileFlameGraphClasses,
   qualifiedName: qualifiedNameClasses,
   readingProgress: readingProgressClasses,

@@ -269,5 +269,24 @@
     "system": "System",
     "light": "hell",
     "dark": "dunkel"
+  },
+  "preferences": {
+    "open": "Einstellungen",
+    "title": "Einstellungen",
+    "theme": "Design",
+    "colorVision": "Farbsehen",
+    "preview": "Vorschau der Statusfarben",
+    "coverage": "Abdeckung",
+    "reset": "Auf Standard zurücksetzen",
+    "default": "Standard",
+    "defaultDescription": "Die üblichen Statusfarben.",
+    "protanopia": "Rotschwäche (Protanopie)",
+    "protanopiaDescription": "Bestanden wird blau und bleibt so von Fehlschlägen getrennt.",
+    "deuteranopia": "Grünschwäche (Deuteranopie)",
+    "deuteranopiaDescription": "Bestanden wird blau und bleibt so von Fehlschlägen getrennt.",
+    "tritanopia": "Blauschwäche (Tritanopie)",
+    "tritanopiaDescription": "Bernstein und die Abdeckungsstufen unterscheiden sich stärker in der Helligkeit.",
+    "achromatopsia": "Keine Farbe (Achromatopsie)",
+    "achromatopsiaDescription": "Der Status ist allein an Helligkeit und Zeichen zu erkennen."
   }
 }

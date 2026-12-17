@@ -271,6 +271,25 @@ const messages: Messages = {
     "system": "システム",
     "light": "ライト",
     "dark": "ダーク"
+  },
+  "preferences": {
+    "open": "設定",
+    "title": "設定",
+    "theme": "テーマ",
+    "colorVision": "色覚",
+    "preview": "ステータス色のプレビュー",
+    "coverage": "カバレッジ",
+    "reset": "既定に戻す",
+    "default": "既定",
+    "defaultDescription": "標準のステータス色。",
+    "protanopia": "赤が弱い (1 型色覚)",
+    "protanopiaDescription": "成功が青になり、失敗と区別しやすくなります。",
+    "deuteranopia": "緑が弱い (2 型色覚)",
+    "deuteranopiaDescription": "成功が青になり、失敗と区別しやすくなります。",
+    "tritanopia": "青が弱い (3 型色覚)",
+    "tritanopiaDescription": "琥珀色とカバレッジ段階の明るさの差が大きくなります。",
+    "achromatopsia": "色なし (1 色覚)",
+    "achromatopsiaDescription": "ステータスを明るさと記号だけで表します。"
   }
 };
 export default messages;

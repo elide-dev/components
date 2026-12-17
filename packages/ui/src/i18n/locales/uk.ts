@@ -271,6 +271,25 @@ const messages: Messages = {
     "system": "системна",
     "light": "світла",
     "dark": "темна"
+  },
+  "preferences": {
+    "open": "Налаштування",
+    "title": "Налаштування",
+    "theme": "Тема",
+    "colorVision": "Кольоровий зір",
+    "preview": "Попередній перегляд кольорів стану",
+    "coverage": "Покриття",
+    "reset": "Скинути налаштування",
+    "default": "Звичайний",
+    "defaultDescription": "Стандартні кольори стану.",
+    "protanopia": "Слабке сприйняття червоного (протанопія)",
+    "protanopiaDescription": "Пройдене стає синім і відрізняється від збоїв.",
+    "deuteranopia": "Слабке сприйняття зеленого (дейтеранопія)",
+    "deuteranopiaDescription": "Пройдене стає синім і відрізняється від збоїв.",
+    "tritanopia": "Слабке сприйняття синього (тританопія)",
+    "tritanopiaDescription": "Бурштиновий і рівні покриття більше різняться яскравістю.",
+    "achromatopsia": "Без кольору (ахроматопсія)",
+    "achromatopsiaDescription": "Стан передається лише яскравістю та позначками."
   }
 };
 export default messages;

@@ -271,6 +271,25 @@ const messages: Messages = {
     "system": "시스템",
     "light": "라이트",
     "dark": "다크"
+  },
+  "preferences": {
+    "open": "환경설정",
+    "title": "환경설정",
+    "theme": "테마",
+    "colorVision": "색각",
+    "preview": "상태 색상 미리 보기",
+    "coverage": "커버리지",
+    "reset": "기본값으로 재설정",
+    "default": "기본",
+    "defaultDescription": "표준 상태 색상.",
+    "protanopia": "적색약 (제1색맹)",
+    "protanopiaDescription": "통과가 파란색이 되어 실패와 구분됩니다.",
+    "deuteranopia": "녹색약 (제2색맹)",
+    "deuteranopiaDescription": "통과가 파란색이 되어 실패와 구분됩니다.",
+    "tritanopia": "청색약 (제3색맹)",
+    "tritanopiaDescription": "호박색과 커버리지 단계의 밝기 차이가 커집니다.",
+    "achromatopsia": "색 없음 (전색맹)",
+    "achromatopsiaDescription": "상태를 밝기와 기호만으로 나타냅니다."
   }
 };
 export default messages;

@@ -271,6 +271,25 @@ const messages: Messages = {
     "system": "מערכת",
     "light": "בהירה",
     "dark": "כהה"
+  },
+  "preferences": {
+    "open": "העדפות",
+    "title": "העדפות",
+    "theme": "ערכת נושא",
+    "colorVision": "ראיית צבעים",
+    "preview": "תצוגה מקדימה של צבעי המצב",
+    "coverage": "כיסוי",
+    "reset": "איפוס לברירת המחדל",
+    "default": "ברירת מחדל",
+    "defaultDescription": "צבעי המצב הרגילים.",
+    "protanopia": "חולשת אדום (פרוטנופיה)",
+    "protanopiaDescription": "הצלחה הופכת לכחול ונבדלת מכשלים.",
+    "deuteranopia": "חולשת ירוק (דויטרנופיה)",
+    "deuteranopiaDescription": "הצלחה הופכת לכחול ונבדלת מכשלים.",
+    "tritanopia": "חולשת כחול (טריטנופיה)",
+    "tritanopiaDescription": "הענבר ורמות הכיסוי נבדלים יותר בבהירות.",
+    "achromatopsia": "ללא צבע (אכרומטופסיה)",
+    "achromatopsiaDescription": "המצב נקרא רק לפי בהירות וסימנים."
   }
 };
 export default messages;

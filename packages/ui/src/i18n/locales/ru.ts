@@ -271,6 +271,25 @@ const messages: Messages = {
     "system": "системная",
     "light": "светлая",
     "dark": "тёмная"
+  },
+  "preferences": {
+    "open": "Настройки",
+    "title": "Настройки",
+    "theme": "Тема",
+    "colorVision": "Цветовое зрение",
+    "preview": "Предпросмотр цветов статуса",
+    "coverage": "Покрытие",
+    "reset": "Сбросить настройки",
+    "default": "Обычное",
+    "defaultDescription": "Стандартные цвета статуса.",
+    "protanopia": "Слабое восприятие красного (протанопия)",
+    "protanopiaDescription": "Пройденное становится синим и отличается от сбоев.",
+    "deuteranopia": "Слабое восприятие зелёного (дейтеранопия)",
+    "deuteranopiaDescription": "Пройденное становится синим и отличается от сбоев.",
+    "tritanopia": "Слабое восприятие синего (тританопия)",
+    "tritanopiaDescription": "Янтарный и уровни покрытия сильнее различаются по яркости.",
+    "achromatopsia": "Без цвета (ахроматопсия)",
+    "achromatopsiaDescription": "Статус передаётся только яркостью и значками."
   }
 };
 export default messages;

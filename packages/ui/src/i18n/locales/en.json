@@ -269,5 +269,24 @@
     "system": "system",
     "light": "light",
     "dark": "dark"
+  },
+  "preferences": {
+    "open": "Preferences",
+    "title": "Preferences",
+    "theme": "Theme",
+    "colorVision": "Color vision",
+    "preview": "Preview of the status colors",
+    "coverage": "Coverage",
+    "reset": "Reset to defaults",
+    "default": "Default",
+    "defaultDescription": "The standard status colors.",
+    "protanopia": "Red-weak (protanopia)",
+    "protanopiaDescription": "Passing turns blue, so it stays apart from failures.",
+    "deuteranopia": "Green-weak (deuteranopia)",
+    "deuteranopiaDescription": "Passing turns blue, so it stays apart from failures.",
+    "tritanopia": "Blue-weak (tritanopia)",
+    "tritanopiaDescription": "Amber and the coverage tiers step further in lightness.",
+    "achromatopsia": "No color (achromatopsia)",
+    "achromatopsiaDescription": "Status reads by lightness and by its marks alone."
   }
 }

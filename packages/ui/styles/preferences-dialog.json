@@ -1,0 +1,21 @@
+{
+  "button": "inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-dense text-muted-foreground select-none hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+  "glyph": "size-4",
+  "body": "grid gap-4 text-sm",
+  "group": "m-0 grid min-w-0 gap-1 border-0 p-0",
+  "legend": "mb-1 p-0 text-detail font-semibold text-muted-foreground select-none",
+  "row": "flex flex-wrap gap-x-4 gap-y-1",
+  "choice": "flex cursor-pointer items-start gap-2 rounded-dense py-1 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
+  "radio": "mt-0.5 size-3.5 shrink-0 cursor-pointer accent-[var(--signal-action)] focus-visible:outline-none",
+  "choiceText": "grid min-w-0",
+  "choiceLabel": "text-sm",
+  "choiceDescription": "text-detail text-muted-foreground",
+  "preview": "mt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-dense border border-border bg-card px-2.5 py-2 text-detail",
+  "sample": "inline-flex items-center gap-1.5",
+  "cell": "inline-grid size-[15px] place-items-center rounded-[2px] text-[10px] leading-none font-semibold",
+  "tiers": "inline-flex h-2.5 w-12 overflow-hidden rounded-[2px]",
+  "tierLow": "flex-1 bg-[var(--coverage-low)]",
+  "tierPartial": "flex-1 bg-[var(--coverage-partial)]",
+  "tierMet": "flex-1 bg-[var(--coverage-met)]",
+  "reset": "justify-self-start cursor-pointer rounded-dense border border-border bg-transparent px-2.5 py-1 text-detail text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+}

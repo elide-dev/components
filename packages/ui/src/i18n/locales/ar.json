@@ -269,5 +269,24 @@
     "system": "النظام",
     "light": "فاتحة",
     "dark": "داكنة"
+  },
+  "preferences": {
+    "open": "التفضيلات",
+    "title": "التفضيلات",
+    "theme": "السمة",
+    "colorVision": "رؤية الألوان",
+    "preview": "معاينة ألوان الحالة",
+    "coverage": "التغطية",
+    "reset": "استعادة الإعدادات الافتراضية",
+    "default": "افتراضي",
+    "defaultDescription": "ألوان الحالة المعتادة.",
+    "protanopia": "ضعف الأحمر (عمى الأحمر)",
+    "protanopiaDescription": "يصبح النجاح أزرق ليتميز عن الإخفاقات.",
+    "deuteranopia": "ضعف الأخضر (عمى الأخضر)",
+    "deuteranopiaDescription": "يصبح النجاح أزرق ليتميز عن الإخفاقات.",
+    "tritanopia": "ضعف الأزرق (عمى الأزرق)",
+    "tritanopiaDescription": "يختلف الكهرماني ومستويات التغطية أكثر في السطوع.",
+    "achromatopsia": "بلا ألوان (عمى الألوان الكلي)",
+    "achromatopsiaDescription": "تُقرأ الحالة بالسطوع وعلاماتها فقط."
   }
 }

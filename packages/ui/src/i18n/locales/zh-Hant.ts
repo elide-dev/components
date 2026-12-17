@@ -271,6 +271,25 @@ const messages: Messages = {
     "system": "跟隨系統",
     "light": "淺色",
     "dark": "深色"
+  },
+  "preferences": {
+    "open": "偏好設定",
+    "title": "偏好設定",
+    "theme": "主題",
+    "colorVision": "色覺",
+    "preview": "狀態顏色預覽",
+    "coverage": "覆蓋率",
+    "reset": "恢復預設值",
+    "default": "預設",
+    "defaultDescription": "標準狀態顏色。",
+    "protanopia": "紅色弱 (紅色盲)",
+    "protanopiaDescription": "通過變為藍色，與失敗區分開。",
+    "deuteranopia": "綠色弱 (綠色盲)",
+    "deuteranopiaDescription": "通過變為藍色，與失敗區分開。",
+    "tritanopia": "藍色弱 (藍色盲)",
+    "tritanopiaDescription": "琥珀色與覆蓋率等級的明暗差異更大。",
+    "achromatopsia": "無色 (全色盲)",
+    "achromatopsiaDescription": "僅憑明暗與標記表示狀態。"
   }
 };
 export default messages;
