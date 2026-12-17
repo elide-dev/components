@@ -41,9 +41,12 @@ describe("link-preview cards", () => {
     const type = Object.entries(out).find(([path]) => /social\/.*Geometry\.png$/.test(path))![1] as CardRef;
     expect(type.card).toContain("Geometry");
     expect(type.card).toContain("Class");
-    // The Elide preset draws its cards on the dark scheme: its accent is the panel, its dark page the ground.
+    // The Elide preset draws its cards on the dark scheme: its dark page is the ground.
     const elide = resolveTheme({ extends: "elide" });
-    expect(type.card).toContain(`background:${elide.tokens!.dark!["accent"]}`);
+    expect(type.card).toContain(`background:${elide.tokens!.dark!["bg"]}`);
+    // The foot carries the type's numbers from the model, and its language along the bar.
+    expect(type.card).toMatch(/>\d+<\/span><span[^>]*>methods</);
+    expect(type.card).toContain(">Java<");
     expect(type.font).toBe("fonts/jetbrains-mono-latin-wght-normal.woff2");
   });
 
@@ -54,6 +57,7 @@ describe("link-preview cards", () => {
     expect(guides.length).toBeGreaterThan(1);
     expect(cards(out)).toEqual(guides.map(p => `social/${p.replace(/\.html$/, ".png")}`).sort());
     const card = out[cards(out).find(p => p !== "social/index.png")!] as CardRef;
+    expect((out["social/index.png"] as CardRef).card).not.toContain("packages<");
     expect(card.card).toContain(">Guide<");
   });
 
