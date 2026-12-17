@@ -163,12 +163,10 @@
     "skipped": "跳过",
     "unreported": "未报告",
     "reveal": "显示所选项",
-    "passedCount": "{count} 个通过",
     "more": "… 还有 {count} 个",
-    "moreProblems": "… 还有 {count} 个问题，{passed} 个通过",
-    "allGroups": "显示所有分组 ({count})",
+    "moreProblems": "… 还有 {count} 个失败，另有 {passed} 个",
     "fewerGroups": "显示较少分组",
-    "groupsPassed": "{count} 个分组，全部通过"
+    "moreGroups": "… 还有 {count} 个分组"
   },
   "coverageMeter": {
     "value": "已覆盖 {total} 行中的 {covered} 行（{percent}）",

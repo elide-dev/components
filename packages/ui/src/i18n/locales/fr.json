@@ -163,12 +163,10 @@
     "skipped": "Ignorés",
     "unreported": "Non signalés",
     "reveal": "Afficher la sélection",
-    "passedCount": "{count} réussis",
     "more": "… {count} de plus",
-    "moreProblems": "… {count} problèmes de plus, {passed} réussis",
-    "allGroups": "Afficher tous les groupes ({count})",
+    "moreProblems": "… {count} échecs de plus, {passed} de plus",
     "fewerGroups": "Afficher moins de groupes",
-    "groupsPassed": "{count} groupes, tous réussis"
+    "moreGroups": "… {count} groupes de plus"
   },
   "coverageMeter": {
     "value": "{covered} lignes couvertes sur {total} ({percent})",

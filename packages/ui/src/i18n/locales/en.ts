@@ -166,12 +166,10 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "skipped": "Skipped",
     "unreported": "Unreported",
     "reveal": "Reveal selection",
-    "passedCount": "{count} passed",
     "more": "… {count} more",
-    "moreProblems": "… {count} more problems, {passed} passed",
-    "allGroups": "Show all groups ({count})",
+    "moreProblems": "… {count} more failures, {passed} more",
     "fewerGroups": "Show fewer groups",
-    "groupsPassed": "{count} groups, all passed"
+    "moreGroups": "… {count} more groups"
   },
   "coverageMeter": {
     "value": "{covered} of {total} lines covered ({percent})",

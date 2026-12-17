@@ -165,12 +165,10 @@ const messages: Messages = {
     "skipped": "تم التخطي",
     "unreported": "بلا نتيجة",
     "reveal": "إظهار التحديد",
-    "passedCount": "نجح {count}",
     "more": "… {count} أخرى",
-    "moreProblems": "… {count} مشكلات أخرى، نجح {passed}",
-    "allGroups": "عرض كل المجموعات ({count})",
+    "moreProblems": "… {count} إخفاقات أخرى، و{passed} أخرى",
     "fewerGroups": "عرض مجموعات أقل",
-    "groupsPassed": "{count} مجموعات، نجحت كلها"
+    "moreGroups": "… {count} مجموعات أخرى"
   },
   "coverageMeter": {
     "value": "تمت تغطية {covered} من {total} من السطور ({percent})",

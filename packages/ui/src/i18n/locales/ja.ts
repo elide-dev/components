@@ -165,12 +165,10 @@ const messages: Messages = {
     "skipped": "スキップ",
     "unreported": "未報告",
     "reveal": "選択項目を表示",
-    "passedCount": "{count} 件成功",
     "more": "… 他 {count} 件",
-    "moreProblems": "… 他 {count} 件の問題、{passed} 件成功",
-    "allGroups": "すべてのグループを表示 ({count})",
+    "moreProblems": "… 他 {count} 件の失敗、他 {passed} 件",
     "fewerGroups": "グループを減らして表示",
-    "groupsPassed": "{count} グループ、すべて成功"
+    "moreGroups": "… 他 {count} グループ"
   },
   "coverageMeter": {
     "value": "{total} 行中 {covered} 行をカバー（{percent}）",
