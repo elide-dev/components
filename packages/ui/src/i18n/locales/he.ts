@@ -251,7 +251,8 @@ const messages: Messages = {
   },
   "analysisFindings": {
     "places": "{count} מקומות",
-    "more": "{count} נוספים"
+    "more": "{count} נוספים",
+    "language": "שפה"
   },
   "sourceInspector": {
     "unavailable": "המקור אינו זמין"
@@ -348,6 +349,7 @@ const messages: Messages = {
     "note": "הערה",
     "rule": "כלל",
     "location": "מיקום",
+    "path": "נתיב",
     "state": "מצב",
     "new": "חדש",
     "existing": "קיים",

@@ -24,5 +24,6 @@
   "description": "text-subtle-foreground",
   "totalLabel": "text-muted-foreground select-none",
   "state": "font-medium select-none",
-  "srOnly": "sr-only"
+  "srOnly": "sr-only",
+  "language": "me-1.5"
 }

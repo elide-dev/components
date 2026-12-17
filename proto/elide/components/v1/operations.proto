@@ -45,6 +45,16 @@ message RunStep {
   repeated RunAttempt attempts = 4;
   // Explicit upstream step ID. Dependencies alone never imply a blocker.
   optional string blocked_by = 5;
+  // The language the step compiles or checks, as Elide names it.
+  optional string language = 6;
+  // Whether the step's output came from the build cache.
+  optional RunCache cache = 7;
+}
+
+enum RunCache {
+  RUN_CACHE_UNSPECIFIED = 0;
+  RUN_CACHE_HIT = 1;
+  RUN_CACHE_MISS = 2;
 }
 
 message RunLabels {

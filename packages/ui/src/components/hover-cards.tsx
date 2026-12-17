@@ -10,6 +10,9 @@ import { Quantity } from "../lib/quantity";
 import { hoverCardClasses as css } from "../lib/styles/hover-card";
 import { hoverCardCoverageClasses as tone } from "../lib/styles/hover-card-coverage";
 import { cn } from "../lib/utils";
+import { displayFileName, languageOfPath, languageOfTask, languageOfTool } from "@elide-dev/code-core/languages";
+import { useSourceName } from "../lib/source-names";
+import { LanguageMark } from "./language-mark";
 import type { HoverCardLabels } from "../lib/hover-card-labels";
 import { ByteSize, Duration } from "./measure";
 import { SourcePath } from "./source-path";
@@ -50,6 +53,7 @@ export interface TestGroupCardModel {
   kind: "test-group";
   id: string;
   name?: string | undefined;
+  language?: string | undefined;
   counts?: OutcomeCounts | undefined;
   durationMs?: number | undefined;
   slowest?: { name: string; durationMs?: number | undefined } | undefined;
@@ -75,6 +79,7 @@ export interface CoverageCount {
 interface CoverageFacts {
   id: string;
   path?: string | undefined;
+  language?: string | undefined;
   lines?: CoverageCount | undefined;
   branches?: CoverageCount | undefined;
   functions?: CoverageCount | undefined;
@@ -102,6 +107,7 @@ export interface CoverageFolderCardModel extends CoverageFacts {
 export interface FindingCardModel {
   kind: "finding";
   id: string;
+  language?: string | undefined;
   severity?: "error" | "warning" | "note" | undefined;
   rule?: string | undefined;
   tool?: string | undefined;
@@ -121,6 +127,7 @@ export interface TaskCardModel {
   kind: "task";
   id: string;
   name?: string | undefined;
+  language?: string | undefined;
   state?: TaskState | undefined;
   durationMs?: number | undefined;
   /** Time between becoming ready and starting. */
@@ -155,6 +162,25 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 const Dot = () => <span className={css.sep}> · </span>;
+
+/** A subject's language: the one given, else what its path or tool says. */
+const languageFrom = (given: string | undefined, path?: string | undefined, tool?: string | undefined) =>
+  given ?? (path ? languageOfPath(path) : undefined) ?? (tool ? languageOfTool(tool) : undefined);
+
+/** A line with the subject's language square at its end. */
+function Titled({ language, children }: { language: string | undefined; children: React.ReactNode }) {
+  if (!language) return <>{children}</>;
+  return <div className={css.head}>{children}<LanguageMark language={language} className={css.corner} /></div>;
+}
+
+/** The real path, where the card names a source otherwise: a JVM type or a name without its extension. */
+function PathFact({ path, m }: { path: string | undefined; m: HoverCardLabels }) {
+  const jvm = useSourceName(path ?? "");
+  if (!path) return null;
+  const file = path.slice(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1);
+  if (!jvm && displayFileName(file) === file) return null;
+  return <Fact label={m.path}><bdi dir="ltr" className={css.code}>{path}</bdi></Fact>;
+}
 
 /** A name that is a path is shaded by segment; any other identifier is drawn whole. */
 function Name({ name, line, className = css.where }: { name: string; line?: number | undefined; className?: string }) {
@@ -248,26 +274,37 @@ function TestFacts({ model, runner, m }: { model: TestCardModel; runner: string[
       )}
       {attempt === undefined && !!retries && <Fact label={m.retries}><data value={retries} className={css.number}>{number.format(retries)}</data></Fact>}
       {runner.length > 0 && <Fact label={m.runner}>{runner.join(" · ")}</Fact>}
+      <PathFact path={model.category} m={m} />
     </dl>
   );
 }
 
+function TestHead({ outcome, language, m }: { outcome: CaseState; language: string | undefined; m: HoverCardLabels }) {
+  return (
+    <div className={css.head}>
+      <OutcomeMark state={outcome} />
+      <span className={cn(css.state, stateInk[outcome])}>{m[outcome]}</span>
+      {language && <LanguageMark language={language} className={css.corner} />}
+    </div>
+  );
+}
+
+const hasFailure = ({ outcome, message, expected, actual }: TestCardModel) =>
+  (outcome === "failed" || outcome === "errored") && (!!message || expected !== undefined || actual !== undefined);
+const hasFacts = ({ durationMs, attempt, retries, runner, category }: TestCardModel) =>
+  durationMs !== undefined || attempt !== undefined || !!retries || !!runner || !!category;
+
 export function TestCard({ model, labels, className }: CardProps<TestCardModel>) {
   const m = useWords(labels);
-  const { outcome, name, category, durationMs, attempt, retries, message, expected, actual } = model;
-  const failed = outcome === "failed" || outcome === "errored";
-  const detail = failed && (message || expected !== undefined || actual !== undefined);
-  const runner = [model.runner, model.language].filter((part): part is string => !!part);
-  const facts = durationMs !== undefined || attempt !== undefined || !!retries || runner.length > 0;
+  const { outcome, name, category, message, expected, actual } = model;
+  const detail = hasFailure(model);
+  const runner = model.runner ? [model.runner] : [];
+  const language = languageFrom(model.language, category);
+  const facts = hasFacts(model);
   return (
     <div className={cn(css.card, className)} data-card="test">
-      {outcome && (
-        <div className={css.head}>
-          <OutcomeMark state={outcome} />
-          <span className={cn(css.state, stateInk[outcome])}>{m[outcome]}</span>
-        </div>
-      )}
-      {name && <bdi dir="ltr" className={css.title}>{name}</bdi>}
+      {outcome && <TestHead outcome={outcome} language={language} m={m} />}
+      {name && <Titled language={outcome ? undefined : language}><bdi dir="ltr" className={css.title}>{name}</bdi></Titled>}
       {category && <Name name={category} line={model.line} />}
       {detail && <TestDetail message={message} expected={expected} actual={actual} m={m} />}
       {facts && <TestFacts model={model} runner={runner} m={m} />}
@@ -283,7 +320,7 @@ export function TestGroupCard({ model, labels, className }: CardProps<TestGroupC
   const total = counts ? order.reduce((sum, key) => sum + (counts[key] ?? 0), 0) : 0;
   return (
     <div className={cn(css.card, className)} data-card="test-group">
-      <Name name={model.name ?? model.id} />
+      <Titled language={languageFrom(model.language, model.name ?? model.id)}><Name name={model.name ?? model.id} /></Titled>
       {counts && total > 0 && <Tally counts={counts} m={m} />}
       {(total > 0 || durationMs !== undefined || slowest) && (
         <dl className={cn(css.facts, css.section)}>
@@ -455,8 +492,8 @@ export function CoverageFileCard({ model, labels, className }: CardProps<Coverag
   const m = useWords(labels);
   return (
     <div className={cn(css.card, tiered(model), className)} data-card="coverage-file" style={edge(model)}>
-      <Name name={model.path ?? model.id} />
-      <CoverageBody model={model} m={m} />
+      <Titled language={languageFrom(model.language, model.path ?? model.id)}><Name name={model.path ?? model.id} /></Titled>
+      <CoverageBody model={model} m={m}><PathFact path={model.path ?? model.id} m={m} /></CoverageBody>
     </div>
   );
 }
@@ -469,7 +506,7 @@ export function CoverageFolderCard({ model, labels, className }: CardProps<Cover
   const worstShare = fractionOf(worst);
   return (
     <div className={cn(css.card, tiered(model), className)} data-card="coverage-folder" style={edge(model)}>
-      <Name name={/[/\\]$/.test(path) ? path : `${path}/`} />
+      <Titled language={model.language}><Name name={/[/\\]$/.test(path) ? path : `${path}/`} /></Titled>
       <CoverageBody model={model} m={m}>
         {files !== undefined && <Fact label={m.files}><data value={files} className={css.number}>{number.format(files)}</data></Fact>}
         {worst && (
@@ -490,13 +527,14 @@ const severities = {
 };
 
 /** A finding's severity, in its icon and ink, and the tool that reported it. */
-function FindingHead({ severity, tool, m }: Pick<FindingCardModel, "severity" | "tool"> & { m: HoverCardLabels }) {
+function FindingHead({ severity, tool, language, m }: Pick<FindingCardModel, "severity" | "tool" | "language"> & { m: HoverCardLabels }) {
   const level = severity && severities[severity];
   return (
     <div className={css.head}>
       {level && <span className={cn(css.icon, level.ink)}><level.icon className={css.glyph} /></span>}
       {severity && <span className={cn(css.state, severity !== "note" && level?.ink)}>{m[severity]}</span>}
       {tool && <span className={css.aside}>{tool}</span>}
+      {language && <LanguageMark language={language} className={tool ? undefined : css.corner} />}
     </div>
   );
 }
@@ -509,6 +547,7 @@ function FindingFacts({ model, m }: { model: FindingCardModel; m: HoverCardLabel
   return (
     <dl className={cn(css.facts, css.section)}>
       {path && <Fact label={m.location}><span className={css.code}><SourcePath path={path} suffix={span} title="" /></span></Fact>}
+      <PathFact path={path} m={m} />
       {status && <Fact label={m.state}>{m[status]}</Fact>}
       {count !== undefined && count > 1 && <Fact label={m.occurrences}><data value={count} className={css.number}>{number.format(count)}</data></Fact>}
     </dl>
@@ -520,7 +559,7 @@ export function FindingCard({ model, labels, className }: CardProps<FindingCardM
   const { severity, rule, tool, message, path, status, count } = model;
   return (
     <div className={cn(css.card, className)} data-card="finding">
-      {(severity || tool) && <FindingHead severity={severity} tool={tool} m={m} />}
+      {(severity || tool) && <FindingHead severity={severity} tool={tool} language={languageFrom(model.language, path, tool)} m={m} />}
       {rule && <bdi dir="ltr" className={css.title}>{rule}</bdi>}
       {message && <div className={css.prose}>{message}</div>}
       {(path || status || (count ?? 0) > 1) && <FindingFacts model={model} m={m} />}
@@ -565,6 +604,7 @@ function TaskFacts({ model, m }: { model: TaskCardModel; m: HoverCardLabels }) {
 export function TaskCard({ model, labels, className }: CardProps<TaskCardModel>) {
   const m = useWords(labels);
   const { state, durationMs, waitMs, cache, artifact } = model;
+  const language = model.language ?? (model.name ? languageOfTask(model.name) : undefined);
   const facts = durationMs !== undefined || waitMs !== undefined || !!model.after?.length || cache || artifact;
   return (
     <div className={cn(css.card, className)} data-card="task">
@@ -572,6 +612,7 @@ export function TaskCard({ model, labels, className }: CardProps<TaskCardModel>)
         <div className={css.head}>
           <OutcomeMark state={taskMarks[state]} />
           <span className={cn(css.state, state === "failed" && css.caution)}>{m[taskWords[state]]}</span>
+          {language && <LanguageMark language={language} className={css.corner} />}
         </div>
       )}
       <bdi dir="ltr" className={css.title}>{model.name ?? model.id}</bdi>

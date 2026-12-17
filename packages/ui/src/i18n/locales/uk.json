@@ -249,7 +249,8 @@
   },
   "analysisFindings": {
     "places": "місць: {count}",
-    "more": "ще: {count}"
+    "more": "ще: {count}",
+    "language": "Мова"
   },
   "sourceInspector": {
     "unavailable": "Код недоступний"
@@ -346,6 +347,7 @@
     "note": "Примітка",
     "rule": "Правило",
     "location": "Розташування",
+    "path": "Шлях",
     "state": "Стан",
     "new": "Нова",
     "existing": "Наявна",

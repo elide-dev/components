@@ -8,6 +8,8 @@ import { formatMessage } from "../i18n/format";
 import { useLocale } from "../i18n/locale-context";
 import { cn } from "../lib/utils";
 import { messageShape, messageValues } from "../lib/finding-message";
+import { isLanguage, languages } from "@elide-dev/code-core/languages";
+import { LanguageMark } from "./language-mark";
 import { SourcePath } from "./source-path";
 
 interface Location {
@@ -26,6 +28,8 @@ export interface AnalysisFinding extends Location {
   tool: string;
   rule: string;
   related?: readonly Location[];
+  /** The source language as Elide names it, such as `kotlin`. */
+  language?: string | undefined;
 }
 
 /** Where a finding or a severity lives in the host, for views that link to the full list. */
@@ -41,7 +45,8 @@ export interface AnalysisFindingsProps {
   partial?: boolean;
   total?: number;
   labels: Record<AnalysisFinding["severity"] | AnalysisFinding["status"] | "all" | "tool" | "severity" |
-    "sort" | "priority" | "file" | "rule" | "missing" | "clean" | "partial" | "empty" | "reveal" | "results", string>;
+    "sort" | "priority" | "file" | "rule" | "missing" | "clean" | "partial" | "empty" | "reveal" | "results", string>
+    & { language?: string };
   selectedId?: string | null;
   /** The host opens the revision and related locations for this identity. */
   onSelect: (id: string) => void;
@@ -122,12 +127,54 @@ function SeverityCounts({ findings, labels, active, onPick, href }: {
   );
 }
 
+/** Findings rolled up by repeat, in the order the reader chose. */
+function sortedGroups(rows: readonly AnalysisFinding[], sort: string, collator: Intl.Collator): Group[] {
+  const byLocation = (a: AnalysisFinding, b: AnalysisFinding) => collator.compare(a.path, b.path) || a.line - b.line;
+  return rollUp([...rows].sort(byLocation)).sort((a, b) => {
+    if (sort === "severity") return levels[a.lead.severity].rank - levels[b.lead.severity].rank || b.rows.length - a.rows.length;
+    if (sort === "rule") return collator.compare(a.lead.rule, b.lead.rule);
+    return byLocation(a.lead, b.lead);
+  });
+}
+
+/** What the list shows under its filters, and what it can filter by. */
+function view(findings: readonly AnalysisFinding[], pick: {
+  tool: string; language: string; severity: string; status: string; sort: string; selected: string | null;
+}, collator: Intl.Collator) {
+  const byTool = findings.filter(row => matches(row, pick.tool, pick.language));
+  const scoped = byTool.filter(row => !pick.severity || row.severity === pick.severity);
+  const rows = scoped.filter(row => pick.status === "all" || row.status === pick.status);
+  const groups = sortedGroups(rows, pick.sort, collator);
+  const hidden = !rows.some(row => row.id === pick.selected) && findings.find(row => row.id === pick.selected);
+  const tools = [...new Set(findings.map(row => row.tool))];
+  const spoken = [...new Set(findings.flatMap(row => row.language ? [row.language] : []))];
+  // Only a list that mixes languages marks them, and only where the language changes from the row above.
+  const marks = spoken.length > 1 ? languageRuns(groups) : undefined;
+  return { byTool, scoped, rows, groups, hidden, tools, spoken, marks };
+}
+
+/** Says the list holds only some of the findings. */
+function Partial({ shown, total, label }: { shown: number; total: number | null | undefined; label: string }) {
+  const number = countFormat(useLocale().locale);
+  return (
+    <p role="status" className={css.description}>
+      <Info aria-hidden size={14} />
+      {label} · {number.format(shown)}{total != null && ` / ${number.format(total)}`}
+    </p>
+  );
+}
+
+const matches = (row: AnalysisFinding, tool: string, language: string) =>
+  (!tool || row.tool === tool) && (!language || row.language === language);
+
 function FindingsList({ findings, partial, total, labels, selectedId, onSelect, initialSeverity, className }: AnalysisFindingsProps) {
+  const { analysisFindings: m } = useMessages();
   const { locale } = useLocale();
   const number = countFormat(locale);
   const [status, setStatus] = useState<AnalysisFinding["status"] | "all">("all");
   const [severity, setSeverity] = useState<string>(initialSeverity ?? "");
   const [tool, setTool] = useState("");
+  const [language, setLanguage] = useState("");
   const [sort, setSort] = useState("severity");
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [localId, setLocalId] = useState<string | null>(null);
@@ -146,56 +193,31 @@ function FindingsList({ findings, partial, total, labels, selectedId, onSelect, 
   const truncated = partial || (total != null && total > findings.length);
   if (!truncated && !findings.length) return <p role="status">{labels.clean}</p>;
 
-  const byTool = findings.filter(row => !tool || row.tool === tool);
-  const scoped = byTool.filter(row => !severity || row.severity === severity);
-  const rows = scoped.filter(row => status === "all" || row.status === status);
-  const collator = numericCollator(locale);
-  const byLocation = (a: AnalysisFinding, b: AnalysisFinding) => collator.compare(a.path, b.path) || a.line - b.line;
-  const groups = rollUp([...rows].sort(byLocation)).sort((a, b) => {
-    if (sort === "severity") return levels[a.lead.severity].rank - levels[b.lead.severity].rank || b.rows.length - a.rows.length;
-    if (sort === "rule") return collator.compare(a.lead.rule, b.lead.rule);
-    return byLocation(a.lead, b.lead);
-  });
-  const hidden = !rows.some(row => row.id === selected) && findings.find(row => row.id === selected);
+  const { byTool, scoped, rows, groups, hidden, tools, spoken, marks } =
+    view(findings, { tool, language, severity, status, sort, selected }, numericCollator(locale));
   const choose = (id: string) => {
     if (selectedId === undefined) setLocalId(id);
     onSelect(id);
+  };
+  const reveal = () => {
+    revealing.current = true;
+    setSeverity(""); setStatus("all"); setTool(""); setLanguage("");
   };
   const toggle = (key: string) => setOpen(set => {
     const next = new Set(set);
     if (!next.delete(key)) next.add(key);
     return next;
   });
-  const tools = [...new Set(findings.map(row => row.tool))];
 
   return (
     <div className={cn(css.layout, className)}>
-      {truncated && (
-        <p role="status" className={css.description}>
-          <Info aria-hidden size={14} />
-          {labels.partial} · {number.format(findings.length)}{total != null && ` / ${number.format(total)}`}
-        </p>
-      )}
+      {truncated && <Partial shown={findings.length} total={total} label={labels.partial} />}
       <SeverityCounts findings={byTool.filter(row => status === "all" || row.status === status)} labels={labels}
         active={severity} onPick={setSeverity} />
       <div className={css.controls}>
-        <div className={css.tabs}>
-          {(["all", "new", "existing", "resolved"] as const).map(key => (
-            <button type="button" key={key} aria-pressed={status === key}
-              className={css.action}
-              onClick={() => setStatus(key)}>
-              {labels[key]}{" "}
-              <span className={css.tabCount}>{number.format(key === "all" ? scoped.length : scoped.filter(row => row.status === key).length)}</span>
-            </button>
-          ))}
-        </div>
-        {tools.length > 1 && (
-          <select aria-label={labels.tool} className={selectStyle} value={tool}
-            onChange={event => setTool(event.target.value)}>
-            <option value="">{labels.tool}</option>
-            {tools.map(name => <option key={name}>{name}</option>)}
-          </select>
-        )}
+        <StatusTabs scoped={scoped} status={status} labels={labels} onPick={setStatus} />
+        <Filter values={tools} label={labels.tool} value={tool} onChange={setTool} />
+        <LanguageFilter spoken={spoken} label={labels.language ?? m.language} value={language} onChange={setLanguage} />
         <label className={css.label}>
           {labels.sort}
           <select className={selectStyle} value={sort}
@@ -207,11 +229,7 @@ function FindingsList({ findings, partial, total, labels, selectedId, onSelect, 
         </label>
       </div>
       {hidden && (
-        <button type="button" className={css.actionButton}
-          onClick={() => {
-            revealing.current = true;
-            setSeverity(""); setStatus("all"); setTool("");
-          }}>
+        <button type="button" className={css.actionButton} onClick={reveal}>
           {labels.reveal} · <SourcePath path={hidden.path} suffix={`:${hidden.line}`} />
         </button>
       )}
@@ -221,6 +239,7 @@ function FindingsList({ findings, partial, total, labels, selectedId, onSelect, 
       <ul aria-label={labels.results} className={css.list}>
         {groups.map(group => (
           <FindingRow key={group.key} group={group} labels={labels} selected={selected} selectedRow={selectedRow}
+            marks={marks?.get(group.key)}
             expanded={open.has(group.key) || group.rows.some(row => row.id === selected)}
             onChoose={choose} onToggle={() => toggle(group.key)} />
         ))}
@@ -241,6 +260,66 @@ function Severity({ row, labels }: { row: AnalysisFinding; labels: Labels }) {
   );
 }
 
+/** The status tabs, each with its count. */
+function StatusTabs({ scoped, status, labels, onPick }: {
+  scoped: readonly AnalysisFinding[]; status: AnalysisFinding["status"] | "all"; labels: Labels;
+  onPick: (status: AnalysisFinding["status"] | "all") => void;
+}) {
+  const number = countFormat(useLocale().locale);
+  return (
+    <div className={css.tabs}>
+      {(["all", "new", "existing", "resolved"] as const).map(key => (
+        <button type="button" key={key} aria-pressed={status === key} className={css.action} onClick={() => onPick(key)}>
+          {labels[key]}{" "}
+          <span className={css.tabCount}>{number.format(key === "all" ? scoped.length : scoped.filter(row => row.status === key).length)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Filters by one field, when the findings hold more than one value of it. */
+function Filter({ values, label, value, onChange }: {
+  values: readonly string[]; label: string; value: string; onChange: (value: string) => void;
+}) {
+  if (values.length < 2) return null;
+  return (
+    <select aria-label={label} className={selectStyle} value={value} onChange={event => onChange(event.target.value)}>
+      <option value="">{label}</option>
+      {values.map(name => <option key={name}>{name}</option>)}
+    </select>
+  );
+}
+
+/** Filters by language, when the findings speak more than one. */
+function LanguageFilter({ spoken, label, value, onChange }: {
+  spoken: readonly string[]; label: string; value: string; onChange: (value: string) => void;
+}) {
+  if (spoken.length < 2) return null;
+  return (
+    <select aria-label={label} className={selectStyle} value={value} onChange={event => onChange(event.target.value)}>
+      <option value="">{label}</option>
+      {spoken.map(id => <option key={id} value={id}>{isLanguage(id) ? languages[id].name : id}</option>)}
+    </select>
+  );
+}
+
+/**
+ * The language marks each group shows: its languages, each once, where they differ from the group above; a run of
+ * one language is marked at its first row.
+ */
+function languageRuns(groups: readonly Group[]): Map<string, string[]> {
+  const marks = new Map<string, string[]>();
+  let previous = "";
+  for (const group of groups) {
+    const spoken = [...new Set(group.rows.flatMap(row => row.language ? [row.language] : []))];
+    const key = spoken.join(" ");
+    if (key && key !== previous) marks.set(group.key, spoken);
+    previous = key;
+  }
+  return marks;
+}
+
 /** Opens one finding in the host. A mark, not the row, so the row's text can be selected. */
 function OpenButton({ row, selected, selectedRow, onChoose }: {
   row: AnalysisFinding; selected: string | null; selectedRow: React.RefObject<HTMLButtonElement | null>; onChoose: (id: string) => void;
@@ -255,8 +334,8 @@ function OpenButton({ row, selected, selectedRow, onChoose }: {
 }
 
 /** One finding, or one rolled-up repeat that opens to its places: one line when there is room. */
-function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, onToggle }: {
-  group: Group; labels: Labels; expanded: boolean; selected: string | null;
+function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, onToggle, marks }: {
+  group: Group; labels: Labels; expanded: boolean; selected: string | null; marks?: readonly string[] | undefined;
   selectedRow: React.RefObject<HTMLButtonElement | null>; onChoose: (id: string) => void; onToggle: () => void;
 }) {
   const { analysisFindings: m } = useMessages();
@@ -281,7 +360,10 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
       ) : (
         <SourcePath path={lead.path} suffix={lines(lead)} className={css.where} />
       )}
-      <bdi className={css.rule}>{lead.tool} · {lead.rule}</bdi>
+      <span className={css.rule}>
+        {marks?.map(id => <LanguageMark key={id} language={id} className={css.language} />)}
+        <bdi>{lead.tool} · {lead.rule}</bdi>
+      </span>
       <span className={status === "new" ? css.statusNew : css.status}>{labels[status]}</span>
       {repeated ? <span aria-hidden /> : <OpenButton row={lead} selected={selected} selectedRow={selectedRow} onChoose={onChoose} />}
       {repeated && expanded && (

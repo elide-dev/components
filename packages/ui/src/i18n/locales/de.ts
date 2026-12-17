@@ -251,7 +251,8 @@ const messages: Messages = {
   },
   "analysisFindings": {
     "places": "{count} Stellen",
-    "more": "{count} weitere"
+    "more": "{count} weitere",
+    "language": "Sprache"
   },
   "sourceInspector": {
     "unavailable": "Quelltext nicht verfügbar"
@@ -348,6 +349,7 @@ const messages: Messages = {
     "note": "Hinweis",
     "rule": "Regel",
     "location": "Fundstelle",
+    "path": "Pfad",
     "state": "Status",
     "new": "Neu",
     "existing": "Bestehend",

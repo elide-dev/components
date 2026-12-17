@@ -12,12 +12,8 @@ import { cn } from "../lib/utils";
 import type { CoverageThresholds } from "./coverage-meter";
 import { SourcePath } from "./source-path";
 
-export interface CoverageFile {
-  /** Unique, repository-relative path with forward slashes. */
-  path: string;
-  covered: number | null;
-  total: number | null;
-}
+export type { CoverageFile } from "@elide-dev/code-core/coverage";
+import type { CoverageFile } from "@elide-dev/code-core/coverage";
 
 /**
  * Which labels the map draws. `auto` draws as many as the map's size allows: folder and

@@ -249,7 +249,8 @@
   },
   "analysisFindings": {
     "places": "{count} lugares",
-    "more": "{count} más"
+    "more": "{count} más",
+    "language": "Lenguaje"
   },
   "sourceInspector": {
     "unavailable": "Código no disponible"
@@ -346,6 +347,7 @@
     "note": "Nota",
     "rule": "Regla",
     "location": "Ubicación",
+    "path": "Ruta",
     "state": "Estado",
     "new": "Nuevo",
     "existing": "Existente",

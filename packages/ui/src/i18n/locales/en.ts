@@ -252,7 +252,8 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
   },
   "analysisFindings": {
     "places": "{count} places",
-    "more": "{count} more"
+    "more": "{count} more",
+    "language": "Language"
   },
   "sourceInspector": {
     "unavailable": "Source unavailable"
@@ -349,6 +350,7 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "note": "Note",
     "rule": "Rule",
     "location": "Location",
+    "path": "Path",
     "state": "State",
     "new": "New",
     "existing": "Existing",

@@ -516,6 +516,10 @@
     margin-inline-end: var(--spacing, .25rem);
   }
 
+  .e_tqQpol, .e_lnqx-5 {
+    margin-inline-end: calc(var(--spacing, .25rem) * 1.5);
+  }
+
   .e_9idXr_ {
     margin-inline-end: calc(var(--spacing, .25rem) * 2);
   }
@@ -2728,6 +2732,10 @@
 
   .e_XLinBT {
     vertical-align: -2px;
+  }
+
+  .e_tqQpol {
+    vertical-align: -3px;
   }
 
   .e_GSIfjM {
@@ -6315,6 +6323,10 @@
     white-space: nowrap;
     user-select: none;
     font-weight: 600;
+  }
+
+  .e_XS_mDN {
+    margin-inline-start: auto;
   }
 
   .e_n08PD_ {

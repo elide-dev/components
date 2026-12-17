@@ -25,7 +25,8 @@ export const runTimelineClasses = {
   "description": "e_l8LaZL",
   "totalLabel": "e_htmX_Y",
   "state": "e_y6aMVE",
-  "srOnly": "e_tcx-Wt"
+  "srOnly": "e_tcx-Wt",
+  "language": "e_lnqx-5"
 } as const;
 
 export type RunTimelineStyle = keyof typeof runTimelineClasses;

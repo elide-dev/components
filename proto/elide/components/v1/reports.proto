@@ -46,6 +46,8 @@ message AnalysisFinding {
   optional uint32 end_line = 8;
   string message = 9;
   FindingLocationList related = 10;
+  // The source language as Elide names it, such as "kotlin"; producers derive it from the path or tool.
+  optional string language = 11;
 }
 
 message AnalysisFindingList {
@@ -185,6 +187,25 @@ message CoverageFile {
   // Same line counts and presence rules as CoverageMeterProps.
   ChartValue covered = 2;
   ChartValue total = 3;
+  // Branch and function counts and uncovered line ranges, for a file's detail; the map sizes by lines alone.
+  optional CoverageCount branches = 4;
+  optional CoverageCount functions = 5;
+  LineRangeList uncovered = 6;
+}
+
+message CoverageCount {
+  uint32 covered = 1;
+  uint32 total = 2;
+}
+
+message LineRangeList {
+  repeated LineRange items = 1;
+}
+
+// One-based inclusive source lines.
+message LineRange {
+  uint32 start = 1;
+  uint32 end = 2;
 }
 
 message CoverageTreemapProps {

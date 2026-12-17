@@ -249,7 +249,8 @@
   },
   "analysisFindings": {
     "places": "мест: {count}",
-    "more": "ещё: {count}"
+    "more": "ещё: {count}",
+    "language": "Язык"
   },
   "sourceInspector": {
     "unavailable": "Исходный код недоступен"
@@ -346,6 +347,7 @@
     "note": "Примечание",
     "rule": "Правило",
     "location": "Расположение",
+    "path": "Путь",
     "state": "Состояние",
     "new": "Новая",
     "existing": "Существующая",

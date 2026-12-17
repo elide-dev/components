@@ -251,7 +251,8 @@ const messages: Messages = {
   },
   "analysisFindings": {
     "places": "المواضع: {count}",
-    "more": "{count} أخرى"
+    "more": "{count} أخرى",
+    "language": "اللغة"
   },
   "sourceInspector": {
     "unavailable": "المصدر غير متاح"
@@ -348,6 +349,7 @@ const messages: Messages = {
     "note": "ملاحظة",
     "rule": "القاعدة",
     "location": "الموضع",
+    "path": "المسار",
     "state": "الحالة",
     "new": "جديد",
     "existing": "قائم",

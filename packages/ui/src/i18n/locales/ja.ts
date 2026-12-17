@@ -251,7 +251,8 @@ const messages: Messages = {
   },
   "analysisFindings": {
     "places": "{count} か所",
-    "more": "他 {count} 件"
+    "more": "他 {count} 件",
+    "language": "言語"
   },
   "sourceInspector": {
     "unavailable": "ソースを表示できません"
@@ -348,6 +349,7 @@ const messages: Messages = {
     "note": "注記",
     "rule": "ルール",
     "location": "場所",
+    "path": "パス",
     "state": "状態",
     "new": "新規",
     "existing": "既存",

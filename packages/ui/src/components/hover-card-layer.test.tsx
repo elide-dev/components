@@ -9,7 +9,7 @@ const models: Record<string, HoverCardModel> = {
   "test:t1": {
     kind: "test", id: "t1", name: "resolves a relative import", outcome: "failed", category: "packages/cli/src/resolve.test.ts", line: 42,
     durationMs: 1240, slow: true, attempt: 2, attempts: 3, message: "AssertionError: expected paths to match\n    at resolve.test.ts:42",
-    expected: "\"./a.ts\"", actual: "\"./b.ts\"", runner: "vitest", language: "TypeScript",
+    expected: "\"./a.ts\"", actual: "\"./b.ts\"", runner: "vitest", language: "ts",
   },
   "test:t2": { kind: "test", id: "t2", name: "parses flags", outcome: "passed", durationMs: 8 },
   "test-group:src/resolve.test.ts": {
@@ -287,7 +287,8 @@ describe("HoverCard", () => {
     expect(view.getByText("\"./a.ts\"").textContent).toBe("Expected: \"./a.ts\"");
     expect(view.getByText("Duration").nextElementSibling).toHaveTextContent(/1\.24\s*s · slow/);
     expect(view.getByText("Attempt").nextElementSibling).toHaveTextContent("2 of 3");
-    expect(view.getByText("Runner").nextElementSibling).toHaveTextContent("vitest · TypeScript");
+    expect(view.getByText("Runner").nextElementSibling).toHaveTextContent("vitest");
+    expect(view.getByRole("img", { name: "TypeScript" })).toBeInTheDocument();
     expect(view.getByText("Click to open")).toBeInTheDocument();
   });
 

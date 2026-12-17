@@ -251,7 +251,8 @@ const messages: Messages = {
   },
   "analysisFindings": {
     "places": "{count} 處",
-    "more": "另外 {count} 項"
+    "more": "另外 {count} 項",
+    "language": "語言"
   },
   "sourceInspector": {
     "unavailable": "原始碼無法使用"
@@ -348,6 +349,7 @@ const messages: Messages = {
     "note": "注意",
     "rule": "規則",
     "location": "位置",
+    "path": "路徑",
     "state": "狀態",
     "new": "新增",
     "existing": "既有",

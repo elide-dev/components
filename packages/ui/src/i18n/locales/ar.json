@@ -249,7 +249,8 @@
   },
   "analysisFindings": {
     "places": "المواضع: {count}",
-    "more": "{count} أخرى"
+    "more": "{count} أخرى",
+    "language": "اللغة"
   },
   "sourceInspector": {
     "unavailable": "المصدر غير متاح"
@@ -346,6 +347,7 @@
     "note": "ملاحظة",
     "rule": "القاعدة",
     "location": "الموضع",
+    "path": "المسار",
     "state": "الحالة",
     "new": "جديد",
     "existing": "قائم",

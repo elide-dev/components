@@ -251,7 +251,8 @@ const messages: Messages = {
   },
   "analysisFindings": {
     "places": "{count}곳",
-    "more": "{count}개 더"
+    "more": "{count}개 더",
+    "language": "언어"
   },
   "sourceInspector": {
     "unavailable": "소스 사용 불가"
@@ -348,6 +349,7 @@ const messages: Messages = {
     "note": "참고",
     "rule": "규칙",
     "location": "위치",
+    "path": "경로",
     "state": "상태",
     "new": "신규",
     "existing": "기존",

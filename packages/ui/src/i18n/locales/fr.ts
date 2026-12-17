@@ -251,7 +251,8 @@ const messages: Messages = {
   },
   "analysisFindings": {
     "places": "{count} emplacements",
-    "more": "{count} de plus"
+    "more": "{count} de plus",
+    "language": "Langage"
   },
   "sourceInspector": {
     "unavailable": "Source indisponible"
@@ -348,6 +349,7 @@ const messages: Messages = {
     "note": "Note",
     "rule": "Règle",
     "location": "Emplacement",
+    "path": "Chemin",
     "state": "État",
     "new": "Nouveau",
     "existing": "Existant",

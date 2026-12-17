@@ -41,6 +41,7 @@ export const hoverCardLabels = {
   note: "Note",
   rule: "Rule",
   location: "Location",
+  path: "Path",
   state: "State",
   new: "New",
   existing: "Existing",

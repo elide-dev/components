@@ -4,6 +4,7 @@ import { useDurationFormat } from "../lib/duration";
 import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { statusText, type RunAttempt, type RunLabels, type RunPhase, type RunStep } from "../lib/run";
 import { cn } from "../lib/utils";
+import { LanguageMark } from "./language-mark";
 import { Measure } from "./measure";
 import { MetricReadout, type MetricReadoutProps } from "./metric-readout";
 
@@ -24,12 +25,13 @@ export interface RunTimelineProps {
 const phases = ["queue", "work", "approval"] as const;
 const fill = { queue: css.bgMutedForeground, work: css.bgPrimary, approval: css.bgWarningEmphasis };
 
-function Evidence({ attempt, labels }: { attempt: RunAttempt; labels: RunTimelineProps["labels"] }) {
+function Evidence({ attempt, labels, language }: { attempt: RunAttempt; labels: RunTimelineProps["labels"]; language?: string | undefined }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   return (
     <div className={cn(panel, css.evidenceLayout)}>
       <div className={css.evidenceLayoutFlexFlexWrap}>
+        {language && <LanguageMark language={language} />}
         <strong>{attempt.label} · {labels.status[attempt.status]}</strong>
         {attempt.log && <button type="button" ref={toggle} className={control} aria-expanded={open}
           onClick={() => { setOpen(!open); toggle.current?.focus(); }}>{open ? labels.back : labels.inspect}</button>}
@@ -39,6 +41,18 @@ function Evidence({ attempt, labels }: { attempt: RunAttempt; labels: RunTimelin
       {attempt.link && <a className={cn(linkStyle, css.py1)} href={attempt.link.href}>{attempt.link.label}</a>}
     </div>
   );
+}
+
+/** A step's language mark where the language changes from the step above, and only when the steps mix languages. */
+function languageRuns(steps: readonly RunStep[]): Map<string, string> {
+  const marks = new Map<string, string>();
+  if (new Set(steps.flatMap(step => step.language ? [step.language] : [])).size < 2) return marks;
+  let previous: string | undefined;
+  for (const step of steps) {
+    if (step.language && step.language !== previous) marks.set(step.id, step.language);
+    previous = step.language;
+  }
+  return marks;
 }
 
 /** A paused, inspectable run. The time cursor can move independently of the pinned attempt. */
@@ -82,7 +96,7 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
   const phasesText = (attempt: RunAttempt) =>
     attempt.intervals.map(({ phase, startMs, endMs }) => `${labels[phase]} ${time(startMs)} – ${time(endMs)}`).join(" · ");
 
-  function row(attempt: RunAttempt, step: RunStep | undefined) {
+  function row(attempt: RunAttempt, step: RunStep | undefined, mark: string | undefined) {
     const done = attempt.status === "passed";
     const task = (step ?? steps.find(item => item.attempts.includes(attempt)))?.id ?? attempt.id;
     return (
@@ -94,6 +108,7 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
           if (owner) onSelect?.(attempt.id, owner.id);
         }}>
         <span className={css.rowLabel}>
+          {mark && <LanguageMark language={mark} className={css.language} />}
           <span>{attempt.label}</span>
           {/* Done is the expected state: it is said, not shown. */}
           <span className={done ? css.srOnly : cn(css.state, statusText[attempt.status])}>{labels.status[attempt.status]}</span>
@@ -110,6 +125,7 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
     );
   }
 
+  const marks = languageRuns(steps);
   return (
     <div className={cn(css.layout, className)}>
       {metric && <MetricReadout {...metric} />}
@@ -135,13 +151,14 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
           const open = selected && step.attempts.includes(selected) ? selected : undefined;
           return <li key={step.id} data-task={step.id} tabIndex={step.attempts.length ? undefined : -1} className={css.py2}>
             {!single && <div className={css.layoutFlexFlexWrap3}>
+              {marks.get(step.id) && <LanguageMark language={marks.get(step.id)!} />}
               <bdi>{step.label}</bdi>
               <span className={step.status === "passed" ? css.srOnly : statusText[step.status]}>{labels.status[step.status]}</span>
             </div>}
             {!single && blocker(step)}
-            {step.attempts.map(attempt => row(attempt, single ? step : undefined))}
+            {step.attempts.map(attempt => row(attempt, single ? step : undefined, single ? marks.get(step.id) : undefined))}
             {/* The selected attempt's evidence opens under its own row. */}
-            {open && <Evidence key={open.id} attempt={open} labels={labels} />}
+            {open && <Evidence key={open.id} attempt={open} labels={labels} language={step.language} />}
           </li>;
         })}
       </ol>

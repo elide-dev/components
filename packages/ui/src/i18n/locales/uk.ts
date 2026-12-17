@@ -251,7 +251,8 @@ const messages: Messages = {
   },
   "analysisFindings": {
     "places": "місць: {count}",
-    "more": "ще: {count}"
+    "more": "ще: {count}",
+    "language": "Мова"
   },
   "sourceInspector": {
     "unavailable": "Код недоступний"
@@ -348,6 +349,7 @@ const messages: Messages = {
     "note": "Примітка",
     "rule": "Правило",
     "location": "Розташування",
+    "path": "Шлях",
     "state": "Стан",
     "new": "Нова",
     "existing": "Наявна",

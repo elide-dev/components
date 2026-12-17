@@ -251,7 +251,8 @@ const messages: Messages = {
   },
   "analysisFindings": {
     "places": "{count} 处",
-    "more": "另外 {count} 项"
+    "more": "另外 {count} 项",
+    "language": "语言"
   },
   "sourceInspector": {
     "unavailable": "源代码不可用"
@@ -348,6 +349,7 @@ const messages: Messages = {
     "note": "注意",
     "rule": "规则",
     "location": "位置",
+    "path": "路径",
     "state": "状态",
     "new": "新增",
     "existing": "已有",

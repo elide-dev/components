@@ -69,6 +69,11 @@
     user-select: none;
   }
 
+  /* A language square at the end of a card's first line. */
+  .corner {
+    margin-inline-start: auto;
+  }
+
   .aside {
     min-inline-size: 0;
     margin-inline-start: auto;

@@ -91,3 +91,23 @@ it("links a summary's counts and leading findings through the host's addresses",
   const first = screen.getAllByRole("link").find(link => link.getAttribute("href")?.startsWith("#finding="));
   expect(first).toBeDefined();
 });
+
+it("marks languages only when the list mixes them, once per run, and filters by language", async () => {
+  const row = (id: string, path: string, language: string) => ({
+    id, path, language, line: 1, message: `m ${id}`, severity: "warning" as const, status: "new" as const, tool: "t", rule: `r${id}`,
+  })
+  render(<AnalysisFindings labels={labels} onSelect={() => {}} findings={[
+    row("1", "a/A.kt", "kotlin"), row("2", "a/B.kt", "kotlin"), row("3", "a/c.ts", "ts"),
+  ]} />)
+  expect(screen.getAllByRole("img", { name: "Kotlin" })).toHaveLength(1)
+  expect(screen.getAllByRole("img", { name: "TypeScript" })).toHaveLength(1)
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "Language" }), "TypeScript")
+  expect(screen.queryByRole("img", { name: "Kotlin" })).toBeNull()
+})
+
+it("shows no language mark in a one-language list", () => {
+  render(<AnalysisFindings labels={labels} onSelect={() => {}} findings={[
+    { id: "1", path: "a.ts", language: "ts", line: 1, message: "m", severity: "warning", status: "new", tool: "t", rule: "r" },
+  ]} />)
+  expect(screen.queryByRole("img", { name: "TypeScript" })).toBeNull()
+})

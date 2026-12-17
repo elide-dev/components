@@ -3,6 +3,11 @@ export interface CoverageFile {
   path: string;
   covered: number | null;
   total: number | null;
+  /** For a file's detail; the map sizes by lines alone. */
+  branches?: { covered: number; total: number } | undefined;
+  functions?: { covered: number; total: number } | undefined;
+  /** Uncovered lines, inclusive ranges in source order. */
+  uncovered?: readonly { start: number; end: number }[] | undefined;
 }
 
 /** The exact counts are authoritative. Only measured values have a range. */

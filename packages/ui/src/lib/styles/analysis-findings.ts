@@ -47,7 +47,8 @@ export const analysisFindingsClasses = {
   "summaryWhere": "e_bVsVGI",
   "repeatCount": "e_UJhNV3",
   "summaryMore": "e_BGrDuZ",
-  "summaryMoreLink": "e_Q1WkoE"
+  "summaryMoreLink": "e_Q1WkoE",
+  "language": "e_tqQpol"
 } as const;
 
 export type AnalysisFindingsStyle = keyof typeof analysisFindingsClasses;

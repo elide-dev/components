@@ -46,5 +46,6 @@
   "summaryWhere": "col-start-2 min-w-0 font-mono text-muted-foreground @min-[32rem]:col-start-auto @min-[32rem]:max-w-[40cqi]",
   "repeatCount": "font-sans",
   "summaryMore": "m-0 text-detail text-subtle-foreground select-none",
-  "summaryMoreLink": "justify-self-start text-detail text-action no-underline select-none hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+  "summaryMoreLink": "justify-self-start text-detail text-action no-underline select-none hover:underline focus-visible:outline-2 focus-visible:outline-ring",
+  "language": "me-1.5 align-[-3px]"
 }
