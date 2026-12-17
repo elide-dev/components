@@ -1,6 +1,6 @@
 import { copyButtonClasses as css } from "../lib/styles/copy-button";
 import { useCopy } from "../lib/use-copy";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "../lib/icons";
 import { cn } from "../lib/utils";
 import { useCodeMessages } from "../i18n/context";
 

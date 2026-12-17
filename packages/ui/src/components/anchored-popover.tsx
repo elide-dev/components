@@ -5,7 +5,7 @@ import { useMessages } from "../i18n/context";
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { XIcon } from "lucide-react";
+import { XIcon } from "../lib/icons";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import {

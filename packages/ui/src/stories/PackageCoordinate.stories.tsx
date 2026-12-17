@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Package } from "lucide-react";
+import { Package } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { PackageCoordinate } from "../components/package-coordinate";
 import { gson, scoped } from "./fixtures/engineering";

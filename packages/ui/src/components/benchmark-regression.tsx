@@ -2,7 +2,7 @@ import { evidenceClasses as evidence } from "../lib/styles/evidence";
 import { changeFormat, preciseFormat } from "../i18n/formatters";
 import { benchmarkRegressionClasses as css } from "../lib/styles/benchmark-regression";
 import { scaleLinear } from "d3-scale";
-import { ArrowDown, ArrowUp, Cpu, GitCompare, TriangleAlert } from "lucide-react";
+import { ArrowDown, ArrowUp, Cpu, GitCompare, TriangleAlert } from "../lib/icons";
 import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { useLocale } from "../i18n/locale-context";

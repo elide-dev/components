@@ -5,7 +5,7 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 
 import { mergeClassName } from "../lib/utils"
-import { ChevronDownIcon, CheckIcon } from "lucide-react"
+import { ChevronDownIcon, CheckIcon } from "../lib/icons"
 
 const Select = SelectPrimitive.Root
 

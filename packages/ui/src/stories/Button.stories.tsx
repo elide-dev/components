@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 import { expect, userEvent, within } from "storybook/test";
-import { ArrowDownToLine, ArrowRight, ChevronRight, History, Plus, SlidersHorizontal } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, ChevronRight, History, Plus, SlidersHorizontal } from "../lib/icons";
 import { Button } from "../components/button";
 
 const meta = {

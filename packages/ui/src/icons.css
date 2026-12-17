@@ -1,0 +1,56 @@
+/*
+ * Icons. Each one is a span whose glyph comes from this font, built by scripts/icons.mjs from the Lucide SVGs the
+ * components use. A glyph is single-color, so `color`, `currentColor` and forced colors apply as they do to text.
+ * Size an icon with its box (`size-4`, the `size` prop); the glyph fills it. A two-tone icon stacks a second glyph
+ * beneath, in --eld-icon-tone.
+ */
+@font-face {
+  font-family: "Elide Icons";
+  src: url("./fonts/elide-icons.woff2") format("woff2");
+  /* A missing glyph would draw a box: wait for the font instead. It is small and every icon shares it. */
+  font-display: block;
+}
+
+@layer base {
+  [data-glyph] {
+    display: inline-grid;
+    flex-shrink: 0;
+    inline-size: 24px;
+    block-size: 24px;
+    /* The glyph is sized from the box, so it follows width and height classes, not font size. */
+    container-type: size;
+    vertical-align: middle;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  [data-glyph]::after,
+  [data-glyph-tone]::before {
+    grid-area: 1 / 1;
+    font: normal 400 100cqb / 1 "Elide Icons";
+    font-feature-settings: normal;
+    letter-spacing: normal;
+    text-transform: none;
+    -webkit-font-smoothing: antialiased;
+    /* A heavier stroke than the font's 2 units: the extra width on the 24-unit grid, centered on the outline. */
+    -webkit-text-stroke: calc(var(--eld-icon-stroke, 0) * 100cqb / 24) currentColor;
+  }
+
+  /* Generated content can join an accessible name; the alternative text after the slash keeps it out. */
+  [data-glyph]::after {
+    content: attr(data-glyph);
+    content: attr(data-glyph) / "";
+  }
+
+  [data-glyph-tone]::before {
+    content: attr(data-glyph-tone);
+    content: attr(data-glyph-tone) / "";
+    color: var(--eld-icon-tone, color-mix(in oklab, currentColor 22%, transparent));
+  }
+
+  @media (forced-colors: active) {
+    [data-glyph-tone]::before {
+      display: none;
+    }
+  }
+}

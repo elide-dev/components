@@ -19,7 +19,7 @@ describe("StatusBadge", () => {
   it.each(cases)("renders the default label and a mark for status=%s", (status, label) => {
     const { container } = render(<StatusBadge status={status} />);
     expect(screen.getByText(label)).toBeInTheDocument();
-    expect(container.querySelector(`[data-status="${status}"] > svg[aria-hidden]`)).toBeInTheDocument();
+    expect(container.querySelector(`[data-status="${status}"] > [data-glyph][aria-hidden]`)).toBeInTheDocument();
   });
 
   it("allows overriding the label via the `label` prop", () => {

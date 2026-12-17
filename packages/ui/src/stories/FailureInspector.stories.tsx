@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ArrowUpRight, GitCommitHorizontal } from "lucide-react";
+import { ArrowUpRight, GitCommitHorizontal } from "../lib/icons";
 import { useMemo, useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { FailureInspector, type TestObservation } from "../components/failure-inspector";

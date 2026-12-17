@@ -1,7 +1,7 @@
 import { breadcrumbsClasses as css } from "../lib/styles/breadcrumbs";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "../lib/icons";
 import { cn } from "../lib/utils";
 
 /**

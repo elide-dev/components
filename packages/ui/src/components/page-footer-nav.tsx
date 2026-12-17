@@ -3,7 +3,7 @@ import { navigationClasses as styles } from "../lib/navigation-styles";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "../lib/icons";
 import { cn } from "../lib/utils";
 
 /**

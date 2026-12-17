@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ChartGantt } from "lucide-react";
+import { ChartGantt } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { RunTimeline } from "../components/run-timeline";
 import { timeline } from "./fixtures/operations";

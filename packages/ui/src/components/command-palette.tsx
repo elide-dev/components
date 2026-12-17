@@ -4,7 +4,7 @@ import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { Search, CornerDownLeft, X } from "lucide-react";
+import { Search, CornerDownLeft, X } from "../lib/icons";
 
 /**
  * CommandPalette — the ⌘K spotlight search overlay (direction 1b in the docs

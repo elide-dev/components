@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { FileText } from "lucide-react";
+import { FileText } from "../lib/icons";
 import { AiActions } from "../components/ai-actions";
 
 const meta = {

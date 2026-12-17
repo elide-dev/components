@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GitCompare } from "lucide-react";
+import { GitCompare } from "../lib/icons";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { FailureInspector, type TestObservation } from "../components/failure-inspector";

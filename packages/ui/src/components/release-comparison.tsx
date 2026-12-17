@@ -1,6 +1,6 @@
 import { countFormat, percentFormat, rateFormat, signedFormat } from "../i18n/formatters";
 import { releaseComparisonClasses as css } from "../lib/styles/release-comparison";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "../lib/icons";
 import { useMemo, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";

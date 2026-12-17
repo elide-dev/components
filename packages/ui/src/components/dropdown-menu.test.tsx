@@ -198,12 +198,12 @@ describe("DropdownMenu", () => {
 
     const item = await screen.findByRole("menuitemcheckbox", { name: "Show grid" });
     expect(item).toHaveAttribute("aria-checked", "false");
-    expect(item.querySelector("svg")).toBeNull();
+    expect(item.querySelector("[data-glyph]")).toBeNull();
 
     await user.click(item);
 
     expect(onCheckedChange).toHaveBeenLastCalledWith(true);
-    expect(item.querySelector("svg")).toBeInTheDocument();
+    expect(item.querySelector("[data-glyph]")).toBeInTheDocument();
     expect(
       screen.getByRole("menuitemcheckbox", { name: "Show grid" })
     ).toHaveAttribute("aria-checked", "true");
@@ -222,7 +222,7 @@ describe("DropdownMenu", () => {
     for (const role of ["menuitemcheckbox", "menuitemradio"]) {
       const item = await screen.findByRole(role);
       expect(item).toHaveAttribute("data-custom");
-      expect(item.querySelector("svg")).toBeInTheDocument();
+      expect(item.querySelector("[data-glyph]")).toBeInTheDocument();
     }
   });
 
@@ -266,8 +266,8 @@ describe("DropdownMenu", () => {
     await user.click(screen.getByRole("menuitemradio", { name: "Grid" }));
 
     expect(onValueChange).toHaveBeenLastCalledWith("grid");
-    expect(screen.getByRole("menuitemradio", { name: "Grid" }).querySelector("svg")).toBeInTheDocument();
-    expect(screen.getByRole("menuitemradio", { name: "List" }).querySelector("svg")).toBeNull();
+    expect(screen.getByRole("menuitemradio", { name: "Grid" }).querySelector("[data-glyph]")).toBeInTheDocument();
+    expect(screen.getByRole("menuitemradio", { name: "List" }).querySelector("[data-glyph]")).toBeNull();
     expect(screen.getByRole("menuitemradio", { name: "Grid" })).toHaveAttribute(
       "aria-checked",
       "true"

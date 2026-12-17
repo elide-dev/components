@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { GitCompare } from "lucide-react";
+import { GitCompare } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { PatchViewer } from "../components/patch-viewer";
 import { patch, proposal } from "./fixtures/investigation";

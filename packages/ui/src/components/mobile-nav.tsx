@@ -3,7 +3,7 @@ import { useLandmarkMessages } from "../i18n/landmarks";
 import { formatMessage, isolateText } from "../i18n/format";
 import { useLocale } from "../i18n/locale-context";
 import * as React from "react";
-import { History, Menu, Search, Sparkle } from "lucide-react";
+import { History, Menu, Search, Sparkle } from "../lib/icons";
 import { mergeClassName } from "../lib/utils";
 import { Button } from "./button";
 import { Sheet, SheetTrigger, SheetContent } from "./sheet";

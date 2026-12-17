@@ -1,6 +1,6 @@
 import { compilerCases as cases, modeCases } from "@elide-dev/code-core/fixtures/reports";
 import { useReportSource } from "./software-engineering/use-report-source";
-import { FlaskConical } from "lucide-react";
+import { FlaskConical } from "../lib/icons";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { SourceInspector } from "../components/source-inspector";

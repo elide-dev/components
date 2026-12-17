@@ -1,6 +1,6 @@
 import { supportMatrixClasses as css } from "../lib/styles/support-matrix";
 import * as React from "react";
-import { Check, CircleDot, X, type LucideIcon } from "lucide-react";
+import { Check, CircleDot, X, type IconComponent } from "../lib/icons";
 import { cn, keyed } from "../lib/utils";
 import { useMessages } from "../i18n/context";
 import type { Messages } from "../i18n/messages";
@@ -32,7 +32,7 @@ export interface SupportMatrixProps extends React.ComponentProps<"div"> {
   caption?: string;
 }
 
-const STATUS_META: Record<SupportStatus, { messageKey: keyof Messages["supportMatrix"]; icon: LucideIcon; color: string }> = {
+const STATUS_META: Record<SupportStatus, { messageKey: keyof Messages["supportMatrix"]; icon: IconComponent; color: string }> = {
   yes: { messageKey: "supported", icon: Check, color: "var(--success-emphasis)" },
   no: { messageKey: "notSupported", icon: X, color: "var(--subtle-foreground)" },
   partial: { messageKey: "partial", icon: CircleDot, color: "var(--warning-emphasis)" },

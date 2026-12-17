@@ -39,7 +39,7 @@ describe("AiActions", () => {
     const link = screen.getByRole("link", { name: "Open in Claude" });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link.getAttribute("rel")).toContain("noopener");
-    expect(link.querySelector("svg")).toBeInTheDocument();
+    expect(link.querySelector("[data-glyph]")).toBeInTheDocument();
   });
 
   it("renders a non-external action as a plain anchor with no target", () => {

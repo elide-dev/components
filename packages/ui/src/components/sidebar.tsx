@@ -1,7 +1,7 @@
 import { sidebarClasses as css } from "../lib/styles/sidebar";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
-import { Check, ChevronDown, ExternalLink } from "lucide-react";
+import { Check, ChevronDown, ExternalLink } from "../lib/icons";
 import { mergeClassName } from "../lib/utils";
 import { Badge } from "./badge";
 import { useMessages } from "../i18n/context";

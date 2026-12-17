@@ -1,4 +1,4 @@
-import { Box, Braces, Coffee, FileCode, TerminalSquare } from "lucide-react";
+import { Box, Braces, Coffee, FileCode, TerminalSquare } from "@elide-dev/components/icons";
 import { Button } from "@elide-dev/components/components/button";
 import { CodeBlock, type CodeBlockProps } from "@elide-dev/components/components/code-block";
 import { CodeSample } from "@elide-dev/components/components/code-sample";

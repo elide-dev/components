@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Ban, Check, CircleDashed, CircleSlash, Clock, Cpu, Layers, Zap, type LucideIcon } from "lucide-react";
+import { Ban, Check, CircleDashed, CircleSlash, Clock, Cpu, Layers, Zap, type IconComponent } from "../lib/icons";
 import { Badge, type BadgeProps } from "./badge";
 import { useMessages } from "../i18n/context";
 
@@ -19,7 +19,7 @@ export type ApiStatus =
   | "partial" | "planned" | "missing" | "unsupported" | "never";
 
 // Color says how it stands (works, needs a look, absent). The mark says which kind, so no state rests on color alone.
-const STATUS: Record<ApiStatus, { variant: NonNullable<BadgeProps["variant"]>; icon: LucideIcon }> = {
+const STATUS: Record<ApiStatus, { variant: NonNullable<BadgeProps["variant"]>; icon: IconComponent }> = {
   intrinsic: { variant: "supported", icon: Cpu },
   native: { variant: "supported", icon: Zap },
   compat: { variant: "supported", icon: Layers },

@@ -1,6 +1,6 @@
 import { codeSurfaceActionsClasses as css } from "../lib/styles/code-surface-actions";
 import * as React from "react";
-import { WrapText } from "lucide-react";
+import { WrapText } from "../lib/icons";
 import { useCodeMessages } from "../i18n/context";
 import { CodeSurfaceBadge } from "./code-surface";
 import { codeControlClassName } from "./code-surface-styles";

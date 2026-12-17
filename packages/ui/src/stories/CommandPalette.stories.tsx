@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
 import { expect, screen, userEvent } from "storybook/test";
-import { FileText, FileCode, Sparkles } from "lucide-react";
+import { FileText, FileCode, Sparkles } from "../lib/icons";
 import { CommandPalette, type CommandGroup } from "../components/command-palette";
 
 const groups: CommandGroup[] = [

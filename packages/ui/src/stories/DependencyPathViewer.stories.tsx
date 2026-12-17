@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { GitFork } from "lucide-react";
+import { GitFork } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { DependencyPathViewer } from "../components/dependency-path-viewer";
 import { dependencies } from "./fixtures/investigation";

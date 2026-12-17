@@ -1,7 +1,7 @@
 import { calloutClasses as css } from "../lib/styles/callout";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
-import { Info, Lightbulb, MessageSquareWarning, TriangleAlert, OctagonAlert } from "lucide-react";
+import { Info, Lightbulb, MessageSquareWarning, TriangleAlert, OctagonAlert } from "../lib/icons";
 import { cn } from "../lib/utils";
 
 /**

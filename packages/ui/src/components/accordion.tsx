@@ -3,7 +3,7 @@ import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 
 import { memo } from "react"
 import { mergeClassName } from "../lib/utils"
-import { ChevronDownIcon } from "lucide-react"
+import { ChevronDownIcon } from "../lib/icons"
 
 function Accordion({ className, ...props }: AccordionPrimitive.Root.Props) {
   return (

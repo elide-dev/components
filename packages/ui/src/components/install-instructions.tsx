@@ -1,5 +1,5 @@
 import { installInstructionsClasses as css } from "../lib/styles/install-instructions";
-import { ChevronRight, Folder, Package, FileLock2 } from "lucide-react";
+import { ChevronRight, Folder, Package, FileLock2 } from "../lib/icons";
 import { cn, keyed } from "../lib/utils";
 import { CodeGroup, type CodeGroupProps } from "./code-group";
 import { CopyCommand } from "./copy-command";

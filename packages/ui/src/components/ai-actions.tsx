@@ -1,6 +1,6 @@
 import { aiActionsClasses as css } from "../lib/styles/ai-actions";
 import * as React from "react";
-import { Check, ExternalLink, Sparkles } from "lucide-react";
+import { Check, ExternalLink, Sparkles } from "../lib/icons";
 import { cn } from "../lib/utils";
 import { useMessages } from "../i18n/context";
 import { useClipboardFeedback } from "../lib/use-clipboard-feedback";

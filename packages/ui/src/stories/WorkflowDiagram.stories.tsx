@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Workflow } from "lucide-react";
+import { Workflow } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { WorkflowDiagram } from "../components/workflow-diagram";
 import { workflow, incomplete } from "./fixtures/operations";

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { FolderTree } from "lucide-react";
+import { FolderTree } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { FileSourceViewer } from "../components/file-source-viewer";
 import { files } from "./fixtures/navigation";

@@ -1,6 +1,6 @@
 import { sourceInspectorClasses as css } from "../lib/styles/source-inspector";
 import { formatMessage } from "../i18n/format";
-import { ArrowLeft, ChevronLeft, ChevronRight, GitCommitHorizontal } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, GitCommitHorizontal } from "../lib/icons";
 import { cn } from "../lib/utils";
 import { useId, useLayoutEffect, useMemo, useRef, type ReactNode, type SyntheticEvent } from "react";
 import { useMessages } from "../i18n/context";

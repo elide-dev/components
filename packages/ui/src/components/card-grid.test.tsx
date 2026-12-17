@@ -28,7 +28,7 @@ describe("FeatureCard", () => {
     const link = screen.getByRole("link", { name: /Database Modules/ });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link.getAttribute("rel")).toContain("noopener");
-    expect(link.querySelector("svg")).toBeInTheDocument();
+    expect(link.querySelector("[data-glyph]")).toBeInTheDocument();
   });
 
   it("does not render as a link when no href is given", () => {

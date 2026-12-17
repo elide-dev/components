@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { BookOpen, Code2, Rocket, SquareTerminal, Wrench } from "lucide-react";
+import { BookOpen, Code2, Rocket, SquareTerminal, Wrench } from "../lib/icons";
 import { Sidebar, type SidebarSection } from "../components/sidebar";
 
 const sections: SidebarSection[] = [

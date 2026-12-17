@@ -1,6 +1,6 @@
 import { explorerClasses as css } from "./styles/explorer";
 import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight, Search } from "./icons";
 import { QualifiedName } from "./qualified-name";
 
 export interface ExplorerLabels {

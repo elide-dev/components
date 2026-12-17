@@ -1,6 +1,6 @@
 import { preciseFormat, timestampFormat } from "../i18n/formatters";
 import { metricReadoutClasses as css } from "../lib/styles/metric-readout";
-import { Activity, Clock3, CircleDashed, Pause, Unplug, TimerOff } from "lucide-react";
+import { Activity, Clock3, CircleDashed, Pause, Unplug, TimerOff } from "../lib/icons";
 import { useLocale } from "../i18n/locale-context";
 import { cn } from "../lib/utils";
 import { Sparkline, type SparklineProps } from "./sparkline";
