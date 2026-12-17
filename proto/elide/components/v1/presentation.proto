@@ -193,6 +193,50 @@ message ThemeProviderProps {
   optional Theme default_theme = 1;
   optional string storage_key = 2;
   Slot children = 3 [(required_prop) = true];
+  // A host that stores the choice passes it here; the provider then uses no storage.
+  optional ThemePreference preference = 4;
+  HostBinding on_preference_change = 5;
+}
+
+enum ThemePreference {
+  THEME_PREFERENCE_UNSPECIFIED = 0;
+  THEME_PREFERENCE_SYSTEM = 1;
+  THEME_PREFERENCE_LIGHT = 2;
+  THEME_PREFERENCE_DARK = 3;
+}
+
+// A modal on the browser's own dialog element.
+message NativeDialogProps {
+  bool open = 1;
+  HostBinding on_close = 2 [(required_prop) = true];
+  Slot title = 3 [(required_prop) = true];
+  Slot description = 4;
+  Slot children = 5;
+  optional string class_name = 6;
+}
+
+enum ColorVision {
+  COLOR_VISION_UNSPECIFIED = 0;
+  COLOR_VISION_DEFAULT = 1;
+  COLOR_VISION_PROTANOPIA = 2;
+  COLOR_VISION_DEUTERANOPIA = 3;
+  COLOR_VISION_TRITANOPIA = 4;
+  COLOR_VISION_ACHROMATOPSIA = 5;
+}
+
+// A button opening the theme and colour-vision preferences; the host stores them.
+message PreferencesDialogProps {
+  ColorVision color_vision = 1;
+  HostBinding on_color_vision_change = 2 [(required_prop) = true];
+  HostBinding on_reset = 3 [(required_prop) = true];
+  Slot children = 4;
+  optional string class_name = 5;
+}
+
+// One preference in a preferences dialog.
+message PreferenceGroupProps {
+  Slot legend = 1 [(required_prop) = true];
+  Slot children = 2 [(required_prop) = true];
 }
 
 message TranslationMap {

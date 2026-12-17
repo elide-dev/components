@@ -83,7 +83,7 @@ it("boxes a large run in an overview grid and opens a failing group to its failu
     outcome: index === 40 ? "failed" : "passed", durationMs: 1,
   }))
   render(<TestReport title="Tests" state="finished" tests={tests} />)
-  expect(screen.getByRole("toolbar", { name: "Every test" }).querySelectorAll("[data-id]")).toHaveLength(1)
+  expect(screen.getByRole("toolbar", { name: "Every test" }).querySelectorAll("[data-id]")).toHaveLength(70)
   const [a, b] = screen.getAllByRole("button", { expanded: false }).filter(node => node.hasAttribute("data-group-head"))
   await user.click(b!)
   const group = within(b!.parentElement!)
@@ -91,8 +91,8 @@ it("boxes a large run in an overview grid and opens a failing group to its failu
   await user.click(group.getByRole("button", { name: "Show 34 more" }))
   expect(group.getAllByText(/^case \d+$/)).toHaveLength(35)
   expect(group.getAllByText(/^case \d+$/)[0]).toHaveTextContent("case 40")
-  // The overview counts a group's passes; following the count opens the whole group.
-  await user.click(screen.getByRole("button", { name: "… 34 more" }))
+  // A box's header opens its whole group.
+  await user.click(within(screen.getByRole("toolbar", { name: "Every test" })).getByRole("button", { name: "b.test.ts" }))
   expect(b).toHaveAttribute("aria-expanded", "true")
   expect(b).toHaveFocus()
   expect(a).toHaveAttribute("aria-expanded", "false")
