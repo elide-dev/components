@@ -219,6 +219,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
   });
 
   const activeNode = active ? nodes.find(node => node.data.path === active) : undefined;
+  const selectedNode = selected && variant !== "map" ? nodes.find(node => node.data.path === selected) : undefined;
   const gate = thresholds && summary.kind === "value" ? summary.fraction >= stops.high : undefined;
 
   const map = (nodes.length > 0 && (
@@ -296,8 +297,9 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
       <div className={css.body}>
         {map}
         <div className={css.side}>
-        {/* Detail opens over the list, never over the map a reader is comparing tiles in. */}
-        {activeNode && card(activeNode)}
+        {/* Hover detail opens over the list, never over the map a reader is comparing tiles in; the selected file's stays above it. */}
+        {activeNode && activeNode !== selectedNode && card(activeNode)}
+        {selectedNode && card(selectedNode, true)}
         <ul className={css.list} aria-label={t.ranked}>
           {measuredRows.length > 0 && (
             <li aria-hidden className={css.listHead}>
@@ -352,7 +354,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
     );
   }
 
-  function card(node: Box) {
+  function card(node: Box, pinned = false) {
     const folder = !!node.children;
     const fraction = ratio(node.data);
     const missed = node.data.total - node.data.covered;
@@ -363,7 +365,8 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
     const least = folder ? node.children!.reduce((a, b) => ratio(a.data) <= ratio(b.data) ? a : b) : undefined;
     const ifCovered = report.total ? (report.covered + missed) / report.total : 1;
     return (
-      <div aria-hidden className={cn(css.card, css.mark)} style={coverage(fraction, stops)}>
+      <div aria-hidden={!pinned} data-coverage-detail={pinned ? node.data.path : undefined}
+        className={cn(pinned ? css.detail : css.card, css.mark)} style={coverage(fraction, stops)}>
         <bdi className={css.cardPath}><span className={css.folder}>{name.slice(0, folderLength)}</span>{name.slice(folderLength)}</bdi>
         <div className={css.cardHead}>
           <span className={css.cardValue}>{percent(fraction)}</span>

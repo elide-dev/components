@@ -3,7 +3,7 @@ import {
   canReplay, caseState, failureCues, flooredPercent, remainingMs, replayAt, replayDuration, runSummary, testFailures, testFiles,
   type CaseState, type TestCase, type TestFailure, type TestRunState,
 } from "@elide-dev/code-core/test-report";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { testReportClasses as css } from "../lib/styles/test-report";
 import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
@@ -38,6 +38,12 @@ export interface TestReportProps {
   sourceMaps?: Readonly<Record<string, string>>;
   /** "tile" draws only the verdict, the bar and the newest failure, for dashboards. */
   layout?: "report" | "tile";
+  /** The case the host addresses: its group opens, and the case scrolls into view and takes focus. */
+  selectedId?: string | null | undefined;
+  /** The reader picked a case, from the overview or the case list. */
+  onSelect?: ((id: string) => void) | undefined;
+  /** In a tile, links the newest failure to the full report, which the host addresses. */
+  href?: ((caseId: string) => string) | undefined;
   className?: string;
 }
 
@@ -243,7 +249,10 @@ function useReplay(state: TestRunState, tests: readonly TestCase[], elapsedMs: n
  * into its final state. A finished run that recorded start times can be
  * replayed at its own pace.
  */
-export function TestReport({ title, project, state, tests, elapsedMs, startedAt, environment, appPrefixes, sourceMaps, layout = "report", className }: TestReportProps) {
+export function TestReport({
+  title, project, state, tests, elapsedMs, startedAt, environment, appPrefixes, sourceMaps, layout = "report", selectedId, onSelect, href,
+  className,
+}: TestReportProps) {
   const { testReport: m } = useMessages();
   const { locale } = useLocale();
   const duration = useDurationFormat();
@@ -263,6 +272,22 @@ export function TestReport({ title, project, state, tests, elapsedMs, startedAt,
 
   const groups = useGroups();
   const root = useRef<HTMLDivElement>(null);
+  const reveal = groups.reveal;
+  useEffect(() => {
+    if (selectedId) reveal(tests.find(test => test.id === selectedId), true);
+  }, [selectedId, tests, reveal]);
+  // An addressed case lands on its failure when it has one, else on its row in the open group.
+  useEffect(() => {
+    if (!groups.moves || !groups.focus) return;
+    const id = CSS.escape(groups.focus);
+    const target = root.current?.querySelector<HTMLElement>(`[data-failure="${id}"]`) ?? root.current?.querySelector<HTMLElement>(`[data-case="${id}"]`);
+    target?.scrollIntoView?.({ block: "center" });
+    target?.focus({ preventScroll: true });
+  }, [groups.moves, groups.focus]);
+  const pick = (id: string) => {
+    groups.reveal(shown.find(test => test.id === id));
+    onSelect?.(id);
+  };
   const status = useAnnouncement({ state, replaying, done: summary.done, firstFailure: failures[0]?.name, progressText, root });
 
   // Render -------------------------------------------------------------------
@@ -275,7 +300,7 @@ export function TestReport({ title, project, state, tests, elapsedMs, startedAt,
   if (layout === "tile") {
     return (
       <ReportTile rootRef={root} title={title} project={project} className={className} say={say} bar={bar}
-        right={tileRight({ finished, rated: summary.passRate !== null, steady, rate, clock: clockText })} latest={failures.at(-1)}>
+        right={tileRight({ finished, rated: summary.passRate !== null, steady, rate, clock: clockText })} latest={failures.at(-1)} href={href}>
         {statusRegion}
       </ReportTile>
     );
@@ -300,13 +325,13 @@ export function TestReport({ title, project, state, tests, elapsedMs, startedAt,
 
       {shownState !== "waiting" && summary.total > CELLS && (
         <TestGrid layout="overview" label={m.overview} results={shown.map(gridResult)}
-          selectedId={groups.focus ?? null} onSelect={id => groups.reveal(shown.find(test => test.id === id))} />
+          selectedId={groups.focus ?? null} onSelect={pick} />
       )}
 
-      <FailureList failures={failures} appPrefixes={appPrefixes} sourceMaps={sourceMaps} />
+      <FailureList failures={failures} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={groups.focus} />
 
       {shownState !== "waiting" && (
-        <CaseList shown={shown} finished={finished} busy={running} total={summary.total} duration={duration} groups={groups} />
+        <CaseList shown={shown} finished={finished} busy={running} total={summary.total} duration={duration} groups={groups} onPick={pick} />
       )}
 
       {replaying && (
@@ -340,9 +365,10 @@ function ReportTop({ title, project, meta, environment }: {
 }
 
 /** The dashboard layout: title, verdict and bar, and the newest failure. */
-function ReportTile({ rootRef, title, project, className, say, bar, right, latest, children }: {
+function ReportTile({ rootRef, title, project, className, say, bar, right, latest, href, children }: {
   rootRef: React.Ref<HTMLDivElement>; title: string; project: string | undefined; className: string | undefined;
-  say: React.ReactNode; bar: React.ReactNode; right: React.ReactNode; latest: TestCase | undefined; children: React.ReactNode;
+  say: React.ReactNode; bar: React.ReactNode; right: React.ReactNode; latest: TestCase | undefined;
+  href: TestReportProps["href"]; children: React.ReactNode;
 }) {
   return (
     <div ref={rootRef} className={cn(css.tile, className)}>
@@ -355,14 +381,15 @@ function ReportTile({ rootRef, title, project, className, say, bar, right, lates
         {bar}
         <span className={css.right}>{right}</span>
       </div>
-      <TileFailure test={latest} />
+      <TileFailure test={latest} href={href} />
       {children}
     </div>
   );
 }
 
 /** Every failure with its trace, in the order they happened. */
-function FailureList({ failures, appPrefixes, sourceMaps }: {
+function FailureList({ failures, appPrefixes, sourceMaps, selected }: {
+  selected: string | undefined;
   failures: readonly TestCase[]; appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
 }) {
   const { testReport: m } = useMessages();
@@ -372,7 +399,7 @@ function FailureList({ failures, appPrefixes, sourceMaps }: {
   return (
     <section className={css.section}>
       <h3 className={css.heading}>{m.failures}<span className={css.count}>{number.format(failures.length)}</span></h3>
-      {failures.map(test => <Failure key={test.id} test={test} appPrefixes={appPrefixes} sourceMaps={sourceMaps} />)}
+      {failures.map(test => <Failure key={test.id} test={test} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={test.id === selected} />)}
     </section>
   );
 }
@@ -393,16 +420,19 @@ function FinishedMeta({ startedAt, elapsedMs, duration, replay }: {
 }
 
 /** The newest failure on a dashboard tile: its badge, name and file. */
-function TileFailure({ test }: { test: TestCase | undefined }) {
+function TileFailure({ test, href }: { test: TestCase | undefined; href: TestReportProps["href"] }) {
   const { testReport: m } = useMessages();
   if (!test) return null;
   const where = test.failure?.file ?? test.file;
   const line = test.failure?.file ? test.failure.line : undefined;
+  const full = [...test.suite ?? [], test.name].join(" › ");
   return (
     <div className={css.tileFailure}>
       <span className={css.tileLabel}>{m.latest}</span>
       <Badge state={caseState(test)} />
-      <span className={css.tileName} title={[...test.suite ?? [], test.name].join(" › ")}>{test.name}</span>
+      {href
+        ? <a href={href(test.id)} className={cn(css.tileName, css.tileLink)} title={full}>{test.name}</a>
+        : <span className={css.tileName} title={full}>{test.name}</span>}
       {where && <bdi dir="ltr" className={css.location} title={where}>{where.slice(where.lastIndexOf("/") + 1)}{line !== undefined && `:${line}`}</bdi>}
     </div>
   );
@@ -423,20 +453,24 @@ function useGroups() {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [full, setFull] = useState<ReadonlySet<string>>(new Set());
   const [focus, setFocus] = useState<string>();
-  const add = (set: ReadonlySet<string>, key: string) => new Set(set).add(key);
+  // Counts reveals that should also move keyboard focus, so a repeat of the same case still does.
+  const [moves, setMoves] = useState(0);
+  const reveal = useCallback((test: TestCase | undefined, move = false) => {
+    if (!test) return;
+    const add = (set: ReadonlySet<string>) => set.has(test.file) ? set : new Set(set).add(test.file);
+    setOpen(add);
+    setFull(add);
+    setFocus(test.id);
+    if (move) setMoves(count => count + 1);
+  }, []);
   return {
-    open, full, focus,
+    open, full, focus, moves,
     toggle(file: string) {
       setOpen(set => { const next = new Set(set); if (!next.delete(file)) next.add(file); return next; });
     },
-    showAll(file: string) { setFull(set => add(set, file)); },
-    /** Opens a case's group with every case listed, and brings the case into view. */
-    reveal(test: TestCase | undefined) {
-      if (!test) return;
-      setOpen(set => add(set, test.file));
-      setFull(set => add(set, test.file));
-      setFocus(test.id);
-    },
+    showAll(file: string) { setFull(set => new Set(set).add(file)); },
+    /** Opens a case's group with every case listed, and brings the case into view; `move` also focuses it. */
+    reveal,
   };
 }
 type Groups = ReturnType<typeof useGroups>;
@@ -459,8 +493,9 @@ function groupState(counts: Record<CaseState, number>): CaseState {
  * Case groups (files, or classes on the JVM) with their result and time. A group opens on demand; a failing group
  * opens to its failed cases first, and groups with running cases open while the run lasts.
  */
-function CaseList({ shown, finished, busy, total, duration, groups }: {
+function CaseList({ shown, finished, busy, total, duration, groups, onPick }: {
   shown: readonly TestCase[]; finished: boolean; busy: boolean; total: number; duration: Duration; groups: Groups;
+  onPick: (id: string) => void;
 }) {
   const { testReport: m } = useMessages();
   const { locale } = useLocale();
@@ -491,7 +526,7 @@ function CaseList({ shown, finished, busy, total, duration, groups }: {
               {expanded && (
                 <div className={css.cases}>
                   {listed.map(test => (
-                    <TestRow key={test.id} test={test} duration={duration}
+                    <TestRow key={test.id} test={test} duration={duration} onPick={onPick}
                       {...(test.id === groups.focus ? { rowRef: focused } : {})} />
                   ))}
                   {!all && (
@@ -519,11 +554,15 @@ function FileResult({ file }: { file: ReturnType<typeof testFiles>[number] }) {
   return <span className={css.subtle}>{m.running}</span>;
 }
 
-function TestRow({ test, duration, rowRef }: { test: TestCase; duration: Duration; rowRef?: React.Ref<HTMLDivElement> }) {
+function TestRow({ test, duration, rowRef, onPick }: {
+  test: TestCase; duration: Duration; rowRef?: React.Ref<HTMLDivElement>; onPick: (id: string) => void;
+}) {
   const key = caseState(test);
   const timed = test.outcome && test.outcome !== "skipped" && test.durationMs !== undefined;
   return (
-    <div ref={rowRef} className={css.caseRow} aria-current={rowRef ? "true" : undefined}>
+    // Not a button, so the name stays selectable; a click that selects no text picks the case.
+    <div ref={rowRef} tabIndex={-1} data-case={test.id} className={css.caseRow} aria-current={rowRef ? "true" : undefined}
+      onClick={() => { if (!getSelection()?.toString()) onPick(test.id); }}>
       <span className={key === "pending" ? css.testPending : css.test}><Badge state={key} /><span className={css.testName}>{test.name}</span></span>
       <span className={css.testTime}>{timed ? <Measure text={duration.exact(test.durationMs ?? 0)} /> : ""}</span>
     </div>
@@ -588,7 +627,8 @@ function breakable(name: string): React.ReactNode {
   return parts.length < 2 ? name : parts.map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>);
 }
 
-function Failure({ test, appPrefixes, sourceMaps }: {
+function Failure({ test, appPrefixes, sourceMaps, selected }: {
+  selected: boolean;
   test: TestCase; appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
 }) {
   const failure = test.failure;
@@ -598,7 +638,7 @@ function Failure({ test, appPrefixes, sourceMaps }: {
   const where = failure?.file ?? test.file;
   const line = failure?.file ? failure.line : undefined;
   return (
-    <div className={css.failure}>
+    <div className={css.failure} data-failure={test.id} tabIndex={-1} aria-current={selected ? "true" : undefined}>
       <Badge state={caseState(test)} />
       <span className={css.name}>
         {test.suite?.length ? <span className={css.crumb}>{test.suite.join(" › ")} › </span> : null}{breakable(test.name)}

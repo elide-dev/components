@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { roundTrip } from "../contracts/test-helpers";
 import { timeline } from "../stories/fixtures/operations";
 import { RunTimeline } from "./run-timeline";
@@ -58,4 +58,18 @@ it("draws a step that ran once as one row", () => {
   ]} />);
   expect(screen.getAllByText("package jar")).toHaveLength(1);
   expect(screen.getByRole("button", { name: /package jar/ })).toBeVisible();
+});
+
+it("opens and focuses an addressed step, and reports a picked attempt with its step", async () => {
+  const props = roundTrip("RunTimeline", timeline);
+  const select = vi.fn();
+  const view = render(<RunTimeline {...props} selectedId="b" onSelect={select} />);
+  await act(() => new Promise(resolve => requestAnimationFrame(resolve)));
+  expect(view.container.querySelector('[data-task="b"] button[aria-pressed="true"]')).toHaveFocus();
+  view.rerender(<RunTimeline {...props} selectedId="gate" onSelect={select} />);
+  await act(() => new Promise(resolve => requestAnimationFrame(resolve)));
+  expect(view.container.querySelector('[data-task="gate"]')).toHaveFocus();
+  const first = props.steps[0]!;
+  await userEvent.setup().click(view.container.querySelector<HTMLElement>(`[data-task="${first.id}"] button[aria-pressed]`)!);
+  expect(select).toHaveBeenLastCalledWith(first.attempts[0]!.id, first.id);
 });

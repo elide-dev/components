@@ -48,7 +48,8 @@ export const coverageTreemapClasses = {
   "gapFile": "e_F-iRS8",
   "target": "e_kralj9",
   "side": "e_3kbAKo",
-  "percentMet": "e_1bLVY9"
+  "percentMet": "e_1bLVY9",
+  "detail": "e_cZMnrQ"
 } as const;
 
 export type CoverageTreemapStyle = keyof typeof coverageTreemapClasses;

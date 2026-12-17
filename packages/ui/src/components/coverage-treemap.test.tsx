@@ -100,3 +100,13 @@ it("colours a file's percentage only when it falls short of the target", () => {
   expect(met).not.toBe(short);
   expect(list.getByText("60.0%").className).toBe(short);
 });
+
+it("keeps the selected file's detail open above the list", () => {
+  const files = [
+    { path: "src/a.ts", covered: 3, total: 10 },
+    { path: "src/lib/b.ts", covered: 9, total: 10 },
+  ];
+  const { container } = render(<CoverageTreemap label="Coverage" files={files} selectedPath="src/lib/b.ts" />);
+  expect(container.querySelector('[data-coverage-detail="src/lib/b.ts"]')).not.toBeNull();
+  expect(screen.getByRole("button", { name: "src/lib/b.ts" })).toHaveAttribute("aria-pressed", "true");
+});

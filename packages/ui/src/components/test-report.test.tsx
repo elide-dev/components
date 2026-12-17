@@ -95,3 +95,20 @@ it("boxes a large run in an overview grid and opens a failing group to its failu
   expect(a).toHaveAttribute("aria-expanded", "true")
   expect(screen.getByText("case 3").closest("[aria-current]")).toHaveAttribute("aria-current", "true")
 })
+
+it("lands an addressed case on its failure with its group open, and links a tile's newest failure", async () => {
+  const tests: TestCase[] = [
+    { id: "a1", file: "src/a.test.ts", name: "adds", outcome: "passed", durationMs: 1 },
+    { id: "a2", file: "src/a.test.ts", name: "subtracts", outcome: "failed", durationMs: 2, failure: { message: "expected 1 to be 2" } },
+    { id: "b1", file: "src/b.test.ts", name: "multiplies", outcome: "passed", durationMs: 1 },
+  ];
+  const { container, rerender } = render(<TestReport title="" state="finished" tests={tests} selectedId="b1" />);
+  const row = container.querySelector<HTMLElement>('[data-case="b1"]');
+  expect(row).not.toBeNull();
+  expect(row).toHaveFocus();
+  expect(row).toHaveAttribute("aria-current", "true");
+  rerender(<TestReport title="" state="finished" tests={tests} selectedId="a2" />);
+  expect(container.querySelector('[data-failure="a2"]')).toHaveFocus();
+  rerender(<TestReport title="" state="finished" tests={tests} layout="tile" href={id => `tests/#case=${id}`} />);
+  expect(screen.getByRole("link", { name: "subtracts" })).toHaveAttribute("href", "tests/#case=a2");
+});

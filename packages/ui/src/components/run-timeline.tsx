@@ -1,5 +1,5 @@
 import { runTimelineClasses as css } from "../lib/styles/run-timeline";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDurationFormat } from "../lib/duration";
 import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { statusText, type RunAttempt, type RunLabels, type RunPhase, type RunStep } from "../lib/run";
@@ -14,6 +14,10 @@ export interface RunTimelineProps {
   labels: Record<RunPhase | "elapsed" | "workers" | "cursor" | "inspect" | "back" | "empty", string> & { status: RunLabels };
   /** Optional measurement taken at the end of this recording. */
   metric?: MetricReadoutProps | undefined;
+  /** The step or attempt the host addresses: it opens, scrolls into view and takes focus. */
+  selectedId?: string | null | undefined;
+  /** The reader picked an attempt; its step's id comes with it. */
+  onSelect?: ((attemptId: string, stepId: string) => void) | undefined;
   className?: string;
 }
 
@@ -38,10 +42,29 @@ function Evidence({ attempt, labels }: { attempt: RunAttempt; labels: RunTimelin
 }
 
 /** A paused, inspectable run. The time cursor can move independently of the pinned attempt. */
-export function RunTimeline({ durationMs, steps, labels, metric, className }: RunTimelineProps) {
+export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onSelect, className }: RunTimelineProps) {
   const [selection, setSelection] = useState<string>();
   const [cursor, setCursor] = useState<number>();
   const attempts = steps.flatMap(step => step.attempts);
+  const pressed = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+  // An addressed step opens its newest attempt.
+  useEffect(() => {
+    if (!selectedId) return;
+    const step = steps.find(item => item.id === selectedId);
+    const attempt = step ? step.attempts.at(-1) : attempts.find(item => item.id === selectedId);
+    if (attempt) {
+      setSelection(attempt.id);
+      setCursor(attempt.intervals[0]?.startMs);
+    }
+    // A step that never ran has no attempt to press, so the step itself takes focus.
+    requestAnimationFrame(() => {
+      const target = attempt ? pressed.current : list.current?.querySelector<HTMLElement>(`[data-task="${CSS.escape(selectedId)}"]`);
+      target?.scrollIntoView?.({ block: "center" });
+      target?.focus({ preventScroll: true });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId, steps]);
   const selected = selection === undefined ? attempts.find(item => item.status === "failed") ?? attempts[0] :
     attempts.find(item => item.id === selection);
   const at = Math.min(durationMs, cursor ?? selected?.intervals[0]?.startMs ?? 0);
@@ -63,9 +86,13 @@ export function RunTimeline({ durationMs, steps, labels, metric, className }: Ru
   function row(attempt: RunAttempt, step: RunStep | undefined) {
     const done = attempt.status === "passed";
     return (
-      <button key={attempt.id} type="button" aria-pressed={selected === attempt} title={phasesText(attempt)}
-        className={css.rowAction}
-        onClick={() => { setSelection(attempt.id); setCursor(attempt.intervals[0]?.startMs); }}>
+      <button key={attempt.id} type="button" ref={selected === attempt ? pressed : undefined} aria-pressed={selected === attempt}
+        title={phasesText(attempt)} className={css.rowAction}
+        onClick={() => {
+          setSelection(attempt.id); setCursor(attempt.intervals[0]?.startMs);
+          const owner = step ?? steps.find(item => item.attempts.includes(attempt));
+          if (owner) onSelect?.(attempt.id, owner.id);
+        }}>
         <span className={css.rowLabel}>
           <span>{attempt.label}</span>
           {/* Done is the expected state: it is said, not shown. */}
@@ -101,12 +128,12 @@ export function RunTimeline({ durationMs, steps, labels, metric, className }: Ru
         </span>)}
       </div>
       {!steps.length && <p>{labels.empty}</p>}
-      <ol className={css.list}>
+      <ol ref={list} className={css.list}>
         {steps.map(step => {
           // A step that ran once is its attempt: one row says both.
           const single = step.attempts.length === 1 && step.attempts[0]!.status === step.status;
           const open = selected && step.attempts.includes(selected) ? selected : undefined;
-          return <li key={step.id} className={css.py2}>
+          return <li key={step.id} data-task={step.id} tabIndex={step.attempts.length ? undefined : -1} className={css.py2}>
             {!single && <div className={css.layoutFlexFlexWrap3}>
               <bdi>{step.label}</bdi>
               <span className={step.status === "passed" ? css.srOnly : statusText[step.status]}>{labels.status[step.status]}</span>
