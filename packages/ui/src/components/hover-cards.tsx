@@ -4,6 +4,7 @@ import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { countFormat, shareFormat } from "../i18n/formatters";
 import { useLocale } from "../i18n/locale-context";
+import { coverageMark } from "../lib/coverage-color";
 import { CircleAlert, Info, TriangleAlert } from "../lib/icons";
 import { Quantity } from "../lib/quantity";
 import { hoverCardClasses as css } from "../lib/styles/hover-card";
@@ -382,22 +383,31 @@ function percentFormats(locale: string) {
 
 const fractionOf = (count: CoverageCount | undefined) => count && count.total > 0 ? Math.min(1, Math.max(0, count.covered / count.total)) : undefined;
 
-/** The tier ink of a share that falls short. A share at or over the gate is not coloured: only deviation is. */
-function shortfall(fraction: number, { gate, low }: Pick<CoverageFacts, "gate" | "low">) {
-  if (low !== undefined && fraction < low) return css.low;
-  return gate !== undefined && fraction < gate ? css.partial : undefined;
-}
+/** The stops the treemap colours by, so a card and its tile show one colour for one value. */
+const stopsOf = ({ gate, low }: Pick<CoverageFacts, "gate" | "low">) => ({ low: low ?? 0.5, high: gate ?? 0.8 });
 
-function Share({ fraction, className }: { fraction: number; className?: string | undefined }) {
+/** A share in its coverage colour, the treemap's, deepened toward the text colour to read on the card. */
+function Share({ fraction, model, className }: { fraction: number; model: Pick<CoverageFacts, "gate" | "low">; className?: string | undefined }) {
   const { tenth, whole, floor } = percentFormats(useLocale().locale);
   const rest = className ? { className } : {};
-  return fraction >= 1 ? <Quantity format={whole} value={1} {...rest} /> : <Quantity format={tenth} value={floor(fraction)} {...rest} />;
+  return (
+    <span className={cn("eld-coverage-mark", css.ink)} style={coverageMark(fraction, stopsOf(model))}>
+      {fraction >= 1 ? <Quantity format={whole} value={1} {...rest} /> : <Quantity format={tenth} value={floor(fraction)} {...rest} />}
+    </span>
+  );
 }
 
 function Ratio({ count, m }: { count: CoverageCount; m: HoverCardLabels }) {
   const number = countFormat(useLocale().locale);
   return <span className={cn(css.number, css.muted)}>{formatMessage(m.ratio, { covered: number.format(count.covered), total: number.format(count.total) })}</span>;
 }
+
+/** A measured card's start edge in its tile's colour, tying the card to the tile it describes. */
+const tiered = (model: CoverageFacts) => fractionOf(model.lines) !== undefined ? cn("eld-coverage-mark", css.tiered) : undefined;
+const edge = (model: CoverageFacts) => {
+  const fraction = fractionOf(model.lines);
+  return fraction === undefined ? undefined : coverageMark(fraction, stopsOf(model));
+};
 
 function CoverageBody({ model, m, children }: { model: CoverageFacts; m: HoverCardLabels; children?: React.ReactNode }) {
   const { locale } = useLocale();
@@ -417,17 +427,19 @@ function CoverageBody({ model, m, children }: { model: CoverageFacts; m: HoverCa
       {lines && fraction !== undefined && (
         <>
           <div className={css.lead}>
-            <Share fraction={fraction} className={cn(css.figure, shortfall(fraction, model))} />
+            <Share fraction={fraction} model={model} className={css.figure} />
             <span className={css.quiet}>{m.lines}</span>
             <span className={css.leadRest}><Ratio count={lines} m={m} /></span>
           </div>
-          <svg className={css.bar} role="img" aria-label={`${m.lines} ${whole.format(floor(fraction))}`} focusable="false">
+          <svg className={cn(css.bar, "eld-coverage-mark")} style={coverageMark(fraction, stopsOf(model))} role="img"
+            aria-label={`${m.lines} ${whole.format(floor(fraction))}`} focusable="false">
             <rect className={css.track} x="0" y="0" width="100%" height="100%" rx="1" />
-            {fraction > 0 && <rect className={css.fillRest} x="0" y="0" width={`${fraction * 100}%`} height="100%" rx="1" />}
-            {gate !== undefined && <rect className={css.tick} x={`${gate * 100}%`} y="-2" width="1.5" height="10" />}
+            {fraction > 0 && <rect className={css.fillMark} x="0" y="0" width={`${fraction * 100}%`} height="100%" rx="1" />}
+            {gate !== undefined && <rect className={css.tick} x={`${gate * 100}%`} y="-3" width="2" height="12" rx="0.5" transform="translate(-1 0)" />}
           </svg>
           {distance !== undefined && (
-            <div className={cn(css.quiet, distance < 0 && css.caution)}>
+            // Below the gate in the treemap's low or partial ink, at or above it in the good signal; the words say which.
+            <div className={cn(css.distance, distance >= 0 ? css.good : model.low !== undefined && fraction < model.low ? css.error : css.caution)}>
               {distance === 0 ? formatMessage(m.atTarget, { target })
                 : formatMessage(distance < 0 ? m.belowTarget : m.aboveTarget, { points: points.format(Math.abs(distance)), target })}
             </div>
@@ -438,14 +450,21 @@ function CoverageBody({ model, m, children }: { model: CoverageFacts; m: HoverCa
         <dl className={cn(css.facts, css.section)}>
           {secondary.map(([key, count]) => (
             <Fact key={key} label={m[key]}>
-              <Share fraction={fractionOf(count)!} className={cn(css.number, shortfall(fractionOf(count)!, model))} /> <Ratio count={count!} m={m} />
+              <Share fraction={fractionOf(count)!} model={model} className={css.number} /> <Ratio count={count!} m={m} />
             </Fact>
           ))}
           {!!missed && (
             <Fact label={m.missed}>
               <data value={missed} className={css.number}>{number.format(missed)}</data>
               {!!model.missedInReport && (
-                <><Dot /><span className={css.muted}>{formatMessage(m.missedShare, { share: shareFormat(locale).format(Math.min(1, missed / model.missedInReport)) })}</span></>
+                <>
+                  <Dot />
+                  <svg className={cn(css.share, "eld-coverage-mark")} style={coverageMark(fraction ?? 0, stopsOf(model))} aria-hidden="true" focusable="false">
+                    <rect className={css.track} x="0" y="0" width="100%" height="100%" rx="1" />
+                    <rect className={css.fillMissed} x="0" y="0" width={`${Math.max(2, Math.min(1, missed / model.missedInReport) * 100)}%`} height="100%" rx="1" />
+                  </svg>
+                  <span className={css.muted}>{formatMessage(m.missedShare, { share: shareFormat(locale).format(Math.min(1, missed / model.missedInReport)) })}</span>
+                </>
               )}
             </Fact>
           )}
@@ -466,7 +485,7 @@ function CoverageBody({ model, m, children }: { model: CoverageFacts; m: HoverCa
 export function CoverageFileCard({ model, labels, className }: CardProps<CoverageFileCardModel>) {
   const m = useWords(labels);
   return (
-    <div className={cn(css.card, className)} data-card="coverage-file">
+    <div className={cn(css.card, tiered(model), className)} data-card="coverage-file" style={edge(model)}>
       <Name name={model.path ?? model.id} />
       <CoverageBody model={model} m={m} />
     </div>
@@ -480,13 +499,13 @@ export function CoverageFolderCard({ model, labels, className }: CardProps<Cover
   const path = model.path ?? model.id;
   const worstShare = fractionOf(worst);
   return (
-    <div className={cn(css.card, className)} data-card="coverage-folder">
+    <div className={cn(css.card, tiered(model), className)} data-card="coverage-folder" style={edge(model)}>
       <Name name={/[/\\]$/.test(path) ? path : `${path}/`} />
       <CoverageBody model={model} m={m}>
         {files !== undefined && <Fact label={m.files}><data value={files} className={css.number}>{number.format(files)}</data></Fact>}
         {worst && (
           <Fact label={m.worst}>
-            {worstShare !== undefined && <><Share fraction={worstShare} className={cn(css.number, shortfall(worstShare, model))} /><Dot /></>}
+            {worstShare !== undefined && <><Share fraction={worstShare} model={model} className={css.number} /><Dot /></>}
             <bdi dir="ltr" className={css.code}>{worst.path.slice(worst.path.lastIndexOf("/") + 1)}</bdi>
           </Fact>
         )}

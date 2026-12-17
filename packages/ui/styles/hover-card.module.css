@@ -39,6 +39,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
+    /* Lines never wrap: past this width each one ends in an ellipsis. */
     inline-size: max-content;
     min-inline-size: min(15rem, calc(100vw - 1rem));
     max-inline-size: min(21.25rem, calc(100vw - 1rem));
@@ -94,32 +95,33 @@
 
   /* A name: an identifier, at most two lines. */
   .title {
-    display: -webkit-box;
+    display: block;
+    min-inline-size: 0;
     overflow: hidden;
     font-family: var(--eld-font-mono);
     font-size: var(--eld-text-detail);
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .where {
     display: block;
     min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-family: var(--eld-font-mono);
     font-size: var(--eld-text-detail);
   }
 
   .message {
-    display: -webkit-box;
+    display: block;
+    min-inline-size: 0;
     overflow: hidden;
     font-family: var(--eld-font-mono);
     font-size: var(--eld-text-detail);
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .prose {
@@ -222,12 +224,31 @@
     color: var(--signal-error-ink);
   }
 
-  .low {
-    color: var(--coverage-low);
+  .good {
+    color: var(--signal-improved-ink);
   }
 
-  .partial {
-    color: var(--coverage-partial);
+  /* A coverage figure: the treemap's colour for its value, deepened toward the text colour for contrast. */
+  .ink {
+    color: color-mix(in oklab, var(--eld-coverage-ink), var(--foreground) 30%);
+  }
+
+  .distance {
+    font-size: var(--eld-text-detail);
+  }
+
+  /* A coverage card's start edge carries its tile's colour. */
+  .tiered {
+    border-inline-start: 3px solid var(--eld-coverage-ink);
+  }
+
+  /* A missed-lines share: red or amber below the gate, fading to neutral toward it, as the treemap's bars. */
+  .share {
+    display: inline-block;
+    inline-size: 2.5rem;
+    block-size: 4px;
+    margin-inline-end: 6px;
+    vertical-align: middle;
   }
 
   .muted {
@@ -281,6 +302,14 @@
     fill: var(--data-rest);
   }
 
+  .fillMark {
+    fill: var(--eld-coverage-ink);
+  }
+
+  .fillMissed {
+    fill: color-mix(in oklab, var(--eld-coverage-ink), var(--muted-foreground) var(--eld-coverage-settled, 0%));
+  }
+
   .fillPassed {
     fill: var(--signal-improved);
   }
@@ -297,8 +326,12 @@
     fill: color-mix(in oklab, var(--foreground) 26%, transparent);
   }
 
+  /* The gate: the text colour with a ring of the card's own, so it shows on the fill and on the track. */
   .tick {
     fill: var(--foreground);
+    stroke: var(--popover);
+    stroke-width: 1px;
+    paint-order: stroke;
   }
 
   .tally {

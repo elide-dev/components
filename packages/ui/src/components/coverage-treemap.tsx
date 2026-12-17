@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
+import { coverageMark } from "../lib/coverage-color";
 import { cn } from "../lib/utils";
 import type { CoverageThresholds } from "./coverage-meter";
 import { SourcePath } from "./source-path";
@@ -80,26 +81,7 @@ function percentFormatter(locale: string) {
   return (fraction: number) => fraction >= 1 ? whole.format(1) : tenth.format(Math.max(0, Math.floor(fraction * 1000 + 1e-9) / 1000));
 }
 
-/**
- * A mark's color as one mix between two theme colors: low to partial below the low stop, then partial to met,
- * reaching 65% met at the gate and pure met at full coverage, so 90% and 100% read apart. Worked out here so the
- * CSS stays a single color-mix: nested mixes and relative colors crash some WebKit builds.
- */
-const coverage = (fraction: number, stops: { low: number; high: number }) => {
-  const clamp = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
-  const pct = (value: number) => `${(clamp(value) * 100).toFixed(2)}%`;
-  const toMet = clamp((fraction - stops.low) / Math.max(stops.high - stops.low, 0.001));
-  const beyond = clamp((fraction - stops.high) / Math.max(1 - stops.high, 0.001));
-  const below = fraction < stops.low;
-  return {
-    "--eld-coverage": fraction.toFixed(4),
-    "--eld-coverage-from": below ? "var(--coverage-low)" : "var(--coverage-partial)",
-    "--eld-coverage-to": below ? "var(--coverage-partial)" : "var(--coverage-met)",
-    "--eld-coverage-mix": pct(below ? fraction / Math.max(stops.low, 0.001) : fraction < stops.high ? toMet * 0.65 : 0.65 + 0.35 * beyond),
-    // How far a file is toward meeting the gate: a missed-lines bar fades to neutral as it gets there.
-    "--eld-coverage-settled": pct(toMet),
-  } as React.CSSProperties;
-};
+const coverage = coverageMark;
 
 function useSize(ref: React.RefObject<HTMLElement | null>) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);

@@ -313,18 +313,18 @@ describe("HoverCard", () => {
     expect(view.getByText("Click to list all of resolve.test.ts")).toBeInTheDocument();
   });
 
-  it("draws a file's coverage against its gate, tinting only what falls short", () => {
+  it("draws a file's coverage in its tile's colour against its gate", () => {
     const view = draw("coverage-file:src/compiler/resolve.ts");
-    const figure = view.getByText("75.8").closest("data")!;
-    expect(figure.className).toMatch(/\S+ \S+/);
-    expect(view.getByText("379 / 500")).toBeInTheDocument();
+    const card = view.getByText("379 / 500").closest<HTMLElement>("[data-card]")!;
+    // The card, the figure and each share carry the treemap's mix for their own value.
+    const mix = (el: Element) => (el as HTMLElement).style.getPropertyValue("--eld-coverage-mix");
+    expect(mix(card)).not.toBe("");
+    expect(mix(view.getByText("75.8").closest(".eld-coverage-mark")!)).toBe(mix(card));
     expect(view.getByText("4.2 pts below 80% target")).toBeInTheDocument();
     expect(view.getByText("Missed lines").nextElementSibling).toHaveTextContent("121 · 12.5% of all missed");
     expect(view.getByText("Uncovered").nextElementSibling).toHaveTextContent("40–41, 57, 88–97, 120–131 +2 more");
-    // Branches fall short of the gate and take its ink; functions meet it and stay plain.
-    const share = (label: string) => view.getByText(label).nextElementSibling!.querySelector("data")!;
-    expect(share("Branches").className.split(" ")).toHaveLength(2);
-    expect(share("Functions").className.split(" ")).toHaveLength(1);
+    const share = (label: string) => view.getByText(label).nextElementSibling!.querySelector(".eld-coverage-mark")!;
+    expect(mix(share("Branches"))).not.toBe(mix(share("Functions")));
     expect(view.getByRole("img", { name: "Lines 75.8%" })).toBeInTheDocument();
   });
 
