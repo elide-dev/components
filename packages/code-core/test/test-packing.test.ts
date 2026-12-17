@@ -270,7 +270,9 @@ test("groups the height has no room for collapse into one tile that ends the las
 })
 
 test("nothing to pack is an empty packing", () => {
-  expect(packTests([], { width: 600 })).toEqual({ width: 600, height: 0, boxes: [], rows: [], more: null })
+  const empty = { width: 600, height: 0, cell: 15, cellGap: 2, aspect: 1, held: false, boxes: [], rows: [], more: null }
+  expect(packTests([], { width: 600 })).toEqual(empty)
+  expect(packTests([], { width: 600, height: 400 })).toEqual({ ...empty, cell: 24 })
 })
 
 /** The flow-wrap overview: boxes up to 16 cells across and three rows deep, wrapped in order at their own widths. */
@@ -307,19 +309,30 @@ const packedWaste = (packing: TestPacking) => waste(packing.width, packing.heigh
 ])
 
 function ascii(packing: TestPacking) {
-  const sx = 6, sy = 17
+  const sx = 6, sy = 14
   const grid = Array.from({ length: Math.ceil(packing.height / sy) + 1 }, () => Array<string>(Math.ceil(packing.width / sx) + 1).fill(" "))
-  for (const box of packing.boxes) {
-    const x0 = Math.round(box.x / sx), x1 = Math.round((box.x + box.w) / sx) - 1
-    const y0 = Math.round(box.y / sy), y1 = Math.round((box.y + box.h) / sy)
+  const frame = (rect: Rect) => {
+    const x0 = Math.round(rect.x / sx), x1 = Math.round((rect.x + rect.w) / sx) - 1
+    const y0 = Math.round(rect.y / sy), y1 = Math.round((rect.y + rect.h) / sy) - 1
     for (let x = x0; x <= x1; x++) grid[y0]![x] = grid[y1]![x] = "-"
     for (let y = y0; y <= y1; y++) grid[y]![x0] = grid[y]![x1] = y === y0 || y === y1 ? "+" : "|"
+    return [x0, y0, x1] as const
+  }
+  for (const box of packing.boxes) {
+    const [x0, y0, x1] = frame(box)
     const marks = [..."E".repeat(box.drawn.errored), ..."F".repeat(box.drawn.failed), ..."s".repeat(box.drawn.skipped),
       ..."?".repeat(box.drawn.other), ...".".repeat(box.drawn.passed)]
     ;[...box.id].forEach((letter, at) => { if (x0 + 1 + at < x1) grid[y0 + 1]![x0 + 1 + at] = letter })
-    // Three characters a cell here, so a column of cells stands where its pixels do.
-    marks.forEach((mark, at) => { grid[y0 + 2 + Math.floor(at / box.columns)]![x0 + 2 + (at % box.columns) * 3] = mark })
-    if (box.more) grid[y0 + 2 + box.more.row]![x0 + 2 + box.more.column * 3] = "+"
+    // A cell stands where its pixels do: 7px of padding and border, and the 20px header above the first row.
+    const put = (mark: string, column: number, row: number) => {
+      grid[Math.round((box.y + 27 + (row + 0.5) * (box.cellH + GAP)) / sy)]![Math.round((box.x + 7 + (column + 0.5) * (box.cellW + GAP)) / sx)] = mark
+    }
+    marks.forEach((mark, at) => put(mark, at % box.columns, Math.floor(at / box.columns)))
+    if (box.more) put("+", box.more.column, box.more.row)
+  }
+  if (packing.more) {
+    const [x0, y0] = frame(packing.more)
+    ;[...`+${packing.more.count}`].forEach((letter, at) => { grid[y0 + 1]![x0 + 1 + at] = letter })
   }
   return grid.map(line => line.join("").trimEnd()).join("\n")
 }
@@ -349,4 +362,145 @@ test("two thousand groups pack in a few milliseconds", () => {
     return (performance.now() - from).toFixed(2)
   })()}ms`)
   expect(each).toBeLessThan(100)
+})
+
+const problemCells = (packing: TestPacking) => packing.boxes.reduce((sum, box) => sum + box.cells - box.drawn.passed, 0)
+const shapes = (packing: TestPacking) => packing.boxes.map(box => `${box.id}:${box.row}:${box.columns}x${box.rows}`).join(" ")
+const WIDTHS = [420, 560, 700, 840, 1000, 1200], HEIGHTS = [240, 320, 420, 520, 640]
+const fixtures = [["19 groups", small], ["250 groups", medium], ["60 groups", failing]] as const
+
+test("a given height is filled exactly, with the width, by cells within their bounds", () => {
+  const seen: string[] = []
+  for (const [name, make] of fixtures) {
+    const groups = make(), order = testPackingOrder(groups).map(group => group.id)
+    const tests = groups.reduce((sum, group) => sum + totalOf(group), 0)
+    let worst = 1, exact = 0, collapsed = 0
+    for (const width of WIDTHS) for (const height of HEIGHTS) {
+      const packing = packTests(groups, { width, height })
+      expect(packTests(groups, { width, height })).toEqual(packing)
+      expect([packing.width, packing.height, packing.held]).toEqual([width, height, false])
+      expect([...packing.boxes.map(box => box.id), ...packing.more?.ids ?? []]).toEqual(order)
+      const all = rects(packing)
+      for (let a = 0; a < all.length; a++) {
+        const rect = all[a]!
+        expect(Math.min(rect.x, rect.y)).toBeGreaterThanOrEqual(0)
+        expect(rect.x + rect.w).toBeLessThanOrEqual(width + 1e-6)
+        expect(rect.y + rect.h).toBeLessThanOrEqual(height + 1e-6)
+        const inside = { x: rect.x + 1e-6, y: rect.y + 1e-6, w: rect.w - 2e-6, h: rect.h - 2e-6 }
+        for (let b = a + 1; b < all.length; b++) expect(overlaps(inside, all[b]!)).toBe(false)
+      }
+      packing.rows.forEach((row, at) => {
+        const boxes = packing.boxes.slice(row.first, row.first + row.count)
+        const tile = packing.more && at === packing.rows.length - 1 ? [packing.more] : []
+        // Every row spans the width, the last one too.
+        expect(row.full).toBe(true)
+        expect([...boxes, ...tile].reduce((sum, rect) => sum + rect.w + G, -G)).toBeCloseTo(width, 6)
+        for (const rect of [...boxes, ...tile]) expect([rect.y, rect.h]).toEqual([row.y, row.h])
+        for (const box of boxes) {
+          expect(box.rows).toBe(row.cellRows)
+          expect(box.h).toBeCloseTo(Y + box.rows * (box.cellH + GAP) - GAP, 6)
+          expect(box.w).toBeGreaterThanOrEqual(X + box.columns * (box.cellW + GAP) - GAP - 1e-6)
+          expect(Math.min(box.cellW, box.cellH)).toBeGreaterThanOrEqual(12)
+          expect(Math.max(box.cellW, box.cellH)).toBeLessThanOrEqual(24)
+          expect(box.cellW / box.cellH).toBeGreaterThanOrEqual(0.8 - 1e-9)
+          expect(box.cellW / box.cellH).toBeLessThanOrEqual(1.25 + 1e-9)
+          expect(box.cells + (box.more?.span ?? 0)).toBeLessThanOrEqual(box.columns * box.rows)
+          expect(box.cells + (box.more?.count ?? 0)).toBe(totalOf(groups[box.index]!))
+          worst = Math.max(worst, box.cellW / box.cellH, box.cellH / box.cellW)
+        }
+      })
+      // The rows end on the height. A run too small to reach it at the largest cell is centred, the slack even around its rows.
+      const last = packing.rows[packing.rows.length - 1]!
+      expect(last.y + last.h + last.gap).toBeCloseTo(height, 6)
+      expect(packing.rows[0]!.y).toBeCloseTo(last.gap, 6)
+      const drawn = packing.boxes.reduce((sum, box) => sum + box.cells, 0)
+      if (drawn < tests || packing.cell < 24) expect(last.gap).toBeLessThanOrEqual(0.5)
+      if (last.gap === 0) exact++
+      if (packing.more) collapsed++
+      // Never fewer problems drawn than the packing that only stays within the height.
+      expect(problemCells(packing)).toBeGreaterThanOrEqual(problemCells(packTests(groups, { width, maxHeight: height })))
+      expect(drawn).toBeGreaterThanOrEqual(packTests(groups, { width, maxHeight: height }).boxes.reduce((sum, box) => sum + box.cells, 0))
+    }
+    seen.push(`${name}: worst aspect ${worst.toFixed(3)}, exact ${exact}/30, collapsed ${collapsed}/30`)
+  }
+  if (process.env["TEST_PACKING_REPORT"]) console.log(seen.join("\n"))
+  expect(seen).toEqual([
+    "19 groups: worst aspect 1.234, exact 24/30, collapsed 0/30",
+    "250 groups: worst aspect 1.192, exact 18/30, collapsed 30/30",
+    "60 groups: worst aspect 1.168, exact 24/30, collapsed 19/30",
+  ])
+})
+
+test("with its previous packing, a resize keeps rows and shapes until cells leave the band", () => {
+  const groups = small()
+  const sweep = (sizes: (readonly [number, number])[]) => {
+    let previous = packTests(groups, { width: sizes[0]![0], height: sizes[0]![1] }), held = 0, solved = 0
+    for (const [width, height] of sizes.slice(1)) {
+      const packing = packTests(groups, { width, height, previous })
+      expect([packing.width, packing.height]).toEqual([width, height])
+      if (packing.held) {
+        // Only the interpolation changed: the same boxes in the same rows, at the same columns and cell rows.
+        expect(shapes(packing)).toBe(shapes(previous))
+        expect(packing.boxes.map(box => box.drawn)).toEqual(previous.boxes.map(box => box.drawn))
+        for (const box of packing.boxes) {
+          expect(Math.min(box.cellW, box.cellH)).toBeGreaterThanOrEqual(12)
+          expect(Math.max(box.cellW, box.cellH)).toBeLessThanOrEqual(24)
+          expect(Math.max(box.cellW / box.cellH, box.cellH / box.cellW)).toBeLessThanOrEqual(1.25 + 1e-9)
+        }
+        const last = packing.rows[packing.rows.length - 1]!
+        expect(last.y + last.h).toBeCloseTo(height, 6)
+        expect(packing.boxes.slice(last.first).reduce((sum, box) => sum + box.w + G, -G)).toBeCloseTo(width, 6)
+        held++
+      } else solved++
+      previous = packing
+    }
+    return [held, solved]
+  }
+  const wider = Array.from({ length: 121 }, (_, at) => [640 + at, 420] as const)
+  const taller = Array.from({ length: 121 }, (_, at) => [700, 380 + at] as const)
+  // Steps of one pixel that kept the solution, and those that solved it afresh: wider, narrower, taller, shorter.
+  expect([sweep(wider), sweep([...wider].reverse()), sweep(taller), sweep([...taller].reverse())]).toEqual([[119, 1], [120, 0], [119, 1], [118, 2]])
+  // At a boundary the solution does not flip back: a pixel back from where it was solved afresh, it is held.
+  let previous = packTests(groups, { width: 640, height: 420 })
+  for (let width = 641; width <= 760; width++) {
+    const packing = packTests(groups, { width, height: 420, previous })
+    if (!packing.held && shapes(packing) !== shapes(previous)) {
+      const back = packTests(groups, { width: width - 1, height: 420, previous: packing })
+      expect([width, back.held, shapes(back) === shapes(packing)]).toEqual([width, true, true])
+    }
+    previous = packing
+  }
+  // Counts that changed are packed afresh.
+  const grown = groups.map((group, at) => at ? group : { ...group, passed: group.passed + 1 })
+  expect(packTests(grown, { width: 700, height: 420, previous }).held).toBe(false)
+})
+
+test("filling reports its numbers", () => {
+  if (!process.env["TEST_PACKING_REPORT"]) return
+  const used = (packing: TestPacking, width: number, height: number) => (packing.boxes.reduce((sum, box) =>
+    sum + box.w * box.h - (box.columns * box.rows - box.cells - (box.more?.span ?? 0)) * (box.cellW + GAP) * (box.cellH + GAP), 0)
+    + (packing.more ? packing.more.w * packing.more.h : 0)) / (width * height)
+  for (const height of [420, 600]) {
+    const before = packTests(small(), { width: 700, maxHeight: height }), after = packTests(small(), { width: 700, height })
+    console.log(`700x${height}: fill ratio ${(used(before, 700, height) * 100).toFixed(1)}% (height ${before.height}, cells ${
+      before.boxes.reduce((sum, box) => sum + box.cells, 0)}) -> ${(used(after, 700, height) * 100).toFixed(1)}% (cell ${after.cell}, ${
+      after.boxes[0]!.cellW.toFixed(2)}x${after.boxes[0]!.cellH.toFixed(2)}, aspect ${after.aspect.toFixed(3)}, cells ${
+      after.boxes.reduce((sum, box) => sum + box.cells, 0)}, slack ${after.rows[0]!.gap.toFixed(1)})`)
+  }
+  const packing = packTests(small(), { width: 700, height: 420 })
+  console.log(ascii(packing))
+  console.log(packing.boxes.map(box => `${box.id} row ${box.row} x ${box.x.toFixed(1)} y ${box.y.toFixed(1)} w ${box.w.toFixed(1)} h ${
+    box.h.toFixed(1)} ${box.columns}x${box.rows} cell ${box.cellW.toFixed(2)}x${box.cellH.toFixed(2)} cells ${box.cells}${
+    box.more ? ` +${box.more.count}` : ""}`).join("\n"))
+  const groups = fixture(4, 2000, 50000, 400, 120)
+  const time = (run: () => unknown) => {
+    run()
+    const start = performance.now()
+    for (let at = 0; at < 10; at++) run()
+    return ((performance.now() - start) / 10).toFixed(2)
+  }
+  const previous = packTests(groups, { width: 1200, height: 800 })
+  console.log(`2,000 groups filled: ${time(() => packTests(groups, { width: 1200, height: 800 }))}ms afresh (${previous.boxes.length
+    } boxes, ${previous.more?.count} collapsed), ${time(() => packTests(groups, { width: 1200, height: 20000 }))}ms at 1200x20000, ${
+    time(() => packTests(groups, { width: 1201, height: 801, previous }))}ms held`)
 })
