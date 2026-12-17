@@ -277,8 +277,7 @@ const messages: Messages = {
     "title": "Настройки",
     "theme": "Тема",
     "colorVision": "Цветовое зрение",
-    "preview": "Предпросмотр цветов статуса",
-    "coverage": "Покрытие",
+    "preview": "Цвета статуса",
     "reset": "Сбросить настройки",
     "default": "Обычное",
     "defaultDescription": "Стандартные цвета статуса.",
@@ -289,7 +288,15 @@ const messages: Messages = {
     "tritanopia": "Слабое восприятие синего (тританопия)",
     "tritanopiaDescription": "Янтарный и уровни покрытия сильнее различаются по яркости.",
     "achromatopsia": "Без цвета (ахроматопсия)",
-    "achromatopsiaDescription": "Статус передаётся только яркостью и значками."
+    "achromatopsiaDescription": "Статус передаётся только яркостью и значками.",
+    "appearance": "Оформление",
+    "mode": "Режим",
+    "coverageLow": "Низкое покрытие",
+    "coveragePartial": "Частичное",
+    "coverageMet": "Достигнуто",
+    "themeSystem": "Системная",
+    "themeLight": "Светлая",
+    "themeDark": "Тёмная"
   }
 };
 export default messages;

@@ -275,8 +275,7 @@
     "title": "偏好设置",
     "theme": "主题",
     "colorVision": "色觉",
-    "preview": "状态颜色预览",
-    "coverage": "覆盖率",
+    "preview": "状态颜色",
     "reset": "恢复默认设置",
     "default": "默认",
     "defaultDescription": "标准状态颜色。",
@@ -287,6 +286,14 @@
     "tritanopia": "蓝色弱 (蓝色盲)",
     "tritanopiaDescription": "琥珀色和覆盖率等级的明暗差异更大。",
     "achromatopsia": "无色 (全色盲)",
-    "achromatopsiaDescription": "仅凭明暗和标记表示状态。"
+    "achromatopsiaDescription": "仅凭明暗和标记表示状态。",
+    "appearance": "外观",
+    "mode": "模式",
+    "coverageLow": "覆盖率低",
+    "coveragePartial": "部分",
+    "coverageMet": "达标",
+    "themeSystem": "跟随系统",
+    "themeLight": "浅色",
+    "themeDark": "深色"
   }
 }

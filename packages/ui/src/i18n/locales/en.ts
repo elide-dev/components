@@ -278,8 +278,7 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "title": "Preferences",
     "theme": "Theme",
     "colorVision": "Color vision",
-    "preview": "Preview of the status colors",
-    "coverage": "Coverage",
+    "preview": "Status colors",
     "reset": "Reset to defaults",
     "default": "Default",
     "defaultDescription": "The standard status colors.",
@@ -290,7 +289,15 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "tritanopia": "Blue-weak (tritanopia)",
     "tritanopiaDescription": "Amber and the coverage tiers step further in lightness.",
     "achromatopsia": "No color (achromatopsia)",
-    "achromatopsiaDescription": "Status reads by lightness and by its marks alone."
+    "achromatopsiaDescription": "Status reads by lightness and by its marks alone.",
+    "appearance": "Appearance",
+    "mode": "Mode",
+    "coverageLow": "Low coverage",
+    "coveragePartial": "Partial",
+    "coverageMet": "Met",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   }
 } as const);
 export default messages;

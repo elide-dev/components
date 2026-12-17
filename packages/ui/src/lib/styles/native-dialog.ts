@@ -3,9 +3,12 @@ export const nativeDialogClasses = {
   "dialog": "e_fMfGNt",
   "frame": "e_oUjVEL",
   "head": "e_dPs53-",
+  "heading": "e_ptizKu",
   "title": "e_sFZ7mE",
   "close": "e_gLcx7k",
-  "description": "e_WggW3H"
+  "description": "e_WggW3H",
+  "body": "e_aifPFL",
+  "foot": "e_xcXsPx"
 } as const;
 
 export type NativeDialogStyle = keyof typeof nativeDialogClasses;

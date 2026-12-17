@@ -1,106 +1,96 @@
 import type * as React from "react";
 import { useState } from "react";
 import { useMessages } from "../i18n/context";
-import { SlidersHorizontal } from "../lib/icons";
+import { Monitor, Moon, SlidersHorizontal, Sun } from "../lib/icons";
 import { outcomeGlyphs, tints } from "../lib/outcome";
 import { preferencesDialogClasses as css } from "../lib/styles/preferences-dialog";
 import { cn } from "../lib/utils";
+import { Button } from "./button";
 import { NativeDialog } from "./native-dialog";
+import { RadioGroup } from "./radio-group";
 import { type ThemePreference, useThemePreference } from "./theme-context";
 
 /** The colour-vision settings the tokens implement, as `data-eld-color-vision` values; `default` sets none. */
 export const colorVisions = ["default", "protanopia", "deuteranopia", "tritanopia", "achromatopsia"] as const;
 export type ColorVision = (typeof colorVisions)[number];
-const themes: readonly ThemePreference[] = ["system", "light", "dark"];
 
 export interface PreferencesDialogProps {
   colorVision: ColorVision;
   onColorVisionChange: (value: ColorVision) => void;
   /** Restores every preference, the theme included, to its default. */
   onReset: () => void;
-  /** Further preferences, each a `PreferenceGroup`, drawn after the built-in ones. */
+  /** Further preferences, each a `PreferenceSection`, drawn after the built-in ones. */
   children?: React.ReactNode;
   className?: string;
 }
 
-/** One preference: a legend over its choices. */
-export function PreferenceGroup({ legend, children }: { legend: React.ReactNode; children: React.ReactNode }) {
+/** A titled group of preferences under a quiet heading. */
+export function PreferenceSection({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
-    <fieldset className={css.group}>
-      <legend className={css.legend}>{legend}</legend>
+    <section className={css.section}>
+      <h3 className={css.heading}>{title}</h3>
       {children}
-    </fieldset>
+    </section>
   );
 }
 
-function Choice({ name, value, checked, label, description, onChange }: {
-  name: string; value: string; checked: boolean; label: React.ReactNode; description?: React.ReactNode; onChange: () => void;
-}) {
-  return (
-    <label className={css.choice}>
-      <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className={css.radio} />
-      <span className={css.choiceText}>
-        <span className={css.choiceLabel}>{label}</span>
-        {description && <span className={css.choiceDescription}>{description}</span>}
-      </span>
-    </label>
-  );
-}
-
-/** The status colours as the page draws them, so a setting shows its effect before the dialog closes. */
-function Preview() {
+/** The status colours as the page draws them, as a small legend, so a setting shows its effect at once. */
+function Legend() {
   const { preferences: m, testGrid: t } = useMessages();
+  const states = ["passed", "failed", "errored", "skipped"] as const;
   return (
-    <div className={css.preview} aria-label={m.preview} role="img">
-      {(["passed", "failed", "errored"] as const).map(state => (
-        <span key={state} className={css.sample}>
-          <span aria-hidden className={cn(css.cell, tints[state])}>{outcomeGlyphs[state]}</span>{t[state]}
-        </span>
-      ))}
-      <span className={css.sample}>
-        <span aria-hidden className={css.tiers}>
-          <i className={css.tierLow} /><i className={css.tierPartial} /><i className={css.tierMet} />
-        </span>
-        {m.coverage}
-      </span>
-    </div>
+    <figure className={css.legend} aria-label={m.preview}>
+      <figcaption className={css.legendTitle}>{m.preview}</figcaption>
+      <ul className={css.legendItems}>
+        {states.map(state => (
+          <li key={state} className={css.legendItem}>
+            <span aria-hidden className={cn(css.cell, tints[state])}>{outcomeGlyphs[state]}</span>{t[state]}
+          </li>
+        ))}
+      </ul>
+      <ul className={css.legendItems}>
+        {(["low", "partial", "met"] as const).map(tier => (
+          <li key={tier} className={css.legendItem}>
+            <span aria-hidden className={cn(css.tier, css[tier])} />{m[`coverage${tier[0]!.toUpperCase()}${tier.slice(1)}` as "coverageLow"]}
+          </li>
+        ))}
+      </ul>
+    </figure>
   );
 }
 
 /**
  * A button that opens the page's preferences in a native dialog: the theme, kept in step with any theme switch, and
- * the colour-vision setting with a preview. Changes apply at once; the host stores them.
+ * the colour-vision setting with a legend of the status colours. Changes apply at once; the host stores them.
  */
 export function PreferencesDialog({ colorVision, onColorVisionChange, onReset, children, className }: PreferencesDialogProps) {
-  const { preferences: m, themeSwitch: theme } = useMessages();
+  const { preferences: m } = useMessages();
   const { preference, setPreference } = useThemePreference();
   const [open, setOpen] = useState(false);
+  const themes: { value: ThemePreference; label: string; icon: React.ReactNode }[] = [
+    { value: "system", label: m.themeSystem, icon: <Monitor /> },
+    { value: "light", label: m.themeLight, icon: <Sun /> },
+    { value: "dark", label: m.themeDark, icon: <Moon /> },
+  ];
   return (
     <>
-      <button type="button" className={cn(css.button, className)} aria-label={m.open} title={m.open} aria-haspopup="dialog"
-        aria-expanded={open} onClick={() => setOpen(true)}>
-        <SlidersHorizontal aria-hidden className={css.glyph} />
-      </button>
-      <NativeDialog open={open} onClose={() => setOpen(false)} title={m.title}>
-        <div className={css.body}>
-          <PreferenceGroup legend={m.theme}>
-            <div className={css.row}>
-              {themes.map(value => (
-                <Choice key={value} name="eld-preference-theme" value={value} checked={preference === value}
-                  label={theme[value]} onChange={() => setPreference(value)} />
-              ))}
-            </div>
-          </PreferenceGroup>
-          <PreferenceGroup legend={m.colorVision}>
-            {colorVisions.map(value => (
-              <Choice key={value} name="eld-preference-color-vision" value={value} checked={colorVision === value}
-                label={m[value]} description={m[`${value}Description`]} onChange={() => onColorVisionChange(value)} />
-            ))}
-            <Preview />
-          </PreferenceGroup>
-          {children}
-          <button type="button" className={css.reset} onClick={onReset}>{m.reset}</button>
-        </div>
+      <Button type="button" variant="ghost" size="icon-sm" className={cn(css.button, className)} aria-label={m.open}
+        title={m.open} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <SlidersHorizontal aria-hidden />
+      </Button>
+      <NativeDialog open={open} onClose={() => setOpen(false)} title={m.title}
+        footer={<Button type="button" variant="outline" size="sm" onClick={onReset}>{m.reset}</Button>}>
+        <PreferenceSection title={m.appearance}>
+          <RadioGroup legend={m.theme} layout="row" variant="segmented" name="eld-preference-theme"
+            value={preference} onValueChange={setPreference} options={themes} />
+        </PreferenceSection>
+        <PreferenceSection title={m.colorVision}>
+          <RadioGroup legend={m.mode} layout="row" name="eld-preference-color-vision" value={colorVision}
+            onValueChange={onColorVisionChange}
+            options={colorVisions.map(value => ({ value, label: m[value], description: m[`${value}Description`] }))} />
+          <Legend />
+        </PreferenceSection>
+        {children}
       </NativeDialog>
     </>
   );

@@ -277,8 +277,7 @@ const messages: Messages = {
     "title": "העדפות",
     "theme": "ערכת נושא",
     "colorVision": "ראיית צבעים",
-    "preview": "תצוגה מקדימה של צבעי המצב",
-    "coverage": "כיסוי",
+    "preview": "צבעי מצב",
     "reset": "איפוס לברירת המחדל",
     "default": "ברירת מחדל",
     "defaultDescription": "צבעי המצב הרגילים.",
@@ -289,7 +288,15 @@ const messages: Messages = {
     "tritanopia": "חולשת כחול (טריטנופיה)",
     "tritanopiaDescription": "הענבר ורמות הכיסוי נבדלים יותר בבהירות.",
     "achromatopsia": "ללא צבע (אכרומטופסיה)",
-    "achromatopsiaDescription": "המצב נקרא רק לפי בהירות וסימנים."
+    "achromatopsiaDescription": "המצב נקרא רק לפי בהירות וסימנים.",
+    "appearance": "מראה",
+    "mode": "מצב",
+    "coverageLow": "כיסוי נמוך",
+    "coveragePartial": "חלקי",
+    "coverageMet": "הושג",
+    "themeSystem": "מערכת",
+    "themeLight": "בהיר",
+    "themeDark": "כהה"
   }
 };
 export default messages;

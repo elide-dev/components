@@ -277,8 +277,7 @@ const messages: Messages = {
     "title": "Налаштування",
     "theme": "Тема",
     "colorVision": "Кольоровий зір",
-    "preview": "Попередній перегляд кольорів стану",
-    "coverage": "Покриття",
+    "preview": "Кольори стану",
     "reset": "Скинути налаштування",
     "default": "Звичайний",
     "defaultDescription": "Стандартні кольори стану.",
@@ -289,7 +288,15 @@ const messages: Messages = {
     "tritanopia": "Слабке сприйняття синього (тританопія)",
     "tritanopiaDescription": "Бурштиновий і рівні покриття більше різняться яскравістю.",
     "achromatopsia": "Без кольору (ахроматопсія)",
-    "achromatopsiaDescription": "Стан передається лише яскравістю та позначками."
+    "achromatopsiaDescription": "Стан передається лише яскравістю та позначками.",
+    "appearance": "Вигляд",
+    "mode": "Режим",
+    "coverageLow": "Низьке покриття",
+    "coveragePartial": "Часткове",
+    "coverageMet": "Досягнуто",
+    "themeSystem": "Системна",
+    "themeLight": "Світла",
+    "themeDark": "Темна"
   }
 };
 export default messages;

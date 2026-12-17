@@ -32,10 +32,10 @@ it("opens a native dialog whose choices apply at once and follow the theme switc
   expect(dialog).toHaveAttribute("open");
   await user.click(screen.getByRole("radio", { name: /Green-weak/ }));
   expect(screen.getByTestId("vision")).toHaveTextContent("deuteranopia");
-  await user.click(screen.getByRole("radio", { name: "dark" }));
+  await user.click(screen.getByRole("radio", { name: "Dark" }));
   expect(screen.getByRole("button", { name: "Theme: dark. Switch to system" })).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Theme: dark. Switch to system" }));
-  expect(screen.getByRole("radio", { name: "system" })).toBeChecked();
+  expect(screen.getByRole("radio", { name: "System" })).toBeChecked();
   await user.click(screen.getByRole("button", { name: "Reset to defaults" }));
   expect(reset).toHaveBeenCalledOnce();
   expect(screen.getByRole("radio", { name: /^Default/ })).toBeChecked();

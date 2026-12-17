@@ -275,8 +275,7 @@
     "title": "設定",
     "theme": "テーマ",
     "colorVision": "色覚",
-    "preview": "ステータス色のプレビュー",
-    "coverage": "カバレッジ",
+    "preview": "ステータス色",
     "reset": "既定に戻す",
     "default": "既定",
     "defaultDescription": "標準のステータス色。",
@@ -287,6 +286,14 @@
     "tritanopia": "青が弱い (3 型色覚)",
     "tritanopiaDescription": "琥珀色とカバレッジ段階の明るさの差が大きくなります。",
     "achromatopsia": "色なし (1 色覚)",
-    "achromatopsiaDescription": "ステータスを明るさと記号だけで表します。"
+    "achromatopsiaDescription": "ステータスを明るさと記号だけで表します。",
+    "appearance": "外観",
+    "mode": "モード",
+    "coverageLow": "カバレッジ低",
+    "coveragePartial": "一部",
+    "coverageMet": "達成",
+    "themeSystem": "システム",
+    "themeLight": "ライト",
+    "themeDark": "ダーク"
   }
 }

@@ -152,7 +152,8 @@ export { StackTrace, type StackTraceProps, type ElideExceptionSummary } from "./
 export { SourcePath, type SourcePathProps } from "./components/source-path";
 export { HintLayer } from "./components/hint-layer";
 export { NativeDialog, type NativeDialogProps } from "./components/native-dialog";
-export { PreferencesDialog, PreferenceGroup, colorVisions, type ColorVision, type PreferencesDialogProps } from "./components/preferences-dialog";
+export { RadioGroup, type RadioGroupProps, type RadioOption } from "./components/radio-group";
+export { PreferencesDialog, PreferenceSection, colorVisions, type ColorVision, type PreferencesDialogProps } from "./components/preferences-dialog";
 export { ByteSize, Duration } from "./components/measure";
 export { byteFormat, durationFormat, useDurationFormat, type DurationFormat } from "./lib/duration";
 export { TestReport, type TestReportProps, type TestCase, type TestFailure, type TestRunState } from "./components/test-report";

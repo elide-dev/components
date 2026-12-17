@@ -69,6 +69,7 @@ import { popoverClasses } from "./lib/styles/popover";
 import { preferencesDialogClasses } from "./lib/styles/preferences-dialog";
 import { profileFlameGraphClasses } from "./lib/styles/profile-flame-graph";
 import { qualifiedNameClasses } from "./lib/styles/qualified-name";
+import { radioGroupClasses } from "./lib/styles/radio-group";
 import { readingProgressClasses } from "./lib/styles/reading-progress";
 import { releaseComparisonClasses } from "./lib/styles/release-comparison";
 import { runTimelineClasses } from "./lib/styles/run-timeline";
@@ -175,6 +176,7 @@ export {
   preferencesDialogClasses,
   profileFlameGraphClasses,
   qualifiedNameClasses,
+  radioGroupClasses,
   readingProgressClasses,
   releaseComparisonClasses,
   runTimelineClasses,
@@ -282,6 +284,7 @@ export const componentClasses = {
   preferencesDialog: preferencesDialogClasses,
   profileFlameGraph: profileFlameGraphClasses,
   qualifiedName: qualifiedNameClasses,
+  radioGroup: radioGroupClasses,
   readingProgress: readingProgressClasses,
   releaseComparison: releaseComparisonClasses,
   runTimeline: runTimelineClasses,

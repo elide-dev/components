@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file elide/components/v1/presentation.proto.
  */
 export const file_elide_components_v1_presentation: GenFile = /*@__PURE__*/
-  fileDesc("CiZlbGlkZS9jb21wb25lbnRzL3YxL3ByZXNlbnRhdGlvbi5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSKRBAoLQnV0dG9uUHJvcHMSOAoHdmFyaWFudBgBIAEoDjIiLmVsaWRlLmNvbXBvbmVudHMudjEuQnV0dG9uVmFyaWFudEgAiAEBEjIKBHNpemUYAiABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblNpemVIAYgBARIVCghkaXNhYmxlZBgDIAEoCEgCiAEBEjIKBHR5cGUYBCABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblR5cGVIA4gBARIPCgJpZBgFIAEoCUgEiAEBEhEKBG5hbWUYBiABKAlIBYgBARItCgV2YWx1ZRgHIAEoCzIeLmVsaWRlLmNvbXBvbmVudHMudjEuRm9ybVZhbHVlEjIKCG9uX2NsaWNrGAggASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5Ib3N0QmluZGluZxIyCgZyZW5kZXIYCSABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RSZWZlcmVuY2USFwoKY2xhc3NfbmFtZRgKIAEoCUgGiAEBEisKCGNoaWxkcmVuGAsgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgsKCV9kaXNhYmxlZEIHCgVfdHlwZUIFCgNfaWRCBwoFX25hbWVCDQoLX2NsYXNzX25hbWUi/AEKCkJhZGdlUHJvcHMSNwoHdmFyaWFudBgBIAEoDjIhLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VWYXJpYW50SACIAQESMQoEc2l6ZRgCIAEoDjIeLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VTaXplSAGIAQESEAoDZG90GAMgASgISAKIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgDiAEBEisKCGNoaWxkcmVuGAUgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgYKBF9kb3RCDQoLX2NsYXNzX25hbWUi8QEKEFN0YXR1c0JhZGdlUHJvcHMSLgoGc3RhdHVzGAEgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5BcGlTdGF0dXMSEgoFbGFiZWwYAiABKAlIAIgBARIxCgRzaXplGAMgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5CYWRnZVNpemVIAYgBARIXCgpjbGFzc19uYW1lGAQgASgJSAKIAQESKwoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCCAoGX2xhYmVsQgcKBV9zaXplQg0KC19jbGFzc19uYW1lIssBCgxDYWxsb3V0UHJvcHMSMwoEdG9uZRgBIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuQ2FsbG91dFRvbmVIAIgBARIoCgV0aXRsZRgCIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdBIXCgpjbGFzc19uYW1lGAMgASgJSAGIAQESKwoIY2hpbGRyZW4YBCABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBwoFX3RvbmVCDQoLX2NsYXNzX25hbWUihgEKDUNhcmRHcmlkUHJvcHMSFAoHY29sdW1ucxgBIAEoDUgAiAEBEhcKCmNsYXNzX25hbWUYAiABKAlIAYgBARIrCghjaGlsZHJlbhgDIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIKCghfY29sdW1uc0INCgtfY2xhc3NfbmFtZSLjAQoQQ29weUNvbW1hbmRQcm9wcxIPCgdjb21tYW5kGAEgASgJEhMKBnByb21wdBgCIAEoCUgAiAEBEhIKBWxhYmVsGAMgASgJSAGIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgCiAEBEhEKBGxhbmcYBSABKAlIA4gBARITCgZiZWZvcmUYBiABKAlIBIgBARISCgVhZnRlchgHIAEoCUgFiAEBQgkKB19wcm9tcHRCCAoGX2xhYmVsQg0KC19jbGFzc19uYW1lQgcKBV9sYW5nQgkKB19iZWZvcmVCCAoGX2FmdGVyIroBCg9Db3B5QnV0dG9uUHJvcHMSDQoFdmFsdWUYASABKAkSEgoFbGFiZWwYAiABKAlIAIgBARIXCgpjb3B5X2xhYmVsGAMgASgJSAGIAQESGQoMY29waWVkX2xhYmVsGAQgASgJSAKIAQESFwoKY2xhc3NfbmFtZRgFIAEoCUgDiAEBQggKBl9sYWJlbEINCgtfY29weV9sYWJlbEIPCg1fY29waWVkX2xhYmVsQg0KC19jbGFzc19uYW1lIr8BChJBc3Npc3RhbnRJY29uUHJvcHMSEgoFdGl0bGUYASABKAlIAIgBARIwCgV3aWR0aBgCIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEjEKBmhlaWdodBgDIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEhcKCmNsYXNzX25hbWUYBCABKAlIAYgBAUIICgZfdGl0bGVCDQoLX2NsYXNzX25hbWUiyQIKElRoZW1lUHJvdmlkZXJQcm9wcxI2Cg1kZWZhdWx0X3RoZW1lGAEgASgOMhouZWxpZGUuY29tcG9uZW50cy52MS5UaGVtZUgAiAEBEhgKC3N0b3JhZ2Vfa2V5GAIgASgJSAGIAQESMQoIY2hpbGRyZW4YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAESPQoKcHJlZmVyZW5jZRgEIAEoDjIkLmVsaWRlLmNvbXBvbmVudHMudjEuVGhlbWVQcmVmZXJlbmNlSAKIAQESPgoUb25fcHJlZmVyZW5jZV9jaGFuZ2UYBSABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nQhAKDl9kZWZhdWx0X3RoZW1lQg4KDF9zdG9yYWdlX2tleUINCgtfcHJlZmVyZW5jZSKQAgoRTmF0aXZlRGlhbG9nUHJvcHMSDAoEb3BlbhgBIAEoCBI4Cghvbl9jbG9zZRgCIAEoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuSG9zdEJpbmRpbmdCBKC7GAESLgoFdGl0bGUYAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAESLgoLZGVzY3JpcHRpb24YBCABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3QSKwoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3QSFwoKY2xhc3NfbmFtZRgGIAEoCUgAiAEBQg0KC19jbGFzc19uYW1lIqcCChZQcmVmZXJlbmNlc0RpYWxvZ1Byb3BzEjYKDGNvbG9yX3Zpc2lvbhgBIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuQ29sb3JWaXNpb24SRgoWb25fY29sb3JfdmlzaW9uX2NoYW5nZRgCIAEoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuSG9zdEJpbmRpbmdCBKC7GAESOAoIb25fcmVzZXQYAyABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nQgSguxgBEisKCGNoaWxkcmVuGAQgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90EhcKCmNsYXNzX25hbWUYBSABKAlIAIgBAUINCgtfY2xhc3NfbmFtZSJ6ChRQcmVmZXJlbmNlR3JvdXBQcm9wcxIvCgZsZWdlbmQYASABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAESMQoIY2hpbGRyZW4YAiABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAEifQoOVHJhbnNsYXRpb25NYXASPQoFaXRlbXMYASADKAsyLi5lbGlkZS5jb21wb25lbnRzLnYxLlRyYW5zbGF0aW9uTWFwLkl0ZW1zRW50cnkaLAoKSXRlbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIpoBCgpDYXRhbG9nTWFwEjkKBWl0ZW1zGAEgAygLMiouZWxpZGUuY29tcG9uZW50cy52MS5DYXRhbG9nTWFwLkl0ZW1zRW50cnkaUQoKSXRlbXNFbnRyeRILCgNrZXkYASABKAkSMgoFdmFsdWUYAiABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLlRyYW5zbGF0aW9uTWFwOgI4ASKhAgoVTWVzc2FnZXNQcm92aWRlclByb3BzEjEKCG1lc3NhZ2VzGAEgASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5DYXRhbG9nTWFwEhMKBmxvY2FsZRgCIAEoCUgAiAEBEjoKCWRpcmVjdGlvbhgDIAEoDjIiLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dERpcmVjdGlvbkgBiAEBEiAKE3RyYW5zbGF0ZV9sYW5kbWFya3MYBCABKAhIAogBARIxCghjaGlsZHJlbhgFIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIEoLsYAUIJCgdfbG9jYWxlQgwKCl9kaXJlY3Rpb25CFgoUX3RyYW5zbGF0ZV9sYW5kbWFya3MixQIKEUkxOG5Qcm92aWRlclByb3BzEjEKCG1lc3NhZ2VzGAEgASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5DYXRhbG9nTWFwEhMKBmxvY2FsZRgCIAEoCUgAiAEBEjoKCWRpcmVjdGlvbhgDIAEoDjIiLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dERpcmVjdGlvbkgBiAEBEiAKE3RyYW5zbGF0ZV9sYW5kbWFya3MYBCABKAhIAogBARIxCghjaGlsZHJlbhgFIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIEoLsYARIXCgpjbGFzc19uYW1lGAYgASgJSAOIAQFCCQoHX2xvY2FsZUIMCgpfZGlyZWN0aW9uQhYKFF90cmFuc2xhdGVfbGFuZG1hcmtzQg0KC19jbGFzc19uYW1lIqwBChREZWZlcnJlZENvbnRlbnRQcm9wcxI/ChRpbnRyaW5zaWNfYmxvY2tfc2l6ZRgBIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEhcKCmNsYXNzX25hbWUYAiABKAlIAIgBARIrCghjaGlsZHJlbhgDIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEINCgtfY2xhc3NfbmFtZSJWChRSZWFkaW5nUHJvZ3Jlc3NQcm9wcxIPCgJpZBgBIAEoCUgAiAEBEhcKCmNsYXNzX25hbWUYAiABKAlIAYgBAUIFCgNfaWRCDQoLX2NsYXNzX25hbWUihQEKD1NvdXJjZVBhdGhQcm9wcxIMCgRwYXRoGAEgASgJEhMKBnN1ZmZpeBgCIAEoCUgAiAEBEhcKCmNsYXNzX25hbWUYAyABKAlIAYgBARISCgV0aXRsZRgEIAEoCUgCiAEBQgkKB19zdWZmaXhCDQoLX2NsYXNzX25hbWVCCAoGX3RpdGxlIkMKDUR1cmF0aW9uUHJvcHMSCgoCbXMYASABKAESFwoKY2xhc3NfbmFtZRgCIAEoCUgAiAEBQg0KC19jbGFzc19uYW1lIkYKDUJ5dGVTaXplUHJvcHMSDQoFYnl0ZXMYASABKAESFwoKY2xhc3NfbmFtZRgCIAEoCUgAiAEBQg0KC19jbGFzc19uYW1lIhAKDkhpbnRMYXllclByb3BzIjoKEFRoZW1lU3dpdGNoUHJvcHMSFwoKY2xhc3NfbmFtZRgBIAEoCUgAiAEBQg0KC19jbGFzc19uYW1lKtUBCg1CdXR0b25WYXJpYW50Eh4KGkJVVFRPTl9WQVJJQU5UX1VOU1BFQ0lGSUVEEAASGgoWQlVUVE9OX1ZBUklBTlRfUFJJTUFSWRABEhsKF0JVVFRPTl9WQVJJQU5UX0dSQURJRU5UEAISGgoWQlVUVE9OX1ZBUklBTlRfT1VUTElORRADEhgKFEJVVFRPTl9WQVJJQU5UX0dIT1NUEAQSHAoYQlVUVE9OX1ZBUklBTlRfQ0hBTkdFTE9HEAUSFwoTQlVUVE9OX1ZBUklBTlRfTlVMTBAGKqoBCgpCdXR0b25TaXplEhsKF0JVVFRPTl9TSVpFX1VOU1BFQ0lGSUVEEAASEgoOQlVUVE9OX1NJWkVfU00QARISCg5CVVRUT05fU0laRV9NRBACEhIKDkJVVFRPTl9TSVpFX0xHEAMSFAoQQlVUVE9OX1NJWkVfSUNPThAEEhcKE0JVVFRPTl9TSVpFX0lDT05fU00QBRIUChBCVVRUT05fU0laRV9OVUxMEAYqcAoKQnV0dG9uVHlwZRIbChdCVVRUT05fVFlQRV9VTlNQRUNJRklFRBAAEhYKEkJVVFRPTl9UWVBFX0JVVFRPThABEhYKEkJVVFRPTl9UWVBFX1NVQk1JVBACEhUKEUJVVFRPTl9UWVBFX1JFU0VUEAMqzgEKDEJhZGdlVmFyaWFudBIdChlCQURHRV9WQVJJQU5UX1VOU1BFQ0lGSUVEEAASGQoVQkFER0VfVkFSSUFOVF9QUklNQVJZEAESGQoVQkFER0VfVkFSSUFOVF9ORVVUUkFMEAISGwoXQkFER0VfVkFSSUFOVF9TVVBQT1JURUQQAxIZChVCQURHRV9WQVJJQU5UX1BBUlRJQUwQBBIZChVCQURHRV9WQVJJQU5UX01JU1NJTkcQBRIWChJCQURHRV9WQVJJQU5UX05VTEwQBipiCglCYWRnZVNpemUSGgoWQkFER0VfU0laRV9VTlNQRUNJRklFRBAAEhEKDUJBREdFX1NJWkVfU00QARIRCg1CQURHRV9TSVpFX01EEAISEwoPQkFER0VfU0laRV9OVUxMEAMqqAEKC0NhbGxvdXRUb25lEhwKGENBTExPVVRfVE9ORV9VTlNQRUNJRklFRBAAEhUKEUNBTExPVVRfVE9ORV9OT1RFEAESFAoQQ0FMTE9VVF9UT05FX1RJUBACEhoKFkNBTExPVVRfVE9ORV9JTVBPUlRBTlQQAxIYChRDQUxMT1VUX1RPTkVfV0FSTklORxAEEhgKFENBTExPVVRfVE9ORV9DQVVUSU9OEAUqPwoFVGhlbWUSFQoRVEhFTUVfVU5TUEVDSUZJRUQQABIPCgtUSEVNRV9MSUdIVBABEg4KClRIRU1FX0RBUksQAipfCg1UZXh0RGlyZWN0aW9uEh4KGlRFWFRfRElSRUNUSU9OX1VOU1BFQ0lGSUVEEAASFgoSVEVYVF9ESVJFQ1RJT05fTFRSEAESFgoSVEVYVF9ESVJFQ1RJT05fUlRMEAIqhwEKD1RoZW1lUHJlZmVyZW5jZRIgChxUSEVNRV9QUkVGRVJFTkNFX1VOU1BFQ0lGSUVEEAASGwoXVEhFTUVfUFJFRkVSRU5DRV9TWVNURU0QARIaChZUSEVNRV9QUkVGRVJFTkNFX0xJR0hUEAISGQoVVEhFTUVfUFJFRkVSRU5DRV9EQVJLEAMqvgEKC0NvbG9yVmlzaW9uEhwKGENPTE9SX1ZJU0lPTl9VTlNQRUNJRklFRBAAEhgKFENPTE9SX1ZJU0lPTl9ERUZBVUxUEAESGwoXQ09MT1JfVklTSU9OX1BST1RBTk9QSUEQAhIdChlDT0xPUl9WSVNJT05fREVVVEVSQU5PUElBEAMSGwoXQ09MT1JfVklTSU9OX1RSSVRBTk9QSUEQBBIeChpDT0xPUl9WSVNJT05fQUNIUk9NQVRPUFNJQRAFYgZwcm90bzM", [file_elide_components_v1_common, file_elide_components_v1_navigation]);
+  fileDesc("CiZlbGlkZS9jb21wb25lbnRzL3YxL3ByZXNlbnRhdGlvbi5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSKRBAoLQnV0dG9uUHJvcHMSOAoHdmFyaWFudBgBIAEoDjIiLmVsaWRlLmNvbXBvbmVudHMudjEuQnV0dG9uVmFyaWFudEgAiAEBEjIKBHNpemUYAiABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblNpemVIAYgBARIVCghkaXNhYmxlZBgDIAEoCEgCiAEBEjIKBHR5cGUYBCABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblR5cGVIA4gBARIPCgJpZBgFIAEoCUgEiAEBEhEKBG5hbWUYBiABKAlIBYgBARItCgV2YWx1ZRgHIAEoCzIeLmVsaWRlLmNvbXBvbmVudHMudjEuRm9ybVZhbHVlEjIKCG9uX2NsaWNrGAggASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5Ib3N0QmluZGluZxIyCgZyZW5kZXIYCSABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RSZWZlcmVuY2USFwoKY2xhc3NfbmFtZRgKIAEoCUgGiAEBEisKCGNoaWxkcmVuGAsgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgsKCV9kaXNhYmxlZEIHCgVfdHlwZUIFCgNfaWRCBwoFX25hbWVCDQoLX2NsYXNzX25hbWUi/AEKCkJhZGdlUHJvcHMSNwoHdmFyaWFudBgBIAEoDjIhLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VWYXJpYW50SACIAQESMQoEc2l6ZRgCIAEoDjIeLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VTaXplSAGIAQESEAoDZG90GAMgASgISAKIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgDiAEBEisKCGNoaWxkcmVuGAUgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgYKBF9kb3RCDQoLX2NsYXNzX25hbWUi8QEKEFN0YXR1c0JhZGdlUHJvcHMSLgoGc3RhdHVzGAEgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5BcGlTdGF0dXMSEgoFbGFiZWwYAiABKAlIAIgBARIxCgRzaXplGAMgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5CYWRnZVNpemVIAYgBARIXCgpjbGFzc19uYW1lGAQgASgJSAKIAQESKwoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCCAoGX2xhYmVsQgcKBV9zaXplQg0KC19jbGFzc19uYW1lIssBCgxDYWxsb3V0UHJvcHMSMwoEdG9uZRgBIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuQ2FsbG91dFRvbmVIAIgBARIoCgV0aXRsZRgCIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdBIXCgpjbGFzc19uYW1lGAMgASgJSAGIAQESKwoIY2hpbGRyZW4YBCABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBwoFX3RvbmVCDQoLX2NsYXNzX25hbWUihgEKDUNhcmRHcmlkUHJvcHMSFAoHY29sdW1ucxgBIAEoDUgAiAEBEhcKCmNsYXNzX25hbWUYAiABKAlIAYgBARIrCghjaGlsZHJlbhgDIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIKCghfY29sdW1uc0INCgtfY2xhc3NfbmFtZSLjAQoQQ29weUNvbW1hbmRQcm9wcxIPCgdjb21tYW5kGAEgASgJEhMKBnByb21wdBgCIAEoCUgAiAEBEhIKBWxhYmVsGAMgASgJSAGIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgCiAEBEhEKBGxhbmcYBSABKAlIA4gBARITCgZiZWZvcmUYBiABKAlIBIgBARISCgVhZnRlchgHIAEoCUgFiAEBQgkKB19wcm9tcHRCCAoGX2xhYmVsQg0KC19jbGFzc19uYW1lQgcKBV9sYW5nQgkKB19iZWZvcmVCCAoGX2FmdGVyIroBCg9Db3B5QnV0dG9uUHJvcHMSDQoFdmFsdWUYASABKAkSEgoFbGFiZWwYAiABKAlIAIgBARIXCgpjb3B5X2xhYmVsGAMgASgJSAGIAQESGQoMY29waWVkX2xhYmVsGAQgASgJSAKIAQESFwoKY2xhc3NfbmFtZRgFIAEoCUgDiAEBQggKBl9sYWJlbEINCgtfY29weV9sYWJlbEIPCg1fY29waWVkX2xhYmVsQg0KC19jbGFzc19uYW1lIr8BChJBc3Npc3RhbnRJY29uUHJvcHMSEgoFdGl0bGUYASABKAlIAIgBARIwCgV3aWR0aBgCIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEjEKBmhlaWdodBgDIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEhcKCmNsYXNzX25hbWUYBCABKAlIAYgBAUIICgZfdGl0bGVCDQoLX2NsYXNzX25hbWUiyQIKElRoZW1lUHJvdmlkZXJQcm9wcxI2Cg1kZWZhdWx0X3RoZW1lGAEgASgOMhouZWxpZGUuY29tcG9uZW50cy52MS5UaGVtZUgAiAEBEhgKC3N0b3JhZ2Vfa2V5GAIgASgJSAGIAQESMQoIY2hpbGRyZW4YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAESPQoKcHJlZmVyZW5jZRgEIAEoDjIkLmVsaWRlLmNvbXBvbmVudHMudjEuVGhlbWVQcmVmZXJlbmNlSAKIAQESPgoUb25fcHJlZmVyZW5jZV9jaGFuZ2UYBSABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nQhAKDl9kZWZhdWx0X3RoZW1lQg4KDF9zdG9yYWdlX2tleUINCgtfcHJlZmVyZW5jZSK7AgoRTmF0aXZlRGlhbG9nUHJvcHMSDAoEb3BlbhgBIAEoCBI4Cghvbl9jbG9zZRgCIAEoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuSG9zdEJpbmRpbmdCBKC7GAESLgoFdGl0bGUYAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAESLgoLZGVzY3JpcHRpb24YBCABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3QSKwoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3QSFwoKY2xhc3NfbmFtZRgGIAEoCUgAiAEBEikKBmZvb3RlchgHIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEINCgtfY2xhc3NfbmFtZSKnAgoWUHJlZmVyZW5jZXNEaWFsb2dQcm9wcxI2Cgxjb2xvcl92aXNpb24YASABKA4yIC5lbGlkZS5jb21wb25lbnRzLnYxLkNvbG9yVmlzaW9uEkYKFm9uX2NvbG9yX3Zpc2lvbl9jaGFuZ2UYAiABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nQgSguxgBEjgKCG9uX3Jlc2V0GAMgASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5Ib3N0QmluZGluZ0IEoLsYARIrCghjaGlsZHJlbhgEIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdBIXCgpjbGFzc19uYW1lGAUgASgJSACIAQFCDQoLX2NsYXNzX25hbWUiewoWUHJlZmVyZW5jZVNlY3Rpb25Qcm9wcxIuCgV0aXRsZRgBIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIEoLsYARIxCghjaGlsZHJlbhgCIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIEoLsYASKrAQoLUmFkaW9PcHRpb24SEwoFdmFsdWUYASABKAlCBKC7GAESLgoFbGFiZWwYAiABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAESLgoLZGVzY3JpcHRpb24YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3QSJwoEaWNvbhgEIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdCLQAwoPUmFkaW9Hcm91cFByb3BzEi8KBmxlZ2VuZBgBIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIEoLsYARIuCgtkZXNjcmlwdGlvbhgCIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdBITCgV2YWx1ZRgDIAEoCUIEoLsYARI/Cg9vbl92YWx1ZV9jaGFuZ2UYBCABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RCaW5kaW5nQgSguxgBEjEKB29wdGlvbnMYBSADKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLlJhZGlvT3B0aW9uEjwKB3ZhcmlhbnQYBiABKA4yJi5lbGlkZS5jb21wb25lbnRzLnYxLlJhZGlvR3JvdXBWYXJpYW50SACIAQESOgoGbGF5b3V0GAcgASgOMiUuZWxpZGUuY29tcG9uZW50cy52MS5SYWRpb0dyb3VwTGF5b3V0SAGIAQESEQoEbmFtZRgIIAEoCUgCiAEBEhcKCmNsYXNzX25hbWUYCSABKAlIA4gBAUIKCghfdmFyaWFudEIJCgdfbGF5b3V0QgcKBV9uYW1lQg0KC19jbGFzc19uYW1lIn0KDlRyYW5zbGF0aW9uTWFwEj0KBWl0ZW1zGAEgAygLMi4uZWxpZGUuY29tcG9uZW50cy52MS5UcmFuc2xhdGlvbk1hcC5JdGVtc0VudHJ5GiwKCkl0ZW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKaAQoKQ2F0YWxvZ01hcBI5CgVpdGVtcxgBIAMoCzIqLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcC5JdGVtc0VudHJ5GlEKCkl0ZW1zRW50cnkSCwoDa2V5GAEgASgJEjIKBXZhbHVlGAIgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5UcmFuc2xhdGlvbk1hcDoCOAEioQIKFU1lc3NhZ2VzUHJvdmlkZXJQcm9wcxIxCghtZXNzYWdlcxgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcBITCgZsb2NhbGUYAiABKAlIAIgBARI6CglkaXJlY3Rpb24YAyABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLlRleHREaXJlY3Rpb25IAYgBARIgChN0cmFuc2xhdGVfbGFuZG1hcmtzGAQgASgISAKIAQESMQoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAFCCQoHX2xvY2FsZUIMCgpfZGlyZWN0aW9uQhYKFF90cmFuc2xhdGVfbGFuZG1hcmtzIsUCChFJMThuUHJvdmlkZXJQcm9wcxIxCghtZXNzYWdlcxgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcBITCgZsb2NhbGUYAiABKAlIAIgBARI6CglkaXJlY3Rpb24YAyABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLlRleHREaXJlY3Rpb25IAYgBARIgChN0cmFuc2xhdGVfbGFuZG1hcmtzGAQgASgISAKIAQESMQoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAESFwoKY2xhc3NfbmFtZRgGIAEoCUgDiAEBQgkKB19sb2NhbGVCDAoKX2RpcmVjdGlvbkIWChRfdHJhbnNsYXRlX2xhbmRtYXJrc0INCgtfY2xhc3NfbmFtZSKsAQoURGVmZXJyZWRDb250ZW50UHJvcHMSPwoUaW50cmluc2ljX2Jsb2NrX3NpemUYASABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLlRleHRPck51bWJlchIXCgpjbGFzc19uYW1lGAIgASgJSACIAQESKwoIY2hpbGRyZW4YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCDQoLX2NsYXNzX25hbWUiVgoUUmVhZGluZ1Byb2dyZXNzUHJvcHMSDwoCaWQYASABKAlIAIgBARIXCgpjbGFzc19uYW1lGAIgASgJSAGIAQFCBQoDX2lkQg0KC19jbGFzc19uYW1lIoUBCg9Tb3VyY2VQYXRoUHJvcHMSDAoEcGF0aBgBIAEoCRITCgZzdWZmaXgYAiABKAlIAIgBARIXCgpjbGFzc19uYW1lGAMgASgJSAGIAQESEgoFdGl0bGUYBCABKAlIAogBAUIJCgdfc3VmZml4Qg0KC19jbGFzc19uYW1lQggKBl90aXRsZSJDCg1EdXJhdGlvblByb3BzEgoKAm1zGAEgASgBEhcKCmNsYXNzX25hbWUYAiABKAlIAIgBAUINCgtfY2xhc3NfbmFtZSJGCg1CeXRlU2l6ZVByb3BzEg0KBWJ5dGVzGAEgASgBEhcKCmNsYXNzX25hbWUYAiABKAlIAIgBAUINCgtfY2xhc3NfbmFtZSIQCg5IaW50TGF5ZXJQcm9wcyI6ChBUaGVtZVN3aXRjaFByb3BzEhcKCmNsYXNzX25hbWUYASABKAlIAIgBAUINCgtfY2xhc3NfbmFtZSrVAQoNQnV0dG9uVmFyaWFudBIeChpCVVRUT05fVkFSSUFOVF9VTlNQRUNJRklFRBAAEhoKFkJVVFRPTl9WQVJJQU5UX1BSSU1BUlkQARIbChdCVVRUT05fVkFSSUFOVF9HUkFESUVOVBACEhoKFkJVVFRPTl9WQVJJQU5UX09VVExJTkUQAxIYChRCVVRUT05fVkFSSUFOVF9HSE9TVBAEEhwKGEJVVFRPTl9WQVJJQU5UX0NIQU5HRUxPRxAFEhcKE0JVVFRPTl9WQVJJQU5UX05VTEwQBiqqAQoKQnV0dG9uU2l6ZRIbChdCVVRUT05fU0laRV9VTlNQRUNJRklFRBAAEhIKDkJVVFRPTl9TSVpFX1NNEAESEgoOQlVUVE9OX1NJWkVfTUQQAhISCg5CVVRUT05fU0laRV9MRxADEhQKEEJVVFRPTl9TSVpFX0lDT04QBBIXChNCVVRUT05fU0laRV9JQ09OX1NNEAUSFAoQQlVUVE9OX1NJWkVfTlVMTBAGKnAKCkJ1dHRvblR5cGUSGwoXQlVUVE9OX1RZUEVfVU5TUEVDSUZJRUQQABIWChJCVVRUT05fVFlQRV9CVVRUT04QARIWChJCVVRUT05fVFlQRV9TVUJNSVQQAhIVChFCVVRUT05fVFlQRV9SRVNFVBADKs4BCgxCYWRnZVZhcmlhbnQSHQoZQkFER0VfVkFSSUFOVF9VTlNQRUNJRklFRBAAEhkKFUJBREdFX1ZBUklBTlRfUFJJTUFSWRABEhkKFUJBREdFX1ZBUklBTlRfTkVVVFJBTBACEhsKF0JBREdFX1ZBUklBTlRfU1VQUE9SVEVEEAMSGQoVQkFER0VfVkFSSUFOVF9QQVJUSUFMEAQSGQoVQkFER0VfVkFSSUFOVF9NSVNTSU5HEAUSFgoSQkFER0VfVkFSSUFOVF9OVUxMEAYqYgoJQmFkZ2VTaXplEhoKFkJBREdFX1NJWkVfVU5TUEVDSUZJRUQQABIRCg1CQURHRV9TSVpFX1NNEAESEQoNQkFER0VfU0laRV9NRBACEhMKD0JBREdFX1NJWkVfTlVMTBADKqgBCgtDYWxsb3V0VG9uZRIcChhDQUxMT1VUX1RPTkVfVU5TUEVDSUZJRUQQABIVChFDQUxMT1VUX1RPTkVfTk9URRABEhQKEENBTExPVVRfVE9ORV9USVAQAhIaChZDQUxMT1VUX1RPTkVfSU1QT1JUQU5UEAMSGAoUQ0FMTE9VVF9UT05FX1dBUk5JTkcQBBIYChRDQUxMT1VUX1RPTkVfQ0FVVElPThAFKj8KBVRoZW1lEhUKEVRIRU1FX1VOU1BFQ0lGSUVEEAASDwoLVEhFTUVfTElHSFQQARIOCgpUSEVNRV9EQVJLEAIqXwoNVGV4dERpcmVjdGlvbhIeChpURVhUX0RJUkVDVElPTl9VTlNQRUNJRklFRBAAEhYKElRFWFRfRElSRUNUSU9OX0xUUhABEhYKElRFWFRfRElSRUNUSU9OX1JUTBACKocBCg9UaGVtZVByZWZlcmVuY2USIAocVEhFTUVfUFJFRkVSRU5DRV9VTlNQRUNJRklFRBAAEhsKF1RIRU1FX1BSRUZFUkVOQ0VfU1lTVEVNEAESGgoWVEhFTUVfUFJFRkVSRU5DRV9MSUdIVBACEhkKFVRIRU1FX1BSRUZFUkVOQ0VfREFSSxADKr4BCgtDb2xvclZpc2lvbhIcChhDT0xPUl9WSVNJT05fVU5TUEVDSUZJRUQQABIYChRDT0xPUl9WSVNJT05fREVGQVVMVBABEhsKF0NPTE9SX1ZJU0lPTl9QUk9UQU5PUElBEAISHQoZQ09MT1JfVklTSU9OX0RFVVRFUkFOT1BJQRADEhsKF0NPTE9SX1ZJU0lPTl9UUklUQU5PUElBEAQSHgoaQ09MT1JfVklTSU9OX0FDSFJPTUFUT1BTSUEQBSp5ChFSYWRpb0dyb3VwVmFyaWFudBIjCh9SQURJT19HUk9VUF9WQVJJQU5UX1VOU1BFQ0lGSUVEEAASHAoYUkFESU9fR1JPVVBfVkFSSUFOVF9MSVNUEAESIQodUkFESU9fR1JPVVBfVkFSSUFOVF9TRUdNRU5URUQQAipwChBSYWRpb0dyb3VwTGF5b3V0EiIKHlJBRElPX0dST1VQX0xBWU9VVF9VTlNQRUNJRklFRBAAEhwKGFJBRElPX0dST1VQX0xBWU9VVF9TVEFDSxABEhoKFlJBRElPX0dST1VQX0xBWU9VVF9ST1cQAmIGcHJvdG8z", [file_elide_components_v1_common, file_elide_components_v1_navigation]);
 
 /**
  * Variant and size default to the theme. NULL explicitly clears a variant. The host resolves render and on_click.
@@ -734,6 +734,11 @@ export type NativeDialogProps = Message<"elide.components.v1.NativeDialogProps">
    * @generated from field: optional string class_name = 6;
    */
   className?: string | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.Slot footer = 7;
+   */
+  footer?: Slot | undefined;
 };
 
 /**
@@ -771,6 +776,11 @@ export type NativeDialogPropsJson = {
    * @generated from field: optional string class_name = 6;
    */
   className?: string;
+
+  /**
+   * @generated from field: elide.components.v1.Slot footer = 7;
+   */
+  footer?: SlotJson;
 };
 
 /**
@@ -854,13 +864,13 @@ export const PreferencesDialogPropsSchema: GenMessage<PreferencesDialogProps, {j
 /**
  * One preference in a preferences dialog.
  *
- * @generated from message elide.components.v1.PreferenceGroupProps
+ * @generated from message elide.components.v1.PreferenceSectionProps
  */
-export type PreferenceGroupProps = Message<"elide.components.v1.PreferenceGroupProps"> & {
+export type PreferenceSectionProps = Message<"elide.components.v1.PreferenceSectionProps"> & {
   /**
-   * @generated from field: elide.components.v1.Slot legend = 1;
+   * @generated from field: elide.components.v1.Slot title = 1;
    */
-  legend?: Slot | undefined;
+  title?: Slot | undefined;
 
   /**
    * @generated from field: elide.components.v1.Slot children = 2;
@@ -871,13 +881,13 @@ export type PreferenceGroupProps = Message<"elide.components.v1.PreferenceGroupP
 /**
  * One preference in a preferences dialog.
  *
- * @generated from message elide.components.v1.PreferenceGroupProps
+ * @generated from message elide.components.v1.PreferenceSectionProps
  */
-export type PreferenceGroupPropsJson = {
+export type PreferenceSectionPropsJson = {
   /**
-   * @generated from field: elide.components.v1.Slot legend = 1;
+   * @generated from field: elide.components.v1.Slot title = 1;
    */
-  legend?: SlotJson;
+  title?: SlotJson;
 
   /**
    * @generated from field: elide.components.v1.Slot children = 2;
@@ -886,11 +896,179 @@ export type PreferenceGroupPropsJson = {
 };
 
 /**
- * Describes the message elide.components.v1.PreferenceGroupProps.
- * Use `create(PreferenceGroupPropsSchema)` to create a new message.
+ * Describes the message elide.components.v1.PreferenceSectionProps.
+ * Use `create(PreferenceSectionPropsSchema)` to create a new message.
  */
-export const PreferenceGroupPropsSchema: GenMessage<PreferenceGroupProps, {jsonType: PreferenceGroupPropsJson}> = /*@__PURE__*/
+export const PreferenceSectionPropsSchema: GenMessage<PreferenceSectionProps, {jsonType: PreferenceSectionPropsJson}> = /*@__PURE__*/
   messageDesc(file_elide_components_v1_presentation, 11);
+
+/**
+ * @generated from message elide.components.v1.RadioOption
+ */
+export type RadioOption = Message<"elide.components.v1.RadioOption"> & {
+  /**
+   * @generated from field: string value = 1;
+   */
+  value: string;
+
+  /**
+   * @generated from field: elide.components.v1.Slot label = 2;
+   */
+  label?: Slot | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.Slot description = 3;
+   */
+  description?: Slot | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.Slot icon = 4;
+   */
+  icon?: Slot | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.RadioOption
+ */
+export type RadioOptionJson = {
+  /**
+   * @generated from field: string value = 1;
+   */
+  value?: string;
+
+  /**
+   * @generated from field: elide.components.v1.Slot label = 2;
+   */
+  label?: SlotJson;
+
+  /**
+   * @generated from field: elide.components.v1.Slot description = 3;
+   */
+  description?: SlotJson;
+
+  /**
+   * @generated from field: elide.components.v1.Slot icon = 4;
+   */
+  icon?: SlotJson;
+};
+
+/**
+ * Describes the message elide.components.v1.RadioOption.
+ * Use `create(RadioOptionSchema)` to create a new message.
+ */
+export const RadioOptionSchema: GenMessage<RadioOption, {jsonType: RadioOptionJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_presentation, 12);
+
+/**
+ * A single choice among a few, on native radio buttons in a fieldset.
+ *
+ * @generated from message elide.components.v1.RadioGroupProps
+ */
+export type RadioGroupProps = Message<"elide.components.v1.RadioGroupProps"> & {
+  /**
+   * @generated from field: elide.components.v1.Slot legend = 1;
+   */
+  legend?: Slot | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.Slot description = 2;
+   */
+  description?: Slot | undefined;
+
+  /**
+   * @generated from field: string value = 3;
+   */
+  value: string;
+
+  /**
+   * @generated from field: elide.components.v1.HostBinding on_value_change = 4;
+   */
+  onValueChange?: HostBinding | undefined;
+
+  /**
+   * @generated from field: repeated elide.components.v1.RadioOption options = 5;
+   */
+  options: RadioOption[];
+
+  /**
+   * @generated from field: optional elide.components.v1.RadioGroupVariant variant = 6;
+   */
+  variant?: RadioGroupVariant | undefined;
+
+  /**
+   * @generated from field: optional elide.components.v1.RadioGroupLayout layout = 7;
+   */
+  layout?: RadioGroupLayout | undefined;
+
+  /**
+   * @generated from field: optional string name = 8;
+   */
+  name?: string | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 9;
+   */
+  className?: string | undefined;
+};
+
+/**
+ * A single choice among a few, on native radio buttons in a fieldset.
+ *
+ * @generated from message elide.components.v1.RadioGroupProps
+ */
+export type RadioGroupPropsJson = {
+  /**
+   * @generated from field: elide.components.v1.Slot legend = 1;
+   */
+  legend?: SlotJson;
+
+  /**
+   * @generated from field: elide.components.v1.Slot description = 2;
+   */
+  description?: SlotJson;
+
+  /**
+   * @generated from field: string value = 3;
+   */
+  value?: string;
+
+  /**
+   * @generated from field: elide.components.v1.HostBinding on_value_change = 4;
+   */
+  onValueChange?: HostBindingJson;
+
+  /**
+   * @generated from field: repeated elide.components.v1.RadioOption options = 5;
+   */
+  options?: RadioOptionJson[];
+
+  /**
+   * @generated from field: optional elide.components.v1.RadioGroupVariant variant = 6;
+   */
+  variant?: RadioGroupVariantJson;
+
+  /**
+   * @generated from field: optional elide.components.v1.RadioGroupLayout layout = 7;
+   */
+  layout?: RadioGroupLayoutJson;
+
+  /**
+   * @generated from field: optional string name = 8;
+   */
+  name?: string;
+
+  /**
+   * @generated from field: optional string class_name = 9;
+   */
+  className?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.RadioGroupProps.
+ * Use `create(RadioGroupPropsSchema)` to create a new message.
+ */
+export const RadioGroupPropsSchema: GenMessage<RadioGroupProps, {jsonType: RadioGroupPropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_presentation, 13);
 
 /**
  * @generated from message elide.components.v1.TranslationMap
@@ -917,7 +1095,7 @@ export type TranslationMapJson = {
  * Use `create(TranslationMapSchema)` to create a new message.
  */
 export const TranslationMapSchema: GenMessage<TranslationMap, {jsonType: TranslationMapJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 12);
+  messageDesc(file_elide_components_v1_presentation, 14);
 
 /**
  * @generated from message elide.components.v1.CatalogMap
@@ -944,7 +1122,7 @@ export type CatalogMapJson = {
  * Use `create(CatalogMapSchema)` to create a new message.
  */
 export const CatalogMapSchema: GenMessage<CatalogMap, {jsonType: CatalogMapJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 13);
+  messageDesc(file_elide_components_v1_presentation, 15);
 
 /**
  * Overrides are keyed by component and message. Locale is a BCP 47 language tag.
@@ -1015,7 +1193,7 @@ export type MessagesProviderPropsJson = {
  * Use `create(MessagesProviderPropsSchema)` to create a new message.
  */
 export const MessagesProviderPropsSchema: GenMessage<MessagesProviderProps, {jsonType: MessagesProviderPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 14);
+  messageDesc(file_elide_components_v1_presentation, 16);
 
 /**
  * @generated from message elide.components.v1.I18nProviderProps
@@ -1092,7 +1270,7 @@ export type I18nProviderPropsJson = {
  * Use `create(I18nProviderPropsSchema)` to create a new message.
  */
 export const I18nProviderPropsSchema: GenMessage<I18nProviderProps, {jsonType: I18nProviderPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 15);
+  messageDesc(file_elide_components_v1_presentation, 17);
 
 /**
  * A number is a size in pixels. Strings are CSS lengths.
@@ -1143,7 +1321,7 @@ export type DeferredContentPropsJson = {
  * Use `create(DeferredContentPropsSchema)` to create a new message.
  */
 export const DeferredContentPropsSchema: GenMessage<DeferredContentProps, {jsonType: DeferredContentPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 16);
+  messageDesc(file_elide_components_v1_presentation, 18);
 
 /**
  * Decorative scroll indicator. The host supplies scroll position.
@@ -1184,7 +1362,7 @@ export type ReadingProgressPropsJson = {
  * Use `create(ReadingProgressPropsSchema)` to create a new message.
  */
 export const ReadingProgressPropsSchema: GenMessage<ReadingProgressProps, {jsonType: ReadingProgressPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 17);
+  messageDesc(file_elide_components_v1_presentation, 19);
 
 /**
  * A path shaded from source root to file name; folders give way first when it does not fit.
@@ -1253,7 +1431,7 @@ export type SourcePathPropsJson = {
  * Use `create(SourcePathPropsSchema)` to create a new message.
  */
 export const SourcePathPropsSchema: GenMessage<SourcePathProps, {jsonType: SourcePathPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 18);
+  messageDesc(file_elide_components_v1_presentation, 20);
 
 /**
  * A duration in the reader's locale, with seconds above one second.
@@ -1294,7 +1472,7 @@ export type DurationPropsJson = {
  * Use `create(DurationPropsSchema)` to create a new message.
  */
 export const DurationPropsSchema: GenMessage<DurationProps, {jsonType: DurationPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 19);
+  messageDesc(file_elide_components_v1_presentation, 21);
 
 /**
  * A size in decimal units in the reader's locale.
@@ -1335,7 +1513,7 @@ export type ByteSizePropsJson = {
  * Use `create(ByteSizePropsSchema)` to create a new message.
  */
 export const ByteSizePropsSchema: GenMessage<ByteSizeProps, {jsonType: ByteSizePropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 20);
+  messageDesc(file_elide_components_v1_presentation, 22);
 
 /**
  * Shows every title on the page as a card on hover, keyboard focus or tap. Mount once.
@@ -1358,7 +1536,7 @@ export type HintLayerPropsJson = {
  * Use `create(HintLayerPropsSchema)` to create a new message.
  */
 export const HintLayerPropsSchema: GenMessage<HintLayerProps, {jsonType: HintLayerPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 21);
+  messageDesc(file_elide_components_v1_presentation, 23);
 
 /**
  * Cycles the stored theme through system, light and dark.
@@ -1389,7 +1567,7 @@ export type ThemeSwitchPropsJson = {
  * Use `create(ThemeSwitchPropsSchema)` to create a new message.
  */
 export const ThemeSwitchPropsSchema: GenMessage<ThemeSwitchProps, {jsonType: ThemeSwitchPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_presentation, 22);
+  messageDesc(file_elide_components_v1_presentation, 24);
 
 /**
  * @generated from enum elide.components.v1.ButtonVariant
@@ -1805,4 +1983,66 @@ export type ColorVisionJson = "COLOR_VISION_UNSPECIFIED" | "COLOR_VISION_DEFAULT
  */
 export const ColorVisionSchema: GenEnum<ColorVision, ColorVisionJson> = /*@__PURE__*/
   enumDesc(file_elide_components_v1_presentation, 9);
+
+/**
+ * @generated from enum elide.components.v1.RadioGroupVariant
+ */
+export enum RadioGroupVariant {
+  /**
+   * @generated from enum value: RADIO_GROUP_VARIANT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: RADIO_GROUP_VARIANT_LIST = 1;
+   */
+  LIST = 1,
+
+  /**
+   * @generated from enum value: RADIO_GROUP_VARIANT_SEGMENTED = 2;
+   */
+  SEGMENTED = 2,
+}
+
+/**
+ * @generated from enum elide.components.v1.RadioGroupVariant
+ */
+export type RadioGroupVariantJson = "RADIO_GROUP_VARIANT_UNSPECIFIED" | "RADIO_GROUP_VARIANT_LIST" | "RADIO_GROUP_VARIANT_SEGMENTED";
+
+/**
+ * Describes the enum elide.components.v1.RadioGroupVariant.
+ */
+export const RadioGroupVariantSchema: GenEnum<RadioGroupVariant, RadioGroupVariantJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_presentation, 10);
+
+/**
+ * @generated from enum elide.components.v1.RadioGroupLayout
+ */
+export enum RadioGroupLayout {
+  /**
+   * @generated from enum value: RADIO_GROUP_LAYOUT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: RADIO_GROUP_LAYOUT_STACK = 1;
+   */
+  STACK = 1,
+
+  /**
+   * @generated from enum value: RADIO_GROUP_LAYOUT_ROW = 2;
+   */
+  ROW = 2,
+}
+
+/**
+ * @generated from enum elide.components.v1.RadioGroupLayout
+ */
+export type RadioGroupLayoutJson = "RADIO_GROUP_LAYOUT_UNSPECIFIED" | "RADIO_GROUP_LAYOUT_STACK" | "RADIO_GROUP_LAYOUT_ROW";
+
+/**
+ * Describes the enum elide.components.v1.RadioGroupLayout.
+ */
+export const RadioGroupLayoutSchema: GenEnum<RadioGroupLayout, RadioGroupLayoutJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_presentation, 11);
 

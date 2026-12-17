@@ -63,7 +63,6 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
       target?.scrollIntoView?.({ block: "center" });
       target?.focus({ preventScroll: true });
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId, steps]);
   const selected = selection === undefined ? attempts.find(item => item.status === "failed") ?? attempts[0] :
     attempts.find(item => item.id === selection);

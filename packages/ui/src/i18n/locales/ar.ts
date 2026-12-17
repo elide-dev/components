@@ -277,8 +277,7 @@ const messages: Messages = {
     "title": "التفضيلات",
     "theme": "السمة",
     "colorVision": "رؤية الألوان",
-    "preview": "معاينة ألوان الحالة",
-    "coverage": "التغطية",
+    "preview": "ألوان الحالة",
     "reset": "استعادة الإعدادات الافتراضية",
     "default": "افتراضي",
     "defaultDescription": "ألوان الحالة المعتادة.",
@@ -289,7 +288,15 @@ const messages: Messages = {
     "tritanopia": "ضعف الأزرق (عمى الأزرق)",
     "tritanopiaDescription": "يختلف الكهرماني ومستويات التغطية أكثر في السطوع.",
     "achromatopsia": "بلا ألوان (عمى الألوان الكلي)",
-    "achromatopsiaDescription": "تُقرأ الحالة بالسطوع وعلاماتها فقط."
+    "achromatopsiaDescription": "تُقرأ الحالة بالسطوع وعلاماتها فقط.",
+    "appearance": "المظهر",
+    "mode": "الوضع",
+    "coverageLow": "تغطية منخفضة",
+    "coveragePartial": "جزئية",
+    "coverageMet": "مستوفاة",
+    "themeSystem": "النظام",
+    "themeLight": "فاتح",
+    "themeDark": "داكن"
   }
 };
 export default messages;

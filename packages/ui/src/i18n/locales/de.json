@@ -275,8 +275,7 @@
     "title": "Einstellungen",
     "theme": "Design",
     "colorVision": "Farbsehen",
-    "preview": "Vorschau der Statusfarben",
-    "coverage": "Abdeckung",
+    "preview": "Statusfarben",
     "reset": "Auf Standard zurücksetzen",
     "default": "Standard",
     "defaultDescription": "Die üblichen Statusfarben.",
@@ -287,6 +286,14 @@
     "tritanopia": "Blauschwäche (Tritanopie)",
     "tritanopiaDescription": "Bernstein und die Abdeckungsstufen unterscheiden sich stärker in der Helligkeit.",
     "achromatopsia": "Keine Farbe (Achromatopsie)",
-    "achromatopsiaDescription": "Der Status ist allein an Helligkeit und Zeichen zu erkennen."
+    "achromatopsiaDescription": "Der Status ist allein an Helligkeit und Zeichen zu erkennen.",
+    "appearance": "Darstellung",
+    "mode": "Modus",
+    "coverageLow": "Geringe Abdeckung",
+    "coveragePartial": "Teilweise",
+    "coverageMet": "Erreicht",
+    "themeSystem": "System",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel"
   }
 }

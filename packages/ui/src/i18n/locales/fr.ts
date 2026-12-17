@@ -277,8 +277,7 @@ const messages: Messages = {
     "title": "Préférences",
     "theme": "Thème",
     "colorVision": "Vision des couleurs",
-    "preview": "Aperçu des couleurs d’état",
-    "coverage": "Couverture",
+    "preview": "Couleurs d’état",
     "reset": "Rétablir les valeurs par défaut",
     "default": "Par défaut",
     "defaultDescription": "Les couleurs d’état habituelles.",
@@ -289,7 +288,15 @@ const messages: Messages = {
     "tritanopia": "Bleu faible (tritanopie)",
     "tritanopiaDescription": "L’ambre et les niveaux de couverture diffèrent davantage en luminosité.",
     "achromatopsia": "Sans couleur (achromatopsie)",
-    "achromatopsiaDescription": "L’état se lit à la seule luminosité et à ses marques."
+    "achromatopsiaDescription": "L’état se lit à la seule luminosité et à ses marques.",
+    "appearance": "Apparence",
+    "mode": "Mode",
+    "coverageLow": "Couverture faible",
+    "coveragePartial": "Partielle",
+    "coverageMet": "Atteinte",
+    "themeSystem": "Système",
+    "themeLight": "Clair",
+    "themeDark": "Sombre"
   }
 };
 export default messages;

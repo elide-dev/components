@@ -275,8 +275,7 @@
     "title": "偏好設定",
     "theme": "主題",
     "colorVision": "色覺",
-    "preview": "狀態顏色預覽",
-    "coverage": "覆蓋率",
+    "preview": "狀態顏色",
     "reset": "恢復預設值",
     "default": "預設",
     "defaultDescription": "標準狀態顏色。",
@@ -287,6 +286,14 @@
     "tritanopia": "藍色弱 (藍色盲)",
     "tritanopiaDescription": "琥珀色與覆蓋率等級的明暗差異更大。",
     "achromatopsia": "無色 (全色盲)",
-    "achromatopsiaDescription": "僅憑明暗與標記表示狀態。"
+    "achromatopsiaDescription": "僅憑明暗與標記表示狀態。",
+    "appearance": "外觀",
+    "mode": "模式",
+    "coverageLow": "覆蓋率低",
+    "coveragePartial": "部分",
+    "coverageMet": "達標",
+    "themeSystem": "跟隨系統",
+    "themeLight": "淺色",
+    "themeDark": "深色"
   }
 }

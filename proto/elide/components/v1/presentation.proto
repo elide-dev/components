@@ -213,6 +213,7 @@ message NativeDialogProps {
   Slot description = 4;
   Slot children = 5;
   optional string class_name = 6;
+  Slot footer = 7;
 }
 
 enum ColorVision {
@@ -234,9 +235,41 @@ message PreferencesDialogProps {
 }
 
 // One preference in a preferences dialog.
-message PreferenceGroupProps {
-  Slot legend = 1 [(required_prop) = true];
+message PreferenceSectionProps {
+  Slot title = 1 [(required_prop) = true];
   Slot children = 2 [(required_prop) = true];
+}
+
+enum RadioGroupVariant {
+  RADIO_GROUP_VARIANT_UNSPECIFIED = 0;
+  RADIO_GROUP_VARIANT_LIST = 1;
+  RADIO_GROUP_VARIANT_SEGMENTED = 2;
+}
+
+enum RadioGroupLayout {
+  RADIO_GROUP_LAYOUT_UNSPECIFIED = 0;
+  RADIO_GROUP_LAYOUT_STACK = 1;
+  RADIO_GROUP_LAYOUT_ROW = 2;
+}
+
+message RadioOption {
+  string value = 1 [(required_prop) = true];
+  Slot label = 2 [(required_prop) = true];
+  Slot description = 3;
+  Slot icon = 4;
+}
+
+// A single choice among a few, on native radio buttons in a fieldset.
+message RadioGroupProps {
+  Slot legend = 1 [(required_prop) = true];
+  Slot description = 2;
+  string value = 3 [(required_prop) = true];
+  HostBinding on_value_change = 4 [(required_prop) = true];
+  repeated RadioOption options = 5;
+  optional RadioGroupVariant variant = 6;
+  optional RadioGroupLayout layout = 7;
+  optional string name = 8;
+  optional string class_name = 9;
 }
 
 message TranslationMap {
