@@ -14,6 +14,23 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Every loader at rest together: what a page might show while a report loads. */
+export const Overview: Story = {
+  render: () => (
+    <div className="relative grid w-96 gap-4 overflow-hidden rounded-lg border border-border bg-card p-5">
+      <LoadingBar state="loading" value={0.4} placement="container" label="Loading report" />
+      <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><Spinner size="sm" label="" /> Loading report</span>
+      <ProgressBar label="Tests run" value={0.72} tone="good" />
+      <div className="flex items-center gap-3" aria-busy="true">
+        <Skeleton shape="circle" width={28} />
+        <Skeleton width="50%" />
+      </div>
+      <SkeletonText lines={2} />
+      <Loadable loading={false}><p className="text-sm">312 files, 94.2% of lines covered.</p></Loadable>
+    </div>
+  ),
+};
+
 /** Known progress: the brand gradient fill on a recessed track. */
 export const Determinate: Story = {};
 
