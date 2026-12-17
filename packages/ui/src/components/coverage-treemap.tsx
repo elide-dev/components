@@ -77,21 +77,23 @@ function percentFormatter(locale: string) {
 }
 
 /**
- * A mark's place on the coverage scale, as the plain percentages coverage.css mixes by. The math is done here, not
- * in CSS, because some browsers fail to render var() inside color-mix() percentages and relative colors.
+ * A mark's color as one mix between two theme colors: low to partial below the low stop, then partial to met,
+ * reaching 65% met at the gate and pure met at full coverage, so 90% and 100% read apart. Worked out here so the
+ * CSS stays a single color-mix: nested mixes and relative colors crash some WebKit builds.
  */
 const coverage = (fraction: number, stops: { low: number; high: number }) => {
   const clamp = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
   const pct = (value: number) => `${(clamp(value) * 100).toFixed(2)}%`;
-  const toPartial = clamp(fraction / Math.max(stops.low, 0.001));
   const toMet = clamp((fraction - stops.low) / Math.max(stops.high - stops.low, 0.001));
   const beyond = clamp((fraction - stops.high) / Math.max(1 - stops.high, 0.001));
+  const below = fraction < stops.low;
   return {
     "--eld-coverage": fraction.toFixed(4),
-    "--eld-coverage-p1": pct(toPartial),
-    "--eld-coverage-p2": pct(toMet),
-    // Above the gate the scale keeps going: just over it leans a little toward partial, full coverage is pure met.
-    "--eld-coverage-p3": pct((1 - beyond) * 0.35),
+    "--eld-coverage-from": below ? "var(--coverage-low)" : "var(--coverage-partial)",
+    "--eld-coverage-to": below ? "var(--coverage-partial)" : "var(--coverage-met)",
+    "--eld-coverage-mix": pct(below ? fraction / Math.max(stops.low, 0.001) : fraction < stops.high ? toMet * 0.65 : 0.65 + 0.35 * beyond),
+    // How far a file is toward meeting the gate: a missed-lines bar fades to neutral as it gets there.
+    "--eld-coverage-settled": pct(toMet),
   } as React.CSSProperties;
 };
 
