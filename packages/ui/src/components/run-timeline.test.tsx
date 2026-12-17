@@ -50,3 +50,12 @@ it("keeps absent attempts and unresolved blockers visible without inventing evid
   rerender(<RunTimeline {...timeline} steps={timeline.steps.slice(1)} />);
   expect(screen.queryByText("Open log")).toBeNull();
 });
+
+it("draws a step that ran once as one row", () => {
+  const intervals = [{ phase: "work" as const, startMs: 0, endMs: 10 }];
+  render(<RunTimeline {...timeline} durationMs={10} steps={[
+    { id: "jar", label: "package jar", status: "passed", attempts: [{ id: "jar-1", label: "package jar", status: "passed", intervals }] },
+  ]} />);
+  expect(screen.getAllByText("package jar")).toHaveLength(1);
+  expect(screen.getByRole("button", { name: /package jar/ })).toBeVisible();
+});

@@ -52,6 +52,10 @@ export function RunTimeline({ durationMs, steps, labels, metric, className }: Ru
   const position = (ms: number) => ms / (durationMs || 1) * 100 + "%";
   const names = new Map(steps.map(step => [step.id, step.label]));
 
+  function blocker(step: RunStep) {
+    return step.blockedBy && <p className={css.description}>{labels.status.blockedBy} · {names.get(step.blockedBy) ?? step.blockedBy}</p>;
+  }
+
   function row(attempt: RunAttempt) {
     return (
       <button key={attempt.id} type="button" aria-pressed={selected === attempt}
@@ -95,14 +99,19 @@ export function RunTimeline({ durationMs, steps, labels, metric, className }: Ru
       </div>
       {!steps.length && <p>{labels.empty}</p>}
       <ol className={css.list}>
-        {steps.map(step => <li key={step.id} className={css.py2}>
-          <div className={css.layoutFlexFlexWrap3}>
-            <bdi>{step.label}</bdi>
-            <span className={statusText[step.status]}>{labels.status[step.status]}</span>
-          </div>
-          {step.blockedBy && <p className={css.description}>{labels.status.blockedBy} · {names.get(step.blockedBy) ?? step.blockedBy}</p>}
-          {step.attempts.map(row)}
-        </li>)}
+        {steps.map(step => {
+          // A step that ran once is its attempt: one row says both.
+          const single = step.attempts.length === 1 && step.attempts[0]!.status === step.status;
+          return <li key={step.id} className={css.py2}>
+            {!single && <div className={css.layoutFlexFlexWrap3}>
+              <bdi>{step.label}</bdi>
+              <span className={statusText[step.status]}>{labels.status[step.status]}</span>
+            </div>}
+            {!single && blocker(step)}
+            {step.attempts.map(row)}
+            {single && blocker(step)}
+          </li>;
+        })}
       </ol>
       {selected && <Evidence key={selected.id} attempt={selected} labels={labels} />}
     </div>
