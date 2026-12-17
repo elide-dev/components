@@ -1,17 +1,12 @@
 name: Component performance
 
+# Called by on.pr.yml (when triage selects it) and on.push.yml, whose concurrency groups cancel superseded PR runs.
 "on":
-  pull_request:
-  push:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: performance-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: true
 
 jobs:
   chromium:
@@ -84,14 +79,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           baseline="$RUNNER_TEMP/component-baseline"
-          if run=$(gh run list --workflow performance.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty') &&
-             [ -n "$run" ] &&
-             gh run download "$run" --name component-performance --dir "$baseline" &&
-             [ -f "$baseline/report.json" ]; then
-            echo "PERF_BASELINE=$baseline/report.json" >> "$GITHUB_ENV"
-          else
-            echo "::notice::No main performance baseline available"
-          fi
+          # Main measures inside CI (on.push.yml); before that moved, performance.yml ran on its own. Take the newest
+          # main run of either that kept a report, whatever its other jobs did.
+          for workflow in on.push.yml performance.yml; do
+            for run in $(gh run list --workflow "$workflow" --branch main --event push --limit 10 --json databaseId --jq '.[].databaseId'); do
+              if gh run download "$run" --name component-performance --dir "$baseline" 2>/dev/null && [ -f "$baseline/report.json" ]; then
+                echo "PERF_BASELINE=$baseline/report.json" >> "$GITHUB_ENV"
+                echo "Baseline: $workflow run $run"
+                exit 0
+              fi
+            done
+          done
+          echo "::notice::No main performance baseline available"
       - name: Test measurement and reporting
         run: node --test apps/benchmark/profiling/*.test.mjs
       - name: Build production consumers and measure Chromium

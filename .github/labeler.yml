@@ -1,0 +1,29 @@
+# Path labels for pull requests (GitHub Labeler v7 syntax), applied by .github/workflows/labels.yml. Semantic labels
+# (what the work is about) come from .github/triage-policy.yml instead.
+"area:components":
+  - changed-files:
+      - any-glob-to-any-file: ["packages/ui/**"]
+"area:elements":
+  - changed-files:
+      - any-glob-to-any-file: ["packages/elements/**", "apps/elements/**"]
+"area:apidocs":
+  - changed-files:
+      - any-glob-to-any-file: ["packages/apidocs/**", "apps/apidocs-astro/**"]
+"area:website":
+  - changed-files:
+      - any-glob-to-any-file: ["packages/website/**"]
+"area:brand":
+  - changed-files:
+      - any-glob-to-any-file: ["packages/brand/**", "packages/tokens/**", "assets/**"]
+"area:storybook":
+  - changed-files:
+      - any-glob-to-any-file: ["apps/storybook/**", "chromatic.config.json"]
+"area:benchmark":
+  - changed-files:
+      - any-glob-to-any-file: ["apps/benchmark/**"]
+"area:native":
+  - changed-files:
+      - any-glob-to-any-file: ["experiments/**", "packages/code-core/**"]
+dev:
+  - changed-files:
+      - any-glob-to-any-file: [".github/**", "scripts/**", "turbo.json", "mise.toml"]

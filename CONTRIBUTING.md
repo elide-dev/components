@@ -92,6 +92,17 @@ page load. Explain intentional differences so reviewers can distinguish
 a design change from an unfinished animation. See [visual CI](./apps/storybook/CI.md)
 and [performance checks](./docs/performance-gates.md).
 
+## Continuous integration
+
+A pull request runs only the jobs its changes can affect. The Triage job matches changed paths against
+[.github/triage.yml](./.github/triage.yml), and the expensive areas skip once they have passed on an earlier push. A
+docs-only change runs nothing. Label a PR `ci:full` and re-run to run every job. The **Gate** job is the one required
+check: it passes when every job that ran passed. Pushes to main always run everything.
+
+Labels arrive on their own: `area:*` from changed paths ([labeler.yml](./.github/labeler.yml)), and subject labels such
+as `bug` or `accessibility` from [triage-policy.yml](./.github/triage-policy.yml), suggested in the Labels job summary
+until maintainers switch them to apply.
+
 ## Sending a change
 
 Describe the problem, implementation, and checks in the pull request.

@@ -1,0 +1,50 @@
+name: Labels
+
+# Path labels on pull requests (.github/labeler.yml) and semantic labels on issues and pull requests
+# (.github/triage-policy.yml). Semantic labels are suggested in the job summary until the repository variable
+# TRIAGE_LABEL_MODE is set to `apply`; they need TYPESAFE_API_KEY and ANTHROPIC_API_KEY secrets to classify.
+"on":
+  issues:
+    types: [opened, edited, reopened]
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+  workflow_dispatch:
+    inputs:
+      item:
+        description: Issue or PR number (open or closed)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: labels-${{ inputs.item || github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  label:
+    name: "Label"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # labeler config and policy from the default branch
+      issues: write # apply labels
+      pull-requests: write # apply labels
+    steps:
+      # Metadata only: this job holds secrets under pull_request_target and never checks out PR code.
+      - name: Classify
+        id: labels
+        uses: elide-dev/triage/labeler@aff6b050c13971c8dddb053e427953ab87392ef8
+        with:
+          policy-path: .github/triage-policy.yml
+          item-number: ${{ inputs.item }}
+          semantic-mode: ${{ vars.TRIAGE_LABEL_MODE == 'apply' && 'apply' || 'suggest' }}
+          jev-api-key: ${{ secrets.TYPESAFE_API_KEY }}
+          reviewer-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Record result
+        env:
+          MODE: ${{ vars.TRIAGE_LABEL_MODE == 'apply' && 'apply' || 'suggest' }}
+          LABELS: ${{ steps.labels.outputs.suggestions }}
+        run: |
+          printf 'Semantic labels (%s): %s\n' "$MODE" "$LABELS" >> "$GITHUB_STEP_SUMMARY"

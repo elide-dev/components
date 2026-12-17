@@ -54,3 +54,23 @@ jobs:
     permissions:
       contents: read
     secrets: inherit
+
+  # Main always measures, so every PR has a fresh baseline report (component-performance) to compare against.
+  performance:
+    name: "Performance"
+    uses: ./.github/workflows/performance.yml
+    permissions:
+      contents: read
+      actions: read # previous baseline report
+      id-token: write # CodSpeed OIDC
+    secrets: inherit
+
+  react-doctor:
+    name: "React Doctor"
+    uses: ./.github/workflows/react-doctor.yml
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      statuses: write
+    secrets: inherit
