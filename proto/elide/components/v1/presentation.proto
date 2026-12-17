@@ -336,6 +336,13 @@ message ByteSizeProps {
 // Shows every title on the page as a card on hover, keyboard focus or tap. Mount once.
 message HintLayerProps {}
 
+// A source language as a square with its monogram, named by the language; an unknown one reads as text.
+message LanguageMarkProps {
+  // As Elide names it, such as "kotlin" or "ts".
+  string language = 1 [(required_prop) = true];
+  optional string class_name = 2;
+}
+
 // One rich hover card for every data-eld-card target on the page; the host resolves each target's model.
 message HoverCardLayerProps {
   // Milliseconds a pointer rests on a target before its card opens.

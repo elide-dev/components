@@ -2,11 +2,13 @@
 export const sourcePathClasses = {
   "path": "e_GSIfjM",
   "lead": "e_NXP4Qf",
+  "leadStart": "e_uPVTQN",
   "root": "e_jhpTUd",
   "folder": "e_xRrDCN",
   "tail": "e_9oVmgc",
   "name": "e_drjRdx",
-  "suffix": "e_FQyhnx"
+  "suffix": "e_FQyhnx",
+  "mark": "e_XLinBT"
 } as const;
 
 export type SourcePathStyle = keyof typeof sourcePathClasses;

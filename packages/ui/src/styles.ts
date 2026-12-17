@@ -55,6 +55,7 @@ import { hintLayerClasses } from "./lib/styles/hint-layer";
 import { hoverCardCoverageClasses } from "./lib/styles/hover-card-coverage";
 import { hoverCardClasses } from "./lib/styles/hover-card";
 import { installInstructionsClasses } from "./lib/styles/install-instructions";
+import { languageMarkClasses } from "./lib/styles/language-mark";
 import { linePlotClasses } from "./lib/styles/line-plot";
 import { measureClasses } from "./lib/styles/measure";
 import { metricReadoutClasses } from "./lib/styles/metric-readout";
@@ -165,6 +166,7 @@ export {
   hoverCardCoverageClasses,
   hoverCardClasses,
   installInstructionsClasses,
+  languageMarkClasses,
   linePlotClasses,
   measureClasses,
   metricReadoutClasses,
@@ -276,6 +278,7 @@ export const componentClasses = {
   hoverCardCoverage: hoverCardCoverageClasses,
   hoverCard: hoverCardClasses,
   installInstructions: installInstructionsClasses,
+  languageMark: languageMarkClasses,
   linePlot: linePlotClasses,
   measure: measureClasses,
   metricReadout: metricReadoutClasses,

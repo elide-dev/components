@@ -150,7 +150,10 @@ export { SourceInspector, type SourceInspectorProps, type SourceInspection, type
 export { CoverageTreemap, type CoverageTreemapProps, type CoverageFile } from "./components/coverage-treemap";
 export { StackTrace, type StackTraceProps, type ElideExceptionSummary } from "./components/stack-trace";
 export { SourcePath, type SourcePathProps } from "./components/source-path";
+// SourceNamesProvider is imported from its module: a host wraps its own tree in it.
+export { useSourceName, type SourceNames } from "./lib/source-names";
 export { HintLayer } from "./components/hint-layer";
+export { LanguageMark, type LanguageMarkProps } from "./components/language-mark";
 export * from "./components/hover-card-layer";
 // The cards draw only inside the layer; hosts give it models.
 export { hoverCardLabels } from "./lib/hover-card-labels";
