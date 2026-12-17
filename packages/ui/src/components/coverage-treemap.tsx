@@ -76,7 +76,24 @@ function percentFormatter(locale: string) {
   return (fraction: number) => fraction >= 1 ? whole.format(1) : tenth.format(Math.max(0, Math.floor(fraction * 1000 + 1e-9) / 1000));
 }
 
-const coverage = (fraction: number) => ({ "--eld-coverage": fraction.toFixed(4) }) as React.CSSProperties;
+/**
+ * A mark's place on the coverage scale, as the plain percentages coverage.css mixes by. The math is done here, not
+ * in CSS, because some browsers fail to render var() inside color-mix() percentages and relative colors.
+ */
+const coverage = (fraction: number, stops: { low: number; high: number }) => {
+  const clamp = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
+  const pct = (value: number) => `${(clamp(value) * 100).toFixed(2)}%`;
+  const toPartial = clamp(fraction / Math.max(stops.low, 0.001));
+  const toMet = clamp((fraction - stops.low) / Math.max(stops.high - stops.low, 0.001));
+  const beyond = clamp((fraction - stops.high) / Math.max(1 - stops.high, 0.001));
+  return {
+    "--eld-coverage": fraction.toFixed(4),
+    "--eld-coverage-p1": pct(toPartial),
+    "--eld-coverage-p2": pct(toMet),
+    // Above the gate the scale keeps going: just over it leans a little toward partial, full coverage is pure met.
+    "--eld-coverage-p3": pct((1 - beyond) * 0.35),
+  } as React.CSSProperties;
+};
 
 function useSize(ref: React.RefObject<HTMLElement | null>) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -110,8 +127,8 @@ function layoutTiles(report: ReturnType<typeof coverageReport>, files: readonly 
 }
 
 /** The report's total coverage, its line counts, and the release gate when thresholds are set. */
-function CoverageTotal({ summary, gate, high }: {
-  summary: ReturnType<typeof coverageReport>["summary"]; gate: boolean | undefined; high: number;
+function CoverageTotal({ summary, gate, high, stops }: {
+  summary: ReturnType<typeof coverageReport>["summary"]; gate: boolean | undefined; high: number; stops: { low: number; high: number };
 }) {
   const m = useMessages();
   const t = m.coverageTreemap;
@@ -121,7 +138,7 @@ function CoverageTotal({ summary, gate, high }: {
   return (
     <span className={css.total} aria-live="polite">
       {summary.kind === "value" ? <>
-        <span className={css.totalValue} style={coverage(summary.fraction)}>{percent(summary.fraction)}</span>
+        <span className={css.totalValue} style={coverage(summary.fraction, stops)}>{percent(summary.fraction)}</span>
         <span>· {number.format(summary.covered)} / {number.format(summary.total)}</span>
         <span>· {formatMessage(t.missed, { count: number.format(summary.missed) })}</span>
         {gate !== undefined && <span className={gate ? css.gatePass : css.gateFail}
@@ -210,7 +227,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
             );
           })}
         </nav>
-        <CoverageTotal summary={summary} gate={gate} high={stops.high} />
+        <CoverageTotal summary={summary} gate={gate} high={stops.high} stops={stops} />
         {nodes.length > 0 && (
           <span dir="ltr" aria-hidden className={css.legend}>
             0
@@ -233,7 +250,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
                   <button type="button" key={node.data.path} className={css.group} aria-label={describeFolder(node)}
                     style={{ ...place(node), height: `${(HEADER - FILE_GAP) / box.height * 100}%` }}
                     onClick={() => open(node.data.path)} {...hover(node.data.path)}>
-                    <span className={css.groupValue} style={coverage(fraction)}>{percent(fraction)}</span>{" "}
+                    <span className={css.groupValue} style={coverage(fraction, stops)}>{percent(fraction)}</span>{" "}
                     <bdi className={css.groupName}>{nameOf(node.data.path)}</bdi>
                   </button>
                 );
@@ -241,7 +258,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
               const parent = node.depth === 2 ? node.parent! : undefined;
               return (
                 <button type="button" key={node.data.path} aria-label={describe(node)} aria-pressed={selected === node.data.path}
-                  className={css.tile} style={{ ...place(node), ...coverage(fraction) }}
+                  className={css.tile} style={{ ...place(node), ...coverage(fraction, stops) }}
                   onClick={event => open(event.shiftKey && parent ? parent.data.path : node.data.path)}
                   onKeyDown={event => {
                     // A click from the keyboard carries no modifier, so Shift+Enter is read here.
@@ -269,7 +286,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
             const folderLength = Math.max(0, slash + 1 - prefix.length);
             const fraction = row.covered / row.total;
             return (
-              <li key={row.path} className={cn(css.row, css.mark)} style={coverage(fraction)}>
+              <li key={row.path} className={cn(css.row, css.mark)} style={coverage(fraction, stops)}>
                 <bdi className={css.path}><span className={css.folder}>{name.slice(0, folderLength)}</span>{name.slice(folderLength)}</bdi>
                 {/* The track draws missed lines on a scale shared by every row, which a native meter cannot. */}
                 {/* oxlint-disable-next-line react-doctor/prefer-tag-over-role */}
@@ -330,7 +347,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
     const least = folder ? node.children!.reduce((a, b) => ratio(a.data) <= ratio(b.data) ? a : b) : undefined;
     const ifCovered = report.total ? (report.covered + missed) / report.total : 1;
     return (
-      <div aria-hidden className={cn(css.card, css.mark)} style={{ ...coverage(fraction), insetInlineStart: left, top, width }}>
+      <div aria-hidden className={cn(css.card, css.mark)} style={{ ...coverage(fraction, stops), insetInlineStart: left, top, width }}>
         <bdi className={css.cardPath}><span className={css.folder}>{name.slice(0, folderLength)}</span>{name.slice(folderLength)}</bdi>
         <div className={css.cardHead}>
           <span className={css.cardValue}>{percent(fraction)}</span>
@@ -350,13 +367,13 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
         {least && least !== node && (
           <div className={css.cardLine}>
             {t.least} <bdi className={css.cardStrong}>{least.data.path.slice(node.data.path.length)}</bdi>{" "}
-            <span className={cn(css.mark, css.percent)} style={coverage(ratio(least.data))}>{percent(ratio(least.data))}</span>
+            <span className={cn(css.mark, css.percent)} style={coverage(ratio(least.data), stops)}>{percent(ratio(least.data))}</span>
           </div>
         )}
         {parent && (
           <div className={css.cardLine}>
             <bdi>{nameOf(parent.data.path)}</bdi>{" "}
-            <span className={cn(css.mark, css.percent)} style={coverage(ratio(parent.data))}>{percent(ratio(parent.data))}</span>
+            <span className={cn(css.mark, css.percent)} style={coverage(ratio(parent.data), stops)}>{percent(ratio(parent.data))}</span>
             {" · "}{missedText(parent.data)}
           </div>
         )}

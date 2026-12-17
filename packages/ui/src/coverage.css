@@ -9,41 +9,44 @@
 .eld-coverage {
   --eld-coverage-low-at: .5;
   --eld-coverage-high-at: .8;
-  /* Large areas and bars lift the ink tokens, which are tuned for text, toward
-   * the vivid end in light themes. */
-  --eld-coverage-lift: .16;
-  --eld-coverage-boost: 1.5;
   --eld-coverage-fill: 30%;
-  /* Text on a tile sits on a tint of its own color: a touch deeper than on the page. */
-  --eld-coverage-deepen: .08;
 }
 :where(.dark, [data-theme="dark"]) .eld-coverage, .eld-coverage:where(.dark, [data-theme="dark"]) {
-  --eld-coverage-lift: 0;
-  --eld-coverage-boost: 1;
   --eld-coverage-fill: 34%;
-  --eld-coverage-deepen: -.04;
 }
+/* The component sets each mark's blend as plain percentages (--eld-coverage-p1 to -p3): var() inside a color-mix()
+ * percentage or a relative color's calc() fails to render in some browsers. */
 .eld-coverage-mark {
-  --eld-coverage-t1: clamp(0, calc(var(--eld-coverage) / var(--eld-coverage-low-at)), 1);
-  --eld-coverage-t2: clamp(0, calc((var(--eld-coverage) - var(--eld-coverage-low-at)) / max(.001, var(--eld-coverage-high-at) - var(--eld-coverage-low-at))), 1);
-  /* Above the gate the scale keeps going: just over it leans a little toward partial, full coverage is pure met. */
-  --eld-coverage-t3: clamp(0, calc((var(--eld-coverage) - var(--eld-coverage-high-at)) / max(.001, 1 - var(--eld-coverage-high-at))), 1);
-  --eld-coverage-met-at: color-mix(in oklab, var(--coverage-met), var(--coverage-partial) calc((1 - var(--eld-coverage-t3)) * 35%));
+  --eld-coverage-met-at: color-mix(in oklab, var(--coverage-met), var(--coverage-partial) var(--eld-coverage-p3, 0%));
   --eld-coverage-ink: color-mix(in oklch,
-    color-mix(in oklch, var(--coverage-low), var(--coverage-partial) calc(var(--eld-coverage-t1) * 100%)),
-    var(--eld-coverage-met-at) calc(var(--eld-coverage-t2) * 100%));
-  --eld-coverage-vivid: oklch(from var(--eld-coverage-ink) calc(l + var(--eld-coverage-lift)) calc(c * var(--eld-coverage-boost)) h);
+    color-mix(in oklch, var(--coverage-low), var(--coverage-partial) var(--eld-coverage-p1, 0%)),
+    var(--eld-coverage-met-at) var(--eld-coverage-p2, 0%));
+  /* Large areas and bars use a more vivid version of the ink, which is tuned for text. */
+  --eld-coverage-vivid: var(--eld-coverage-ink);
+  --eld-coverage-tile-ink: var(--eld-coverage-ink);
 }
 :where([data-eld-color-vision], [data-chart-palette="accessible"]) .eld-coverage-mark {
   --eld-coverage-ink: color-mix(in oklab,
-    color-mix(in oklab, var(--coverage-low), var(--coverage-partial) calc(var(--eld-coverage-t1) * 100%)),
-    var(--eld-coverage-met-at) calc(var(--eld-coverage-t2) * 100%));
+    color-mix(in oklab, var(--coverage-low), var(--coverage-partial) var(--eld-coverage-p1, 0%)),
+    var(--eld-coverage-met-at) var(--eld-coverage-p2, 0%));
+}
+/* Light themes lift the ink toward vivid for areas, and text on a tile sits a touch deeper than on the page.
+ * Literal amounts only: no var() inside the relative color's math. */
+@supports (color: oklch(from red calc(l + 0.1) calc(c * 1.5) h)) {
+  .eld-coverage-mark {
+    --eld-coverage-vivid: oklch(from var(--eld-coverage-ink) calc(l + 0.16) calc(c * 1.5) h);
+    --eld-coverage-tile-ink: oklch(from var(--eld-coverage-ink) calc(l - 0.08) c h);
+  }
+  :where(.dark, [data-theme="dark"]) .eld-coverage-mark, .eld-coverage-mark:where(.dark, [data-theme="dark"]) {
+    --eld-coverage-vivid: var(--eld-coverage-ink);
+    --eld-coverage-tile-ink: oklch(from var(--eld-coverage-ink) calc(l + 0.04) c h);
+  }
 }
 .eld-coverage-ink { color: var(--eld-coverage-ink); }
-.eld-coverage-tile .eld-coverage-ink { color: oklch(from var(--eld-coverage-ink) calc(l - var(--eld-coverage-deepen)) c h); }
+.eld-coverage-tile .eld-coverage-ink { color: var(--eld-coverage-tile-ink); }
 .eld-coverage-tile { background: color-mix(in oklab, var(--eld-coverage-vivid) var(--eld-coverage-fill), var(--card)); }
 /* A bar is missed lines: red or amber below the gate, fading to neutral as a file meets it, never the good color. */
-.eld-coverage-bar { background: color-mix(in oklab, var(--eld-coverage-vivid), color-mix(in oklab, var(--foreground) 40%, transparent) calc(var(--eld-coverage-t2) * 100%)); }
+.eld-coverage-bar { background: color-mix(in oklab, var(--eld-coverage-vivid), color-mix(in oklab, var(--foreground) 40%, transparent) var(--eld-coverage-p2, 0%)); }
 .eld-coverage-scale {
   background: linear-gradient(to right in oklch, var(--coverage-low), var(--coverage-partial) calc(var(--eld-coverage-low-at) * 100%), var(--coverage-met) calc(var(--eld-coverage-high-at) * 100%));
 }
