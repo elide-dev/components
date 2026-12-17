@@ -43,6 +43,11 @@ export interface TestGridProps {
   groupCells?: number;
   /** In an overview, the height to stay within: passes are counted first, then trailing groups collapse into a tile. */
   maxHeight?: number;
+  /**
+   * In an overview, fill the rectangle the overview is given, width and height, exactly: cells take real sizes
+   * between 12px and 24px, and what does not fit is counted. The host gives the overview a definite height.
+   */
+  fill?: boolean;
   /** In an overview, links a group's name and its count of the rest to where the host lists the whole group. */
   groupHref?: ((group: string) => string) | undefined;
   /** In an overview without links, opens a whole group in the host. */
@@ -100,9 +105,9 @@ const boxTones: Record<TestOutcome, string> = {
   errored: css.boxErrored, failed: css.boxFailed, unreported: css.boxQuiet, skipped: css.boxQuiet, passed: css.boxPassed,
 };
 
-/** Width of an element as it changes, or null before it is measured. */
-function useWidth(ref: React.RefObject<HTMLElement | null>) {
-  const [width, setWidth] = useState<number | null>(null);
+/** Size of an element's content box as it changes, or null before it is measured. */
+function useSize(ref: React.RefObject<HTMLElement | null>) {
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   useEffect(() => {
     const element = ref.current;
     if (!element || typeof ResizeObserver === "undefined") return;
@@ -110,9 +115,11 @@ function useWidth(ref: React.RefObject<HTMLElement | null>) {
     // a resize loop.
     let frame = 0;
     const observer = new ResizeObserver(([entry]) => {
-      const width = Math.round(entry!.contentRect.width) || null;
+      const { width, height } = entry!.contentRect;
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setWidth(width));
+      frame = requestAnimationFrame(() => setSize(current =>
+        current && current.width === Math.round(width) && current.height === Math.round(height) ? current
+          : width ? { width: Math.round(width), height: Math.round(height) } : null));
     });
     observer.observe(element);
     return () => {
@@ -120,7 +127,15 @@ function useWidth(ref: React.RefObject<HTMLElement | null>) {
       observer.disconnect();
     };
   }, [ref]);
-  return width;
+  return size;
+}
+
+/** Snap a box's edges, not its size, to device pixels, so neighbouring boxes meet without a seam. */
+function snapped(x: number, y: number, w: number, h: number): React.CSSProperties {
+  const dpr = typeof devicePixelRatio === "number" && devicePixelRatio > 0 ? devicePixelRatio : 1;
+  const edge = (value: number) => Math.round(value * dpr) / dpr;
+  const left = edge(x), top = edge(y);
+  return { insetInlineStart: left, insetBlockStart: top, inlineSize: edge(x + w) - left, blockSize: edge(y + h) - top };
 }
 
 /** Packing order of a result: the packing draws problems, then unreported and pending results, then passes. */
@@ -133,7 +148,7 @@ const rank = (row: TestResult) => row.pending ? 3 : severity[row.outcome];
  * `maxHeight` collapse into one tile counting them. Arrow keys move between cells, up and down across boxes.
  */
 function TestGridOverview({
-  results, label, selectedId, onSelect, onGroup, groupHref, groupCells = GROUP_CELLS, maxHeight, className,
+  results, label, selectedId, onSelect, onGroup, groupHref, groupCells = GROUP_CELLS, maxHeight, fill, className,
 }: Omit<TestGridProps, "layout">) {
   const { testGrid: m } = useMessages();
   const { locale } = useLocale();
@@ -141,9 +156,11 @@ function TestGridOverview({
   const [localId, setLocalId] = useState<string | null>(null);
   const [cursor, setCursor] = useState<string>();
   const root = useRef<HTMLDivElement>(null);
-  const measured = useWidth(root);
+  const measured = useSize(root);
   // Before it is measured, as on a server or in a test, the overview packs for a typical card.
-  const width = measured ?? 640;
+  const width = measured?.width ?? 640;
+  const height = fill && measured && measured.height > 0 ? measured.height : undefined;
+  const previous = useRef<ReturnType<typeof packTests>>(undefined);
   const selected = selectedId === undefined ? localId : selectedId;
   const groups = useMemo(() => {
     const byGroup = new Map<string, OverviewGroup>();
@@ -170,8 +187,12 @@ function TestGridOverview({
     }
     return { id: entry.group, label: entry.group, ...counts };
   }), {
-    ...GEOMETRY, width, maxCells: groupCells, ordered: true, ...(maxHeight === undefined ? {} : { maxHeight }),
-  }), [groups, width, groupCells, maxHeight]);
+    ...GEOMETRY, width, maxCells: groupCells, ordered: true,
+    ...(height !== undefined ? { height, ...(previous.current ? { previous: previous.current } : {}) }
+      : maxHeight === undefined ? {} : { maxHeight }),
+  }), [groups, width, height, groupCells, maxHeight]);
+  // A resize keeps the last shapes while they still fit, so the cells only stretch.
+  previous.current = height === undefined ? undefined : packing;
   const drawn = packing.boxes.map(box => groups[box.index]!.cells.slice(0, box.cells));
   const cells = drawn.flat();
   const active = cells.find(row => row.id === cursor) ?? cells.find(row => row.id === selected) ?? cells[0];
@@ -217,7 +238,7 @@ function TestGridOverview({
   }
   if (!results.length) return null;
   return (
-    <div ref={root} className={cn(css.overview, className)}>
+    <div ref={root} className={cn(css.overview, fill && css.fill, className)}>
       <div role="toolbar" aria-label={label} className={css.boxes} style={{ blockSize: packing.height }}
         onKeyDown={event => {
           const id = (event.target as HTMLElement).dataset["id"];
@@ -235,13 +256,16 @@ function TestGridOverview({
           return (
             <div key={entry.group} role="group" aria-label={entry.group || undefined} data-group={entry.group}
               className={cn(css.box, boxTones[entry.worst])}
-              style={{ insetInlineStart: box.x, insetBlockStart: box.y, inlineSize: box.w, blockSize: box.h }}>
+              style={snapped(box.x, box.y, box.w, box.h)}>
               <div className={css.boxHead}>
                 {entry.problems > 0 && <span aria-hidden className={cn(css.boxMark, inks[entry.worst])}>{outcomeGlyphs[entry.worst]}</span>}
                 {groupLink(entry, <GroupName group={entry.group} />, [entry.group, tally(entry.cells)].filter(Boolean).join("\n"))}
                 {entry.problems > 0 && <span className={cn(css.boxCount, inks[entry.worst])}>{number.format(entry.problems)}</span>}
               </div>
-              <div data-eld-graphic="" className={css.cells} style={{ gridTemplateColumns: `repeat(${box.columns}, ${GEOMETRY.cell}px)` }}>
+              <div data-eld-graphic="" className={css.cells} style={{
+                gridTemplateColumns: `repeat(${box.columns}, ${box.cellW}px)`, gridAutoRows: `${box.cellH}px`,
+                gap: packing.cellGap, fontSize: Math.max(8, Math.round(Math.min(box.cellW, box.cellH) * 0.66)),
+              }}>
                 {shown.map(row => (
                   <button type="button" key={row.id} data-id={row.id} aria-label={name(row)} title={name(row)}
                     aria-pressed={row.id === selected} tabIndex={row.id === active?.id ? 0 : -1}
@@ -272,7 +296,7 @@ function TestGridOverview({
             title={[formatMessage(m.moreGroupsDetail, {
               tests: number.format(packing.more.tests), problems: number.format(packing.more.problems),
             }), ...packing.more.ids.slice(0, 12), ...(packing.more.ids.length > 12 ? ["…"] : [])].join("\n")}
-            style={{ insetInlineStart: packing.more.x, insetBlockStart: packing.more.y, inlineSize: packing.more.w, blockSize: packing.more.h }}>
+            style={snapped(packing.more.x, packing.more.y, packing.more.w, packing.more.h)}>
             <span className={css.moreGroupsText}>{formatMessage(m.moreGroups, { count: number.format(packing.more.count) })}</span>
           </div>
         )}

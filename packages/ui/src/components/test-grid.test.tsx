@@ -195,3 +195,28 @@ it("moves up and down a box's lines and across rows of boxes with the arrow keys
   await user.keyboard("{ArrowUp}")
   expect(document.activeElement).toHaveAttribute("data-id", first)
 })
+
+it("fills the rectangle it is given exactly, cells sized by the box", async () => {
+  const original = globalThis.ResizeObserver
+  globalThis.ResizeObserver = class {
+    constructor(private readonly callback: ResizeObserverCallback) {}
+    observe() { this.callback([{ contentRect: { width: 600, height: 220 } } as ResizeObserverEntry], this as unknown as ResizeObserver) }
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver
+  try {
+    const run = Array.from({ length: 369 }, (_, i): TestResult => ({
+      id: `t${i}`, label: `case ${i}`, group: `src/g${String(i % 19).padStart(2, "0")}.test.ts`,
+      outcome: i % 61 === 7 ? "failed" : "passed",
+    }))
+    render(<TestGrid layout="overview" label="Every test" results={run} fill />)
+    const toolbar = screen.getByRole("toolbar", { name: "Every test" })
+    await vi.waitFor(() => expect(parseFloat(toolbar.style.blockSize)).toBeCloseTo(220, 0))
+    const grid = screen.getAllByRole("group")[0]!.querySelector<HTMLElement>("[data-eld-graphic]")!
+    const cell = parseFloat(grid.style.gridAutoRows)
+    expect(cell).toBeGreaterThanOrEqual(12)
+    expect(cell).toBeLessThanOrEqual(24)
+  } finally {
+    globalThis.ResizeObserver = original
+  }
+})

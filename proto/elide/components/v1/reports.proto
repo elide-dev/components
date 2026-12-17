@@ -294,6 +294,8 @@ message TestGridProps {
   reserved "max_groups";
   // Height an overview stays within; groups that do not fit collapse into one tile.
   optional uint32 max_height = 11;
+  // Fill the overview's rectangle exactly, cells sized to it.
+  optional bool fill = 12;
 }
 
 enum TestGridLayout {
