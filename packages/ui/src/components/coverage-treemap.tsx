@@ -230,7 +230,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
         if (folder) {
           if (mode !== "all") return null;
           return (
-            <button type="button" key={node.data.path} className={css.group} aria-label={describeFolder(node)}
+            <button type="button" key={node.data.path} data-folder={node.data.path} className={css.group} aria-label={describeFolder(node)}
               style={{ ...place(node), height: `${(HEADER - FILE_GAP) / box.height * 100}%` }}
               onClick={() => open(node.data.path)} {...hover(node.data.path)}>
               <span className={css.groupValue} style={coverage(fraction, stops)}>{percent(fraction)}</span>{" "}
@@ -240,7 +240,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
         }
         const parent = node.depth === 2 ? node.parent! : undefined;
         return (
-          <button type="button" key={node.data.path} aria-label={describe(node)} aria-pressed={selected === node.data.path}
+          <button type="button" key={node.data.path} data-file={node.data.path} aria-label={describe(node)} aria-pressed={selected === node.data.path}
             title={variant === "map" ? describe(node) : undefined} className={cn(css.tile, (mode === "none" || node.x1 - node.x0 < 16) && css.tileBare)} style={{ ...place(node), ...coverage(fraction, stops) }}
             onClick={event => open(event.shiftKey && parent ? parent.data.path : node.data.path)}
             onKeyDown={event => {
@@ -322,7 +322,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
                 <span className={css.count}>{number.format(row.missed)}</span>
                 {/* Colour marks a shortfall; a file at or above the target reads as plain text. */}
                 <span className={fraction >= stops.high ? css.percentMet : css.percent}>{percent(fraction)}</span>
-                <button type="button" aria-label={row.path} aria-pressed={selected === row.path} className={css.rowAction}
+                <button type="button" data-file={row.path} aria-label={row.path} aria-pressed={selected === row.path} className={css.rowAction}
                   onClick={() => open(row.path)} />
               </li>
             );
