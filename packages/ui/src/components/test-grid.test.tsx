@@ -143,7 +143,7 @@ it("packs a large run within a height and counts the groups that do not fit", ()
   expect(screen.queryByText(/more groups/)).toBeNull()
   // Groups with a failure lead; each counts what it does not draw.
   expect(screen.getAllByRole("group")[0]).toHaveAttribute("aria-label", "src/g00.test.ts")
-  expect(within(screen.getByRole("group", { name: "src/g00.test.ts" })).getByText(/^… \d+ more$/)).toBeVisible()
+  expect(within(screen.getByRole("group", { name: "src/g00.test.ts" })).getByLabelText(/^… \d+ more$/)).toHaveTextContent(/^\+\d+$/)
   rerender(<TestGrid layout="overview" label="Every test" results={run} maxHeight={200} />)
   const drawn = screen.getAllByRole("group").length
   expect(drawn).toBeLessThan(50)

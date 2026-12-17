@@ -173,11 +173,11 @@ function TestGridOverview({
     return (Object.keys(severity) as TestOutcome[]).filter(key => counts[key])
       .map(key => `${m[key]} ${number.format(counts[key]!)}`).join(" · ");
   };
-  const groupLink = (entry: OverviewGroup, children: React.ReactNode, title?: string, className: string = css.groupLink) => groupHref
-    ? <a href={groupHref(entry.group)} className={className} title={title}>{children}</a>
+  const groupLink = (entry: OverviewGroup, children: React.ReactNode, title?: string, className: string = css.groupLink, name?: string) => groupHref
+    ? <a href={groupHref(entry.group)} className={className} title={title} aria-label={name}>{children}</a>
     : onGroup
-      ? <button type="button" className={className} title={title} onClick={() => onGroup(entry.group)}>{children}</button>
-      : <span className={cn(className, css.groupText)} title={title}>{children}</span>;
+      ? <button type="button" className={className} title={title} aria-label={name} onClick={() => onGroup(entry.group)}>{children}</button>
+      : <span className={cn(className, css.groupText)} title={title} aria-label={name}>{children}</span>;
   /** The cell a key moves to from `id`: along the cells, or up and down to the nearest cell in the next row. */
   function step(id: string, key: string, rtl: boolean): TestResult | undefined {
     const from = cells.findIndex(row => row.id === id);
@@ -246,10 +246,11 @@ function TestGridOverview({
                 ))}
                 {box.more && (
                   <span className={css.moreSlot} style={{ gridRow: box.more.row + 1, gridColumn: `${box.more.column + 1} / span ${box.more.span}` }}>
-                    {groupLink(entry, box.more.problems > 0
-                      ? formatMessage(m.moreProblems, { count: number.format(box.more.problems), passed: number.format(box.more.count - box.more.problems) })
-                      : formatMessage(m.more, { count: number.format(box.more.count) }),
-                    tally(entry.cells.slice(box.cells)) || undefined, css.more)}
+                    {/* Three cells' room holds a short count; its words are its name, its tally the hint. */}
+                    {groupLink(entry, `+${number.format(box.more.count)}`, tally(entry.cells.slice(box.cells)) || undefined, css.more,
+                      box.more.problems > 0
+                        ? formatMessage(m.moreProblems, { count: number.format(box.more.problems), passed: number.format(box.more.count - box.more.problems) })
+                        : formatMessage(m.more, { count: number.format(box.more.count) }))}
                   </span>
                 )}
               </div>
@@ -258,12 +259,11 @@ function TestGridOverview({
         })}
         {packing.more && (
           <div className={cn(css.box, css.boxQuiet, css.moreGroups)} tabIndex={0}
-            title={packing.more.ids.slice(0, 12).join("\n") + (packing.more.ids.length > 12 ? "\n…" : "")}
-            style={{ insetInlineStart: packing.more.x, insetBlockStart: packing.more.y, inlineSize: packing.more.w, blockSize: packing.more.h }}>
-            <span>{formatMessage(m.moreGroups, { count: number.format(packing.more.count) })}</span>
-            <span className={css.moreDetail}>{formatMessage(m.moreGroupsDetail, {
+            title={[formatMessage(m.moreGroupsDetail, {
               tests: number.format(packing.more.tests), problems: number.format(packing.more.problems),
-            })}</span>
+            }), ...packing.more.ids.slice(0, 12), ...(packing.more.ids.length > 12 ? ["…"] : [])].join("\n")}
+            style={{ insetInlineStart: packing.more.x, insetBlockStart: packing.more.y, inlineSize: packing.more.w, blockSize: packing.more.h }}>
+            <span className={css.moreGroupsText}>{formatMessage(m.moreGroups, { count: number.format(packing.more.count) })}</span>
           </div>
         )}
       </div>

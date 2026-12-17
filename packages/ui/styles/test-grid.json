@@ -39,6 +39,6 @@
   "more": "block truncate rounded-dense px-0.5 text-[11px] leading-[15px] text-muted-foreground no-underline [font-variant-numeric:tabular-nums] hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
   "groupText": "min-w-0 truncate",
   "moreSlot": "min-w-0",
-  "moreGroups": "content-center gap-0.5 text-detail text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-  "moreDetail": "text-[11px] text-subtle-foreground [font-variant-numeric:tabular-nums]"
+  "moreGroups": "content-center text-detail text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+  "moreGroupsText": "block truncate"
 }
