@@ -137,7 +137,7 @@
  */
 @property --eld-scroll-at {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 
@@ -149,11 +149,13 @@
 
 @property --eld-scroll-live {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 
-/* Position as a fraction of the scroll range. `live` is set only while the region overflows. */
+/* Position as a fraction of the scroll range. `live` is set only while the region overflows.
+ * The properties do not inherit: the region animates them and only the pseudo-element that draws with them
+ * takes them, with an explicit `inherit`, so scrolling restyles that one box and not every row in the region. */
 @keyframes eld-scroll-at {
   from { --eld-scroll-at: 0; --eld-scroll-live: 1; }
   to { --eld-scroll-at: 1; --eld-scroll-live: 1; }
@@ -170,6 +172,7 @@
     scrollbar-width: none;
 
     &::before {
+      --eld-scroll-at: inherit;
       content: "";
       position: sticky;
       z-index: 1;
@@ -226,6 +229,8 @@
     animation-timeline: var(--eld-scroll-timeline, scroll(self block));
 
     &::after {
+      --eld-scroll-at: inherit;
+      --eld-scroll-live: inherit;
       content: "\22EF";
       position: sticky;
       inset-block-end: 0;

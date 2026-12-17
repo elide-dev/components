@@ -123,6 +123,7 @@
       scrollbar-width: none;
 
       &:before {
+        --eld-scroll-at: inherit;
         content: "";
         z-index: 1;
         background: var(--foreground);
@@ -168,6 +169,8 @@
     }
 
     .e_RJqKu2:after, .e_tj3b6Z:after, .e_D3Q51k:after, .e_qS0s8h:after, .e_AQxXqN:after, .e_qfviW2:after, .e_0p_aet:after, .e_7TdAc7:after, .e_HMP9sy:after {
+      --eld-scroll-at: inherit;
+      --eld-scroll-live: inherit;
       content: "⋯";
       text-align: center;
       letter-spacing: .1em;
