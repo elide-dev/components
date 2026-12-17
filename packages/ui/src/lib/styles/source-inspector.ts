@@ -21,7 +21,10 @@ export const sourceInspectorClasses = {
   "px2": "e_3L7apK",
   "label": "e_1TY6dv",
   "shrink0": "e_6IMweO",
-  "layoutWFullTextSm": "e_sNVETI"
+  "layoutWFullTextSm": "e_sNVETI",
+  "coverageLow": "e_IcCobw",
+  "coveragePartial": "e_h9Ck6x",
+  "coverageMet": "e_QpDpJ-"
 } as const;
 
 export type SourceInspectorStyle = keyof typeof sourceInspectorClasses;

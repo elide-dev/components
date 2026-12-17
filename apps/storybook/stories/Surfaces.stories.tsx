@@ -41,7 +41,7 @@ function Report({ fixture, publish }: { fixture: typeof reports[number]; publish
   const sources = new Map(available.map(id => [id, {
     path: coverage ? "resolve.ts" : "resolve.test.ts", revision: "fixture-v1", lang: "ts",
     origin: id, startLine: coverage ? 41 : 31,
-    code: coverage ? "return resolvePackage(name);" : 'expect(path).toBe("./math.ts");',
+    code: coverage ? "return resolvePackage(name)" : 'expect(path).toBe("./math.ts")',
     marks: [{ id: "target", start: coverage ? 41 : 31, end: coverage ? 41 : 31, label: coverage ? "Uncovered" : "Failure" }],
   }]));
   const { inspector, open } = useReportSource(fixture, sources);
@@ -97,7 +97,7 @@ type Story = StoryObj<{ fixture: Fixture }>;
 export const Coverage: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("184 / 200 (92%)")).toBeVisible();
+    await expect(canvas.getByText("· 184 / 200")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "resolve.ts" }));
     const open = canvas.getByRole("button", { name: "Open source" });
     await userEvent.click(open);

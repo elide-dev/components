@@ -143,7 +143,7 @@ export function ReleaseComparison({
       </div>
       <div className={css.layoutFlexFlexWrap3}>
         <span className={css.fontMedium}>{labels.rate}</span>
-        <strong>{delta === null ? "—" : `${points.format(delta)} ${labels.points}`}</strong>
+        <strong className={css.delta}>{delta === null ? "—" : `${points.format(delta)} ${labels.points}`}</strong>
         <p className={css.description}>{labels.policy}</p>
       </div>
       <div className={css.layoutGridGridCols2}>

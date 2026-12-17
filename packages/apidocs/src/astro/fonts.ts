@@ -4,12 +4,18 @@
  */
 import jetbrainsItalic from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-italic.woff2?url";
 import jetbrainsNormal from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
+import interItalic from "@fontsource-variable/inter/files/inter-latin-wght-italic.woff2?url";
+import interNormal from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import instrumentNormal from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import elideSocial from "../../artwork/social-elide.png?url";
 import neutralSocial from "../../artwork/social-neutral.png?url";
 
 export const bundledFonts: Record<string, string> = {
   "fonts/jetbrains-mono-latin-wght-normal.woff2": jetbrainsNormal,
   "fonts/jetbrains-mono-latin-wght-italic.woff2": jetbrainsItalic,
+  "fonts/inter-latin-wght-normal.woff2": interNormal,
+  "fonts/inter-latin-wght-italic.woff2": interItalic,
+  "fonts/instrument-sans-latin-wght-normal.woff2": instrumentNormal,
 };
 
 export const bundledAssets: Record<string, string> = {

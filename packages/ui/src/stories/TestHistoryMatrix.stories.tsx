@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { History } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
 import { TestHistoryMatrix } from "../components/test-history-matrix";
+import { Disclosure } from "../lib/disclosure";
 import { history } from "./fixtures/engineering";
 import { releaseFocus } from "./fixtures/focus";
 import { Report } from "./software-engineering/Report";
@@ -15,9 +16,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Retries: Story = {
   render: args => <><TestHistoryMatrix {...args} />
-    <details className="text-xs"><summary>Attempt logs</summary>
+    <Disclosure summary="Attempt logs" className="mt-2">
       <p id="strict-811-1">Timed out after 45 ms</p><p id="strict-811-2">Import succeeded</p>
-    </details></>,
+    </Disclosure></>,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const cell = canvas.getByRole("button", { name: /strict · #811/ });

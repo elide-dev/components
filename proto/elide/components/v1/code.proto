@@ -74,6 +74,8 @@ message CodeSampleProps {
   StringList labels = 2;
   Slot children = 3;
   optional string class_name = 4;
+  // Wrapping for every surface that does not set its own: on, off or a reader toggle.
+  optional CodeWrap wrap = 5;
 }
 
 message TokenStyle {

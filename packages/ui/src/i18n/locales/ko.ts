@@ -109,10 +109,16 @@ const messages: Messages = {
     "supported": "지원됨",
     "partial": "부분 지원",
     "missing": "미구현",
-    "planned": "예정"
+    "planned": "예정",
+    "intrinsic": "내장",
+    "native": "네이티브",
+    "compat": "호환",
+    "unsupported": "미지원",
+    "never": "지원 안 함"
   },
   "common": {
-    "close": "닫기"
+    "close": "닫기",
+    "noData": "데이터 없음"
   },
   "breadcrumbs": {
     "navLabel": "탐색 경로"
@@ -132,7 +138,9 @@ const messages: Messages = {
   },
   "apiMethod": {
     "linkTo": "{name} 링크",
-    "thisMethod": "이 메서드"
+    "thisMethod": "이 메서드",
+    "parameters": "매개변수",
+    "returns": "반환값"
   },
   "callout": {
     "note": "참고",
@@ -161,10 +169,90 @@ const messages: Messages = {
   "coverageMeter": {
     "value": "{total}줄 중 {covered}줄 실행됨({percent})",
     "missing": "커버리지 데이터 없음",
-    "empty": "실행 가능한 줄 없음"
+    "empty": "실행 가능한 줄 없음",
+    "missed": "미실행",
+    "covered": "실행됨",
+    "of": "중"
+  },
+  "coverageTreemap": {
+    "missed": "누락 {count}",
+    "rank": "{count}개 중 {rank}위",
+    "share": "누락된 줄의 {percent}",
+    "ifCovered": "커버 시 {percent}",
+    "files": "파일: {count}",
+    "least": "커버리지가 가장 낮음",
+    "select": "선택",
+    "open": "열기",
+    "ranked": "누락된 줄 순으로 정렬된 파일",
+    "gate": "임계값 {percent}"
+  },
+  "stackTrace": {
+    "copy": "트레이스 복사",
+    "cause": "원인",
+    "context": "처리 중 발생",
+    "suppressed": "억제됨",
+    "rootCause": "근본 원인",
+    "folded": "라이브러리 및 런타임 프레임 {count}개",
+    "fewer": "프레임 줄이기",
+    "shared": "위와 같은 프레임 {count}개",
+    "host": "Elide 호스트 프레임",
+    "member": "그룹 오류 {n}",
+    "generated": "컴파일된 위치: {location}"
+  },
+  "testReport": {
+    "waiting": "테스트 대기 중",
+    "progress": "{done}/{total}",
+    "failed": "실패 {count}개",
+    "errored": "오류 {count}개",
+    "skipped": "건너뜀 {count}개",
+    "passed": "통과 {count}개",
+    "ofTotal": "/{total}",
+    "allPassed": "{count}개 모두 통과",
+    "stopped": "{done}/{total}에서 중지됨",
+    "rateTitle": "실행 {ran}개 중 {passed}개 통과(건너뜀 제외)",
+    "remaining": "약 {time} 남음",
+    "failures": "실패",
+    "files": "파일",
+    "tests": "테스트 {count}개",
+    "running": "실행 중",
+    "replay": "다시 보기",
+    "replayTitle": "실제 속도로 실행 다시 보기",
+    "play": "재생",
+    "pause": "일시정지",
+    "previous": "이전 실패",
+    "next": "다음 실패",
+    "position": "위치",
+    "speed": "속도",
+    "close": "다시 보기 닫기",
+    "elapsed": "경과",
+    "progressLabel": "실행된 테스트",
+    "firstFailure": "첫 실패: {name}",
+    "expected": "예상",
+    "actual": "실제",
+    "outcomePassed": "통과",
+    "outcomeFailed": "단언 실패",
+    "outcomeErrored": "오류",
+    "outcomeSkipped": "건너뜀",
+    "outcomeUnreported": "보고되지 않음",
+    "outcomePending": "아직 실행되지 않음",
+    "outcomeRunning": "실행 중"
   },
   "sourceInspector": {
     "unavailable": "소스 사용 불가"
+  },
+  "barChart": {
+    "over": "초과",
+    "under": "미만"
+  },
+  "apiSymbol": {
+    "declaredIn": "선언 위치",
+    "annotations": "어노테이션",
+    "contracts": "계약",
+    "seeAlso": "참고"
+  },
+  "catalogSwitcher": {
+    "versions": "버전",
+    "modules": "모듈"
   }
 };
 export default messages;

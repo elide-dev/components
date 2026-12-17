@@ -169,7 +169,10 @@ describe("renderPage", () => {
     expect(html).toContain('data-astro-transition-persist="apidocs-nav:/docs/"');
     expect(parts.body).toHaveLength(4);
     expect(parts.themeCss).toContain(":root:root{");
-    expect(parts.preload).toEqual(["/docs/assets/fonts/jetbrains-mono-latin-wght-normal.woff2"]);
+    expect(parts.preload).toEqual([
+      "/docs/assets/fonts/jetbrains-mono-latin-wght-normal.woff2", "/docs/assets/fonts/inter-latin-wght-normal.woff2",
+      "/docs/assets/fonts/instrument-sans-latin-wght-normal.woff2",
+    ]);
     expect(parts.moduleVersion).toBe('<span class="module-version"><span class="version">2.1.0</span></span>');
   });
 

@@ -269,6 +269,7 @@ export const css = {
   "topbar": "topbar",
   "topbar-tools": "topbar-tools",
   "type-link": "type-link",
+  "type-release": "type-release",
   "undocumented": "undocumented",
   "v": "v",
   "version": "version",

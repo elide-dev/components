@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Activity } from "lucide-react";
 import { Sparkline } from "../components/sparkline";
+import { Disclosure } from "../lib/disclosure";
 import { Report } from "./software-engineering/Report";
 
 const meta = {
@@ -28,9 +29,8 @@ export const BuildHistory: Story = {
         </div>
         <Sparkline {...args} className="h-auto w-48 max-w-full" />
       </div>
-      <details className="text-sm">
-        <summary className="cursor-pointer font-medium">Inspect builds</summary>
-        <ol className="mt-2 divide-y divide-border">
+      <Disclosure summary="Inspect builds">
+        <ol className="divide-y divide-border">
           {args.values.map((value, i) => (
             <li key={i} className="flex justify-between py-1 tabular-nums">
               <span>Build {i + 1}</span>
@@ -38,7 +38,7 @@ export const BuildHistory: Story = {
             </li>
           ))}
         </ol>
-      </details>
+      </Disclosure>
     </Report>
   ),
 };

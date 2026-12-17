@@ -5,7 +5,8 @@ export const linePlotClasses = {
   "labelSize35": "e_VKjYJO",
   "size3": "e_9VMFob",
   "labelAbsoluteInset0": "e_PLFkoj",
-  "labelAbsoluteInset05": "e_kMgjzb"
+  "labelAbsoluteInset05": "e_kMgjzb",
+  "gap": "e_wqt6Vt"
 } as const;
 
 export type LinePlotStyle = keyof typeof linePlotClasses;

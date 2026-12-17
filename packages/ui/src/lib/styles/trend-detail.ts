@@ -28,7 +28,6 @@ export const trendDetailClasses = {
   "borderWarningEmphasis": "e_0GHx8N",
   "labelBorderVarChartPrimary": "e_8BuJV7",
   "labelSize25Ring2": "e_5tSyRr",
-  "labelAbsoluteHFull": "e_qdM0GJ",
   "layoutAbsoluteInsetX0": "e_2RzmpZ",
   "truncate": "e_-o59Yx",
   "input": "e_yktLIl",
@@ -47,7 +46,11 @@ export const trendDetailClasses = {
   "thPy2Ps4": "e_uj2gd7",
   "td": "e_5mXjlq",
   "tdPe4TextEnd": "e_HSVqui",
-  "pointSize": "e_gH4kHP"
+  "pointSize": "e_gH4kHP",
+  "gap": "e_WtlWqn",
+  "missed": "e_VN6P03",
+  "mark": "e_pAoeM7",
+  "srOnly": "e_u3QXbR"
 } as const;
 
 export type TrendDetailStyle = keyof typeof trendDetailClasses;

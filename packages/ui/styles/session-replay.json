@@ -1,16 +1,16 @@
 {
-  "recordingLayout": "grid min-w-0 grid-cols-1 gap-3 text-xs wrap-anywhere tabular-nums",
+  "recordingLayout": "grid min-w-0 grid-cols-1 gap-3 text-detail wrap-anywhere tabular-nums",
   "recordingLayoutFlexFlexWrap": "flex flex-wrap items-center gap-1.5",
   "msAuto": "ms-auto",
   "recordingActions": "flex flex-wrap items-center gap-2",
   "input": "min-h-6 min-w-20 flex-1 accent-primary",
-  "recordingLayoutGap2TextXs": "gap-2 text-xs",
+  "recordingLayoutGap2TextXs": "gap-2 text-detail",
   "whitespacePreWrap": "whitespace-pre-wrap",
   "recordingLayoutGridGap1": "grid gap-1 border-t border-border pt-2",
-  "pre": "rounded bg-muted p-2 whitespace-pre-wrap",
-  "recordingList": "max-h-96 divide-y divide-border overflow-auto",
-  "recordingAction": "grid min-h-10 w-full cursor-pointer grid-cols-1 gap-1 rounded-md p-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-primary-soft",
+  "pre": "rounded-dense bg-muted p-2 whitespace-pre-wrap",
+  "recordingList": "max-h-96 divide-y divide-border overflow-auto scroll-quiet scroll-fade scroll-rows",
+  "recordingAction": "grid min-h-10 w-full cursor-pointer grid-cols-1 gap-1 rounded-dense p-2 text-start hover:bg-muted focus-visible:-outline-offset-2 aria-pressed:bg-primary-soft",
   "recordingLabel": "flex flex-wrap gap-x-2",
   "textMutedForeground": "text-muted-foreground",
-  "textDangerEmphasis": "text-danger-emphasis"
+  "textDangerEmphasis": "text-error-ink"
 }

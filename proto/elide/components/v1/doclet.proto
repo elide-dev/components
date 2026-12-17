@@ -35,6 +35,39 @@ message ApiMemberProps {
   EvidenceLink source = 6;
   MemberNoteList notes = 7;
   optional bool default_open = 8;
+  MemberDeprecation deprecation = 9;
+  // Shown as supplied, e.g. "Since 1.2".
+  optional string since = 10;
+  MemberSeeAlso see_also = 11;
+  // Draws the member as a bordered card with the declaration as its header.
+  optional bool bordered = 12;
+  // The API's language family, shown as a quiet hint: "jvm", "java", "kotlin",
+  // "javascript", "typescript" or "python".
+  optional string language = 13;
+  // The reference this API follows, e.g. the Node.js or Python standard library page.
+  EvidenceLink upstream = 14;
+  // Type name to documentation address. Well-known types of the language are linked without it.
+  MemberTypeLinks type_links = 15;
+}
+
+message MemberTypeLinks {
+  map<string, string> items = 1;
+}
+message MemberDeprecation {
+  // Localized heading, e.g. "Deprecated for removal".
+  string title = 1;
+  string text = 2;
+  optional string since = 3;
+}
+message MemberSeeAlso {
+  string label = 1;
+  repeated MemberReference links = 2;
+}
+message MemberReference {
+  string href = 1;
+  string label = 2;
+  // With one, references are listed as rows: what each is, then why to look.
+  optional string description = 3;
 }
 message MemberNote {
   string title = 1;
@@ -44,12 +77,20 @@ message MemberNote {
 message MemberNoteList {
   repeated MemberNote items = 1;
 }
+message SignatureTokenList {
+  repeated SignatureToken items = 1;
+}
 message MemberFact {
   string label = 1;
   string value = 2;
   optional string nullness = 3;
   optional string source = 4;
   optional string name = 5;
+  // Shown where it names the fact, such as an exception or a type parameter's bound.
+  optional string type = 6;
+  optional string default_value = 7;
+  // Short localized marks such as "unchecked".
+  repeated string marks = 8;
 }
 message JvmModuleDescriptorProps {
   string name = 1;
@@ -123,6 +164,8 @@ message DocsCatalogSwitcherProps {
   string label = 1;
   repeated EvidenceLink versions = 2;
   repeated EvidenceLink modules = 3;
+  optional string current_version = 4;
+  optional string current_module = 5;
 }
 message CatalogEntry {
   string module = 1;

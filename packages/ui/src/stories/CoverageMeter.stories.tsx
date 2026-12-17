@@ -1,10 +1,12 @@
 import { coverageReport } from "@elide-dev/code-core/coverage";
 import { ChartNoAxesColumn } from "lucide-react";
+import type { CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { CodeBlock } from "../components/code-block";
-import { CoverageMeter } from "../components/coverage-meter";
-import { StatStrip } from "../components/stat-strip";
+import { CoverageMeter, CoverageMeterHeader } from "../components/coverage-meter";
+import { Disclosure } from "../lib/disclosure";
+import { CoverageSummary } from "../components/coverage-summary";
 import { Report } from "./software-engineering/Report";
 import { compilerFiles } from "./fixtures/coverage";
 
@@ -20,30 +22,34 @@ type Story = StoryObj<typeof meta>;
 
 export const SingleFile: Story = {};
 
+const thresholds = { low: 0.5, high: 0.9 };
+
 export const ByFile: Story = {
   render: () => {
     const { summary } = coverageReport(compilerFiles);
     if (summary.kind !== "value") throw new Error("Expected measured compiler coverage");
     return (
-      <Report icon={ChartNoAxesColumn} title="Line coverage" subtitle="Compiler · Unit tests">
-        <StatStrip stats={[
-          { label: "Coverage", value: `${100 * summary.fraction}%` },
-          { label: "Covered lines", value: summary.covered },
-          { label: "Missed lines", value: summary.missed },
+      <Report icon={ChartNoAxesColumn} title="Coverage" subtitle="Compiler · Unit tests">
+        <CoverageSummary label="Coverage" thresholds={thresholds} metrics={[
+          { label: "Lines", covered: summary.covered, total: summary.total },
+          { label: "Branches", covered: 61, total: 84 },
+          { label: "Functions", covered: 17, total: 38 },
         ]} />
-        {files.map(file => <CoverageMeter key={file.label} {...file} />)}
-        <details className="min-w-0 text-sm">
-          <summary className="cursor-pointer font-medium">Inspect uncovered line in resolve.ts</summary>
+        <div className="grid gap-0.5" style={{ "--eld-coverage-scale": Math.max(...files.map(file => file.total ?? 0)) } as CSSProperties}>
+          <CoverageMeterHeader />
+          {files.map(file => <CoverageMeter key={file.label} {...file} thresholds={thresholds} />)}
+        </div>
+        <Disclosure summary="Inspect uncovered code">
           <CodeBlock filename="resolve.ts" lang="ts" startLine={40} lineLinks="coverage"
-            code={'if (exists(local)) return local;\nreturn resolvePackage(name);'}
+            code={'if (exists(local)) return local\nreturn resolvePackage(name)'}
             insights={{ coverage: { 40: { hits: 8 }, 41: { hits: 0 } } }} />
-        </details>
+        </Disclosure>
       </Report>
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("92%")).toBeVisible();
+    await expect(canvas.getByText("92")).toBeVisible();
     await expect(canvas.getByText("184")).toBeVisible();
     await expect(canvas.getByRole("meter", { name: "resolve.ts" }))
       .toHaveAttribute("aria-valuetext", "63 of 75 lines covered (84%)");

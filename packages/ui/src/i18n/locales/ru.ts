@@ -109,10 +109,16 @@ const messages: Messages = {
     "supported": "Поддерживается",
     "partial": "Частично",
     "missing": "Отсутствует",
-    "planned": "Запланировано"
+    "planned": "Запланировано",
+    "intrinsic": "Встроено",
+    "native": "Нативно",
+    "compat": "Совместимо",
+    "unsupported": "Не поддерживается",
+    "never": "Не будет поддерживаться"
   },
   "common": {
-    "close": "Закрыть"
+    "close": "Закрыть",
+    "noData": "Нет данных"
   },
   "breadcrumbs": {
     "navLabel": "Навигационная цепочка"
@@ -132,7 +138,9 @@ const messages: Messages = {
   },
   "apiMethod": {
     "linkTo": "Ссылка на {name}",
-    "thisMethod": "этот метод"
+    "thisMethod": "этот метод",
+    "parameters": "Параметры",
+    "returns": "Возвращает"
   },
   "callout": {
     "note": "Примечание",
@@ -161,10 +169,90 @@ const messages: Messages = {
   "coverageMeter": {
     "value": "Покрыто строк: {covered} из {total} ({percent})",
     "missing": "Нет данных о покрытии",
-    "empty": "Нет исполняемых строк"
+    "empty": "Нет исполняемых строк",
+    "missed": "пропущено",
+    "covered": "покрыто",
+    "of": "из"
+  },
+  "coverageTreemap": {
+    "missed": "не покрыто: {count}",
+    "rank": "№ {rank} из {count}",
+    "share": "{percent} непокрытых строк",
+    "ifCovered": "{percent} при покрытии",
+    "files": "Файлов: {count}",
+    "least": "Наименьшее покрытие",
+    "select": "выбрать",
+    "open": "открыть",
+    "ranked": "Файлы по числу непокрытых строк",
+    "gate": "Порог {percent}"
+  },
+  "stackTrace": {
+    "copy": "Копировать трассировку",
+    "cause": "Вызвано",
+    "context": "При обработке",
+    "suppressed": "Подавлено",
+    "rootCause": "первопричина",
+    "folded": "Кадры библиотек и среды: {count}",
+    "fewer": "Меньше кадров",
+    "shared": "Кадры, общие с предыдущим: {count}",
+    "host": "Кадр хоста Elide",
+    "member": "Ошибка группы {n}",
+    "generated": "Скомпилировано: {location}"
+  },
+  "testReport": {
+    "waiting": "Ожидание тестов",
+    "progress": "{done} из {total}",
+    "failed": "не пройдено: {count}",
+    "errored": "с ошибкой: {count}",
+    "skipped": "пропущено: {count}",
+    "passed": "пройдено: {count}",
+    "ofTotal": "из {total}",
+    "allPassed": "Пройдены все: {count}",
+    "stopped": "остановлено после {done} из {total}",
+    "rateTitle": "Пройдено {passed} из {ran} выполненных, без пропущенных",
+    "remaining": "осталось около {time}",
+    "failures": "Сбои",
+    "files": "Файлы",
+    "tests": "Тестов: {count}",
+    "running": "выполняется",
+    "replay": "Повтор",
+    "replayTitle": "Повторить прогон в его собственном темпе",
+    "play": "Воспроизвести",
+    "pause": "Пауза",
+    "previous": "Предыдущий сбой",
+    "next": "Следующий сбой",
+    "position": "Позиция",
+    "speed": "Скорость",
+    "close": "Закрыть повтор",
+    "elapsed": "Прошло",
+    "progressLabel": "Выполнено тестов",
+    "firstFailure": "Первый сбой: {name}",
+    "expected": "Ожидалось",
+    "actual": "Получено",
+    "outcomePassed": "пройден",
+    "outcomeFailed": "проверка не пройдена",
+    "outcomeErrored": "ошибка",
+    "outcomeSkipped": "пропущен",
+    "outcomeUnreported": "нет данных",
+    "outcomePending": "ещё не выполнен",
+    "outcomeRunning": "выполняется"
   },
   "sourceInspector": {
     "unavailable": "Исходный код недоступен"
+  },
+  "barChart": {
+    "over": "выше",
+    "under": "ниже"
+  },
+  "apiSymbol": {
+    "declaredIn": "Объявлено в",
+    "annotations": "Аннотации",
+    "contracts": "Контракты",
+    "seeAlso": "См. также"
+  },
+  "catalogSwitcher": {
+    "versions": "Версия",
+    "modules": "Модуль"
   }
 };
 export default messages;

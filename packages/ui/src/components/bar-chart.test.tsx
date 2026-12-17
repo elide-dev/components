@@ -69,3 +69,21 @@ it("shows every ranked value and lets a host select by stable ID while comparing
   expect(screen.getByRole("status")).toHaveTextContent("No readings");
   expect(screen.queryByRole("button")).toBeNull();
 });
+
+it("marks a single-series bar on the wrong side of the reference only when told which side is good", () => {
+  const single = { ...props.data, series: [{ id: "size", label: "Size", values: [8, 16] }] };
+  const marks = (better?: BarChartProps["better"]) => {
+    const { container, unmount } = render(<BarChart {...props} data={single} orientation="horizontal" reference={12} better={better} />);
+    const found = Array.from(container.querySelectorAll("[aria-hidden]"), node => node.getAttribute("data-missed")).filter(Boolean);
+    const text = container.querySelectorAll("li")[1]!.textContent;
+    unmount();
+    return [found, text];
+  };
+  // A budget: more is worse. A target: less is worse. No direction: nothing is judged.
+  expect(marks("lower")).toEqual([["over"], expect.stringContaining("↑over 16")]);
+  expect(marks("higher")[0]).toEqual(["under"]);
+  expect(marks()[0]).toEqual([]);
+  // With several series there is no single value to judge.
+  const { container } = render(<BarChart {...props} orientation="horizontal" reference={12} better="lower" />);
+  expect(container.querySelector("[data-missed]")).toBeNull();
+});

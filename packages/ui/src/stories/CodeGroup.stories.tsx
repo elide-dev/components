@@ -16,7 +16,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const install = (key: string) => (
-  <CodeGroup syncKey={key}>
+  <CodeGroup syncKey={key} labels={["elide", "bun", "npm", "pnpm"]}>
+    {/* Elide has no add command: npm packages are declared in elide.pkl, then installed. */}
+    <CodeBlock lang="pkl" lineNumbers={false} statusBar={false} code={'// elide.pkl, then run: elide install --ecosystems=npm\ndependencies {\n  "npm:@elide-dev/components"\n}'} />
     <Terminal title="bun" code="bun add @elide-dev/components" />
     <Terminal title="npm" code="npm install @elide-dev/components" />
     <Terminal title="pnpm" code="pnpm add @elide-dev/components" />
@@ -37,7 +39,7 @@ export const SyncedPackageManagers: Story = {
     await userEvent.click(canvas.getAllByRole("tab", { name: "pnpm" })[0]!);
     for (const tab of canvas.getAllByRole("tab", { name: "pnpm" })) await expect(tab).toHaveAttribute("aria-selected", "true");
     // Leave the default selected so the snapshot is stable.
-    await userEvent.click(canvas.getAllByRole("tab", { name: "bun" })[0]!);
+    await userEvent.click(canvas.getAllByRole("tab", { name: "elide" })[0]!);
     // Snapshot the resting state, not a focused control.
     releaseFocus();
   },
@@ -49,7 +51,7 @@ export const Languages: Story = {
   render: () => (
     <div style={{ maxWidth: 640 }}>
       <CodeGroup>
-        <CodeBlock filename="hello.ts" lang="ts" statusBar={false} code={'console.log("Hello from Elide!");'} />
+        <CodeBlock filename="hello.ts" lang="ts" statusBar={false} code={'console.log("Hello from Elide!")'} />
         <CodeBlock filename="hello.py" lang="py" statusBar={false} code={'print("Hello from Elide!")'} />
         <CodeBlock filename="Hello.kt" lang="kt" statusBar={false} code={'fun main() = println("Hello from Elide!")'} />
       </CodeGroup>

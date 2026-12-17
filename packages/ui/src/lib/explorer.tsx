@@ -1,6 +1,7 @@
 import { explorerClasses as css } from "./styles/explorer";
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, Search } from "lucide-react";
+import { QualifiedName } from "./qualified-name";
 
 export interface ExplorerLabels {
   search: string;
@@ -16,7 +17,13 @@ export interface ExplorerItem {
   groups: readonly string[];
   label: string;
   kind?: string;
+  /** A symbol for the kind, shown before the label in place of the kind's name (which stays for search and assistive tech). */
+  glyph?: ReactNode;
+  /** A short state to look at, such as "Unresolved", shown in caution ink. */
+  note?: string | undefined;
   stat?: string | undefined;
+  /** The stat is zero or empty: shown quieter. */
+  statQuiet?: boolean | undefined;
   disabled?: boolean | undefined;
   action?: boolean;
 }
@@ -81,16 +88,34 @@ function ranked(items: readonly ExplorerItem[], query: string): Node[] {
 const revealClass = css.linkStyle + " " + css.actionMsAutoCursorPointer;
 const itemLabel = css.labelMinW0Flex1 + " " + css.fontMono;
 const groupLabel = css.labelMinW0Flex1 + " " + css.fontSemibold;
+const symbolGroupLabel = css.labelMinW0Flex1 + " " + css.fontMono;
+
+/** An item's glyph, label, its groups while searching, and its note, kind and stat columns. */
+function ItemRow({ node, item, searching }: { node: Node; item: ExplorerItem; searching: boolean }) {
+  return (
+    <>
+      {item.glyph ? <span className={css.glyph}>{item.glyph}</span> : null}
+      <span className={itemLabel}>
+        <bdi>{node.label}</bdi>
+        {searching && <bdi className={css.bdiBlockTextMutedForeground}>{item.groups.join(" / ")}</bdi>}
+      </span>
+      {item.note ? <span className={css.note}>{item.note}</span> : null}
+      {item.kind && !item.glyph && !item.note && <span className={css.labelW20TextMutedForeground}>{item.kind}</span>}
+      {(item.kind || item.stat) && <span className={item.statQuiet ? css.labelW10TextEnd + " " + css.statZero : css.labelW10TextEnd}>{item.stat}</span>}
+    </>
+  );
+}
 
 // The tree owns the handlers. A cursor or selection move only changes the
 // two affected rows, even when the host supplies a fresh onSelect callback.
-const TreeRow = memo(function TreeRow({ node, index, open, selected, current, searching }: {
+const TreeRow = memo(function TreeRow({ node, index, open, selected, current, searching, symbols }: {
   node: Node;
   index: number;
   open: boolean;
   selected: boolean;
   current: boolean;
   searching: boolean;
+  symbols: boolean;
 }) {
   const { depth, item } = node;
   return (
@@ -100,12 +125,11 @@ const TreeRow = memo(function TreeRow({ node, index, open, selected, current, se
       className={css.actionFlexMinH9}
       style={{ paddingInlineStart: 8 + Math.min(48, depth * 14) }}>
       {!item && <ChevronRight size={14} aria-hidden className={css.shrink0 + " " + (open ? css.rotate90 : css.chevronRight)} />}
-      <span className={item ? itemLabel : groupLabel}>
-        <bdi>{node.label}</bdi>
-        {searching && item && <bdi className={css.bdiBlockTextMutedForeground}>{item.groups.join(" / ")}</bdi>}
-      </span>
-      {item?.kind && <span className={css.labelW20TextMutedForeground}>{item.kind}</span>}
-      {(item?.kind || item?.stat) && <span className={css.labelW10TextEnd}>{item.stat}</span>}
+      {item ? <ItemRow node={node} item={item} searching={searching} /> : (
+        <span className={symbols ? symbolGroupLabel : groupLabel}>
+          {symbols ? <QualifiedName name={node.label} /> : <bdi>{node.label}</bdi>}
+        </span>
+      )}
     </button>
   );
 });
@@ -115,8 +139,10 @@ function rowIndex(target: EventTarget) {
 }
 
 /** Tree expansion, search and keyboard focus are local. The parent owns the exact selected ID. */
-export function Explorer({ items, labels, selectedId, onSelect }: {
+export function Explorer({ items, labels, selectedId, onSelect, symbols = false }: {
   items: readonly ExplorerItem[];
+  /** Groups are code symbols (modules, packages, types): set them as code, highlighted like a signature. */
+  symbols?: boolean;
   labels: ExplorerLabels;
   selectedId?: string | null | undefined;
   onSelect: (id: string) => void;
@@ -168,14 +194,16 @@ export function Explorer({ items, labels, selectedId, onSelect }: {
               }
             }} />
         </label>
-        <button type="button" className={css.control} aria-pressed={!searching} onClick={() => setSearching(false)}>{labels.tree}</button>
-        <button type="button" className={css.control} aria-pressed={searching} onClick={() => setSearching(true)}>{labels.results}</button>
+        <span className={css.segment}>
+          <button type="button" className={css.control} aria-pressed={!searching} onClick={() => setSearching(false)}>{labels.tree}</button>
+          <button type="button" className={css.control} aria-pressed={searching} onClick={() => setSearching(true)}>{labels.results}</button>
+        </span>
       </div>
       {selected ? (
         <div className={css.layoutFlexFlexWrap2}>
           {selected.groups.map((part, i) => (
             <span key={groupKey(selected.groups.slice(0, i + 1))}>
-              <button type="button" className={css.action} onClick={() => reveal(selected, i + 1)}>{part}</button> /
+              <button type="button" className={symbols ? css.action + " " + css.fontMono : css.action} onClick={() => reveal(selected, i + 1)}>{symbols ? <QualifiedName name={part} /> : part}</button> /
             </span>
           ))}
           <bdi className={css.bdi}>{selected.label}</bdi>
@@ -224,7 +252,7 @@ export function Explorer({ items, labels, selectedId, onSelect }: {
           }}>
           {nodes.map((node, index) => (
             <TreeRow key={node.key} node={node} index={index} open={expanded.has(node.key)}
-              selected={node.key === selectedId} current={current === node} searching={searching} />
+              selected={node.key === selectedId} current={current === node} searching={searching} symbols={symbols} />
           ))}
         </div>
       )}

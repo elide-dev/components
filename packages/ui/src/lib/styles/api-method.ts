@@ -3,15 +3,8 @@ export const apiMethodClasses = {
   "paramRowLayout": "e_gqeNg_",
   "code": "e_BXnTdF",
   "paramRowLabel": "e_cjTMR4",
+  "paramType": "e_JAAIj2",
   "paramDescription": "e_tA4RYi",
-  "emphasizeSignatureLabel": "e_jClOhi",
-  "layout": "e_R7z7Bu",
-  "layoutMb3Flex": "e_4cfv4J",
-  "codeFontMonoText17px": "e_HZhslt",
-  "link": "e_cj9exK",
-  "hash": "e_q3i-Yx",
-  "description": "e_uNdc9b",
-  "layoutMb4Flex": "e_1otNI5",
   "layoutMaxW640px": "e_E6zjyi"
 } as const;
 

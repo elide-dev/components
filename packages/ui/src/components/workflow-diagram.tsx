@@ -2,6 +2,7 @@ import { workflowDiagramClasses as css } from "../lib/styles/workflow-diagram";
 import { useId, useState } from "react";
 import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { statusText, type RunLabels, type RunStep } from "../lib/run";
+import { Disclosure } from "../lib/disclosure";
 import { cn } from "../lib/utils";
 
 export interface WorkflowNode {
@@ -149,13 +150,12 @@ export function WorkflowDiagram({ nodes, edges, events, labels, className }: Wor
         <strong>{labels.events} · {events.length}</strong>
         {edges.map(edge => {
           const entries = records.get(edge.id) ?? [];
-          return <details key={edge.id}>
-            <summary className={css.summary}>
-              <bdi>{names.get(edge.from) ?? edge.from} → {names.get(edge.to) ?? edge.to}</bdi> · {labels[edge.relation]} ({entries.length})
-              {edge.relation === "flow" && edge.rate && <strong> · {edge.rate}</strong>}
-            </summary>
+          return <Disclosure key={edge.id} summary={<span>
+            <bdi>{names.get(edge.from) ?? edge.from} → {names.get(edge.to) ?? edge.to}</bdi> · {labels[edge.relation]} ({entries.length})
+            {edge.relation === "flow" && edge.rate && <strong> · {edge.rate}</strong>}
+          </span>}>
             {entries.map(entry => <p key={entry.id} className={css.description}>{entry.text}</p>)}
-          </details>;
+          </Disclosure>;
         })}
         {unlinked.map(event => <p key={event.id}>{labels.status.missing} · {event.edgeId} · {event.text}</p>)}
       </div>

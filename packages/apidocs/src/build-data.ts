@@ -34,10 +34,13 @@ export function classFiles(site: Site, type: Type): { artifact: Artifact; file: 
     });
 }
 
+/** The Java release a class file targets: "21" for major version 65, "1.4" for 48. */
+export function javaRelease(file: ClassFile): string {
+  return file.major === 45 ? "1.0–1.1" : file.major < 49 ? `1.${file.major - 44}` : String(file.major - 44);
+}
+
 export function bytecodeLabel(file: ClassFile): string {
-  const java = file.major === 45 ? "1.0–1.1"
-    : file.major < 49 ? `1.${file.major - 44}` : String(file.major - 44);
-  return `Java ${java} · bytecode ${file.major}.${file.minor}${file.minor === 65535 ? " (preview)" : ""}`;
+  return `Java ${javaRelease(file)} · bytecode ${file.major}.${file.minor}${file.minor === 65535 ? " (preview)" : ""}`;
 }
 
 export function attachmentLabel(kind: string): string {

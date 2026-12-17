@@ -109,8 +109,8 @@ export const ansi = {
 export const code = {
   darkBackground: "#0d0d10",
   darkElev: "#141418",
-  lightBackground: "#f7f6f2",
-  lightElev: "#f1f0ea",
+  lightBackground: "#f6f8f7",
+  lightElev: "#edf0ef",
 } as const;
 
 /** Syntax colors for light editor surfaces (AA on both light code backgrounds). */
@@ -136,19 +136,101 @@ export const radius = {
   "2xl": 10,
   "3xl": 12,
   full: 9999,
+  dense: 3,
 } as const;
 
 export const font = {
   sans: '"Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   display: '"Instrument Sans Variable", "Instrument Sans", "Inter Variable", "Inter", sans-serif',
   mono: '"JetBrains Mono Variable", "JetBrains Mono", "Noto Sans Arabic Variable", "Elide Mono Arabic Local", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
-  /** Values and measurements in dashboards. */
-  dashboard: '"Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Inter Variable", "Inter", sans-serif',
-  /** Identifiers beside those values: file, test and frame names. */
-  dashboardMono: '"Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+  /** Planned symbol font; leads the stacks below so arrows and marks match everywhere. */
+  symbol: '"Elide Symbols"',
+  /** The one or two large figures at the top of an evidence view. */
+  headline: '"Elide Symbols", "Geist Variable", "Geist", "Inter Variable", "Inter", system-ui, sans-serif',
+  /** Numbers in rows and columns, deltas and axis ticks. */
+  value: '"Elide Symbols", "Google Sans Flex Variable", "Google Sans Flex", "Inter Variable", "Inter", system-ui, sans-serif',
+  /** Operating-system text for hosts that do not use the Elide fonts. */
+  system: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  systemMono: 'ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, "Liberation Mono", monospace',
 } as const;
 
 /** CSS timings for immediate press feedback and a gentler release. */
+/**
+ * Control-room palette for consumers that cannot read CSS variables (static
+ * renderers, canvas, image generation). Mirrors the --env-*, --data-* and
+ * --signal-* tokens in tokens.css; `-soft` tints are derived there.
+ */
+export const controlRoom = {
+  light: {
+    background: "oklch(94.5% 0.008 170)",
+    panel: "oklch(97.2% 0.006 170)",
+    sunk: "oklch(91.5% 0.01 172)",
+    line: "oklch(86% 0.012 175)",
+    highlight: "oklch(89% 0.035 170)",
+    foreground: "oklch(27% 0.015 220)",
+    foregroundSecondary: "oklch(37% 0.015 215)",
+    foregroundTertiary: "oklch(45% 0.014 210)",
+    dataRest: "oklch(64% 0.032 228)",
+    dataRestQuiet: "oklch(83% 0.016 205)",
+    caution: "oklch(74% 0.15 75)",
+    cautionInk: "oklch(44% 0.095 65)",
+    cautionForeground: "oklch(25% 0.04 70)",
+    error: "oklch(57% 0.19 27)",
+    errorInk: "oklch(46% 0.17 27)",
+    errorForeground: "#ffffff",
+    improved: "oklch(62% 0.18 148)",
+    improvedInk: "oklch(46% 0.15 148)",
+    improvedForeground: "oklch(20% 0.06 148)",
+    action: "oklch(50% 0.2 292)",
+    actionForeground: "#ffffff",
+  },
+  dark: {
+    background: "oklch(22% 0.012 200)",
+    panel: "oklch(25.5% 0.013 200)",
+    sunk: "oklch(29.5% 0.014 200)",
+    line: "oklch(33.5% 0.014 200)",
+    highlight: "oklch(33% 0.03 178)",
+    foreground: "oklch(90% 0.01 180)",
+    foregroundSecondary: "oklch(81% 0.012 190)",
+    foregroundTertiary: "oklch(71% 0.012 195)",
+    dataRest: "oklch(60% 0.03 225)",
+    dataRestQuiet: "oklch(38% 0.018 212)",
+    caution: "oklch(77% 0.14 78)",
+    cautionInk: "oklch(84% 0.11 82)",
+    cautionForeground: "oklch(25% 0.04 70)",
+    error: "oklch(66% 0.18 27)",
+    errorInk: "oklch(78% 0.12 25)",
+    errorForeground: "oklch(18% 0.03 27)",
+    improved: "oklch(84% 0.2 152)",
+    improvedInk: "oklch(86% 0.2 155)",
+    improvedForeground: "oklch(20% 0.06 148)",
+    action: "oklch(74% 0.14 292)",
+    actionForeground: "oklch(20% 0.03 292)",
+  },
+} as const;
+
+/**
+ * Kinds of color vision with their own signal and coverage variables. Set one
+ * as data-eld-color-vision on the document or a region; omit it for typical vision.
+ */
+export const colorVision = ["protanopia", "deuteranopia", "tritanopia", "achromatopsia"] as const;
+export type ColorVision = (typeof colorVision)[number];
+
+/** Evidence type scale in CSS pixels; nothing is set below 12. */
+export const text = {
+  headline: 26,
+  headlineCard: 23,
+  title: 13.5,
+  data: 13,
+  detail: 12,
+} as const;
+
+/** Zero styles of the value font, as `font-feature-settings`. */
+export const zero = {
+  plain: '"zero" 0',
+  slashed: '"zero" 1',
+} as const;
+
 export const motion = {
   press: "80ms",
   hover: "180ms",
@@ -175,6 +257,7 @@ export const cssVar = {
   chartTertiary: "--chart-tertiary",
   chartQuaternary: "--chart-quaternary",
   chartNeutral: "--chart-neutral",
+  chartReference: "--chart-reference",
   chartPositive: "--chart-positive",
   chartNegative: "--chart-negative",
   infoEmphasis: "--info-emphasis",
@@ -185,6 +268,30 @@ export const cssVar = {
   warningSoft: "--warning-soft",
   dangerEmphasis: "--danger-emphasis",
   dangerSoft: "--danger-soft",
+  envBackground: "--env-background",
+  envPanel: "--env-panel",
+  envSunk: "--env-sunk",
+  envLine: "--env-line",
+  envHighlight: "--env-highlight",
+  envForeground: "--env-foreground",
+  envForegroundSecondary: "--env-foreground-secondary",
+  envForegroundTertiary: "--env-foreground-tertiary",
+  dataRest: "--data-rest",
+  dataRestQuiet: "--data-rest-quiet",
+  signalCaution: "--signal-caution",
+  signalCautionInk: "--signal-caution-ink",
+  signalCautionSoft: "--signal-caution-soft",
+  signalError: "--signal-error",
+  signalErrorInk: "--signal-error-ink",
+  signalErrorSoft: "--signal-error-soft",
+  signalImproved: "--signal-improved",
+  signalImprovedInk: "--signal-improved-ink",
+  signalImprovedSoft: "--signal-improved-soft",
+  coverageLow: "--coverage-low",
+  coveragePartial: "--coverage-partial",
+  coverageMet: "--coverage-met",
+  signalAction: "--signal-action",
+  signalActionSoft: "--signal-action-soft",
   border: "--border",
   ring: "--ring",
   scrim: "--scrim",
@@ -202,5 +309,5 @@ export const cssVar = {
   codeCurrentLine: "--code-current-line",
 } as const;
 
-export const tokens = { purple, magenta, neutral, brand, status, syntax, syntaxLight, code, ansi, radius, font, motion, cssVar } as const;
+export const tokens = { purple, magenta, neutral, brand, status, syntax, syntaxLight, code, ansi, controlRoom, colorVision, radius, font, text, zero, motion, cssVar } as const;
 export default tokens;

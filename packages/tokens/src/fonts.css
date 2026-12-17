@@ -5,8 +5,10 @@
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
 @import "@fontsource-variable/noto-sans-arabic";
-/* Dashboard faces for dense values and identifiers. Browsers fetch a file only
- * when a rendered element uses the family, so pages without dashboards pay
- * nothing beyond these declarations. */
-@import "@fontsource-variable/atkinson-hyperlegible-next";
-@import "@fontsource-variable/atkinson-hyperlegible-mono";
+/* Evidence views: Geist for headline numbers, Google Sans Flex for table
+ * values. Browsers fetch a file only when a rendered element uses the family,
+ * so pages without these views pay nothing beyond the declarations. Only the
+ * weight axis is loaded (about 51 kB for Latin). The families are named here
+ * and in tokens.css and tokens.ts, and nowhere else. */
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/google-sans-flex/wght.css";

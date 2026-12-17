@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lineText, type CodeLine } from "./code-model";
-import { ansiColor, createTerminal, renderAnsi, stripAnsi } from "./vt";
+import { ansiColor, createTerminal, renderAnsi, richColor, stripAnsi } from "./vt";
 
 const ESC = "\x1b";
 const text = (lines: CodeLine[]) => lines.map(lineText);
@@ -159,10 +159,10 @@ describe("lite VT — SGR", () => {
 
   it("supports 256-color and truecolor in both separator styles", () => {
     expect(tokens(`${ESC}[38;5;208ma${ESC}[38;2;10;20;30mb${ESC}[38:2::1:2:3mc${ESC}[48:5:232md`)).toEqual([
-      { text: "a", style: { color: "#ff8700" } },
-      { text: "b", style: { color: "#0a141e" } },
-      { text: "c", style: { color: "#010203" } },
-      { text: "d", style: { color: "#010203", background: "#080808" } },
+      { text: "a", style: { color: richColor("#ff8700") } },
+      { text: "b", style: { color: richColor("#0a141e") } },
+      { text: "c", style: { color: richColor("#010203") } },
+      { text: "d", style: { color: richColor("#010203"), background: richColor("#080808") } },
     ]);
   });
 
@@ -191,6 +191,9 @@ describe("lite VT — SGR", () => {
     expect(ansiColor(231)).toBe("#ffffff");
     expect(ansiColor(255)).toBe("#eeeeee");
     expect(ansiColor("#123456")).toBe("#123456");
+    // Rendering reads 256-color and truecolor values as Display P3 and keeps the theme's 16 colors.
+    expect(richColor(1)).toBe("var(--eld-ansi-red)");
+    expect(richColor("#ff8000")).toBe("color(var(--eld-ansi-space, display-p3) 1 0.502 0)");
   });
 });
 

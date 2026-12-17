@@ -3,6 +3,8 @@ syntax = "proto3";
 package elide.components.v1;
 
 import "elide/components/v1/common.proto";
+import "elide/components/v1/doclet.proto";
+import "elide/components/v1/reports.proto";
 
 // App navigation and section tabs share ordered links keyed by href.
 // The host selects the current route and keeps refs and DOM attributes local.
@@ -269,6 +271,16 @@ enum ApiStatus {
   API_STATUS_PARTIAL = 3;
   API_STATUS_MISSING = 4;
   API_STATUS_PLANNED = 5;
+  // Built into the runtime itself.
+  API_STATUS_INTRINSIC = 6;
+  // Implemented in native code.
+  API_STATUS_NATIVE = 7;
+  // Provided by a compatibility layer.
+  API_STATUS_COMPAT = 8;
+  // Not available, with no statement about the future.
+  API_STATUS_UNSUPPORTED = 9;
+  // Cannot or will not be provided.
+  API_STATUS_NEVER = 10;
 }
 
 message ParamRowProps {
@@ -296,6 +308,30 @@ message ApiMethodProps {
   optional string class_name = 7;
   Slot type_parameters = 8;
   Slot exceptions = 9;
+  // The API's language family: "javascript", "typescript", "python", "jvm", "java" or "kotlin".
+  optional string language = 10;
+  // Where the method lives, e.g. "fs/promises". Shown before the name when open, left out of the collapsed row.
+  optional string module = 11;
+  MethodReturn returns = 12;
+  MemberNoteList notes = 13;
+  MemberDeprecation deprecation = 14;
+  // Shown as supplied, e.g. "Added in v10.0.0".
+  optional string since = 15;
+  MemberSeeAlso see_also = 16;
+  EvidenceLink source = 17;
+  // The reference this API follows, e.g. the Node.js or Python standard library page.
+  EvidenceLink upstream = 18;
+  // Type name to documentation address. Well-known types of the language are linked without it.
+  MemberTypeLinks type_links = 19;
+  optional bool default_open = 20;
+  optional bool bordered = 21;
+  // The declaration as tokens, when the producer has them. Otherwise a plain signature is read.
+  SignatureTokenList tokens = 22;
+}
+
+message MethodReturn {
+  optional string type = 1;
+  Slot description = 2;
 }
 
 message FeatureCardProps {

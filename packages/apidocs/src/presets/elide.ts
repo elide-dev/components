@@ -1,9 +1,12 @@
 /**
  * The Elide preset: --apidocs-* tokens mapped to @elide-dev/tokens, Elide's fonts,
- * and @elide-dev/brand artwork. Branding lives here and in theme files only; the
+ * and @elide-dev/brand artwork. Colors follow the control-room palette
+ * (docs/design-guidance.md): a muted green-grey environment, violet for what the
+ * reader can act on, amber for what needs a look, and no red, which is kept for
+ * errors and data loss. Branding lives here and in theme files only; the
  * components never name Elide.
  */
-import { code as codeHex, neutral as neutralHex, purple as purpleHex, status as statusHex, syntax as syntaxHex, syntaxLight as syntaxLightHex } from "@elide-dev/tokens";
+import { code as codeHex, controlRoom, status as statusHex, syntax as syntaxHex, syntaxLight as syntaxLightHex } from "@elide-dev/tokens";
 import { oklch } from "../color";
 import type { Theme } from "../theme";
 import { logoDark, logoLight, mark } from "./elide-artwork";
@@ -12,14 +15,18 @@ import { logoDark, logoLight, mark } from "./elide-artwork";
 // is the same 8-bit color.
 const inOklch = <T extends Record<string | number, string>>(scale: T): { [K in keyof T]: string } =>
   Object.fromEntries(Object.entries(scale).map(([k, v]) => [k, oklch(v)])) as { [K in keyof T]: string };
-const neutral = inOklch(neutralHex);
-const purple = inOklch(purpleHex);
 const status = inOklch(statusHex);
 const syntax = inOklch(syntaxHex);
 const syntaxLight = inOklch(syntaxLightHex);
 const code = inOklch(codeHex);
 
+const { light, dark } = controlRoom;
+
 const LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
+
+// Prose and headings: Elide's families first, then the reader's system font while they load or for other scripts.
+const SANS = '"Inter Variable", "Inter", var(--apidocs-font-system), var(--apidocs-font-symbol), var(--apidocs-font-emoji)';
+const DISPLAY = '"Instrument Sans Variable", "Instrument Sans", ' + SANS;
 
 const MONO =
   '"JetBrains Mono Variable", "JetBrains Mono", "Apidocs Mono Fallback", var(--apidocs-font-system-mono), var(--apidocs-font-symbol), var(--apidocs-font-emoji)';
@@ -38,12 +45,16 @@ export const elide: Theme = {
   socialImage: { asset: "social/elide.png", width: 1200, height: 630, alt: "The Elide logo on a dark background" },
   // Page cards on the same dark surface.
   socialCard: { scheme: "dark" },
-  // JetBrains Mono for code and for every type and member name; the reader's system fonts for prose and
-  // headings. The files hold Latin only, and the unicode-range says so, so a symbol or an emoji goes straight to
-  // the system font chosen for it.
+  // Elide's families, as @elide-dev/tokens names them: JetBrains Mono for code and every type and member name,
+  // Inter for prose, Instrument Sans for headings. Each is one variable file per style, so every weight comes from
+  // the same download. The files hold Latin only, and the unicode-range says so, so other scripts, symbols and
+  // emoji go straight to the system fonts chosen for them.
   fonts: [
     { family: "JetBrains Mono Variable", asset: "fonts/jetbrains-mono-latin-wght-normal.woff2", unicodeRange: LATIN },
     { family: "JetBrains Mono Variable", asset: "fonts/jetbrains-mono-latin-wght-italic.woff2", style: "italic", unicodeRange: LATIN },
+    { family: "Inter Variable", asset: "fonts/inter-latin-wght-normal.woff2", unicodeRange: LATIN },
+    { family: "Inter Variable", asset: "fonts/inter-latin-wght-italic.woff2", style: "italic", unicodeRange: LATIN },
+    { family: "Instrument Sans Variable", asset: "fonts/instrument-sans-latin-wght-normal.woff2", unicodeRange: LATIN },
   ],
   // A local monospace font scaled to JetBrains Mono's width, for the moment before the web font is ready, so
   // text takes the same space either way.
@@ -56,6 +67,8 @@ export const elide: Theme = {
   tokens: {
     light: {
       "font-mono": MONO,
+      "font-sans": SANS,
+      "font-display": DISPLAY,
       // JetBrains Mono's characters are 0.6em wide. These sizes make that a whole number of pixels (7, 8, 9, 10,
       // 12, 15 and 18), so on a 1x display every character of code starts on a pixel and columns line up.
       "size-xs": "11.6667px",
@@ -69,28 +82,30 @@ export const elide: Theme = {
       "size-specimen": "15px",
       // Code inside 15px prose: 13.3333px, the same 8px grid as code blocks.
       "code-scale": "0.8889em",
-      bg: neutral[50],
-      surface: oklch("#ffffff"),
-      subtle: neutral[100],
-      fg: neutral[950],
-      muted: neutral[600],
-      faint: neutral[550],
-      rule: `color-mix(in oklab, ${neutral[950]} 10%, transparent)`,
-      "rule-strong": `color-mix(in oklab, ${neutral[950]} 18%, transparent)`,
-      accent: purple[700],
-      "accent-soft": `color-mix(in oklab, ${purple[700]} 7%, transparent)`,
-      link: purple[800],
-      focus: purple[600],
-      "note-api": purple[700],
-      "note-api-soft": `color-mix(in oklab, ${purple[700]} 8%, transparent)`,
-      "note-spec": status.infoDeep,
-      "note-spec-soft": `color-mix(in oklab, ${status.info} 9%, transparent)`,
-      "note-impl": neutral[600],
-      "note-impl-soft": `color-mix(in oklab, ${neutral[950]} 4%, transparent)`,
-      deprecated: status.dangerDeep,
-      "deprecated-soft": `color-mix(in oklab, ${status.danger} 9%, transparent)`,
-      nullable: status.warningDeep,
-      "non-null": status.successDeep,
+      bg: light.background,
+      surface: light.panel,
+      subtle: light.sunk,
+      fg: light.foreground,
+      muted: light.foregroundSecondary,
+      faint: light.foregroundTertiary,
+      rule: light.line,
+      "rule-strong": `color-mix(in oklab, ${light.foreground} 30%, transparent)`,
+      accent: light.action,
+      "accent-soft": `color-mix(in oklab, ${light.action} 9%, transparent)`,
+      link: light.action,
+      focus: light.action,
+      // An API note is information, not something to act on: the info blue, not the action violet.
+      "note-api": status.infoDeep,
+      "note-api-soft": `color-mix(in oklab, ${status.infoDeep} 8%, transparent)`,
+      "note-spec": syntaxLight.type,
+      "note-spec-soft": `color-mix(in oklab, ${syntaxLight.type} 8%, transparent)`,
+      "note-impl": light.foregroundSecondary,
+      "note-impl-soft": `color-mix(in oklab, ${light.foreground} 4%, transparent)`,
+      // Deprecated and nullable need a look; non-null is the normal case and stays grey.
+      deprecated: light.cautionInk,
+      "deprecated-soft": `color-mix(in oklab, ${light.caution} 18%, transparent)`,
+      nullable: light.cautionInk,
+      "non-null": light.foregroundTertiary,
       "code-bg": code.lightBackground,
       "code-fg": syntaxLight.default,
       "syn-comment": syntaxLight.comment,
@@ -103,28 +118,29 @@ export const elide: Theme = {
       "syn-param": syntaxLight.param,
     },
     dark: {
-      bg: neutral[950],
-      surface: neutral[900],
-      subtle: neutral[800],
-      fg: neutral[50],
-      muted: neutral[400],
-      faint: neutral[400],
-      rule: `color-mix(in oklab, ${neutral[50]} 10%, transparent)`,
-      "rule-strong": `color-mix(in oklab, ${neutral[50]} 18%, transparent)`,
-      accent: purple[300],
-      "accent-soft": `color-mix(in oklab, ${purple[400]} 12%, transparent)`,
-      link: purple[300],
-      focus: purple[400],
-      "note-api": purple[300],
-      "note-api-soft": `color-mix(in oklab, ${purple[400]} 13%, transparent)`,
-      "note-spec": status.infoStrong,
-      "note-spec-soft": `color-mix(in oklab, ${status.infoStrong} 12%, transparent)`,
-      "note-impl": neutral[400],
-      "note-impl-soft": `color-mix(in oklab, ${neutral[50]} 5%, transparent)`,
-      deprecated: status.dangerStrong,
-      "deprecated-soft": `color-mix(in oklab, ${status.dangerStrong} 12%, transparent)`,
-      nullable: status.warningStrong,
-      "non-null": status.successStrong,
+      bg: dark.background,
+      surface: dark.panel,
+      subtle: dark.sunk,
+      fg: dark.foreground,
+      muted: dark.foregroundSecondary,
+      faint: dark.foregroundTertiary,
+      rule: dark.line,
+      "rule-strong": `color-mix(in oklab, ${dark.foreground} 30%, transparent)`,
+      accent: dark.action,
+      "accent-soft": `color-mix(in oklab, ${dark.action} 12%, transparent)`,
+      link: dark.action,
+      focus: dark.action,
+      "note-api": status.infoStrong,
+      "note-api-soft": `color-mix(in oklab, ${status.infoStrong} 10%, transparent)`,
+      "note-spec": syntax.type,
+      "note-spec-soft": `color-mix(in oklab, ${syntax.type} 10%, transparent)`,
+      "note-impl": dark.foregroundSecondary,
+      "note-impl-soft": `color-mix(in oklab, ${dark.foreground} 4%, transparent)`,
+      // Deprecated and nullable need a look; non-null is the normal case and stays grey.
+      deprecated: dark.cautionInk,
+      "deprecated-soft": `color-mix(in oklab, ${dark.caution} 18%, transparent)`,
+      nullable: dark.cautionInk,
+      "non-null": dark.foregroundTertiary,
       "code-bg": code.darkBackground,
       "code-fg": syntax.default,
       "syn-comment": syntax.comment,

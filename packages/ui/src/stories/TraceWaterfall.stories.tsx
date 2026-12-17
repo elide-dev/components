@@ -25,7 +25,9 @@ export const OpenTelemetry: Story = {
     await expect(canvas.queryByText(/Returned 12 rows/)).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Close (2)" }));
     await expect(row).toHaveAttribute("aria-pressed", "true");
-    await expect(canvas.getByText("84 ms")).toBeVisible();
+    // The value and its unit are separate elements, held together by a hair space.
+    await expect(canvas.getByText((_, element) => !!element && element.textContent?.replace(/\s+/g, " ") === "84 ms"
+      && ![...element.children].some(child => child.textContent?.replace(/\s+/g, " ") === "84 ms"))).toBeVisible();
     releaseFocus();
   },
 };

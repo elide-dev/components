@@ -30,6 +30,9 @@ it("shows the same exact overload by hover, keyboard and tap, with separate link
 
 it("renders a usable signature without a link or metadata", () => {
   render(<ApiSymbolDetails symbol={{ id: "1", module: "m", revision: "r", owner: "C", signature: "f(int)", kind: "method" }} />);
-  expect(screen.getByText("f(int)", { selector: "code" })).toBeVisible();
+  // The declaration is drawn token by token, so its text is read from the heading as a whole.
+  const code = document.querySelector("header code")!;
+  expect(code).toBeVisible();
+  expect(code).toHaveTextContent("f(int)");
   expect(screen.queryByRole("link")).toBeNull();
 });

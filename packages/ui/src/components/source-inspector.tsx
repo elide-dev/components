@@ -51,9 +51,13 @@ function validRange(mark: SourceMark, startLine: number, count: number) {
 }
 
 function markTone(severity: SourceMark["severity"], hits: number | undefined, partial: boolean | undefined) {
-  if (severity === "error" || (!severity && hits === 0)) return css.danger;
-  if (severity === "warning" || partial) return css.warning;
-  return hits !== undefined && hits > 0 ? css.success : css.bgMuted;
+  // A finding keeps its signal colour: red for an error, amber for a failed assertion or warning.
+  if (severity === "error") return css.danger;
+  if (severity === "warning") return css.warning;
+  // Coverage follows the coverage range, which each colour-vision setting redefines.
+  if (hits === 0) return css.coverageLow;
+  if (partial) return css.coveragePartial;
+  return hits !== undefined && hits > 0 ? css.coverageMet : css.bgMuted;
 }
 
 // Store one offset per block of lines, so a large source needs neither a

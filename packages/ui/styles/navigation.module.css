@@ -6,10 +6,14 @@
   }
 
   /* Preserve line wrapping while the active heading changes. */
+  /* Dense rows on one continuous rail; the current heading lights its stretch of the rail. */
   .tocLink {
-    border-inline-start: 2px solid transparent;
+    display: block;
+    border-inline-start: 2px solid color-mix(in oklab, var(--border) 80%, transparent);
+    padding-block: 0.3125rem;
     font-size: 13px;
     font-weight: 500;
+    line-height: 1.35;
     color: var(--muted-foreground);
     text-decoration: none;
   }
@@ -20,9 +24,9 @@
 
   .tocRail {
     position: relative;
-    border-start-end-radius: var(--eld-radius-md);
-    border-end-end-radius: var(--eld-radius-md);
-    padding-block: 0.625rem;
+    border-start-end-radius: var(--eld-radius-dense);
+    border-end-end-radius: var(--eld-radius-dense);
+    padding-block: 0.4375rem;
     padding-inline-end: 0.5rem;
     overflow-wrap: anywhere;
   }
@@ -37,7 +41,8 @@
       content: "";
       position: absolute;
       inset-inline-start: -5px;
-      top: 1rem;
+      /* Centered on the first line: padding plus half of a 13px line at 1.35. */
+      top: calc(0.4375rem + 0.5em * 1.35 - 0.25rem);
       width: 0.5rem;
       height: 0.5rem;
       border-radius: 100%;

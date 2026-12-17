@@ -845,7 +845,7 @@ export function languageName(language: string): string {
  * A language's mark, drawn for these pages in the same weight as the other icons: a cup for Java, the folded
  * square for Kotlin. With `label`, the name follows; without, the title carries it.
  */
-export function LanguageMark({ language, label }: { language: string; label?: boolean }) {
+export function LanguageMark({ language, label, release }: { language: string; label?: boolean; release?: ComponentChildren }) {
   const name = languageName(language);
   const { outlined } = usePage();
   const art = language === "kotlin"
@@ -863,6 +863,7 @@ export function LanguageMark({ language, label }: { language: string; label?: bo
     <span className={css.lang} data-lang={language} title={label ? undefined : name}>
       {art && (outlined ? <Icon name={language as "java" | "kotlin"} /> : <svg className={css.icon} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">{art}</svg>)}
       {label ? <span>{name}</span> : <span className={css["visually-hidden"]}>{name}</span>}
+      {release}
     </span>
   );
 }
@@ -1031,7 +1032,7 @@ export function Navigation() {
   const split = (nav === "split" || nav === "outline") && tree;
   const outline = nav === "outline" && tree;
   return (
-    <nav className={css.sidebar} id="apidocs-nav" aria-label={build.length ? "Documentation" : site.packages.length ? "Packages and types" : "Guides"} {...persistAttr(useVariant(), "apidocs-nav")}>
+    <nav className={css.sidebar} id="apidocs-nav" aria-label={build.length ? "Contents" : site.packages.length ? "Packages and types" : "Guides"} {...persistAttr(useVariant(), "apidocs-nav")}>
       {/* Shown only where the navigator is a drawer: there the top bar may have no room for the switcher. */}
       {sites.length > 0 && (
         <section className={`${css["nav-section"]} ${css["nav-suites"]}`}>

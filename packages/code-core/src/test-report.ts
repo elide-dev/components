@@ -1,3 +1,5 @@
+import type { ElideExceptionSummary } from "./stack-trace.js";
+
 export const outcomes = ["passed", "failed", "errored", "skipped", "unreported"] as const;
 export type TestOutcome = typeof outcomes[number];
 
@@ -87,4 +89,128 @@ export function updateTestViewer(viewer: TestViewer, page: ReturnType<typeof tes
     }
   }
   return { viewer };
+}
+
+// Local test reports -----------------------------------------------------
+//
+// A run as it is generated and watched locally: tests arrive in collection
+// order and keep it, so rows never move while results stream in. A test with
+// no outcome has not finished; `running` marks the ones in progress.
+
+
+export type TestRunState = "waiting" | "running" | "finished" | "stopped";
+
+export interface TestFailure {
+  /** Exception or assertion type, such as `AssertionError`. */
+  type?: string;
+  message: string;
+  expected?: string;
+  actual?: string;
+  /** The runtime's stack trace, exactly as printed. */
+  trace?: string;
+  /** Elide's structured exception, used instead of parsing `trace`. */
+  exception?: ElideExceptionSummary;
+  /** Where the failure happened, repository-relative. */
+  file?: string;
+  line?: number;
+}
+
+export interface TestCase {
+  /** Unique within the run. */
+  id: string;
+  name: string;
+  /** Repository-relative test file, using forward slashes. */
+  file: string;
+  /** Enclosing suites, outermost first, such as `["grammar", "errors"]`. */
+  suite?: readonly string[];
+  /** Absent until the test finishes. */
+  outcome?: TestOutcome;
+  running?: boolean;
+  durationMs?: number;
+  /** When the test started, from the start of the run. Needed for replay. */
+  startMs?: number;
+  failure?: TestFailure;
+}
+
+export type CaseState = TestOutcome | "running" | "pending";
+
+export function caseState(test: TestCase): CaseState {
+  return test.outcome ?? (test.running ? "running" : "pending");
+}
+
+export function runSummary(tests: readonly TestCase[]) {
+  const counts: Record<CaseState, number> = { passed: 0, failed: 0, errored: 0, skipped: 0, unreported: 0, running: 0, pending: 0 };
+  for (const test of tests) counts[caseState(test)]++;
+  const done = tests.length - counts.running - counts.pending;
+  const ran = counts.passed + counts.failed + counts.errored;
+  return { total: tests.length, done, ran, counts, passRate: ran ? counts.passed / ran : null };
+}
+
+/** Floors to one decimal, so only a complete pass reads 100%. */
+export function flooredPercent(fraction: number) {
+  return fraction >= 1 ? 1 : Math.floor(fraction * 1000) / 1000;
+}
+
+export function testFiles(tests: readonly TestCase[]) {
+  const files = new Map<string, TestCase[]>();
+  for (const test of tests) {
+    const list = files.get(test.file);
+    if (list) list.push(test);
+    else files.set(test.file, [test]);
+  }
+  return [...files].map(([file, cases]) => {
+    const summary = runSummary(cases);
+    const durationMs = cases.reduce((sum, test) => sum + (test.outcome ? test.durationMs ?? 0 : 0), 0);
+    return { file, tests: cases, ...summary, started: summary.done > 0 || summary.counts.running > 0, durationMs };
+  });
+}
+
+/** Failed and errored tests, in the order they finished. */
+export function testFailures(tests: readonly TestCase[]) {
+  return tests
+    .map((test, index) => ({ test, index }))
+    .filter(({ test }) => test.outcome === "failed" || test.outcome === "errored")
+    .sort((a, b) => end(a.test, a.index) - end(b.test, b.index))
+    .map(({ test }) => test);
+}
+
+function end(test: TestCase, index: number) {
+  return test.startMs !== undefined ? test.startMs + (test.durationMs ?? 0) : index;
+}
+
+/** A finished run can be replayed when every test that ran reports when it started. */
+export function canReplay(tests: readonly TestCase[]) {
+  return tests.length > 0 && tests.every(test => test.outcome === "skipped" || (test.startMs !== undefined && test.outcome !== undefined));
+}
+
+export function replayDuration(tests: readonly TestCase[]) {
+  return tests.reduce((longest, test, index) => Math.max(longest, end(test, index)), 0);
+}
+
+/** When each failure happened, for stepping between them. */
+export function failureCues(tests: readonly TestCase[]) {
+  return testFailures(tests).map(test => end(test, 0)).sort((a, b) => a - b);
+}
+
+/** The run as it stood `timeMs` after it started. Skipped tests resolve with their neighbours. */
+export function replayAt(tests: readonly TestCase[], timeMs: number): TestCase[] {
+  let previous = 0;
+  return tests.map(test => {
+    const start = test.startMs ?? previous;
+    const finish = start + (test.durationMs ?? 0);
+    previous = finish;
+    const { outcome: _, running: __, ...rest } = test;
+    if (timeMs >= finish && test.outcome) return { ...rest, outcome: test.outcome };
+    if (timeMs >= start && test.outcome !== "skipped") return { ...rest, running: true };
+    return rest;
+  });
+}
+
+/**
+ * Time left, from the pace so far. Null until a tenth of the tests and two
+ * seconds have passed, when an estimate is still mostly noise.
+ */
+export function remainingMs(summary: { total: number; done: number }, elapsedMs: number) {
+  if (summary.done < summary.total * 0.1 || elapsedMs < 2000 || summary.done === 0) return null;
+  return (elapsedMs / summary.done) * (summary.total - summary.done);
 }

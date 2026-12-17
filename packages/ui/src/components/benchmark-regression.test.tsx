@@ -2,6 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { BenchmarkRegression, type BenchmarkRegressionProps, type BenchmarkRun } from "./benchmark-regression";
 
+// A reading is a number with its unit in a quieter span, so match the whole element's text.
+const reading = (text: string) => screen.getByText((_, element) => !!element?.matches("strong, bdi") && element.textContent === text);
+
 const baseline: BenchmarkRun = {
   revision: "abc", count: 30, platform: "linux x64", toolchain: "JDK 25",
   value: 20, interval: [19, 21], samplesHref: "/raw/abc",
@@ -21,8 +24,8 @@ const props: BenchmarkRegressionProps = {
 it("labels the supplied range and only colors separated observations according to better direction", () => {
   const { rerender } = render(<BenchmarkRegression {...props} />);
   expect(screen.getByRole("status")).toHaveTextContent("Regressed by 20%");
-  expect(screen.getByText("23–25 ms")).toBeVisible();
-  expect(screen.getByText("24 ms")).toBeVisible();
+  expect(reading("23–25 ms")).toBeVisible();
+  expect(reading("24 ms")).toBeVisible();
   rerender(<BenchmarkRegression {...props} better="higher" unit="req/s" />);
   expect(screen.getByRole("status")).toHaveTextContent("Improved by 20%");
 });
@@ -45,7 +48,7 @@ it.each<[Partial<BenchmarkRun>, string]>([
 it("distinguishes a measured zero from unavailable data and handles two empty runs", () => {
   const { rerender } = render(<BenchmarkRegression {...props} baseline={{ ...baseline, value: 0, interval: [0, 0] }} />);
   expect(screen.getByRole("status")).toHaveTextContent("Relative change unavailable");
-  expect(screen.getByText("0 ms")).toBeVisible();
+  expect(reading("0 ms")).toBeVisible();
   const missing = { ...baseline, value: null };
   rerender(<BenchmarkRegression {...props} baseline={missing} candidate={missing} />);
   expect(screen.getByRole("status")).toHaveTextContent("Missing");
@@ -59,6 +62,6 @@ it("keeps baseline evidence and replaces the candidate, command and revision ran
   expect(screen.getByRole("link", { name: /Baseline/ })).toHaveAttribute("href", "/raw/abc");
   expect(screen.getByRole("link", { name: /Candidate/ })).toHaveAttribute("href", "/raw/ghi");
   expect(screen.getByRole("link", { name: "abc…ghi" })).toHaveAttribute("href", "/abc...ghi");
-  expect(screen.getByText("bench ghi")).toBeVisible();
+  expect(screen.getByText((_, el) => el?.tagName === "CODE" && el.textContent === "bench ghi")).toBeVisible();
   expect(screen.queryByText(/def/)).toBeNull();
 });

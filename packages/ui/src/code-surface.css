@@ -5,8 +5,9 @@
 @layer components {
   /* ---- Body ------------------------------------------------------------- */
   .eld-code-body {
+    --eld-code-pad: 0.75rem;
     margin: 0;
-    padding-block: 1rem;
+    padding-block: var(--eld-code-pad);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     font-family: var(--eld-font-mono);
@@ -147,13 +148,24 @@
   .eld-content {
     grid-row: 1;
     grid-column: content;
-    padding-inline: 1rem 1.25rem;
+    padding-inline: var(--eld-content-pad, 1rem) 1.25rem;
     white-space: pre;
   }
 
+  /* A wrapped line hangs: its continuations start under its own indentation, one step further in, so a reader
+   * never mistakes a continuation for the next line. The first line keeps its place. */
   .eld-lines[data-wrap] .eld-content {
+    --eld-hang: calc(var(--eld-indent, 0ch) + 4ch);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    padding-inline-start: calc(var(--eld-content-pad, 1rem) + var(--eld-hang));
+    text-indent: calc(-1 * var(--eld-hang));
+  }
+
+  /* An editable surface's textarea cannot hang its lines, so the rows under it do not either: caret and text stay aligned. */
+  .eld-lines[data-wrap][data-overlay] .eld-content {
+    padding-inline-start: var(--eld-content-pad, 1rem);
+    text-indent: 0;
   }
 
   /* Terminal rows have no number column; the prompt carries the inset. */
@@ -162,7 +174,7 @@
   }
 
   .eld-lines[data-variant="terminal"] .eld-content {
-    padding-inline-start: 0;
+    --eld-content-pad: 0px;
   }
 
   /* Line numbers: sticky while unwrapped code scrolls sideways. */
@@ -179,6 +191,28 @@
     color: var(--code-syntax-line-number);
     font-variant-numeric: tabular-nums;
     background: linear-gradient(var(--eld-row-bg), var(--eld-row-bg)), var(--code-background);
+  }
+
+  /* The gutter rule runs the full height of the block: a sticky sliver above the first row and below the last
+   * carries it through the body's padding, and stays put while unwrapped code scrolls sideways. */
+  .eld-lines[data-numbers]::before,
+  .eld-lines[data-numbers]::after {
+    content: "";
+    display: block;
+    position: sticky;
+    inset-inline-start: calc(var(--eld-marks-size, 0px) + var(--eld-number-size) - 1px);
+    inline-size: 1px;
+    block-size: var(--eld-code-pad, 0.75rem);
+    margin-inline-start: calc(var(--eld-marks-size, 0px) + var(--eld-number-size) - 1px);
+    background: var(--code-border);
+  }
+
+  .eld-lines[data-numbers]::before {
+    margin-block-start: calc(-1 * var(--eld-code-pad, 0.75rem));
+  }
+
+  .eld-lines[data-numbers]::after {
+    margin-block-end: calc(-1 * var(--eld-code-pad, 0.75rem));
   }
 
   /* Prompt: an empty, aria-hidden element whose pseudo-elements draw the cwd
@@ -692,9 +726,10 @@
   }
 
   .eld-file-tab {
-    padding: 0.25rem 0.625rem;
+    padding: 0.0625rem 0.5rem;
     border: 1px solid transparent;
-    border-radius: var(--eld-radius-md);
+    border-radius: var(--eld-code-control-radius, var(--eld-radius-dense));
+    background: none;
     color: var(--code-title-foreground);
     font: inherit;
     white-space: nowrap;
@@ -732,12 +767,12 @@
 
   /* Shell (zsh-syntax-highlighting semantics): the command stands out; pipes
    * and redirects recede so each pipeline segment reads on its own. */
-  .eld-lines .sh-command { color: var(--code-syntax-function); font-weight: 600; }
-  .eld-lines :is(.sh-precommand, .sh-builtin, .sh-keyword) { color: var(--code-syntax-keyword); }
-  .eld-lines .sh-subcommand { color: var(--code-syntax-function); }
-  .eld-lines .sh-flag { color: var(--code-syntax-param); }
-  .eld-lines .sh-string { color: var(--code-syntax-string); }
-  .eld-lines :is(.sh-variable, .sh-assignment) { color: var(--code-syntax-type); }
+  .eld-lines .sh-command { color: var(--code-shell-command); font-weight: 600; }
+  .eld-lines :is(.sh-precommand, .sh-builtin, .sh-keyword) { color: var(--code-shell-command); }
+  .eld-lines .sh-subcommand { color: var(--code-syntax-default); }
+  .eld-lines .sh-flag { color: var(--code-shell-flag); }
+  .eld-lines .sh-string { color: var(--code-shell-string); }
+  .eld-lines :is(.sh-variable, .sh-assignment) { color: var(--code-shell-variable); }
   .eld-lines :is(.sh-path, .sh-glob) {
     text-decoration-line: underline;
     text-decoration-style: dotted;
@@ -745,7 +780,7 @@
     text-underline-offset: 0.2em;
   }
   .eld-lines :is(.sh-redirect, .sh-operator, .sh-substitution, .sh-continuation) { color: var(--code-syntax-muted); }
-  .eld-lines .sh-comment { color: var(--code-syntax-comment); font-style: italic; }
+  .eld-lines .sh-comment { color: var(--code-syntax-muted); font-style: italic; }
 
   /* ---- Terminal cursor ------------------------------------------------- */
   .eld-terminal-cursor {
@@ -1107,6 +1142,80 @@
     display: flex;
   }
 
+  /* ---- A single command and its Copy button -------------------------------- */
+  /* The command takes the room it needs; the button sits at its end, level with the first row. */
+  /* The button stays beside the command at every width. A command too long for a narrow block wraps under
+   * itself; dropping the button below cost a row and saved the command nothing. */
+  .eld-terminal-run {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .eld-terminal-run > .eld-code-body {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /* Colors are variables here and applied by the button's own classes, which outrank this layer. */
+  .eld-copy-action {
+    --eld-copy-border: color-mix(in oklab, var(--code-syntax-default) 28%, transparent);
+    --eld-copy-bg: color-mix(in oklab, var(--code-syntax-default) 10%, transparent);
+    --eld-copy-bg-hover: color-mix(in oklab, var(--code-prompt) 18%, transparent);
+    flex: none;
+    min-block-size: 1.625rem;
+  }
+
+  .eld-terminal-copy {
+    /* Level with the first row: the row is 1.3rem tall, the button 1.625rem. */
+    margin: calc(var(--eld-code-pad, 0.75rem) - 0.1625rem) 0.75rem 0.5rem 0.25rem;
+    min-block-size: 1.625rem;
+  }
+
+  /* ---- Window shape and title bar ---------------------------------------- */
+  /* A surface with a title bar is a window, and takes its platform's corners: macOS about 10px, Windows 11
+   * 8px, GNOME 12px. Without window controls, or without a title bar, it is a plain dense panel. */
+  .eld-code-window {
+    --eld-code-radius: var(--eld-radius-dense);
+    /* Controls inside the window follow its corners, a step tighter. */
+    --eld-code-control-radius: max(2px, var(--eld-code-radius) - 4px);
+    border-radius: var(--eld-code-radius);
+  }
+
+  .eld-code-window:where([data-chrome="mac"], [data-chrome="auto"]):has(> [data-slot="code-surface-title"]) {
+    --eld-code-radius: 10px;
+  }
+
+  .eld-code-window:where([data-chrome="windows"], :root[data-os="windows"] [data-chrome="auto"]):has(> [data-slot="code-surface-title"]) {
+    --eld-code-radius: 8px;
+  }
+
+  .eld-code-window:where([data-chrome="linux"], :root[data-os="linux"] [data-chrome="auto"]):has(> [data-slot="code-surface-title"]) {
+    --eld-code-radius: 12px;
+  }
+
+  /* The bar is as tall as a window's title bar needs, and shorter still with no window controls. */
+  .eld-code-title {
+    min-block-size: 2rem;
+  }
+
+  .eld-code-window[data-chrome="none"] .eld-code-title {
+    min-block-size: 1.75rem;
+    padding-inline: 0.625rem 0.375rem;
+  }
+
+  /* Actions take the side the window controls leave free. */
+  .eld-code-actions {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  :where([data-chrome="windows"], :root[data-os="windows"] [data-chrome="auto"]) .eld-code-actions,
+  :where([data-chrome="linux"], :root[data-os="linux"] [data-chrome="auto"]) .eld-code-actions {
+    grid-column: 1;
+    justify-self: start;
+    flex-direction: row-reverse;
+  }
+
   /* On narrow surfaces reclaim space for the label before sacrificing actions. */
   [data-slot="code-surface-title"] { container: eld-title / inline-size; }
   @container eld-title (max-width: 21rem) {
@@ -1258,6 +1367,30 @@
 
   .eld-code-sample-grid > * {
     min-inline-size: 0;
+  }
+
+  /* Below: one window, like an editor over its integrated terminal. The surfaces meet on a shared rule, and only
+   * the first keeps window controls; the rest keep their titles and actions. */
+  .eld-code-sample[data-layout="below"] > .eld-code-sample-grid {
+    gap: 0;
+  }
+
+  .eld-code-sample[data-layout="below"] > .eld-code-sample-grid > :not(:last-child),
+  .eld-code-sample[data-layout="below"] > .eld-code-sample-grid > :not(:last-child) .eld-code-window {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .eld-code-sample[data-layout="below"] > .eld-code-sample-grid > :not(:first-child),
+  .eld-code-sample[data-layout="below"] > .eld-code-sample-grid > :not(:first-child) .eld-code-window {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+    border-block-start-width: 0;
+    box-shadow: none;
+  }
+
+  .eld-code-sample[data-layout="below"] > .eld-code-sample-grid > :not(:first-child) :is(.eld-chrome-mac, .eld-chrome-windows, .eld-chrome-linux) {
+    visibility: hidden;
   }
 
   @container elide-code-sample (width >= 48rem) {

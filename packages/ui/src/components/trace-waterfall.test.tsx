@@ -5,6 +5,12 @@ import { roundTrip } from "../contracts/test-helpers";
 import { request } from "../stories/fixtures/engineering";
 import { TraceWaterfall } from "./trace-waterfall";
 
+/** The innermost element whose text, spaces normalized, is `text`: a value and its unit span together. */
+const composed = (text: string) => (_: string, element: Element | null) => !!element
+  && element.textContent?.replace(/\s+/g, " ") === text
+  && ![...element.children].some(child => child.textContent?.replace(/\s+/g, " ") === text);
+
+
 it("preserves the window and selection and never infers log correlation from overlap", async () => {
   const user = userEvent.setup();
   const onSelect = vi.fn();
@@ -18,7 +24,7 @@ it("preserves the window and selection and never infers log correlation from ove
   expect(screen.getByText(/No log available/)).toBeVisible();
   expect(screen.queryByText(/Returned 12 rows/)).toBeNull();
   await user.click(screen.getByText("Close (2)"));
-  expect(screen.getByText("84 ms")).toBeVisible();
+  expect(screen.getByText(composed("84 ms"))).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Collapse Read cache" }));
   expect(screen.queryByText("Cache miss")).toBeNull();
   expect(row).toHaveAttribute("aria-pressed", "true");

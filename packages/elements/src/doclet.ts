@@ -21,8 +21,9 @@ export function url(value?: string) {
   return nothing;
 }
 
-export function link(item: CatalogLink) {
-  return html`<a href=${url(item.href)}>${item.label}</a>`;
+/** A catalog link. `current` is the href being read; the matching link is marked as the current page. */
+export function link(item: CatalogLink, current?: string) {
+  return html`<a href=${url(item.href)} aria-current=${item.href === current ? 'page' : nothing}>${item.label}</a>`;
 }
 
 export function signature(tokens: readonly SignatureToken[] = [], compact = false) {

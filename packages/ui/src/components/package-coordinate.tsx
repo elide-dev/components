@@ -1,4 +1,5 @@
 import { packageCoordinateClasses as css } from "../lib/styles/package-coordinate";
+import { Disclosure } from "../lib/disclosure";
 import { cn } from "../lib/utils";
 import { CopyButton } from "./copy-button";
 
@@ -31,8 +32,7 @@ export function PackageCoordinate({ coordinate, purl, links, labels, className, 
         <code dir="ltr" className={css.code}>{purl}</code>
         <CopyButton value={purl} label={labels.copy} className={css.copyButton} />
       </div>
-      <details>
-        <summary className={css.summary}><bdi dir="ltr">{coordinate}</bdi></summary>
+      <Disclosure summary={<bdi dir="ltr">{coordinate}</bdi>} summaryClassName={css.summary}>
         <dl className={css.dl}>
           {fields.map(key => {
             const value = details[key];
@@ -49,7 +49,7 @@ export function PackageCoordinate({ coordinate, purl, links, labels, className, 
         <div className={css.layoutMt3Flex}>
           {links.map(link => <a key={link.href} className={css.link} href={link.href}>{link.label}</a>)}
         </div>
-      </details>
+      </Disclosure>
     </div>
   );
 }

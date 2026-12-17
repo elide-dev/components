@@ -2,7 +2,9 @@ import { testHistoryMatrixClasses as css } from "../lib/styles/test-history-matr
 import { useMemo, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
+import { durationMsFormat } from "../i18n/formatters";
 import { cn } from "../lib/utils";
+import { Measure } from "./measure";
 import { FailureInspector, type FailureInspectorProps, type TestObservation } from "./failure-inspector";
 import { OutcomeBadge } from "./test-grid";
 
@@ -91,7 +93,7 @@ export function TestHistoryMatrix({ runs, cases, labels, inspectorLabels, classN
             return (
               <li key={row.id} className={css.item} style={grid}>
                 <div className={css.layoutSelfCenterPy1}>
-                  <bdi className={css.fontSemibold}>{row.label}</bdi>
+                  <bdi className={css.fontMedium}>{row.label}</bdi>
                   <p className={css.description}>{labels.flake} {samples ? percent.format(flakes / samples) : "—"} ({flakes}/{samples})</p>
                 </div>
                 {columns.map(run => {
@@ -99,7 +101,7 @@ export function TestHistoryMatrix({ runs, cases, labels, inspectorLabels, classN
                   const isBase = baseline === run.id;
                   const original = item?.result.outcome;
                   const retry = item?.retries?.at(-1);
-                  const time = item?.durationMs == null ? "—" : `${item.durationMs} ms`;
+                  const time = item?.durationMs == null ? "—" : durationMsFormat(locale).format(item.durationMs);
                   const title = [row.label, run.label, isBase && benchmarkComparison.baseline,
                     original ? testGrid[original] : labels.absent, retry && retry.label, retry && testGrid[retry.outcome], timing && time].filter(Boolean).join(" · ");
                   return (
@@ -109,7 +111,7 @@ export function TestHistoryMatrix({ runs, cases, labels, inspectorLabels, classN
                       className={cn(css.action, isBase ? css.emptyAction : css.normalBorder)}>
                       <span className={css.srOnly}>{row.label} · </span>
                       <bdi className={css.bdi}>{run.label}{isBase && " · " + benchmarkComparison.baseline}</bdi>
-                      {!original ? labels.absent : timing ? <span className={css.fontMono}>{time}</span> : <OutcomeBadge outcome={original} />}
+                      {!original ? labels.absent : timing ? <Measure text={time} /> : <OutcomeBadge outcome={original} />}
                       {timing && original && <span className={css.srOnly}>{testGrid[original]}</span>}
                       {retry && <span>↻ {item?.retries?.length}<span className={css.srOnly}> {retry.label} {testGrid[retry.outcome]}</span></span>}
                     </button>

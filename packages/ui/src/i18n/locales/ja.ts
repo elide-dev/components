@@ -109,10 +109,16 @@ const messages: Messages = {
     "supported": "対応",
     "partial": "一部対応",
     "missing": "未実装",
-    "planned": "予定"
+    "planned": "予定",
+    "intrinsic": "組み込み",
+    "native": "ネイティブ",
+    "compat": "互換",
+    "unsupported": "非対応",
+    "never": "対応予定なし"
   },
   "common": {
-    "close": "閉じる"
+    "close": "閉じる",
+    "noData": "データなし"
   },
   "breadcrumbs": {
     "navLabel": "パンくずリスト"
@@ -132,7 +138,9 @@ const messages: Messages = {
   },
   "apiMethod": {
     "linkTo": "{name}へのリンク",
-    "thisMethod": "このメソッド"
+    "thisMethod": "このメソッド",
+    "parameters": "パラメーター",
+    "returns": "戻り値"
   },
   "callout": {
     "note": "注記",
@@ -161,10 +169,90 @@ const messages: Messages = {
   "coverageMeter": {
     "value": "{total} 行中 {covered} 行をカバー（{percent}）",
     "missing": "カバレッジ情報なし",
-    "empty": "実行可能な行なし"
+    "empty": "実行可能な行なし",
+    "missed": "未カバー",
+    "covered": "カバー",
+    "of": "中"
+  },
+  "coverageTreemap": {
+    "missed": "未カバー {count}",
+    "rank": "{count} 中 {rank} 位",
+    "share": "未カバー行の {percent}",
+    "ifCovered": "カバーすると {percent}",
+    "files": "ファイル: {count}",
+    "least": "最もカバー率が低い",
+    "select": "選択",
+    "open": "開く",
+    "ranked": "未カバー行の多い順",
+    "gate": "しきい値 {percent}"
+  },
+  "stackTrace": {
+    "copy": "トレースをコピー",
+    "cause": "原因",
+    "context": "処理中の例外",
+    "suppressed": "抑制された例外",
+    "rootCause": "根本原因",
+    "folded": "ライブラリとランタイムのフレーム {count} 件",
+    "fewer": "フレームを減らす",
+    "shared": "上と共通のフレーム {count} 件",
+    "host": "Elide ホストのフレーム",
+    "member": "グループ内のエラー {n}",
+    "generated": "コンパイル後の位置: {location}"
+  },
+  "testReport": {
+    "waiting": "テストを待機中",
+    "progress": "{done} / {total}",
+    "failed": "失敗 {count} 件",
+    "errored": "エラー {count} 件",
+    "skipped": "スキップ {count} 件",
+    "passed": "成功 {count} 件",
+    "ofTotal": "/ {total}",
+    "allPassed": "{count} 件すべて成功",
+    "stopped": "{done} / {total} で停止",
+    "rateTitle": "実行 {ran} 件中 {passed} 件成功（スキップを除く）",
+    "remaining": "残り約 {time}",
+    "failures": "失敗",
+    "files": "ファイル",
+    "tests": "テスト {count} 件",
+    "running": "実行中",
+    "replay": "リプレイ",
+    "replayTitle": "実行を実際のペースで再生",
+    "play": "再生",
+    "pause": "一時停止",
+    "previous": "前の失敗",
+    "next": "次の失敗",
+    "position": "位置",
+    "speed": "速度",
+    "close": "リプレイを閉じる",
+    "elapsed": "経過時間",
+    "progressLabel": "実行済みテスト",
+    "firstFailure": "最初の失敗: {name}",
+    "expected": "期待値",
+    "actual": "実際の値",
+    "outcomePassed": "成功",
+    "outcomeFailed": "アサーション失敗",
+    "outcomeErrored": "エラー",
+    "outcomeSkipped": "スキップ",
+    "outcomeUnreported": "未報告",
+    "outcomePending": "未実行",
+    "outcomeRunning": "実行中"
   },
   "sourceInspector": {
     "unavailable": "ソースを表示できません"
+  },
+  "barChart": {
+    "over": "超過",
+    "under": "未満"
+  },
+  "apiSymbol": {
+    "declaredIn": "宣言元",
+    "annotations": "アノテーション",
+    "contracts": "契約",
+    "seeAlso": "関連項目"
+  },
+  "catalogSwitcher": {
+    "versions": "バージョン",
+    "modules": "モジュール"
   }
 };
 export default messages;

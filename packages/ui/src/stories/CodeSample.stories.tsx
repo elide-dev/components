@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { CodeBlock } from "../components/code-block";
 import { CodeSample } from "../components/code-sample";
 import { Terminal } from "../components/terminal";
@@ -47,4 +48,18 @@ export const Tabs: Story = {
       <CodeSample {...args} />
     </div>
   ),
+};
+
+/** Long lines wrap in every surface instead of scrolling sideways. */
+export const Wrapped: Story = {
+  args: { layout: "below", wrap: true, children: surfaces },
+  render: (args) => (
+    <div style={{ maxWidth: 520 }}>
+      <CodeSample {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const code = canvasElement.querySelector(".eld-lines");
+    await expect(code).toHaveAttribute("data-wrap");
+  },
 };

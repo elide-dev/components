@@ -1,16 +1,15 @@
 {
   "label": "flex min-h-9 cursor-pointer items-center gap-2",
-  "pre": "rounded bg-muted p-2 text-xs whitespace-pre-wrap",
-  "summary": "cursor-pointer py-2 font-medium",
-  "preMaxH80OverflowAuto": "max-h-80 overflow-auto bg-muted p-3 text-xs whitespace-pre-wrap",
+  "pre": "rounded-dense bg-muted p-2 text-detail whitespace-pre-wrap",
+  "preMaxH80OverflowAuto": "max-h-80 overflow-auto bg-muted p-3 text-detail whitespace-pre-wrap scroll-quiet scroll-fade [--eld-scroll-surface:var(--muted)]",
   "layout": "grid min-w-0 grid-cols-1 gap-3 text-sm wrap-anywhere",
-  "layoutGridGap1": "grid gap-1 border-s-2 border-danger ps-3 text-xs",
-  "textDangerEmphasis": "text-danger-emphasis",
-  "summaryCursorPointerPy1": "cursor-pointer py-1 font-mono",
-  "layoutGridGap12": "grid gap-1 border-s-2 border-info ps-3 text-xs",
-  "textXs": "text-xs",
+  "layoutGridGap1": "grid gap-1 border-s-2 border-caution ps-3 text-detail",
+  "textDangerEmphasis": "text-caution-ink",
+  "summaryCursorPointerPy1": "font-mono",
+  "layoutGridGap12": "grid gap-1 border-s-2 border-info ps-3 text-detail",
+  "textXs": "text-detail",
   "list": "list-disc ps-5",
-  "layoutGridGap2": "grid gap-2 border-t border-border pt-3 text-xs",
+  "layoutGridGap2": "grid gap-2 border-t border-border pt-3 text-detail",
   "layoutFlexFlexWrap": "flex flex-wrap items-start justify-between gap-1",
-  "textSuccessEmphasis": "text-success-emphasis"
+  "textSuccessEmphasis": "text-improved-ink"
 }

@@ -1,9 +1,10 @@
 import { sparklineClasses as css } from "../lib/styles/sparkline";
 import { scaleLinear } from "d3-scale";
 import type { ComponentProps } from "react";
-import { areaPath, linePath, valueExtent } from "../lib/line-geometry";
+import { areaPath, bridgePath, gaps, linePath, valueExtent } from "../lib/line-geometry";
 import { measured } from "../lib/chart";
 import { cn } from "../lib/utils";
+import { EmptyValue } from "./empty-state";
 
 export interface SparklineProps extends Omit<ComponentProps<"svg">, "values" | "children"> {
   /** Equally spaced observations in chronological order. Preserve missing slots as null. */
@@ -18,6 +19,7 @@ export interface SparklineProps extends Omit<ComponentProps<"svg">, "values" | "
 
 /** Static, inline trend. Place the latest value and unit alongside the plot. */
 export function Sparkline({ values, label, reference, variant = "line", className, ...props }: SparklineProps) {
+  if (!values.some(value => measured(value))) return <EmptyValue label={label} />;
   const [low, high] = valueExtent([values], reference) ?? [0, 1];
   const x = scaleLinear([0, values.length - 1], [3, 117]);
   const y = scaleLinear(variant === "line" ? [low, high] : [Math.min(0, low), Math.max(0, high)], [29, 3]);
@@ -36,8 +38,12 @@ export function Sparkline({ values, label, reference, variant = "line", classNam
         <line x1={0} x2={120} y1={y(0)} y2={y(0)} className={css.strokeMutedForeground} />}
       {measured(reference) && (
         <line x1={0} x2={120} y1={y(reference)} y2={y(reference)}
-          className={css.strokeMutedForeground} strokeDasharray="3 3" />
+          className={css.strokeMutedForeground} />
       )}
+      {variant !== "bar" && gaps(values).map(gap =>
+        <rect key={gap.from} data-gap x={x(gap.from)} width={x(gap.to) - x(gap.from)} y={0} height={32} fill="currentColor" fillOpacity={0.08} />)}
+      {variant === "line" && bridgePath(values, x, y) &&
+        <path data-bridge d={bridgePath(values, x, y)!} fill="none" stroke="currentColor" strokeWidth={1.5} strokeOpacity={0.5} strokeDasharray="2 3" strokeLinecap="round" />}
       {path && <path d={path} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />}
       {values.map((value, i) => {
         if (!measured(value)) return null;

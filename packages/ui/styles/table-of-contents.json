@@ -5,6 +5,6 @@
   "railTitle": "mb-3 font-sans text-sm text-foreground",
   "detail": "block text-xs font-normal",
   "time": "ms-2 font-mono text-xs sm:ms-0 sm:block",
-  "spacing": "gap-[11px]",
-  "titleFont": "font-mono text-[11px] text-subtle-foreground"
+  "spacing": "gap-0",
+  "titleFont": "mb-2 font-sans text-xs font-medium text-muted-foreground"
 }

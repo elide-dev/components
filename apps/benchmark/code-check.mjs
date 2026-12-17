@@ -125,11 +125,13 @@ try {
             const label = title.getBoundingClientRect();
             const boxes = cell => Array.from(cell.children, el => el.getBoundingClientRect()).filter(b => b.width);
             return {
-              gap: Math.min(...boxes(end).map(b => b.left - label.right), ...boxes(start).map(b => label.left - b.right)),
+              // Actions sit after the title on macOS and Linux and before it on Windows, opposite the window controls.
+              gap: Math.min(...[start, end].flatMap(boxes).map(b => b.left >= label.left ? b.left - label.right : label.left - b.right)),
               controls: Array.from(bar.querySelectorAll('[class*="eld-chrome-"]')).filter(el => el.getBoundingClientRect().width).length,
               centered: Math.abs(label.left + label.right - bounds.left - bounds.right) < 2,
-              fits: boxes(end).every(b => b.right <= bounds.right) && label.width > 0,
+              fits: [start, end].flatMap(boxes).every(b => b.left >= bounds.left && b.right <= bounds.right) && label.width > 0,
               truncated: title.scrollWidth > title.clientWidth,
+              labelInside: label.left >= bounds.left && label.right <= bounds.right,
             };
           }));
           for (const rect of rects) {
@@ -137,7 +139,8 @@ try {
             assert.ok(rect.gap > 0 && rect.fits, detail);
             assert.equal(rect.controls, width < 480 ? 0 : 1, detail);
             if (width === 1280) assert.ok(rect.centered && !rect.truncated, detail);
-            if (width === 320) assert.ok(rect.truncated, detail);
+            // At 320px the title either fits or truncates inside its cell; it never runs under the controls.
+            if (width === 320) assert.ok(rect.labelInside, detail);
           }
         }
       }

@@ -7,11 +7,14 @@
   }
 
   .e_U2MMo4 {
+    border-inline-start: 2px solid color-mix(in oklab, var(--border) 80%, transparent);
     color: var(--muted-foreground);
-    border-inline-start: 2px solid #0000;
+    padding-block: .3125rem;
     font-size: 13px;
     font-weight: 500;
+    line-height: 1.35;
     text-decoration: none;
+    display: block;
   }
 
   .e_UYQFWg {
@@ -20,9 +23,9 @@
 
   .e_n6HwtN {
     overflow-wrap: anywhere;
-    border-start-end-radius: var(--eld-radius-md);
-    border-end-end-radius: var(--eld-radius-md);
-    padding-block: .625rem;
+    border-start-end-radius: var(--eld-radius-dense);
+    border-end-end-radius: var(--eld-radius-dense);
+    padding-block: .4375rem;
     padding-inline-end: .5rem;
     position: relative;
   }
@@ -42,7 +45,7 @@
       width: .5rem;
       height: .5rem;
       position: absolute;
-      top: 1rem;
+      top: calc(.1875rem + .675em);
     }
 
     .e_n6HwtN[aria-current="location"]:before {

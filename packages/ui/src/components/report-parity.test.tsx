@@ -20,16 +20,20 @@ it("hydrates exact coverage in model order and preserves controlled selection", 
   const original = within(container).getByRole("meter", { name: "resolve.ts" });
   const { rerender } = render(<CoverageTreemap {...props} />, { container, hydrate: true });
   expect(screen.getByRole("meter", { name: "resolve.ts" })).toBe(original);
+  // Measured files are ranked rows, in model order; the rest are listed by kind below the list.
   const rows = within(screen.getByRole("list")).getAllByRole("listitem");
-  for (const [index, { path, measurement }] of model.rows.entries()) {
+  const measured = model.rows.filter(row => row.measurement.kind === "value" && row.measurement.total > 0);
+  expect(rows).toHaveLength(measured.length);
+  for (const [index, { path, measurement }] of measured.entries()) {
+    if (measurement.kind !== "value") continue;
     const row = within(rows[index]!);
     expect(row.getByRole("button", { name: path })).toBeVisible();
-    if (measurement.kind !== "value") expect(row.queryByRole("meter")).toBeNull();
-    else {
-      const meter = row.getByRole(measurement.role, { name: path });
-      expect(meter).toHaveAttribute("aria-valuenow", String(measurement.covered));
-      expect(meter).toHaveAttribute("aria-valuemax", String(measurement.total));
-    }
+    const meter = row.getByRole(measurement.role, { name: path });
+    expect(meter).toHaveAttribute("aria-valuenow", String(measurement.covered));
+    expect(meter).toHaveAttribute("aria-valuemax", String(measurement.total));
+  }
+  for (const { path } of model.rows.filter(row => !measured.includes(row))) {
+    expect(screen.getByRole("button", { name: path })).toBeVisible();
   }
   const target = screen.getByRole("button", { name: "resolve.ts" });
   await user.click(target);

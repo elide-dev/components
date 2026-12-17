@@ -109,10 +109,16 @@ const messages: Messages = {
     "supported": "Підтримується",
     "partial": "Частково",
     "missing": "Відсутнє",
-    "planned": "Заплановано"
+    "planned": "Заплановано",
+    "intrinsic": "Вбудовано",
+    "native": "Нативно",
+    "compat": "Сумісно",
+    "unsupported": "Не підтримується",
+    "never": "Не підтримуватиметься"
   },
   "common": {
-    "close": "Закрити"
+    "close": "Закрити",
+    "noData": "Немає даних"
   },
   "breadcrumbs": {
     "navLabel": "Навігаційний ланцюжок"
@@ -132,7 +138,9 @@ const messages: Messages = {
   },
   "apiMethod": {
     "linkTo": "Посилання на {name}",
-    "thisMethod": "цей метод"
+    "thisMethod": "цей метод",
+    "parameters": "Параметри",
+    "returns": "Повертає"
   },
   "callout": {
     "note": "Примітка",
@@ -161,10 +169,90 @@ const messages: Messages = {
   "coverageMeter": {
     "value": "Покрито рядків: {covered} з {total} ({percent})",
     "missing": "Немає даних про покриття",
-    "empty": "Немає виконуваних рядків"
+    "empty": "Немає виконуваних рядків",
+    "missed": "пропущено",
+    "covered": "покрито",
+    "of": "з"
+  },
+  "coverageTreemap": {
+    "missed": "не покрито: {count}",
+    "rank": "№ {rank} з {count}",
+    "share": "{percent} непокритих рядків",
+    "ifCovered": "{percent} у разі покриття",
+    "files": "Файлів: {count}",
+    "least": "Найменше покриття",
+    "select": "вибрати",
+    "open": "відкрити",
+    "ranked": "Файли за кількістю непокритих рядків",
+    "gate": "Поріг {percent}"
+  },
+  "stackTrace": {
+    "copy": "Копіювати трасування",
+    "cause": "Спричинено",
+    "context": "Під час обробки",
+    "suppressed": "Придушено",
+    "rootCause": "першопричина",
+    "folded": "Кадри бібліотек і середовища: {count}",
+    "fewer": "Менше кадрів",
+    "shared": "Кадри, спільні з попереднім: {count}",
+    "host": "Кадр хоста Elide",
+    "member": "Помилка групи {n}",
+    "generated": "Скомпільовано: {location}"
+  },
+  "testReport": {
+    "waiting": "Очікування тестів",
+    "progress": "{done} з {total}",
+    "failed": "не пройдено: {count}",
+    "errored": "з помилкою: {count}",
+    "skipped": "пропущено: {count}",
+    "passed": "пройдено: {count}",
+    "ofTotal": "з {total}",
+    "allPassed": "Пройдено всі: {count}",
+    "stopped": "зупинено після {done} з {total}",
+    "rateTitle": "Пройдено {passed} з {ran} виконаних, без пропущених",
+    "remaining": "залишилось близько {time}",
+    "failures": "Збої",
+    "files": "Файли",
+    "tests": "Тестів: {count}",
+    "running": "виконується",
+    "replay": "Повтор",
+    "replayTitle": "Повторити прогін у власному темпі",
+    "play": "Відтворити",
+    "pause": "Пауза",
+    "previous": "Попередній збій",
+    "next": "Наступний збій",
+    "position": "Позиція",
+    "speed": "Швидкість",
+    "close": "Закрити повтор",
+    "elapsed": "Минуло",
+    "progressLabel": "Виконано тестів",
+    "firstFailure": "Перший збій: {name}",
+    "expected": "Очікувано",
+    "actual": "Отримано",
+    "outcomePassed": "пройдено",
+    "outcomeFailed": "перевірку не пройдено",
+    "outcomeErrored": "помилка",
+    "outcomeSkipped": "пропущено",
+    "outcomeUnreported": "немає даних",
+    "outcomePending": "ще не виконано",
+    "outcomeRunning": "виконується"
   },
   "sourceInspector": {
     "unavailable": "Код недоступний"
+  },
+  "barChart": {
+    "over": "вище",
+    "under": "нижче"
+  },
+  "apiSymbol": {
+    "declaredIn": "Оголошено в",
+    "annotations": "Анотації",
+    "contracts": "Контракти",
+    "seeAlso": "Див. також"
+  },
+  "catalogSwitcher": {
+    "versions": "Версія",
+    "modules": "Модуль"
   }
 };
 export default messages;

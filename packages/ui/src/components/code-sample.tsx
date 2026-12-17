@@ -1,9 +1,9 @@
 import { codeSampleClasses as css } from "../lib/styles/code-sample";
 import * as React from "react";
-import { cn, keyed } from "../lib/utils";
+import { cn } from "../lib/utils";
 import { formatMessage } from "../i18n/format";
 import { useCodeMessages } from "../i18n/context";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
+import { CodeGroup } from "./code-group";
 
 export interface CodeSampleProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
@@ -15,6 +15,11 @@ export interface CodeSampleProps extends React.HTMLAttributes<HTMLDivElement> {
   layout?: "below" | "beside" | "tabs" | undefined;
   /** Tab labels; default to each child's `filename`/`title`, else "Code", "Output", "Panel 3", …. */
   labels?: string[] | undefined;
+  /**
+   * Wrap long lines instead of scrolling sideways, or give the reader a toggle. Applies to every surface in the sample
+   * that does not set `wrap` itself.
+   */
+  wrap?: boolean | "toggle" | undefined;
 }
 
 function childLabel(child: React.ReactElement, index: number, m: { code: string; output: string; panel: string }): string {
@@ -29,32 +34,19 @@ function childLabel(child: React.ReactElement, index: number, m: { code: string;
  * CodeSample — pairs a `CodeBlock` with the `Terminal` that runs it (or any
  * set of code surfaces), below, beside, or as tabs.
  */
-export function CodeSample({ layout = "below", labels, children, className, ...props }: CodeSampleProps) {
+export function CodeSample({ layout = "below", labels, wrap, children, className, ...props }: CodeSampleProps) {
   const m = useCodeMessages().codeSample;
-  const items = React.Children.toArray(children).filter(React.isValidElement);
+  const items = React.Children.toArray(children)
+    .filter(React.isValidElement)
+    .map(child => wrap === undefined || (child.props as { wrap?: unknown }).wrap !== undefined
+      ? child
+      : React.cloneElement(child as React.ReactElement<{ wrap?: boolean | "toggle" }>, { wrap }));
 
   if (layout === "tabs") {
-    const tabs = keyed(
-      items.map((child, i) => ({ child, label: labels?.[i] ?? childLabel(child, i, m) })),
-      (tab) => tab.label,
-    );
+    // The tabs sit in the surfaces' own title bar, as in a CodeGroup; panels stay mounted, so a recording keeps its place.
     return (
       <div data-slot="code-sample" data-layout="tabs" className={className} {...props}>
-        <Tabs defaultValue={tabs[0]?.key}>
-          <TabsList variant="line">
-            {tabs.map(({ item, key }) => (
-              <TabsTrigger key={key} value={key}>
-                {item.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {tabs.map(({ item, key }) => (
-            // Keep panels mounted so a recording keeps its position across tab switches.
-            <TabsContent key={key} value={key} keepMounted>
-              {item.child}
-            </TabsContent>
-          ))}
-        </Tabs>
+        <CodeGroup labels={items.map((child, i) => labels?.[i] ?? childLabel(child, i, m))}>{items}</CodeGroup>
       </div>
     );
   }

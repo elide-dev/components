@@ -2,7 +2,7 @@
 import type { HighlightedCode } from "../../components/shiki";
 
 export const twoslashSample: HighlightedCode = {
-  "code": "import { Database } from \"elide:sqlite\";\n// Hover any identifier: types come from Twoslash at build time\n\ninterface User { id: number; name: string }\n\nconst db = new Database(\":memory:\");\nconst user = db.prepare<User>(\"SELECT * FROM users WHERE id = ?\").get(1);\nconsole.log(user.name.toUpperCase());",
+  "code": "import { Database } from \"elide:sqlite\"\n// Hover any identifier: types come from Twoslash at build time\n\ninterface User { id: number; name: string }\n\nconst db = new Database(\":memory:\")\nconst user = db.prepare<User>(\"SELECT * FROM users WHERE id = ?\").get(1)\nconsole.log(user.name.toUpperCase())",
   "lang": "ts",
   "lines": [
     {
@@ -30,9 +30,6 @@ export const twoslashSample: HighlightedCode = {
           "style": {
             "className": "tk-string"
           }
-        },
-        {
-          "text": ";"
         }
       ]
     },
@@ -128,7 +125,7 @@ export const twoslashSample: HighlightedCode = {
           }
         },
         {
-          "text": ");"
+          "text": ")"
         }
       ]
     },
@@ -162,7 +159,40 @@ export const twoslashSample: HighlightedCode = {
           "text": ">("
         },
         {
-          "text": "\"SELECT * FROM users WHERE id = ?\"",
+          "text": "\"",
+          "style": {
+            "className": "tk-string"
+          }
+        },
+        {
+          "text": "SELECT",
+          "style": {
+            "className": "tk-keyword"
+          }
+        },
+        {
+          "text": " * "
+        },
+        {
+          "text": "FROM",
+          "style": {
+            "className": "tk-keyword"
+          }
+        },
+        {
+          "text": " users "
+        },
+        {
+          "text": "WHERE",
+          "style": {
+            "className": "tk-keyword"
+          }
+        },
+        {
+          "text": " id = ?"
+        },
+        {
+          "text": "\"",
           "style": {
             "className": "tk-string"
           }
@@ -186,7 +216,7 @@ export const twoslashSample: HighlightedCode = {
           }
         },
         {
-          "text": ");"
+          "text": ")"
         }
       ]
     },
@@ -220,7 +250,7 @@ export const twoslashSample: HighlightedCode = {
           }
         },
         {
-          "text": "());"
+          "text": "())"
         }
       ]
     }

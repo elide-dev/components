@@ -28,7 +28,10 @@ export const barChartClasses = {
   "series": "e_WOFSsr",
   "swatch": "e_SHhlTu",
   "value": "e_xn8V-k",
-  "marker": "e_jiZFVc"
+  "marker": "e_jiZFVc",
+  "missed": "e_moK6Nv",
+  "mark": "e_1aeaDa",
+  "srOnly": "e_NL9wRJ"
 } as const;
 
 export type BarChartStyle = keyof typeof barChartClasses;

@@ -8,7 +8,7 @@ it("retains missing slots and uses the same samples, reference and run links in 
   const user = userEvent.setup();
   const { container } = render(<TrendDetail {...startupTrend} />);
   const slider = screen.getByRole("slider");
-  const paths = container.querySelectorAll("svg path[vector-effect]");
+  const paths = container.querySelectorAll("svg path[vector-effect]:not([data-bridge])");
   expect(paths[0]!.getAttribute("d")?.match(/M/g)).toHaveLength(2);
   const open = screen.getByRole("link", { name: "Open run" });
   const visit = vi.fn((event: Event) => event.preventDefault());
@@ -38,14 +38,14 @@ it("preserves the observed run on reorder and handles a flat series, zero, stale
   const samples = startupTrend.samples.slice(0, 3).map((sample, i) => ({ ...sample, value: 0, stale: i === 0 }));
   const props = { ...startupTrend, reference: undefined };
   const { container, rerender } = render(<TrendDetail {...props} samples={samples} />);
-  expect(container.querySelector("path[vector-effect]")).toHaveAttribute("d", "M0,50L50,50L100,50");
+  expect(container.querySelector("path[vector-effect]:not([data-bridge])")).toHaveAttribute("d", "M0,50C9.167,50,40.833,50,50,50C59.167,50,90.833,50,100,50");
   const slider = screen.getByRole("slider");
   fireEvent.change(slider, { target: { value: "0" } });
   expect(slider).toHaveAttribute("aria-valuetext", expect.stringContaining("0 ms · Stale"));
   rerender(<TrendDetail {...props} samples={[...samples].reverse()} />);
   expect(slider).toHaveValue("2");
   rerender(<TrendDetail {...props} samples={[samples[0]!]} />);
-  expect(container.querySelector("path[vector-effect]")).toHaveAttribute("d", "M50,50Z");
+  expect(container.querySelector("path[vector-effect]:not([data-bridge])")).toHaveAttribute("d", "M50,50Z");
   rerender(<TrendDetail {...props} samples={[]} />);
   expect(screen.getByText("No builds in this interval")).toBeVisible();
   expect(screen.queryByRole("slider")).toBeNull();

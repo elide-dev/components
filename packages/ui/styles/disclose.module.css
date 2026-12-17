@@ -1,0 +1,44 @@
+@layer components {
+  /* One line at rest. A line that does not fit shows in full over itself on
+     hover or keyboard focus, without moving anything around it. */
+  .root {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .root[data-truncated] {
+    position: relative;
+  }
+
+  .root[data-truncated]:is(:hover, :focus-visible) {
+    z-index: 20;
+    overflow: visible;
+    outline: none;
+  }
+
+  /* Holds the line's height while the text is lifted out of flow. */
+  .root[data-truncated]:is(:hover, :focus-visible)::before {
+    content: "\200b";
+  }
+
+  .root[data-truncated]:is(:hover, :focus-visible) > .text {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: max-content;
+    max-width: min(35rem, 90vw);
+    border-radius: var(--eld-radius-dense);
+    background: var(--popover);
+    box-shadow: 0 0 0 3px var(--popover), 0 0 0 4px var(--border), var(--elevation-2);
+    color: var(--popover-foreground);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .root[data-truncated]:focus-visible > .text {
+    box-shadow: 0 0 0 3px var(--popover), 0 0 0 4.5px var(--ring), var(--elevation-2);
+  }
+}

@@ -15,7 +15,7 @@ const meta = {
   },
   render: args => (
     <Report icon={Timer} title="Build benchmark"
-      subtitle={`Median of 30 runs · ${args.better === "lower" ? "Lower" : "Higher"} is better`}>
+      subtitle={`${args.better === "lower" ? "↓" : "↑"} better`}>
       <BenchmarkComparison {...args} />
     </Report>
   ),
@@ -26,12 +26,15 @@ type Story = StoryObj<typeof meta>;
 export const BuildPhases: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const bars = canvasElement.querySelectorAll<HTMLElement>("figure [aria-hidden] > div");
-    await expect(Array.from(bars, bar => bar.style.width)).toEqual([
-      "100%", "75%", "50%", "55%", "37.5%", "37.5%",
-    ]);
-    for (const label of ["Improved by 25%", "Regressed by 10%", "Unchanged"]) {
-      await expect(canvas.getByText(label)).toBeVisible();
+    const dots = canvasElement.querySelectorAll<HTMLElement>("[data-dot]");
+    // Parse got faster, resolve slower and emit did not move: left, right and center.
+    const [parse, resolve, emit] = Array.from(dots, dot => parseFloat(dot.style.left));
+    await expect(parse).toBeLessThan(50);
+    await expect(resolve).toBeGreaterThan(50);
+    await expect(emit).toBe(50);
+    const rows = canvas.getAllByRole("listitem");
+    for (const [index, label] of ["Improved by 25%", "Regressed by 10%", "Unchanged"].entries()) {
+      await expect(rows[index]).toHaveTextContent(label);
     }
   },
 };
@@ -41,7 +44,7 @@ export const Throughput: Story = {
     better: "higher", unit: "files/s", baselineLabel: "v1.5", candidateLabel: "v1.6",
     rows: [
       { label: "Incremental build", baseline: 800, candidate: 1100 },
-      { label: "Cache reads", baseline: 0, candidate: 720 },
+      { label: "Cache reads", baseline: null, candidate: 720 },
       { label: "Cache writes", baseline: 375, candidate: null },
     ],
   },

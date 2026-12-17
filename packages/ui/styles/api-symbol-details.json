@@ -1,9 +1,6 @@
 {
-  "layout": "flex flex-wrap items-center gap-2",
-  "link": "min-w-0 font-mono font-semibold",
-  "bdi": "font-mono font-semibold",
-  "msAuto": "ms-auto",
-  "layoutGridGap2": "grid gap-2 text-xs",
-  "textMutedForeground": "text-muted-foreground",
-  "code": "rounded-md bg-muted p-3 whitespace-pre-wrap"
+  "layout": "flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-2",
+  "link": "min-w-0 font-mono text-[0.8125rem] font-semibold",
+  "bdi": "font-mono text-[0.8125rem] font-semibold",
+  "msAuto": "ms-auto"
 }

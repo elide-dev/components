@@ -2,6 +2,7 @@ import { evidenceHandoffClasses as css } from "../lib/styles/evidence-handoff";
 import { useState } from "react";
 import { control, panel } from "../lib/explorer-styles";
 import { locationText, verdict, type ReviewObservation, type ReviewProposal, type ReviewRange } from "../lib/review";
+import { Disclosure } from "../lib/disclosure";
 import { cn } from "../lib/utils";
 
 export interface HandoffRequest {
@@ -52,10 +53,9 @@ function Approval({ request, labels, onApprove }: Pick<EvidenceHandoffProps, "re
       </label>
       <pre dir="ltr" className={css.pre}>{request.excerpt}</pre>
     </div>}
-    <details>
-      <summary className={css.summary}>{labels.preview}</summary>
+    <Disclosure summary={labels.preview}>
       <pre dir="ltr" tabIndex={0} aria-label={labels.preview} role="region" className={css.preMaxH80OverflowAuto}>{json}</pre>
-    </details>
+    </Disclosure>
     {onApprove && <button type="button" className={control} onClick={() => onApprove(json)}>{labels.approve}</button>}
   </>;
 }
@@ -70,10 +70,9 @@ export function EvidenceHandoff({ request, observations, labels, unavailable, on
         <strong className={css.textDangerEmphasis}>{labels.failed} · {origin.mode} · {origin.environment}</strong>
         {origin.caseId !== origin.source.path && <code dir="ltr">{origin.caseId}</code>}
         <code dir="ltr">{locationText(origin.source)} · {origin.parameters}</code>
-        <details>
-          <summary className={css.summaryCursorPointerPy1}><bdi>{origin.artifact}</bdi></summary>
+        <Disclosure summary={<bdi>{origin.artifact}</bdi>} summaryClassName={css.summaryCursorPointerPy1}>
           <code dir="ltr">{origin.run}</code>
-        </details>
+        </Disclosure>
       </div>
       <div className={css.layoutGridGap12}>
         <strong dir="auto">{labels.proposed} · {proposal.id} · {proposal.base} → {candidate.revision}</strong>

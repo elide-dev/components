@@ -22,6 +22,9 @@ message BarChartProps {
   ChartProps chart = 1;
   optional BarOrientation orientation = 2;
   optional BarMode mode = 3;
+  // Which side of the reference is good. With it, a single-series bar on the
+  // wrong side is marked as needing a look. Omit for a neutral reference.
+  optional BetterDirection better = 4;
 }
 
 enum BetterDirection {

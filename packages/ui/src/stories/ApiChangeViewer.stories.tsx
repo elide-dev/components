@@ -17,8 +17,8 @@ export const Signature: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /find\(long\)/ }));
-    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Baseline" }), "v1.1");
-    await expect(canvas.getByRole("link", { name: "find(int)" })).toHaveAttribute("href", "./examples/runtime-kit.html#1.1-find(int)");
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /Baseline/ }), "v1.1");
+    await expect(canvas.getByRole("link", { name: "find(long)" })).toHaveAttribute("href", "./examples/runtime-kit.html#2.0-find(long)");
     releaseFocus();
   },
 };

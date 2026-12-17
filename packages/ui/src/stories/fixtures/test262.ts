@@ -57,7 +57,7 @@ export function observe(result: TestResult, version = build, image = digest): Te
       path, revision: suite.slice(0, 12), code: location.code, lang: "js", startLine: location.line,
       activeId: "assertion",
       marks: [{ id: "assertion", start: location.line, end: location.line, label: "Assertion",
-        severity: failed ? "error" : undefined }],
+        severity: failed ? "warning" : undefined }],
     },
   };
 }

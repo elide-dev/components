@@ -10,7 +10,10 @@ it("uses line counts as the accessible range and scales the fill by executable l
   expect(meter).toHaveAttribute("aria-valuenow", "63");
   expect(meter).toHaveAttribute("aria-valuemax", "75");
   expect(meter).toHaveAttribute("aria-valuetext", "63 of 75 lines covered (84%)");
-  expect(meter.lastElementChild?.firstElementChild).toHaveStyle({ width: "84%" });
+  const [covered, missed] = meter.querySelector("[aria-hidden]")!.children;
+  expect(covered).toHaveStyle({ width: "84%" });
+  expect(missed).toHaveStyle({ width: "16%" });
+  expect(meter).toHaveTextContent("resolve.ts1284%");
 });
 
 it("distinguishes measured zero, no executable lines and absent or inconsistent counts", () => {
@@ -22,9 +25,24 @@ it("distinguishes measured zero, no executable lines and absent or inconsistent 
     <CoverageMeter label="E" covered={NaN} total={50} />
   </>);
   expect(screen.getByRole("meter")).toHaveAccessibleName("A");
-  expect(screen.getByText("0%")).toBeVisible();
+  expect(screen.getByRole("meter")).toHaveTextContent("A500%");
   expect(screen.getByText("No executable lines")).toBeVisible();
   expect(screen.getAllByText("Coverage unavailable")).toHaveLength(3);
+});
+
+it("colors the percentage by tier only when thresholds are supplied", () => {
+  const thresholds = { low: 0.5, high: 0.8 };
+  // Passing undefined would select a default parameter, so the pair is always given.
+  const tier = (covered: number, given: typeof thresholds | undefined) => {
+    const { container, unmount } = render(<CoverageMeter label="A" covered={covered} total={100} thresholds={given} />);
+    const value = container.querySelector("[data-coverage-tier]")?.getAttribute("data-coverage-tier") ?? null;
+    unmount();
+    return value;
+  };
+  expect([49, 50, 79, 80, 100].map(covered => tier(covered, thresholds))).toEqual(["low", "partial", "partial", "met", "met"]);
+  expect(tier(10, undefined)).toBeNull();
+  // An inverted pair is unusable and colors nothing.
+  expect(tier(10, { low: 0.9, high: 0.5 })).toBeNull();
 });
 
 it("formats fractional percentages and screen reader text in the reader's locale", () => {

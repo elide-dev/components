@@ -3,11 +3,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { BenchmarkRegression, type BenchmarkRegressionProps, type BenchmarkRun } from "../components/benchmark-regression";
 import { TrendDetail } from "../components/trend-detail";
+import { Disclosure } from "../lib/disclosure";
 import { startupTrend } from "./fixtures/trend";
 import { releaseFocus } from "./fixtures/focus";
 
 const labels = {
-  lower: "Lower is better", higher: "Higher is better", interval: "Observed range", missing: "Missing samples",
+  lower: "↓ better", higher: "↑ better", interval: "Observed range", missing: "Missing samples",
   platform: "Different machines", toolchain: "Different toolchains", overlap: "Ranges overlap",
   uncertain: "Insufficient evidence", samples: "samples", reproduce: "Reproduce comparison",
 };
@@ -32,9 +33,8 @@ function pair(baseline: BenchmarkRun, candidate: BenchmarkRun): BenchmarkRegress
 
 function Evidence({ rangeHref, baseline, candidate, unit }: BenchmarkRegressionProps) {
   return (
-    <details className="mt-4 border-t border-border pt-3 text-xs">
-      <summary className="cursor-pointer text-muted-foreground">Sample data · Revision range and raw timings</summary>
-      <div id={rangeHref.slice(1)} className="mt-3 grid gap-2">
+    <Disclosure summary="Sample data · Revision range and raw timings" className="mt-3">
+      <div id={rangeHref.slice(1)} className="grid gap-2">
         <strong>{baseline.revision} → {candidate.revision}</strong>
         {runs.filter(run => run.revision === baseline.revision || run.revision === candidate.revision).map(run => (
           <p key={run.revision} id={run.samplesHref?.slice(1)} className="font-mono wrap-anywhere target:bg-info-soft">
@@ -42,7 +42,7 @@ function Evidence({ rangeHref, baseline, candidate, unit }: BenchmarkRegressionP
           </p>
         ))}
       </div>
-    </details>
+    </Disclosure>
   );
 }
 
@@ -51,7 +51,7 @@ const meta = {
   component: BenchmarkRegression,
   args: pair(runs[10]!, runs[11]!),
   decorators: [Story => (
-    <div className="mx-auto max-w-2xl rounded-xl border border-border bg-card p-4 shadow-xs sm:p-5">
+    <div className="mx-auto max-w-2xl rounded-dense border border-border bg-card px-4 py-2.5">
       <Story />
     </div>
   )],
@@ -93,7 +93,7 @@ export const PinRuns: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Pin candidate" }));
     await expect(canvas.getByText("Improved by 15%")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "build-11…build-14" })).toHaveAttribute("href", "#range-build-11-build-14");
-    await expect(canvas.getByText(/--base build-11 --head build-14/)).toBeVisible();
+    await expect(canvas.getByText((_, el) => el?.tagName === "CODE" && /--base build-11 --head build-14/.test(el.textContent ?? ""))).toBeVisible();
     releaseFocus();
   },
 };

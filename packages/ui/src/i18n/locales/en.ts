@@ -110,10 +110,16 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "supported": "Supported",
     "partial": "Partial",
     "missing": "Missing",
-    "planned": "Planned"
+    "planned": "Planned",
+    "intrinsic": "Intrinsic",
+    "native": "Native",
+    "compat": "Compatible",
+    "unsupported": "Unsupported",
+    "never": "Won't support"
   },
   "common": {
-    "close": "Close"
+    "close": "Close",
+    "noData": "No data"
   },
   "breadcrumbs": {
     "navLabel": "Breadcrumb"
@@ -133,7 +139,9 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
   },
   "apiMethod": {
     "linkTo": "Link to {name}",
-    "thisMethod": "this method"
+    "thisMethod": "this method",
+    "parameters": "Parameters",
+    "returns": "Returns"
   },
   "callout": {
     "note": "Note",
@@ -162,10 +170,90 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
   "coverageMeter": {
     "value": "{covered} of {total} lines covered ({percent})",
     "missing": "Coverage unavailable",
-    "empty": "No executable lines"
+    "empty": "No executable lines",
+    "missed": "missed",
+    "covered": "covered",
+    "of": "of"
+  },
+  "coverageTreemap": {
+    "missed": "{count} missed",
+    "rank": "#{rank} of {count}",
+    "share": "{percent} of missed lines",
+    "ifCovered": "{percent} if covered",
+    "files": "Files: {count}",
+    "least": "Least covered",
+    "select": "select",
+    "open": "open",
+    "ranked": "Files ranked by missed lines",
+    "gate": "Threshold {percent}"
+  },
+  "stackTrace": {
+    "copy": "Copy trace",
+    "cause": "Caused by",
+    "context": "While handling",
+    "suppressed": "Suppressed",
+    "rootCause": "root cause",
+    "folded": "{count} library and runtime frames",
+    "fewer": "Fewer frames",
+    "shared": "{count} frames shared with above",
+    "host": "Elide host frame",
+    "member": "Grouped error {n}",
+    "generated": "Compiled at {location}"
+  },
+  "testReport": {
+    "waiting": "Waiting for tests",
+    "progress": "{done} of {total}",
+    "failed": "{count} failed",
+    "errored": "{count} errored",
+    "skipped": "{count} skipped",
+    "passed": "{count} passed",
+    "ofTotal": "of {total}",
+    "allPassed": "All {count} passed",
+    "stopped": "stopped after {done} of {total}",
+    "rateTitle": "{passed} of {ran} run, skipped excluded",
+    "remaining": "about {time} left",
+    "failures": "Failures",
+    "files": "Files",
+    "tests": "{count} tests",
+    "running": "running",
+    "replay": "Replay",
+    "replayTitle": "Replay the run at its own pace",
+    "play": "Play",
+    "pause": "Pause",
+    "previous": "Previous failure",
+    "next": "Next failure",
+    "position": "Position",
+    "speed": "Speed",
+    "close": "Close replay",
+    "elapsed": "Elapsed",
+    "progressLabel": "Tests run",
+    "firstFailure": "First failure: {name}",
+    "expected": "Expected",
+    "actual": "Actual",
+    "outcomePassed": "passed",
+    "outcomeFailed": "failed assertion",
+    "outcomeErrored": "error",
+    "outcomeSkipped": "skipped",
+    "outcomeUnreported": "unreported",
+    "outcomePending": "not run yet",
+    "outcomeRunning": "running"
   },
   "sourceInspector": {
     "unavailable": "Source unavailable"
+  },
+  "barChart": {
+    "over": "over",
+    "under": "under"
+  },
+  "apiSymbol": {
+    "declaredIn": "Declared in",
+    "annotations": "Annotations",
+    "contracts": "Contracts",
+    "seeAlso": "See also"
+  },
+  "catalogSwitcher": {
+    "versions": "Version",
+    "modules": "Module"
   }
 } as const);
 export default messages;

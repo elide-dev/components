@@ -24,7 +24,8 @@ describe("ApiMethod", () => {
       <ApiMethod signature="fs.readFile(path[, options], callback)" status="supported" />,
     );
     expect(container).toHaveTextContent("fs.readFile(path[, options], callback)");
-    expect(screen.getByText("Supported")).toBeInTheDocument();
+    // Once in the collapsed row and once in the tags row.
+    expect(screen.getAllByText("Supported")).toHaveLength(2);
   });
 
   it("renders params via ParamRow", () => {
@@ -58,7 +59,7 @@ describe("ApiMethod", () => {
       <ApiMethod signature={<span data-testid="sig">custom signature node</span>} anchorId="custom" />,
     );
     expect(screen.getByTestId("sig")).toBeInTheDocument();
-    // emphasizeSignature can't split a node, so the anchor uses the fallback name.
+    // A node cannot be read into tokens, so the anchor uses the fallback name.
     expect(screen.getByRole("link", { name: "Link to this method" })).toHaveAttribute(
       "href",
       "#custom",
@@ -80,6 +81,6 @@ it("updates method anchors and status labels when the catalog changes with stabl
   );
   const view = render(page("Supported"));
   view.rerender(page("Disponible"));
-  expect(screen.getByText("Disponible")).toBeVisible();
+  expect(screen.getAllByText("Disponible").at(-1)).toBeVisible();
   expect(screen.getByRole("link", { name: "Disponible method(value)" })).toHaveAttribute("href", "#method");
 });

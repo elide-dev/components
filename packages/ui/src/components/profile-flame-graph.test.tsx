@@ -18,7 +18,7 @@ it("aggregates recursive call paths without losing empty or unknown stacks", asy
   expect(screen.getByRole("link")).toHaveTextContent("Parser source");
   const tile = container.querySelector<HTMLButtonElement>('button[tabindex="-1"][aria-pressed="true"]')!;
   expect(tile.style.width).toBe("32%");
-  expect(tile.style.bottom).toBe("90px");
+  expect(tile.style.bottom).toBe("72px");
   await user.click(screen.getByText("Zoom to frame"));
   expect(tile.style.width).toBe("100%");
   expect(screen.getByText(/Total CPU/)).toHaveTextContent("100 ms");

@@ -107,10 +107,16 @@
     "supported": "مدعوم",
     "partial": "جزئي",
     "missing": "غير متوفر",
-    "planned": "مخطط له"
+    "planned": "مخطط له",
+    "intrinsic": "مضمَّن",
+    "native": "أصلي",
+    "compat": "متوافق",
+    "unsupported": "غير مدعوم",
+    "never": "لن يُدعم"
   },
   "common": {
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "noData": "لا توجد بيانات"
   },
   "breadcrumbs": {
     "navLabel": "مسار التنقل"
@@ -130,7 +136,9 @@
   },
   "apiMethod": {
     "linkTo": "رابط إلى {name}",
-    "thisMethod": "هذه الطريقة"
+    "thisMethod": "هذه الطريقة",
+    "parameters": "المعاملات",
+    "returns": "القيمة المُعادة"
   },
   "callout": {
     "note": "ملاحظة",
@@ -159,9 +167,89 @@
   "coverageMeter": {
     "value": "تمت تغطية {covered} من {total} من السطور ({percent})",
     "missing": "بيانات التغطية غير متاحة",
-    "empty": "لا توجد سطور قابلة للتنفيذ"
+    "empty": "لا توجد سطور قابلة للتنفيذ",
+    "missed": "غير مغطاة",
+    "covered": "مغطاة",
+    "of": "من"
+  },
+  "coverageTreemap": {
+    "missed": "{count} غير مغطاة",
+    "rank": "رقم {rank} من {count}",
+    "share": "{percent} من الأسطر غير المغطاة",
+    "ifCovered": "{percent} عند التغطية",
+    "files": "الملفات: {count}",
+    "least": "الأقل تغطية",
+    "select": "تحديد",
+    "open": "فتح",
+    "ranked": "الملفات مرتبة حسب الأسطر غير المغطاة",
+    "gate": "الحد {percent}"
+  },
+  "stackTrace": {
+    "copy": "نسخ التتبع",
+    "cause": "بسبب",
+    "context": "أثناء معالجة",
+    "suppressed": "مكبوت",
+    "rootCause": "السبب الجذري",
+    "folded": "{count} إطارات للمكتبات وبيئة التشغيل",
+    "fewer": "إطارات أقل",
+    "shared": "{count} إطارات مشتركة مع ما سبق",
+    "host": "إطار مضيف Elide",
+    "member": "خطأ ضمن مجموعة {n}",
+    "generated": "الموضع بعد الترجمة: {location}"
+  },
+  "testReport": {
+    "waiting": "بانتظار الاختبارات",
+    "progress": "{done} من {total}",
+    "failed": "فشل {count}",
+    "errored": "خطأ في {count}",
+    "skipped": "تخطي {count}",
+    "passed": "نجاح {count}",
+    "ofTotal": "من {total}",
+    "allPassed": "نجحت جميع الاختبارات ({count})",
+    "stopped": "توقف بعد {done} من {total}",
+    "rateTitle": "نجح {passed} من {ran} نُفذت، دون المتخطاة",
+    "remaining": "يتبقى نحو {time}",
+    "failures": "الإخفاقات",
+    "files": "الملفات",
+    "tests": "{count} اختبارات",
+    "running": "قيد التشغيل",
+    "replay": "إعادة التشغيل",
+    "replayTitle": "إعادة تشغيل الجولة بإيقاعها الفعلي",
+    "play": "تشغيل",
+    "pause": "إيقاف مؤقت",
+    "previous": "الإخفاق السابق",
+    "next": "الإخفاق التالي",
+    "position": "الموضع",
+    "speed": "السرعة",
+    "close": "إغلاق إعادة التشغيل",
+    "elapsed": "المنقضي",
+    "progressLabel": "الاختبارات المنفذة",
+    "firstFailure": "أول إخفاق: {name}",
+    "expected": "المتوقع",
+    "actual": "الفعلي",
+    "outcomePassed": "ناجح",
+    "outcomeFailed": "تأكيد فاشل",
+    "outcomeErrored": "خطأ",
+    "outcomeSkipped": "متخطى",
+    "outcomeUnreported": "لم يُبلغ عنه",
+    "outcomePending": "لم يُنفذ بعد",
+    "outcomeRunning": "قيد التشغيل"
   },
   "sourceInspector": {
     "unavailable": "المصدر غير متاح"
+  },
+  "barChart": {
+    "over": "أعلى",
+    "under": "أقل"
+  },
+  "apiSymbol": {
+    "declaredIn": "مُعرَّف في",
+    "annotations": "التعليقات التوضيحية",
+    "contracts": "العقود",
+    "seeAlso": "انظر أيضًا"
+  },
+  "catalogSwitcher": {
+    "versions": "الإصدار",
+    "modules": "الوحدة"
   }
 }

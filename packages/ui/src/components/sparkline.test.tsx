@@ -5,8 +5,12 @@ import { Sparkline } from "./sparkline";
 it("breaks the line without compressing missing intervals", () => {
   const { container } = render(<Sparkline values={[0, 1, null, 2, 3]} label="Latency rose from 0 to 3 ms" />);
   expect(screen.getByRole("img")).toHaveAccessibleName("Latency rose from 0 to 3 ms");
-  expect(container.querySelector("path")).toHaveAttribute("d", "M3,29L31.5,20.333M88.5,11.667L117,3");
+  expect(container.querySelector("path:not([data-bridge])")).toHaveAttribute("d", "M3,29L31.5,20.333M88.5,11.667L117,3");
   expect(container.querySelector("circle")).toHaveAttribute("cx", "117");
+  // The gap is bridged by a separate dashed segment between its measured neighbors, and shaded.
+  expect(container.querySelector("path[data-bridge]")).toHaveAttribute("d", "M31.5,20.333L88.5,11.667");
+  expect(container.querySelector("rect[data-gap]")).toHaveAttribute("x", "31.5");
+  expect(container.querySelector("rect[data-gap]")).toHaveAttribute("width", "57");
 });
 
 it("centers a single zero and shows isolated samples without promoting the last known value", () => {

@@ -307,6 +307,9 @@ export function refLabel(site: Site, ref: Ref): string {
     if (section) return section.text;
   }
   if (target) return target.label;
+  // A Dokka DRI (package/Class.Nested/callable/target/) names its class in the second part and a member in the third.
+  const dri = /^[^/]*\/([^/]+)\/([^/]*)\//.exec(ref.id);
+  if (dri) return dri[2] ? dri[2].split("(")[0]! : dri[1]!;
   const tail = ref.id.split("#").pop()!;
   return tail.slice(tail.lastIndexOf(".", tail.indexOf("(") < 0 ? tail.length : tail.indexOf("(")) + 1).replace(/\$/g, ".");
 }

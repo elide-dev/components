@@ -16,15 +16,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const tsSource = `import { Database } from "elide:sqlite";
+const tsSource = `import { Database } from "elide:sqlite"
 
-const db = new Database(":memory:");
-db.exec("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)");
+const db = new Database(":memory:")
+db.exec("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)")
 
 const user = db.prepare<{ id: number; name: string }>(
   "SELECT * FROM users WHERE id = ?",
-).get(1);
-console.log(\`Hello from \${user.name}!\`);`;
+).get(1)
+console.log(\`Hello from \${user.name}!\`)`;
 
 // Code is highlighted from `lang` by a lazily loaded Shiki chunk (preloaded by
 // the Storybook loader, as a docs site would), themed via --eld-syntax-*.
@@ -70,8 +70,8 @@ export const Decorations: Story = {
   ),
 };
 
-const longSource = `const greeting = await fetch("https://api.example.com/v1/users/1?include=profile,settings,permissions&format=json").then((response) => response.json());
-console.log(greeting);`;
+const longSource = `const greeting = await fetch("https://api.example.com/v1/users/1?include=profile,settings,permissions&format=json").then((response) => response.json())
+console.log(greeting)`;
 
 /** Long lines scroll by default (the gutter stays put); the toggle soft-wraps with a hanging indent. */
 export const LongLines: Story = {
@@ -121,10 +121,12 @@ export const Plain: Story = {
 
 /** Window chrome per platform. `chrome="auto"` follows the viewer's OS when the page runs `codeChromeScript`. */
 export const Chrome: Story = {
-  args: { lang: "ts", code: "console.log(1);", filename: "app.ts", statusBar: false },
+  args: { lang: "ts", code: "console.log(1)", filename: "app.ts", statusBar: false },
   render: (args) => (
     <div style={{ maxWidth: 640, display: "grid", gap: 16 }}>
       <CodeBlock {...args} chrome="mac" />
+      {/* Dots are neutral by default. A region marked data-eld-code-chrome="native" gets the macOS colors. */}
+      <div data-eld-code-chrome="native"><CodeBlock {...args} chrome="mac" /></div>
       <CodeBlock {...args} chrome="windows" />
       <CodeBlock {...args} chrome="linux" />
       <CodeBlock {...args} chrome="none" />
@@ -148,12 +150,12 @@ export const Notations: Story = {
     filename: "server.ts",
     lang: "ts",
     statusBar: false,
-    code: `import { serve } from "elide:http";
+    code: `import { serve } from "elide:http"
 // [!code word:handler]
 const handler = (request: Request) => {
   return new Response("Hello"); // [!code --]
   return Response.json({ hello: "elide" }); // [!code ++]
-};
+}
 
 serve({ port: 3000, handler }); // [!code focus]`,
   },
@@ -169,7 +171,7 @@ export const Files: Story = {
   args: {
     statusBar: true,
     files: [
-      { name: "app.ts", lang: "ts", code: `import { greet } from "./greet.py";\n\nconsole.log(greet("Elide"));` },
+      { name: "app.ts", lang: "ts", code: `import { greet } from "./greet.py"\n\nconsole.log(greet("Elide"))` },
       { name: "greet.py", lang: "py", code: `def greet(name: str) -> str:\n    return f"Hello, {name}!"` },
       { name: "elide.pkl", lang: "pkl", code: `amends "elide:project.pkl"\n\nname = "polyglot-demo"` },
     ],
@@ -217,7 +219,7 @@ export const Collapsed: Story = {
     statusBar: false,
     maxLines: 6,
     decorations: [{ line: { start: 2, end: 5 }, kind: "fold" }],
-    code: `${tsSource}\n\nfor (const row of db.prepare("SELECT * FROM users").all()) {\n  console.log(row);\n}\n\ndb.close();`,
+    code: `${tsSource}\n\nfor (const row of db.prepare("SELECT * FROM users").all()) {\n  console.log(row);\n}\n\ndb.close()`,
   },
   render: (args) => (
     <div style={{ maxWidth: 640 }}>
@@ -231,7 +233,7 @@ export const Captioned: Story = {
   args: {
     filename: "app.ts",
     lang: "ts",
-    code: 'console.log("Hello from Elide!");',
+    code: 'console.log("Hello from Elide!")',
     statusBar: false,
     highlight: "1",
     caption: "Run it with elide run app.ts — no build step.",

@@ -6,8 +6,8 @@ import { cn } from "../lib/utils";
 
 /**
  * Callout — composite. GitHub-style admonition (Note / Tip / Important /
- * Warning / Caution): a plain left rule in the tone's base hue, with the icon +
- * label line in its text-safe emphasis color, no surface fill or outer border.
+ * Warning / Caution): a thin rule and a faint wash in the tone's base hue, with
+ * the icon and label in its text-safe emphasis color and the body set under the label.
  * Body accepts arbitrary rich content and renders in the regular foreground
  * color.
  */
@@ -46,7 +46,9 @@ export function Callout({ tone = "note", title, className, children, ...props }:
     <div
       role="note"
       className={cn(css.root, className)}
-      style={{ borderInlineStart: `3px solid ${t.rule}` }}
+      // The same block as a note on an API member: a thin rule and a faint wash in the tone, so the kind is read
+      // from color, icon and label together and the text stays on a calm surface.
+      style={{ borderInlineStart: `2px solid ${t.rule}`, background: `color-mix(in oklab, ${t.rule} 7%, transparent)` }}
       {...props}
     >
       <div

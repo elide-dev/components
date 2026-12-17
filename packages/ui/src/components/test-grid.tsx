@@ -4,7 +4,11 @@ import { testGroups, testPage, testViewer, updateTestViewer, type TestIntent } f
 import { useMemo, useState } from "react";
 import { useMessages } from "../i18n/context";
 import { useLocale } from "../i18n/locale-context";
+import { splitQualified } from "@elide-dev/code-core/stack-trace";
 import { cn } from "../lib/utils";
+import { Measure } from "./measure";
+import { outcomeCell, outcomeGlyphs } from "../lib/outcome";
+import { OutcomeMark } from "./test-outcome";
 
 export type TestOutcome = "passed" | "failed" | "errored" | "skipped" | "unreported";
 
@@ -30,16 +34,24 @@ export interface TestGridProps {
   className?: string;
 }
 
-const marks = {
-  passed: ["✓", css.passed],
-  failed: ["×", css.failed],
-  errored: ["!", css.errored],
-  skipped: ["–", css.skipped],
-  unreported: ["?", css.unreported],
+// Passing is green, a failed assertion amber and only an error, such as a
+// crash, red. The word names the outcome; its ink repeats only the problems.
+const inks: Record<TestOutcome, string> = {
+  passed: css.quietInk, failed: css.failedInk, errored: css.erroredInk, skipped: css.quietInk, unreported: css.quietInk,
 };
 export function OutcomeBadge({ outcome }: { outcome: TestOutcome }) {
   const { testGrid } = useMessages();
-  return <span className={cn(css.outcomeBadgeLabel, marks[outcome][1])}>{testGrid[outcome]}</span>;
+  return (
+    <span className={cn(css.outcomeBadgeLabel, inks[outcome])}>
+      <OutcomeMark state={outcome} />{testGrid[outcome]}
+    </span>
+  );
+}
+
+/** A group label is usually a folder or suite path: its qualifier is shaded, never spaced. */
+function GroupLabel({ group }: { group: string }) {
+  const [qualifier, name] = splitQualified(group);
+  return <bdi dir="ltr" className={css.group}><span className={css.qualifier}>{qualifier}</span>{name}</bdi>;
 }
 
 const control = css.control;
@@ -67,8 +79,8 @@ export function TestGrid({ results, label, selectedId, initialFilter, onSelect, 
         {filters.map(key => (
           <button key={key} type="button" className={control} aria-pressed={key === viewer.filter}
             onClick={() => dispatch({ kind: "filter", filter: key })}>
-            {key !== "all" && <span aria-hidden className={cn(css.label, marks[key][1])}>{marks[key][0]}</span>}
-            {m[key]} {number.format(groups[key].length)}
+            {key !== "all" && <OutcomeMark state={key} className={css.label} />}
+            <span>{m[key]}</span>{" "}<data value={groups[key].length} className={css.count}>{number.format(groups[key].length)}</data>
           </button>
         ))}
       </div>
@@ -92,7 +104,7 @@ export function TestGrid({ results, label, selectedId, initialFilter, onSelect, 
           {visible.map(({ id, label, outcome, detail }) => (
             <button type="button" key={id} aria-label={[label, detail, m[outcome]].filter(Boolean).join(" · ")} title={[label, detail, m[outcome]].filter(Boolean).join(" · ")}
               aria-pressed={id === selected} tabIndex={id === active?.id ? 0 : -1}
-              className={cn(css.actionSize6CursorPointer, marks[outcome][1])}
+              className={cn(outcomeCell(outcome), css.cell)}
               onClick={() => dispatch({ kind: "select", id })}
               onKeyDown={event => {
                 const target = event.currentTarget;
@@ -105,7 +117,7 @@ export function TestGrid({ results, label, selectedId, initialFilter, onSelect, 
                 const next = visible.findIndex(row => row.id === focus);
                 if (next >= 0) (target.parentElement!.children[next] as HTMLButtonElement).focus();
               }}>
-              {marks[outcome][0]}
+              {outcomeGlyphs[outcome]}
             </button>
           ))}
         </div>
@@ -114,15 +126,15 @@ export function TestGrid({ results, label, selectedId, initialFilter, onSelect, 
         {visible.map(({ id, label, outcome, detail, group }, index) => (
           <li key={id}>
             {group && group !== visible[index - 1]?.group && (
-              <div className={css.layoutRoundedSmBgMuted}>
-                {group}
+              <div className={css.groupRow}>
+                <GroupLabel group={group} />
               </div>
             )}
             <button type="button" aria-pressed={id === selected} onClick={() => dispatch({ kind: "select", id })}
               className={css.actionFlexWFull}>
               <OutcomeBadge outcome={outcome} />
               <bdi className={cn(css.bdi, group ? css.bdiFontMonoTextXs : css.textSm)}>{label}</bdi>
-              {detail && <bdi className={css.bdiMsAutoFontMono}>{detail}</bdi>}
+              {detail && <bdi className={css.bdiMsAutoFontMono}><Measure text={detail} /></bdi>}
             </button>
           </li>
         ))}

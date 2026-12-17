@@ -10,12 +10,12 @@ export const polyglotDebugScene: CodeScene = {
     {
       name: "app.ts",
       lang: "ts",
-      code: `import { greet } from "./Greeter.kt";
+      code: `import { greet } from "./Greeter.kt"
 
-const names = ["Ada", "Grace"];
+const names = ["Ada", "Grace"]
 for (const name of names) {
-  const message = greet(name);
-  console.log(message);
+  const message = greet(name)
+  console.log(message)
 }`,
     },
     {
@@ -108,16 +108,16 @@ export const insightHooksScene: CodeScene = {
     {
       name: "server.ts",
       lang: "ts",
-      code: `import { serve } from "elide:http";
-import { hooks } from "./hooks";
+      code: `import { serve } from "elide:http"
+import { hooks } from "./hooks"
 
-hooks.on("request", (event) => event.tag("route", event.route));
-hooks.on("query", (event) => event.time());
+hooks.on("request", (event) => event.tag("route", event.route))
+hooks.on("query", (event) => event.time())
 
 serve({ port: 3000 }, async (request) => {
-  const user = await db.get(request.params.id);
-  return Response.json(user);
-});`,
+  const user = await db.get(request.params.id)
+  return Response.json(user)
+})`,
     },
   ],
   steps: [
@@ -156,14 +156,14 @@ export const coverageScene: CodeScene = {
       name: "math.ts",
       lang: "ts",
       code: `export function clamp(value: number, min: number, max: number) {
-  if (value < min) return min;
-  if (value > max) return max;
-  return value;
+  if (value < min) return min
+  if (value > max) return max
+  return value
 }
 
 export function mean(values: number[]) {
-  if (values.length === 0) return 0;
-  return values.reduce((a, b) => a + b, 0) / values.length;
+  if (values.length === 0) return 0
+  return values.reduce((a, b) => a + b, 0) / values.length
 }`,
     },
   ],
@@ -203,16 +203,16 @@ export const hotspotScene: CodeScene = {
       name: "render.ts",
       lang: "ts",
       code: `export function render(rows: { values: number[] }[]) {
-  const out: string[] = [];
+  const out: string[] = []
   for (const row of rows) {
-    const cells = row.values.map(format);
-    out.push(cells.join(" | "));
+    const cells = row.values.map(format)
+    out.push(cells.join(" | "))
   }
-  return out.join("\\n");
+  return out.join("\\n")
 }
 
 function format(value: number) {
-  return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  return value.toLocaleString("en-US", { maximumFractionDigits: 2 })
 }`,
     },
   ],

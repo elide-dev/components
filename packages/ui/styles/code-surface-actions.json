@@ -1,3 +1,3 @@
 {
-  "copyButton": "override:px-1.5 override:py-1.5"
+  "copyButton": "override:inline-flex override:size-5 override:shrink-0 override:items-center override:justify-center override:gap-0 override:rounded-[var(--eld-code-control-radius,var(--eld-radius-dense))] override:border-transparent override:bg-transparent override:p-0 override:shadow-none override:text-[var(--code-control-foreground)] override:hover:bg-[var(--code-control-hover)] override:hover:text-[var(--code-syntax-default)] [&_svg]:size-3"
 }

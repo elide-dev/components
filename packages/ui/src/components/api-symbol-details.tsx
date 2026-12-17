@@ -1,8 +1,11 @@
 import { apiSymbolDetailsClasses as css } from "../lib/styles/api-symbol-details";
-import { ApiSignature, AnnotationBadge, type ApiSignatureProps } from "./doclet";
+import { docletClasses as doc } from "../lib/styles/doclet";
+import { declarationTokens } from "../lib/declaration";
+import { ApiMemberBody, type ApiSignatureProps } from "./doclet";
 import { memo, useId, useRef, useState } from "react";
+import { Link2 } from "lucide-react";
 import { useMessages } from "../i18n/context";
-import { control, linkStyle, panel } from "../lib/explorer-styles";
+import { control, linkStyle } from "../lib/explorer-styles";
 import { mergeClassName } from "../lib/utils";
 
 export interface ApiSymbol {
@@ -50,7 +53,8 @@ export function ApiSymbolDetails({ symbol, previewLabel, className }: ApiSymbolD
     setPinned(false);
   }
   return (
-    <div className={mergeClassName(panel, className)}
+    // The same frame and body as a documented member, so a symbol reads the same wherever it is shown.
+    <div className={mergeClassName(doc.docMember, className)} data-bordered data-plain data-deprecated={symbol.deprecated ? "" : undefined}
       onMouseLeave={event => { if (!event.currentTarget.contains(document.activeElement)) setOpen(false); }}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) dismiss(); }}
       onKeyDown={event => {
@@ -61,19 +65,18 @@ export function ApiSymbolDetails({ symbol, previewLabel, className }: ApiSymbolD
           dismiss();
         }
       }}>
-      <div className={css.layout}>
+      {previewLabel && <div className={css.layout}>
         {symbol.href ? (
-          <a ref={anchor} href={symbol.href} className={linkClass}
-            onFocus={previewLabel ? reveal : undefined} onMouseEnter={previewLabel ? reveal : undefined}><bdi>{symbol.signature}</bdi></a>
+          <a ref={anchor} href={symbol.href} className={linkClass} onFocus={reveal} onMouseEnter={reveal}><bdi>{symbol.signature}</bdi></a>
         ) : <bdi className={css.bdi}>{symbol.signature}</bdi>}
-        {previewLabel && <button type="button" className={buttonClass} ref={trigger}
+        <button type="button" className={buttonClass} ref={trigger}
           aria-expanded={visible} aria-controls={id} onClick={() => {
             if (visible) dismiss();
             else setPinned(true);
-          }}>{visible ? common.close : previewLabel}</button>}
-      </div>
+          }}>{visible ? common.close : previewLabel}</button>
+      </div>}
       <div id={id} hidden={!visible}>
-        <Declaration symbol={symbol} />
+        <Declaration symbol={symbol} linked={!previewLabel} />
       </div>
     </div>
   );
@@ -81,17 +84,23 @@ export function ApiSymbolDetails({ symbol, previewLabel, className }: ApiSymbolD
 
 // Keep the declaration in the document while a preview is collapsed. Opening
 // or pinning it only changes the container and trigger.
-const Declaration = memo(function Declaration({ symbol }: { symbol: ApiSymbol }) {
-  return (
-    <div className={css.layoutGridGap2}>
-      <p className={css.textMutedForeground}><bdi>{symbol.module}</bdi> · <bdi>{symbol.revision}</bdi> · <bdi>{symbol.owner}</bdi></p>
-      <code dir="ltr" className={css.code}>{symbol.richSignature ? <ApiSignature {...symbol.richSignature} /> : symbol.declaration ?? symbol.signature}</code>
-      {symbol.annotations?.map(annotation => <p key={JSON.stringify(annotation)}>
-        <AnnotationBadge label={annotation.name} origin={annotation.origin} />{annotation.origin && <> · <bdi>{annotation.origin}</bdi></>}
-      </p>)}
-      {symbol.contracts?.map(text => <p key={text}>{text}</p>)}
-      {symbol.callers?.map(caller => <a className={linkStyle} key={caller.href} href={caller.href}>{caller.label}</a>)}
-      {symbol.markdownHref && <a className={linkStyle} href={symbol.markdownHref}>{symbol.markdownHref.split("#")[0]!.split("/").at(-1)}</a>}
-    </div>
-  );
+const Declaration = memo(function Declaration({ symbol, linked }: { symbol: ApiSymbol; linked: boolean }) {
+  const { apiSymbol: m } = useMessages();
+  const file = symbol.markdownHref?.split("#")[0]!.split("/").at(-1);
+  const links = [...(symbol.callers ?? []), ...(symbol.markdownHref && file ? [{ label: file, href: symbol.markdownHref }] : [])];
+  return <ApiMemberBody
+    tokens={symbol.richSignature?.tokens ?? declarationTokens(symbol.declaration ?? symbol.signature)}
+    // Standing alone, the symbol's own page is one of the heading's buttons. In a preview the row above is that link.
+    actions={linked && symbol.href && <a className={doc.apiMemberAnchor} href={symbol.href} title={symbol.signature}>
+      <Link2 aria-hidden size={12} /><bdi className={doc.srOnly}>{symbol.signature}</bdi>
+    </a>}
+    annotations={[]}
+    facts={[
+      // Where it lives and which build this is are one statement, so they share a row.
+      { label: m.declaredIn, type: symbol.owner, value: `\`${symbol.module}\` · ${symbol.revision}` },
+      ...(symbol.annotations ?? []).map(a => ({ label: m.annotations, name: a.name, ...(a.origin && { type: a.origin }), value: "" })),
+      ...(symbol.contracts ?? []).map(text => ({ label: m.contracts, value: text })),
+    ]}
+    seeAlso={links.length ? { label: m.seeAlso, links } : undefined}
+  />;
 });

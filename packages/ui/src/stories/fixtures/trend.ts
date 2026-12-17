@@ -4,7 +4,7 @@ export const startupTrend: TrendDetailProps = {
   label: "Median startup",
   description: "Startup fell from 32 to 17 ms over 14 builds, one missing. Target 25 ms.",
   unit: "ms",
-  reference: 25,
+  reference: 25, better: "lower",
   defaultExpanded: true,
   labels: {
     run: "Build", time: "Observed", history: "Build history", missing: "No sample",

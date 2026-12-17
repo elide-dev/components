@@ -19,6 +19,6 @@
   "search": "h-[18px] w-[18px] shrink-0 text-subtle-foreground",
   "input": "flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-subtle-foreground",
   "kbd": "rounded-md border border-border px-2 py-0.5 font-mono text-[11px] text-subtle-foreground",
-  "layoutFlexMaxH320px": "flex max-h-[320px] flex-col gap-0.5 overflow-y-auto p-2",
+  "layoutFlexMaxH320px": "flex max-h-[320px] flex-col gap-0.5 overflow-y-auto p-2 scroll-quiet scroll-fade",
   "layoutPx25Py6": "px-2.5 py-6 text-center text-[13.5px] text-muted-foreground"
 }

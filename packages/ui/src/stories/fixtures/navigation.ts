@@ -8,7 +8,7 @@ const tree = {
   missing: "Unavailable in this version",
 };
 
-export const explorer = { ...tree, references: "refs" };
+export const explorer = { ...tree, reference: "ref", references: "refs" };
 
 // The String overload and annotation provenance come from the runtime-kit Doclet model.
 // https://elide-dev.github.io/doclet/elide/api.json · additional versions and callers are illustrative.
@@ -75,7 +75,7 @@ export const files: FileSourceViewerProps = {
   files: [
     { path: "src/catalog.ts", previousPath: "src/plans.ts", coverageGap: true, href: "./examples/runtime-kit.html#abc123-L2-L3",
       source: { path: "src/catalog.ts", revision: "abc123", lang: "ts", activeId: "miss",
-        code: "export function find(name: string) {\n  const plan = plans.get(name);\n  return plan ?? null;\n}",
+        code: "export function find(name: string) {\n  const plan = plans.get(name)\n  return plan ?? null\n}",
         marks: [{ id: "miss", start: 2, end: 3, label: "Missing plan", severity: "warning" }] } },
     { path: "src/old.ts", changed: true },
     { path: "assets/runtime.jar", binary: true },

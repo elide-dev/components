@@ -33,7 +33,7 @@ export {
   createPlayback, cueIndexAt, type Playback, type PlaybackClock, type PlaybackState, type PlaybackOptions,
 } from "./lib/timing";
 export {
-  createTerminal, renderAnsi, stripAnsi, ansiColor,
+  createTerminal, renderAnsi, stripAnsi, ansiColor, richColor,
   type VirtualTerminal, type TerminalScreen, type TerminalCursor, type TerminalOptions,
 } from "./lib/vt";
 export {
@@ -141,9 +141,14 @@ export { AnalysisFindings, type AnalysisFindingsProps, type AnalysisFinding } fr
 export { FailureInspector, type FailureInspectorProps, type TestObservation, type TestAttempt } from "./components/failure-inspector";
 export { ReleaseComparison, type ReleaseComparisonProps, type SuiteRelease, type SuiteResult } from "./components/release-comparison";
 export { TestGrid, type TestGridProps, type TestOutcome, type TestResult } from "./components/test-grid";
+export { CoverageSummary, type CoverageMetric, type CoverageSummaryProps } from "./components/coverage-summary";
 export { CoverageMeter, type CoverageMeterProps } from "./components/coverage-meter";
+export { coverageTier, type CoverageThresholds } from "./lib/coverage-tier";
+export { quantityParts, type NumberPart } from "./lib/quantity-parts";
 export { SourceInspector, type SourceInspectorProps, type SourceInspection, type SourceMark } from "./components/source-inspector";
 export { CoverageTreemap, type CoverageTreemapProps, type CoverageFile } from "./components/coverage-treemap";
+export { StackTrace, type StackTraceProps, type ElideExceptionSummary } from "./components/stack-trace";
+export { TestReport, type TestReportProps, type TestCase, type TestFailure, type TestRunState } from "./components/test-report";
 export { MetricReadout, type MetricReadoutProps, type MetricState } from "./components/metric-readout";
 export { InstallInstructions, type InstallInstructionsProps, type InstallRecipe, type InstallStep } from "./components/install-instructions";
 export { BenchmarkRace, type BenchmarkRaceProps } from "./components/benchmark-race";
@@ -179,7 +184,15 @@ export type { RunAttempt, RunInterval, RunLabels, RunPhase, RunStatus, RunStep }
 export { RunTimeline, type RunTimelineProps } from "./components/run-timeline";
 export { SessionReplay, type SessionRecord, type SessionReplayProps } from "./components/session-replay";
 export { WorkflowDiagram, type WorkflowEdge, type WorkflowNode, type WorkflowEvent, type WorkflowDiagramProps } from "./components/workflow-diagram";
-export * from "./components/doclet";
+// LanguageMark, ApiMemberView and ApiMemberBody are parts of ApiMethod and ApiSymbolDetails, not components of their own.
+export {
+  AnnotationBadge, NullnessBadge, ApiKindGlyph, ApiSignature, ApiMember, JvmModuleDescriptor, JvmArtifactDetails,
+  NativeImageMetadata, BuildReportPreview, BuildAttachments, DocsCatalogSwitcher, DocsCatalogSearch,
+  type AnnotationBadgeProps, type NullnessBadgeProps, type SignatureToken, type ApiSignatureProps, type ApiMemberProps,
+  type ApiLanguage, type JvmModuleDescriptorProps, type JvmArtifactDetailsProps, type NativeImageMetadataProps,
+  type BuildReportPreviewProps, type BuildAttachmentsProps, type CatalogLink, type DocsCatalogSwitcherProps,
+  type DocsCatalogSearchProps,
+} from "./components/doclet";
 export { componentClasses, type StyleModule, type ComponentStyle, type ComponentClass } from "./styles";
 export { DataTable, type DataTableColumn, type DataTableRow, type DataTableDisclosure, type DataTableProps } from "./components/data-table";
 export { Pagination, type PaginationProps } from "./components/pagination";

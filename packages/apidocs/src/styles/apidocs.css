@@ -52,6 +52,8 @@
   --apidocs-deprecated-soft: light-dark(oklch(49.291% 0.15737 31.846 / 0.07), oklch(73.872% 0.12799 30.977 / 0.1));
   --apidocs-nullable: light-dark(oklch(49.402% 0.10925 66.906), oklch(79.118% 0.11843 79.713));
   --apidocs-non-null: light-dark(oklch(47.294% 0.10194 148.797), oklch(77.004% 0.115 150.059));
+  /* Null-marked code is the good case: the improved green, which the color-vision settings below move. */
+  --apidocs-null-marked: light-dark(oklch(46% 0.15 148), oklch(86% 0.2 155));
   --apidocs-code-bg: light-dark(oklch(96.948% 0.00454 258.325), oklch(21.154% 0.01586 256.82));
   --apidocs-code-fg: light-dark(oklch(25.906% 0.02487 261.09), oklch(89.621% 0.00927 258.337));
   --apidocs-syn-comment: light-dark(oklch(51.195% 0.0243 261.702), oklch(66.055% 0.02327 259.192));
@@ -74,8 +76,8 @@
   --apidocs-topbar-pad: clamp(12px, 1.538vw + 0.308rem, 20px);
   --apidocs-topbar-gap: clamp(10px, 0.769vw + 0.421rem, 14px);
   --apidocs-tools-gap: clamp(10px, 0.385vw + 0.544rem, 12px);
-  --apidocs-specimen-pad-block: clamp(14px, 0.769vw + 0.687rem, 18px);
-  --apidocs-specimen-pad-inline: clamp(16px, 1.154vw + 0.697rem, 22px);
+  --apidocs-specimen-pad-block: 11px;
+  --apidocs-specimen-pad-inline: 14px;
   /* A page's title and its declaration specimen. */
   --apidocs-size-title: clamp(var(--apidocs-size-2xl), 1.154vw + 1.231rem, var(--apidocs-size-3xl));
   --apidocs-size-specimen: clamp(var(--apidocs-size-sm), 0.385vw + 0.744rem, var(--apidocs-size-md));
@@ -216,7 +218,7 @@ table, .nav-count, .members-count, .package-count, .version { font-variant-numer
   backdrop-filter: blur(8px);
   border-block-end: 1px solid var(--apidocs-rule);
 }
-.brand { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; color: var(--apidocs-fg); font-weight: 650; white-space: nowrap; }
+.brand { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; color: var(--apidocs-fg); font-weight: 600; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .brand:hover { text-decoration: none; } }
 .brand:active { text-decoration: none; }
 .logo { flex: none; height: 22px; width: auto; display: block; }
@@ -250,13 +252,13 @@ table, .nav-count, .members-count, .package-count, .version { font-variant-numer
 .suites-fit { position: relative; display: flex; flex-wrap: wrap; column-gap: 2px; pointer-events: none; }
 .suites-probe { width: 0; height: 32px; margin-inline-end: -2px; }
 .suites-ghost { display: flex; align-items: center; height: 32px; padding-block: 0; padding-inline: 9px; white-space: nowrap; visibility: hidden; }
-.suites-ghost[data-current] { font-weight: 600; }
+.suites-ghost[data-current] { font-weight: 500; }
 .suites-row, .suite-menu { pointer-events: auto; }
 .suites-row { position: absolute; inset-inline-start: 0; inset-block-start: calc((32px - 100%) * 1000); display: flex; align-items: center; height: 32px; max-width: 100%; overflow: clip; column-gap: 2px; }
 .suites-row a { padding-block: 5px; padding-inline: 9px; border-radius: var(--apidocs-radius); color: var(--apidocs-muted); white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .suites-row a:hover { color: var(--apidocs-fg); background: var(--apidocs-subtle); text-decoration: none; } }
 .suites-row a:active { color: var(--apidocs-fg); background: var(--apidocs-subtle); text-decoration: none; }
-.suites-row a[aria-current="true"] { color: var(--apidocs-accent); background: var(--apidocs-accent-soft); font-weight: 600; }
+.suites-row a[aria-current="true"] { color: var(--apidocs-accent); background: var(--apidocs-accent-soft); font-weight: 500; }
 .suite-menu { position: absolute; inset-inline-start: 0; inset-inline-end: 0; inset-block-start: min(0px, calc((100% - 64px) * 1000)); height: 32px; }
 .suite-current, .suites-floor { display: flex; align-items: center; gap: 4px; padding-block: 0; padding-inline: 9px 7px; border: 1px solid transparent; white-space: nowrap; }
 .suite-current {
@@ -289,7 +291,7 @@ table, .nav-count, .members-count, .package-count, .version { font-variant-numer
 .suite-list a { display: block; padding-block: 5px; padding-inline: 10px; border-radius: var(--apidocs-radius); color: var(--apidocs-fg); white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .suite-list a:hover { background: var(--apidocs-subtle); text-decoration: none; } }
 .suite-list a:active { background: var(--apidocs-subtle); text-decoration: none; }
-.suite-list a[aria-current="true"] { color: var(--apidocs-accent); font-weight: 600; }
+.suite-list a[aria-current="true"] { color: var(--apidocs-accent); font-weight: 500; }
 /* An entry with a menu (ThemeLink.children): a button in the row, its menu a popover under it. */
 .suite-group { display: contents; }
 .suite-group-button {
@@ -299,7 +301,7 @@ table, .nav-count, .members-count, .package-count, .version { font-variant-numer
 .suite-group-button .icon { color: var(--apidocs-muted); }
 @media (hover: hover) and (pointer: fine) { .suite-group-button:hover { background: var(--apidocs-subtle); } }
 .suite-group-button:active, .suite-group-button:has(+ :popover-open) { background: var(--apidocs-subtle); }
-.suite-group-button[aria-current="true"] { color: var(--apidocs-accent); background: var(--apidocs-accent-soft); font-weight: 600; }
+.suite-group-button[aria-current="true"] { color: var(--apidocs-accent); background: var(--apidocs-accent-soft); font-weight: 500; }
 .suite-popover { inset: auto; margin: 0; font-size: var(--apidocs-size-sm); }
 @supports (anchor-name: --a) {
   .suite-popover { position-area: block-end span-inline-end; margin-block-start: 6px; }
@@ -341,7 +343,7 @@ table, .nav-count, .members-count, .package-count, .version { font-variant-numer
 .search-results li a:active { text-decoration: none; }
 .search-results a[aria-selected="true"] { background: var(--apidocs-accent-soft); }
 .result-label { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-sm); overflow-wrap: anywhere; }
-.result-label mark { background: none; color: var(--apidocs-accent); font-weight: 700; }
+.result-label mark { background: none; color: var(--apidocs-accent); font-weight: 600; }
 .result-kind { color: var(--apidocs-faint); font-size: var(--apidocs-size-sm); text-align: end; }
 /* good-css exception (overflow-clip): hidden, not clip, so the ellipsis shows in every target browser, Safari before 16 among them. */
 .result-context { grid-column: 1 / -1; color: var(--apidocs-muted); font-size: var(--apidocs-size-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -419,9 +421,10 @@ html[data-js] .sidebar:not([data-scrolling]) { scrollbar-color: transparent tran
 .nav-heading a:active { color: var(--apidocs-fg); text-decoration: none; }
 /* The heading names the navigator, so it stays gray on its own page too: the current row is marked below it. */
 .nav-heading a[aria-current="page"] { color: inherit; }
-.nav-module { justify-content: space-between; }
-.nav-module > a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--apidocs-font-mono); text-transform: none; letter-spacing: 0; font-size: var(--apidocs-size-sm); color: var(--apidocs-fg); }
-.nav-index { display: flex; flex: none; gap: 2px; text-transform: none; letter-spacing: 0; font-weight: 450; }
+/* The module name keeps its full width; when it and the index links do not fit, the links wrap below it. */
+.nav-module { justify-content: space-between; flex-wrap: wrap; row-gap: 2px; }
+.nav-module > a { flex: 1 0 auto; max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--apidocs-font-mono); text-transform: none; letter-spacing: 0; font-size: var(--apidocs-size-sm); color: var(--apidocs-fg); }
+.nav-index { display: flex; flex: none; gap: 2px; margin-inline-start: -6px; text-transform: none; letter-spacing: 0; font-weight: 450; }
 .nav-index a { display: inline-flex; align-items: center; min-block-size: 24px; padding-block: 0; padding-inline: 6px; border-radius: var(--apidocs-radius); color: var(--apidocs-muted); }
 .nav-index a[aria-current="page"] { color: var(--apidocs-accent); background: var(--apidocs-accent-soft); }
 /* The tree: a twisty, then the row. A folded branch hides its children only when the script runs, which can open it
@@ -458,8 +461,7 @@ html[data-js] .nav-branch[data-folded]:not([data-filter-open]) > .nav-children {
 .nav-heading {
   display: flex; align-items: baseline; gap: 8px;
   margin-block: 0 8px; margin-inline: 0; padding-block: 0; padding-inline: 8px;
-  font-family: var(--apidocs-font-sans); font-size: var(--apidocs-size-xs); font-weight: 650;
-  letter-spacing: var(--apidocs-tracking-caps); text-transform: uppercase; color: var(--apidocs-faint);
+  font-family: var(--apidocs-font-sans); font-size: var(--apidocs-size-sm); font-weight: 500; color: var(--apidocs-muted);
 }
 /* The shared package prefix is a row of its own; the packages hang from it, each starting with the dot that joins them. */
 .nav-dot { color: var(--apidocs-faint); }
@@ -476,10 +478,10 @@ html[data-js] .nav-branch[data-folded]:not([data-filter-open]) > .nav-children {
 /* Every name from the API is set in the code face: packages, types, and their breadcrumbs. */
 :is(.nav-package, .nav-type) .nav-label, .crumb-symbol, .crumbs-symbols li > * { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-sm); }
 .nav-count { flex: none; font-size: var(--apidocs-size-xs); font-variant-numeric: tabular-nums; color: var(--apidocs-faint); }
-.nav-row[data-open] { font-weight: 600; }
+.nav-row[data-open] { font-weight: 500; }
 .nav-package[data-open] { color: var(--apidocs-accent); }
 .nav-package[data-open] .nav-dot { color: inherit; opacity: 0.6; }
-.nav-row[aria-current="page"], .nav-row[aria-current="true"] { background: var(--apidocs-accent-soft); color: var(--apidocs-accent); font-weight: 600; }
+.nav-row[aria-current="page"], .nav-row[aria-current="true"] { background: var(--apidocs-accent-soft); color: var(--apidocs-accent); font-weight: 500; }
 .nav-row[aria-current] .nav-count { color: inherit; }
 /* The sites, first in the drawer only: on a wide screen the top bar's switcher has them. */
 .nav-suites { display: none; }
@@ -511,11 +513,12 @@ html[data-js] .nav-branch[data-folded]:not([data-filter-open]) > .nav-children {
 .nav-filter input:focus-visible { outline: 2px solid var(--apidocs-focus); outline-offset: 0; border-color: transparent; }
 [data-filtered-out] { display: none !important; }
 
-/* Kind glyphs: one letter in a small tile, colored by kind. A type's is an empty i[data-tone] (KindGlyph) whose letter
+/* Kind glyphs: one letter in a small tile, colored by kind with a syntax color, as @elide-dev/code-core colors them:
+   never a signal color (red, amber, green) or the action violet, and the letter is the second cue. A type's is an empty i[data-tone] (KindGlyph) whose letter
    the stylesheet writes, with an empty alternative so it is not read with the name beside it. */
 .glyph, :where(i[data-tone]) {
   flex: none; width: 17px; height: 17px; display: inline-grid; place-items: center;
-  border-radius: var(--apidocs-radius); font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-xs); font-weight: 700; font-style: normal; line-height: 1;
+  border-radius: var(--apidocs-radius); font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-xs); font-weight: 600; font-style: normal; line-height: 1;
   color: var(--glyph, var(--apidocs-muted));
   background: color-mix(in srgb, var(--glyph, var(--apidocs-muted)) 13%, transparent);
 }
@@ -526,16 +529,22 @@ html[data-js] .nav-branch[data-folded]:not([data-filter-open]) > .nav-children {
 :is(.glyph, i)[data-tone="record"] { --glyph: var(--apidocs-syn-string); }
 :is(.glyph, i)[data-tone="enum"] { --glyph: var(--apidocs-syn-number); }
 :is(.glyph, i)[data-tone="annotation"] { --glyph: var(--apidocs-syn-annotation); }
-:is(.glyph, i)[data-tone="object"] { --glyph: var(--apidocs-syn-keyword); }
-:is(.glyph, i)[data-tone="exception"] { --glyph: var(--apidocs-deprecated); }
-.glyph[data-tone="guide"] { --glyph: var(--apidocs-accent); font-family: var(--apidocs-font-system); }
+:is(.glyph, i)[data-tone="object"] { --glyph: var(--apidocs-syn-type); }
+:is(.glyph, i)[data-tone="exception"] { --glyph: var(--apidocs-syn-param); }
+.glyph[data-tone="guide"] { --glyph: var(--apidocs-syn-comment); font-family: var(--apidocs-font-system); }
 i[data-tone="class"]::before { content: "C" / ""; }
 i[data-tone="interface"]::before { content: "I" / ""; }
 i[data-tone="record"]::before { content: "R" / ""; }
 i[data-tone="enum"]::before { content: "E" / ""; }
 i[data-tone="annotation"]::before { content: "@" / ""; }
 i[data-tone="object"]::before { content: "O" / ""; }
-i[data-tone="exception"]::before { content: "\26A1\FE0E" / ""; }
+/* The exception mark is drawn, not set: the text bolt is small and thin in most fonts. */
+.glyph[data-tone="exception"] { font-size: 0; }
+:is(.glyph, i)[data-tone="exception"]::before {
+  content: "" / ""; inline-size: 12px; block-size: 12px; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.5 1.5 3.5 13.5h7.5L9 22.5l11.5-12.5H13z' stroke='black' stroke-width='0.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.glyph-large[data-tone="exception"]::before { inline-size: 18px; block-size: 18px; }
 i[data-g]::before { content: attr(data-g) / ""; }
 .glyph-large { width: 28px; height: 28px; border-radius: var(--apidocs-radius); font-size: var(--apidocs-size-md); }
 
@@ -582,6 +591,9 @@ i[data-g]::before { content: attr(data-g) / ""; }
 /* A language's mark. */
 .lang { display: inline-flex; align-items: center; gap: 5px; color: var(--apidocs-muted); font-size: var(--apidocs-size-sm); white-space: nowrap; user-select: none; }
 .lang .icon { flex: none; vertical-align: 0; }
+/* "Java 21 class in com.example" reads as one phrase: the kind word follows the language as closely as its words follow each other. */
+.page-meta > .lang:has(.type-release) { gap: 4px; }
+.page-meta > .lang + .kind-word, .page-meta > .kind-word + .in-package { margin-inline-start: -5px; }
 .lang[data-lang="kotlin"] .icon { color: var(--apidocs-lang-kotlin, oklch(58.775% 0.24128 288.635)); }
 .lang[data-lang="java"] .icon { color: var(--apidocs-lang-java, oklch(60.725% 0.15353 48.401)); }
 .nav-row .lang { flex: none; }
@@ -603,9 +615,9 @@ i[data-g]::before { content: attr(data-g) / ""; }
 /* ---- Page head and the declaration specimen ---- */
 
 .page-head { margin-block-end: 16px; }
-.page-head h1 { font-size: var(--apidocs-size-title); font-weight: 650; letter-spacing: var(--apidocs-tracking-display); overflow-wrap: anywhere; }
+.page-head h1 { font-size: var(--apidocs-size-title); font-weight: 600; letter-spacing: var(--apidocs-tracking-display); overflow-wrap: anywhere; }
 /* The tile and the name share one line box and one center line, whatever fonts they come from. */
-.page-head h1[data-kind] { display: flex; align-items: center; gap: 12px; font-family: var(--apidocs-font-mono); letter-spacing: 0; font-weight: 700; line-height: 36px; }
+.page-head h1[data-kind] { display: flex; align-items: center; gap: 12px; font-family: var(--apidocs-font-mono); letter-spacing: 0; font-weight: 600; line-height: 36px; }
 @supports (text-box: trim-both cap alphabetic) {
   .page-head h1 { text-box: trim-both cap alphabetic; }
   .page-head h1[data-kind] { line-height: 1; }
@@ -613,7 +625,7 @@ i[data-g]::before { content: attr(data-g) / ""; }
 }
 .page-head h1 code { background: none; padding: 0; font-size: calc(var(--apidocs-code-scale) * 0.92); }
 .page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-block: 8px 0; margin-inline: 0; color: var(--apidocs-muted); font-size: var(--apidocs-size-sm); }
-.kind-word { font-weight: 600; color: var(--apidocs-fg); user-select: none; -webkit-user-select: none; }
+.kind-word { font-weight: 500; color: var(--apidocs-fg); user-select: none; -webkit-user-select: none; }
 .lede { font-size: var(--apidocs-size-lg); color: var(--apidocs-muted); }
 
 .sig { position: relative; container-type: inline-size; }
@@ -627,7 +639,7 @@ i[data-g]::before { content: attr(data-g) / ""; }
   overflow-x: auto; font-size: clamp(11px, (100cqi - 28px) / 60.6, var(--apidocs-size-sm)); line-height: 1.5;
 }
 .sig-large pre {
-  margin-block: 18px 20px; margin-inline: 0; padding-block: var(--apidocs-specimen-pad-block); padding-inline: var(--apidocs-specimen-pad-inline);
+  margin-block: 12px 14px; margin-inline: 0; padding-block: var(--apidocs-specimen-pad-block); padding-inline: var(--apidocs-specimen-pad-inline);
   font-size: clamp(11px, (100cqi - 2 * var(--apidocs-specimen-pad-inline)) / 60.6, var(--apidocs-size-specimen)); line-height: 1.6;
   border: 1px solid var(--apidocs-rule);
   border-radius: var(--apidocs-radius);
@@ -637,32 +649,37 @@ i[data-g]::before { content: attr(data-g) / ""; }
    below the box's top margin. */
 .sig pre { user-select: none; -webkit-user-select: none; }
 .sig .copy { inset-block-start: 18px; }
-.sig-large .copy { inset-block-start: 26px; inset-inline-end: 8px; }
+.sig-large .copy { inset-block-start: 23px; inset-inline-end: 8px; }
 /* A declaration's parts by element (TokenList), in the code that shows declarations: a keyword is <i>, visibility <i class="v">, a name <b>, a type <a> (a link with
    href, a name that shows its card without), a parameter <var>. */
 :is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) i { font-style: normal; color: var(--apidocs-syn-keyword); }
-:is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) b { color: var(--apidocs-code-fg); font-weight: 700; }
+:is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) b { color: var(--apidocs-code-fg); font-weight: 600; }
 :is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) a { color: var(--apidocs-syn-type); }
 .tk-tp { color: var(--apidocs-syn-type); font-style: italic; }
 .tk-a { color: var(--apidocs-syn-annotation); }
 .tk-l { color: var(--apidocs-syn-string); }
 :is(.sig, :is(.summary-sig, :where(details.member > summary > h3 > code)), .decl-sig, .fact-type, .inline-list) var { font-style: normal; color: var(--apidocs-syn-param); }
-/* A declaration is quiet at rest, in shades of gray: its keywords darker, its visibility (public, private) and a
-   listing's punctuation lighter, its name in the text color, bold, and its type references in the text color.
-   Pointing at a declaration brings out its syntax: keywords in the keyword color. Its name and type references
-   stay in the text color, as an editor shows them, and show that they are links with a dotted underline; in the
-   link color they would run together with the keywords. */
+/* The page's own declaration is highlighted as code is: keywords in the keyword color, type references in the type
+   color with a dotted underline that says they lead somewhere, the name in the text color, and visibility (public,
+   private) quiet. Listings and member rows stay calmer: their keywords in a darker gray until pointed at, their type
+   references in the type color so a type reads as a type everywhere. */
 .decl-sig, :is(.decl-sig, .sig) .v { color: var(--apidocs-muted); }
-:is(.decl-sig, .sig) i:not(.v) { color: color-mix(in oklab, var(--apidocs-fg) 65%, var(--apidocs-muted)); }
-.sig a[href]:not(.tk-a) { color: var(--apidocs-fg); text-decoration-line: none; }
+.decl-sig i:not(.v) { color: color-mix(in oklab, var(--apidocs-fg) 65%, var(--apidocs-muted)); }
+.sig i:not(.v) { color: var(--apidocs-syn-keyword); }
+.sig a[href]:not(.tk-a) {
+  color: var(--apidocs-syn-type); text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px;
+}
+.decl-sig a[href]:not(.tk-a) { color: var(--apidocs-syn-type); }
 @media (prefers-reduced-motion: no-preference) { :is(.decl-sig, .sig) :is(i, a[href]:not(.tk-a)) { transition: color 120ms ease-out; } }
 /* A member's row reads the same way: its types in the darker gray, its name in the text color. */
-:is(.summary-sig, :where(details.member > summary > h3 > code)) :is(a:not(.tk-a), i) { color: color-mix(in oklab, var(--apidocs-fg) 65%, var(--apidocs-muted)); }
+:is(.summary-sig, :where(details.member > summary > h3 > code)) i { color: color-mix(in oklab, var(--apidocs-fg) 65%, var(--apidocs-muted)); }
+:is(.summary-sig, :where(details.member > summary > h3 > code)) a:not(.tk-a) { color: var(--apidocs-syn-type); }
 :is(.member-row, :where(details.member > summary)) b { color: var(--apidocs-fg); }
 @media (prefers-reduced-motion: no-preference) { :is(:is(.summary-sig, :where(details.member > summary > h3 > code)) a, :is(.member-row, :where(details.member > summary)) b) { transition: color 120ms ease-out; } }
 @media (hover: hover) and (pointer: fine) {
   :is(.decl:hover, .sig:hover, :is(.member-row, :where(details.member > summary)):hover) i:not(.v) { color: var(--apidocs-syn-keyword); }
-  :is(.decl-item:not(.is-deprecated) .decl:hover b, .sig:hover a[href]:not(.tk-a)) {
+  :is(.decl-item:not(.is-deprecated) .decl:hover b, .sig a[href]:not(.tk-a):hover) {
     text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1px;
     text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px;
   }
@@ -691,7 +708,7 @@ i[data-g]::before { content: attr(data-g) / ""; }
 .sig:active .copy, .code-block:active .copy { opacity: 1; }
 @media (hover: none) { .copy { opacity: 1; } }
 
-.lineage { display: grid; gap: 4px; margin-block: 0 22px; margin-inline: 0; font-size: var(--apidocs-size-sm); }
+.lineage { display: grid; gap: 2px; margin-block: 0 14px; margin-inline: 0; font-size: var(--apidocs-size-sm); }
 .lineage > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 12px; }
 .lineage dt { color: var(--apidocs-muted); }
 .lineage dd { margin: 0; min-width: 0; }
@@ -701,9 +718,14 @@ i[data-g]::before { content: attr(data-g) / ""; }
 
 /* ---- Badges, deprecation and notes ---- */
 
+/* Color vision (data-eld-color-vision, as @elide-dev/tokens reads it): good news turns blue for red-green vision and
+   becomes the strongest gray without hue. */
+:is([data-eld-color-vision="protanopia"], [data-eld-color-vision="deuteranopia"]) { --apidocs-null-marked: light-dark(oklch(44% 0.18 257), oklch(80% 0.13 250)); }
+[data-eld-color-vision="achromatopsia"] { --apidocs-null-marked: light-dark(oklch(22% 0 0), oklch(96% 0 0)); }
+
 .badge {
   display: inline-block;
-  font-size: var(--apidocs-size-xs); line-height: 1.5; font-weight: 550;
+  font-size: var(--apidocs-size-xs); line-height: 1.5; font-weight: 500;
   padding-block: 0; padding-inline: 7px; border-radius: var(--apidocs-radius);
   border: 1px solid var(--apidocs-rule-strong);
   color: var(--apidocs-muted); white-space: nowrap;
@@ -718,7 +740,7 @@ i[data-g]::before { content: attr(data-g) / ""; }
   color: light-dark(var(--apidocs-annotation-light, var(--annotation-label)), var(--apidocs-annotation-dark, var(--annotation-label)));
 }
 .badge-annotation-null-marked {
-  --annotation-label: var(--apidocs-annotation-label, var(--apidocs-non-null));
+  --annotation-label: var(--apidocs-annotation-label, var(--apidocs-null-marked));
   border-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 
@@ -727,14 +749,14 @@ i[data-g]::before { content: attr(data-g) / ""; }
 .callout {
   --tone: var(--apidocs-note-api);
   --tone-soft: var(--apidocs-note-api-soft);
-  display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 0 12px; align-items: start;
-  margin-block: 16px; margin-inline: 0; padding-block: 12px 13px; padding-inline: 12px 18px;
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; align-items: start;
+  margin-block: 10px; margin-inline: 0; padding-block: 8px; padding-inline: 10px 14px;
   background: var(--tone-soft);
   border: 1px solid color-mix(in srgb, var(--tone) 16%, transparent);
   border-radius: var(--apidocs-radius);
 }
 .callout-icon {
-  width: 26px; height: 26px; display: grid; place-items: center;
+  width: 22px; height: 22px; display: grid; place-items: center;
   border-radius: var(--apidocs-radius);
   color: var(--tone);
   background: color-mix(in srgb, var(--tone) 13%, transparent);
@@ -742,8 +764,8 @@ i[data-g]::before { content: attr(data-g) / ""; }
 .callout-icon svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .callout-body { min-width: 0; }
 .callout .callout-label {
-  margin: 0; line-height: 26px;
-  font-size: var(--apidocs-size-sm); font-weight: 650; letter-spacing: 0; color: var(--tone);
+  margin: 0; line-height: 22px;
+  font-size: var(--apidocs-size-sm); font-weight: 600; letter-spacing: 0; color: var(--tone);
 }
 .callout-aside { font-weight: 450; }
 .callout-body > p:not(.callout-label) { margin: 0; }
@@ -771,7 +793,7 @@ i[data-g]::before { content: attr(data-g) / ""; }
 .prose img, .member img { max-width: 100%; height: auto; }
 .prose li:has(> p:first-child > .task-check:first-child) { list-style: none; margin-inline-start: -1.4em; }
 .task-check { margin-block: 0; margin-inline: 0 0.45em; vertical-align: -0.1em; accent-color: var(--apidocs-accent); }
-.doc-heading { margin-block: 1.4em 0.4em; margin-inline: 0; font-size: var(--apidocs-size-lg); font-weight: 650; }
+.doc-heading { margin-block: 1.4em 0.4em; margin-inline: 0; font-size: var(--apidocs-size-lg); font-weight: 600; }
 blockquote { margin-block: 0.8em; margin-inline: 0; padding-block: 2px; padding-inline: 16px; border-inline-start: 3px solid var(--apidocs-rule-strong); color: var(--apidocs-muted); }
 .undocumented { color: var(--apidocs-faint); font-style: italic; }
 /* What a page says of a declaration with no documentation is the stylesheet's: it is for the eye, and a reader of the
@@ -824,14 +846,14 @@ blockquote { margin-block: 0.8em; margin-inline: 0; padding-block: 2px; padding-
 table { border-collapse: collapse; width: 100%; font-size: var(--apidocs-size-sm); line-height: 1.5; }
 caption { text-align: start; color: var(--apidocs-muted); font-size: var(--apidocs-size-sm); padding-block-end: 6px; }
 th, td { text-align: start; vertical-align: top; padding-block: 7px; padding-inline: 0 12px; border-block-end: 1px solid var(--apidocs-rule); }
-thead th { color: var(--apidocs-muted); font-weight: 600; font-size: var(--apidocs-size-sm); border-block-end-color: var(--apidocs-rule-strong); }
+thead th { color: var(--apidocs-muted); font-weight: 500; font-size: var(--apidocs-size-sm); border-block-end-color: var(--apidocs-rule-strong); }
 .doc-table td, .doc-table th { padding-inline-start: 10px; }
 
 /* ---- Guides: prose pages beside the reference ---- */
 
 .guide-kicker {
-  margin-block: 0 6px; margin-inline: 0; font-size: var(--apidocs-size-xs); font-weight: 650; letter-spacing: var(--apidocs-tracking-caps);
-  text-transform: uppercase; color: var(--apidocs-accent); user-select: none; -webkit-user-select: none;
+  margin-block: 0 6px; margin-inline: 0; font-size: var(--apidocs-size-sm); font-weight: 500; color: var(--apidocs-muted);
+  user-select: none; -webkit-user-select: none;
 }
 .guide-head h1 { font-size: var(--apidocs-size-title); }
 .guide-summary { margin-block: 10px 0; margin-inline: 0; max-width: 44rem; }
@@ -839,9 +861,9 @@ thead th { color: var(--apidocs-muted); font-weight: 600; font-size: var(--apido
 .guide-body > .guide-intro > :first-child { margin-block-start: 0; }
 .guide-section { margin-block-start: 44px; }
 .guide-heading { position: relative; scroll-margin-block-start: calc(var(--apidocs-topbar) + 16px); }
-h2.guide-heading { font-size: var(--apidocs-size-xl); font-weight: 700; margin-block: 0 12px; margin-inline: 0; padding-block-end: 8px; border-block-end: 1px solid var(--apidocs-rule-strong); }
-h3.guide-heading { font-size: var(--apidocs-size-lg); font-weight: 650; margin-block: 30px 8px; margin-inline: 0; }
-h4.guide-heading { font-size: var(--apidocs-size-md); font-weight: 650; margin-block: 22px 4px; margin-inline: 0; color: var(--apidocs-muted); }
+h2.guide-heading { font-size: var(--apidocs-size-xl); font-weight: 600; margin-block: 0 12px; margin-inline: 0; padding-block-end: 8px; border-block-end: 1px solid var(--apidocs-rule-strong); }
+h3.guide-heading { font-size: var(--apidocs-size-lg); font-weight: 600; margin-block: 30px 8px; margin-inline: 0; }
+h4.guide-heading { font-size: var(--apidocs-size-md); font-weight: 600; margin-block: 22px 4px; margin-inline: 0; color: var(--apidocs-muted); }
 /* Paragraphs in a guide breathe a little more than reference text. */
 .guide-body p { margin-block: 0.75em; }
 .guide-body .callout { margin-block: 20px; }
@@ -870,22 +892,22 @@ h4.guide-heading { font-size: var(--apidocs-size-md); font-weight: 650; margin-b
 .guide-pager-link:active { border-color: var(--apidocs-accent); background: var(--apidocs-accent-soft); text-decoration: none; }
 .guide-next { grid-column: 2; text-align: end; }
 .guide-pager-dir { font-size: var(--apidocs-size-xs); color: var(--apidocs-faint); user-select: none; -webkit-user-select: none; }
-.guide-pager-title { font-weight: 600; }
+.guide-pager-title { font-weight: 500; }
 
 /* Guides on the overview: cards. */
-.guide-group-title { font-size: var(--apidocs-size-sm); font-weight: 600; margin-block: 20px 0; margin-inline: 0; color: var(--apidocs-muted); }
-.guide-cards { list-style: none; margin-block: 12px 0; margin-inline: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 12px; }
+.guide-group-title { font-size: var(--apidocs-size-sm); font-weight: 500; margin-block: 20px 0; margin-inline: 0; color: var(--apidocs-muted); }
+.guide-cards { list-style: none; margin-block: 12px 0; margin-inline: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 8px; }
 .guide-card {
-  position: relative; padding-block: 14px 15px; padding-inline: 16px;
-  border: 1px solid var(--apidocs-rule-strong); border-radius: var(--apidocs-radius);
+  position: relative; padding-block: 10px 11px; padding-inline: 12px;
+  border: 1px solid var(--apidocs-rule); border-radius: var(--apidocs-radius);
   background: var(--apidocs-surface);
 }
 .guide-card:focus-within { border-color: var(--apidocs-accent); }
 @media (hover: hover) and (pointer: fine) { .guide-card:hover { border-color: var(--apidocs-accent); } }
 .guide-card:active { border-color: var(--apidocs-accent); }
-.guide-card-link { color: var(--apidocs-fg); font-weight: 600; text-decoration: none !important; }
+.guide-card-link { color: var(--apidocs-fg); font-weight: 500; text-decoration: none !important; }
 .guide-card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.guide-card-summary { margin-block: 4px 0; margin-inline: 0; font-size: var(--apidocs-size-sm); line-height: 1.5; color: var(--apidocs-muted); }
+.guide-card-summary { margin-block: 2px 0; margin-inline: 0; font-size: var(--apidocs-size-sm); line-height: 1.5; color: var(--apidocs-muted); }
 
 /* How far through a guide the reader is: a hairline under the top bar, driven by scrolling alone. */
 .readbar { display: none; }
@@ -910,18 +932,18 @@ h4.guide-heading { font-size: var(--apidocs-size-md); font-weight: 650; margin-b
 .index-letter > h2 { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-xl); padding-block-end: 6px; border-block-end: 1px solid var(--apidocs-rule-strong); }
 .index-list { list-style: none; margin: 0; padding: 0; font-size: var(--apidocs-size-sm); line-height: 1.5; }
 .index-entries > li { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 22%) minmax(0, 1fr); gap: 0 16px; align-items: baseline; padding-block: 7px; padding-inline: 0; border-block-end: 1px solid var(--apidocs-rule); }
-.index-entries > li > :first-child { font-family: var(--apidocs-font-mono); font-weight: 600; overflow-wrap: anywhere; }
+.index-entries > li > :first-child { font-family: var(--apidocs-font-mono); font-weight: 500; overflow-wrap: anywhere; }
 .index-entries small { font-size: inherit; color: var(--apidocs-muted); overflow-wrap: anywhere; }
 .index-entries > li > :is(p, div) { margin: 0; color: var(--apidocs-muted); }
 @media (max-width: 860px) { .index-entries > li { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- Sections, summaries and members ---- */
 
-.section { margin-block-start: 40px; }
+.section { margin-block-start: 28px; }
 .section > h2 {
-  font-size: var(--apidocs-size-xl); font-weight: 650;
-  padding-block-end: 8px; border-block-end: 1px solid var(--apidocs-rule-strong);
-  margin-block-end: 8px;
+  font-size: var(--apidocs-size-xl); font-weight: 600;
+  padding-block-end: 6px; border-block-end: 1px solid var(--apidocs-rule-strong);
+  margin-block-end: 2px;
 }
 .section-tight { margin-block-start: 12px; }
 .inherited h3 { font-size: var(--apidocs-size-md); font-weight: 600; margin-block: 22px 2px; margin-inline: 0; color: var(--apidocs-fg); }
@@ -930,7 +952,7 @@ table.summary th[scope="row"] { font-weight: 400; width: 44%; padding-inline-end
 @media (hover: hover) and (pointer: fine) { table.summary tbody tr:hover { background: color-mix(in srgb, var(--apidocs-subtle) 60%, transparent); } }
 table.summary tbody tr:active { background: color-mix(in srgb, var(--apidocs-subtle) 60%, transparent); }
 :is(.summary-sig, :where(details.member > summary > h3 > code)) { background: none !important; padding: 0 !important; font-size: var(--apidocs-size-sm); overflow-wrap: anywhere; }
-:is(.summary-sig, :where(details.member > summary > h3 > code)) a[href] { font-weight: 650; }
+:is(.summary-sig, :where(details.member > summary > h3 > code)) a[href] { font-weight: 600; }
 .kind-cell { color: var(--apidocs-muted); white-space: nowrap; }
 tr.is-deprecated :is(.summary-sig, :where(details.member > summary > h3 > code)) a[href] { text-decoration: line-through; text-decoration-color: var(--apidocs-deprecated); }
 td .badge { margin-inline-end: 6px; }
@@ -952,7 +974,7 @@ td .badge { margin-inline-end: 6px; }
 }
 .decl-summary .badge { margin-inline-end: 6px; }
 .package-block { margin-block-start: 26px; }
-.package-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: var(--apidocs-size-lg); font-weight: 650; }
+.package-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: var(--apidocs-size-lg); font-weight: 600; }
 .package-name code { background: none; padding: 0; }
 /* A package's name is a symbol, so it reads as code, in dark gray, and turns the link color when pointed at. */
 .package-name a { color: color-mix(in oklab, var(--apidocs-fg) 80%, var(--apidocs-muted)); text-decoration: none; }
@@ -1007,7 +1029,7 @@ html[data-js] .fold:not([data-open]):not([data-short]) > .fold-body {
 .members > .member:nth-of-type(-n+24) { content-visibility: visible; }
 :is(.member-row, :where(details.member > summary)) {
   display: grid; grid-template-columns: 12px minmax(0, 46%) minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline;
-  padding-block: 9px; padding-inline: 0 4px; cursor: pointer; list-style: none;
+  padding-block: 6px; padding-inline: 0 4px; cursor: pointer; list-style: none;
   font-size: var(--apidocs-size-sm); line-height: 1.5;
 }
 :is(.member-row, :where(details.member > summary))::-webkit-details-marker { display: none; }
@@ -1046,32 +1068,41 @@ details.member:has(> div > p.undocumented) > summary > h3 + span::before { conte
 }
 .member-noted { display: inline-grid; color: var(--apidocs-note-api); }
 .member-noted svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
-:is(.member-row, :where(details.member > summary)) b { font-weight: 650; }
+:is(.member-row, :where(details.member > summary)) b { font-weight: 600; }
 .member.is-deprecated :is(.member-row, :where(details.member > summary)) b { text-decoration: line-through; text-decoration-color: var(--apidocs-deprecated); }
-details.member > div { padding-block: 14px 22px; padding-inline: 24px 0; }
+details.member > div { display: flow-root; padding-block: 8px 16px; padding-inline: 24px 0; }
+/* The member's link and Copy sit at the top end of the open body, beside the first line, not on a line of their own. */
+:where(details.member > div > header) { float: inline-end; margin-block: 0 4px; margin-inline: 12px 0; gap: 4px; align-items: center; }
+:where(details.member > div > header) > a { display: inline-grid; place-items: center; min-inline-size: 24px; min-block-size: 24px; border-radius: var(--apidocs-radius); font-size: var(--apidocs-size-sm); }
+:where(details.member > div > header) > a:hover { color: var(--apidocs-fg); background: var(--apidocs-subtle); }
 /* Opening fades the entry in: opacity only, so nothing is laid out twice. */
 .member::details-content { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .member::details-content { transition: opacity 140ms ease-out; } }
 @starting-style { .member[open]::details-content { opacity: 0; } }
 :is(.member-head, :where(details.member > div > header)) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-.member-name { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-lg); font-weight: 700; overflow-wrap: anywhere; }
+.member-name { font-family: var(--apidocs-font-mono); font-size: var(--apidocs-size-lg); font-weight: 600; overflow-wrap: anywhere; }
 .member-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .source-link { font-size: var(--apidocs-size-sm); color: var(--apidocs-faint); }
 .member .prose { margin-block-start: 2px; }
 
-.facts { margin-block: 14px 0; margin-inline: 0; }
-.facts-title, .see .facts-title { font-family: var(--apidocs-font-sans); font-size: var(--apidocs-size-sm); font-weight: 650; color: var(--apidocs-muted); margin-block: 0 2px; margin-inline: 0; }
-.facts-list { margin: 0; }
+.facts { margin-block: 10px 0; margin-inline: 0; }
+.facts-title, .see .facts-title { font-family: var(--apidocs-font-sans); font-size: var(--apidocs-size-sm); font-weight: 500; color: var(--apidocs-muted); margin-block: 0 2px; margin-inline: 0; }
+/* One name column for the whole list, as wide as its longest name and no wider, so descriptions start together and
+   close to what they describe. */
+.facts-list { margin: 0; display: grid; grid-template-columns: fit-content(16rem) minmax(0, 1fr); column-gap: 16px; }
 .fact {
-  display: grid; grid-template-columns: minmax(9rem, 18rem) minmax(0, 1fr); gap: 2px 20px;
-  padding-block: 6px; padding-inline: 0; border-block-start: 1px solid var(--apidocs-rule);
+  grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: 2px;
+  padding-block: 4px; padding-inline: 0; border-block-start: 1px solid var(--apidocs-rule);
   font-size: var(--apidocs-size-md);
 }
+/* A list with no names (a value, a return) is its descriptions alone. */
+.fact dt:empty { display: none; }
+.fact dt:empty + dd { grid-column: 1 / -1; }
 .fact:first-child { border-block-start: 0; }
 .fact dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
 .fact dd { margin: 0; min-width: 0; }
 .fact dd p { margin-block: 0 0.4em; margin-inline: 0; }
-.fact-name { background: none !important; padding: 0 !important; font-weight: 700; }
+.fact-name { background: none !important; padding: 0 !important; font-weight: 600; }
 .fact-type { background: none !important; padding: 0 !important; color: var(--apidocs-muted); font-size: var(--apidocs-size-sm); }
 .fact:target { background: var(--apidocs-accent-soft); }
 .see { margin-block-start: 14px; }
@@ -1267,7 +1298,7 @@ dialog.keys td:first-child { white-space: nowrap; inline-size: 6rem; }
 .card p { margin: 0; }
 .card-kind { display: flex; align-items: center; gap: 6px; margin-block-end: 2px !important; color: var(--apidocs-faint); font-size: var(--apidocs-size-xs); user-select: none; -webkit-user-select: none; }
 .card-kind code { background: none; padding: 0; font-size: var(--apidocs-size-xs); color: inherit; }
-.card-name { font-family: var(--apidocs-font-mono); font-weight: 650; overflow-wrap: anywhere; }
+.card-name { font-family: var(--apidocs-font-mono); font-weight: 600; overflow-wrap: anywhere; }
 .card-details { white-space: pre-line; overflow-wrap: anywhere; max-block-size: 35vh; overflow: auto; font-size: var(--apidocs-size-xs); }
 .card-summary { margin-block-start: 3px !important; color: var(--apidocs-muted); text-wrap: pretty; }
 @media (prefers-reduced-motion: no-preference) {
@@ -1286,13 +1317,13 @@ dialog.keys td:first-child { white-space: nowrap; inline-size: 6rem; }
 
 /* Declared, or with inherited members: two radio buttons styled as one control. */
 .members-filter {
-  display: flex; gap: 2px; inline-size: fit-content; min-inline-size: 0; margin-block: 32px 0; margin-inline: 0; padding: 2px;
+  display: flex; gap: 2px; inline-size: fit-content; min-inline-size: 0; margin-block: 20px 0; margin-inline: 0; padding: 2px;
   border: 1px solid var(--apidocs-rule-strong); border-radius: var(--apidocs-radius);
   font-size: var(--apidocs-size-sm); user-select: none; -webkit-user-select: none;
 }
 .members-filter label { display: flex; align-items: center; min-block-size: 26px; padding-inline: 10px; border-radius: var(--apidocs-radius); color: var(--apidocs-muted); cursor: pointer; }
 .members-filter input { position: absolute; opacity: 0; pointer-events: none; }
-.members-filter label:has(:checked) { color: var(--apidocs-accent); background: var(--apidocs-accent-soft); font-weight: 600; }
+.members-filter label:has(:checked) { color: var(--apidocs-accent); background: var(--apidocs-accent-soft); font-weight: 500; }
 .members-filter label:has(:focus-visible) { outline: 2px solid var(--apidocs-focus); outline-offset: 1px; }
 @media (hover: hover) and (pointer: fine) { .members-filter label:not(:has(:checked)):hover { color: var(--apidocs-fg); background: var(--apidocs-subtle); } }
 .members-filter label:not(:has(:checked)):active { color: var(--apidocs-fg); background: var(--apidocs-subtle); }
@@ -1361,8 +1392,10 @@ details.member[open]::details-content { block-size: auto; }
 /* A type in a member's row goes to its page when clicked (client/cards.ts). */
 .summary-sig a:not(.tk-a), details.member > summary code a:not(.tk-a) { cursor: pointer; }
 
-.build-type-meta { font-size: var(--apidocs-size-xs); color: var(--apidocs-muted); }
-.build-type-meta a, .build-native p a { text-decoration-line: underline; }
+.build-type-meta { font-size: var(--apidocs-size-sm); color: var(--apidocs-muted); }
+.build-native p a { text-decoration-line: underline; }
+/* The release a type targets, after the language ("Java 21"); the bytecode level and jar are its title. */
+.type-release { font-variant-numeric: tabular-nums; text-decoration: underline dotted 1px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; cursor: help; }
 .build-panel, .build-attachment {
   border: 1px solid var(--apidocs-rule);
   border-radius: var(--apidocs-radius);
@@ -1378,7 +1411,7 @@ details.member[open]::details-content { block-size: auto; }
 .build-attachment > strong { display: block; margin-block-end: 4px; }
 .build-metrics { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-block: 12px 0; }
 .build-metrics dt { color: var(--apidocs-muted); font-size: var(--apidocs-size-sm); }
-.build-metrics dd { margin: 0; font-weight: 650; }
+.build-metrics dd { margin: 0; font-weight: 500; }
 
 .build-report { margin-block-start: 8px; }
 .build-report details { margin-block-start: 6px; }

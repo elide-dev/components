@@ -107,10 +107,16 @@
     "supported": "Unterstützt",
     "partial": "Teilweise",
     "missing": "Nicht verfügbar",
-    "planned": "Geplant"
+    "planned": "Geplant",
+    "intrinsic": "Intrinsisch",
+    "native": "Nativ",
+    "compat": "Kompatibel",
+    "unsupported": "Nicht unterstützt",
+    "never": "Wird nicht unterstützt"
   },
   "common": {
-    "close": "Schließen"
+    "close": "Schließen",
+    "noData": "Keine Daten"
   },
   "breadcrumbs": {
     "navLabel": "Brotkrümelnavigation"
@@ -130,7 +136,9 @@
   },
   "apiMethod": {
     "linkTo": "Link zu {name}",
-    "thisMethod": "dieser Methode"
+    "thisMethod": "dieser Methode",
+    "parameters": "Parameter",
+    "returns": "Rückgabe"
   },
   "callout": {
     "note": "Hinweis",
@@ -159,9 +167,89 @@
   "coverageMeter": {
     "value": "{covered} von {total} Zeilen abgedeckt ({percent})",
     "missing": "Keine Abdeckungsdaten",
-    "empty": "Keine ausführbaren Zeilen"
+    "empty": "Keine ausführbaren Zeilen",
+    "missed": "verfehlt",
+    "covered": "abgedeckt",
+    "of": "von"
+  },
+  "coverageTreemap": {
+    "missed": "{count} fehlend",
+    "rank": "Nr. {rank} von {count}",
+    "share": "{percent} der fehlenden Zeilen",
+    "ifCovered": "{percent} bei voller Abdeckung",
+    "files": "Dateien: {count}",
+    "least": "Am wenigsten abgedeckt",
+    "select": "auswählen",
+    "open": "öffnen",
+    "ranked": "Dateien nach fehlenden Zeilen sortiert",
+    "gate": "Schwelle {percent}"
+  },
+  "stackTrace": {
+    "copy": "Trace kopieren",
+    "cause": "Verursacht durch",
+    "context": "Bei der Behandlung von",
+    "suppressed": "Unterdrückt",
+    "rootCause": "Grundursache",
+    "folded": "{count} Bibliotheks- und Laufzeit-Frames",
+    "fewer": "Weniger Frames",
+    "shared": "{count} Frames wie oben",
+    "host": "Elide-Host-Frame",
+    "member": "Gruppierter Fehler {n}",
+    "generated": "Kompiliert an {location}"
+  },
+  "testReport": {
+    "waiting": "Warte auf Tests",
+    "progress": "{done} von {total}",
+    "failed": "{count} fehlgeschlagen",
+    "errored": "{count} mit Fehler",
+    "skipped": "{count} übersprungen",
+    "passed": "{count} bestanden",
+    "ofTotal": "von {total}",
+    "allPassed": "Alle {count} bestanden",
+    "stopped": "angehalten nach {done} von {total}",
+    "rateTitle": "{passed} von {ran} ausgeführt, ohne übersprungene",
+    "remaining": "noch etwa {time}",
+    "failures": "Fehlschläge",
+    "files": "Dateien",
+    "tests": "{count} Tests",
+    "running": "läuft",
+    "replay": "Wiedergabe",
+    "replayTitle": "Den Lauf in seinem eigenen Tempo wiedergeben",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "previous": "Vorheriger Fehlschlag",
+    "next": "Nächster Fehlschlag",
+    "position": "Position",
+    "speed": "Geschwindigkeit",
+    "close": "Wiedergabe schließen",
+    "elapsed": "Verstrichen",
+    "progressLabel": "Ausgeführte Tests",
+    "firstFailure": "Erster Fehlschlag: {name}",
+    "expected": "Erwartet",
+    "actual": "Tatsächlich",
+    "outcomePassed": "bestanden",
+    "outcomeFailed": "Assertion fehlgeschlagen",
+    "outcomeErrored": "Fehler",
+    "outcomeSkipped": "übersprungen",
+    "outcomeUnreported": "nicht gemeldet",
+    "outcomePending": "noch nicht ausgeführt",
+    "outcomeRunning": "läuft"
   },
   "sourceInspector": {
     "unavailable": "Quelltext nicht verfügbar"
+  },
+  "barChart": {
+    "over": "über",
+    "under": "unter"
+  },
+  "apiSymbol": {
+    "declaredIn": "Deklariert in",
+    "annotations": "Annotationen",
+    "contracts": "Verträge",
+    "seeAlso": "Siehe auch"
+  },
+  "catalogSwitcher": {
+    "versions": "Version",
+    "modules": "Modul"
   }
 }

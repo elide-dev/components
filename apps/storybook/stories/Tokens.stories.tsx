@@ -157,10 +157,10 @@ export const Typography: Story = {
       {Object.entries(tokens.font).map(([key, family]) => (
         <section key={key} className="grid items-center gap-5 rounded-xl border border-border bg-card p-5 md:grid-cols-2">
           <div>
-            <h2 className="text-sm text-muted-foreground">{family.split(",")[0]!.replaceAll('"', "")}</h2>
+            <h2 className="text-sm text-muted-foreground">{(family.split(", ").find((name, _index, all) => all.length === 1 || name !== tokens.font.symbol) ?? family).replaceAll('"', "")}</h2>
             <p className="mt-2 text-2xl" style={{ fontFamily: family }}>Build 0123 → Ready.</p>
           </div>
-          <Reference css={`--eld-font-${key}`} ts={`tokens.font.${key}`} />
+          <Reference css={`--eld-font-${key.replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase())}`} ts={`tokens.font.${key}`} />
         </section>
       ))}
     </Sheet>

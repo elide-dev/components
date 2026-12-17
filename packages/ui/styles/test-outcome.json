@@ -1,0 +1,20 @@
+{
+  "badge": "inline-grid size-4 flex-none place-items-center rounded-dense text-detail leading-none font-semibold select-none",
+  "badgeCell": "inline-grid size-5 flex-none place-items-center rounded-dense text-[12px] leading-none font-semibold select-none",
+  "passed": "bg-improved-soft text-improved-ink",
+  "failed": "bg-caution-soft text-caution-ink",
+  "errored": "bg-error-soft text-error-ink dark:bg-[color-mix(in_oklab,var(--color-error)_26%,transparent)]",
+  "quiet": "bg-foreground/6 text-subtle-foreground",
+  "unreported": "bg-transparent text-subtle-foreground outline-1 -outline-offset-1 outline-dashed outline-border-strong",
+  "running": "bg-[color-mix(in_oklab,var(--chart-primary)_16%,transparent)] text-[var(--chart-primary)]",
+  "spinner": "size-1.5 rounded-full border-[1.5px] border-current border-e-transparent motion-safe:animate-spin motion-reduce:hidden",
+  "diff": "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-px overflow-hidden rounded-dense bg-card px-2 py-1 font-mono text-detail",
+  "diffSign": "text-subtle-foreground select-none",
+  "diffValue": "min-w-0 whitespace-pre-wrap wrap-anywhere",
+  "diffMark": "rounded-dense bg-caution-soft px-px text-inherit",
+  "log": "max-h-44 overflow-auto rounded-dense bg-card px-2.5 py-2 font-mono text-detail leading-5 whitespace-pre-wrap text-foreground scroll-quiet scroll-fade [--eld-scroll-surface:var(--card)]",
+  "srOnly": "sr-only",
+  "reducedGlyph": "hidden motion-reduce:inline",
+  "diffExpected": "text-muted-foreground [&_mark]:bg-transparent [&_mark]:underline [&_mark]:decoration-caution [&_mark]:decoration-2 [&_mark]:underline-offset-2",
+  "diffSignActual": "text-caution-ink select-none"
+}

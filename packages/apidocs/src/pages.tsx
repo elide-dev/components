@@ -1,7 +1,7 @@
 /** The three page kinds: the module overview, a package, and a type. */
 import { css } from "./styles/classes";
 import { NULL_MARKED } from "./theme";
-import { BuildLinks, TypeBuildInfo } from "./build-pages";
+import { BuildLinks, TypeRelease } from "./build-pages";
 import { outputsOf, usePage } from "./context";
 import type { Inherited, Member, Package, Ref, Token, Type } from "./model";
 import { INDEX, moduleTitle, indexPages, overviewGuide, packagePage, refLabel, relative, resolve, rootOf, type Site, tokenText, typePage } from "./site";
@@ -275,7 +275,7 @@ function TypeHeader({ type }: { type: Type }) {
         {!outlined && <CopyButton label="Copy the qualified name" text={pkg.name ? `${pkg.name}.${type.name}` : type.name} />}
       </div>
       <p className={css["page-meta"]}>
-        <LanguageMark language={type.language} label />
+        <LanguageMark language={type.language} label release={<TypeRelease type={type} />} />
         <span className={css["kind-word"]}>{typeKindWord(type)}</span>
         <span className={css["in-package"]}>in <a href={relative(entry.page, packagePage(pkg), ".html")}><code>{pkg.name}</code></a></span>
         {type.since && <Badge tone="since">since {type.since}</Badge>}
@@ -283,7 +283,6 @@ function TypeHeader({ type }: { type: Type }) {
         {type.nullMarked && !type.annotations?.some(a => a[0]?.ref === NULL_MARKED) && <NullMarkedBadge />}
         <AnnotationBadges annotations={type.annotations} />
         {type.source && <SourceLink path={type.source.path} line={type.source.line} />}
-        <TypeBuildInfo type={type} />
       </p>
     </header>
   );
