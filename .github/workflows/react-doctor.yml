@@ -1,26 +1,20 @@
 name: React Doctor
 
-on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-  # Scans `main` on every push to track the health-score trend and catch regressions that slipped past PR review.
-  push:
-    branches: ["main"]
+# Called by on.pr.yml (when triage selects it) and on.push.yml.
+"on":
+  workflow_call:
 
 permissions:
   contents: read
-  pull-requests: write
-  issues: write
-  statuses: write
-
-# Cancels any in-flight scan for the same PR (or branch, on push) the moment a new commit arrives, so reviewers only ever see the latest run.
-concurrency:
-  group: react-doctor-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 jobs:
   react-doctor:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # scan summary comment
+      issues: write # scan summary comment
+      statuses: write # scan status
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: millionco/react-doctor@v2

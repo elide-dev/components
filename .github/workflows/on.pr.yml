@@ -11,8 +11,64 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Which areas this PR touches, from .github/triage.yml. Each area is "true" when its paths changed against the base
+  # and (for the expensive ones) not already passed on an earlier run of this PR, or when the PR carries `ci:full`.
+  triage:
+    name: "Triage"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # filters file
+      pull-requests: read # changed files and current labels
+      actions: read # earlier successful runs, for incremental areas
+    outputs:
+      code: ${{ steps.areas.outputs.code }}
+      storybook: ${{ steps.areas.outputs.storybook }}
+      native: ${{ steps.areas.outputs.native }}
+      performance: ${{ steps.areas.outputs.performance }}
+      react: ${{ steps.areas.outputs.react }}
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/triage.yml
+          sparse-checkout-cone-mode: false
+      - name: Changed areas
+        id: filter
+        uses: elide-dev/triage/triage@aff6b050c13971c8dddb053e427953ab87392ef8
+        with:
+          filters: .github/triage.yml
+          incremental-areas: |
+            native: []
+            performance: []
+      # Labels come from the API, not the event payload, so adding `ci:full` and re-running takes effect.
+      - name: Select areas
+        id: areas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          RESULTS: ${{ steps.filter.outputs.results }}
+          DEDUPE: ${{ steps.filter.outputs.dedupe }}
+        run: |
+          dedupe=${DEDUPE:-}
+          [ -n "$dedupe" ] || dedupe='{}'
+          full=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq 'any(.[]; .name == "ci:full")')
+          for area in code storybook native performance react; do
+            changed=$(jq -r --arg a "$area" '.[$a] // "false"' <<< "$RESULTS")
+            passed=$(jq -r --arg a "$area" '.[$a].should_skip // false' <<< "$dedupe")
+            run=false
+            if [ "$full" = true ] || { [ "$changed" = true ] && [ "$passed" != true ]; }; then run=true; fi
+            echo "$area=$run" >> "$GITHUB_OUTPUT"
+            echo "| $area | changed: $changed | already passed: $passed | run: $run |" >> "$GITHUB_STEP_SUMMARY"
+          done
+
   build:
     name: "Build"
+    needs: triage
+    if: needs.triage.outputs.code == 'true'
     uses: ./.github/workflows/job.build.yml
     permissions:
       contents: read
@@ -20,6 +76,8 @@ jobs:
 
   lint:
     name: "Lint"
+    needs: triage
+    if: needs.triage.outputs.code == 'true'
     uses: ./.github/workflows/check.lint.yml
     permissions:
       contents: read
@@ -27,13 +85,32 @@ jobs:
 
   test:
     name: "Test"
+    needs: triage
+    if: needs.triage.outputs.code == 'true'
     uses: ./.github/workflows/check.test.yml
+    with:
+      unit: true
+      native: false
+    permissions:
+      contents: read
+    secrets: inherit
+
+  native:
+    name: "Test"
+    needs: triage
+    if: needs.triage.outputs.native == 'true'
+    uses: ./.github/workflows/check.test.yml
+    with:
+      unit: false
+      native: true
     permissions:
       contents: read
     secrets: inherit
 
   storybook:
     name: "Storybook"
+    needs: triage
+    if: needs.triage.outputs.storybook == 'true'
     uses: ./.github/workflows/job.storybook.yml
     permissions:
       contents: read
@@ -50,3 +127,58 @@ jobs:
     permissions:
       contents: read
     secrets: inherit
+
+  performance:
+    name: "Performance"
+    needs: triage
+    if: needs.triage.outputs.performance == 'true'
+    uses: ./.github/workflows/performance.yml
+    permissions:
+      contents: read
+      actions: read # main's baseline report
+      id-token: write # CodSpeed OIDC
+    secrets: inherit
+
+  react-doctor:
+    name: "React Doctor"
+    needs: triage
+    if: needs.triage.outputs.react == 'true'
+    uses: ./.github/workflows/react-doctor.yml
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      statuses: write
+    secrets: inherit
+
+  # The one required check. Green when every job that ran passed; a job triage skipped counts as passing, so a PR that
+  # needs nothing (docs, changesets) goes green at once. Jobs named in ADVISORY may fail without failing the gate.
+  gate:
+    name: "Gate"
+    if: always()
+    needs: [triage, build, lint, test, native, storybook, chromatic, performance, react-doctor]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          # Space-separated job IDs whose failure is reported but does not block, e.g. "native".
+          ADVISORY: ""
+        run: |
+          failed=0
+          for job in $(jq -r 'keys[]' <<< "$NEEDS"); do
+            result=$(jq -r --arg j "$job" '.[$j].result' <<< "$NEEDS")
+            case "$result" in
+              success|skipped) echo "$job: $result" ;;
+              *)
+                if [ "$job" != triage ] && [[ " $ADVISORY " == *" $job "* ]]; then
+                  echo "::warning title=Gate::$job $result (advisory)"
+                else
+                  echo "::error title=Gate::$job $result"
+                  failed=1
+                fi
+                ;;
+            esac
+          done
+          exit "$failed"

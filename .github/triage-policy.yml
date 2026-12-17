@@ -1,0 +1,40 @@
+# Semantic labels for issues and pull requests, applied by .github/workflows/labels.yml through elide-dev/triage. Each
+# label is proposed only when its question is answered yes from the title, body and changed files. Path labels
+# (area:*) live in .github/labeler.yml. The action reads this file from the default branch.
+version: 1
+reviewer:
+  provider: anthropic
+  model: claude-haiku-5-5
+
+# Maintainers, release-please and CI own these.
+manual_only:
+  - "ci:full"
+  - "autorelease: pending"
+  - "autorelease: tagged"
+  - "🚧 WIP"
+  - "🛑 blocked"
+  - "✋ embargoed"
+  - "🧪 labs"
+  - "duplicate"
+  - "invalid"
+  - "wontfix"
+
+labels:
+  bug:
+    ask: Does the issue report something rendering or behaving incorrectly, or does the PR correct that?
+  enhancement:
+    ask: Does the work request or add a component, prop, variant or other capability consumers can use?
+  documentation:
+    ask: Is improving documentation, guides, stories or API reference a primary deliverable?
+  dependencies:
+    ask: Is updating, replacing or repairing a dependency central to the work?
+  dev:
+    ask: Is the work primarily about contributor tooling, CI, tests or repository automation?
+  design:
+    ask: Is changing the visual design, such as colour, type, spacing, motion or tokens, a primary goal?
+  accessibility:
+    ask: Is accessibility, such as screen readers, keyboard use, contrast or forced colours, central to the work?
+  i18n:
+    ask: Is translation, localisation, right-to-left layout or locale formatting central to the work?
+  performance:
+    ask: Is measuring or improving rendering speed, memory, allocation or bundle size a primary goal?

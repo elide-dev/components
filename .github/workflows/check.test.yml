@@ -2,12 +2,22 @@ name: Test
 
 "on":
   workflow_call:
+    inputs:
+      unit:
+        description: Run Vitest unit and Storybook tests
+        type: boolean
+        default: true
+      native:
+        description: Run the desktop and Rust + Wasm model checks
+        type: boolean
+        default: true
   workflow_dispatch:
 
 # Inherit the caller’s permissions. Only on.push.yml grants the Turbo job id-token: write.
 jobs:
   test:
     name: "Vitest (unit + stories)"
+    if: inputs.unit != false
     runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
     steps:
       - name: "Setup: Harden Runner"
@@ -83,6 +93,7 @@ jobs:
 
   desktop:
     name: "Desktop (Xvfb)"
+    if: inputs.native != false
     timeout-minutes: 3
     runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
     permissions:
@@ -113,6 +124,7 @@ jobs:
 
   model-port:
     name: "Surface models (Rust + Wasm)"
+    if: inputs.native != false
     runs-on: ${{ vars.RUNNER_DEFAULT || 'ubuntu-latest' }}
     permissions:
       contents: read

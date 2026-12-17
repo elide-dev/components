@@ -1,0 +1,74 @@
+# Which parts of CI a pull request needs, by the paths it changes. Read by the Triage job in on.pr.yml; the Gate job
+# there turns green when everything that ran passed, including when nothing needed to run. Label a PR `ci:full` to run
+# every area regardless.
+#
+# Every filter is an allowlist: the paths-filter fork behind elide-dev/triage has no exclusions, and a leading `!`
+# matches everything else. Docs (`docs/**`, root Markdown), changesets and agent files run nothing.
+
+# Toolchain, lockfile and shared CI plumbing: everything depends on these.
+base: &base
+  - "package.json"
+  - "bun.lock"
+  - "turbo.json"
+  - "mise.toml"
+  - "tsconfig.strict.json"
+  - "patches/**"
+  - ".github/actions/**"
+  - ".github/triage.yml"
+  - ".github/workflows/on.pr.yml"
+
+# The published libraries and the scripts and contracts that generate or check them.
+packages: &packages
+  - *base
+  - "packages/**"
+  - "proto/**"
+  - "buf.yaml"
+  - "buf.gen.yaml"
+  - "scripts/**"
+  - "support.js"
+
+# Build, lint and unit + Storybook tests cover every workspace.
+code:
+  - *packages
+  - "apps/**"
+  - ".github/workflows/job.build.yml"
+  - ".github/workflows/check.lint.yml"
+  - ".github/workflows/check.test.yml"
+
+# The static Storybook and its Chromatic snapshots show the libraries through apps/storybook only.
+storybook:
+  - *packages
+  - "apps/storybook/**"
+  - "chromatic.config.json"
+  - ".github/workflows/job.storybook.yml"
+  - ".github/workflows/check.chromatic.yml"
+
+# Native desktop and Rust + Wasm model ports compare against the UI's own rendering and scripts.
+native:
+  - *packages
+  - "experiments/**"
+  - "apps/storybook/scripts/**"
+  - "apps/benchmark/profiling/**"
+  - ".github/workflows/check.test.yml"
+
+# Chromium measurements on the dedicated runner. The benchmark measures the components, tokens and brand packages and
+# checks its inventory against COMPONENTS.md.
+performance:
+  - *base
+  - "packages/ui/**"
+  - "packages/tokens/**"
+  - "packages/brand/**"
+  - "packages/code-core/**"
+  - "packages/elements/**"
+  - "packages/islands/**"
+  - "packages/graphics/**"
+  - "apps/benchmark/**"
+  - "COMPONENTS.md"
+  - ".github/workflows/performance.yml"
+
+# React Doctor scans every React workspace.
+react:
+  - *base
+  - "packages/**"
+  - "apps/**"
+  - ".github/workflows/react-doctor.yml"

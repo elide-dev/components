@@ -11,11 +11,12 @@ bun run --cwd apps/benchmark perf:ssr:allocations  # After building the SSR fixt
 ```
 
 The [performance workflow](../../../.github/workflows/performance.yml) runs this on
-PRs, pushes to main and manual dispatch. The browser build and measurement
+every push to main, on PRs whose changes [triage](../../../.github/triage.yml) routes to it
+(label a PR `ci:full` to force it), and on manual dispatch. The browser build and measurement
 step and the parallel SSR memory job each have a five-minute limit. Browser
 setup, artifact transfer and CodSpeed walltime publication run separately.
 The summary records the time spent in the runner after the initial Turbo
-build. The job compares with the most recent successful main push. The first run establishes a baseline. Download
+build. The job compares with the most recent main push that kept a report. The first run establishes a baseline. Download
 `component-performance` for the Markdown summary and full `report.json` (90 days).
 To compare locally, point `PERF_BASELINE` at an absolute path to an earlier report.
 Results go to `apps/benchmark/.profiles/`. Set `PERF_ROUNDS=1` for a smoke test.
