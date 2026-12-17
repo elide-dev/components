@@ -1377,6 +1377,8 @@ i.icon-kotlin { inline-size: 14px; block-size: 14px; --apidocs-icon: url("data:i
 :is(.member-head, :where(details.member > div > header)) > a { font-family: var(--apidocs-font-mono); color: var(--apidocs-faint); text-decoration: none; }
 :is(.member-head, :where(details.member > div > header)):target > a { color: var(--apidocs-accent); }
 :is(.member-head, :where(details.member > div > header)) .copy { position: static; opacity: 1; margin-inline-start: auto; }
+/* "Link" sits by the member's # link; "Copy" keeps the far end. */
+:is(.member-head, :where(details.member > div > header)) .copy[data-copy-link] { margin-inline-start: 0; }
 
 /* Pages of a served site open into one another: the browser crossfades between them where it can. */
 @view-transition { navigation: auto; }

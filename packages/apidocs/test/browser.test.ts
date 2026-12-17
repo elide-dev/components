@@ -183,6 +183,29 @@ describe("from file:// with JavaScript on", () => {
     await page.context().close();
   });
 
+  test("copying a member's link puts its URL and the symbol it names on the clipboard", async () => {
+    const { page } = await open("com/example/geo/Shapes.html", { http: true });
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    const member = page.locator("details.member", { has: page.locator('[id="parse(java.lang.String)"]') });
+    await member.locator("summary").click();
+    await member.locator("header button[data-copy-link]").click();
+    await member.locator("button[data-copy-link][data-copied]").waitFor();
+    const { text, html } = await page.evaluate(async () => {
+      const [item] = await navigator.clipboard.read();
+      return { text: await (await item!.getType("text/plain")).text(), html: await (await item!.getType("text/html")).text() };
+    });
+    expect(text).toMatch(/^http:\/\/.+\/com\/example\/geo\/Shapes\.html#parse\(java\.lang\.String\)$/);
+    expect(html).toContain('data-apidocs-symbol="apidocs-symbol/1"');
+    expect(html).toContain('data-name="com.example.geo.Shapes#parse(java.lang.String)"');
+    expect(html).toContain('data-member="parse"');
+    expect(html).toContain('data-package="com.example.geo"');
+    // The page's own link copies the type's.
+    await page.locator(".page-name button[data-copy-link]").click();
+    await page.locator(".page-name button[data-copy-link][data-copied]").waitFor();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/com\/example\/geo\/Shapes\.html$/);
+    await page.context().close();
+  });
+
   test("the theme switch cycles and persists", async () => {
     const { page } = await open("com/example/geo/Shape.html");
     const button = page.locator("[data-theme-switch]");
