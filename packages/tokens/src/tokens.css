@@ -805,7 +805,7 @@
   --signal-caution-ink: light-dark(oklch(40% 0 0), oklch(82% 0 0));
   --signal-error: light-dark(oklch(48% 0 0), oklch(78% 0 0));
   --signal-error-soft: color-mix(in oklab, var(--signal-error) 14%, transparent);
-  --signal-error-ink: light-dark(oklch(50% 0 0), oklch(70% 0 0));
+  --signal-error-ink: light-dark(oklch(50% 0 0), oklch(76% 0 0));
   --coverage-low: light-dark(oklch(50% 0 0), oklch(68% 0 0));
   --coverage-partial: light-dark(oklch(38% 0 0), oklch(82% 0 0));
   --coverage-met: light-dark(oklch(20% 0 0), oklch(97% 0 0));
