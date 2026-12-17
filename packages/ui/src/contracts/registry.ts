@@ -200,6 +200,7 @@ export const componentSchemas = {
   PreferencesDialog: presentation.PreferencesDialogPropsSchema,
   PreferenceSection: presentation.PreferenceSectionPropsSchema,
   RadioGroup: presentation.RadioGroupPropsSchema,
+  RunVerdict: reports.RunVerdictPropsSchema,
   Tooltip: controls.TooltipPropsSchema,
   TooltipContent: controls.TooltipContentPropsSchema,
   TooltipProvider: controls.TooltipProviderPropsSchema,

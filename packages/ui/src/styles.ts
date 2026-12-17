@@ -73,6 +73,7 @@ import { radioGroupClasses } from "./lib/styles/radio-group";
 import { readingProgressClasses } from "./lib/styles/reading-progress";
 import { releaseComparisonClasses } from "./lib/styles/release-comparison";
 import { runTimelineClasses } from "./lib/styles/run-timeline";
+import { runVerdictClasses } from "./lib/styles/run-verdict";
 import { runClasses } from "./lib/styles/run";
 import { schemaFieldInspectorClasses } from "./lib/styles/schema-field-inspector";
 import { scrollAreaClasses } from "./lib/styles/scroll-area";
@@ -180,6 +181,7 @@ export {
   readingProgressClasses,
   releaseComparisonClasses,
   runTimelineClasses,
+  runVerdictClasses,
   runClasses,
   schemaFieldInspectorClasses,
   scrollAreaClasses,
@@ -288,6 +290,7 @@ export const componentClasses = {
   readingProgress: readingProgressClasses,
   releaseComparison: releaseComparisonClasses,
   runTimeline: runTimelineClasses,
+  runVerdict: runVerdictClasses,
   run: runClasses,
   schemaFieldInspector: schemaFieldInspectorClasses,
   scrollArea: scrollAreaClasses,

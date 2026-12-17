@@ -717,3 +717,17 @@ message BinaryFootprintTreemapProps {
   HostBinding on_select = 6;
   optional string class_name = 7;
 }
+
+enum RunVerdictState {
+  RUN_VERDICT_STATE_UNSPECIFIED = 0;
+  RUN_VERDICT_STATE_FAILED = 1;
+  RUN_VERDICT_STATE_CANCELED = 2;
+  RUN_VERDICT_STATE_SUCCEEDED = 3;
+}
+
+// A run's overall verdict as a mark and its words.
+message RunVerdictProps {
+  RunVerdictState verdict = 1 [(required_prop) = true];
+  string label = 2 [(required_prop) = true];
+  optional string class_name = 3;
+}
