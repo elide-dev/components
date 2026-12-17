@@ -107,10 +107,16 @@
     "supported": "支持",
     "partial": "部分支持",
     "missing": "缺失",
-    "planned": "已计划"
+    "planned": "已计划",
+    "intrinsic": "内置",
+    "native": "原生",
+    "compat": "兼容",
+    "unsupported": "不支持",
+    "never": "不会支持"
   },
   "common": {
-    "close": "关闭"
+    "close": "关闭",
+    "noData": "无数据"
   },
   "breadcrumbs": {
     "navLabel": "面包屑导航"
@@ -130,7 +136,9 @@
   },
   "apiMethod": {
     "linkTo": "链接到{name}",
-    "thisMethod": "此方法"
+    "thisMethod": "此方法",
+    "parameters": "参数",
+    "returns": "返回值"
   },
   "callout": {
     "note": "注意",
@@ -159,9 +167,89 @@
   "coverageMeter": {
     "value": "已覆盖 {total} 行中的 {covered} 行（{percent}）",
     "missing": "无覆盖率数据",
-    "empty": "没有可执行行"
+    "empty": "没有可执行行",
+    "missed": "未覆盖",
+    "covered": "已覆盖",
+    "of": "/"
+  },
+  "coverageTreemap": {
+    "missed": "未覆盖 {count}",
+    "rank": "第 {rank} / {count}",
+    "share": "占未覆盖行的 {percent}",
+    "ifCovered": "覆盖后 {percent}",
+    "files": "文件：{count}",
+    "least": "覆盖率最低",
+    "select": "选择",
+    "open": "打开",
+    "ranked": "按未覆盖行排序的文件",
+    "gate": "阈值 {percent}"
+  },
+  "stackTrace": {
+    "copy": "复制堆栈",
+    "cause": "原因",
+    "context": "处理时发生",
+    "suppressed": "已抑制",
+    "rootCause": "根本原因",
+    "folded": "{count} 个库和运行时帧",
+    "fewer": "收起帧",
+    "shared": "{count} 个帧与上方相同",
+    "host": "Elide 宿主帧",
+    "member": "组内错误 {n}",
+    "generated": "编译后位置：{location}"
+  },
+  "testReport": {
+    "waiting": "等待测试",
+    "progress": "{done} / {total}",
+    "failed": "{count} 个失败",
+    "errored": "{count} 个错误",
+    "skipped": "{count} 个跳过",
+    "passed": "{count} 个通过",
+    "ofTotal": "/ {total}",
+    "allPassed": "全部 {count} 个通过",
+    "stopped": "在 {done} / {total} 时停止",
+    "rateTitle": "已运行 {ran} 个，通过 {passed} 个（不含跳过）",
+    "remaining": "约剩 {time}",
+    "failures": "失败",
+    "files": "文件",
+    "tests": "{count} 个测试",
+    "running": "运行中",
+    "replay": "回放",
+    "replayTitle": "按实际节奏回放本次运行",
+    "play": "播放",
+    "pause": "暂停",
+    "previous": "上一个失败",
+    "next": "下一个失败",
+    "position": "位置",
+    "speed": "速度",
+    "close": "关闭回放",
+    "elapsed": "已用时间",
+    "progressLabel": "已运行的测试",
+    "firstFailure": "首个失败：{name}",
+    "expected": "预期",
+    "actual": "实际",
+    "outcomePassed": "通过",
+    "outcomeFailed": "断言失败",
+    "outcomeErrored": "错误",
+    "outcomeSkipped": "跳过",
+    "outcomeUnreported": "未报告",
+    "outcomePending": "尚未运行",
+    "outcomeRunning": "运行中"
   },
   "sourceInspector": {
     "unavailable": "源代码不可用"
+  },
+  "barChart": {
+    "over": "高于",
+    "under": "低于"
+  },
+  "apiSymbol": {
+    "declaredIn": "声明于",
+    "annotations": "注解",
+    "contracts": "契约",
+    "seeAlso": "另请参阅"
+  },
+  "catalogSwitcher": {
+    "versions": "版本",
+    "modules": "模块"
   }
 }

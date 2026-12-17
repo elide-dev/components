@@ -5,6 +5,12 @@ import { roundTrip } from "../contracts/test-helpers";
 import { history } from "../stories/fixtures/engineering";
 import { TestHistoryMatrix } from "./test-history-matrix";
 
+/** The innermost element whose text, spaces normalized, is `text`: a value and its unit span together. */
+const composed = (text: string) => (_: string, element: Element | null) => !!element
+  && element.textContent?.replace(/\s+/g, " ") === text
+  && ![...element.children].some(child => child.textContent?.replace(/\s+/g, " ") === text);
+
+
 it("retains mode, run and baseline through timing, retries and return", async () => {
   const user = userEvent.setup();
   render(<TestHistoryMatrix {...roundTrip("TestHistoryMatrix", history)} />);
@@ -17,7 +23,7 @@ it("retains mode, run and baseline through timing, retries and return", async ()
   await user.click(cell);
   await user.click(screen.getByText("Duration"));
   expect(cell).toHaveTextContent("46 ms");
-  expect(screen.getByText("0 ms")).toBeVisible();
+  expect(screen.getByText(composed("0 ms"))).toBeVisible();
   const inspect = screen.getByText("Inspect attempts");
   await user.click(inspect);
   expect(screen.getByRole("link", { name: "Original log" })).toHaveAttribute("href", "#strict-811-1");

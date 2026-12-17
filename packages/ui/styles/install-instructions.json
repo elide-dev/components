@@ -1,6 +1,6 @@
 {
-  "copyCommand": "rounded-lg px-3 py-2.5 [&_code]:whitespace-pre-wrap [&_code]:wrap-anywhere",
-  "section": "grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-border bg-card p-4 text-sm shadow-xs sm:p-5",
+  "copyCommand": "rounded-dense px-3 py-2.5 [&_code]:whitespace-pre-wrap [&_code]:wrap-anywhere",
+  "section": "grid min-w-0 grid-cols-1 gap-4 rounded-dense border border-border bg-card p-4 text-sm shadow-xs sm:p-5",
   "layout": "flex flex-wrap items-center gap-2",
   "bdi": "font-mono text-lg font-semibold wrap-anywhere",
   "bdiRoundedMdBgMuted": "rounded-md bg-muted px-2 py-1 font-mono text-xs wrap-anywhere",

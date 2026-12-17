@@ -1,3 +1,5 @@
+import type { CopyButtonProps } from "./copy-button";
+import { CODE_GROUP_TABS } from "../lib/code-panel";
 import { codeBlockClasses as css } from "../lib/styles/code-block";
 import * as React from "react";
 import type { CodeInsights, CodeLine, InlineDecoration, LineDecoration, LineRange } from "../lib/code-model";
@@ -9,10 +11,8 @@ import { CodeLines, type CodeAnnotationBadge, type CodeFold } from "./code-lines
 import { CodeSurface, CodeSurfaceTitleBar } from "./code-surface";
 import { CodeSurfaceActions } from "./code-surface-actions";
 import { codeSurfaceElevStyle, type CodeChrome } from "./code-surface-styles";
-import { isShellLang, syncLines } from "./highlight";
-import { getSyncHighlighter } from "./highlight-registry";
+import { useHighlightedLines } from "./use-highlighted-lines";
 import { CodePanelActive } from "../lib/code-panel";
-import { scheduleIdle } from "../lib/schedule";
 
 export { CopyButton } from "./copy-button";
 
@@ -98,6 +98,8 @@ export interface CodeBlockProps {
   caption?: React.ReactNode;
   /** Extra title-bar controls (e.g. "Open in playground"). */
   actions?: React.ReactNode;
+  /** Called when a reader copies the code: `"attempt"` on the click, then `"success"`, `"denied"` or `"unavailable"`. */
+  onCopyAction?: CopyButtonProps["onCopyAction"];
   statusBar?: boolean;
   /** Window controls; `auto` follows the viewer's OS (see `codeChromeScript`). */
   chrome?: CodeChrome;
@@ -163,47 +165,6 @@ function CodeInput({ code, label, onCodeChange, onRun }: CodeInputProps) {
       onKeyDown={onKeyDown}
     />
   );
-}
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
-
-/**
- * Lines for `code`: provided lines, else synchronous (shell or plain) lines,
- * upgraded by Shiki after mount. Server and first client render agree, so
- * hydration never mismatches; a cached grammar upgrades before paint.
- * Hidden file panels keep their source but defer grammar work until selected.
- */
-function useHighlightedLines(code: string, lang: string | undefined, provided: CodeLine[] | undefined, active: boolean): CodeLine[] {
-  const initial = React.useMemo(() => provided ?? syncLines(code, lang), [provided, code, lang]);
-  const [upgraded, setUpgraded] = React.useState<{ code: string; lang: string; lines: CodeLine[] }>();
-  useIsomorphicLayoutEffect(() => {
-    if (!active || provided || !lang || isShellLang(lang)) return;
-    // Reopening a tab reuses its highlighted lines; no global source cache.
-    if (upgraded?.code === code && upgraded.lang === lang) return;
-    const ready = getSyncHighlighter()?.highlight(code, lang);
-    if (ready) {
-      setUpgraded({ code, lang, lines: ready });
-      return;
-    }
-    let live = true;
-    // First use compiles a grammar (a long task), so wait for an idle moment
-    // rather than competing with page load and input.
-    const run = () =>
-      import("./shiki")
-        .then((shiki) => (live && shiki.resolveLanguage(lang) ? shiki.highlightToLines(code, lang) : undefined))
-        .then((lines) => {
-          if (live && lines) setUpgraded({ code, lang, lines });
-        })
-        .catch(() => {
-          // Highlighting is an enhancement; plain text stays.
-        });
-    const cancel = scheduleIdle(run);
-    return () => {
-      live = false;
-      cancel();
-    };
-  }, [code, lang, provided, active, upgraded]);
-  return provided ?? (upgraded && upgraded.code === code && upgraded.lang === lang ? upgraded.lines : initial);
 }
 
 function slug(value: string): string {
@@ -592,6 +553,7 @@ export function CodeBlock({
   annotations,
   caption,
   actions,
+  onCopyAction,
   statusBar: statusBarProp,
   chrome = "auto",
   className,
@@ -643,6 +605,7 @@ export function CodeBlock({
             wrapped={wrap === "toggle" ? wrapped : undefined}
             onWrapChange={setWrapped}
             copyValue={current.code}
+            onCopyAction={onCopyAction}
           >
             {actions}
           </CodeSurfaceActions>
@@ -668,3 +631,6 @@ export function CodeBlock({
 
   return <CodeFigure caption={caption} className={className}>{surface}</CodeFigure>;
 }
+
+// Draws a title bar, so a CodeGroup puts its tabs there.
+CodeBlock[CODE_GROUP_TABS] = true as const;

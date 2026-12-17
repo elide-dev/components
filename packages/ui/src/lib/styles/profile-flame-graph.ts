@@ -3,23 +3,29 @@ export const profileFlameGraphClasses = {
   "columns": "e_0_he7F",
   "layout": "e_Kov4zM",
   "layoutFlexFlexWrap": "e_EtYzjp",
-  "meAuto": "e_BW4zov",
   "layoutFlexGap2": "e_KFgYia",
   "viewport": "e_r9J1l7",
   "action": "e_ElmvTb",
   "px1": "e_30Kknh",
-  "layoutGap1TextXs": "e_AmGsk-",
   "layoutFlexFlexWrap2": "e_yu2Bmv",
   "layoutFlexFlexWrap3": "e_Wy83Ai",
   "textMutedForeground": "e_bgyyN1",
   "actionMinH8CursorPointer": "e_7adXQK",
-  "py2": "e_DO4t9a",
   "layoutRoundedLgBorder": "e_nS8zTb",
   "secondaryHeading": "e_OnC9-e",
   "textStart": "e_krEiG5",
   "layoutMaxH64DivideY": "e_qfviW2",
   "actionMinH10WFull": "e_abgP6k",
-  "label": "e_5C5-tZ"
+  "label": "e_5C5-tZ",
+  "unknown": "e_G5Q6d4",
+  "legend": "e_FYirTE",
+  "ramp": "e_CrrYno",
+  "readout": "e_UYnYHN",
+  "frame": "e_OdgRVI",
+  "cost": "e_jZDn9U",
+  "source": "e_bR9x3m",
+  "relations": "e_b5vnrB",
+  "total": "e_TCOcC0"
 } as const;
 
 export type ProfileFlameGraphStyle = keyof typeof profileFlameGraphClasses;

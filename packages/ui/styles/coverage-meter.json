@@ -1,12 +1,18 @@
 {
-  "bdi": "font-mono wrap-anywhere",
-  "row": "flex flex-wrap items-center justify-between gap-2 text-sm",
-  "textMutedForeground": "text-muted-foreground",
-  "layout": "min-w-0 @md/files:grid @md/files:grid-cols-[minmax(0,1fr)_30%_11rem] @md/files:items-center @md/files:gap-4",
-  "layoutMb2MdFilesContents": "mb-2 @md/files:contents",
-  "label": "text-end tabular-nums @md/files:col-start-3 @md/files:row-start-1",
-  "bdiMe3TextMutedForeground": "me-3 text-muted-foreground",
-  "title": "inline-block min-w-14 text-end",
-  "layoutH15OverflowHidden": "h-1.5 overflow-hidden rounded-full bg-muted @md/files:col-start-2 @md/files:row-start-1",
-  "layoutHFullRoundedFull": "h-full rounded-full"
+  "root": "@container/meter min-w-0 font-sans text-data font-data text-foreground",
+  "grid": "grid min-w-0 grid-cols-[minmax(0,9rem)_minmax(0,1fr)_var(--eld-coverage-count,3.5rem)_var(--eld-coverage-percent,3.75rem)] items-center gap-x-3 @max-[17rem]/meter:grid-cols-[minmax(0,7rem)_minmax(0,1fr)_var(--eld-coverage-percent,3.75rem)]",
+  "name": "font-mono text-detail",
+  "track": "flex h-[7px] min-w-0 gap-px select-none",
+  "covered": "min-w-0 rounded-[1px] bg-data-rest-quiet",
+  "missed": "min-w-0 rounded-[1px] bg-caution",
+  "count": "text-end @max-[17rem]/meter:hidden",
+  "percent": "text-end",
+  "none": "text-subtle-foreground",
+  "state": "col-span-3 text-end text-detail text-subtle-foreground @max-[17rem]/meter:col-span-2",
+  "hint": "min-w-0 overflow-hidden text-end font-sans text-detail font-normal text-ellipsis text-subtle-foreground select-none whitespace-nowrap",
+  "low": "text-coverage-low",
+  "partial": "text-coverage-partial",
+  "met": "text-coverage-met",
+  "coveredMet": "bg-improved",
+  "untiered": "text-muted-foreground"
 }

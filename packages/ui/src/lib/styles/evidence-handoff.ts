@@ -2,7 +2,6 @@
 export const evidenceHandoffClasses = {
   "label": "e_UZ4aQH",
   "pre": "e_Qec4ca",
-  "summary": "e_bgzuHh",
   "preMaxH80OverflowAuto": "e_D3Q51k",
   "layout": "e_fNC_g9",
   "layoutGridGap1": "e_AWBvJ7",

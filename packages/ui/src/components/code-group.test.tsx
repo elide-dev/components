@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CodeBlock } from "./code-block";
 import { CodeGroup } from "./code-group";
 import { Terminal } from "./terminal";
@@ -70,5 +70,42 @@ describe("CodeGroup", () => {
       window.dispatchEvent(new StorageEvent("storage", { key: "elide:code-group:pm", newValue: "ts" }));
     });
     expect(screen.getByRole("tab", { name: "ts" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("puts the tabs in the window's title bar and moves focus with the choice", async () => {
+    const user = userEvent.setup();
+    const { container } = render(group());
+    const bar = container.querySelector('[data-slot="code-surface-title"]:not([hidden] *)')!;
+    expect(bar.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    screen.getByRole("tab", { name: "bun" }).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "npm" })).toHaveFocus();
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("npm install");
+  });
+
+  it("shows a single choice as a plain label", () => {
+    render(<CodeGroup labels={["bun"]}><Terminal code="bun add x" /></CodeGroup>);
+    expect(screen.queryByRole("tab")).toBeNull();
+    expect(screen.queryByRole("tabpanel")).toBeNull();
+    expect(screen.getByText("bun", { selector: "bdi" })).toBeVisible();
+  });
+
+  it("keeps a tab row above children that have no title bar", () => {
+    render(<CodeGroup labels={["one", "two"]}><p>first</p><p>second</p></CodeGroup>);
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("first");
+  });
+
+  it("reports a copy with the choice that was showing", async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.resolve() } });
+    const calls: [string, string][] = [];
+    render(<CodeGroup onCopyAction={(action, _button, label) => calls.push([action, label])}>
+      <Terminal title="bun" code="bun add x" />
+      <Terminal title="npm" code="npm install x" />
+    </CodeGroup>);
+    await user.click(screen.getByRole("tab", { name: "npm" }));
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    await vi.waitFor(() => expect(calls).toEqual([["attempt", "npm"], ["success", "npm"]]));
   });
 });

@@ -4,6 +4,7 @@ import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from
 import { scaleLinear } from "d3-scale";
 import { Table2 } from "lucide-react";
 import { useLocale } from "../i18n/locale-context";
+import { ChartValue } from "./chart-value";
 import { chartColor, chartSymbols, formatChartValue, measured, type ChartProps } from "./chart";
 import { createFrameChannel } from "./timing";
 import { cn } from "./utils";
@@ -144,7 +145,7 @@ export function ChartFrame({
                   style={{ backgroundColor: chartColor(s.tone, i) }} />
                 {s.label}
               </dt>
-              <dd className={css.dd}><bdi>{value(s.values[index])}</bdi>
+              <dd className={css.dd}><bdi><ChartValue value={s.values[index]} unit={unit} locale={locale} /></bdi>
                 <span className={css.labelTextSmFontNormal}>{share(s.values[index])}</span>
               </dd>
             </div>

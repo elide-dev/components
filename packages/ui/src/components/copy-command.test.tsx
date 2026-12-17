@@ -6,7 +6,10 @@ import { CopyCommand } from "./copy-command";
 describe("CopyCommand", () => {
   it("renders the command and the default prompt glyph", () => {
     render(<CopyCommand command="curl elide.sh | bash" />);
-    expect(screen.getByText("curl elide.sh | bash")).toBeInTheDocument();
+    const code = screen.getByText((_, el) => el?.tagName === "CODE" && el.textContent === "curl elide.sh | bash");
+    expect(code).toBeInTheDocument();
+    // A command with a prompt is highlighted as shell: the program name is its own token.
+    expect(code.querySelector(".sh-command")?.textContent).toBe("curl");
     expect(screen.getByText("$")).toBeInTheDocument();
   });
 
@@ -45,4 +48,15 @@ describe("CopyCommand", () => {
     expect(screen.queryByRole("button", { name: "Copied" })).not.toBeInTheDocument();
   });
 
+
+  it("shows context lines around the command and leaves them out of Copy", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    render(<CopyCommand command='"npm:clsx@2.1.1"' prompt="" lang="pkl" before="dependencies {" after="}" />);
+    const code = screen.getByText((_, el) => el?.tagName === "CODE");
+    expect(code.textContent).toBe('dependencies {  "npm:clsx@2.1.1"}');
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('"npm:clsx@2.1.1"'));
+  });
 });

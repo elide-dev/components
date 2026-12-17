@@ -109,10 +109,16 @@ const messages: Messages = {
     "supported": "Compatible",
     "partial": "Parcial",
     "missing": "No disponible",
-    "planned": "Planificado"
+    "planned": "Planificado",
+    "intrinsic": "Intrínseco",
+    "native": "Nativo",
+    "compat": "Compatible",
+    "unsupported": "No compatible",
+    "never": "No se admitirá"
   },
   "common": {
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "noData": "Sin datos"
   },
   "breadcrumbs": {
     "navLabel": "Ruta de navegación"
@@ -132,7 +138,9 @@ const messages: Messages = {
   },
   "apiMethod": {
     "linkTo": "Enlace a {name}",
-    "thisMethod": "este método"
+    "thisMethod": "este método",
+    "parameters": "Parámetros",
+    "returns": "Devuelve"
   },
   "callout": {
     "note": "Nota",
@@ -161,10 +169,90 @@ const messages: Messages = {
   "coverageMeter": {
     "value": "{covered} de {total} líneas cubiertas ({percent})",
     "missing": "Cobertura no disponible",
-    "empty": "Sin líneas ejecutables"
+    "empty": "Sin líneas ejecutables",
+    "missed": "sin cubrir",
+    "covered": "cubiertas",
+    "of": "de"
+  },
+  "coverageTreemap": {
+    "missed": "{count} sin cubrir",
+    "rank": "n.º {rank} de {count}",
+    "share": "{percent} de las líneas sin cubrir",
+    "ifCovered": "{percent} si se cubre",
+    "files": "Archivos: {count}",
+    "least": "Menor cobertura",
+    "select": "seleccionar",
+    "open": "abrir",
+    "ranked": "Archivos ordenados por líneas sin cubrir",
+    "gate": "Umbral {percent}"
+  },
+  "stackTrace": {
+    "copy": "Copiar traza",
+    "cause": "Causado por",
+    "context": "Al gestionar",
+    "suppressed": "Suprimido",
+    "rootCause": "causa raíz",
+    "folded": "{count} marcos de bibliotecas y del entorno",
+    "fewer": "Menos marcos",
+    "shared": "{count} marcos compartidos con el anterior",
+    "host": "Marco del host de Elide",
+    "member": "Error agrupado {n}",
+    "generated": "Compilado en {location}"
+  },
+  "testReport": {
+    "waiting": "Esperando pruebas",
+    "progress": "{done} de {total}",
+    "failed": "{count} fallidas",
+    "errored": "{count} con error",
+    "skipped": "{count} omitidas",
+    "passed": "{count} superadas",
+    "ofTotal": "de {total}",
+    "allPassed": "Las {count} superadas",
+    "stopped": "detenida tras {done} de {total}",
+    "rateTitle": "{passed} de {ran} ejecutadas, sin contar omitidas",
+    "remaining": "faltan unos {time}",
+    "failures": "Fallos",
+    "files": "Archivos",
+    "tests": "{count} pruebas",
+    "running": "en curso",
+    "replay": "Repetir",
+    "replayTitle": "Repetir la ejecución a su propio ritmo",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "previous": "Fallo anterior",
+    "next": "Fallo siguiente",
+    "position": "Posición",
+    "speed": "Velocidad",
+    "close": "Cerrar repetición",
+    "elapsed": "Transcurrido",
+    "progressLabel": "Pruebas ejecutadas",
+    "firstFailure": "Primer fallo: {name}",
+    "expected": "Esperado",
+    "actual": "Obtenido",
+    "outcomePassed": "superada",
+    "outcomeFailed": "aserción fallida",
+    "outcomeErrored": "error",
+    "outcomeSkipped": "omitida",
+    "outcomeUnreported": "sin informar",
+    "outcomePending": "aún no ejecutada",
+    "outcomeRunning": "en curso"
   },
   "sourceInspector": {
     "unavailable": "Código no disponible"
+  },
+  "barChart": {
+    "over": "por encima",
+    "under": "por debajo"
+  },
+  "apiSymbol": {
+    "declaredIn": "Declarado en",
+    "annotations": "Anotaciones",
+    "contracts": "Contratos",
+    "seeAlso": "Véase también"
+  },
+  "catalogSwitcher": {
+    "versions": "Versión",
+    "modules": "Módulo"
   }
 };
 export default messages;

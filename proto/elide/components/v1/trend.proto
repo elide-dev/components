@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package elide.components.v1;
 
+import "elide/components/v1/bar.proto";
 import "elide/components/v1/chart.proto";
 
 // Ordered, equally spaced categories. Omitted readings break the line.
@@ -74,4 +75,7 @@ message TrendDetailProps {
   // Host-controlled sample selection, independent of run activation.
   optional string selected_id = 10;
   optional string on_select = 11;
+  // Which side of the reference is good. With it, a reading on the wrong
+  // side is marked as needing a look. Omit for a neutral reference.
+  optional BetterDirection better = 12;
 }

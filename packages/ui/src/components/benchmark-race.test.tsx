@@ -22,7 +22,7 @@ it("counts one run per crossing and retains the failed sample's evidence", () =>
   render(<BenchmarkRace {...serving} batchSize={undefined} unit="ms" poster={4} slowdown={2}
     row={{ label: "Build", baseline: 500, candidate: null }} error="Timed out" />);
   expect(screen.getByText("4")).toBeVisible();
-  expect(screen.getByText("500 ms")).toBeVisible();
+  expect(screen.getByRole("listitem")).toHaveTextContent(/500ms→/);
   expect(screen.getByText("Timed out")).toBeVisible();
   expect(screen.getByText(serving.notes)).toBeVisible();
   fireEvent.change(screen.getByRole("slider"), { target: { value: "4.99" } });

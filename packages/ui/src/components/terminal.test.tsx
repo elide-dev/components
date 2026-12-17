@@ -348,3 +348,23 @@ describe("Terminal — recordings", () => {
     expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
   });
 });
+
+describe("Terminal — copying as the action", () => {
+  it("gives a single command a labeled Copy button and reports the copy", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    const onCopyAction = vi.fn();
+    render(<Terminal code="bun add @elide-dev/components" onCopyAction={onCopyAction} />);
+    const button = screen.getByRole("button", { name: "Copy" });
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    await userEvent.setup().click(button);
+    await waitFor(() => expect(onCopyAction.mock.calls.map(([action]) => action)).toEqual(["attempt", "success"]));
+  });
+
+  it("keeps the title-bar and per-row buttons for a longer session", () => {
+    const onCopyAction = vi.fn();
+    render(<Terminal code={"$ bun install\n$ bun test"} onCopyAction={onCopyAction} />);
+    expect(screen.getByRole("button", { name: "Copy commands" })).toBeVisible();
+    expect(screen.getAllByRole("button", { name: "Copy command" })).toHaveLength(2);
+  });
+});

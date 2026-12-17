@@ -1,0 +1,87 @@
+@layer components {
+  /* A collapsible area: a soft rim, a drawn chevron that turns when open, and
+     a hairline between the summary and what it reveals. */
+  .root {
+    min-width: 0;
+    border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
+    border-radius: calc(var(--eld-radius-dense) + 1px);
+    font-size: var(--eld-text-data);
+  }
+
+  .root > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.75rem;
+    padding: 0.25rem 0.625rem 0.25rem 0.5rem;
+    border-radius: var(--eld-radius-dense);
+    color: var(--muted-foreground);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .root > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .root > summary::before {
+    content: "";
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    background: currentColor;
+    opacity: 0.7;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 2.5 8 6l-3.5 3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: rotate 140ms ease-out;
+  }
+
+  .root > summary:dir(rtl)::before {
+    scale: -1 1;
+  }
+
+  .root[open] > summary::before {
+    rotate: 90deg;
+  }
+
+  .root[open] > summary:dir(rtl)::before {
+    rotate: -90deg;
+  }
+
+  .root > summary:hover {
+    background: var(--hover);
+    color: var(--foreground);
+  }
+
+  .root > summary:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  .root[open] > summary {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--border) 75%, transparent);
+    color: var(--foreground);
+  }
+
+  .body {
+    min-width: 0;
+    padding: 0.5rem 0.625rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .root > summary::before {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .root > summary::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+      opacity: 1;
+    }
+  }
+}

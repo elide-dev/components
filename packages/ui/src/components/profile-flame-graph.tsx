@@ -1,9 +1,11 @@
 import { profileFlameGraphClasses as css } from "../lib/styles/profile-flame-graph";
 import { useMemo, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
-import { chartColor, formatChartValue } from "../lib/chart";
-import { control, linkStyle, panel } from "../lib/explorer-styles";
+import { formatChartValue } from "../lib/chart";
+import { control, linkStyle } from "../lib/explorer-styles";
+import { Measure } from "./measure";
 import { cn } from "../lib/utils";
+import { EmptyState } from "./empty-state";
 
 interface Link { label: string; href: string }
 export interface ProfileFrame {
@@ -92,6 +94,12 @@ function callers(node: Branch) {
 }
 
 /** Stack prefixes are distinct call sites. The horizontal axis is aggregate weight. */
+/** Height of one stack level in pixels. */
+const ROW = 24;
+
+/** A frame's fill: the data color, deeper the larger its share of the hottest frame's own time. */
+const heat = (share: number) => `color-mix(in oklab, var(--chart-primary) ${Math.round(10 + 55 * Math.min(1, Math.max(0, share || 0)))}%, var(--card))`;
+
 export function ProfileFlameGraph({ unit, frames, samples, labels, className }: ProfileFlameGraphProps) {
   const { locale } = useLocale();
   const [selection, select] = useState("");
@@ -99,8 +107,9 @@ export function ProfileFlameGraph({ unit, frames, samples, labels, className }: 
   const capture = useMemo(() => aggregate(samples, frames, labels.unknown), [samples, frames, labels.unknown]);
   const scope = capture?.paths.get(zoom) ?? capture?.root;
   const plot = useMemo(() => scope && layout(scope), [scope]);
-  if (!capture || !scope || !plot || !capture.root.inclusive) return <p role="status">{capture ? labels.empty : labels.unknown}</p>;
+  if (!capture || !scope || !plot || !capture.root.inclusive) return <EmptyState>{capture ? labels.empty : labels.unknown}</EmptyState>;
   const current = capture.paths.get(selection) ?? plot.rows[0]?.node;
+  const hottest = Math.max(1e-9, ...plot.rows.map(row => row.node.self));
   const cost = (value: number) => formatChartValue(value, unit, locale);
   function jump(node: Branch) {
     if (!plot?.rows.some(row => row.node === node)) setZoom("");
@@ -110,38 +119,43 @@ export function ProfileFlameGraph({ unit, frames, samples, labels, className }: 
   return (
     <div className={cn(css.layout, className)}>
       <div className={css.layoutFlexFlexWrap}>
-        <strong className={css.meAuto}>{labels.total} · {cost(capture.root.inclusive)}</strong>
+        <span className={css.total}>{labels.total} · <Measure text={cost(capture.root.inclusive)} /></span>
+        {/* One hue for every frame. Its depth of color is the frame's own time, so hot frames stand out. */}
+        <span aria-hidden className={css.legend}><span className={css.ramp} />{labels.self}</span>
         <div className={css.layoutFlexGap2}>
           <button type="button" className={control} disabled={!current?.inclusive || current === scope}
             onClick={() => current && setZoom(current.key)}>{labels.zoom}</button>
           <button type="button" className={control} disabled={!scope.key} onClick={() => setZoom("")}>{labels.reset}</button>
         </div>
       </div>
-      <div dir="ltr" className={css.viewport} style={{ height: (plot.depth + 1) * 30 }}>
+      <div dir="ltr" className={css.viewport} style={{ height: (plot.depth + 1) * ROW }}>
         {plot.rows.map(({ node, offset, level }) => (
           <button type="button" key={node.key} tabIndex={-1} aria-pressed={node === current}
-            className={css.action}
-            style={{ bottom: level * 30, left: offset / scope.inclusive * 100 + "%", width: node.inclusive / scope.inclusive * 100 + "%",
-              backgroundColor: "color-mix(in oklab," + chartColor(node.frame ? undefined : "neutral", level) + " 22%,var(--card))" }}
+            className={cn(css.action, !node.frame && css.unknown)}
+            style={{ bottom: level * ROW, left: offset / scope.inclusive * 100 + "%", width: node.inclusive / scope.inclusive * 100 + "%",
+              backgroundColor: node.frame ? heat(node.self / hottest) : undefined }}
             title={node.label + " · " + cost(node.inclusive)} onClick={() => select(node.key)}>
             <span className={css.px1}>{node.label}</span>
           </button>
         ))}
       </div>
-      {current && <div className={cn(panel, css.layoutGap1TextXs)}>
+      {/* The selected frame reads as a caption of the graph, not a separate card. */}
+      {current && <div className={css.readout}>
         <div role="status" className={css.layoutFlexFlexWrap2}>
-          <strong>{current.label}</strong>
-          <span>{labels.inclusive} {cost(current.inclusive)} · {labels.self} {cost(current.self)}</span>
+          <strong className={css.frame}>{current.label}</strong>
+          <span className={css.cost}>{labels.inclusive} <Measure text={cost(current.inclusive)} /> · {labels.self} <Measure text={cost(current.self)} /></span>
+          {[current.frame?.source, current.frame?.span].map(link => link &&
+            <a key={link.href} className={cn(linkStyle, css.source)} href={link.href}>{link.label}</a>)}
         </div>
+        <div className={css.relations}>
         {([["callers", callers(current)], ["callees", [...current.children.values()].sort(rank)]] as const).map(([kind, nodes]) => (
           <div className={css.layoutFlexFlexWrap3} key={kind}>
             <span className={css.textMutedForeground}>{labels[kind]}</span>{!nodes.length && "—"}
             {nodes.map(node => <button key={node.key} type="button" className={cn(linkStyle, css.actionMinH8CursorPointer)}
-              onClick={() => jump(node)}>{node.label} · {cost(node.inclusive)}</button>)}
+              onClick={() => jump(node)}>{node.label} · <Measure text={cost(node.inclusive)} /></button>)}
           </div>
         ))}
-        {[current.frame?.source, current.frame?.span].map(link => link &&
-          <a key={link.href} className={cn(linkStyle, css.py2)} href={link.href}>{link.label}</a>)}
+        </div>
       </div>}
       <div className={css.layoutRoundedLgBorder}>
         <div className={cn(columns, css.secondaryHeading)}>
@@ -155,7 +169,7 @@ export function ProfileFlameGraph({ unit, frames, samples, labels, className }: 
               css.actionMinH10WFull)}
               onClick={() => select(node.key)}>
               <span className={css.label}>{path}{" "}</span>
-              <span>{cost(node.inclusive)}{" "}</span><span>{cost(node.self)}</span>
+              <span><Measure text={cost(node.inclusive)} />{" "}</span><span><Measure text={cost(node.self)} /></span>
             </button>;
           })}
         </div>

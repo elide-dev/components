@@ -7,10 +7,10 @@ const source: SourceInspection = {
   path: "resolve.ts", revision: "e61c8af", lang: "ts", startLine: 37,
   origin: "Compiler unit tests · 63 / 75 lines covered",
   code: `export function resolve(name: string) {
-  const local = join(root, name);
+  const local = join(root, name)
 
-  if (exists(local)) return local;
-  return resolvePackage(name);
+  if (exists(local)) return local
+  return resolvePackage(name)
 }`,
   insights: {
     coverage: { 40: { hits: 8, branches: { covered: 1, total: 2 } }, 41: { hits: 0 } },

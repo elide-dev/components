@@ -3,10 +3,7 @@ export const apiSymbolDetailsClasses = {
   "layout": "e_LW5Gok",
   "link": "e_ElRKlm",
   "bdi": "e_552bjh",
-  "msAuto": "e_DnIFq3",
-  "layoutGridGap2": "e_5a7c6E",
-  "textMutedForeground": "e_2WEx1y",
-  "code": "e_5q2zxk"
+  "msAuto": "e_DnIFq3"
 } as const;
 
 export type ApiSymbolDetailsStyle = keyof typeof apiSymbolDetailsClasses;

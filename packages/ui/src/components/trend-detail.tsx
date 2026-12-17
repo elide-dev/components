@@ -2,9 +2,12 @@ import { millisecondFormat, preciseFormat, timestampFormat } from "../i18n/forma
 import { trendDetailClasses as css } from "../lib/styles/trend-detail";
 import { scaleLinear } from "d3-scale";
 import { ArrowUpRight, ChevronDown, Clock3, Table2 } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocale } from "../i18n/locale-context";
-import { linePath, valueExtent } from "../lib/line-geometry";
+import { useMessages } from "../i18n/context";
+import { missedReference } from "../lib/reference";
+import { evidenceClasses as evidence } from "../lib/styles/evidence";
+import { bridgePath, gaps, linePath, valueExtent } from "../lib/line-geometry";
 import { measured } from "../lib/chart";
 import { cn } from "../lib/utils";
 import { Sparkline } from "./sparkline";
@@ -29,6 +32,11 @@ export interface TrendDetailProps {
   /** Ordered runs with equal spacing by run. Preserve missing slots with a null value. */
   samples: readonly TrendSample[];
   reference?: number | undefined;
+  /**
+   * Which side of `reference` is good: "lower" for a budget, "higher" for a target.
+   * With it, a reading on the wrong side is marked as needing a look.
+   */
+  better?: "lower" | "higher" | undefined;
   labels: Record<"run" | "time" | "missing" | "empty" | "stale" | "reference" | "open" | "history", string>;
   defaultExpanded?: boolean;
   /** Synchronize inspection across charts without activating the run link. */
@@ -50,12 +58,85 @@ function trendPlot(samples: readonly TrendSample[], reference?: number) {
   const x = scaleLinear([0, samples.length - 1], [0, 100]);
   const y = scaleLinear([low - pad, high + pad], [100, 0]).nice(4);
   const path = linePath(values, x, y);
-  return { domain, x, y, path, values };
+  return { domain, x, y, path, values, bridge: bridgePath(values, x, y), missing: gaps(values) };
 }
 
 /** Scrubbing changes only the preview. Follow a real run link to commit navigation. */
+/** A sample's value with its unit, a mark when it misses the reference, and a stale note. */
+function Reading({ sample, missed, number, unit, missing, stale }: {
+  sample: TrendSample; missed: ReturnType<typeof missedReference>; number: Intl.NumberFormat; unit: string; missing: string; stale: string;
+}) {
+  const m = useMessages().barChart;
+  return (
+    <span className={css.label}>
+      <bdi data-missed={missed} className={missed && css.missed}>
+        {missed && <>
+          <span aria-hidden className={css.mark}>{missed === "over" ? "↑" : "↓"}</span>
+          <span className={css.srOnly}>{m[missed]} </span>
+        </>}
+        {measured(sample.value)
+          ? <>{number.format(sample.value)}<span className={evidence.unit}> {unit}</span></>
+          : missing}</bdi>
+      {sample.stale && <span className={css.labelInlineFlexItemsCenter}>
+        <Clock3 size={13} aria-hidden />{stale}
+      </span>}
+    </span>
+  );
+}
+
+/** The plotted run: value ticks, the reference line, the trend with its gaps, a dot per sample and the cursor. */
+function TrendChart({ plot, samples, reference, index, number }: {
+  plot: ReturnType<typeof trendPlot>; samples: readonly TrendSample[]; reference: number | undefined; index: number; number: Intl.NumberFormat;
+}) {
+  const { domain, x, y, path, bridge, missing } = plot;
+  const latest = samples.at(-1);
+  return (
+    <div aria-hidden>
+              {domain && y.ticks(4).map(tick => (
+                <div key={tick} className={css.layoutAbsoluteWFull} style={{ top: `${y(tick)}%` }}>
+                  <span className={css.labelAbsoluteEndFull}>{number.format(tick)}</span>
+                </div>
+              ))}
+              {measured(reference) && <div className={css.layoutAbsoluteWFull2}
+                style={{ top: `${y(reference)}%` }} />}
+              <svg className={css.svg} viewBox="0 0 100 100" preserveAspectRatio="none">
+                {missing.map(gap => <rect key={gap.from} data-gap x={x(gap.from)} width={x(gap.to) - x(gap.from)} y={0} height={100} className={css.gap} />)}
+                {bridge && <path data-bridge d={bridge} stroke="currentColor" strokeWidth={1.5} strokeOpacity={0.5} strokeDasharray="2 3"
+                  strokeLinecap="round" vectorEffect="non-scaling-stroke" fill="none" />}
+                {path && <path d={path} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" fill="none" />}
+              </svg>
+              <div className={css.layoutAbsoluteHFull} style={{ left: `${x(index)}%` }} />
+              {samples.map((sample, i) => measured(sample.value) ? (
+                <span key={sample.id}
+                  className={cn(css.labelAbsoluteSize2,
+                    sample.stale ? css.borderWarningEmphasis : css.labelBorderVarChartPrimary,
+                    index === i ? css.labelSize25Ring2 : css.pointSize)}
+                  style={{ left: `${x(i)}%`, top: `${y(sample.value)}%` }} />
+              ) : null)}
+              <div className={css.layoutAbsoluteInsetX0}>
+                <bdi className={css.truncate}>{samples[0]!.label}</bdi>
+                {samples.length > 1 && <bdi className={css.truncate}>{latest?.label}</bdi>}
+              </div>
+            </div>
+  );
+}
+
+/** The sample a slider key moves to, kept within the run, or undefined for a key the slider ignores. */
+function sliderStep(key: string, index: number, last: number) {
+  const steps: Record<string, number> = { ArrowLeft: index - 1, ArrowDown: index - 1, ArrowRight: index + 1, ArrowUp: index + 1, Home: 0, End: last };
+  const next = steps[key];
+  return next === undefined ? undefined : Math.max(0, Math.min(next, last));
+}
+
+/** Escape closes an open trend, unless something inside already handled it. */
+function closeOnEscape(event: KeyboardEvent<HTMLDetailsElement>) {
+  if (event.key !== "Escape" || event.defaultPrevented || !event.currentTarget.open) return;
+  event.preventDefault();
+  event.currentTarget.open = false;
+}
+
 export function TrendDetail({
-  label, description, unit, samples, reference, labels, defaultExpanded, actions, selectedId, onSelect, className,
+  label, description, unit, samples, reference, better, labels, defaultExpanded, actions, selectedId, onSelect, className,
 }: TrendDetailProps) {
   const { locale } = useLocale();
   const summary = useRef<HTMLElement>(null);
@@ -76,24 +157,16 @@ export function TrendDetail({
     Number.isFinite(new Date(sample.at).getTime()) ? date.format(sample.at) : labels.missing;
   const value = (n: TrendSample["value"]) => measured(n) ? `${number.format(n)} ${unit}` : labels.missing;
   const reading = (sample: TrendSample) => (
-    <span className={css.label}>
-      <bdi>{value(sample.value)}</bdi>
-      {sample.stale && <span className={css.labelInlineFlexItemsCenter}>
-        <Clock3 size={13} aria-hidden />{labels.stale}
-      </span>}
-    </span>
+    <Reading sample={sample} missed={missedReference(sample.value, reference, better)} number={number} unit={unit}
+      missing={labels.missing} stale={labels.stale} />
   );
 
-  const { domain, x, y, path, values } = useMemo(() => trendPlot(samples, reference), [samples, reference]);
+  const plot = useMemo(() => trendPlot(samples, reference), [samples, reference]);
+  const { values } = plot;
 
   return (
     <details open={defaultExpanded} className={cn(css.details, className)}
-      onKeyDown={event => {
-        if (event.key === "Escape" && !event.defaultPrevented && event.currentTarget.open) {
-          event.preventDefault();
-          event.currentTarget.open = false;
-        }
-      }}
+      onKeyDown={closeOnEscape}
       onToggle={event => {
         if (event.target === event.currentTarget && !event.currentTarget.open) summary.current?.focus();
       }}>
@@ -122,33 +195,7 @@ export function TrendDetail({
             </a>}
           </div>
           <div dir="ltr" className={css.layoutRelativeMt6}>
-            <div aria-hidden>
-              {domain && y.ticks(4).map(tick => (
-                <div key={tick} className={css.layoutAbsoluteWFull} style={{ top: `${y(tick)}%` }}>
-                  <span className={css.labelAbsoluteEndFull}>{number.format(tick)}</span>
-                </div>
-              ))}
-              {measured(reference) && <div className={css.layoutAbsoluteWFull2}
-                style={{ top: `${y(reference)}%` }} />}
-              <svg className={css.svg} viewBox="0 0 100 100" preserveAspectRatio="none">
-                {path && <path d={path} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" fill="none" />}
-              </svg>
-              <div className={css.layoutAbsoluteHFull} style={{ left: `${x(index)}%` }} />
-              {samples.map((sample, i) => measured(sample.value) ? (
-                <span key={sample.id}
-                  className={cn(css.labelAbsoluteSize2,
-                    sample.stale ? css.borderWarningEmphasis : css.labelBorderVarChartPrimary,
-                    index === i ? css.labelSize25Ring2 : css.pointSize)}
-                  style={{ left: `${x(i)}%`, top: `${y(sample.value)}%` }} />
-              ) : (
-                <span key={sample.id} className={css.labelAbsoluteHFull}
-                  style={{ left: `${x(i)}%`, width: `${Math.min(4, 75 / samples.length)}%` }} />
-              ))}
-              <div className={css.layoutAbsoluteInsetX0}>
-                <bdi className={css.truncate}>{samples[0]!.label}</bdi>
-                {samples.length > 1 && <bdi className={css.truncate}>{latest?.label}</bdi>}
-              </div>
-            </div>
+            <TrendChart plot={plot} samples={samples} reference={reference} index={index} number={number} />
             <input type="range" min={0} max={samples.length - 1} value={index}
               aria-label={label} aria-valuetext={[active.label, timestamp(active), value(active.value), active.stale && labels.stale].filter(Boolean).join(" · ")}
               className={css.input}
@@ -159,16 +206,10 @@ export function TrendDetail({
                   runLink.current.click();
                   return;
                 }
-                let next: number;
-                switch (event.key) {
-                  case "ArrowLeft": case "ArrowDown": next = index - 1; break;
-                  case "ArrowRight": case "ArrowUp": next = index + 1; break;
-                  case "Home": next = 0; break;
-                  case "End": next = samples.length - 1; break;
-                  default: return;
-                }
+                const next = sliderStep(event.key, index, samples.length - 1);
+                if (next === undefined) return;
                 event.preventDefault();
-                select(samples[Math.max(0, Math.min(next, samples.length - 1))]?.id);
+                select(samples[next]?.id);
               }} />
           </div>
           {actions && <div className={css.layoutPx4Pb3}>{actions(active)}</div>}

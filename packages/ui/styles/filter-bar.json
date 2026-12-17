@@ -1,8 +1,8 @@
 {
   "root": "flex min-w-0 flex-wrap items-center gap-2 text-sm",
-  "input": "min-h-9 min-w-0 flex-[1_1_14rem] rounded-md border border-input bg-background px-3 text-foreground placeholder:text-muted-foreground",
+  "input": "min-h-9 min-w-0 flex-[1_1_14rem] rounded-dense border border-input bg-background px-3 text-foreground placeholder:text-muted-foreground",
   "disclosure": "min-w-0 open:basis-full",
-  "summary": "w-fit cursor-pointer rounded-md px-2 py-1.5 font-medium hover:bg-muted",
-  "count": "ms-2 rounded-full bg-muted px-2 text-xs tabular-nums",
+  "summary": "w-fit cursor-pointer rounded-dense px-2 py-1.5 font-medium hover:bg-muted",
+  "count": "ms-2 rounded-full bg-muted px-2 text-detail font-value tabular-nums [font-feature-settings:var(--eld-value-features)]",
   "controls": "mt-2 flex min-w-0 flex-wrap items-center gap-2"
 }

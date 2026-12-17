@@ -1,0 +1,77 @@
+import { act, render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { expect, it } from "vitest"
+import { appPrefixes, finishedRun, passingRun, runningRun } from "../stories/fixtures/test-run"
+import { TestReport } from "./test-report"
+
+const base = { title: "Unit tests", project: "elide-compiler", environment: ["bun 1.4.4", "linux x64"], appPrefixes }
+
+it("starts empty and waits for tests", () => {
+  render(<TestReport {...base} state="waiting" tests={[]} elapsedMs={300} />)
+  expect(screen.getByText("Waiting for tests")).toBeVisible()
+  expect(screen.queryByRole("heading", { name: /Files/ })).toBeNull()
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0")
+})
+
+it("grows while running without moving rows, and surfaces failures as they happen", () => {
+  render(<TestReport {...base} state="running" tests={runningRun} elapsedMs={4000} />)
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "10")
+  expect(screen.getByText("10 of 21")).toBeVisible()
+  expect(screen.getByText("10 of 21").parentElement).toHaveTextContent("10 of 21, 2 failed, 1 errored")
+  expect(screen.getByText("about 5s left")).toBeVisible()
+  expect(screen.getByRole("heading", { name: /Failures/ })).toHaveTextContent("Failures3")
+  expect(screen.getAllByRole("img", { name: "running" })).toHaveLength(1)
+  expect(screen.getAllByRole("img", { name: "not run yet" })).toHaveLength(10)
+  // Every file is listed from the start, in collection order.
+  const files = screen.getByRole("heading", { name: /Files/ }).parentElement!
+  expect(within(files).getAllByText(/\.test\.ts$/, { selector: "bdi" }).map(node => node.textContent)).toEqual([
+    "src/parser/grammar.test.ts", "src/resolve/imports.test.ts", "src/worker/pool.test.ts", "src/emit/js.test.ts", "src/cli/flags.test.ts",
+  ])
+  expect(screen.queryByRole("button", { name: /Replay/ })).toBeNull()
+})
+
+it("settles into the final report: failures, a floored pass rate and collapsed passing files", () => {
+  render(<TestReport {...base} state="finished" tests={finishedRun} elapsedMs={406} startedAt="2026-12-16T14:02:00Z" />)
+  const verdict = screen.getByText("2 failed").parentElement!
+  expect(verdict).toHaveTextContent("2 failed, 1 errored, 2 skipped of 21")
+  // 16 of 19 that ran is 84.21%: floored, never rounded up.
+  expect(screen.getByText("84.2%")).toHaveAttribute("title", "16 of 19 run, skipped excluded")
+  expect(screen.queryByText("emits ES2022")).toBeNull()
+  expect(screen.getByText("6 passed")).toBeVisible()
+  // Only the differing words of a diff are marked.
+  expect(screen.getByText("true").tagName).toBe("MARK")
+  expect(screen.getByText("false").tagName).toBe("MARK")
+  expect(screen.getByText("Caused by")).toBeVisible()
+})
+
+it("replays a finished run at its own pace and returns to the report", async () => {
+  const user = userEvent.setup()
+  render(<TestReport {...base} state="finished" tests={finishedRun} elapsedMs={406} />)
+  await user.click(screen.getByRole("button", { name: /Replay/ }))
+  const player = screen.getByRole("group", { name: "Replay" })
+  await user.click(within(player).getByRole("button", { name: "Pause" }))
+  await user.click(within(player).getByRole("button", { name: "Next failure" }))
+  expect(screen.getByRole("heading", { name: /Failures/ })).toHaveTextContent("Failures1")
+  await act(async () => { await user.keyboard("{Escape}") })
+  expect(screen.queryByRole("group", { name: "Replay" })).toBeNull()
+  expect(screen.getByRole("heading", { name: /Failures/ })).toHaveTextContent("Failures3")
+})
+
+it("says where a stopped run stopped and when everything passed", () => {
+  const { rerender } = render(<TestReport {...base} state="stopped" tests={runningRun} elapsedMs={2600} />)
+  expect(screen.getByText("stopped after 10 of 21")).toBeVisible()
+  rerender(<TestReport {...base} state="finished" tests={passingRun} elapsedMs={406} />)
+  expect(screen.getByText("All 19 passed")).toBeVisible()
+  expect(screen.getByText("100%")).toBeVisible()
+})
+
+it("draws a tile with only the verdict, the bar and the newest failure", () => {
+  render(<TestReport {...base} layout="tile" state="finished" tests={finishedRun} elapsedMs={406} />)
+  expect(screen.getByText("84.2%")).toBeVisible()
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "21")
+  // Failures end in the order they happened: the worker pool error ended last.
+  expect(screen.getByText("starts the configured number of workers")).toBeVisible()
+  expect(screen.queryByText("recovers from a missing brace")).toBeNull()
+  expect(screen.queryByRole("heading")).toHaveTextContent("Unit tests")
+  expect(screen.queryByRole("button", { name: /Replay/ })).toBeNull()
+})

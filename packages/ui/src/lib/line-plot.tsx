@@ -2,7 +2,7 @@ import { memo } from "react";
 import { linePlotClasses as css } from "./styles/line-plot";
 import { chartColor, chartSymbols, measured, type ChartSeries } from "./chart";
 import { cn } from "./utils";
-import { areaPath, linePath } from "./line-geometry";
+import { areaPath, bridgePath, gaps, linePath } from "./line-geometry";
 
 /** A stacked trace stores the lower edge separately from its cumulative values. */
 export interface Trace extends ChartSeries {
@@ -21,15 +21,25 @@ interface PlotProps {
 const TracePaths = memo(function TracePaths({ traces, fill, x, y }: PlotProps) {
   return (
     <svg className={css.svg} viewBox="0 0 100 100" preserveAspectRatio="none">
+      {[...new Map(traces.flatMap(trace => gaps(trace.values)).map(gap => [gap.from + ":" + gap.to, gap])).values()].map(gap => (
+        <rect key={gap.from + ":" + gap.to} data-gap x={x(gap.from)} width={x(gap.to) - x(gap.from)} y={0} height={100}
+          className={css.gap} />
+      ))}
       {fill && traces.map(({ id, values, baseline, tone }, i) => {
         const shape = areaPath(values, x, y, baseline);
         return shape && <path key={id} d={shape} fill={chartColor(tone, i)} fillOpacity={baseline ? 0.62 : 0.16} />;
       })}
       {traces.map(({ id, values, tone, baseline }, i) => {
         const path = linePath(values, x, y);
+        // A stacked edge depends on the traces under it, so only free-standing lines are bridged.
+        const bridge = !baseline && bridgePath(values, x, y);
         return path && (
-          <path key={id} d={path} fill="none" stroke={chartColor(tone, i)} vectorEffect="non-scaling-stroke"
-            strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={baseline ? undefined : dashes[i % dashes.length]} />
+          <g key={id}>
+            {bridge && <path data-bridge d={bridge} fill="none" stroke={chartColor(tone, i)} vectorEffect="non-scaling-stroke"
+              strokeWidth={1.5} strokeOpacity={0.5} strokeDasharray="2 3" strokeLinecap="round" />}
+            <path d={path} fill="none" stroke={chartColor(tone, i)} vectorEffect="non-scaling-stroke"
+              strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={baseline ? undefined : dashes[i % dashes.length]} />
+          </g>
         );
       })}
     </svg>

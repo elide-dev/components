@@ -4,15 +4,15 @@
 import { writeFileSync } from "node:fs";
 import { highlightCode } from "../src/components/shiki";
 
-const twoslashSource = `import { Database } from "elide:sqlite";
+const twoslashSource = `import { Database } from "elide:sqlite"
 // Hover any identifier: types come from Twoslash at build time
 
 interface User { id: number; name: string }
 
-const db = new Database(":memory:");
-const user = db.prepare<User>("SELECT * FROM users WHERE id = ?").get(1);
+const db = new Database(":memory:")
+const user = db.prepare<User>("SELECT * FROM users WHERE id = ?").get(1)
 //    ^?
-console.log(user.name.toUpperCase()); // [!code highlight]`;
+console.log(user.name.toUpperCase()) // [!code highlight]`;
 
 // A minimal ambient module so the sample type-checks without Elide's typings.
 const header = `// @filename: elide.d.ts

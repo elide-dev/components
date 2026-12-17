@@ -3,8 +3,10 @@ export const copyCommandClasses = {
   "layout": "e_Qtiwn_",
   "layoutFlexMinW0": "e_qlTB0H",
   "label": "e_VljJuR",
-  "code": "e_ZrlyT8",
-  "copyButton": "e_TfWQfr"
+  "code": "eld-lines e_ZrlyT8",
+  "copyButton": "eld-copy-action e_TfWQfr",
+  "line": "e_3MBYeh",
+  "context": "e_3xMmoc"
 } as const;
 
 export type CopyCommandStyle = keyof typeof copyCommandClasses;

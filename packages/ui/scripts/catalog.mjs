@@ -94,7 +94,8 @@ for (const symbol of exports) {
   const hostOnly = Object.keys(props).filter(key => !portable.has(key)).sort();
   for (const key of hostOnly) {
     if (name === 'Select' && key === 'onItemHighlighted') continue;
-    if ((name === 'CopyButton' || name === 'CopyCommand') && key === 'onCopyAction') continue;
+    // A copy report is a host callback wherever a copy button is passed through.
+    if (key === 'onCopyAction') continue;
     assert.ok(local.has(key), `${name}.${key} needs a wire field or a host-only declaration`);
   }
   const story = 'src/stories/' + name + '.stories.tsx';

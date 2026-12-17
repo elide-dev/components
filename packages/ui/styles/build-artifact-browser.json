@@ -1,5 +1,5 @@
 {
   "layout": "grid min-w-0 grid-cols-1 gap-3 text-sm wrap-anywhere",
-  "description": "text-xs text-warning-emphasis",
-  "bdi": "font-mono text-xs"
+  "description": "text-detail text-caution-ink",
+  "bdi": "font-mono text-detail"
 }

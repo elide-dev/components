@@ -1,8 +1,10 @@
 import { failureInspectorClasses as css } from "../lib/styles/failure-inspector";
-import { useState, type ReactNode } from "react";
-import { cn } from "../lib/utils";
+import { useMemo, useState, type ReactNode } from "react";
+import { useLocale } from "../i18n/locale-context";
 import { SourceInspector, type SourceInspection } from "./source-inspector";
 import { OutcomeBadge, type TestOutcome, type TestResult } from "./test-grid";
+import { Measure } from "./measure";
+import { TestLog, ValueDiff } from "./test-outcome";
 
 export interface TestAttempt {
   /** Unique attempt within the run and case, in chronological order. */
@@ -48,13 +50,18 @@ function Evidence({ observation, labels }: {
   const first = { ...original, outcome: result.outcome };
   const attempts = [first, ...retries];
   const attempt = attempts.find(item => item.id === attemptId) ?? first;
+  const { locale } = useLocale();
+  const duration = useMemo(() => new Intl.NumberFormat(locale, { style: "unit", unit: "millisecond", maximumFractionDigits: 1 }), [locale]);
+  const diff = attempt.expected !== undefined || attempt.actual !== undefined
+    ? <ValueDiff expected={attempt.expected} actual={attempt.actual} labels={labels} />
+    : null;
   return (
     <div className={css.evidenceLayout}>
       <div className={css.evidenceLayoutFlexFlexWrap}>
         <OutcomeBadge outcome={result.outcome} />
         <bdi className={css.bdi}>{result.label}{result.detail && ` · ${result.detail}`}</bdi>
         <bdi className={css.bdiFontMonoTextXs}>{runLabel}</bdi>
-        {observation.durationMs != null && <span>{observation.durationMs + " ms"}</span>}
+        {observation.durationMs != null && <Measure className={css.duration} parts={duration.formatToParts(observation.durationMs)} />}
       </div>
       {observation.sourceHref && (
         <a href={observation.sourceHref} className={css.evidenceLink}>
@@ -73,20 +80,7 @@ function Evidence({ observation, labels }: {
         </div>
       )}
       <div aria-live="polite" className={css.evidenceLayoutGridMinW0}>
-        {(attempt.expected !== undefined || attempt.actual !== undefined) && (
-          <dl className={css.dl}>
-            {(["expected", "actual"] as const).map(key => (
-              <div key={key} className={css.evidenceLayoutMinW0BorderS2}>
-                <dt className={css.textXs}>{labels[key]}</dt>
-                <dd className={cn(css.dd,
-                  key === "actual" && attempt.outcome === "failed" ? css.textDangerEmphasis : css.normalValue)}>
-                  {attempt[key] ?? "—"}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {attempt.log && <pre dir="ltr" className={css.pre} tabIndex={0}>{attempt.log}</pre>}
+        {attempt.log ? <TestLog text={attempt.log}>{diff}</TestLog> : diff}
         {attempt.logLink && <a className={css.sourceLink} href={attempt.logLink.href}>{attempt.logLink.label}</a>}
       </div>
     </div>

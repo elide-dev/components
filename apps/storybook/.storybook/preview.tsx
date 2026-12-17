@@ -28,7 +28,76 @@ export const globalTypes = {
       dynamicTitle: true,
     },
   },
+  // The control-room environment is the muted green-grey setting for evidence
+  // views (docs/design-guidance.md). "Auto" applies it to those views only.
+  environment: {
+    description: "Surface environment",
+    toolbar: {
+      title: "Environment",
+      icon: "paintbrush",
+      items: [
+        { value: "auto", title: "Auto" },
+        { value: "brand", title: "Brand neutrals" },
+        { value: "control-room", title: "Control room" },
+      ],
+      dynamicTitle: true,
+    },
+  },
+  text: {
+    description: "Text font",
+    toolbar: {
+      title: "Text",
+      icon: "paragraph",
+      items: [
+        { value: "elide", title: "Elide text" },
+        { value: "system", title: "System text" },
+      ],
+      dynamicTitle: true,
+    },
+  },
+  zero: {
+    description: "Zero in table values",
+    toolbar: {
+      title: "Zero",
+      icon: "circle",
+      items: [
+        { value: "plain", title: "Plain zero" },
+        { value: "slashed", title: "Slashed zero" },
+      ],
+      dynamicTitle: true,
+    },
+  },
+  vision: {
+    description: "Color vision",
+    toolbar: {
+      title: "Color vision",
+      icon: "eye",
+      items: [
+        { value: "typical", title: "Typical vision" },
+        { value: "protanopia", title: "Protanopia" },
+        { value: "deuteranopia", title: "Deuteranopia" },
+        { value: "tritanopia", title: "Tritanopia" },
+        { value: "achromatopsia", title: "Achromatopsia" },
+      ],
+      dynamicTitle: true,
+    },
+  },
 };
+
+const VISIONS = ["protanopia", "deuteranopia", "tritanopia", "achromatopsia"];
+
+// Evidence views and docs components share the control-room environment.
+const EVIDENCE = /^(Software Engineering\/|Data visualization\/|Reports\/|Docs\/)/i;
+
+// Portals mount on the body, so the page root carries the same attributes.
+function usePageSetting(name: string, value: string | undefined, inline: boolean) {
+  React.useLayoutEffect(() => {
+    if (inline || !value) return;
+    const root = document.documentElement;
+    root.setAttribute(name, value);
+    return () => root.removeAttribute(name);
+  }, [name, value, inline]);
+}
 
 // Portals mount on the body. The Docs container owns its root once, so the
 // individual inline examples don't fight over it when mounting or unmounting.
@@ -46,11 +115,24 @@ function usePageTheme(choice: unknown, inline = false) {
 const withTheme: Decorator = (Story, context) => {
   const inline = context.viewMode === "docs";
   const theme = usePageTheme(context.globals["theme"], inline);
+  const choice = context.globals["environment"];
+  const environment = choice === "control-room" || (choice !== "brand" && EVIDENCE.test(context.title)) ? "control-room" : undefined;
+  const text = context.globals["text"] === "system" ? "system" : undefined;
+  const zero = context.globals["zero"] === "slashed" ? "slashed" : undefined;
+  usePageSetting("data-eld-environment", environment, inline);
+  usePageSetting("data-eld-text", text, inline);
+  const vision = VISIONS.includes(context.globals["vision"]) ? String(context.globals["vision"]) : undefined;
+  usePageSetting("data-eld-zero", zero, inline);
+  usePageSetting("data-eld-color-vision", vision, inline);
   // Isolation fixtures exercise actual body inheritance, including the addon’s CSS.
   if (context.parameters["inheritHost"]) return <Story />;
   return (
     <div
       className={inline && theme === "dark" ? "dark" : undefined}
+      data-eld-environment={environment}
+      data-eld-text={text}
+      data-eld-zero={zero}
+      data-eld-color-vision={vision}
       style={{
         background: "var(--background)",
         color: "var(--foreground)",
@@ -81,7 +163,7 @@ function ThemedDocs({ context, ...props }: React.ComponentProps<typeof SourceDoc
 }
 
 const preview: Preview = {
-  initialGlobals: { theme: "system" },
+  initialGlobals: { theme: "system", environment: "auto", text: "elide", zero: "plain", vision: "typical" },
   decorators: [withTheme],
   beforeEach() {
     if (!isChromatic()) return;

@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file elide/components/v1/doclet.proto.
  */
 export const file_elide_components_v1_doclet: GenFile = /*@__PURE__*/
-  fileDesc("CiBlbGlkZS9jb21wb25lbnRzL3YxL2RvY2xldC5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSJjChRBbm5vdGF0aW9uQmFkZ2VQcm9wcxINCgVsYWJlbBgBIAEoCRITCgZvcmlnaW4YAiABKAlIAIgBARISCgVjb2xvchgDIAEoCUgBiAEBQgkKB19vcmlnaW5CCAoGX2NvbG9yIkYKEk51bGxuZXNzQmFkZ2VQcm9wcxIQCghudWxsbmVzcxgBIAEoCRITCgZzb3VyY2UYAiABKAlIAIgBAUIJCgdfc291cmNlIiEKEUFwaUtpbmRHbHlwaFByb3BzEgwKBGtpbmQYASABKAkifgoOU2lnbmF0dXJlVG9rZW4SDAoEdGV4dBgBIAEoCRIMCgRraW5kGAIgASgJEhEKBGhyZWYYAyABKAlIAIgBARIeChFoaWRkZW5faW5fc3VtbWFyeRgEIAEoCEgBiAEBQgcKBV9ocmVmQhQKEl9oaWRkZW5faW5fc3VtbWFyeSJqChFBcGlTaWduYXR1cmVQcm9wcxIzCgZ0b2tlbnMYASADKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLlNpZ25hdHVyZVRva2VuEhQKB2NvbXBhY3QYAiABKAhIAIgBAUIKCghfY29tcGFjdCKCAwoOQXBpTWVtYmVyUHJvcHMSDgoGYW5jaG9yGAEgASgJEjMKBnRva2VucxgCIAMoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuU2lnbmF0dXJlVG9rZW4SGAoLZGVzY3JpcHRpb24YAyABKAlIAIgBARI+Cgthbm5vdGF0aW9ucxgEIAMoCzIpLmVsaWRlLmNvbXBvbmVudHMudjEuQW5ub3RhdGlvbkJhZGdlUHJvcHMSLgoFZmFjdHMYBSADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlckZhY3QSMQoGc291cmNlGAYgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5FdmlkZW5jZUxpbmsSMgoFbm90ZXMYByABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlck5vdGVMaXN0EhkKDGRlZmF1bHRfb3BlbhgIIAEoCEgBiAEBQg4KDF9kZXNjcmlwdGlvbkIPCg1fZGVmYXVsdF9vcGVuIkUKCk1lbWJlck5vdGUSDQoFdGl0bGUYASABKAkSDAoEdGV4dBgCIAEoCRIRCgRraW5kGAMgASgJSACIAQFCBwoFX2tpbmQiQAoOTWVtYmVyTm90ZUxpc3QSLgoFaXRlbXMYASADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlck5vdGUiigEKCk1lbWJlckZhY3QSDQoFbGFiZWwYASABKAkSDQoFdmFsdWUYAiABKAkSFQoIbnVsbG5lc3MYAyABKAlIAIgBARITCgZzb3VyY2UYBCABKAlIAYgBARIRCgRuYW1lGAUgASgJSAKIAQFCCwoJX251bGxuZXNzQgkKB19zb3VyY2VCBwoFX25hbWUipwMKGEp2bU1vZHVsZURlc2NyaXB0b3JQcm9wcxIMCgRuYW1lGAEgASgJEhQKB3ZlcnNpb24YAiABKAlIAIgBARIUCgdyZWxlYXNlGAMgASgNSAGIAQESEQoEb3BlbhgEIAEoCEgCiAEBEhcKCm1haW5fY2xhc3MYBSABKAlIA4gBARIxCghyZXF1aXJlcxgGIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuU3RyaW5nTGlzdBIwCgdleHBvcnRzGAcgASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5TdHJpbmdMaXN0Ei4KBW9wZW5zGAggASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5TdHJpbmdMaXN0Ei0KBHVzZXMYCSABKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlN0cmluZ0xpc3QSMQoIcHJvdmlkZXMYCiABKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlN0cmluZ0xpc3RCCgoIX3ZlcnNpb25CCgoIX3JlbGVhc2VCBwoFX29wZW5CDQoLX21haW5fY2xhc3MizwIKF0p2bUFydGlmYWN0RGV0YWlsc1Byb3BzEgwKBG5hbWUYASABKAkSDgoGZm9ybWF0GAIgASgJEj4KB21vZHVsZXMYAyADKAsyLS5lbGlkZS5jb21wb25lbnRzLnYxLkp2bU1vZHVsZURlc2NyaXB0b3JQcm9wcxIaCg1tdWx0aV9yZWxlYXNlGAQgASgISACIAQESEAoIcmVsZWFzZXMYBSADKA0SFQoIYnl0ZWNvZGUYBiABKAlIAYgBARI7Cg5uYXRpdmVfc291cmNlcxgHIAEoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuTmF0aXZlTGlua0xpc3QSNQoGbGFiZWxzGAggASgLMiUuZWxpZGUuY29tcG9uZW50cy52MS5Kdm1TZWN0aW9uTGFiZWxzQhAKDl9tdWx0aV9yZWxlYXNlQgsKCV9ieXRlY29kZSJNChBKdm1TZWN0aW9uTGFiZWxzEhQKDG5hdGl2ZV9pbWFnZRgBIAEoCRIMCgRqcG1zGAIgASgJEhUKDW11bHRpX3JlbGVhc2UYAyABKAkiQgoOTmF0aXZlTGlua0xpc3QSMAoFaXRlbXMYASADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGluayJyChJOYXRpdmVSZWdpc3RyYXRpb24SEAoIY2F0ZWdvcnkYASABKAkSDAoEbmFtZRgCIAEoCRIUCgdkZXRhaWxzGAMgASgJSACIAQESEQoEaHJlZhgEIAEoCUgBiAEBQgoKCF9kZXRhaWxzQgcKBV9ocmVmItYBChhOYXRpdmVJbWFnZU1ldGFkYXRhUHJvcHMSDAoEbmFtZRgBIAEoCRI4CgdlbnRyaWVzGAIgAygLMicuZWxpZGUuY29tcG9uZW50cy52MS5OYXRpdmVSZWdpc3RyYXRpb24SMwoIYXJ0aWZhY3QYAyABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGluaxI9Cgpwcm9wZXJ0aWVzGAQgASgLMikuZWxpZGUuY29tcG9uZW50cy52MS5BdHRhY2htZW50TWV0cmljc01hcCJUCgxSZXBvcnRNZXRyaWMSDQoFbGFiZWwYASABKAkSDQoFdmFsdWUYAiABKAkSFwoKcGVyY2VudGFnZRgDIAEoAUgAiAEBQg0KC19wZXJjZW50YWdlIrgBChdCdWlsZFJlcG9ydFByZXZpZXdQcm9wcxINCgV0aXRsZRgBIAEoCRILCgNzcmMYAiABKAkSFQoNcHJldmlld19sYWJlbBgDIAEoCRISCgpvcGVuX2xhYmVsGAQgASgJEhUKCHN1YnRpdGxlGAUgASgJSACIAQESMgoHbWV0cmljcxgGIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuUmVwb3J0TWV0cmljQgsKCV9zdWJ0aXRsZSKJAQoUQXR0YWNobWVudE1ldHJpY3NNYXASQwoFaXRlbXMYASADKAsyNC5lbGlkZS5jb21wb25lbnRzLnYxLkF0dGFjaG1lbnRNZXRyaWNzTWFwLkl0ZW1zRW50cnkaLAoKSXRlbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIrYBChBSZXBvcnRBdHRhY2htZW50EgwKBGtpbmQYASABKAkSDAoEbmFtZRgCIAEoCRIMCgRmaWxlGAMgASgJEjoKB3N1bW1hcnkYBCABKAsyKS5lbGlkZS5jb21wb25lbnRzLnYxLkF0dGFjaG1lbnRNZXRyaWNzTWFwEjwKBnJlcG9ydBgFIAEoCzIsLmVsaWRlLmNvbXBvbmVudHMudjEuQnVpbGRSZXBvcnRQcmV2aWV3UHJvcHMiUwoVQnVpbGRBdHRhY2htZW50c1Byb3BzEjoKC2F0dGFjaG1lbnRzGAEgAygLMiUuZWxpZGUuY29tcG9uZW50cy52MS5SZXBvcnRBdHRhY2htZW50IpIBChhEb2NzQ2F0YWxvZ1N3aXRjaGVyUHJvcHMSDQoFbGFiZWwYASABKAkSMwoIdmVyc2lvbnMYAiADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGluaxIyCgdtb2R1bGVzGAMgAygLMiEuZWxpZGUuY29tcG9uZW50cy52MS5FdmlkZW5jZUxpbmsiqwEKDENhdGFsb2dFbnRyeRIOCgZtb2R1bGUYASABKAkSDQoFbGFiZWwYAiABKAkSDAoEaHJlZhgDIAEoCRIMCgRraW5kGAQgASgJEhQKB3N1bW1hcnkYBSABKAlIAIgBARISCgVvd25lchgGIAEoCUgBiAEBEhQKB2RldGFpbHMYByABKAlIAogBAUIKCghfc3VtbWFyeUIICgZfb3duZXJCCgoIX2RldGFpbHMiuAEKFkRvY3NDYXRhbG9nU2VhcmNoUHJvcHMSDQoFbGFiZWwYASABKAkSMgoHZW50cmllcxgCIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ0VudHJ5Eg0KBWVtcHR5GAMgASgJEhUKCHNob3J0Y3V0GAQgASgISACIAQESGAoLcGxhY2Vob2xkZXIYBSABKAlIAYgBAUILCglfc2hvcnRjdXRCDgoMX3BsYWNlaG9sZGVyYgZwcm90bzM", [file_elide_components_v1_common, file_elide_components_v1_reports]);
+  fileDesc("CiBlbGlkZS9jb21wb25lbnRzL3YxL2RvY2xldC5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSJjChRBbm5vdGF0aW9uQmFkZ2VQcm9wcxINCgVsYWJlbBgBIAEoCRITCgZvcmlnaW4YAiABKAlIAIgBARISCgVjb2xvchgDIAEoCUgBiAEBQgkKB19vcmlnaW5CCAoGX2NvbG9yIkYKEk51bGxuZXNzQmFkZ2VQcm9wcxIQCghudWxsbmVzcxgBIAEoCRITCgZzb3VyY2UYAiABKAlIAIgBAUIJCgdfc291cmNlIiEKEUFwaUtpbmRHbHlwaFByb3BzEgwKBGtpbmQYASABKAkifgoOU2lnbmF0dXJlVG9rZW4SDAoEdGV4dBgBIAEoCRIMCgRraW5kGAIgASgJEhEKBGhyZWYYAyABKAlIAIgBARIeChFoaWRkZW5faW5fc3VtbWFyeRgEIAEoCEgBiAEBQgcKBV9ocmVmQhQKEl9oaWRkZW5faW5fc3VtbWFyeSJqChFBcGlTaWduYXR1cmVQcm9wcxIzCgZ0b2tlbnMYASADKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLlNpZ25hdHVyZVRva2VuEhQKB2NvbXBhY3QYAiABKAhIAIgBAUIKCghfY29tcGFjdCLKBQoOQXBpTWVtYmVyUHJvcHMSDgoGYW5jaG9yGAEgASgJEjMKBnRva2VucxgCIAMoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuU2lnbmF0dXJlVG9rZW4SGAoLZGVzY3JpcHRpb24YAyABKAlIAIgBARI+Cgthbm5vdGF0aW9ucxgEIAMoCzIpLmVsaWRlLmNvbXBvbmVudHMudjEuQW5ub3RhdGlvbkJhZGdlUHJvcHMSLgoFZmFjdHMYBSADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlckZhY3QSMQoGc291cmNlGAYgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5FdmlkZW5jZUxpbmsSMgoFbm90ZXMYByABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlck5vdGVMaXN0EhkKDGRlZmF1bHRfb3BlbhgIIAEoCEgBiAEBEjsKC2RlcHJlY2F0aW9uGAkgASgLMiYuZWxpZGUuY29tcG9uZW50cy52MS5NZW1iZXJEZXByZWNhdGlvbhISCgVzaW5jZRgKIAEoCUgCiAEBEjQKCHNlZV9hbHNvGAsgASgLMiIuZWxpZGUuY29tcG9uZW50cy52MS5NZW1iZXJTZWVBbHNvEhUKCGJvcmRlcmVkGAwgASgISAOIAQESFQoIbGFuZ3VhZ2UYDSABKAlIBIgBARIzCgh1cHN0cmVhbRgOIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRXZpZGVuY2VMaW5rEjgKCnR5cGVfbGlua3MYDyABKAsyJC5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlclR5cGVMaW5rc0IOCgxfZGVzY3JpcHRpb25CDwoNX2RlZmF1bHRfb3BlbkIICgZfc2luY2VCCwoJX2JvcmRlcmVkQgsKCV9sYW5ndWFnZSJ/Cg9NZW1iZXJUeXBlTGlua3MSPgoFaXRlbXMYASADKAsyLy5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlclR5cGVMaW5rcy5JdGVtc0VudHJ5GiwKCkl0ZW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJOChFNZW1iZXJEZXByZWNhdGlvbhINCgV0aXRsZRgBIAEoCRIMCgR0ZXh0GAIgASgJEhIKBXNpbmNlGAMgASgJSACIAQFCCAoGX3NpbmNlIlMKDU1lbWJlclNlZUFsc28SDQoFbGFiZWwYASABKAkSMwoFbGlua3MYAiADKAsyJC5lbGlkZS5jb21wb25lbnRzLnYxLk1lbWJlclJlZmVyZW5jZSJYCg9NZW1iZXJSZWZlcmVuY2USDAoEaHJlZhgBIAEoCRINCgVsYWJlbBgCIAEoCRIYCgtkZXNjcmlwdGlvbhgDIAEoCUgAiAEBQg4KDF9kZXNjcmlwdGlvbiJFCgpNZW1iZXJOb3RlEg0KBXRpdGxlGAEgASgJEgwKBHRleHQYAiABKAkSEQoEa2luZBgDIAEoCUgAiAEBQgcKBV9raW5kIkAKDk1lbWJlck5vdGVMaXN0Ei4KBWl0ZW1zGAEgAygLMh8uZWxpZGUuY29tcG9uZW50cy52MS5NZW1iZXJOb3RlIkgKElNpZ25hdHVyZVRva2VuTGlzdBIyCgVpdGVtcxgBIAMoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuU2lnbmF0dXJlVG9rZW4i4wEKCk1lbWJlckZhY3QSDQoFbGFiZWwYASABKAkSDQoFdmFsdWUYAiABKAkSFQoIbnVsbG5lc3MYAyABKAlIAIgBARITCgZzb3VyY2UYBCABKAlIAYgBARIRCgRuYW1lGAUgASgJSAKIAQESEQoEdHlwZRgGIAEoCUgDiAEBEhoKDWRlZmF1bHRfdmFsdWUYByABKAlIBIgBARINCgVtYXJrcxgIIAMoCUILCglfbnVsbG5lc3NCCQoHX3NvdXJjZUIHCgVfbmFtZUIHCgVfdHlwZUIQCg5fZGVmYXVsdF92YWx1ZSKnAwoYSnZtTW9kdWxlRGVzY3JpcHRvclByb3BzEgwKBG5hbWUYASABKAkSFAoHdmVyc2lvbhgCIAEoCUgAiAEBEhQKB3JlbGVhc2UYAyABKA1IAYgBARIRCgRvcGVuGAQgASgISAKIAQESFwoKbWFpbl9jbGFzcxgFIAEoCUgDiAEBEjEKCHJlcXVpcmVzGAYgASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5TdHJpbmdMaXN0EjAKB2V4cG9ydHMYByABKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlN0cmluZ0xpc3QSLgoFb3BlbnMYCCABKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlN0cmluZ0xpc3QSLQoEdXNlcxgJIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuU3RyaW5nTGlzdBIxCghwcm92aWRlcxgKIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuU3RyaW5nTGlzdEIKCghfdmVyc2lvbkIKCghfcmVsZWFzZUIHCgVfb3BlbkINCgtfbWFpbl9jbGFzcyLPAgoXSnZtQXJ0aWZhY3REZXRhaWxzUHJvcHMSDAoEbmFtZRgBIAEoCRIOCgZmb3JtYXQYAiABKAkSPgoHbW9kdWxlcxgDIAMoCzItLmVsaWRlLmNvbXBvbmVudHMudjEuSnZtTW9kdWxlRGVzY3JpcHRvclByb3BzEhoKDW11bHRpX3JlbGVhc2UYBCABKAhIAIgBARIQCghyZWxlYXNlcxgFIAMoDRIVCghieXRlY29kZRgGIAEoCUgBiAEBEjsKDm5hdGl2ZV9zb3VyY2VzGAcgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5OYXRpdmVMaW5rTGlzdBI1CgZsYWJlbHMYCCABKAsyJS5lbGlkZS5jb21wb25lbnRzLnYxLkp2bVNlY3Rpb25MYWJlbHNCEAoOX211bHRpX3JlbGVhc2VCCwoJX2J5dGVjb2RlIk0KEEp2bVNlY3Rpb25MYWJlbHMSFAoMbmF0aXZlX2ltYWdlGAEgASgJEgwKBGpwbXMYAiABKAkSFQoNbXVsdGlfcmVsZWFzZRgDIAEoCSJCCg5OYXRpdmVMaW5rTGlzdBIwCgVpdGVtcxgBIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRXZpZGVuY2VMaW5rInIKEk5hdGl2ZVJlZ2lzdHJhdGlvbhIQCghjYXRlZ29yeRgBIAEoCRIMCgRuYW1lGAIgASgJEhQKB2RldGFpbHMYAyABKAlIAIgBARIRCgRocmVmGAQgASgJSAGIAQFCCgoIX2RldGFpbHNCBwoFX2hyZWYi1gEKGE5hdGl2ZUltYWdlTWV0YWRhdGFQcm9wcxIMCgRuYW1lGAEgASgJEjgKB2VudHJpZXMYAiADKAsyJy5lbGlkZS5jb21wb25lbnRzLnYxLk5hdGl2ZVJlZ2lzdHJhdGlvbhIzCghhcnRpZmFjdBgDIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRXZpZGVuY2VMaW5rEj0KCnByb3BlcnRpZXMYBCABKAsyKS5lbGlkZS5jb21wb25lbnRzLnYxLkF0dGFjaG1lbnRNZXRyaWNzTWFwIlQKDFJlcG9ydE1ldHJpYxINCgVsYWJlbBgBIAEoCRINCgV2YWx1ZRgCIAEoCRIXCgpwZXJjZW50YWdlGAMgASgBSACIAQFCDQoLX3BlcmNlbnRhZ2UiuAEKF0J1aWxkUmVwb3J0UHJldmlld1Byb3BzEg0KBXRpdGxlGAEgASgJEgsKA3NyYxgCIAEoCRIVCg1wcmV2aWV3X2xhYmVsGAMgASgJEhIKCm9wZW5fbGFiZWwYBCABKAkSFQoIc3VidGl0bGUYBSABKAlIAIgBARIyCgdtZXRyaWNzGAYgAygLMiEuZWxpZGUuY29tcG9uZW50cy52MS5SZXBvcnRNZXRyaWNCCwoJX3N1YnRpdGxlIokBChRBdHRhY2htZW50TWV0cmljc01hcBJDCgVpdGVtcxgBIAMoCzI0LmVsaWRlLmNvbXBvbmVudHMudjEuQXR0YWNobWVudE1ldHJpY3NNYXAuSXRlbXNFbnRyeRosCgpJdGVtc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEitgEKEFJlcG9ydEF0dGFjaG1lbnQSDAoEa2luZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBGZpbGUYAyABKAkSOgoHc3VtbWFyeRgEIAEoCzIpLmVsaWRlLmNvbXBvbmVudHMudjEuQXR0YWNobWVudE1ldHJpY3NNYXASPAoGcmVwb3J0GAUgASgLMiwuZWxpZGUuY29tcG9uZW50cy52MS5CdWlsZFJlcG9ydFByZXZpZXdQcm9wcyJTChVCdWlsZEF0dGFjaG1lbnRzUHJvcHMSOgoLYXR0YWNobWVudHMYASADKAsyJS5lbGlkZS5jb21wb25lbnRzLnYxLlJlcG9ydEF0dGFjaG1lbnQi9AEKGERvY3NDYXRhbG9nU3dpdGNoZXJQcm9wcxINCgVsYWJlbBgBIAEoCRIzCgh2ZXJzaW9ucxgCIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRXZpZGVuY2VMaW5rEjIKB21vZHVsZXMYAyADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGluaxIcCg9jdXJyZW50X3ZlcnNpb24YBCABKAlIAIgBARIbCg5jdXJyZW50X21vZHVsZRgFIAEoCUgBiAEBQhIKEF9jdXJyZW50X3ZlcnNpb25CEQoPX2N1cnJlbnRfbW9kdWxlIqsBCgxDYXRhbG9nRW50cnkSDgoGbW9kdWxlGAEgASgJEg0KBWxhYmVsGAIgASgJEgwKBGhyZWYYAyABKAkSDAoEa2luZBgEIAEoCRIUCgdzdW1tYXJ5GAUgASgJSACIAQESEgoFb3duZXIYBiABKAlIAYgBARIUCgdkZXRhaWxzGAcgASgJSAKIAQFCCgoIX3N1bW1hcnlCCAoGX293bmVyQgoKCF9kZXRhaWxzIrgBChZEb2NzQ2F0YWxvZ1NlYXJjaFByb3BzEg0KBWxhYmVsGAEgASgJEjIKB2VudHJpZXMYAiADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkNhdGFsb2dFbnRyeRINCgVlbXB0eRgDIAEoCRIVCghzaG9ydGN1dBgEIAEoCEgAiAEBEhgKC3BsYWNlaG9sZGVyGAUgASgJSAGIAQFCCwoJX3Nob3J0Y3V0Qg4KDF9wbGFjZWhvbGRlcmIGcHJvdG8z", [file_elide_components_v1_common, file_elide_components_v1_reports]);
 
 /**
  * @generated from message elide.components.v1.AnnotationBadgeProps
@@ -264,6 +264,52 @@ export type ApiMemberProps = Message<"elide.components.v1.ApiMemberProps"> & {
    * @generated from field: optional bool default_open = 8;
    */
   defaultOpen?: boolean | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.MemberDeprecation deprecation = 9;
+   */
+  deprecation?: MemberDeprecation | undefined;
+
+  /**
+   * Shown as supplied, e.g. "Since 1.2".
+   *
+   * @generated from field: optional string since = 10;
+   */
+  since?: string | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.MemberSeeAlso see_also = 11;
+   */
+  seeAlso?: MemberSeeAlso | undefined;
+
+  /**
+   * Draws the member as a bordered card with the declaration as its header.
+   *
+   * @generated from field: optional bool bordered = 12;
+   */
+  bordered?: boolean | undefined;
+
+  /**
+   * The API's language family, shown as a quiet hint: "jvm", "java", "kotlin",
+   * "javascript", "typescript" or "python".
+   *
+   * @generated from field: optional string language = 13;
+   */
+  language?: string | undefined;
+
+  /**
+   * The reference this API follows, e.g. the Node.js or Python standard library page.
+   *
+   * @generated from field: elide.components.v1.EvidenceLink upstream = 14;
+   */
+  upstream?: EvidenceLink | undefined;
+
+  /**
+   * Type name to documentation address. Well-known types of the language are linked without it.
+   *
+   * @generated from field: elide.components.v1.MemberTypeLinks type_links = 15;
+   */
+  typeLinks?: MemberTypeLinks | undefined;
 };
 
 /**
@@ -309,6 +355,52 @@ export type ApiMemberPropsJson = {
    * @generated from field: optional bool default_open = 8;
    */
   defaultOpen?: boolean;
+
+  /**
+   * @generated from field: elide.components.v1.MemberDeprecation deprecation = 9;
+   */
+  deprecation?: MemberDeprecationJson;
+
+  /**
+   * Shown as supplied, e.g. "Since 1.2".
+   *
+   * @generated from field: optional string since = 10;
+   */
+  since?: string;
+
+  /**
+   * @generated from field: elide.components.v1.MemberSeeAlso see_also = 11;
+   */
+  seeAlso?: MemberSeeAlsoJson;
+
+  /**
+   * Draws the member as a bordered card with the declaration as its header.
+   *
+   * @generated from field: optional bool bordered = 12;
+   */
+  bordered?: boolean;
+
+  /**
+   * The API's language family, shown as a quiet hint: "jvm", "java", "kotlin",
+   * "javascript", "typescript" or "python".
+   *
+   * @generated from field: optional string language = 13;
+   */
+  language?: string;
+
+  /**
+   * The reference this API follows, e.g. the Node.js or Python standard library page.
+   *
+   * @generated from field: elide.components.v1.EvidenceLink upstream = 14;
+   */
+  upstream?: EvidenceLinkJson;
+
+  /**
+   * Type name to documentation address. Well-known types of the language are linked without it.
+   *
+   * @generated from field: elide.components.v1.MemberTypeLinks type_links = 15;
+   */
+  typeLinks?: MemberTypeLinksJson;
 };
 
 /**
@@ -317,6 +409,172 @@ export type ApiMemberPropsJson = {
  */
 export const ApiMemberPropsSchema: GenMessage<ApiMemberProps, {jsonType: ApiMemberPropsJson}> = /*@__PURE__*/
   messageDesc(file_elide_components_v1_doclet, 5);
+
+/**
+ * @generated from message elide.components.v1.MemberTypeLinks
+ */
+export type MemberTypeLinks = Message<"elide.components.v1.MemberTypeLinks"> & {
+  /**
+   * @generated from field: map<string, string> items = 1;
+   */
+  items: { [key: string]: string };
+};
+
+/**
+ * @generated from message elide.components.v1.MemberTypeLinks
+ */
+export type MemberTypeLinksJson = {
+  /**
+   * @generated from field: map<string, string> items = 1;
+   */
+  items?: { [key: string]: string };
+};
+
+/**
+ * Describes the message elide.components.v1.MemberTypeLinks.
+ * Use `create(MemberTypeLinksSchema)` to create a new message.
+ */
+export const MemberTypeLinksSchema: GenMessage<MemberTypeLinks, {jsonType: MemberTypeLinksJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_doclet, 6);
+
+/**
+ * @generated from message elide.components.v1.MemberDeprecation
+ */
+export type MemberDeprecation = Message<"elide.components.v1.MemberDeprecation"> & {
+  /**
+   * Localized heading, e.g. "Deprecated for removal".
+   *
+   * @generated from field: string title = 1;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string text = 2;
+   */
+  text: string;
+
+  /**
+   * @generated from field: optional string since = 3;
+   */
+  since?: string | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.MemberDeprecation
+ */
+export type MemberDeprecationJson = {
+  /**
+   * Localized heading, e.g. "Deprecated for removal".
+   *
+   * @generated from field: string title = 1;
+   */
+  title?: string;
+
+  /**
+   * @generated from field: string text = 2;
+   */
+  text?: string;
+
+  /**
+   * @generated from field: optional string since = 3;
+   */
+  since?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.MemberDeprecation.
+ * Use `create(MemberDeprecationSchema)` to create a new message.
+ */
+export const MemberDeprecationSchema: GenMessage<MemberDeprecation, {jsonType: MemberDeprecationJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_doclet, 7);
+
+/**
+ * @generated from message elide.components.v1.MemberSeeAlso
+ */
+export type MemberSeeAlso = Message<"elide.components.v1.MemberSeeAlso"> & {
+  /**
+   * @generated from field: string label = 1;
+   */
+  label: string;
+
+  /**
+   * @generated from field: repeated elide.components.v1.MemberReference links = 2;
+   */
+  links: MemberReference[];
+};
+
+/**
+ * @generated from message elide.components.v1.MemberSeeAlso
+ */
+export type MemberSeeAlsoJson = {
+  /**
+   * @generated from field: string label = 1;
+   */
+  label?: string;
+
+  /**
+   * @generated from field: repeated elide.components.v1.MemberReference links = 2;
+   */
+  links?: MemberReferenceJson[];
+};
+
+/**
+ * Describes the message elide.components.v1.MemberSeeAlso.
+ * Use `create(MemberSeeAlsoSchema)` to create a new message.
+ */
+export const MemberSeeAlsoSchema: GenMessage<MemberSeeAlso, {jsonType: MemberSeeAlsoJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_doclet, 8);
+
+/**
+ * @generated from message elide.components.v1.MemberReference
+ */
+export type MemberReference = Message<"elide.components.v1.MemberReference"> & {
+  /**
+   * @generated from field: string href = 1;
+   */
+  href: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * With one, references are listed as rows: what each is, then why to look.
+   *
+   * @generated from field: optional string description = 3;
+   */
+  description?: string | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.MemberReference
+ */
+export type MemberReferenceJson = {
+  /**
+   * @generated from field: string href = 1;
+   */
+  href?: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label?: string;
+
+  /**
+   * With one, references are listed as rows: what each is, then why to look.
+   *
+   * @generated from field: optional string description = 3;
+   */
+  description?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.MemberReference.
+ * Use `create(MemberReferenceSchema)` to create a new message.
+ */
+export const MemberReferenceSchema: GenMessage<MemberReference, {jsonType: MemberReferenceJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_doclet, 9);
 
 /**
  * @generated from message elide.components.v1.MemberNote
@@ -363,7 +621,7 @@ export type MemberNoteJson = {
  * Use `create(MemberNoteSchema)` to create a new message.
  */
 export const MemberNoteSchema: GenMessage<MemberNote, {jsonType: MemberNoteJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 6);
+  messageDesc(file_elide_components_v1_doclet, 10);
 
 /**
  * @generated from message elide.components.v1.MemberNoteList
@@ -390,7 +648,34 @@ export type MemberNoteListJson = {
  * Use `create(MemberNoteListSchema)` to create a new message.
  */
 export const MemberNoteListSchema: GenMessage<MemberNoteList, {jsonType: MemberNoteListJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 7);
+  messageDesc(file_elide_components_v1_doclet, 11);
+
+/**
+ * @generated from message elide.components.v1.SignatureTokenList
+ */
+export type SignatureTokenList = Message<"elide.components.v1.SignatureTokenList"> & {
+  /**
+   * @generated from field: repeated elide.components.v1.SignatureToken items = 1;
+   */
+  items: SignatureToken[];
+};
+
+/**
+ * @generated from message elide.components.v1.SignatureTokenList
+ */
+export type SignatureTokenListJson = {
+  /**
+   * @generated from field: repeated elide.components.v1.SignatureToken items = 1;
+   */
+  items?: SignatureTokenJson[];
+};
+
+/**
+ * Describes the message elide.components.v1.SignatureTokenList.
+ * Use `create(SignatureTokenListSchema)` to create a new message.
+ */
+export const SignatureTokenListSchema: GenMessage<SignatureTokenList, {jsonType: SignatureTokenListJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_doclet, 12);
 
 /**
  * @generated from message elide.components.v1.MemberFact
@@ -420,6 +705,25 @@ export type MemberFact = Message<"elide.components.v1.MemberFact"> & {
    * @generated from field: optional string name = 5;
    */
   name?: string | undefined;
+
+  /**
+   * Shown where it names the fact, such as an exception or a type parameter's bound.
+   *
+   * @generated from field: optional string type = 6;
+   */
+  type?: string | undefined;
+
+  /**
+   * @generated from field: optional string default_value = 7;
+   */
+  defaultValue?: string | undefined;
+
+  /**
+   * Short localized marks such as "unchecked".
+   *
+   * @generated from field: repeated string marks = 8;
+   */
+  marks: string[];
 };
 
 /**
@@ -450,6 +754,25 @@ export type MemberFactJson = {
    * @generated from field: optional string name = 5;
    */
   name?: string;
+
+  /**
+   * Shown where it names the fact, such as an exception or a type parameter's bound.
+   *
+   * @generated from field: optional string type = 6;
+   */
+  type?: string;
+
+  /**
+   * @generated from field: optional string default_value = 7;
+   */
+  defaultValue?: string;
+
+  /**
+   * Short localized marks such as "unchecked".
+   *
+   * @generated from field: repeated string marks = 8;
+   */
+  marks?: string[];
 };
 
 /**
@@ -457,7 +780,7 @@ export type MemberFactJson = {
  * Use `create(MemberFactSchema)` to create a new message.
  */
 export const MemberFactSchema: GenMessage<MemberFact, {jsonType: MemberFactJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 8);
+  messageDesc(file_elide_components_v1_doclet, 13);
 
 /**
  * @generated from message elide.components.v1.JvmModuleDescriptorProps
@@ -574,7 +897,7 @@ export type JvmModuleDescriptorPropsJson = {
  * Use `create(JvmModuleDescriptorPropsSchema)` to create a new message.
  */
 export const JvmModuleDescriptorPropsSchema: GenMessage<JvmModuleDescriptorProps, {jsonType: JvmModuleDescriptorPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 9);
+  messageDesc(file_elide_components_v1_doclet, 14);
 
 /**
  * @generated from message elide.components.v1.JvmArtifactDetailsProps
@@ -671,7 +994,7 @@ export type JvmArtifactDetailsPropsJson = {
  * Use `create(JvmArtifactDetailsPropsSchema)` to create a new message.
  */
 export const JvmArtifactDetailsPropsSchema: GenMessage<JvmArtifactDetailsProps, {jsonType: JvmArtifactDetailsPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 10);
+  messageDesc(file_elide_components_v1_doclet, 15);
 
 /**
  * @generated from message elide.components.v1.JvmSectionLabels
@@ -718,7 +1041,7 @@ export type JvmSectionLabelsJson = {
  * Use `create(JvmSectionLabelsSchema)` to create a new message.
  */
 export const JvmSectionLabelsSchema: GenMessage<JvmSectionLabels, {jsonType: JvmSectionLabelsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 11);
+  messageDesc(file_elide_components_v1_doclet, 16);
 
 /**
  * @generated from message elide.components.v1.NativeLinkList
@@ -745,7 +1068,7 @@ export type NativeLinkListJson = {
  * Use `create(NativeLinkListSchema)` to create a new message.
  */
 export const NativeLinkListSchema: GenMessage<NativeLinkList, {jsonType: NativeLinkListJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 12);
+  messageDesc(file_elide_components_v1_doclet, 17);
 
 /**
  * @generated from message elide.components.v1.NativeRegistration
@@ -802,7 +1125,7 @@ export type NativeRegistrationJson = {
  * Use `create(NativeRegistrationSchema)` to create a new message.
  */
 export const NativeRegistrationSchema: GenMessage<NativeRegistration, {jsonType: NativeRegistrationJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 13);
+  messageDesc(file_elide_components_v1_doclet, 18);
 
 /**
  * @generated from message elide.components.v1.NativeImageMetadataProps
@@ -859,7 +1182,7 @@ export type NativeImageMetadataPropsJson = {
  * Use `create(NativeImageMetadataPropsSchema)` to create a new message.
  */
 export const NativeImageMetadataPropsSchema: GenMessage<NativeImageMetadataProps, {jsonType: NativeImageMetadataPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 14);
+  messageDesc(file_elide_components_v1_doclet, 19);
 
 /**
  * @generated from message elide.components.v1.ReportMetric
@@ -906,7 +1229,7 @@ export type ReportMetricJson = {
  * Use `create(ReportMetricSchema)` to create a new message.
  */
 export const ReportMetricSchema: GenMessage<ReportMetric, {jsonType: ReportMetricJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 15);
+  messageDesc(file_elide_components_v1_doclet, 20);
 
 /**
  * @generated from message elide.components.v1.BuildReportPreviewProps
@@ -983,7 +1306,7 @@ export type BuildReportPreviewPropsJson = {
  * Use `create(BuildReportPreviewPropsSchema)` to create a new message.
  */
 export const BuildReportPreviewPropsSchema: GenMessage<BuildReportPreviewProps, {jsonType: BuildReportPreviewPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 16);
+  messageDesc(file_elide_components_v1_doclet, 21);
 
 /**
  * @generated from message elide.components.v1.AttachmentMetricsMap
@@ -1010,7 +1333,7 @@ export type AttachmentMetricsMapJson = {
  * Use `create(AttachmentMetricsMapSchema)` to create a new message.
  */
 export const AttachmentMetricsMapSchema: GenMessage<AttachmentMetricsMap, {jsonType: AttachmentMetricsMapJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 17);
+  messageDesc(file_elide_components_v1_doclet, 22);
 
 /**
  * @generated from message elide.components.v1.ReportAttachment
@@ -1077,7 +1400,7 @@ export type ReportAttachmentJson = {
  * Use `create(ReportAttachmentSchema)` to create a new message.
  */
 export const ReportAttachmentSchema: GenMessage<ReportAttachment, {jsonType: ReportAttachmentJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 18);
+  messageDesc(file_elide_components_v1_doclet, 23);
 
 /**
  * @generated from message elide.components.v1.BuildAttachmentsProps
@@ -1104,7 +1427,7 @@ export type BuildAttachmentsPropsJson = {
  * Use `create(BuildAttachmentsPropsSchema)` to create a new message.
  */
 export const BuildAttachmentsPropsSchema: GenMessage<BuildAttachmentsProps, {jsonType: BuildAttachmentsPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 19);
+  messageDesc(file_elide_components_v1_doclet, 24);
 
 /**
  * @generated from message elide.components.v1.DocsCatalogSwitcherProps
@@ -1124,6 +1447,16 @@ export type DocsCatalogSwitcherProps = Message<"elide.components.v1.DocsCatalogS
    * @generated from field: repeated elide.components.v1.EvidenceLink modules = 3;
    */
   modules: EvidenceLink[];
+
+  /**
+   * @generated from field: optional string current_version = 4;
+   */
+  currentVersion?: string | undefined;
+
+  /**
+   * @generated from field: optional string current_module = 5;
+   */
+  currentModule?: string | undefined;
 };
 
 /**
@@ -1144,6 +1477,16 @@ export type DocsCatalogSwitcherPropsJson = {
    * @generated from field: repeated elide.components.v1.EvidenceLink modules = 3;
    */
   modules?: EvidenceLinkJson[];
+
+  /**
+   * @generated from field: optional string current_version = 4;
+   */
+  currentVersion?: string;
+
+  /**
+   * @generated from field: optional string current_module = 5;
+   */
+  currentModule?: string;
 };
 
 /**
@@ -1151,7 +1494,7 @@ export type DocsCatalogSwitcherPropsJson = {
  * Use `create(DocsCatalogSwitcherPropsSchema)` to create a new message.
  */
 export const DocsCatalogSwitcherPropsSchema: GenMessage<DocsCatalogSwitcherProps, {jsonType: DocsCatalogSwitcherPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 20);
+  messageDesc(file_elide_components_v1_doclet, 25);
 
 /**
  * @generated from message elide.components.v1.CatalogEntry
@@ -1238,7 +1581,7 @@ export type CatalogEntryJson = {
  * Use `create(CatalogEntrySchema)` to create a new message.
  */
 export const CatalogEntrySchema: GenMessage<CatalogEntry, {jsonType: CatalogEntryJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 21);
+  messageDesc(file_elide_components_v1_doclet, 26);
 
 /**
  * @generated from message elide.components.v1.DocsCatalogSearchProps
@@ -1305,5 +1648,5 @@ export type DocsCatalogSearchPropsJson = {
  * Use `create(DocsCatalogSearchPropsSchema)` to create a new message.
  */
 export const DocsCatalogSearchPropsSchema: GenMessage<DocsCatalogSearchProps, {jsonType: DocsCatalogSearchPropsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_doclet, 22);
+  messageDesc(file_elide_components_v1_doclet, 27);
 

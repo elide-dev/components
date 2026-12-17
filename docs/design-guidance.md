@@ -44,7 +44,7 @@ Each kind of text has one slot and one font.
 | Slot | Font | Used for |
 |---|---|---|
 | Headline numbers | Geist | The one or two large figures at the top of a view |
-| Table values | Iosevka Aile | Numbers in rows and columns, deltas, axis ticks |
+| Table values | Google Sans Flex (provisional) | Numbers in rows and columns, deltas, axis ticks |
 | Text | Inter, or the system font | Labels, titles, captions, hints |
 | Identifiers | JetBrains Mono, or the system monospace | File, test and frame names, error messages |
 | Symbols | Elide Symbols (planned) | Arrows, marks and keys inside text and numbers |
@@ -60,14 +60,15 @@ about 12% wider than its nine; if that reads as lopsided in a given view,
 Familjen Grotesk and Funnel Display have even digits and are the fallbacks to
 try.
 
-**Table values: Iosevka Aile.** In a column, fixed-width digits are an
-advantage: place values line up and a longer number is visibly a bigger
-number. Aile's digits are always one width (0.6 of the font size) while its
-letters are proportional, so unit suffixes stay compact. It also offers a
-choice of zero. The default is the plain zero; slashed and dotted zeros are
-available through the font's `cv76` character variant for views where 0 and O
-can be confused. Aile ships in fixed weights only, so it cannot take
-intermediate weights the way the other slots can.
+**Table values: Google Sans Flex, for now.** In a column, fixed-width digits
+are an advantage: place values line up and a longer number is visibly a bigger
+number. Flex has tabular figures (0.645 of the font size) through `tnum`, a
+plain zero by default and a slashed zero through the standard `zero` feature
+for views where 0 and O can be confused. Its letters are proportional, so unit
+suffixes stay compact, and its weight axis takes the intermediate weights the
+other slots use. It has no dotted zero. Iosevka Aile held this slot first and
+was set aside for its size (1.2 MB per weight) and fixed weights. The choice
+is still open, so the family is named only in `packages/tokens`.
 
 **Text: Inter, or the system font.** Labels should match the rest of the
 suite, so they use the existing text font. Components must also sit well in a
@@ -184,7 +185,7 @@ for attention.
 |---|---|---|
 | Amber | Needs a look: a regression, a failed assertion, a missed target | Decoration, a chart series |
 | Red | Error, destructive action, data loss: a crash, a delete | Ordinary failures or "worse than before" |
-| Muted green | Improved | "Passing" or "normal", which stay grey |
+| Vivid green (blue for red-green color vision) | Good: improved, or a target met | Something merely present or unremarkable, which stays grey |
 | Violet (brand) | Yours to act on: buttons, links, focus | Data |
 
 Red is deliberately scarce. A view full of red teaches people to ignore it,
@@ -218,15 +219,16 @@ variant for row backgrounds.
 | Text | 13.9:1 | 11.7:1 |
 | Secondary text | 9.6:1 | 8.7:1 |
 | Tertiary text | 6.8:1 | 6.1:1 |
-| Amber, red and green text variants | 7.2–7.8:1 | 7.5–9.5:1 |
+| Amber and red text variants | 7.2–7.8:1 | 7.5–9.5:1 |
+| Green text variant | 6.1:1 | 11.0:1 |
 | Violet | 6.1:1 | 6.5:1 |
 | Data at rest (fill) | 3.1:1 | 4.0:1 |
 | Red fill | 4.5:1 | 4.6:1 |
-| Green fill | 3.2:1 | 6.6:1 |
+| Green fill | 3.1:1 | 10.3:1 |
 | Amber fill | 2.2:1 | 7.5:1 |
 
-All text passes WCAG AA (4.5:1), and all but the violet and tertiary text
-pass AAA (7:1). One known gap: the amber fill on a light panel is 2.2:1,
+All text passes WCAG AA (4.5:1), and all but the violet, the light green and
+the tertiary text pass AAA (7:1). One known gap: the amber fill on a light panel is 2.2:1,
 below the 3:1 that WCAG asks of graphical marks. Amber cannot be both that
 light and that contrasting. The rule that follows is therefore mandatory, not
 optional.
@@ -235,12 +237,27 @@ optional.
 direction (↑ ↓ ≈), a mark for outcome (✓ ✕), position on an axis, or a word.
 A view must remain correct in greyscale.
 
-**Color-blind mode.** Amber and green are the pair most at risk under
-red-green color vision deficiency. In the default palette every signal pair
-stays distinguishable in simulation (OKLab difference of 9 or more, against a
-target of 8). A color-blind mode goes further and switches "improved" from
-green to blue, which separates from amber by 19.6 or more. Ship that mode as
-a palette option alongside the existing accessible chart palette.
+**Color vision.** Good news is deliberately loud: a vivid green that no other
+color in a view comes near. That choice costs separation for red-green
+viewers. In the default light palette the green sits 5.2 from amber and 4.0
+from red in simulation (OKLab difference, against a target of 8), so there
+the arrow or mark carries the meaning; the dark palette holds 8.4 or more.
+
+A color-vision setting closes the gap. `data-eld-color-vision` on the document
+or a region takes one of four values, and each has its own theme variables for
+the signals and the coverage tiers:
+
+| Value | What changes |
+|---|---|
+| `protanopia`, `deuteranopia` | "Improved" becomes a vivid blue, 26 or more from amber. Coverage tiers step in lightness as well as hue |
+| `tritanopia` | Green and red stay; amber lightens and the low tier deepens, because amber drifts toward pink |
+| `achromatopsia` | No hue: lightness alone orders the tiers, with good news the strongest ink |
+
+Components never test for the setting. They use the variables, and the
+variables change. Coverage tiers are the model: `--coverage-low`,
+`--coverage-partial` and `--coverage-met` color a percentage against a host's
+thresholds, and every kind of vision is tested to keep the three 8 or more
+apart under its own simulation.
 
 **Forced colors.** Signals must survive the operating system's high-contrast
 mode, where author colors are replaced. The second cue above is what carries

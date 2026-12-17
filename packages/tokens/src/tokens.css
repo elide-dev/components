@@ -103,6 +103,8 @@
   --eld-radius-2xl: 10px;
   --eld-radius-3xl: 12px;
   --eld-radius-full: 9999px;
+  /* Dense evidence views: bars, cells, rows and their cards. */
+  --eld-radius-dense: 3px;
 
   /* ---- Primitive · Interaction timing ---- */
   --eld-motion-press: 80ms;
@@ -113,10 +115,31 @@
   /* ---- Primitive · Type (eld/font) ---- */
   --eld-font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --eld-font-display: "Instrument Sans Variable", "Instrument Sans", "Inter Variable", "Inter", sans-serif;
-  /* Dashboards: values, measurements and their identifiers. Atkinson
-   * Hyperlegible keeps 0/O, 1/l/I, 8/B and 5/S apart at small sizes. */
-  --eld-font-dashboard: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Inter Variable", "Inter", sans-serif;
-  --eld-font-dashboard-mono: "Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Evidence views give each kind of text one slot (docs/design-guidance.md).
+   * Headline numbers: proportional digits and a narrow decimal point.
+   * Table values: tabular digits on request, proportional letters, a switchable zero.
+   * Labels stay in --eld-font-sans and identifiers in --eld-font-mono.
+   * The symbol font is planned; it leads the stacks so arrows and marks will
+   * match on every platform once it ships. */
+  --eld-font-symbol: "Elide Symbols";
+  --eld-font-headline: "Elide Symbols", "Geist Variable", "Geist", "Inter Variable", "Inter", system-ui, sans-serif;
+  --eld-font-value: "Elide Symbols", "Google Sans Flex Variable", "Google Sans Flex", "Inter Variable", "Inter", system-ui, sans-serif;
+  /* Operating-system stacks for hosts that set text in the system font. */
+  --eld-font-system: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --eld-font-system-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* The value font's zero: plain by default, slashed on request. Components
+   * apply this variable and never name a font or a feature themselves, so the
+   * value font can be swapped here alone. */
+  --eld-value-features: "zero" 0;
+
+  /* ---- Primitive · Evidence type scale. Nothing is set below 12px. ---- */
+  --eld-text-headline: 1.625rem;
+  --eld-text-headline-card: 1.4375rem;
+  --eld-text-title: 0.84375rem;
+  --eld-text-data: 0.8125rem;
+  --eld-text-detail: 0.75rem;
+  /* Body weight: a little heavier on light surfaces, regular on dark. */
+  --eld-weight-data: 450;
   --eld-font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Noto Sans Arabic Variable", "Elide Mono Arabic Local", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* ---- Primitive · Syntax (eld/syntax) — for the always-dark code surface ---- */
@@ -129,6 +152,12 @@
   --eld-syntax-type: #4ec9b0;
   --eld-syntax-param: #9cdcfe;
   --eld-syntax-line-number: #858585;
+  /* Shell commands in a terminal: the command bright, flags a quiet blue,
+   * strings a soft teal. Amber, green and red stay for output that means them. */
+  --eld-shell-command: #f4f4f5;
+  --eld-shell-flag: #8fb4e8;
+  --eld-shell-string: #8fd1c4;
+  --eld-shell-variable: #b9b2d9;
 
   /* ---- Primitive · ANSI 16-color palette (eld/ansi) — terminal output on the
    * always-dark code surface. Every hue except black clears WCAG AA on both
@@ -157,8 +186,8 @@
    * on both light surfaces (guarded by test/contrast.test.ts). ---- */
   --eld-code-dark-background: #0d0d10;
   --eld-code-dark-elev: #141418;
-  --eld-code-light-background: #f7f6f2;
-  --eld-code-light-elev: #f1f0ea;
+  --eld-code-light-background: #f6f8f7;
+  --eld-code-light-elev: #edf0ef;
   --eld-syntax-light-default: #2b2a27;
   --eld-syntax-light-comment: #67665f;
   --eld-syntax-light-keyword: #6d28d9;
@@ -169,6 +198,10 @@
   --eld-syntax-light-param: #9d174d;
   --eld-syntax-light-line-number: #6b6a63;
   --eld-syntax-light-muted: #6b6a63;
+  --eld-shell-light-command: #18181b;
+  --eld-shell-light-flag: #2f5c9e;
+  --eld-shell-light-string: #1f6f63;
+  --eld-shell-light-variable: #5b5480;
 
   /* =========================================================================
    * Semantic tokens · LIGHT (default)
@@ -213,6 +246,9 @@
   --chart-tertiary: #089ac3;
   --chart-quaternary: #d83486;
   --chart-neutral: #4f4d5f;
+  /* A target or par line: a quiet solid rule, lighter than any series and
+     never dashed, so it cannot be read as data or as an interpolated gap. */
+  --chart-reference: color-mix(in oklab, var(--foreground) 40%, transparent);
   --chart-positive: #12a451;
   --chart-negative: #c32327;
 
@@ -262,6 +298,10 @@
   --code-syntax-function: var(--eld-syntax-function);
   --code-syntax-type: var(--eld-syntax-type);
   --code-syntax-param: var(--eld-syntax-param);
+  --code-shell-command: var(--eld-shell-command);
+  --code-shell-flag: var(--eld-shell-flag);
+  --code-shell-string: var(--eld-shell-string);
+  --code-shell-variable: var(--eld-shell-variable);
   --code-syntax-line-number: var(--eld-syntax-line-number);
   --code-syntax-muted: var(--eld-ansi-bright-black);
   --code-mark-ok: var(--eld-ansi-green);
@@ -278,9 +318,11 @@
   --code-title-foreground: #b7b7bb;
   --code-control-foreground: #a8a8ac;
   --code-control-hover: color-mix(in oklab, var(--eld-neutral-50) 6%, transparent);
-  --code-chrome-close: #ff5f56;
-  --code-chrome-minimize: #febc2e;
-  --code-chrome-zoom: #27c93f;
+  /* Window dots are decoration, so they are neutral: red, amber and green are
+     reserved for signals. A host that wants the familiar colors sets these. */
+  --code-chrome-close: color-mix(in oklab, var(--code-control-foreground) 55%, transparent);
+  --code-chrome-minimize: color-mix(in oklab, var(--code-control-foreground) 40%, transparent);
+  --code-chrome-zoom: color-mix(in oklab, var(--code-control-foreground) 26%, transparent);
   --code-line-highlight: color-mix(in oklab, var(--eld-purple-400) 16%, transparent);
   --code-line-add: color-mix(in oklab, var(--eld-success-strong) 14%, transparent);
   --code-line-remove: color-mix(in oklab, var(--eld-danger-strong) 14%, transparent);
@@ -288,6 +330,51 @@
   --code-line-error: color-mix(in oklab, var(--eld-danger-strong) 18%, transparent);
   --code-breakpoint: var(--code-mark-fail);
   --code-current-line: var(--code-mark-warn);
+
+  /* =========================================================================
+   * Control-room palette · LIGHT (docs/design-guidance.md)
+   * Color is information: a muted green-grey environment, grey-blue data at
+   * rest, and four signals with one meaning each. Pair every signal with a
+   * second cue (an arrow, a mark, a position or a word).
+   * ====================================================================== */
+  /* Environment: never pure white or black. */
+  --env-background: oklch(94.5% 0.008 170);
+  --env-panel: oklch(97.2% 0.006 170);
+  --env-sunk: oklch(91.5% 0.01 172);
+  --env-line: oklch(86% 0.012 175);
+  --env-highlight: oklch(89% 0.035 170);
+  --env-foreground: oklch(27% 0.015 220);
+  --env-foreground-secondary: oklch(37% 0.015 215);
+  --env-foreground-tertiary: oklch(45% 0.014 210);
+  /* Data at rest: visible, not asking for attention. */
+  --data-rest: oklch(64% 0.032 228);
+  --data-rest-quiet: oklch(83% 0.016 205);
+  /* Signals. Base: fills and marks. -ink: text and icons. -soft: row tints.
+   * Caution: needs a look. Error: a crash, a destructive action, data loss.
+   * Improved: better than before. Action: yours to act on, never data. */
+  --signal-caution: oklch(74% 0.15 75);
+  --signal-caution-ink: oklch(44% 0.095 65);
+  --signal-caution-soft: color-mix(in oklab, var(--signal-caution) 18%, transparent);
+  /* -foreground: a glyph or label set on the fill itself. */
+  --signal-caution-foreground: oklch(25% 0.04 70);
+  --signal-error-foreground: #ffffff;
+  --signal-improved-foreground: oklch(20% 0.06 148);
+  --signal-error: oklch(57% 0.19 27);
+  --signal-error-ink: oklch(46% 0.17 27);
+  --signal-error-soft: color-mix(in oklab, var(--signal-error) 14%, transparent);
+  /* Good news is a vivid green: the one place the palette is loud on purpose. */
+  --signal-improved: oklch(62% 0.18 148);
+  --signal-improved-ink: oklch(46% 0.15 148);
+  --signal-improved-soft: color-mix(in oklab, var(--signal-improved) 16%, transparent);
+  /* Coverage tiers against a host's thresholds: below the low mark, between
+   * the marks, and at or above the high mark. Text inks. The accessible
+   * palette replaces all three, so set them per theme and never per component. */
+  --coverage-low: var(--signal-error-ink);
+  --coverage-partial: var(--signal-caution-ink);
+  --coverage-met: var(--signal-improved-ink);
+  --signal-action: oklch(50% 0.2 292);
+  --signal-action-foreground: #ffffff;
+  --signal-action-soft: color-mix(in oklab, var(--signal-action) 9%, transparent);
 
   --radius: var(--eld-radius-lg);
 }
@@ -332,6 +419,7 @@
   --chart-tertiary: #1dacdc;
   --chart-quaternary: #e0458d;
   --chart-neutral: #636076;
+  --chart-reference: color-mix(in oklab, var(--foreground) 40%, transparent);
   --chart-positive: #25bb73;
   --chart-negative: #d73337;
 
@@ -364,11 +452,39 @@
   --code-background: var(--eld-code-dark-background);
   --code-background-elev: var(--eld-code-dark-elev);
   --code-border: color-mix(in oklab, var(--eld-neutral-50) 9%, transparent);
+
+  --eld-weight-data: 400;
+  --env-background: oklch(22% 0.012 200);
+  --env-panel: oklch(25.5% 0.013 200);
+  --env-sunk: oklch(29.5% 0.014 200);
+  --env-line: oklch(33.5% 0.014 200);
+  --env-highlight: oklch(33% 0.03 178);
+  --env-foreground: oklch(90% 0.01 180);
+  --env-foreground-secondary: oklch(81% 0.012 190);
+  --env-foreground-tertiary: oklch(71% 0.012 195);
+  --data-rest: oklch(60% 0.03 225);
+  --data-rest-quiet: oklch(38% 0.018 212);
+  --signal-caution: oklch(77% 0.14 78);
+  --signal-caution-ink: oklch(84% 0.11 82);
+  --signal-caution-soft: color-mix(in oklab, var(--signal-caution) 18%, transparent);
+  --signal-error-foreground: oklch(18% 0.03 27);
+  --signal-error: oklch(66% 0.18 27);
+  --signal-error-ink: oklch(78% 0.12 25);
+  --signal-error-soft: color-mix(in oklab, var(--signal-error) 14%, transparent);
+  --signal-improved: oklch(84% 0.2 152);
+  --signal-improved-ink: oklch(86% 0.2 155);
+  --signal-improved-soft: color-mix(in oklab, var(--signal-improved) 16%, transparent);
+  --coverage-low: var(--signal-error-ink);
+  --coverage-partial: var(--signal-caution-ink);
+  --coverage-met: var(--signal-improved-ink);
+  --signal-action: oklch(74% 0.14 292);
+  --signal-action-foreground: oklch(20% 0.03 292);
+  --signal-action-soft: color-mix(in oklab, var(--signal-action) 12%, transparent);
 }
 
 /* ===========================================================================
  * Code surfaces · adaptive tone
- * Editor blocks (data-code-tone="adaptive") use a soft warm white in light
+ * Editor blocks (data-code-tone="adaptive") use a cool near-white in light
  * theme and the dark panel in dark theme. Terminals stay dark: a dark panel is
  * what says "this is a shell". Components read only the --code-* tokens.
  * ======================================================================== */
@@ -377,7 +493,7 @@
   --code-background: var(--eld-code-light-background);
   --code-background-elev: var(--eld-code-light-elev);
   --code-border: color-mix(in oklab, var(--eld-neutral-950) 10%, transparent);
-  --code-shadow: 0 12px 32px -22px rgb(20 18 12 / 0.22);
+  --code-shadow: 0 1px 2px rgb(12 20 18 / 0.05);
   --code-syntax-default: var(--eld-syntax-light-default);
   --code-syntax-comment: var(--eld-syntax-light-comment);
   --code-syntax-keyword: var(--eld-syntax-light-keyword);
@@ -386,6 +502,10 @@
   --code-syntax-function: var(--eld-syntax-light-function);
   --code-syntax-type: var(--eld-syntax-light-type);
   --code-syntax-param: var(--eld-syntax-light-param);
+  --code-shell-command: var(--eld-shell-light-command);
+  --code-shell-flag: var(--eld-shell-light-flag);
+  --code-shell-string: var(--eld-shell-light-string);
+  --code-shell-variable: var(--eld-shell-light-variable);
   --code-syntax-line-number: var(--eld-syntax-light-line-number);
   --code-syntax-muted: var(--eld-syntax-light-muted);
   --code-mark-ok: var(--eld-success-deep);
@@ -422,6 +542,10 @@
   --code-syntax-function: var(--eld-syntax-function);
   --code-syntax-type: var(--eld-syntax-type);
   --code-syntax-param: var(--eld-syntax-param);
+  --code-shell-command: var(--eld-shell-command);
+  --code-shell-flag: var(--eld-shell-flag);
+  --code-shell-string: var(--eld-shell-string);
+  --code-shell-variable: var(--eld-shell-variable);
   --code-syntax-line-number: var(--eld-syntax-line-number);
   --code-syntax-muted: var(--eld-ansi-bright-black);
   --code-mark-ok: var(--eld-ansi-green);
@@ -530,6 +654,15 @@
   }
 }
 
+/* Arabic text in the sans face draws in the bundled Noto Sans Arabic. Only
+   Arabic-language content lists it, because its subset also covers some
+   punctuation, which would load it on every page. Both names are set: the
+   theme's --font-sans is resolved where it is declared. */
+:lang(ar) {
+  --eld-font-sans: "Inter Variable", "Inter", "Noto Sans Arabic Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: var(--eld-font-sans);
+}
+
 /* Token-only consumers and the swap interval still need a shaping-capable
    face ahead of Windows' generic monospace fallback. */
 @font-face {
@@ -548,6 +681,19 @@
 @media (color-gamut: p3) {
   @supports (color: oklch(0% 0 0)) {
     :root {
+      /* Terminal output: the same lightness and hue, deeper chroma. */
+      --eld-ansi-red: oklch(71.3% 0.205 20);
+      --eld-ansi-green: oklch(78.4% 0.172 148);
+      --eld-ansi-yellow: oklch(82.5% 0.131 82);
+      --eld-ansi-blue: oklch(74.5% 0.181 253);
+      --eld-ansi-magenta: oklch(76.3% 0.21 340);
+      --eld-ansi-cyan: oklch(77.4% 0.141 208);
+      --eld-ansi-bright-red: oklch(79.3% 0.162 19);
+      --eld-ansi-bright-green: oklch(86.8% 0.16 143);
+      --eld-ansi-bright-yellow: oklch(89.8% 0.135 92);
+      --eld-ansi-bright-blue: oklch(82.8% 0.12 251);
+      --eld-ansi-bright-magenta: oklch(84.6% 0.15 338);
+      --eld-ansi-bright-cyan: oklch(86.6% 0.113 207);
       --eld-purple-400: oklch(70.9% 0.177 294);
       --eld-purple-500: oklch(60.6% 0.245 293);
       --eld-purple-600: oklch(54.1% 0.292 293);
@@ -595,6 +741,66 @@
   --chart-quaternary: light-dark(#af487c, #f19ac6);
 }
 
+/* Window dots. They are neutral by default; set data-eld-code-chrome="native"
+   on the document or a region to give the macOS dots their familiar colors. */
+[data-eld-code-chrome="native"] {
+  --code-chrome-close: #ff5f56;
+  --code-chrome-minimize: #febc2e;
+  --code-chrome-zoom: #27c93f;
+}
+
+/* Color vision. Set data-eld-color-vision on the document or a region to
+   protanopia, deuteranopia, tritanopia or achromatopsia; each value has its
+   own signal and coverage variables. The accessible chart palette implies
+   the red-green set.
+
+   Red-green (protanopia, deuteranopia): "improved" moves from green to a
+   vivid blue, the hue that stays furthest from amber, and coverage tiers
+   step in lightness as well as hue: deep vermilion, lighter amber, blue.
+
+   Each block also matches a theme nested inside the setting, because a
+   nested .dark redeclares the signal variables and would otherwise restore
+   the default hues inside a color-vision region. */
+[data-chart-palette="accessible"],
+[data-eld-color-vision="protanopia"],
+[data-eld-color-vision="deuteranopia"],
+[data-chart-palette="accessible"] :where(.dark, [data-theme]),
+[data-eld-color-vision="protanopia"] :where(.dark, [data-theme]),
+[data-eld-color-vision="deuteranopia"] :where(.dark, [data-theme]) {
+  --signal-improved: light-dark(oklch(55% 0.19 255), oklch(72% 0.16 250));
+  --signal-improved-ink: light-dark(oklch(44% 0.18 257), oklch(80% 0.13 250));
+  --signal-improved-soft: color-mix(in oklab, var(--signal-improved) 16%, transparent);
+  --signal-improved-foreground: light-dark(#ffffff, oklch(20% 0.05 250));
+  --coverage-low: light-dark(oklch(38% 0.15 25), oklch(71% 0.16 27));
+  --coverage-partial: light-dark(oklch(50% 0.11 80), oklch(88% 0.11 88));
+  --coverage-met: light-dark(oklch(44% 0.18 257), oklch(80% 0.13 250));
+}
+
+/* Blue-yellow (tritanopia): green and red stay apart, but amber drifts
+   toward pink, so the middle tier is lighter and the low tier deeper. */
+[data-eld-color-vision="tritanopia"],
+[data-eld-color-vision="tritanopia"] :where(.dark, [data-theme]) {
+  --signal-caution-ink: light-dark(oklch(50% 0.1 60), oklch(88% 0.09 70));
+  --coverage-low: light-dark(oklch(36% 0.16 20), oklch(72% 0.17 20));
+  --coverage-partial: light-dark(oklch(50% 0.1 60), oklch(90% 0.08 70));
+  --coverage-met: light-dark(oklch(44% 0.13 160), oklch(80% 0.16 160));
+}
+
+/* No hue (achromatopsia): lightness alone orders the tiers, and good news
+   is the strongest ink on the page. Marks and arrows carry the rest. */
+[data-eld-color-vision="achromatopsia"],
+[data-eld-color-vision="achromatopsia"] :where(.dark, [data-theme]) {
+  --signal-improved: light-dark(oklch(30% 0 0), oklch(92% 0 0));
+  --signal-improved-ink: light-dark(oklch(22% 0 0), oklch(96% 0 0));
+  --signal-improved-soft: color-mix(in oklab, var(--signal-improved) 16%, transparent);
+  --signal-improved-foreground: light-dark(#ffffff, oklch(18% 0 0));
+  --signal-caution-ink: light-dark(oklch(40% 0 0), oklch(82% 0 0));
+  --signal-error-ink: light-dark(oklch(50% 0 0), oklch(70% 0 0));
+  --coverage-low: light-dark(oklch(50% 0 0), oklch(68% 0 0));
+  --coverage-partial: light-dark(oklch(38% 0 0), oklch(82% 0 0));
+  --coverage-met: light-dark(oklch(20% 0 0), oklch(97% 0 0));
+}
+
 @media (forced-colors: active) {
   :root, .dark, [data-chart-palette] {
     --chart-primary: CanvasText;
@@ -602,9 +808,90 @@
     --chart-tertiary: GrayText;
     --chart-quaternary: ButtonText;
     --chart-neutral: CanvasText;
+    --chart-reference: GrayText;
     --chart-negative: CanvasText;
     --chart-positive: LinkText;
+    /* Author colors are replaced here, so the second cue carries the meaning. */
+    --data-rest: CanvasText;
+    --data-rest-quiet: GrayText;
+    --signal-caution: Highlight;
+    --signal-caution-ink: CanvasText;
+    --signal-error: CanvasText;
+    --signal-error-ink: CanvasText;
+    --signal-improved: LinkText;
+    --signal-improved-ink: CanvasText;
+    --signal-action: LinkText;
+    --coverage-low: CanvasText;
+    --coverage-partial: CanvasText;
+    --coverage-met: CanvasText;
   }
+}
+
+/* Text slot: follow the operating system. Labels and identifiers switch;
+   headline numbers and table values keep their own fonts. System fonts often
+   have no weight between regular and bold, so body text asks for medium. */
+[data-eld-text="system"] {
+  --eld-font-sans: var(--eld-font-system);
+  --eld-font-mono: var(--eld-font-system-mono);
+  --eld-weight-data: 500;
+}
+
+/* Zero style for table values, for views where 0 and O can be confused. */
+[data-eld-zero="slashed"] { --eld-value-features: "zero" 1; }
+
+/* Control-room environment. Opt in on the document or a subtree: surfaces,
+   text, rules and interaction move from the brand's purple-tinted neutrals to
+   the muted green-grey environment, and status text takes the signal inks.
+   Tokens derived from these are declared again because a var() resolves where
+   it is declared. Nested theme boundaries recompute for the same reason. */
+[data-eld-environment="control-room"],
+[data-eld-environment="control-room"] :where(.dark, [data-theme]) {
+  --background: var(--env-background);
+  --foreground: var(--env-foreground);
+  --card: var(--env-panel);
+  --card-foreground: var(--env-foreground);
+  --popover: var(--env-panel);
+  --popover-foreground: var(--env-foreground);
+  --muted: var(--env-sunk);
+  --muted-foreground: var(--env-foreground-secondary);
+  --subtle-foreground: var(--env-foreground-tertiary);
+  --accent: var(--env-highlight);
+  --accent-foreground: var(--env-foreground);
+  --border: var(--env-line);
+  --border-strong: color-mix(in oklab, var(--env-foreground) 30%, transparent);
+  --input: var(--env-line);
+  --hover: color-mix(in oklab, var(--env-foreground) 5%, transparent);
+  --ring: var(--signal-action);
+  --primary-emphasis: var(--signal-action);
+  --primary-soft: var(--signal-action-soft);
+  /* "Info" is not a signal here: it reads as secondary text, never blue. */
+  --info-emphasis: var(--env-foreground-secondary);
+  --info-soft: color-mix(in oklab, var(--env-foreground) 6%, transparent);
+  --warning-emphasis: var(--signal-caution-ink);
+  --warning-soft: var(--signal-caution-soft);
+  --danger-emphasis: var(--signal-error-ink);
+  --danger-soft: var(--signal-error-soft);
+  --success-emphasis: var(--signal-improved-ink);
+  --success-soft: var(--signal-improved-soft);
+  /* Series restepped for the tinted surfaces so each still clears 3:1 and the
+     outcome pair keeps its luminance gap, and
+     "other" joins the environment's grey-blue. */
+  /* Series are data, so they stay out of the signal hues: no violet (action),
+     orange (caution), green or red. They step in lightness first, hue second. */
+  --chart-primary: light-dark(oklch(46% 0.07 245), oklch(80% 0.06 240));
+  --chart-secondary: light-dark(oklch(59% 0.08 195), oklch(60% 0.07 195));
+  --chart-tertiary: light-dark(oklch(53% 0.05 60), oklch(71% 0.065 65));
+  --chart-quaternary: light-dark(oklch(33% 0.02 250), oklch(93% 0.01 220));
+  --chart-positive: light-dark(oklch(60.5% 0.17 151), #25bb73);
+  --chart-negative: light-dark(oklch(50% 0.2 27), #d73337);
+  --chart-neutral: light-dark(oklch(45% 0.02 225), oklch(60% 0.025 225));
+  --chart-reference: color-mix(in oklab, var(--foreground) 40%, transparent);
+  --nav-background: color-mix(in oklab, var(--env-background) 75%, transparent);
+  --scrim: light-dark(oklch(30% 0.02 200 / 0.3), oklch(12% 0.012 200 / 0.62));
+  --elevation-1: 0 1px 2px light-dark(oklch(30% 0.02 200 / 0.1), rgb(0 0 0 / 0.4));
+  --elevation-2: 0 1px 2px light-dark(oklch(30% 0.02 200 / 0.12), rgb(0 0 0 / 0.4)), 0 6px 16px -6px light-dark(oklch(30% 0.02 200 / 0.25), rgb(0 0 0 / 0.6));
+  --elevation-3: 0 2px 4px light-dark(oklch(30% 0.02 200 / 0.12), rgb(0 0 0 / 0.4)), 0 16px 36px -12px light-dark(oklch(30% 0.02 200 / 0.3), rgb(0 0 0 / 0.75));
+  --button-outline-shadow: var(--elevation-1);
 }
 
 /* Opt into a custom accent on the document or a subtree. Recompute derived

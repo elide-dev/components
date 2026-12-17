@@ -1,0 +1,9 @@
+{
+  "low": "text-coverage-low",
+  "partial": "text-coverage-partial",
+  "met": "text-coverage-met",
+  "counts": "ms-2 text-detail font-data text-subtle-foreground",
+  "slash": "mx-[0.15em] select-none",
+  "srOnly": "sr-only",
+  "state": "font-sans text-detail font-normal text-subtle-foreground"
+}

@@ -1,4 +1,9 @@
 {
   "docSearch": "eld-doc-search",
-  "docContext": "eld-doc-context"
+  "docContext": "eld-doc-context",
+  "list": "scroll-quiet",
+  "glyph": "eld-doc-glyph",
+  "kind": "eld-doc-kind",
+  "owner": "eld-doc-owner",
+  "summary": "eld-doc-summary"
 }

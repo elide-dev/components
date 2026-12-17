@@ -143,6 +143,12 @@ message CopyCommandProps {
   optional string prompt = 2;
   optional string label = 3;
   optional string class_name = 4;
+  // Language to highlight the text as. Defaults to shell with a prompt and to plain text without one.
+  optional string lang = 5;
+  // A line shown above the command for context, such as "dependencies {". Left out of Copy.
+  optional string before = 6;
+  // A line shown below the command for context, such as "}". Left out of Copy.
+  optional string after = 7;
 }
 
 message CopyButtonProps {

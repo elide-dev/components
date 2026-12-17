@@ -490,5 +490,10 @@ export const javaSample: Model = {
     { prefix: "org.jspecify.", url: "https://jspecify.dev/docs/api/" },
   ],
   packages,
+  // The jar the sources build into, and each class's bytecode level: what a reader checks against their runtime.
+  build: {
+    artifacts: [{ id: "geo", name: "geo-2.1.0.jar", format: "jar" }],
+    classes: Object.fromEntries(packages.flatMap(pkg => pkg.types ?? []).map(t => [t.id, [{ artifact: "geo", major: 65, minor: 0 }]])),
+  },
 };
 

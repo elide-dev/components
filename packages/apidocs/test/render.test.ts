@@ -120,11 +120,14 @@ describe("render", () => {
     expect(site["assets/logo-light.svg"]).toContain("<svg");
     expect(site["assets/fonts/jetbrains-mono-latin-wght-normal.woff2"]).toEqual({ asset: "fonts/jetbrains-mono-latin-wght-normal.woff2" });
     // Prose and headings use the reader's system fonts: no other font file ships.
-    expect(Object.keys(site).filter(f => f.startsWith("assets/fonts/")).sort()).toEqual(["assets/fonts/jetbrains-mono-latin-wght-italic.woff2", "assets/fonts/jetbrains-mono-latin-wght-normal.woff2"]);
-    // @elide-dev/tokens' purple[700], #6d28d9, written as oklch(), with its dark value: one token for both schemes.
+    expect(Object.keys(site).filter(f => f.startsWith("assets/fonts/")).sort()).toEqual([
+      "assets/fonts/instrument-sans-latin-wght-normal.woff2", "assets/fonts/inter-latin-wght-italic.woff2", "assets/fonts/inter-latin-wght-normal.woff2",
+      "assets/fonts/jetbrains-mono-latin-wght-italic.woff2", "assets/fonts/jetbrains-mono-latin-wght-normal.woff2",
+    ]);
+    // @elide-dev/tokens' control-room action violet, with its dark value: one token for both schemes.
     // An outlined site's theme is the end of apidocs.css.
     const theme = (render(samples.java, { extends: "elide" }, { compact: true })["assets/apidocs.css"] as { append: string }).append;
-    expect(theme).toContain("--apidocs-accent:light-dark(oklch(49.067% 0.24123 292.581),oklch(81.116% 0.10129 293.571));");
+    expect(theme).toContain("--apidocs-accent:light-dark(oklch(50% 0.2 292),oklch(74% 0.14 292));");
     expect(theme).not.toContain("prefers-color-scheme");
   });
   test("notes render as distinct callouts, the API note first", () => {
@@ -474,7 +477,7 @@ describe("layout", () => {
     const boot = compactSite["assets/boot.js"] as string;
     expect(boot).toContain('if(location.protocol!=="file:")');
     const urls = [...boot.matchAll(/r\+"([^"]+)"/g)].map(m => m[1]!);
-    expect(urls.map(u => u.split("/").pop())).toEqual(["jetbrains-mono-latin-wght-normal.woff2"]);
+    expect(urls.map(u => u.split("/").pop())).toEqual(["jetbrains-mono-latin-wght-normal.woff2", "inter-latin-wght-normal.woff2", "instrument-sans-latin-wght-normal.woff2"]);
     // A theme without font files preloads nothing.
     expect(render(fixture, undefined, { compact: true })["assets/boot.js"]).not.toContain(".forEach(function(h)");
   });

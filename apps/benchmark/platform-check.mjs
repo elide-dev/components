@@ -59,7 +59,8 @@ try {
       assert.notEqual(await primary.evaluate(el => getComputedStyle(el).backgroundImage), "none");
       assert.equal(await columns(page.getByTestId("wide-grid")), 3);
       assert.equal(await columns(page.getByTestId("narrow-grid")), 1);
-      assert.equal(await columns(page.getByTestId("narrow-stats")), 1);
+      // Statistics wrap below the three columns they ask for: two 7rem cells fit the 20rem container.
+      assert.equal(await columns(page.getByTestId("narrow-stats")), 2);
 
       for (const [label, mode] of [["Project details", capabilities.anchor ? "css" : "floating"], ["Floating details", "floating"]]) {
         const trigger = page.getByRole("button", { name: label, exact: true });

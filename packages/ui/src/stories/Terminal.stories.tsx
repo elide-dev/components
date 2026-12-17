@@ -49,6 +49,34 @@ export const Session: Story = {
   },
 };
 
+const truecolor = (r: number, g: number, b: number, text: string) => `${ESC}[38;2;${r};${g};${b}m${text}${ESC}[0m`;
+const ramp = Array.from({ length: 48 }, (_, i) => {
+  const t = i / 47;
+  return truecolor(Math.round(124 * (1 - t) + 255 * t), Math.round(58 + 100 * t), Math.round(237 * (1 - t) + 60 * t), "█");
+}).join("");
+
+/**
+ * 16-color, 256-color and 24-bit output. The 16 colors come from the theme; 256-color and truecolor values are drawn
+ * in Display P3, so a wide-gamut screen shows them deeper than sRGB can.
+ */
+export const TrueColor: Story = {
+  args: {
+    title: "Colors",
+    code: [
+      "$ elide run colors.ts",
+      [1, 2, 3, 4, 5, 6].map(n => `${ESC}[3${n}m■${ESC}[0m ${ESC}[9${n}m■${ESC}[0m`).join("  "),
+      [196, 208, 226, 46, 51, 21, 129, 201].map(n => `${ESC}[38;5;${n}m●${ESC}[0m`).join(" ") + "  256-color",
+      `${truecolor(255, 64, 64, "error")} ${truecolor(255, 176, 32, "caution")} ${truecolor(48, 220, 120, "improved")} ${truecolor(160, 120, 255, "elide")}`,
+      ramp,
+    ].join("\n"),
+  },
+  play: async ({ canvasElement }) => {
+    const swatch = within(canvasElement).getByText("improved");
+    await expect(getComputedStyle(swatch).color).not.toBe("");
+    await expect(swatch.getAttribute("style")).toContain("display-p3");
+  },
+};
+
 /** Without any prompt, every line is a command (the common docs case). */
 export const CommandList: Story = {
   args: { code: "elide install\nelide build \\\n  --release\nelide run app.ts", lang: "bash" },
@@ -171,6 +199,8 @@ export const Chrome: Story = {
   render: (args) => (
     <div style={{ maxWidth: 640, display: "grid", gap: 16 }}>
       <Terminal {...args} chrome="mac" />
+      {/* Dots are neutral by default. A region marked data-eld-code-chrome="native" gets the macOS colors. */}
+      <div data-eld-code-chrome="native"><Terminal {...args} chrome="mac" /></div>
       <Terminal {...args} chrome="windows" />
       <Terminal {...args} chrome="linux" />
     </div>

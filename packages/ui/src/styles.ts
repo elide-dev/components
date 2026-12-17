@@ -33,21 +33,27 @@ import { commandPaletteClasses } from "./lib/styles/command-palette";
 import { copyButtonClasses } from "./lib/styles/copy-button";
 import { copyCommandClasses } from "./lib/styles/copy-command";
 import { coverageMeterClasses } from "./lib/styles/coverage-meter";
+import { coverageSummaryClasses } from "./lib/styles/coverage-summary";
 import { coverageTreemapClasses } from "./lib/styles/coverage-treemap";
 import { dataTableClasses } from "./lib/styles/data-table";
 import { deferredContentClasses } from "./lib/styles/deferred-content";
 import { dependencyPathViewerClasses } from "./lib/styles/dependency-path-viewer";
 import { dialogClasses } from "./lib/styles/dialog";
+import { discloseClasses } from "./lib/styles/disclose";
+import { disclosureClasses } from "./lib/styles/disclosure";
 import { docletSearchClasses } from "./lib/styles/doclet-search";
 import { docletClasses } from "./lib/styles/doclet";
 import { dropdownMenuClasses } from "./lib/styles/dropdown-menu";
+import { emptyStateClasses } from "./lib/styles/empty-state";
 import { evidenceHandoffClasses } from "./lib/styles/evidence-handoff";
+import { evidenceClasses } from "./lib/styles/evidence";
 import { explorerClasses } from "./lib/styles/explorer";
 import { failureInspectorClasses } from "./lib/styles/failure-inspector";
 import { fileSourceViewerClasses } from "./lib/styles/file-source-viewer";
 import { filterBarClasses } from "./lib/styles/filter-bar";
 import { installInstructionsClasses } from "./lib/styles/install-instructions";
 import { linePlotClasses } from "./lib/styles/line-plot";
+import { measureClasses } from "./lib/styles/measure";
 import { metricReadoutClasses } from "./lib/styles/metric-readout";
 import { mobileNavClasses } from "./lib/styles/mobile-nav";
 import { navigationMenuClasses } from "./lib/styles/navigation-menu";
@@ -59,6 +65,7 @@ import { patchViewerClasses } from "./lib/styles/patch-viewer";
 import { pieChartClasses } from "./lib/styles/pie-chart";
 import { popoverClasses } from "./lib/styles/popover";
 import { profileFlameGraphClasses } from "./lib/styles/profile-flame-graph";
+import { qualifiedNameClasses } from "./lib/styles/qualified-name";
 import { readingProgressClasses } from "./lib/styles/reading-progress";
 import { releaseComparisonClasses } from "./lib/styles/release-comparison";
 import { runTimelineClasses } from "./lib/styles/run-timeline";
@@ -73,6 +80,7 @@ import { sheetClasses } from "./lib/styles/sheet";
 import { sidebarClasses } from "./lib/styles/sidebar";
 import { sourceInspectorClasses } from "./lib/styles/source-inspector";
 import { sparklineClasses } from "./lib/styles/sparkline";
+import { stackTraceClasses } from "./lib/styles/stack-trace";
 import { statStripClasses } from "./lib/styles/stat-strip";
 import { supportMatrixClasses } from "./lib/styles/support-matrix";
 import { switchClasses } from "./lib/styles/switch";
@@ -83,6 +91,8 @@ import { terminalRecordingClasses } from "./lib/styles/terminal-recording";
 import { terminalClasses } from "./lib/styles/terminal";
 import { testGridClasses } from "./lib/styles/test-grid";
 import { testHistoryMatrixClasses } from "./lib/styles/test-history-matrix";
+import { testOutcomeClasses } from "./lib/styles/test-outcome";
+import { testReportClasses } from "./lib/styles/test-report";
 import { tooltipClasses } from "./lib/styles/tooltip";
 import { traceWaterfallClasses } from "./lib/styles/trace-waterfall";
 import { trendDetailClasses } from "./lib/styles/trend-detail";
@@ -124,21 +134,27 @@ export {
   copyButtonClasses,
   copyCommandClasses,
   coverageMeterClasses,
+  coverageSummaryClasses,
   coverageTreemapClasses,
   dataTableClasses,
   deferredContentClasses,
   dependencyPathViewerClasses,
   dialogClasses,
+  discloseClasses,
+  disclosureClasses,
   docletSearchClasses,
   docletClasses,
   dropdownMenuClasses,
+  emptyStateClasses,
   evidenceHandoffClasses,
+  evidenceClasses,
   explorerClasses,
   failureInspectorClasses,
   fileSourceViewerClasses,
   filterBarClasses,
   installInstructionsClasses,
   linePlotClasses,
+  measureClasses,
   metricReadoutClasses,
   mobileNavClasses,
   navigationMenuClasses,
@@ -150,6 +166,7 @@ export {
   pieChartClasses,
   popoverClasses,
   profileFlameGraphClasses,
+  qualifiedNameClasses,
   readingProgressClasses,
   releaseComparisonClasses,
   runTimelineClasses,
@@ -164,6 +181,7 @@ export {
   sidebarClasses,
   sourceInspectorClasses,
   sparklineClasses,
+  stackTraceClasses,
   statStripClasses,
   supportMatrixClasses,
   switchClasses,
@@ -174,6 +192,8 @@ export {
   terminalClasses,
   testGridClasses,
   testHistoryMatrixClasses,
+  testOutcomeClasses,
+  testReportClasses,
   tooltipClasses,
   traceWaterfallClasses,
   trendDetailClasses,
@@ -216,21 +236,27 @@ export const componentClasses = {
   copyButton: copyButtonClasses,
   copyCommand: copyCommandClasses,
   coverageMeter: coverageMeterClasses,
+  coverageSummary: coverageSummaryClasses,
   coverageTreemap: coverageTreemapClasses,
   dataTable: dataTableClasses,
   deferredContent: deferredContentClasses,
   dependencyPathViewer: dependencyPathViewerClasses,
   dialog: dialogClasses,
+  disclose: discloseClasses,
+  disclosure: disclosureClasses,
   docletSearch: docletSearchClasses,
   doclet: docletClasses,
   dropdownMenu: dropdownMenuClasses,
+  emptyState: emptyStateClasses,
   evidenceHandoff: evidenceHandoffClasses,
+  evidence: evidenceClasses,
   explorer: explorerClasses,
   failureInspector: failureInspectorClasses,
   fileSourceViewer: fileSourceViewerClasses,
   filterBar: filterBarClasses,
   installInstructions: installInstructionsClasses,
   linePlot: linePlotClasses,
+  measure: measureClasses,
   metricReadout: metricReadoutClasses,
   mobileNav: mobileNavClasses,
   navigationMenu: navigationMenuClasses,
@@ -242,6 +268,7 @@ export const componentClasses = {
   pieChart: pieChartClasses,
   popover: popoverClasses,
   profileFlameGraph: profileFlameGraphClasses,
+  qualifiedName: qualifiedNameClasses,
   readingProgress: readingProgressClasses,
   releaseComparison: releaseComparisonClasses,
   runTimeline: runTimelineClasses,
@@ -256,6 +283,7 @@ export const componentClasses = {
   sidebar: sidebarClasses,
   sourceInspector: sourceInspectorClasses,
   sparkline: sparklineClasses,
+  stackTrace: stackTraceClasses,
   statStrip: statStripClasses,
   supportMatrix: supportMatrixClasses,
   switch: switchClasses,
@@ -266,6 +294,8 @@ export const componentClasses = {
   terminal: terminalClasses,
   testGrid: testGridClasses,
   testHistoryMatrix: testHistoryMatrixClasses,
+  testOutcome: testOutcomeClasses,
+  testReport: testReportClasses,
   tooltip: tooltipClasses,
   traceWaterfall: traceWaterfallClasses,
   trendDetail: trendDetailClasses,

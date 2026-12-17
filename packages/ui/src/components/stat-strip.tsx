@@ -45,8 +45,6 @@ export function StatStrip({
             data-slot="stat-cell"
             className={css.cell}
           >
-            {/* Semantic order is <dt> (term/label) then <dd> (value); `order-*`
-                keeps the value visually on top per the mockup. */}
             <dt className={css.label}>{stat.label}</dt>
             <dd
               className={cn(

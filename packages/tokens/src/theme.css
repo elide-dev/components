@@ -58,6 +58,32 @@
   --color-danger-emphasis: var(--danger-emphasis);
   --color-danger-soft: var(--danger-soft);
 
+  /* Control-room palette: data at rest and the four signals. Base colors
+     are fills and marks; use -ink for text and -soft for row tints. */
+  --color-data-rest: var(--data-rest);
+  --color-data-rest-quiet: var(--data-rest-quiet);
+  --color-sunk: var(--env-sunk);
+  --color-highlight: var(--env-highlight);
+  --color-caution: var(--signal-caution);
+  --color-caution-foreground: var(--signal-caution-foreground);
+  --color-caution-ink: var(--signal-caution-ink);
+  --color-caution-soft: var(--signal-caution-soft);
+  --color-error: var(--signal-error);
+  --color-error-foreground: var(--signal-error-foreground);
+  --color-error-ink: var(--signal-error-ink);
+  --color-error-soft: var(--signal-error-soft);
+  --color-improved: var(--signal-improved);
+  --color-improved-foreground: var(--signal-improved-foreground);
+  --color-improved-ink: var(--signal-improved-ink);
+  --color-improved-soft: var(--signal-improved-soft);
+  --color-coverage-low: var(--coverage-low);
+  --color-coverage-partial: var(--coverage-partial);
+  --color-coverage-met: var(--coverage-met);
+  --color-chart-reference: var(--chart-reference);
+  --color-action: var(--signal-action);
+  --color-action-foreground: var(--signal-action-foreground);
+  --color-action-soft: var(--signal-action-soft);
+
   /* Tailwind's shadow scale resolves to the three elevation levels. */
   --shadow-2xs: var(--elevation-1);
   --shadow-xs: var(--elevation-1);
@@ -69,9 +95,24 @@
   --font-sans: var(--eld-font-sans);
   --font-display: var(--eld-font-display);
   --font-mono: var(--eld-font-mono);
-  --font-dashboard: var(--eld-font-dashboard);
-  --font-dashboard-mono: var(--eld-font-dashboard-mono);
+  /* Evidence views: font-headline for the one or two large figures,
+     font-value for numbers in rows and columns. */
+  --font-headline: var(--eld-font-headline);
+  --font-value: var(--eld-font-value);
 
+  --text-headline: var(--eld-text-headline);
+  --text-headline--line-height: 1.2;
+  --text-headline-card: var(--eld-text-headline-card);
+  --text-headline-card--line-height: 1.2;
+  --text-title: var(--eld-text-title);
+  --text-title--line-height: 1.4;
+  --text-data: var(--eld-text-data);
+  --text-data--line-height: 1.4;
+  --text-detail: var(--eld-text-detail);
+  --text-detail--line-height: 1.4;
+  --font-weight-data: var(--eld-weight-data);
+
+  --radius-dense: var(--eld-radius-dense);
   --radius-xs: var(--eld-radius-xs);
   --radius-sm: var(--eld-radius-sm);
   --radius-md: var(--eld-radius-md);
@@ -79,4 +120,150 @@
   --radius-xl: var(--eld-radius-xl);
   --radius-2xl: var(--eld-radius-2xl);
   --radius-3xl: var(--eld-radius-3xl);
+}
+
+/*
+ * Scroll regions.
+ *
+ * `scroll-quiet` draws a thin scrollbar that is invisible at rest and appears
+ * while the region is moving (a drawn position mark; the native bar is hidden). `scroll-fade` (block axis) marks the edge where
+ * content continues with a soft fade and an ellipsis, so a row cut by the
+ * region's edge reads as "more below" rather than as a clipped row; it is
+ * absent at the end and whenever nothing overflows. Set `--eld-scroll-surface`
+ * when the region is not on the card surface. `scroll-fade-x` dissolves the
+ * inline edges of a wide table. `scroll-rows` settles on a whole row.
+ * All of it follows scroll position without script; browsers without
+ * scroll-driven animations show a plain thin scrollbar and no hint.
+ */
+@property --eld-scroll-at {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --eld-scroll-was {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --eld-scroll-live {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Position as a fraction of the scroll range. `live` is set only while the region overflows. */
+@keyframes eld-scroll-at {
+  from { --eld-scroll-at: 0; --eld-scroll-live: 1; }
+  to { --eld-scroll-at: 1; --eld-scroll-live: 1; }
+}
+
+@utility scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 30%, transparent) transparent;
+
+  @supports (animation-timeline: scroll()) {
+    animation: eld-scroll-at linear both;
+    animation-timeline: var(--eld-scroll-timeline, scroll(self block));
+    /* The native bar gives way to a drawn position mark that shows only while the region moves. */
+    scrollbar-width: none;
+
+    &::before {
+      content: "";
+      position: sticky;
+      z-index: 1;
+      inset-block-start: calc(var(--eld-scroll-at) * (100% - 2rem) + 2px);
+      display: block;
+      inline-size: 3px;
+      block-size: calc(2rem - 4px);
+      margin-block-end: calc(4px - 2rem);
+      margin-inline: auto 2px;
+      justify-self: end;
+      border-radius: 2px;
+      background: color-mix(in oklab, var(--foreground) 40%, transparent);
+      pointer-events: none;
+      /* A copy of the position that trails it: the two differ only while the region moves. */
+      --eld-scroll-was: var(--eld-scroll-at);
+      transition: --eld-scroll-was 0.7s linear;
+      opacity: clamp(0, max(var(--eld-scroll-at) - var(--eld-scroll-was), var(--eld-scroll-was) - var(--eld-scroll-at)) * 400, 1);
+    }
+
+    /* A closing overlay waits for its animations to finish, and a scroll-driven one never does. */
+    &:is([data-ending-style], [data-closed]) {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    scrollbar-width: thin;
+    scrollbar-color: auto;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+/* Wide tables keep the native bar so it can be dragged; it shows on hover or focus. */
+@utility scroll-quiet-x {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+
+  &:hover,
+  &:focus-within {
+    scrollbar-color: color-mix(in oklab, var(--foreground) 34%, transparent) transparent;
+  }
+
+  @media (forced-colors: active) {
+    scrollbar-color: auto;
+  }
+}
+
+@utility scroll-fade {
+  @supports (animation-timeline: scroll()) {
+    animation: eld-scroll-at linear both;
+    animation-timeline: var(--eld-scroll-timeline, scroll(self block));
+
+    &::after {
+      content: "\22EF";
+      position: sticky;
+      inset-block-end: 0;
+      display: block;
+      block-size: 1.5rem;
+      margin-block-start: -1.5rem;
+      padding-block-start: 0.5rem;
+      line-height: 1rem;
+      text-align: center;
+      letter-spacing: 0.1em;
+      color: var(--subtle-foreground, var(--muted-foreground));
+      background: linear-gradient(to bottom, transparent, var(--eld-scroll-surface, var(--card)) 58%);
+      pointer-events: none;
+      opacity: calc(var(--eld-scroll-live) * clamp(0, (1 - var(--eld-scroll-at)) * 16, 1));
+    }
+  }
+}
+
+@utility scroll-fade-x {
+  --eld-scroll-timeline: scroll(self inline);
+
+  @supports (animation-timeline: scroll()) {
+    animation: eld-scroll-at linear both;
+    animation-timeline: var(--eld-scroll-timeline);
+    --eld-fade-a: calc(var(--eld-scroll-live) * clamp(0, var(--eld-scroll-at) * 16, 1) * 1.5rem);
+    --eld-fade-b: calc(var(--eld-scroll-live) * clamp(0, (1 - var(--eld-scroll-at)) * 16, 1) * 1.5rem);
+    mask-image: linear-gradient(to right, transparent, #000 var(--eld-fade-a), #000 calc(100% - var(--eld-fade-b)), transparent);
+
+    &:dir(rtl) {
+      mask-image: linear-gradient(to left, transparent, #000 var(--eld-fade-a), #000 calc(100% - var(--eld-fade-b)), transparent);
+    }
+  }
+}
+
+@utility scroll-rows {
+  scroll-snap-type: block proximity;
+
+  & > * {
+    scroll-snap-align: start;
+  }
 }

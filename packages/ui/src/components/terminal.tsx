@@ -1,3 +1,4 @@
+import { CODE_GROUP_TABS } from "../lib/code-panel";
 import { terminalClasses as css } from "../lib/styles/terminal";
 import * as React from "react";
 import { linkify, type CodeLine } from "../lib/code-model";
@@ -17,7 +18,7 @@ import { CodeLines } from "./code-lines";
 import { CodeSurface, CodeSurfaceTitleBar } from "./code-surface";
 import { CodeSurfaceActions } from "./code-surface-actions";
 import type { CodeChrome } from "./code-surface-styles";
-import { CopyButton } from "./copy-button";
+import { CopyButton, type CopyButtonProps } from "./copy-button";
 import { TerminalRecording, type TerminalRecordingSource } from "./terminal-recording";
 
 export type { TerminalLine, TranscriptMode } from "../lib/terminal-transcript";
@@ -52,6 +53,11 @@ export interface TerminalProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   lang?: string;
   /** What the copy button copies: just the commands (default), the full transcript, or nothing. */
   copy?: "commands" | "transcript" | false;
+  /**
+   * Called when a reader copies from this terminal: `"attempt"` on the click, then `"success"`, `"denied"` or `"unavailable"`.
+   * Hook analytics here, for example to count an install command copied as a conversion.
+   */
+  onCopyAction?: CopyButtonProps["onCopyAction"];
   /** Soft-wrap long lines like a real terminal (default true), or show a toggle. */
   wrap?: boolean | "toggle";
   /** Link command words, e.g. to CLI reference docs. */
@@ -164,12 +170,12 @@ function useTerminalSession({ code, lines, parse, symbol, cwd, copy, commandHref
     () => toCodeLines(transcript, { symbol, cwd }, { commandHref, subcommands }),
     [transcript, symbol, cwd, commandHref, subcommands],
   );
-  const perCommand = React.useMemo(() => {
-    const commands = commandsByRow(transcript);
-    return copy !== false && commands.size > 1 ? commands : undefined;
-  }, [transcript, copy]);
+  const commands = React.useMemo(() => commandsByRow(transcript), [transcript]);
+  const perCommand = copy !== false && commands.size > 1 ? commands : undefined;
+  // One command to run is the point of the block, so it gets a labeled Copy button beside it.
+  const single = copy === "commands" && commands.size === 1;
   const copyValue = copy === "transcript" ? transcriptText(transcript, symbol) : commandText(transcript);
-  return { transcript, rows, perCommand, copyValue };
+  return { transcript, rows, perCommand, copyValue, single };
 }
 
 /** `chrome`, honoring the deprecated `windowControls={false}`. */
@@ -229,6 +235,7 @@ export function Terminal({
   title,
   lang,
   copy = "commands",
+  onCopyAction,
   wrap = true,
   commandHref,
   subcommands,
@@ -244,17 +251,18 @@ export function Terminal({
   const prompt = promptParts(promptProp);
   const { symbol, cwd } = prompt;
   const [wrapped, setWrapped] = React.useState(wrap !== false);
-  const { transcript, rows, perCommand, copyValue } = useTerminalSession({ code, lines, parse, symbol, cwd, copy, commandHref, subcommands });
+  const { transcript, rows, perCommand, copyValue, single: oneCommand } = useTerminalSession({ code, lines, parse, symbol, cwd, copy, commandHref, subcommands });
   const exitLabel = React.useCallback((status: number) => formatMessage(m.terminal.exitCode, { code: status }), [m.terminal.exitCode]);
   const rowAction = React.useCallback(
     (_line: CodeLine, index: number) => {
       const command = perCommand?.get(index);
       return command ? (
-        <CopyButton value={command} label="" copyLabel={m.terminal.copyCommand} className={css.rowAction} />
+        <CopyButton value={command} label="" copyLabel={m.terminal.copyCommand} className={css.rowAction} onCopyAction={onCopyAction} />
       ) : null;
     },
-    [perCommand, m.terminal.copyCommand],
+    [perCommand, m.terminal.copyCommand, onCopyAction],
   );
+  const single = oneCommand && !recording && !children;
   const body = children ?? (
     <CodeLines
       lines={rows}
@@ -277,14 +285,27 @@ export function Terminal({
             lang={lang}
             wrapped={wrap === "toggle" ? wrapped : undefined}
             onWrapChange={setWrapped}
-            copyValue={copy === false ? undefined : copyValue}
+            copyValue={copy === false || single ? undefined : copyValue}
             copyLabel={copy === "commands" ? m.terminal.copyCommands : undefined}
+            onCopyAction={onCopyAction}
           />
         }
       />
-      <TerminalBody recording={recording} transcript={transcript} prompt={prompt} label={label} scrollable={!wrapped} custom={!!children}>
-        {body}
-      </TerminalBody>
+      {single ? (
+        <div className={css.run}>
+          <TerminalBody recording={recording} transcript={transcript} prompt={prompt} label={label} scrollable={!wrapped} custom={!!children}>
+            {body}
+          </TerminalBody>
+          <CopyButton value={copyValue} label={m.codeBlock.copy} copyLabel={m.terminal.copyCommand} className={css.copyAction} onCopyAction={onCopyAction} />
+        </div>
+      ) : (
+        <TerminalBody recording={recording} transcript={transcript} prompt={prompt} label={label} scrollable={!wrapped} custom={!!children}>
+          {body}
+        </TerminalBody>
+      )}
     </CodeSurface>
   );
 }
+
+// Draws a title bar, so a CodeGroup puts its tabs there.
+Terminal[CODE_GROUP_TABS] = true as const;

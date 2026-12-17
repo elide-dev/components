@@ -38,7 +38,8 @@ export const releaseComparisonClasses = {
   "layoutFlexMinW02": "e_HoOYwa",
   "direction": "e_H1P4oY",
   "actionMinH9MinW20": "e_BUFnxA",
-  "labelMinW20TextCenter": "e_NhNByY"
+  "labelMinW20TextCenter": "e_NhNByY",
+  "delta": "e_3K2Xsb"
 } as const;
 
 export type ReleaseComparisonStyle = keyof typeof releaseComparisonClasses;

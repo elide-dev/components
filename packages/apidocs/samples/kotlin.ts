@@ -320,4 +320,9 @@ export const kotlinSample: Model = {
     { prefix: "java.", url: "https://docs.oracle.com/en/java/javase/25/docs/api/{module}/" },
   ],
   packages,
+  // Kotlin/JVM compiles to class files too: the jar, and the bytecode level each class targets (jvmTarget 17).
+  build: {
+    artifacts: [{ id: "kgeo", name: "kgeo-jvm-2.1.0.jar", format: "jar" }],
+    classes: Object.fromEntries(packages.flatMap(pkg => pkg.types ?? []).map(t => [t.id, [{ artifact: "kgeo", major: 61, minor: 0 }]])),
+  },
 };

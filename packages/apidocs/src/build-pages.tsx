@@ -1,7 +1,7 @@
 import { css } from "./styles/classes";
 import { Shell } from "./components/chrome";
 import { usePage } from "./context";
-import { artifactLabel, attachmentLabel, attachmentPath, ARTIFACTS_PAGE, ATTACHMENTS_PAGE, BUILD_PAGES, buildPages, bytecodeLabel, classFiles, NATIVE_PAGE, reportPreviewPath, type BuildPage } from "./build-data";
+import { artifactLabel, attachmentLabel, attachmentPath, ARTIFACTS_PAGE, ATTACHMENTS_PAGE, BUILD_PAGES, buildPages, bytecodeLabel, javaRelease, classFiles, NATIVE_PAGE, reportPreviewPath, type BuildPage } from "./build-data";
 import type { Artifact, Attachment, JavaModule, NativeConfig, Type } from "./model";
 import { INDEX, relative, rootOf, type Site } from "./site";
 
@@ -15,13 +15,21 @@ export function BuildLinks() {
   </section>;
 }
 
-export function TypeBuildInfo({ type }: { type: Type }) {
-  const { site, page } = usePage();
-  return <>{classFiles(site, type).map(({ artifact, file }) =>
-    <span key={`${artifact.id}:${file.release ?? "base"}`} className={css["build-type-meta"]}>
-      <a href={relative(page, ARTIFACTS_PAGE, ".html") + "#" + encodeURIComponent(artifact.id)}>{artifactLabel(artifact)}</a>
-      {file.release && <> · Java {file.release} entry</>} · {bytecodeLabel(file)}
-    </span>)}</>;
+/**
+ * The Java release a type's classes target, said after the language ("Java 21 class"): the lowest across its class
+ * files, since that is what a runtime must support. The bytecode level and the jars it ships in are on hover.
+ */
+export function TypeRelease({ type }: { type: Type }) {
+  const { site } = usePage();
+  const files = classFiles(site, type);
+  if (!files.length) return null;
+  const base = files.reduce((low, f) => f.file.major < low.file.major ? f : low).file;
+  const detail = files.map(({ artifact, file }) =>
+    `${bytecodeLabel(file)} in ${artifactLabel(artifact)}${file.release ? ` (Java ${file.release} entry)` : ""}`).join("\n");
+  // Only Java's own version is the bytecode level; any other JVM language says the JVM it targets ("Kotlin · JVM 17").
+  const release = <span className={css["type-release"]} title={detail}>{type.language === "java" ? javaRelease(base) : `JVM ${javaRelease(base)}`}</span>;
+  // The separator is not part of what the title explains, so it sits outside the underlined span.
+  return type.language === "java" ? release : <><span aria-hidden="true">·</span>{release}</>;
 }
 
 export function BuildInfoPage({ kind }: { kind: BuildPage }) {

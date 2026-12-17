@@ -15,7 +15,6 @@ export const workflowDiagramClasses = {
   "action": "e_QDAt9h",
   "layoutFlexFlexWrap2": "e_SS8Ic-",
   "layoutGap1TextXs": "e_eTbb7K",
-  "summary": "e_6khVCx",
   "description": "e_XeL4fH",
   "stepBorder": "e_8mVzsk"
 } as const;

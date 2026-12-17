@@ -109,10 +109,16 @@ const messages: Messages = {
     "supported": "支援",
     "partial": "部分支援",
     "missing": "缺少",
-    "planned": "已規劃"
+    "planned": "已規劃",
+    "intrinsic": "內建",
+    "native": "原生",
+    "compat": "相容",
+    "unsupported": "不支援",
+    "never": "不會支援"
   },
   "common": {
-    "close": "關閉"
+    "close": "關閉",
+    "noData": "無資料"
   },
   "breadcrumbs": {
     "navLabel": "麵包屑導覽"
@@ -132,7 +138,9 @@ const messages: Messages = {
   },
   "apiMethod": {
     "linkTo": "連結至{name}",
-    "thisMethod": "此方法"
+    "thisMethod": "此方法",
+    "parameters": "參數",
+    "returns": "傳回值"
   },
   "callout": {
     "note": "注意",
@@ -161,10 +169,90 @@ const messages: Messages = {
   "coverageMeter": {
     "value": "已覆蓋 {total} 行中的 {covered} 行（{percent}）",
     "missing": "無覆蓋率資料",
-    "empty": "沒有可執行行"
+    "empty": "沒有可執行行",
+    "missed": "未覆蓋",
+    "covered": "已覆蓋",
+    "of": "/"
+  },
+  "coverageTreemap": {
+    "missed": "未覆蓋 {count}",
+    "rank": "第 {rank} / {count}",
+    "share": "佔未覆蓋行的 {percent}",
+    "ifCovered": "覆蓋後 {percent}",
+    "files": "檔案：{count}",
+    "least": "覆蓋率最低",
+    "select": "選取",
+    "open": "開啟",
+    "ranked": "依未覆蓋行排序的檔案",
+    "gate": "門檻 {percent}"
+  },
+  "stackTrace": {
+    "copy": "複製堆疊",
+    "cause": "原因",
+    "context": "處理時發生",
+    "suppressed": "已抑制",
+    "rootCause": "根本原因",
+    "folded": "{count} 個程式庫與執行階段框架",
+    "fewer": "收合框架",
+    "shared": "{count} 個框架與上方相同",
+    "host": "Elide 主機框架",
+    "member": "群組內錯誤 {n}",
+    "generated": "編譯後位置：{location}"
+  },
+  "testReport": {
+    "waiting": "等待測試",
+    "progress": "{done} / {total}",
+    "failed": "{count} 個失敗",
+    "errored": "{count} 個錯誤",
+    "skipped": "{count} 個略過",
+    "passed": "{count} 個通過",
+    "ofTotal": "/ {total}",
+    "allPassed": "全部 {count} 個通過",
+    "stopped": "在 {done} / {total} 時停止",
+    "rateTitle": "已執行 {ran} 個，通過 {passed} 個（不含略過）",
+    "remaining": "約剩 {time}",
+    "failures": "失敗",
+    "files": "檔案",
+    "tests": "{count} 個測試",
+    "running": "執行中",
+    "replay": "重播",
+    "replayTitle": "依實際節奏重播本次執行",
+    "play": "播放",
+    "pause": "暫停",
+    "previous": "上一個失敗",
+    "next": "下一個失敗",
+    "position": "位置",
+    "speed": "速度",
+    "close": "關閉重播",
+    "elapsed": "經過時間",
+    "progressLabel": "已執行的測試",
+    "firstFailure": "第一個失敗：{name}",
+    "expected": "預期",
+    "actual": "實際",
+    "outcomePassed": "通過",
+    "outcomeFailed": "斷言失敗",
+    "outcomeErrored": "錯誤",
+    "outcomeSkipped": "略過",
+    "outcomeUnreported": "未回報",
+    "outcomePending": "尚未執行",
+    "outcomeRunning": "執行中"
   },
   "sourceInspector": {
     "unavailable": "原始碼無法使用"
+  },
+  "barChart": {
+    "over": "高於",
+    "under": "低於"
+  },
+  "apiSymbol": {
+    "declaredIn": "宣告於",
+    "annotations": "註解",
+    "contracts": "契約",
+    "seeAlso": "另請參閱"
+  },
+  "catalogSwitcher": {
+    "versions": "版本",
+    "modules": "模組"
   }
 };
 export default messages;

@@ -25,7 +25,12 @@ export const traceWaterfallClasses = {
   "bdi": "e_-qF4Yg",
   "listGridGap1": "e_uqgfNp",
   "item": "e_hM1Yhy",
-  "underline": "e_CIAOo1"
+  "underline": "e_CIAOo1",
+  "clip": "e_7l6dfz",
+  "clipBefore": "e_g6A2yE",
+  "clipAfter": "e_W9gzl2",
+  "spanId": "e_tjorcq",
+  "srOnly": "e_RrPulD"
 } as const;
 
 export type TraceWaterfallStyle = keyof typeof traceWaterfallClasses;

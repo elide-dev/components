@@ -12,6 +12,8 @@ export const changeFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat, { style:
 export const compactFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat, { notation: "compact", maximumSignificantDigits: 4 });
 export const countFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat);
 export const dayFormat = /* @__PURE__ */ byLocale(Intl.DateTimeFormat, { month: "short", day: "numeric", timeZone: "UTC" });
+/** A duration in milliseconds, such as "14 ms" or "0.9 ms". */
+export const durationMsFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat, { style: "unit", unit: "millisecond", maximumFractionDigits: 1 });
 export const millisecondFormat = /* @__PURE__ */ byLocale(Intl.DateTimeFormat, {
   month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit",
   timeZone: "UTC", timeZoneName: "short",

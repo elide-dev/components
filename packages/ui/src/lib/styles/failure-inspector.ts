@@ -8,14 +8,8 @@ export const failureInspectorClasses = {
   "evidenceLayoutFlexFlexWrap2": "e_QdWqt3",
   "evidenceAction": "e_9S3FwQ",
   "evidenceLayoutGridMinW0": "e_Aq4NUy",
-  "dl": "e_QZJuet",
-  "evidenceLayoutMinW0BorderS2": "e_ZmeuMQ",
-  "textXs": "e_sBF2aE",
-  "dd": "e_44xAxr",
-  "textDangerEmphasis": "e_dEE8iU",
-  "pre": "e_ENhKci",
   "sourceLink": "e_Zva1I_",
-  "normalValue": "e_kWusL0"
+  "duration": "e_Osn-Pf"
 } as const;
 
 export type FailureInspectorStyle = keyof typeof failureInspectorClasses;

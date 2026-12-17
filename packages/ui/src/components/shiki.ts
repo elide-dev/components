@@ -153,6 +153,94 @@ export function tokensToLines(tokens: ThemedToken[][]): CodeLine[] {
 }
 
 /**
+ * Nested highlighting: a string literal that holds another language is highlighted as that language, and so on
+ * inward. `db.exec("CREATE TABLE …")` shows SQL inside the quotes; an HTML string shows markup, with its own
+ * style and script blocks. The text never changes, only how runs of it are colored.
+ */
+const STRING = v("string");
+const OPEN = /^[rRbBfFuU]{0,2}("""|'''|`|"|')/;
+const MAX_DEPTH = 3;
+
+/** The language a string's contents are written in, from a tag before it (`sql\`…\``) or from what it says. */
+export function embeddedLanguage(text: string, host: string, tag?: string): string | undefined {
+  const tagged = tag && resolveLanguage(tag.toLowerCase());
+  if (tagged && tagged !== host) return tagged;
+  if (host !== "sql" && (
+    /^\s*(?:SELECT\s[\s\S]*\bFROM\s|INSERT\s+(?:OR\s+\w+\s+)?INTO\s|UPDATE\s+[\w."`]+\s+SET\s|DELETE\s+FROM\s|CREATE\s+(?:TABLE|INDEX|VIEW|VIRTUAL|UNIQUE|TEMP|TEMPORARY|TRIGGER)\s|DROP\s+(?:TABLE|INDEX|VIEW|TRIGGER)\s|ALTER\s+TABLE\s|PRAGMA\s+\w|WITH\s+(?:RECURSIVE\s+)?\w+[\s\S]*?\bAS\s*\()/i.test(text)
+    || /^\s*(?:SELECT\s+\S|(?:BEGIN|COMMIT|ROLLBACK)(?:\s+TRANSACTION)?;?\s*$)/.test(text)
+  )) return "sql";
+  if (host !== "html" && /^\s*<(?:!doctype\s|[a-z][\w-]*(?:\s[^<>]*)?>)[\s\S]*>\s*$/i.test(text)) return "html";
+  return undefined;
+}
+
+interface StringRun { lang: string; open: number; close: number; parts: { line: number; start: number; end: number }[] }
+
+/** String literals in tokenized lines that hold another language. A literal split by interpolation keeps its language across the pieces. */
+function stringRuns(lines: ThemedToken[][], host: string): StringRun[] {
+  const runs: StringRun[] = [];
+  let carried: { lang: string | undefined; quote: string } | undefined;
+  for (let line = 0, at = 0; line < lines.length;) {
+    const tokens = lines[line]!;
+    if (at >= tokens.length) { line++; at = 0; continue; }
+    {
+      if (tokens[at]!.color !== STRING) { at++; continue; }
+      const opened = carried ? undefined : OPEN.exec(tokens[at]!.content);
+      const quote = carried?.quote ?? opened?.[1];
+      if (!quote) { at++; continue; }
+      // Gather the literal: string-colored tokens, across lines, up to the one that ends with the opening quote.
+      const parts: StringRun["parts"] = [];
+      let text = "", closed = false, row = line, index = at;
+      for (;;) {
+        const start = index;
+        while (index < lines[row]!.length && lines[row]![index]!.color === STRING && !closed) {
+          text += lines[row]![index]!.content;
+          index++;
+          closed = text.endsWith(quote) && !text.endsWith("\\" + quote) && text.length >= (opened ? opened[0].length + quote.length : quote.length);
+        }
+        parts.push({ line: row, start, end: index });
+        if (closed || index < lines[row]!.length || row + 1 >= lines.length || lines[row + 1]![0]?.color !== STRING) break;
+        text += "\n";
+        row++;
+        index = 0;
+      }
+      const open = opened ? opened[0].length : 0, close = closed ? quote.length : 0;
+      const before = tokens.slice(0, at).map(token => token.content).join("");
+      const lang = carried ? carried.lang : embeddedLanguage(text.slice(open, text.length - close), host, /([A-Za-z_]\w*)\s*$/.exec(before)?.[1]);
+      if (lang && text.length > open + close) runs.push({ lang, open, close, parts });
+      carried = closed ? undefined : { lang, quote };
+      // Scanning resumes right after the literal, on whichever line it ended.
+      line = row;
+      at = index;
+    }
+  }
+  return runs;
+}
+
+/**
+ * Re-highlights embedded languages in place. A language whose grammar is not loaded yet is left as a string and
+ * named in `missing`, so the caller can load it and run again.
+ */
+function nest(highlighter: HighlighterCore, lines: ThemedToken[][], host: string, timeLimit: number, missing: Set<string>, depth = 0): ThemedToken[][] {
+  if (depth >= MAX_DEPTH) return lines;
+  const out = lines.map(line => [...line]);
+  // Last literal first, so earlier positions on a line stay valid.
+  for (const run of stringRuns(lines, host).reverse()) {
+    if (!loaded.has(run.lang)) { missing.add(run.lang); continue; }
+    const text = run.parts.map(part => lines[part.line]!.slice(part.start, part.end).map(token => token.content).join("")).join("\n");
+    const inner = text.slice(run.open, text.length - run.close);
+    const nested = nest(highlighter, highlighter.codeToTokensBase(inner, { lang: run.lang, theme: "elide", tokenizeTimeLimit: timeLimit }), run.lang, timeLimit, missing, depth + 1);
+    if (nested.length !== run.parts.length) continue;
+    const quote = (content: string): ThemedToken[] => content ? [{ content, color: STRING, offset: 0 }] : [];
+    for (let i = run.parts.length - 1; i >= 0; i--) {
+      const part = run.parts[i]!;
+      out[part.line]!.splice(part.start, part.end - part.start,
+        ...(i === 0 ? quote(text.slice(0, run.open)) : []), ...nested[i]!, ...(i === run.parts.length - 1 ? quote(text.slice(text.length - run.close)) : []));
+    }
+  }
+  return out;
+}
+
+/**
  * Per-line tokenize budget (vscode-textmate stops a line when it runs out and
  * leaves the rest unstyled). The first line also pays for compiling the
  * grammar's regexes, so slow machines can exceed Shiki's 500 ms default.
@@ -161,18 +249,29 @@ export function tokensToLines(tokens: ThemedToken[][]): CodeLine[] {
  */
 export const RUNTIME_TOKENIZE_LIMIT = 2000;
 
+/**
+ * Regexes compile for ES2024, not the newest the browser has. With native inline flags (`(?i:…)`, ES2025) the
+ * engine's literal prefilter in Shiki 4.6 reads a case-insensitive group as case-sensitive, so `SELECT` and
+ * `CREATE TABLE` went uncolored in browsers that have the feature while `select` worked. ES2024 expands those
+ * groups, and gives the same tokens in every browser and at build time.
+ */
+const REGEX_TARGET = "ES2024";
+
 let core: Promise<HighlighterCore> | undefined;
 const loaded = new Set<string>();
 
 function getCore(): Promise<HighlighterCore> {
-  core ??= createHighlighterCore({ themes: [elideTheme], langs: [], engine: createJavaScriptRegexEngine({ forgiving: true }) }).then(
+  core ??= createHighlighterCore({ themes: [elideTheme], langs: [], engine: createJavaScriptRegexEngine({ forgiving: true, target: REGEX_TARGET }) }).then(
     (highlighter) => {
       setSyncHighlighter({
         highlight(code, lang) {
           if (isShellLang(lang)) return shellLines(code);
           const id = resolveLanguage(lang);
           if (!id || !loaded.has(id)) return undefined;
-          return tokensToLines(highlighter.codeToTokensBase(code, { lang: id, theme: "elide", tokenizeTimeLimit: RUNTIME_TOKENIZE_LIMIT }));
+          const missing = new Set<string>();
+          const tokens = nest(highlighter, highlighter.codeToTokensBase(code, { lang: id, theme: "elide", tokenizeTimeLimit: RUNTIME_TOKENIZE_LIMIT }), id, RUNTIME_TOKENIZE_LIMIT, missing);
+          // An embedded language still to load: decline, so the caller takes the path that can wait for it.
+          return missing.size ? undefined : tokensToLines(tokens);
         },
       });
       return highlighter;
@@ -198,13 +297,21 @@ export async function preloadHighlighter(langs: readonly string[] = ["typescript
  * Highlight to model lines (plain lines for unsupported languages).
  * `timeLimit` is the per-line tokenize budget in ms (0: none).
  */
-export async function highlightToLines(code: string, lang: string | undefined, timeLimit = RUNTIME_TOKENIZE_LIMIT): Promise<CodeLine[]> {
+export async function highlightToLines(code: string, lang: string | undefined, timeLimit = RUNTIME_TOKENIZE_LIMIT, nested = true): Promise<CodeLine[]> {
   if (lang && isShellLang(lang)) return shellLines(code);
   const id = resolveLanguage(lang);
   if (!id) return code.split("\n").map((text) => ({ tokens: text ? [{ text }] : [] }));
   const highlighter = await getCore();
   await ensureLanguage(highlighter, id);
-  return tokensToLines(highlighter.codeToTokensBase(code, { lang: id, theme: "elide", tokenizeTimeLimit: timeLimit }));
+  const base = highlighter.codeToTokensBase(code, { lang: id, theme: "elide", tokenizeTimeLimit: timeLimit });
+  if (!nested) return tokensToLines(base);
+  // Each pass may find a deeper language to load; it is bounded by the nesting depth.
+  for (let pass = 0; ; pass++) {
+    const missing = new Set<string>();
+    const tokens = nest(highlighter, base, id, timeLimit, missing);
+    if (!missing.size || pass >= MAX_DEPTH) return tokensToLines(tokens);
+    await Promise.all([...missing].map(language => ensureLanguage(highlighter, language)));
+  }
 }
 
 export interface TwoslashOptions {
@@ -278,6 +385,8 @@ async function compilerApi(provided: unknown, libDirectory?: string): Promise<Co
 export interface HighlightOptions {
   /** Parse `[!code ++]`-style notation comments into decorations (default true). */
   notations?: boolean;
+  /** Highlight languages embedded in string literals, such as SQL in a query call (default true). */
+  nested?: boolean;
   /** TypeScript type hovers and errors (build time only; requires the `twoslash` package). */
   twoslash?: boolean | TwoslashOptions;
 }
@@ -351,6 +460,6 @@ export async function highlightCode(code: string, lang?: string, options: Highli
     decorations.splice(0, decorations.length, ...remappedLines, ...parsed.decorations);
   }
   // Build-time output must be complete and deterministic: no tokenize time limit.
-  const lines = await highlightToLines(source, lang, 0);
+  const lines = await highlightToLines(source, lang, 0, options.nested !== false);
   return { code: source, lang, lines, decorations, inline };
 }

@@ -1,18 +1,12 @@
 {
-  "evidenceLayout": "grid min-w-0 gap-3",
-  "evidenceLayoutFlexFlexWrap": "flex flex-wrap items-center gap-2",
-  "bdi": "font-semibold text-foreground",
-  "bdiFontMonoTextXs": "font-mono text-xs",
-  "evidenceLink": "font-mono text-xs underline underline-offset-2",
-  "evidenceLayoutFlexFlexWrap2": "flex flex-wrap gap-2",
-  "evidenceAction": "flex min-h-9 cursor-pointer items-center gap-2 rounded-md border border-border px-2 text-xs font-medium text-foreground hover:bg-muted aria-pressed:border-foreground",
+  "evidenceLayout": "grid min-w-0 gap-2 font-sans text-sm text-foreground",
+  "evidenceLayoutFlexFlexWrap": "flex flex-wrap items-center gap-x-2.5 gap-y-1",
+  "bdi": "text-[13px] wrap-anywhere text-foreground",
+  "bdiFontMonoTextXs": "font-mono text-detail text-subtle-foreground",
+  "evidenceLink": "font-mono text-detail text-action underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring",
+  "evidenceLayoutFlexFlexWrap2": "flex flex-wrap gap-1.5",
+  "evidenceAction": "flex cursor-pointer items-center gap-2 rounded-dense border border-border px-2 py-0.5 text-detail text-muted-foreground hover:border-border-strong hover:text-foreground aria-pressed:border-border-strong aria-pressed:bg-card aria-pressed:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
   "evidenceLayoutGridMinW0": "grid min-w-0 gap-2",
-  "dl": "grid grid-cols-2 gap-3",
-  "evidenceLayoutMinW0BorderS2": "min-w-0 border-s-2 border-border ps-3",
-  "textXs": "text-xs",
-  "dd": "mt-1 font-mono font-semibold whitespace-pre-wrap",
-  "textDangerEmphasis": "text-danger-emphasis",
-  "pre": "max-h-44 overflow-auto rounded-md bg-muted p-3 text-xs leading-5 whitespace-pre-wrap text-foreground",
-  "sourceLink": "text-primary-emphasis underline",
-  "normalValue": "text-foreground"
+  "sourceLink": "text-detail text-action underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring",
+  "duration": "font-value text-detail text-subtle-foreground tabular-nums [font-feature-settings:var(--eld-value-features)]"
 }

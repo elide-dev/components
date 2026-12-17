@@ -21,7 +21,11 @@ export const explorerClasses = {
   "fontSemibold": "e_lwU9cD",
   "bdiBlockTextMutedForeground": "e_lF0etw",
   "labelW20TextMutedForeground": "e_ooBu2o",
-  "labelW10TextEnd": "e_JusuYB"
+  "labelW10TextEnd": "e_JusuYB",
+  "segment": "e_cR_qoV",
+  "glyph": "e_FDjZjg",
+  "note": "e_ZjmRoZ",
+  "statZero": "e_FlAWuW"
 } as const;
 
 export type ExplorerStyle = keyof typeof explorerClasses;

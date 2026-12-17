@@ -139,6 +139,34 @@ message CoverageMeterProps {
   ChartValue covered = 2;
   ChartValue total = 3;
   optional string class_name = 4;
+  // Omit to leave the percentage uncolored.
+  optional CoverageThresholds thresholds = 5;
+}
+
+// Covered fractions from 0 to 1 with low <= high. Coverage below low is
+// colored red, below high amber, and at or above high green.
+message CoverageThresholds {
+  double low = 1;
+  double high = 2;
+}
+
+// One kind of coverage in a report's top line: lines, branches, functions.
+message CoverageMetric {
+  // Shown as written, in the reader's language.
+  string label = 1;
+  // Same counts and presence rules as CoverageMeterProps.
+  ChartValue covered = 2;
+  ChartValue total = 3;
+  // For this metric alone. Omit to use the summary's thresholds.
+  optional CoverageThresholds thresholds = 4;
+}
+
+message CoverageSummaryProps {
+  string label = 1;
+  repeated CoverageMetric metrics = 2;
+  // Omit to leave the percentages uncolored.
+  optional CoverageThresholds thresholds = 3;
+  optional string class_name = 4;
 }
 
 message CoverageFile {
@@ -157,6 +185,30 @@ message CoverageTreemapProps {
   // Host action receiving a repository-relative file path.
   HostBinding on_select = 4;
   optional string class_name = 5;
+  // Where the color turns from red toward amber (low) and from amber to green (high).
+  // High is the gate the header reports against. Omit for 50% and 80%, with no gate.
+  optional CoverageThresholds thresholds = 6;
+  // Which labels the map draws. Unspecified is auto: as many as the map's size allows.
+  optional CoverageTreemapLabels labels = 7;
+  // What tile area stands for. Unspecified is executable lines.
+  optional CoverageTreemapSize size = 8;
+}
+
+enum CoverageTreemapSize {
+  COVERAGE_TREEMAP_SIZE_UNSPECIFIED = 0;
+  COVERAGE_TREEMAP_SIZE_LINES = 1;
+  COVERAGE_TREEMAP_SIZE_MISSED = 2;
+}
+
+enum CoverageTreemapLabels {
+  COVERAGE_TREEMAP_LABELS_UNSPECIFIED = 0;
+  COVERAGE_TREEMAP_LABELS_AUTO = 1;
+  // Folder labels above their files, and file labels where a tile fits one.
+  COVERAGE_TREEMAP_LABELS_ALL = 2;
+  // File labels only; folders show as the wider gaps.
+  COVERAGE_TREEMAP_LABELS_FILES = 3;
+  // Boxes only. Names and figures stay in each tile's accessible name and tooltip.
+  COVERAGE_TREEMAP_LABELS_NONE = 4;
 }
 
 enum SourceSeverity {
@@ -214,6 +266,112 @@ message TestGridProps {
   // Host action receiving the observation ID.
   HostBinding on_select = 5;
   optional string class_name = 6;
+}
+
+// One frame of Elide's structured exception (StackFrame in its protocol).
+message ElideStackFrame {
+  string function = 1;
+  string file = 2;
+  uint32 line = 3;
+  // Guest code, as opposed to one of Elide's own host frames.
+  bool is_guest = 4;
+  // Elide's language name, such as "python" or "typescript".
+  optional string language = 5;
+}
+
+// Elide's structured exception (ExceptionSummary in its protocol), with its
+// whole cause chain, so a trace is drawn without parsing text.
+message ElideException {
+  string message = 1;
+  repeated ElideStackFrame stack = 2;
+  ElideException caused_by = 3;
+  optional string language = 4;
+}
+
+message StackTraceProps {
+  // The runtime's trace exactly as printed: JavaScript, Python, JVM or Elide's tree form.
+  optional string text = 1;
+  // Elide's structured exception. When present it is drawn instead of text.
+  ElideException exception = 2;
+  // Path or package prefixes that are always the project's own code.
+  StringList app_prefixes = 3;
+  optional string class_name = 4;
+  // Version 3 source maps as JSON text, keyed by the generated file's path as the trace prints it.
+  SourceMapJsonMap source_maps = 5;
+  // Shown under the first headline, such as expected and actual values.
+  Slot children = 6;
+}
+
+message SourceMapJsonMap {
+  map<string, string> items = 1;
+}
+
+message TestFailure {
+  // Exception or assertion type, such as AssertionError.
+  optional string type = 1;
+  string message = 2;
+  optional string expected = 3;
+  optional string actual = 4;
+  // The runtime's stack trace exactly as printed.
+  optional string trace = 5;
+  ElideException exception = 6;
+  // Repository-relative location of the failure.
+  optional string file = 7;
+  optional uint32 line = 8;
+}
+
+message TestCase {
+  // Unique within the run.
+  string id = 1;
+  string name = 2;
+  // Repository-relative test file using forward slashes.
+  string file = 3;
+  // Enclosing suites, outermost first.
+  StringList suite = 4;
+  // Absent until the test finishes.
+  optional TestOutcome outcome = 5;
+  optional bool running = 6;
+  optional double duration_ms = 7;
+  // When the test started, from the start of the run. Replay needs it for every test that ran.
+  optional double start_ms = 8;
+  TestFailure failure = 9;
+}
+
+enum TestReportLayout {
+  TEST_REPORT_LAYOUT_UNSPECIFIED = 0;
+  TEST_REPORT_LAYOUT_REPORT = 1;
+  TEST_REPORT_LAYOUT_TILE = 2;
+}
+
+enum TestRunState {
+  TEST_RUN_STATE_UNSPECIFIED = 0;
+  TEST_RUN_STATE_WAITING = 1;
+  TEST_RUN_STATE_RUNNING = 2;
+  TEST_RUN_STATE_FINISHED = 3;
+  TEST_RUN_STATE_STOPPED = 4;
+}
+
+// A test run as a locally generated report, live while it runs.
+message TestReportProps {
+  string title = 1;
+  // Project or package name, shown beside the title.
+  optional string project = 2;
+  TestRunState state = 3;
+  // In collection order, which rows keep while results arrive.
+  repeated TestCase tests = 4;
+  // Time since the run started, updated by the host while it runs.
+  optional double elapsed_ms = 5;
+  // ISO 8601 start time, shown once the run finishes.
+  optional string started_at = 6;
+  // Runtime and platform, such as "bun 1.4.4" and "linux x64".
+  StringList environment = 7;
+  // Path or package prefixes that are always the project's own code.
+  StringList app_prefixes = 8;
+  optional string class_name = 9;
+  // Version 3 source maps as JSON text, keyed by the generated file's path as traces print it.
+  SourceMapJsonMap source_maps = 10;
+  // "tile" draws only the verdict, the bar and the newest failure, for dashboards.
+  optional TestReportLayout layout = 11;
 }
 
 // The original outcome lives on the exact result, independently of retries.
@@ -288,6 +446,12 @@ message InstallStep {
   string command = 2;
   // Defaults to the shell prompt. An empty string suppresses it in snippets.
   optional string prompt = 3;
+  // Language a source snippet is highlighted as, such as "typescript" or "pkl". Commands with a prompt are shell.
+  optional string lang = 4;
+  // Context shown above the command and left out of Copy, such as the "dependencies {" a manifest entry belongs in.
+  optional string before = 5;
+  // Context shown below the command and left out of Copy, such as the closing "}".
+  optional string after = 6;
 }
 
 message InstallRecipe {

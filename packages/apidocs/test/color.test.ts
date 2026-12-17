@@ -4,7 +4,7 @@
  */
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { code, neutral, purple, status, syntax, syntaxLight } from "@elide-dev/tokens";
+import { code, controlRoom, status, syntax, syntaxLight } from "@elide-dev/tokens";
 import { contrast, oklch, parseHex, parseOklch } from "../src/color";
 import { elide } from "../src/presets/elide";
 
@@ -79,12 +79,15 @@ describe("apidocs.css's neutral defaults", () => {
 });
 
 describe("the Elide preset", () => {
-  const hexes = [neutral, purple, status, syntax, syntaxLight, code].flatMap(scale => Object.values(scale) as string[]);
+  const hexes = [status, syntax, syntaxLight, code].flatMap(scale => Object.values(scale) as string[]);
+  // The control-room palette is written in oklch() already and is used as it is.
+  const palette = new Set<string>([...Object.values(controlRoom.light), ...Object.values(controlRoom.dark)]);
   const byOklch = new Map(hexes.map(hex => [oklch(hex), hex]));
-  test("every token color is an @elide-dev/tokens color, converted exactly", () => {
+  test("every token color is an @elide-dev/tokens color, converted exactly or used as written", () => {
     for (const mode of ["light", "dark"] as const) {
       for (const [token, value] of Object.entries(elide.tokens![mode]!)) {
         for (const color of value.match(/oklch\([^)]*\)/g) ?? []) {
+          if (palette.has(color)) continue;
           const hex = byOklch.get(color) ?? (color === oklch("#ffffff") ? "#ffffff" : undefined);
           expect([token, hex !== undefined && delta(color, hex) < 0.1]).toEqual([token, true]);
         }

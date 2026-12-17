@@ -195,7 +195,8 @@ describe("the suite switcher", () => {
     expect(await state()).toBe("row");
     expect(await page.locator(".suites-row").isVisible()).toBe(true);
     expect(await page.locator('.suites-row a[aria-current="true"]').textContent()).toBe("API reference");
-    await page.setViewportSize({ width: 1000, height: 700 });
+    // Five labels in the Elide preset's Inter fit down to about 980px.
+    await page.setViewportSize({ width: 920, height: 700 });
     await page.waitForFunction(() => document.querySelector(".suites")?.getAttribute("data-fit") === "menu");
     expect(await page.locator(".suites-row").isVisible()).toBe(false);
     expect(await page.locator(".suite-current").textContent()).toBe("API reference");
@@ -210,7 +211,7 @@ describe("the suite switcher", () => {
   });
 
   test("the menu opens, and closes on Escape and on a click outside it", async () => {
-    const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+    const page = await browser.newPage({ viewport: { width: 920, height: 700 } });
     await page.goto(urlOf(five()));
     const open = () => page.locator("details.suite-menu").evaluate(d => (d as HTMLDetailsElement).open);
     await page.locator(".suite-current").click();
@@ -222,7 +223,7 @@ describe("the suite switcher", () => {
     await page.locator(".suite-current").click();
     // A click outside the menu, at the window's bottom corner: the open list can cover the heading, whose center
     // moves with the fonts the machine has.
-    await page.mouse.click(980, 680);
+    await page.mouse.click(900, 680);
     expect(await open()).toBe(false);
     await page.close();
   });

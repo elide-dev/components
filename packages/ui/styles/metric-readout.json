@@ -1,18 +1,18 @@
 {
   "textMutedForeground": "text-muted-foreground",
-  "textInfoEmphasis": "text-info-emphasis",
-  "textWarningEmphasis": "text-warning-emphasis",
-  "textDangerEmphasis": "text-danger-emphasis",
-  "layout": "grid min-w-0 grid-cols-1 gap-3 font-sans text-sm font-normal text-foreground",
+  "textInfoEmphasis": "text-improved-ink",
+  "textWarningEmphasis": "text-caution-ink",
+  "textDangerEmphasis": "text-error-ink",
+  "layout": "grid min-w-0 grid-cols-1 gap-1.5 font-sans text-data font-normal text-foreground",
   "layoutFlexFlexWrap": "flex flex-wrap items-center justify-between gap-2",
   "bdi": "font-medium wrap-anywhere",
-  "label": "inline-flex items-center gap-1.5 text-xs font-medium wrap-anywhere",
+  "label": "inline-flex items-center gap-1.5 text-detail wrap-anywhere",
   "layoutMinW0TabularNums": "min-w-0 tabular-nums",
   "layoutFlexFlexWrap2": "flex flex-wrap items-baseline gap-x-1.5 wrap-anywhere",
-  "title": "font-display text-3xl tracking-tight",
+  "title": "font-headline text-headline font-medium",
   "sparkline": "h-auto w-24 max-w-full",
-  "layoutFlexFlexWrap3": "flex flex-wrap gap-x-2 text-xs text-muted-foreground",
+  "layoutFlexFlexWrap3": "flex flex-wrap gap-x-2 text-detail text-muted-foreground",
   "valueLabel": "font-medium text-foreground",
-  "tabularNums": "tabular-nums",
-  "textXs": "text-xs"
+  "tabularNums": "font-value tabular-nums [font-feature-settings:var(--eld-value-features)]",
+  "textXs": "text-detail"
 }

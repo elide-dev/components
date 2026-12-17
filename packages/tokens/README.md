@@ -121,20 +121,85 @@ that avoid red and green altogether.
 
 `--scrim` dims the page behind dialogs and sheets (Tailwind: `bg-scrim`).
 
-### Dashboard fonts
+### Evidence type
 
-`--eld-font-dashboard` (Tailwind: `font-dashboard`) sets values and
-measurements in Atkinson Hyperlegible Next. `--eld-font-dashboard-mono`
-(`font-dashboard-mono`) sets the identifiers beside them, such as file, test
-and frame names, in Atkinson Hyperlegible Mono. Both keep look-alike characters
-apart at small sizes: 0 and O, 1, l and I, 8 and B.
+Views that show a developer evidence about their software (coverage, tests,
+benchmarks, profiles) give each kind of text one slot. The reasoning is in
+[`docs/design-guidance.md`](../../docs/design-guidance.md).
 
-Use tabular figures (`tabular-nums`) where numbers are compared in a column and
-proportional figures for a number that stands alone. Keep the mono face out of
-headline numbers, because it gives the decimal point a full character cell.
+| Slot | Token | Tailwind | Font |
+| --- | --- | --- | --- |
+| Headline numbers | `--eld-font-headline` | `font-headline` | Geist |
+| Table values | `--eld-font-value` | `font-value` | Google Sans Flex |
+| Text | `--eld-font-sans` | `font-sans` | Inter |
+| Identifiers | `--eld-font-mono` | `font-mono` | JetBrains Mono |
+| Symbols | `--eld-font-symbol` | leads the two stacks above | Elide Symbols (planned) |
 
-`fonts.css` declares both families. A browser downloads a file only when an
-element uses the family: about 34 kB for Next and 18 kB for Mono in Latin.
+Use proportional figures for a headline number and tabular figures where
+numbers are compared down a column. Apply `font-feature-settings:
+var(--eld-value-features)` with the value font: it selects the plain zero, and
+`data-eld-zero="slashed"` on any ancestor switches it.
+
+Set `data-eld-text="system"` on the document or a subtree to move labels and
+identifiers to the operating system's fonts. Headline numbers and table values
+keep their own fonts.
+
+The sizes are `--eld-text-headline` (26px), `--eld-text-headline-card` (23px),
+`--eld-text-title` (13.5px), `--eld-text-data` (13px) and `--eld-text-detail`
+(12px, the floor), with Tailwind utilities `text-headline` to `text-detail`.
+`--eld-weight-data` (`font-data`) is 450 on light surfaces and 400 on dark.
+`--eld-radius-dense` (`rounded-dense`) is the 3px corner of bars, cells and rows.
+
+`fonts.css` declares Geist and Google Sans Flex, and a browser downloads a file
+only when an element uses the family. Only Flex's weight axis is loaded, about
+51 kB for Latin.
+
+The value font is provisional. Its family is named only in `tokens.css`,
+`tokens.ts` and `fonts.css`; components use `font-value` and
+`--eld-value-features`, so replacing it is a change to this package alone.
+
+### Control-room palette
+
+Color is information. The surroundings are muted so that a saturated color
+stands out, and each saturated color has one meaning.
+
+| Token | Tailwind | Meaning |
+| --- | --- | --- |
+| `--data-rest`, `--data-rest-quiet` | `bg-data-rest`, `bg-data-rest-quiet` | A normal value: bars, lines and cells at rest |
+| `--signal-caution` | `bg-caution` | Needs a look: a regression, a failed assertion, a missed target |
+| `--signal-error` | `bg-error` | A crash, a destructive action or data loss, and nothing else |
+| `--signal-improved` | `bg-improved` | Good: better than before, or a target met. A vivid green on purpose |
+| `--coverage-low`, `--coverage-partial`, `--coverage-met` | `text-coverage-low`, … | Text inks for a percentage judged against a host's thresholds |
+| `--signal-action` | `bg-action`, `text-action` | Yours to act on: buttons, links, focus. Never data |
+
+The base color is for fills and marks. Each signal also has an `-ink` variant
+for text and icons (`text-caution-ink`), a `-soft` variant for row tints
+(`bg-caution-soft`) and a `-foreground` variant for a glyph set on the fill
+itself (`text-caution-foreground`). Every signal needs a second cue, such as an arrow, a
+mark, a position or a word, so a view stays correct in greyscale and in forced
+colors. This is required and not only good practice: the amber fill reaches
+2.2:1 on a light panel, under the 3:1 that graphical marks need.
+
+`--env-background`, `--env-panel`, `--env-sunk`, `--env-line`,
+`--env-highlight` and the three `--env-foreground` tiers are the muted
+green-grey environment. Set `data-eld-environment="control-room"` on the
+document or a subtree to apply it: `--background`, `--card`, `--muted`,
+`--border`, the text tiers, the focus ring and the status inks all move to the
+environment, so existing components follow without changes. Chart series are
+restepped there to keep 3:1 on the tinted surfaces.
+
+Set `data-eld-color-vision` on the document or a region to `protanopia`,
+`deuteranopia`, `tritanopia` or `achromatopsia` (exported as `colorVision`).
+Each value has its own signal and coverage variables: the red-green pair moves
+"improved" from green to a vivid blue, tritanopia lightens amber and deepens
+the low tier, and achromatopsia orders the tiers by lightness alone.
+`data-chart-palette="accessible"` implies the red-green set. Components use
+the variables and never test for the setting.
+
+`bun test` checks the text tiers and signal inks against WCAG AA on every
+environment surface, the fills against 3:1, every existing pairing again
+inside the environment, and the signal pairs under simulated protanopia and
+deuteranopia.
 
 ### Arabic text in monospace labels
 

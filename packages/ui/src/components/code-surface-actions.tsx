@@ -4,7 +4,7 @@ import { WrapText } from "lucide-react";
 import { useCodeMessages } from "../i18n/context";
 import { CodeSurfaceBadge } from "./code-surface";
 import { codeControlClassName } from "./code-surface-styles";
-import { CopyButton } from "./copy-button";
+import { CopyButton, type CopyButtonProps } from "./copy-button";
 
 export interface CodeSurfaceActionsProps {
   /** Language or shell badge. */
@@ -18,10 +18,12 @@ export interface CodeSurfaceActionsProps {
   copyValue?: string | undefined;
   /** Accessible name of the copy button (defaults to the localized "Copy"). */
   copyLabel?: string | undefined;
+  /** Reports each copy: the attempt, then its outcome. */
+  onCopyAction?: CopyButtonProps["onCopyAction"];
 }
 
 /** Title-bar controls shared by code surfaces: badge, extras, wrap toggle, copy. */
-export function CodeSurfaceActions({ lang, children, wrapped, onWrapChange, copyValue, copyLabel }: CodeSurfaceActionsProps) {
+export function CodeSurfaceActions({ lang, children, wrapped, onWrapChange, copyValue, copyLabel, onCopyAction }: CodeSurfaceActionsProps) {
   const m = useCodeMessages();
   return (
     <>
@@ -32,7 +34,7 @@ export function CodeSurfaceActions({ lang, children, wrapped, onWrapChange, copy
           <WrapText aria-hidden />
         </button>
       ) : null}
-      {copyValue ? <CopyButton value={copyValue} label="" copyLabel={copyLabel} className={css.copyButton} /> : null}
+      {copyValue ? <CopyButton value={copyValue} label="" copyLabel={copyLabel} className={css.copyButton} onCopyAction={onCopyAction} /> : null}
     </>
   );
 }

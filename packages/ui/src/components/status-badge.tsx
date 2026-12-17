@@ -1,20 +1,35 @@
 import { memo } from "react";
+import { Ban, Check, CircleDashed, CircleSlash, Clock, Cpu, Layers, Zap, type LucideIcon } from "lucide-react";
 import { Badge, type BadgeProps } from "./badge";
 import { useMessages } from "../i18n/context";
 
 /**
  * StatusBadge — thin wrapper over `Badge`'s status tones. Maps an API-support
- * status (as used across the node:-compatibility reference pages) to a badge
- * variant, dot, and default (localized) label.
+ * status (as used across the compatibility reference pages) to a tone, a mark
+ * and a default (localized) label.
+ *
+ * How an API is provided is part of the answer: `intrinsic` is built into the
+ * runtime, `native` is implemented in native code, `compat` comes from a
+ * compatibility layer, and `supported` / `implemented` say only that it works.
+ * `partial` needs a look. `planned` and `missing` are not there yet,
+ * `unsupported` is not there, and `never` cannot or will not be.
  */
-export type ApiStatus = "implemented" | "supported" | "partial" | "missing" | "planned";
+export type ApiStatus =
+  | "intrinsic" | "native" | "compat" | "implemented" | "supported"
+  | "partial" | "planned" | "missing" | "unsupported" | "never";
 
-const STATUS_VARIANT: Record<ApiStatus, NonNullable<BadgeProps["variant"]>> = {
-  implemented: "supported",
-  supported: "supported",
-  partial: "partial",
-  missing: "missing",
-  planned: "missing",
+// Color says how it stands (works, needs a look, absent). The mark says which kind, so no state rests on color alone.
+const STATUS: Record<ApiStatus, { variant: NonNullable<BadgeProps["variant"]>; icon: LucideIcon }> = {
+  intrinsic: { variant: "supported", icon: Cpu },
+  native: { variant: "supported", icon: Zap },
+  compat: { variant: "supported", icon: Layers },
+  implemented: { variant: "supported", icon: Check },
+  supported: { variant: "supported", icon: Check },
+  partial: { variant: "partial", icon: CircleDashed },
+  planned: { variant: "missing", icon: Clock },
+  missing: { variant: "missing", icon: CircleSlash },
+  unsupported: { variant: "missing", icon: CircleSlash },
+  never: { variant: "neutral", icon: Ban },
 };
 
 export interface StatusBadgeProps extends Omit<BadgeProps, "variant" | "dot"> {
@@ -25,8 +40,10 @@ export interface StatusBadgeProps extends Omit<BadgeProps, "variant" | "dot"> {
 
 export const StatusBadge = memo(function StatusBadge({ status, label, children, ...props }: StatusBadgeProps) {
   const m = useMessages();
+  const { variant, icon: Icon } = STATUS[status];
   return (
-    <Badge dot variant={STATUS_VARIANT[status]} {...props}>
+    <Badge variant={variant} data-status={status} {...props}>
+      <Icon aria-hidden size={11} strokeWidth={2.25} />
       {children ?? label ?? m.statusBadge[status]}
     </Badge>
   );

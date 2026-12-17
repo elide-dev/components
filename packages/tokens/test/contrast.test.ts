@@ -6,7 +6,7 @@
  */
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { purple, magenta, neutral, status, syntax, syntaxLight, code, ansi } from "../src/tokens";
+import { purple, magenta, neutral, status, syntax, syntaxLight, code, ansi, controlRoom } from "../src/tokens";
 
 type RGBA = [number, number, number, number];
 
@@ -22,6 +22,9 @@ function block(selector: RegExp, from = 0): Map<string, string> {
 }
 
 const DARK = /\.dark,\s*\[data-theme="dark"\]\s*\{/;
+const ENVIRONMENT = /\[data-eld-environment="control-room"\] :where\(\.dark, \[data-theme\]\)\s*\{/;
+const ACCESSIBLE = /\[data-chart-palette="accessible"\]\s*\{/;
+const VISION = (kind: string) => new RegExp(`\\[data-eld-color-vision="${kind}"\\][^{}]*\\{`);
 const light = block(/:root\s*\{/);
 const dark = new Map([...light, ...block(DARK)]);
 // Displays that cover Display P3 replace accents, status hues and chart series
@@ -34,6 +37,10 @@ const themes = {
   dark,
   "light-p3": lightP3,
   "dark-p3": new Map([...dark, ...block(/:root\s*\{/, wide), ...block(DARK, wide)]),
+  // The control-room environment remaps surfaces, text and status inks, so
+  // every pairing below is measured again inside it.
+  "light-control-room": new Map([...light, ...block(ENVIRONMENT)]),
+  "dark-control-room": new Map([...dark, ...block(ENVIRONMENT)]),
 };
 type Theme = keyof typeof themes;
 
@@ -72,6 +79,8 @@ function resolve(theme: Theme, value: string): RGBA {
     if (next === undefined) throw new Error(`undefined token ${ref[1]} (${theme})`);
     return resolve(theme, next);
   }
+  const pair = /^light-dark\((.+\)|[^,]+),\s*(.+)\)$/.exec(v);
+  if (pair) return resolve(theme, pair[theme.startsWith("dark") ? 2 : 1]!);
   // color-mix with transparent keeps the color and scales alpha in any space.
   const mix = /^color-mix\(in \w+,\s*(.+?)\s+([\d.]+)%,\s*transparent\)$/.exec(v);
   if (mix) {
@@ -202,6 +211,12 @@ test("--code-prompt matches the SGR prompt color baked into casts", () => {
   expect([0xc4, 0xb5, 0xfd]).toEqual([196, 181, 253]);
 });
 
+if (process.env["CONTRAST_REPORT"]) {
+  for (const theme of Object.keys(themes) as Theme[]) {
+    console.log(theme, "chart", ["primary", "secondary", "tertiary", "quaternary", "neutral", "positive", "negative"].map((role) => `${role} ${["--card", "--background"].map((s) => contrast(theme, "--chart-" + role, s).toFixed(2)).join("/")}`).join(", "));
+  }
+}
+
 for (const theme of Object.keys(themes) as Theme[]) {
   test(theme + " chart strokes contrast with dashboard surfaces", () => {
     for (const role of ["primary", "secondary", "tertiary", "quaternary", "neutral", "positive", "negative"]) {
@@ -245,5 +260,159 @@ describe("chart series stay apart under color vision deficiency", () => {
     test(theme + ": positive and negative", () => {
       expect(distance(theme, "--chart-positive", "--chart-negative")).toBeGreaterThanOrEqual(8);
     });
+  }
+});
+
+// Machado, Oliveira and Fernandes (2009) at full severity; achromatopsia as luminance alone.
+const GRAY = [0.2126, 0.7152, 0.0722];
+const VISIONS: Record<string, number[][][]> = {
+  protanopia: [[[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]]],
+  deuteranopia: [[[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]]],
+  tritanopia: [[[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]]],
+  achromatopsia: [[GRAY, GRAY, GRAY]],
+};
+
+// Control-room palette (docs/design-guidance.md). Text and inks must clear AA
+// on every environment surface, and on a signal's own row tint.
+describe("control-room palette", () => {
+  const SURFACES = ["--env-background", "--env-panel", "--env-sunk"];
+  const TEXT = ["--env-foreground", "--env-foreground-secondary", "--env-foreground-tertiary", "--signal-action"];
+  const SIGNALS = ["caution", "error", "improved"];
+  const vision = (theme: Theme, kind: string) => new Map([...themes[theme], ...block(VISION(kind))]);
+  const accessible = (theme: Theme) => new Map([...themes[theme], ...block(ACCESSIBLE), ...block(VISION("deuteranopia"))]);
+  const within = <T,>(theme: Theme, values: Map<string, string>, run: () => T) => {
+    const saved = themes[theme];
+    themes[theme] = values;
+    try { return run(); } finally { themes[theme] = saved; }
+  };
+
+  for (const theme of ["light", "dark"] as const) {
+    test.each(TEXT.flatMap((t) => SURFACES.map((s): [string, string] => [t, s])))(theme + ": %s on %s", (text, surface) => {
+      expect(contrast(theme, text, surface, surface)).toBeGreaterThanOrEqual(AA);
+    });
+
+    test.each(SIGNALS)(theme + ": %s ink on surfaces and its own tint", (signal) => {
+      for (const palette of [themes[theme], accessible(theme)]) {
+        within(theme, palette, () => {
+          for (const surface of SURFACES) expect(contrast(theme, `--signal-${signal}-ink`, surface, surface)).toBeGreaterThanOrEqual(AA);
+          for (const base of ["--env-background", "--env-panel"]) expect(contrast(theme, `--signal-${signal}-ink`, `--signal-${signal}-soft`, base)).toBeGreaterThanOrEqual(AA);
+        });
+      }
+    });
+
+    test(theme + ": labels read on the action and signal fills", () => {
+      expect(contrast(theme, "--signal-action-foreground", "--signal-action", "--signal-action")).toBeGreaterThanOrEqual(AA);
+      for (const palette of [themes[theme], accessible(theme)]) {
+        within(theme, palette, () => {
+          for (const signal of SIGNALS) expect(contrast(theme, `--signal-${signal}-foreground`, `--signal-${signal}`, `--signal-${signal}`)).toBeGreaterThanOrEqual(AA);
+        });
+      }
+    });
+
+    // Marks need 3:1 against the panel they sit on (WCAG 1.4.11).
+    test(theme + ": fills contrast with the panel", () => {
+      for (const fill of ["--data-rest", "--signal-error", "--signal-improved"]) {
+        expect(contrast(theme, fill, "--env-panel", "--env-panel")).toBeGreaterThanOrEqual(3);
+      }
+      within(theme, accessible(theme), () => {
+        expect(contrast(theme, "--signal-improved", "--env-panel", "--env-panel")).toBeGreaterThanOrEqual(3);
+      });
+    });
+  }
+
+  // Coverage tiers are text. Each reads on every surface in both palettes, and
+  // the accessible palette keeps all three apart under red-green deficiency.
+  const TIERS = ["--coverage-low", "--coverage-partial", "--coverage-met"];
+  for (const theme of ["light", "dark"] as const) {
+    test(theme + ": coverage tiers read on every surface", () => {
+      for (const palette of [themes[theme], accessible(theme)]) {
+        within(theme, palette, () => {
+          for (const tier of TIERS) for (const surface of SURFACES) expect(contrast(theme, tier, surface, surface)).toBeGreaterThanOrEqual(AA);
+        });
+      }
+    });
+    test(theme + ": accessible coverage tiers stay apart", () => {
+      within(theme, accessible(theme), () => {
+        for (const [a, b] of [[0, 1], [0, 2], [1, 2]] as const) expect(tierDistance(theme, TIERS[a]!, TIERS[b]!)).toBeGreaterThanOrEqual(8);
+      });
+    });
+    // Each kind of color vision has its own variables, judged under its own simulation.
+    test.each(Object.entries(VISIONS))(theme + ": %s coverage tiers read and stay apart", (kind, matrices) => {
+      within(theme, vision(theme, kind), () => {
+        for (const tier of TIERS) for (const surface of SURFACES) expect([tier, surface, contrast(theme, tier, surface, surface) >= AA]).toEqual([tier, surface, true]);
+        for (const [a, b] of [[0, 1], [0, 2], [1, 2]] as const) expect([a, b, Math.round(seen(theme, TIERS[a]!, TIERS[b]!, matrices)) >= 8]).toEqual([a, b, true]);
+        if (process.env["CONTRAST_REPORT"]) console.log(theme, kind, [[0, 1], [0, 2], [1, 2]].map(([a, b]) => seen(theme, TIERS[a!]!, TIERS[b!]!, matrices).toFixed(1)).join(" "));
+      });
+    });
+  }
+
+  // Known gap: amber cannot be both this light and this contrasting, so the
+  // light-theme fill sits near 2.2:1. The guide makes a second cue mandatory
+  // for that reason. Hold the measured floor so the gap cannot widen unseen.
+  test("amber fill: dark clears 3:1, light holds its documented floor", () => {
+    expect(contrast("dark", "--signal-caution", "--env-panel", "--env-panel")).toBeGreaterThanOrEqual(3);
+    const lightRatio = contrast("light", "--signal-caution", "--env-panel", "--env-panel");
+    expect(lightRatio).toBeGreaterThanOrEqual(2.1);
+    expect(lightRatio).toBeLessThan(3);
+  });
+
+  // Signals must stay apart under red-green deficiency: 8 in the default
+  // palette, and well beyond it for amber against the color-blind "improved".
+  function tierDistance(theme: Theme, a: string, b: string) { return distance(theme, a, b); }
+  const simulations: Record<string, number[][]> = {
+    protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+    deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  };
+  const linear = (c: number) => (Math.abs(c) <= 0.04045 ? c / 12.92 : Math.sign(c) * ((Math.abs(c) + 0.055) / 1.055) ** 2.4);
+  const oklab = ([r, g, b]: number[]) => {
+    const l = Math.cbrt(0.4122214708 * r! + 0.5363325363 * g! + 0.0514459929 * b!);
+    const m = Math.cbrt(0.2119034982 * r! + 0.6806995451 * g! + 0.1073969566 * b!);
+    const s = Math.cbrt(0.0883024619 * r! + 0.2817188376 * g! + 0.6299787005 * b!);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  };
+  function seen(theme: Theme, a: string, b: string, matrices: number[][][]) {
+    return Math.min(...matrices.map((matrix) => {
+      const [x, y] = [a, b].map((token) => {
+        const rgb = resolve(theme, `var(${token})`).slice(0, 3).map(linear);
+        return oklab(matrix.map((row) => Math.min(1, Math.max(0, row[0]! * rgb[0]! + row[1]! * rgb[1]! + row[2]! * rgb[2]!))));
+      });
+      return 100 * Math.hypot(x![0]! - y![0]!, x![1]! - y![1]!, x![2]! - y![2]!);
+    }));
+  }
+  const distance = (theme: Theme, a: string, b: string) => seen(theme, a, b, Object.values(simulations));
+  // Data at rest is not a signal and is reported, not gated: in the light
+  // theme it sits near "improved" under deuteranopia, where the arrow decides.
+  const signals = SIGNALS.map((signal) => `--signal-${signal}`);
+  const fills = [...signals, "--data-rest"];
+  const among = (tokens: string[]) => tokens.flatMap((a, i) => tokens.slice(i + 1).map((b): [string, string] => [a, b]));
+  const pairs = among(signals);
+  for (const theme of ["light", "dark"] as const) {
+    // The default light green is vivid by choice and cannot also hold 8 from
+    // amber and red for red-green viewers: it keeps a floor of 3 here, its
+    // arrow or mark carries the meaning, and data-eld-color-vision swaps it for blue.
+    test.each(pairs)(theme + ": %s and %s stay apart", (a, b) => {
+      const vivid = theme === "light" && [a, b].includes("--signal-improved");
+      expect(distance(theme, a, b)).toBeGreaterThanOrEqual(vivid ? 3 : 8);
+    });
+    test(theme + ": color-blind improved separates from amber", () => {
+      within(theme, accessible(theme), () => {
+        expect(distance(theme, "--signal-improved", "--signal-caution")).toBeGreaterThanOrEqual(19);
+        for (const other of ["--signal-error", "--data-rest"]) expect(distance(theme, "--signal-improved", other)).toBeGreaterThanOrEqual(8);
+      });
+    });
+    if (process.env["CONTRAST_REPORT"]) {
+      console.log(theme, "signals", among(fills).map(([a, b]) => `${a}/${b} ${distance(theme, a, b).toFixed(1)}`).join(", "),
+        [...TEXT, ...fills, ...SIGNALS.map((signal) => `--signal-${signal}-ink`)].map((t) => `${t} ${contrast(theme, t, "--env-panel", "--env-panel").toFixed(2)}`).join(", "));
+    }
+  }
+});
+
+test("tokens.ts mirrors the control-room palette", () => {
+  const name = (key: string) => {
+    const kebab = key.replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase());
+    return /^(caution|error|improved|action)/.test(kebab) ? `--signal-${kebab}` : /^data-/.test(kebab) ? `--${kebab}` : `--env-${kebab}`;
+  };
+  for (const [theme, values] of [["light", light], ["dark", dark]] as const) {
+    for (const [key, value] of Object.entries(controlRoom[theme])) expect([name(key), value]).toEqual([name(key), values.get(name(key))!]);
   }
 });

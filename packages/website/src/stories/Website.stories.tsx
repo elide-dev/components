@@ -48,7 +48,9 @@ export const Home: StoryObj = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("tab", { name: "Docker" }));
-    await expect(canvas.getByText("docker run --rm -it elide.dev/elide")).toBeVisible();
+    // The command is highlighted token by token, so match the line as a whole.
+    const command = "docker run --rm -it elide.dev/elide";
+    await expect(canvas.getAllByText((_, element) => element?.textContent === command && ![...element.children].some(child => child.textContent === command))[0]).toBeVisible();
     await userEvent.click(canvas.getByText("Can I run TypeScript directly?"));
     await expect(canvas.getByText("Can I run TypeScript directly?").parentElement).toHaveAttribute("open");
     await userEvent.click(canvas.getByText("Can I run TypeScript directly?"));

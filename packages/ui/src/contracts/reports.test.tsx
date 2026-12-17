@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { diagnostics, labels as findingLabels } from "../stories/fixtures/findings";
 import { compilerFiles } from "../stories/fixtures/coverage";
+import { appPrefixes, bundledMaps, bundledTrace, finishedRun, nodeTrace, polyglotException, runningRun } from "../stories/fixtures/test-run";
 import { fromComponentJson } from "./index";
 import { roundTrip } from "./test-helpers";
 
@@ -35,7 +36,9 @@ it("preserves executable counts, empty files, missing coverage and a cleared sel
   const empty = { path: "empty.ts", covered: 0, total: 0 };
   const missing = { path: "missing.ts", covered: null, total: null };
   roundTrip("CoverageMeter", { label: "No hits", covered: 0, total: 6 });
+  roundTrip("CoverageMeter", { label: "Tiered", covered: 3, total: 6, thresholds: { low: 0.5, high: 0.8 } });
   roundTrip("CoverageMeter", { label: "No data", covered: null, total: null });
+  roundTrip("CoverageSummary", { label: "Coverage", thresholds: { low: 0.5, high: 0.8 }, metrics: [{ label: "Lines", covered: 184, total: 200 }, { label: "Branches", covered: null, total: null, thresholds: { low: 0.4, high: 0.7 } }] });
   const report = { label: "Compiler", files: [...compilerFiles, empty, missing] };
   roundTrip("CoverageTreemap", report);
   roundTrip("CoverageTreemap", { ...report, selectedPath: null, onSelect: bindings.inspect }, bindings);
@@ -117,6 +120,21 @@ it("retains a failed original even when its retry passed", () => {
   roundTrip("FailureInspector", {
     ...base, observation: { ...observation, retries: [{ id: "retry", label: "Retry", outcome: "passed" }] },
   }, bindings);
+});
+
+it("carries raw and structured stack traces, including Elide's cause chain", () => {
+  roundTrip("StackTrace", { text: nodeTrace, appPrefixes });
+  roundTrip("StackTrace", { exception: polyglotException });
+  roundTrip("StackTrace", { text: bundledTrace, sourceMaps: bundledMaps });
+  roundTrip("StackTrace", { exception: { message: "Error: outer", stack: [], causedBy: { message: "Error: inner", stack: [{ function: "f", file: "a.py", line: 3, isGuest: true, language: "python" }] } } });
+});
+
+it("keeps a test run's order, pending and running tests, failures and replay timing", () => {
+  const base = { title: "Unit tests", project: "elide-compiler", environment: ["bun 1.4.4", "linux x64"] };
+  roundTrip("TestReport", { ...base, state: "waiting", tests: [] });
+  roundTrip("TestReport", { ...base, state: "running", tests: runningRun, elapsedMs: 4000 });
+  roundTrip("TestReport", { ...base, state: "finished", tests: finishedRun, elapsedMs: 406, startedAt: "2026-12-16T14:02:00Z", appPrefixes, sourceMaps: bundledMaps });
+  roundTrip("TestReport", { ...base, state: "finished", tests: finishedRun, layout: "tile" });
 });
 
 it("rejects missing required report inputs at the exact field", () => {

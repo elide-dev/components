@@ -2,6 +2,7 @@ import { patchViewerClasses as css } from "../lib/styles/patch-viewer";
 import { useRef, useState } from "react";
 import { control, linkStyle } from "../lib/explorer-styles";
 import { lines, locationText, verdict, type ReviewObservation, type ReviewProposal, type ReviewRange } from "../lib/review";
+import { Disclosure } from "../lib/disclosure";
 import { cn } from "../lib/utils";
 
 interface PatchLine {
@@ -110,10 +111,9 @@ export function PatchViewer({ proposal, files, labels, initialRange, observation
       <div className={css.layoutGridGap1}>
         <strong className={css.textDangerEmphasis}>{labels.failed} · {origin.mode} · {origin.environment}</strong>
         <code>{locationText(origin.source)}</code>
-        <details>
-          <summary className={css.summary}><bdi>{origin.artifact}</bdi></summary>
+        <Disclosure summary={<bdi>{origin.artifact}</bdi>} summaryClassName={css.summary}>
           <code dir="ltr">{origin.run}</code>
-        </details>
+        </Disclosure>
       </div>
       <div className={css.layoutFlexFlexWrap}>
         <span>{labels.proposed} · {candidate.repository} · {base} → {candidate.revision}</span>

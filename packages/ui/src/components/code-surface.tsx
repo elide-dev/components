@@ -1,5 +1,6 @@
 import { codeSurfaceClasses as css } from "../lib/styles/code-surface";
 import * as React from "react";
+import { CodeGroupTabsContext, type CodeGroupTabs } from "../lib/code-panel";
 import { cn } from "../lib/utils";
 import { codeSurfaceElevStyle, codeSurfaceStyle, type CodeChrome } from "./code-surface-styles";
 
@@ -73,6 +74,28 @@ const linuxControls = (
   </span>
 );
 
+/** A CodeGroup's choices as tabs in the title bar (roving focus; arrow keys, Home, End). */
+function GroupTabs({ id, labels, index, select }: CodeGroupTabs) {
+  function onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, at: number) {
+    const last = labels.length - 1;
+    const moves: Record<string, number> = { ArrowRight: at === last ? 0 : at + 1, ArrowLeft: at === 0 ? last : at - 1, Home: 0, End: last };
+    const next = moves[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    select(next);
+  }
+  return (
+    <div role="tablist" className={css.groupTabs}>
+      {labels.map((label, at) => (
+        <button key={label} type="button" role="tab" id={`${id}-tab-${at}`} aria-selected={at === index} aria-controls={`${id}-panel-${at}`}
+          tabIndex={at === index ? 0 : -1} onClick={() => select(at)} onKeyDown={(event) => onKeyDown(event, at)} className={css.groupTab}>
+          <bdi>{label}</bdi>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export interface CodeSurfaceTitleBarProps {
   /** Centered label (filename, `user@host: cwd`, …). */
   title?: React.ReactNode;
@@ -84,11 +107,13 @@ export interface CodeSurfaceTitleBarProps {
 
 /**
  * Equal side tracks keep the title centered when space permits. Each reserves
- * its controls’ intrinsic width before the title gets space. Pinned LTR: window chrome does not mirror in
+ * its controls’ intrinsic width before the title gets space. Window controls and
+ * actions take opposite sides, chosen in CSS so `auto` needs no script to lay out. Pinned LTR: window chrome does not mirror in
  * RTL locales (macOS keeps traffic lights on the left).
  */
 export function CodeSurfaceTitleBar({ title, actions, chrome = "auto", className }: CodeSurfaceTitleBarProps) {
   const mac = chrome === "auto" || chrome === "mac";
+  const group = React.useContext(CodeGroupTabsContext);
   return (
     <div
       dir="ltr"
@@ -99,15 +124,18 @@ export function CodeSurfaceTitleBar({ title, actions, chrome = "auto", className
       )}
       style={codeSurfaceElevStyle}
     >
-      <div className={css.codeSurfaceTitleBarLayout}>{mac ? macControls : null}</div>
+      {mac ? macControls : null}
       <div className={css.titleText}>
-        {typeof title === "string" ? <bdi>{title}</bdi> : title}
+        {/* In a CodeGroup the tabs are the title: they name this surface, so a plain title is not repeated. */}
+        {/* One choice is no choice: it is a plain label. */}
+        {group && group.labels.length > 1 ? <GroupTabs {...group} /> : null}
+        {group ? (group.labels.length > 1 ? null : <bdi>{group.labels[0]}</bdi>) : typeof title === "string" ? <bdi>{title}</bdi> : null}
+        {typeof title === "string" ? null : title}
       </div>
-      <div className={css.titleGroup}>
-        {actions}
-        {chrome === "auto" || chrome === "windows" ? windowsControls : null}
-        {chrome === "auto" || chrome === "linux" ? linuxControls : null}
-      </div>
+      {/* Actions sit opposite the window controls: at the end beside macOS dots, at the start on Windows and Linux. CSS places them. */}
+      {actions ? <div className={css.titleGroup}>{actions}</div> : null}
+      {chrome === "auto" || chrome === "windows" ? windowsControls : null}
+      {chrome === "auto" || chrome === "linux" ? linuxControls : null}
     </div>
   );
 }

@@ -21,11 +21,11 @@ const props: LineChartProps = {
 it("uses one scale, retains a missing slot, and preserves the selected run across the plot and table", async () => {
   const user = userEvent.setup();
   const { container } = render(<LineChart {...props} />);
-  const lines = container.querySelectorAll("path[vector-effect]");
+  const lines = container.querySelectorAll("path[vector-effect]:not([data-bridge])");
   expect(lines).toHaveLength(2);
   expect(lines[0]).toHaveAttribute("d", "M0,100L25,80M75,90L100,60");
   expect(lines[0]).toHaveAttribute("stroke", "var(--chart-secondary)");
-  expect(lines[1]).toHaveAttribute("d", "M0,80L25,60L50,40L75,20L100,50");
+  expect(lines[1]).toHaveAttribute("d", "M0,80C4.583,76.333,20.417,63.667,25,60C29.583,56.333,45.417,43.667,50,40C54.583,36.333,70.417,20,75,20C79.583,20,95.417,44.5,100,50");
   const cursor = screen.getByRole("slider");
   cursor.focus();
   await user.keyboard("{ArrowLeft}{ArrowLeft}");
@@ -42,7 +42,7 @@ it("moves the same marker and refreshes paths and table cells when data changes"
   const { container, rerender } = render(<LineChart {...props} />);
   const svg = container.querySelector("svg:has(path[vector-effect])")!;
   const marker = svg.nextElementSibling;
-  const path = svg.querySelector("path")!;
+  const path = svg.querySelector("path:not([data-bridge])")!;
   const original = path.getAttribute("d");
   const cursor = screen.getByRole("slider");
   cursor.focus();

@@ -52,6 +52,8 @@ message SymbolOutlineLabels {
   string empty = 5;
   string missing = 6;
   string references = 7;
+  // Singular of references, for a count of one.
+  optional string reference = 8;
 }
 
 message SymbolOutlineProps {

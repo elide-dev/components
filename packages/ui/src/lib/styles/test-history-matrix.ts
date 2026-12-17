@@ -13,7 +13,6 @@ export const testHistoryMatrixClasses = {
   "list": "e_GhAgBt",
   "item": "e_B42dnl",
   "layoutSelfCenterPy1": "e_1I7sbs",
-  "fontSemibold": "e_nXl6LH",
   "description": "e_G6QDHq",
   "action": "e_JA_gLp",
   "emptyAction": "e_4iV8rg",
@@ -22,7 +21,8 @@ export const testHistoryMatrixClasses = {
   "fontMono": "e_LEainv",
   "layoutColSpanFullFlex": "e_9Q-HGc",
   "actionMsAutoBgCard": "e_o3zeyi",
-  "normalBorder": "e__483oz"
+  "normalBorder": "e__483oz",
+  "fontMedium": "e_6fMvy9"
 } as const;
 
 export type TestHistoryMatrixStyle = keyof typeof testHistoryMatrixClasses;

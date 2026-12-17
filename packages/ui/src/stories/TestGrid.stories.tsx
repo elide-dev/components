@@ -13,7 +13,7 @@ function TestRun(props: TestGridProps & { prefix?: string }) {
     if (outcome !== "failed" || !["local", "local:strict", "local:default"].includes(id)) return [];
     return [[id, {
       path: "resolve.test.ts", lang: "ts", startLine: 30, revision: "fixture-v1",
-      code: 'const path = resolve("./math");\nexpect(path).toBe("./math.ts");',
+      code: 'const path = resolve("./math")\nexpect(path).toBe("./math.ts")',
       origin: <>
         <strong>Failed · {label}{id === "local" ? "" : ` · ${detail}`}</strong>
         <pre className="mt-2 text-xs whitespace-pre-wrap">{'Expected "./math.ts"\nReceived "./math.js"'}</pre>

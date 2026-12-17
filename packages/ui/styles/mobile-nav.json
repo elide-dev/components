@@ -15,7 +15,7 @@
   "brandIcon": "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary-emphasis)]",
   "title": "text-sm font-semibold text-foreground",
   "subtitle": "text-xs text-[var(--subtle-foreground)]",
-  "nav": "flex flex-1 flex-col gap-4 overflow-y-auto",
+  "nav": "flex flex-1 flex-col gap-4 overflow-y-auto scroll-quiet scroll-fade",
   "group": "flex flex-col gap-1",
   "groupTitle": "px-2.5 font-mono text-[10.5px] font-semibold tracking-normal text-[var(--subtle-foreground)]",
   "link": "rounded-lg px-2.5 py-2 text-sm",

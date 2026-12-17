@@ -1,6 +1,6 @@
 {
-  "textSuccessEmphasis": "text-success-emphasis",
-  "textDangerEmphasis": "text-danger-emphasis",
-  "textWarningEmphasis": "text-warning-emphasis",
-  "textMutedForeground": "text-muted-foreground"
+  "textSuccessEmphasis": "text-subtle-foreground",
+  "textDangerEmphasis": "text-caution-ink",
+  "textWarningEmphasis": "text-muted-foreground",
+  "textMutedForeground": "text-subtle-foreground"
 }

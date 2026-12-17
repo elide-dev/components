@@ -1,3 +1,4 @@
+import { evidenceClasses as evidence } from "../lib/styles/evidence";
 import { changeFormat, preciseFormat } from "../i18n/formatters";
 import { benchmarkRegressionClasses as css } from "../lib/styles/benchmark-regression";
 import { scaleLinear } from "d3-scale";
@@ -135,10 +136,10 @@ export function BenchmarkRegression({
               )}
             </div>
             <div className={css.textEnd}>
-              <strong className={css.textBase}>{point ? `${number.format(point.value)} ${unit}` : "—"}</strong>
+              <strong className={css.textBase}>{point ? <>{number.format(point.value)}<span className={evidence.unit}> {unit}</span></> : "—"}</strong>
               {point?.bounds && (
                 <bdi className={css.bdiBlockTextXs}>
-                  {number.format(point.bounds[0])}–{number.format(point.bounds[1])} {unit}
+                  {number.format(point.bounds[0])}–{number.format(point.bounds[1])}<span className={evidence.unit}> {unit}</span>
                 </bdi>
               )}
             </div>

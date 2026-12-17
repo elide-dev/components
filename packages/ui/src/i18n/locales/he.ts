@@ -109,10 +109,16 @@ const messages: Messages = {
     "supported": "נתמך",
     "partial": "חלקי",
     "missing": "חסר",
-    "planned": "מתוכנן"
+    "planned": "מתוכנן",
+    "intrinsic": "מובנה",
+    "native": "מקורי",
+    "compat": "תואם",
+    "unsupported": "לא נתמך",
+    "never": "לא ייתמך"
   },
   "common": {
-    "close": "סגירה"
+    "close": "סגירה",
+    "noData": "אין נתונים"
   },
   "breadcrumbs": {
     "navLabel": "נתיב ניווט"
@@ -132,7 +138,9 @@ const messages: Messages = {
   },
   "apiMethod": {
     "linkTo": "קישור אל {name}",
-    "thisMethod": "שיטה זו"
+    "thisMethod": "שיטה זו",
+    "parameters": "פרמטרים",
+    "returns": "מחזיר"
   },
   "callout": {
     "note": "הערה",
@@ -161,10 +169,90 @@ const messages: Messages = {
   "coverageMeter": {
     "value": "כיסוי של {covered} מתוך {total} שורות ({percent})",
     "missing": "נתוני הכיסוי אינם זמינים",
-    "empty": "אין שורות הניתנות לביצוע"
+    "empty": "אין שורות הניתנות לביצוע",
+    "missed": "לא מכוסות",
+    "covered": "מכוסות",
+    "of": "מתוך"
+  },
+  "coverageTreemap": {
+    "missed": "{count} לא מכוסות",
+    "rank": "מקום {rank} מתוך {count}",
+    "share": "{percent} מהשורות הלא מכוסות",
+    "ifCovered": "{percent} אם יכוסה",
+    "files": "קבצים: {count}",
+    "least": "הכיסוי הנמוך ביותר",
+    "select": "בחירה",
+    "open": "פתיחה",
+    "ranked": "קבצים לפי שורות לא מכוסות",
+    "gate": "סף {percent}"
+  },
+  "stackTrace": {
+    "copy": "העתקת עקבה",
+    "cause": "נגרם על ידי",
+    "context": "בזמן טיפול ב",
+    "suppressed": "הודחק",
+    "rootCause": "גורם שורש",
+    "folded": "{count} מסגרות של ספריות וסביבת ריצה",
+    "fewer": "פחות מסגרות",
+    "shared": "{count} מסגרות משותפות עם הקודם",
+    "host": "מסגרת מארח של Elide",
+    "member": "שגיאה בקבוצה {n}",
+    "generated": "מיקום אחרי הידור: {location}"
+  },
+  "testReport": {
+    "waiting": "ממתין לבדיקות",
+    "progress": "{done} מתוך {total}",
+    "failed": "{count} נכשלו",
+    "errored": "{count} עם שגיאה",
+    "skipped": "{count} דולגו",
+    "passed": "{count} עברו",
+    "ofTotal": "מתוך {total}",
+    "allPassed": "כל {count} עברו",
+    "stopped": "נעצר אחרי {done} מתוך {total}",
+    "rateTitle": "{passed} מתוך {ran} שרצו, ללא שדולגו",
+    "remaining": "נותרו כ־{time}",
+    "failures": "כשלים",
+    "files": "קבצים",
+    "tests": "{count} בדיקות",
+    "running": "רץ",
+    "replay": "הפעלה חוזרת",
+    "replayTitle": "הפעלה חוזרת של הריצה בקצב שלה",
+    "play": "הפעלה",
+    "pause": "השהיה",
+    "previous": "הכשל הקודם",
+    "next": "הכשל הבא",
+    "position": "מיקום",
+    "speed": "מהירות",
+    "close": "סגירת ההפעלה החוזרת",
+    "elapsed": "זמן שעבר",
+    "progressLabel": "בדיקות שרצו",
+    "firstFailure": "כשל ראשון: {name}",
+    "expected": "צפוי",
+    "actual": "בפועל",
+    "outcomePassed": "עבר",
+    "outcomeFailed": "טענה נכשלה",
+    "outcomeErrored": "שגיאה",
+    "outcomeSkipped": "דולג",
+    "outcomeUnreported": "לא דווח",
+    "outcomePending": "עוד לא רץ",
+    "outcomeRunning": "רץ"
   },
   "sourceInspector": {
     "unavailable": "המקור אינו זמין"
+  },
+  "barChart": {
+    "over": "מעל",
+    "under": "מתחת"
+  },
+  "apiSymbol": {
+    "declaredIn": "מוצהר ב־",
+    "annotations": "הערות",
+    "contracts": "חוזים",
+    "seeAlso": "ראו גם"
+  },
+  "catalogSwitcher": {
+    "versions": "גרסה",
+    "modules": "מודול"
   }
 };
 export default messages;

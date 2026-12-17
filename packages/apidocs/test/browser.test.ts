@@ -94,11 +94,12 @@ describe("from file:// with JavaScript off", () => {
     for (const control of await page.locator("[data-js-only]").all()) expect(await control.isVisible()).toBe(false);
     expect(await page.locator(".search-fallback").isVisible()).toBe(true);
     // An outlined page leaves copy buttons to the script, and its navigator to assets/nav.js: without the script,
-    // the navigator is one link to the overview, which lists every package and type.
+    // the navigator is one link to the overview, which lists every package and type, and the build pages, which
+    // are links already.
     expect(await page.locator("[data-copy]:visible").count()).toBe(0);
     const nav = page.locator("#apidocs-nav");
-    expect(await nav.locator("a.nav-row:visible").count()).toBe(1);
-    expect(await nav.locator("a.nav-row:visible").getAttribute("href")).toBe("../../../index.html");
+    expect(await nav.locator("a.nav-row:visible").evaluateAll(rows => rows.map(row => row.getAttribute("href"))))
+      .toEqual(["../../../index.html", "../../../build-info/jvm-artifacts.html"]);
     expect(requests.every(r => r.startsWith("file://"))).toBe(true);
     await page.context().close();
   });
@@ -483,7 +484,8 @@ describe("from file:// with JavaScript on", () => {
     expect(local.errors).toEqual([]);
     await local.page.context().close();
     const served = await open("com/example/geo/Shapes.html", { http: true });
-    expect(await preloads(served.page)).toBe(1);
+    // The Elide preset preloads its three families: code, prose and headings.
+    expect(await preloads(served.page)).toBe(3);
     expect(served.errors).toEqual([]);
     await served.page.context().close();
   });

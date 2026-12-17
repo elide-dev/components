@@ -7,10 +7,14 @@ export class DocsCatalogSwitcherElement extends DocletElement {
     label: { type: String },
     versions: { attribute: false },
     modules: { attribute: false },
+    currentVersion: { type: String, attribute: 'current-version' },
+    currentModule: { type: String, attribute: 'current-module' },
   };
   declare label: DocsCatalogSwitcherProps['label'];
   declare versions: DocsCatalogSwitcherProps['versions'];
   declare modules: DocsCatalogSwitcherProps['modules'];
+  declare currentVersion: DocsCatalogSwitcherProps['currentVersion'];
+  declare currentModule: DocsCatalogSwitcherProps['currentModule'];
 
   private key(event: KeyboardEvent) {
     const details = event.currentTarget as HTMLDetailsElement;
@@ -32,8 +36,8 @@ export class DocsCatalogSwitcherElement extends DocletElement {
 
   content() {
     return html`<details @keydown=${this.key}><summary>${this.label || 'Catalog'}</summary>
-      <nav aria-label=${this.label || 'Catalog'}><slot>${[this.versions, this.modules].map(items =>
-        html`<ul>${items?.map(item => html`<li>${link(item)}</li>`)}</ul>`)}</slot></nav></details>`;
+      <nav aria-label=${this.label || 'Catalog'}><slot>${([[this.versions, this.currentVersion], [this.modules, this.currentModule]] as const).map(([items, current]) =>
+        html`<ul>${items?.map(item => html`<li>${link(item, current)}</li>`)}</ul>`)}</slot></nav></details>`;
   }
 }
 

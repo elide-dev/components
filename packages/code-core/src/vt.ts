@@ -147,6 +147,20 @@ export function ansiColor(color: Color): string {
   return hex(gray, gray, gray);
 }
 
+/**
+ * A palette index or truecolor as the browser should draw it. The 16 named
+ * colors come from the theme. 256-color and 24-bit values are read as Display
+ * P3 coordinates, so a wide-gamut screen shows them deeper and richer than
+ * sRGB can, and other screens map them back into sRGB. Set
+ * `--eld-ansi-space: srgb` for exact sRGB instead.
+ */
+export function richColor(color: Color): string {
+  if (typeof color === "number" && color < 16) return ansiColor(color);
+  const value = ansiColor(color);
+  const channel = (at: number) => +(parseInt(value.slice(at, at + 2), 16) / 255).toFixed(4);
+  return `color(var(--eld-ansi-space, display-p3) ${channel(1)} ${channel(3)} ${channel(5)})`;
+}
+
 function hex(r: number, g: number, b: number): string {
   return `#${[r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, "0")).join("")}`;
 }
@@ -155,8 +169,8 @@ const styleCache = new WeakMap<Attr, TokenStyle | undefined>();
 
 function toStyle(attr: Attr): TokenStyle | undefined {
   if (styleCache.has(attr)) return styleCache.get(attr);
-  let fg = attr.fg === undefined ? undefined : ansiColor(attr.fg);
-  let bg = attr.bg === undefined ? undefined : ansiColor(attr.bg);
+  let fg = attr.fg === undefined ? undefined : richColor(attr.fg);
+  let bg = attr.bg === undefined ? undefined : richColor(attr.bg);
   if (attr.inverse) {
     [fg, bg] = [bg ?? "var(--code-background)", fg ?? "var(--eld-syntax-default)"];
   }

@@ -1,15 +1,15 @@
 {
-  "control": "min-h-9 cursor-pointer rounded-md border border-border px-3 font-medium hover:bg-muted",
-  "lanesLayout": "grid gap-3 text-xs",
+  "control": "min-h-9 cursor-pointer rounded-dense border border-border px-3 font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+  "lanesLayout": "grid gap-3 text-detail",
   "lanesLayoutGridGap15": "grid gap-1.5",
   "laneHeader": "flex justify-between gap-2 font-medium",
   "lanesLabel": "font-mono tabular-nums",
-  "lanesLayoutRelativeH5": "relative h-5 overflow-hidden rounded-md border-e-2 border-foreground bg-muted",
+  "lanesLayoutRelativeH5": "relative h-5 overflow-hidden rounded-dense border-e-2 border-foreground bg-muted",
   "lanesLabelAbsoluteTop1": "absolute top-1 size-3 rounded-full",
   "lanesLayoutFlexFlexWrap": "flex flex-wrap items-center gap-2",
   "input": "min-w-20 flex-1 accent-primary",
   "layout": "grid min-w-0 grid-cols-1 gap-4 wrap-anywhere",
-  "description": "text-xs text-muted-foreground",
+  "description": "text-detail text-muted-foreground",
   "benchmarkComparison": "border-t border-border pt-4",
-  "errorMessage": "text-sm text-danger-emphasis"
+  "errorMessage": "text-sm text-error-ink"
 }

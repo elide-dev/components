@@ -107,10 +107,16 @@
     "supported": "Pris en charge",
     "partial": "Partiel",
     "missing": "Non disponible",
-    "planned": "Prévu"
+    "planned": "Prévu",
+    "intrinsic": "Intrinsèque",
+    "native": "Natif",
+    "compat": "Compatible",
+    "unsupported": "Non pris en charge",
+    "never": "Ne sera pas pris en charge"
   },
   "common": {
-    "close": "Fermer"
+    "close": "Fermer",
+    "noData": "Aucune donnée"
   },
   "breadcrumbs": {
     "navLabel": "Fil d’Ariane"
@@ -130,7 +136,9 @@
   },
   "apiMethod": {
     "linkTo": "Lien vers {name}",
-    "thisMethod": "cette méthode"
+    "thisMethod": "cette méthode",
+    "parameters": "Paramètres",
+    "returns": "Retourne"
   },
   "callout": {
     "note": "Note",
@@ -159,9 +167,89 @@
   "coverageMeter": {
     "value": "{covered} lignes couvertes sur {total} ({percent})",
     "missing": "Couverture indisponible",
-    "empty": "Aucune ligne exécutable"
+    "empty": "Aucune ligne exécutable",
+    "missed": "manquées",
+    "covered": "couvertes",
+    "of": "sur"
+  },
+  "coverageTreemap": {
+    "missed": "{count} non couvertes",
+    "rank": "n° {rank} sur {count}",
+    "share": "{percent} des lignes non couvertes",
+    "ifCovered": "{percent} si couvert",
+    "files": "Fichiers : {count}",
+    "least": "Le moins couvert",
+    "select": "sélectionner",
+    "open": "ouvrir",
+    "ranked": "Fichiers classés par lignes non couvertes",
+    "gate": "Seuil {percent}"
+  },
+  "stackTrace": {
+    "copy": "Copier la trace",
+    "cause": "Causé par",
+    "context": "Pendant le traitement de",
+    "suppressed": "Supprimée",
+    "rootCause": "cause première",
+    "folded": "{count} frames de bibliothèques et d’exécution",
+    "fewer": "Moins de frames",
+    "shared": "{count} frames partagées avec ci-dessus",
+    "host": "Frame de l’hôte Elide",
+    "member": "Erreur groupée {n}",
+    "generated": "Compilé à {location}"
+  },
+  "testReport": {
+    "waiting": "En attente des tests",
+    "progress": "{done} sur {total}",
+    "failed": "{count} en échec",
+    "errored": "{count} en erreur",
+    "skipped": "{count} ignorés",
+    "passed": "{count} réussis",
+    "ofTotal": "sur {total}",
+    "allPassed": "Les {count} réussis",
+    "stopped": "arrêté après {done} sur {total}",
+    "rateTitle": "{passed} sur {ran} exécutés, ignorés exclus",
+    "remaining": "encore environ {time}",
+    "failures": "Échecs",
+    "files": "Fichiers",
+    "tests": "{count} tests",
+    "running": "en cours",
+    "replay": "Rejouer",
+    "replayTitle": "Rejouer l’exécution à son propre rythme",
+    "play": "Lire",
+    "pause": "Pause",
+    "previous": "Échec précédent",
+    "next": "Échec suivant",
+    "position": "Position",
+    "speed": "Vitesse",
+    "close": "Fermer la relecture",
+    "elapsed": "Écoulé",
+    "progressLabel": "Tests exécutés",
+    "firstFailure": "Premier échec : {name}",
+    "expected": "Attendu",
+    "actual": "Obtenu",
+    "outcomePassed": "réussi",
+    "outcomeFailed": "assertion en échec",
+    "outcomeErrored": "erreur",
+    "outcomeSkipped": "ignoré",
+    "outcomeUnreported": "non signalé",
+    "outcomePending": "pas encore exécuté",
+    "outcomeRunning": "en cours"
   },
   "sourceInspector": {
     "unavailable": "Source indisponible"
+  },
+  "barChart": {
+    "over": "au-dessus",
+    "under": "en dessous"
+  },
+  "apiSymbol": {
+    "declaredIn": "Déclaré dans",
+    "annotations": "Annotations",
+    "contracts": "Contrats",
+    "seeAlso": "Voir aussi"
+  },
+  "catalogSwitcher": {
+    "versions": "Version",
+    "modules": "Module"
   }
 }

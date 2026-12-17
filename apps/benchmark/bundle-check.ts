@@ -2,7 +2,9 @@ import { gzipSync } from "node:zlib";
 
 // React remains a peer dependency. Guard leaf imports against heavyweight
 // overlays or syntax highlighting accidentally entering their dependency graph.
-for (const [name, exported] of [["button", "Button"], ["copy-command", "CopyCommand"]]) {
+// CopyCommand's 17 KB covers the shell tokenizer that colours its command
+// (16.6 KB measured); other languages use Shiki only once a page has loaded it.
+for (const [name, exported, budget] of [["button", "Button", 14_000], ["copy-command", "CopyCommand", 17_000]] as const) {
   const result = await Bun.build({
     entrypoints: [`./node_modules/@elide-dev/components/dist/components/${name}.js`],
     target: "browser", minify: true, external: ["react", "react/jsx-runtime", "react-dom"],
@@ -10,7 +12,7 @@ for (const [name, exported] of [["button", "Button"], ["copy-command", "CopyComm
   if (!result.success) throw new AggregateError(result.logs, `Failed to build ${exported}`);
   const source = await result.outputs[0].text();
   const gzipBytes = gzipSync(source).byteLength;
-  if (gzipBytes > 14_000) throw new Error(`${exported} exceeds the 14 KB gzip budget: ${gzipBytes}`);
+  if (gzipBytes > budget) throw new Error(`${exported} exceeds the ${budget / 1000} KB gzip budget: ${gzipBytes}`);
   if (/codeToTokensBase/.test(source)) throw new Error(`${exported} unexpectedly bundles Shiki`);
   console.log(`${exported}: ${source.length} bytes minified, ${gzipBytes} bytes gzip (React external).`);
 }
@@ -31,8 +33,9 @@ try {
     // 31,571 B (31,431 B before the render throttle, which costs 140 B and
     // removes ~80 renders a second per playing recording), then 32,182 B after
     // tailwind-merge 3.7.3 (+2.2 KB minified) and lucide-react 1.88 (+160 B),
-    // with no change to the Terminal's own code.
-    ["terminal", "Terminal", 32_300, /codeToTokensBase/, "Shiki"],
+    // with no change to the Terminal's own code. 33 KB: then 32,730 B with a
+    // labelled Copy button for a single command and copy reporting.
+    ["terminal", "Terminal", 33_000, /codeToTokensBase/, "Shiki"],
     ["code-sample", "CodeSample", 25_000, /codeToTokensBase|Unsupported asciicast version/, "a code surface it does not render"],
     ["code-group", "CodeGroup", 25_000, /codeToTokensBase|Unsupported asciicast version/, "a code surface it does not render"],
     ["shiki", "Shiki runtime (lazy)", 100_000, /typescript\/lib/, "the TypeScript compiler (Twoslash stays a build-time peer)"],
@@ -76,9 +79,10 @@ for (const locale of supportedLocales) {
   if (!result.success) throw new AggregateError(result.logs, `Failed to bundle ${locale}`);
   const source = await result.outputs[0].text();
   const bytes = gzipSync(source).byteLength;
-  // 2 KB: catalogs now carry the code surfaces' strings (terminal, recordings,
-  // scenes, decorations); Cyrillic compresses least (ru ≈ 1.7 KB).
-  if (bytes > 2000) throw new Error(`${locale} catalog exceeds 2 KB gzip: ${bytes}`);
+  // 3 KB: catalogs carry the code surfaces' strings (terminal, recordings,
+  // scenes, decorations) and, since the local reports, test, trace and
+  // coverage strings. Cyrillic compresses least (ru ≈ 2.9 KB, en ≈ 2.1 KB).
+  if (bytes > 3000) throw new Error(`${locale} catalog exceeds 3 KB gzip: ${bytes}`);
   if (/createContext|react|createElement/.test(source)) throw new Error(`${locale} imports UI runtime code`);
   console.log(`Locale ${locale}: ${bytes} bytes gzip, no runtime dependencies.`);
 }

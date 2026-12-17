@@ -1,0 +1,59 @@
+import { lineCoverage } from "@elide-dev/code-core/coverage";
+import { coverageSummaryClasses as css } from "../lib/styles/coverage-summary";
+import { evidenceClasses as evidence } from "../lib/styles/evidence";
+import { useMessages } from "../i18n/context";
+import { useLocale } from "../i18n/locale-context";
+import { countFormat, shareFormat } from "../i18n/formatters";
+import { Quantity } from "../lib/quantity";
+import { cn } from "../lib/utils";
+import { coverageTier, type CoverageThresholds } from "../lib/coverage-tier";
+import { StatStrip } from "./stat-strip";
+
+export interface CoverageMetric {
+  /** What is counted, in the reader's language: Lines, Branches, Functions. */
+  label: string;
+  covered: number | null;
+  total: number | null;
+  /** Thresholds for this metric alone. Defaults to the summary's. */
+  thresholds?: CoverageThresholds | undefined;
+}
+
+export interface CoverageSummaryProps {
+  label: string;
+  /** One headline per kind of coverage, in the order given. */
+  metrics: CoverageMetric[];
+  /** Color each percentage by tier: red below `low`, amber below `high`, green from `high`. */
+  thresholds?: CoverageThresholds | undefined;
+  className?: string;
+}
+
+/**
+ * The top line of a coverage report: a headline percentage for each kind of
+ * coverage a tool reports, with the counts behind it.
+ */
+export function CoverageSummary({ label, metrics, thresholds, className }: CoverageSummaryProps) {
+  const { locale } = useLocale();
+  const m = useMessages().coverageMeter;
+  // A headline carries one decimal at most; the counts beside it are exact.
+  const percent = shareFormat(locale);
+  const number = countFormat(locale);
+  return (
+    <StatStrip aria-label={label} className={className} stats={metrics.map(metric => {
+      const measurement = lineCoverage(metric.covered, metric.total);
+      if (measurement.kind !== "value") return { label: metric.label, value: <span className={css.state}>{m[measurement.kind]}</span> };
+      const tier = coverageTier(measurement.fraction, metric.thresholds ?? thresholds);
+      return {
+        label: metric.label,
+        value: <>
+          <span data-coverage-tier={tier} className={tier && css[tier]}><Quantity format={percent} value={measurement.fraction} /></span>
+          <span className={cn(evidence.value, css.counts)}>
+            <data value={measurement.covered}>{number.format(measurement.covered)}</data>
+            <span aria-hidden="true" className={css.slash}>/</span>
+            <span className={css.srOnly}> {m.of} </span>
+            <data value={measurement.total}>{number.format(measurement.total)}</data>
+          </span>
+        </>,
+      };
+    })} />
+  );
+}

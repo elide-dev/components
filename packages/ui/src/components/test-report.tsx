@@ -1,0 +1,551 @@
+import type * as React from "react";
+import {
+  canReplay, caseState, failureCues, flooredPercent, remainingMs, replayAt, replayDuration, runSummary, testFailures, testFiles,
+  type CaseState, type TestCase, type TestFailure, type TestRunState,
+} from "@elide-dev/code-core/test-report";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { testReportClasses as css } from "../lib/styles/test-report";
+import { useMessages } from "../i18n/context";
+import { formatMessage } from "../i18n/format";
+import { useLocale } from "../i18n/locale-context";
+import { cn } from "../lib/utils";
+import { StackTrace } from "./stack-trace";
+import { Measure } from "./measure";
+import { OutcomeMark, ValueDiff } from "./test-outcome";
+import { usePlayback } from "./use-playback";
+
+export type { TestCase, TestFailure, TestRunState };
+
+export interface TestReportProps {
+  title: string;
+  /** Project or package name, shown beside the title. */
+  project?: string;
+  state: TestRunState;
+  /** In collection order, which rows keep while results arrive. */
+  tests: readonly TestCase[];
+  /** Time since the run started, updated by the host while it runs. */
+  elapsedMs?: number;
+  /** ISO 8601 start time, shown once the run finishes. */
+  startedAt?: string;
+  /** Runtime and platform, such as "bun 1.4.4" and "linux x64". */
+  environment?: readonly string[];
+  /** Path or package prefixes that are always the project's own code. */
+  appPrefixes?: readonly string[];
+  /** Version 3 source maps as JSON text, keyed by the generated file's path as traces print it. */
+  sourceMaps?: Readonly<Record<string, string>>;
+  /** "tile" draws only the verdict, the bar and the newest failure, for dashboards. */
+  layout?: "report" | "tile";
+  className?: string;
+}
+
+/** Above this many tests the bar draws proportional segments instead of one cell per test, and only busy files expand. */
+const CELLS = 60;
+const SPEEDS = [0.5, 1, 2, 4, 10];
+const ANNOUNCE_EVERY = 10_000;
+
+const fills: Record<CaseState, string> = {
+  passed: css.fillPassed, failed: css.fillFailed, errored: css.fillErrored,
+  skipped: css.fillSkipped, unreported: css.fillSkipped, running: css.fillRunning, pending: css.fillPending,
+};
+const outcomeLabels = {
+  passed: "outcomePassed", failed: "outcomeFailed", errored: "outcomeErrored", skipped: "outcomeSkipped",
+  unreported: "outcomeUnreported", pending: "outcomePending", running: "outcomeRunning",
+} as const satisfies Record<CaseState, string>;
+const order: readonly CaseState[] = ["passed", "failed", "errored", "skipped", "unreported", "running", "pending"];
+
+function Badge({ state }: { state: CaseState }) {
+  const { testReport: m } = useMessages();
+  return <OutcomeMark state={state} label={m[outcomeLabels[state]]} />;
+}
+
+/** A path with its folder shaded: one unbroken run of text, never spaced apart. */
+function Path({ path, className }: { path: string; className?: string }) {
+  const cut = path.lastIndexOf("/") + 1;
+  return <bdi dir="ltr" className={className}><span className={css.folder}>{path.slice(0, cut)}</span>{path.slice(cut)}</bdi>;
+}
+
+function useDuration() {
+  const { locale } = useLocale();
+  return useMemo(() => {
+    const ms = new Intl.NumberFormat(locale, { style: "unit", unit: "millisecond", maximumFractionDigits: 1 });
+    const msWhole = new Intl.NumberFormat(locale, { style: "unit", unit: "millisecond", maximumFractionDigits: 0 });
+    const s = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "narrow", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const whole = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "narrow", maximumFractionDigits: 0 });
+    const tenths = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "narrow", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    return {
+      /** A test's or file's duration. */
+      exact: (value: number) => value >= 1000 ? s.format(value / 1000) : value >= 10 ? msWhole.format(value) : ms.format(value),
+      /** A ticking clock: whole seconds. */
+      clock: (value: number) => whole.format(Math.floor(value / 1000)),
+      /** A replay position. */
+      position: (value: number) => tenths.format(value / 1000),
+    };
+  }, [locale]);
+}
+
+type Duration = ReturnType<typeof useDuration>;
+type Summary = ReturnType<typeof runSummary>;
+
+/**
+ * Hides an estimate once it has grown by half: a pace that changes that much
+ * is not a pace. The first estimate of a run is remembered after each render
+ * and forgotten when the run stops.
+ */
+function useSteadyEstimate(remaining: number | null, running: boolean) {
+  const first = useRef<number | null>(null);
+  useEffect(() => {
+    if (!running) first.current = null;
+    else if (remaining !== null && first.current === null) first.current = remaining;
+  }, [running, remaining]);
+  const base = first.current ?? remaining;
+  return running && remaining !== null && base !== null && remaining <= base * 1.5;
+}
+
+/**
+ * Announces the first failure at once, progress every ten seconds, and the
+ * verdict at the end. It writes to the live region directly: an announcement
+ * is a snapshot, and rendering would update it with every result.
+ */
+function useAnnouncement({ state, replaying, done, firstFailure, progressText, root }: {
+  state: TestRunState; replaying: boolean; done: number; firstFailure: string | undefined; progressText: string;
+  root: React.RefObject<HTMLDivElement | null>;
+}) {
+  const { testReport: m } = useMessages();
+  const region = useRef<HTMLDivElement>(null);
+  const lastAnnounced = useRef(0);
+  const announcedFirst = useRef(false);
+  useEffect(() => {
+    if (replaying) return;
+    const setStatus = (text: string) => { if (region.current) region.current.textContent = text; };
+    if (state === "finished" || state === "stopped") {
+      setStatus(root.current?.querySelector("[data-say]")?.textContent ?? "");
+      return;
+    }
+    if (state !== "running") {
+      announcedFirst.current = false;
+      return;
+    }
+    if (firstFailure && !announcedFirst.current) {
+      announcedFirst.current = true;
+      lastAnnounced.current = Date.now();
+      setStatus(formatMessage(m.firstFailure, { name: firstFailure }));
+    } else if (Date.now() - lastAnnounced.current >= ANNOUNCE_EVERY && done > 0) {
+      lastAnnounced.current = Date.now();
+      setStatus(progressText);
+    }
+  }, [state, done, firstFailure, replaying, progressText, m.firstFailure, root]);
+  return region;
+}
+
+const join = (parts: React.ReactNode[]) => parts.flatMap((part, index) => index ? [", ", part] : [part]);
+
+/** Failed and errored counts in their inks, for the verdict and for a file. */
+function Problems({ counts, strong }: { counts: { failed: number; errored: number }; strong?: boolean }) {
+  const { testReport: m } = useMessages();
+  const { locale } = useLocale();
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const Tag = strong ? "b" : "span";
+  return join([
+    counts.failed > 0 && <Tag key="f" className={cn(strong && css.strong, css.failedInk)}>{formatMessage(m.failed, { count: number.format(counts.failed) })}</Tag>,
+    counts.errored > 0 && <Tag key="e" className={cn(strong && css.strong, css.erroredInk)}>{formatMessage(m.errored, { count: number.format(counts.errored) })}</Tag>,
+  ].filter(Boolean));
+}
+
+/** The one-line verdict: progress while running, problems first once finished. */
+function Say({ state, summary }: { state: TestRunState; summary: Summary }) {
+  const { testReport: m } = useMessages();
+  const { locale } = useLocale();
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const { counts, total, done } = summary;
+  const problems = counts.failed > 0 || counts.errored > 0 ? [<Problems key="p" counts={counts} strong />] : [];
+  const skipped = counts.skipped > 0
+    ? <span key="k" className={css.muted}>{formatMessage(m.skipped, { count: number.format(counts.skipped) })}</span>
+    : null;
+  const progress = formatMessage(m.progress, { done: number.format(done), total: number.format(total) });
+  if (state === "waiting") return <span className={css.subtle}>{m.waiting}</span>;
+  if (state === "stopped") {
+    return join([...problems, <span key="s" className={css.erroredInk}>{formatMessage(m.stopped, { done: number.format(done), total: number.format(total) })}</span>]);
+  }
+  if (state !== "finished") return join([<span key="progress" className={css.value}>{progress}</span>, ...problems]);
+  if (problems.length) {
+    return <>{join([...problems, ...(skipped ? [skipped] : [])])}{" "}<span className={css.subtle}>{formatMessage(m.ofTotal, { total: number.format(total) })}</span></>;
+  }
+  return <><b className={cn(css.strong, css.passedInk)}>{formatMessage(m.allPassed, { count: number.format(total - counts.skipped) })}</b>{skipped && <>, {skipped}</>}</>;
+}
+
+/** The pass rate once finished, or the time left while the estimate is steady. */
+function Rate({ state, summary, remaining, steady, duration }: {
+  state: TestRunState; summary: Summary; remaining: number | null; steady: boolean; duration: Duration;
+}) {
+  const { testReport: m } = useMessages();
+  const { locale } = useLocale();
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const percent = useMemo(() => new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }), [locale]);
+  const whole = useMemo(() => new Intl.NumberFormat(locale, { style: "percent" }), [locale]);
+  const rate = summary.passRate;
+  if (state === "finished" && rate !== null) {
+    return (
+      <span className={rate >= 1 ? css.rateAll : css.rate}
+        title={formatMessage(m.rateTitle, { passed: number.format(summary.counts.passed), ran: number.format(summary.ran) })}>
+        {rate >= 1 ? whole.format(1) : percent.format(flooredPercent(rate))}
+      </span>
+    );
+  }
+  if (steady && remaining !== null) return <>{formatMessage(m.remaining, { time: duration.clock(Math.max(1000, remaining + 999)) })}</>;
+  return null;
+}
+
+/** One cell per test for small runs, proportional segments for large ones. */
+function Bar({ state, summary, shown, label }: { state: TestRunState; summary: Summary; shown: readonly TestCase[]; label: string }) {
+  const { testReport: m } = useMessages();
+  const { counts, total, done } = summary;
+  let content: React.ReactNode = null;
+  if (state !== "waiting") {
+    content = total <= CELLS
+      ? shown.map(test => <span key={test.id} className={cn(css.cell, fills[caseState(test)])} />)
+      : order.map(key => counts[key] ? <span key={key} className={cn(css.segment, fills[key])} style={{ flexGrow: counts[key] }} /> : null);
+  }
+  return (
+    <span role="progressbar" aria-label={m.progressLabel} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}
+      aria-valuetext={label} className={css.track}>
+      {content}
+    </span>
+  );
+}
+
+function progressLabel(m: ReturnType<typeof useMessages>["testReport"], number: Intl.NumberFormat, summary: Summary) {
+  const { counts, total, done } = summary;
+  return [formatMessage(m.progress, { done: number.format(done), total: number.format(total) }),
+    counts.failed ? formatMessage(m.failed, { count: number.format(counts.failed) }) : "",
+    counts.errored ? formatMessage(m.errored, { count: number.format(counts.errored) }) : ""].filter(Boolean).join(", ");
+}
+
+/** Replays a finished run at its own pace, with focus moving into the player and back. */
+function useReplay(state: TestRunState, tests: readonly TestCase[], elapsedMs: number | undefined) {
+  const replayable = state === "finished" && canReplay(tests);
+  const length = replayable ? replayDuration(tests) : 0;
+  const cues = useMemo(() => (replayable ? failureCues(tests) : []).map(cue => cue / 1000), [replayable, tests]);
+  const [replaying, setReplaying] = useState(false);
+  const [clock, playback] = usePlayback({ duration: Math.max(length, 1) / 1000, cues });
+  const replayButton = useRef<HTMLButtonElement>(null);
+  const playButton = useRef<HTMLButtonElement>(null);
+  // Whole milliseconds, so seeking to a failure cue lands on that failure despite floating-point seconds.
+  const at = Math.round(clock.time * 1000);
+
+  function open() {
+    playback.seek(0);
+    playback.play();
+    setReplaying(true);
+    requestAnimationFrame(() => playButton.current?.focus());
+  }
+  function close() {
+    playback.pause();
+    setReplaying(false);
+    requestAnimationFrame(() => replayButton.current?.focus());
+  }
+  useEffect(() => {
+    if (!replaying) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  });
+
+  return {
+    replayable, length, replaying, clock, playback, replayButton, playButton, open, close,
+    shown: replaying ? replayAt(tests, at) : tests,
+    shownState: (replaying ? (at >= length ? "finished" : "running") : state) satisfies TestRunState as TestRunState,
+    elapsed: replaying ? at : elapsedMs,
+  };
+}
+
+/**
+ * A test run as a locally generated report. It starts empty, grows as results
+ * arrive without moving a row, surfaces failures as they happen and settles
+ * into its final state. A finished run that recorded start times can be
+ * replayed at its own pace.
+ */
+export function TestReport({ title, project, state, tests, elapsedMs, startedAt, environment, appPrefixes, sourceMaps, layout = "report", className }: TestReportProps) {
+  const { testReport: m } = useMessages();
+  const { locale } = useLocale();
+  const duration = useDuration();
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+
+  const replay = useReplay(state, tests, elapsedMs);
+  const { replayable, length, replaying, clock, playback, replayButton, playButton, shown, shownState, elapsed } = replay;
+
+  // Summary ------------------------------------------------------------------
+  const summary = runSummary(shown);
+  const failures = testFailures(shown);
+  const finished = shownState === "finished";
+  const running = shownState === "running";
+  const remaining = running && elapsed !== undefined ? remainingMs(summary, elapsed) : null;
+  const steady = useSteadyEstimate(remaining, running);
+  const progressText = progressLabel(m, number, summary);
+
+  const root = useRef<HTMLDivElement>(null);
+  const status = useAnnouncement({ state, replaying, done: summary.done, firstFailure: failures[0]?.name, progressText, root });
+
+  // Render -------------------------------------------------------------------
+  const say = <Say state={shownState} summary={summary} />;
+  const rate = <Rate state={shownState} summary={summary} remaining={remaining} steady={steady} duration={duration} />;
+  const bar = <Bar state={shownState} summary={summary} shown={shown} label={progressText} />;
+  const clockText = elapsed !== undefined ? <span title={m.elapsed}><Measure text={duration.clock(elapsed)} /></span> : null;
+  const statusRegion = <div ref={status} role="status" className={css.status} />;
+
+  if (layout === "tile") {
+    return (
+      <ReportTile rootRef={root} title={title} project={project} className={className} say={say} bar={bar}
+        right={tileRight({ finished, rated: summary.passRate !== null, steady, rate, clock: clockText })} latest={failures.at(-1)}>
+        {statusRegion}
+      </ReportTile>
+    );
+  }
+
+  const meta = finished && !replaying ? (
+    <FinishedMeta startedAt={startedAt} elapsedMs={elapsedMs} duration={duration}
+      replay={replayable ? <button ref={replayButton} type="button" className={css.replay} title={m.replayTitle} onClick={replay.open}>▶ {m.replay}</button> : null} />
+  ) : clockText;
+
+  return (
+    <div ref={root} className={cn(css.root, className)}>
+      <div className={css.head}>
+        <ReportTop title={title} project={project} meta={meta} environment={environment} />
+        <div className={css.verdict}>
+          <span className={css.say} data-say>{say}</span>
+          {bar}
+          <span className={css.right}>{rate}</span>
+        </div>
+      </div>
+
+      <FailureList failures={failures} appPrefixes={appPrefixes} sourceMaps={sourceMaps} />
+
+      {shownState !== "waiting" && (
+        <FileList shown={shown} finished={finished} busy={running} total={summary.total} duration={duration} />
+      )}
+
+      {replaying && (
+        <ReplayPlayer clock={clock} playback={playback} length={length} tests={tests} playButton={playButton}
+          duration={duration} onClose={replay.close} />
+      )}
+
+      {statusRegion}
+    </div>
+  );
+}
+
+/** A tile shows the pass rate when there is one, the time left while it is steady, and the clock otherwise. */
+function tileRight({ finished, rated, steady, rate, clock }: {
+  finished: boolean; rated: boolean; steady: boolean; rate: React.ReactNode; clock: React.ReactNode;
+}) {
+  if ((finished && rated) || steady) return rate;
+  return finished ? null : clock;
+}
+
+function ReportTop({ title, project, meta, environment }: {
+  title: string; project: string | undefined; meta: React.ReactNode; environment: readonly string[] | undefined;
+}) {
+  return (
+    <div className={css.top}>
+      <h2 className={css.title}>{title}</h2>
+      {project && <span className={css.project}>{project}</span>}
+      <span className={css.meta}>{meta}{environment?.length ? <span>{environment.join(" · ")}</span> : null}</span>
+    </div>
+  );
+}
+
+/** The dashboard layout: title, verdict and bar, and the newest failure. */
+function ReportTile({ rootRef, title, project, className, say, bar, right, latest, children }: {
+  rootRef: React.Ref<HTMLDivElement>; title: string; project: string | undefined; className: string | undefined;
+  say: React.ReactNode; bar: React.ReactNode; right: React.ReactNode; latest: TestCase | undefined; children: React.ReactNode;
+}) {
+  return (
+    <div ref={rootRef} className={cn(css.tile, className)}>
+      <div className={css.top}>
+        <h2 className={css.tileTitle}>{title}</h2>
+        {project && <span className={css.project}>{project}</span>}
+        <span className={css.tileRight}>{right}</span>
+      </div>
+      <div className={css.tileVerdict}>
+        <span className={css.tileSay} data-say>{say}</span>
+        {bar}
+      </div>
+      <TileFailure test={latest} />
+      {children}
+    </div>
+  );
+}
+
+/** Every failure with its trace, in the order they happened. */
+function FailureList({ failures, appPrefixes, sourceMaps }: {
+  failures: readonly TestCase[]; appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
+}) {
+  const { testReport: m } = useMessages();
+  const { locale } = useLocale();
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  if (!failures.length) return null;
+  return (
+    <section className={css.section}>
+      <h3 className={css.heading}>{m.failures}<span className={css.count}>{number.format(failures.length)}</span></h3>
+      {failures.map(test => <Failure key={test.id} test={test} appPrefixes={appPrefixes} sourceMaps={sourceMaps} />)}
+    </section>
+  );
+}
+
+/** When a finished run started, how long it took, and the replay button. */
+function FinishedMeta({ startedAt, elapsedMs, duration, replay }: {
+  startedAt: string | undefined; elapsedMs: number | undefined; duration: Duration; replay: React.ReactNode;
+}) {
+  const { locale } = useLocale();
+  const date = useMemo(() => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), [locale]);
+  return (
+    <>
+      {startedAt && <time dateTime={startedAt}>{date.format(new Date(startedAt))}</time>}
+      {elapsedMs !== undefined && <Measure text={duration.exact(elapsedMs)} />}
+      {replay}
+    </>
+  );
+}
+
+/** The newest failure on a dashboard tile: its badge, name and file. */
+function TileFailure({ test }: { test: TestCase | undefined }) {
+  if (!test) return null;
+  const where = test.failure?.file ?? test.file;
+  const line = test.failure?.file ? test.failure.line : undefined;
+  return (
+    <div className={css.tileFailure}>
+      <Badge state={caseState(test)} />
+      <span className={css.tileName} title={[...test.suite ?? [], test.name].join(" › ")}>{test.name}</span>
+      {where && <bdi dir="ltr" className={css.location} title={where}>{where.slice(where.lastIndexOf("/") + 1)}{line !== undefined && `:${line}`}</bdi>}
+    </div>
+  );
+}
+
+/** Files with their result and time; busy files and files with failures list their tests. */
+function FileList({ shown, finished, busy, total, duration }: {
+  shown: readonly TestCase[]; finished: boolean; busy: boolean; total: number; duration: Duration;
+}) {
+  const { testReport: m } = useMessages();
+  const { locale } = useLocale();
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const files = testFiles(shown);
+  return (
+    <section className={css.section} aria-busy={busy}>
+      <h3 className={css.heading}>{m.files}<span className={css.count}>{number.format(files.length)}</span></h3>
+      <div className={css.files}>
+        {files.map(file => {
+          const expanded = file.counts.failed > 0 || file.counts.errored > 0
+            || (!finished && (total <= CELLS || file.counts.running > 0));
+          return (
+            <Fragment key={file.file}>
+              <div className={css.row}>
+                <Path path={file.file} className={css.path} />
+                <span className={css.result}><FileResult file={file} /></span>
+                <span className={css.time}>{file.done === file.total ? <Measure text={duration.exact(file.durationMs)} /> : ""}</span>
+              </div>
+              {expanded && file.tests.map(test => <TestRow key={test.id} test={test} duration={duration} />)}
+            </Fragment>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function FileResult({ file }: { file: ReturnType<typeof testFiles>[number] }) {
+  const { testReport: m } = useMessages();
+  const { locale } = useLocale();
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  if (!file.started) return <span className={css.subtle}>{formatMessage(m.tests, { count: number.format(file.total) })}</span>;
+  if (file.counts.failed || file.counts.errored) return <Problems counts={file.counts} />;
+  if (file.done === file.total) return <>{formatMessage(m.passed, { count: number.format(file.counts.passed) })}</>;
+  return <span className={css.subtle}>{m.running}</span>;
+}
+
+function TestRow({ test, duration }: { test: TestCase; duration: Duration }) {
+  const key = caseState(test);
+  const timed = test.outcome && test.outcome !== "skipped" && test.durationMs !== undefined;
+  return (
+    <div className={css.row}>
+      <span className={key === "pending" ? css.testPending : css.test}><Badge state={key} /><span className={css.testName}>{test.name}</span></span>
+      <span />
+      <span className={css.testTime}>{timed ? <Measure text={duration.exact(test.durationMs ?? 0)} /> : ""}</span>
+    </div>
+  );
+}
+
+/** Replay controls: play, step between failures, scrub with failure ticks, speed and close. */
+function ReplayPlayer({ clock, playback, length, tests, playButton, duration, onClose }: {
+  clock: ReturnType<typeof usePlayback>[0]; playback: ReturnType<typeof usePlayback>[1]; length: number;
+  tests: readonly TestCase[]; playButton: React.RefObject<HTMLButtonElement | null>; duration: Duration; onClose: () => void;
+}) {
+  const { testReport: m } = useMessages();
+  return (
+    <div role="group" aria-label={m.replay} className={css.player}>
+      <button ref={playButton} type="button" className={css.playerPlay} aria-label={clock.playing ? m.pause : m.play}
+        onClick={() => playback.toggle()}>{clock.playing ? "❚❚" : "▶"}</button>
+      <span>
+        <button type="button" className={css.playerButton} aria-label={m.previous} title={m.previous} onClick={() => playback.step(-1)}>⏮</button>
+        <button type="button" className={css.playerButton} aria-label={m.next} title={m.next} onClick={() => playback.step(1)}>⏭</button>
+      </span>
+      <span className={css.scrub}>
+        <input type="range" className={css.range} min={0} max={length} step={10} value={Math.round(clock.time * 1000)}
+          aria-label={m.position} aria-valuetext={`${duration.position(clock.time * 1000)} / ${duration.position(length)}`}
+          onChange={event => playback.seek(event.currentTarget.valueAsNumber / 1000)} />
+        <span className={css.ticks} aria-hidden="true">
+          {testFailures(tests).map(test => (
+            <span key={test.id} className={test.outcome === "errored" ? css.tickError : css.tick}
+              style={{ insetInlineStart: `${(((test.startMs ?? 0) + (test.durationMs ?? 0)) / Math.max(length, 1)) * 100}%` }} />
+          ))}
+        </span>
+      </span>
+      <span className={css.playerTime}><Measure text={duration.position(clock.time * 1000)} /> / <Measure text={duration.position(length)} /></span>
+      <select className={css.speed} aria-label={m.speed} value={clock.speed} onChange={event => playback.setSpeed(Number(event.currentTarget.value))}>
+        {SPEEDS.map(speed => <option key={speed} value={speed}>{speed}×</option>)}
+      </select>
+      <button type="button" className={css.playerButton} aria-label={m.close} title={m.close} onClick={onClose}>✕</button>
+    </div>
+  );
+}
+
+function FailureBody({ failure, detail, appPrefixes, sourceMaps }: {
+  failure: TestFailure; detail: React.ReactNode;
+  appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
+}) {
+  if (!failure.trace && !failure.exception) {
+    return <><div className={css.message}>{failure.type ? `${failure.type}: ` : ""}{failure.message}</div>{detail}</>;
+  }
+  return (
+    <StackTrace
+      {...(failure.trace ? { text: failure.trace } : {})}
+      {...(failure.exception ? { exception: failure.exception } : {})}
+      {...(appPrefixes ? { appPrefixes } : {})}
+      {...(sourceMaps ? { sourceMaps } : {})}>
+      {detail}
+    </StackTrace>
+  );
+}
+
+function Failure({ test, appPrefixes, sourceMaps }: {
+  test: TestCase; appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
+}) {
+  const failure = test.failure;
+  const { testReport: m } = useMessages();
+  const hasValues = failure !== undefined && (failure.expected !== undefined || failure.actual !== undefined);
+  const detail = hasValues ? <ValueDiff expected={failure.expected} actual={failure.actual} labels={m} /> : null;
+  const where = failure?.file ?? test.file;
+  const line = failure?.file ? failure.line : undefined;
+  return (
+    <div className={css.failure}>
+      <Badge state={caseState(test)} />
+      <span className={css.name}>
+        {test.suite?.length ? <span className={css.crumb}>{test.suite.join(" › ")} › </span> : null}{test.name}
+      </span>
+      <span className={css.location}>
+        <Path path={where} />{line !== undefined && `:${line}`}
+      </span>
+      <div className={css.body}>
+        {failure && <FailureBody failure={failure} detail={detail} appPrefixes={appPrefixes} sourceMaps={sourceMaps} />}
+      </div>
+    </div>
+  );
+}

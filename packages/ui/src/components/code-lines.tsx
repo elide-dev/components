@@ -284,6 +284,15 @@ function RowBadges({ badges }: { badges: readonly CodeAnnotationBadge[] }) {
   );
 }
 
+/** Columns of leading whitespace (a tab is four, the surface's tab size), so a wrapped line can hang under its own indentation. */
+function indentStyle(line: CodeLine): React.CSSProperties | undefined {
+  const first = line.tokens[0]?.text ?? "";
+  const lead = /^[ \t]*/.exec(first)?.[0] ?? "";
+  if (!lead) return undefined;
+  const columns = [...lead].reduce((n, c) => n + (c === "\t" ? 4 : 1), 0);
+  return { "--eld-indent": `${columns}ch` } as React.CSSProperties;
+}
+
 const NO_BADGES: readonly CodeAnnotationBadge[] = [];
 const NO_INLINE: readonly InlineDecoration[] = [];
 
@@ -308,7 +317,7 @@ function CodeRow({ line, index, number, hottest, props }: RowProps) {
         // Empty and hidden from AT: its pseudo-elements draw the cwd and glyph.
         <span className={css.prompt} aria-hidden data-prompt={line.prompt} data-cwd={line.cwd} />
       ) : null}
-      <span className={css.content} key={props.remountChangedRows ? rowKey(line) : undefined}>
+      <span className={css.content} key={props.remountChangedRows ? rowKey(line) : undefined} style={indentStyle(line)}>
         <LineTokens tokens={line.tokens} inline={lineInline} links={props.links ?? true} draw={props.variant === "terminal"} hoverId={props.hoverId} />
         {"\n"}
       </span>

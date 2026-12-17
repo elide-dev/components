@@ -48,7 +48,8 @@ try {
               nodeId: doc.nodeId, selector: `nav[aria-label="${m.tableOfContents.navLabel}"] .${componentClasses.tableOfContents.title}`,
             });
             const { fonts } = await session.send("CSS.getPlatformFontsForNode", { nodeId });
-            const expected = locale === "ar" ? "Noto Sans Arabic" : "JetBrains Mono";
+            // The contents title is a quiet sans label, drawn by the bundled Inter.
+            const expected = locale === "ar" ? "Noto Sans Arabic" : "Inter";
             assert.ok(fonts.some(font => font.isCustomFont && font.familyName.includes(expected) && font.glyphCount > 0),
               JSON.stringify(fonts));
             await session.detach();

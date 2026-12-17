@@ -52,7 +52,7 @@ export const Stacked: Story = {
 
 export const Ranked: Story = {
   args: {
-    label: "Native image footprint", orientation: "horizontal", reference: 12,
+    label: "Native image footprint", orientation: "horizontal", reference: 12, better: "lower",
     labels: { ...meta.args.labels, reference: "Module budget" },
     data: {
       unit: "MiB", categories: [

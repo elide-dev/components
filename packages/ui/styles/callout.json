@@ -1,6 +1,6 @@
 {
-  "root": "flex flex-col gap-2 py-2 ps-4 pe-2",
-  "header": "flex items-center gap-2 text-sm font-semibold leading-none",
-  "icon": "h-4 w-4 shrink-0",
-  "content": "text-sm leading-relaxed text-foreground [&_code]:font-mono [&_code]:text-[var(--primary-emphasis)]"
+  "root": "grid gap-1 rounded-e-dense px-3.5 pt-2.5 pb-3",
+  "header": "flex items-center gap-2 text-detail font-medium leading-normal",
+  "icon": "h-3.5 w-3.5 shrink-0",
+  "content": "ps-[22px] text-sm leading-relaxed text-foreground [&_code]:font-mono [&_code]:text-[0.92em] [&_code]:font-medium [&_code]:text-foreground [&_p+p]:mt-2"
 }

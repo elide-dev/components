@@ -53,7 +53,7 @@ export const ContainerWidths: Story = {
   },
   render: (args) => (
     <div style={{ display: "grid", gap: 24 }}>
-      <StatStrip {...args} aria-label="Narrow statistics" style={{ width: "100%", maxWidth: 300 }} />
+      <StatStrip {...args} aria-label="Narrow statistics" style={{ width: "100%", maxWidth: 200 }} />
       <StatStrip {...args} aria-label="Wide statistics" style={{ width: "100%", maxWidth: 900 }} />
       <StatStrip {...args} columns={2} aria-label="Two column statistics" style={{ width: "100%", maxWidth: 900 }} />
     </div>
@@ -66,7 +66,7 @@ export const ContainerWidths: Story = {
     const narrowCells = [...narrow.children].map((node) => node.getBoundingClientRect());
     await expect(narrowCells[1]!.top).toBeGreaterThan(narrowCells[0]!.bottom);
     await expect(narrow.scrollWidth).toBeLessThanOrEqual(narrow.clientWidth);
-    await expect(getComputedStyle(narrow.firstElementChild!).paddingTop).toBe("16px");
+    await expect(getComputedStyle(narrow.firstElementChild!).paddingTop).toBe("8px");
     if (wide.clientWidth >= 530) {
       const wideCells = [...wide.children].map((node) => node.getBoundingClientRect());
       await expect(wideCells[2]!.top).toBe(wideCells[0]!.top);

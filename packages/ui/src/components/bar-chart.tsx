@@ -1,10 +1,13 @@
 import { barChartClasses as css } from "../lib/styles/bar-chart";
 import { useMemo, useState } from "react";
+import type * as React from "react";
+import { useMessages } from "../i18n/context";
 import { useLocale } from "../i18n/locale-context";
 import { BarMark } from "../lib/bar-geometry";
 import { type ChartProps, chartColor, chartSymbols, formatChartValue, measured } from "../lib/chart";
 import { ChartFrame } from "../lib/chart-frame";
 import { comparisonScale } from "../lib/comparison-scale";
+import { missedReference } from "../lib/reference";
 import { cn } from "../lib/utils";
 
 export interface BarChartProps extends ChartProps {
@@ -12,6 +15,11 @@ export interface BarChartProps extends ChartProps {
   orientation?: "vertical" | "horizontal";
   /** Grouped by default. Stacks accumulate each sign separately. Diverging also balances the axis around zero. */
   mode?: "grouped" | "stacked" | "diverging" | undefined;
+  /**
+   * Which side of `reference` is good: "lower" for a budget, "higher" for a target.
+   * With one series, a bar on the wrong side is marked as needing a look.
+   */
+  better?: "lower" | "higher" | undefined;
 }
 
 interface Interval {
@@ -76,8 +84,9 @@ function Tracks({ bars, series, scale, stacked, vertical }: {
   );
 }
 
-function HorizontalBars({ props, chart }: { props: ChartProps; chart: ReturnType<typeof layout> }) {
+function HorizontalBars({ props, chart, better }: { props: ChartProps; chart: ReturnType<typeof layout>; better: BarChartProps["better"] }) {
   const { data, label, labels, reference, className, selectedId, onSelect } = props;
+  const m = useMessages().barChart;
   const { rows, domain: [low, high], stacked } = chart;
   const { locale } = useLocale();
   const [cursor, setCursor] = useState<string>();
@@ -98,7 +107,9 @@ function HorizontalBars({ props, chart }: { props: ChartProps; chart: ReturnType
       </figcaption>
       {!observed ? <p role="status" className={css.muted}>{labels.empty}</p> : (
         <ul className={css.list}>
-          {rows.map(({ category, bars }, i) => (
+          {rows.map(({ category, bars }, i) => {
+            const missed = data.series.length === 1 ? missedReference(data.series[0]!.values[i], reference, better) : undefined;
+            return (
             <li key={category.id} className={css.item}>
               <button type="button" aria-pressed={active?.category.id === category.id}
                 className={css.action}
@@ -107,7 +118,9 @@ function HorizontalBars({ props, chart }: { props: ChartProps; chart: ReturnType
                   onSelect?.(category.id);
                 }}>
                 <bdi className={css.selected}>{category.label}</bdi>
-                <span aria-hidden className={css.plot}>
+                {/* A missed row repaints its one series in the caution color; its position past the line is the second cue. */}
+                <span aria-hidden className={css.plot} data-missed={missed}
+                  style={missed ? { "--chart-primary": "var(--signal-caution)" } as React.CSSProperties : undefined}>
                   <Tracks series={data.series} bars={bars} scale={scale} stacked={stacked} />
                   {low < 0 && <span className={css.baseline} style={{ insetInlineStart: `${scale(0)}%` }} />}
                   {measured(reference) && <span className={css.reference}
@@ -121,13 +134,17 @@ function HorizontalBars({ props, chart }: { props: ChartProps; chart: ReturnType
                           style={{ backgroundColor: chartColor(series.tone, j) }} />
                         <bdi className={css.muted}>{series.label}</bdi>
                       </>}
-                      <bdi className={css.value}>{formatChartValue(series.values[i], data.unit, locale)}</bdi>
+                      <bdi className={cn(css.value, missed && css.missed)}>
+                        {missed && <><span aria-hidden className={css.mark}>{missed === "over" ? "↑" : "↓"}</span><span className={css.srOnly}>{m[missed]} </span></>}
+                        {formatChartValue(series.values[i], data.unit, locale)}
+                      </bdi>
                     </span>
                   ))}
                 </span>
               </button>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </figure>
@@ -135,10 +152,10 @@ function HorizontalBars({ props, chart }: { props: ChartProps; chart: ReturnType
 }
 
 /** Compare categories on a common zero-based scale. Signed changes keep their supplied semantic tones. */
-export function BarChart({ mode, orientation, ...props }: BarChartProps) {
+export function BarChart({ mode, orientation, better, ...props }: BarChartProps) {
   const { data, reference } = props;
   const chart = useMemo(() => layout({ mode, data, reference }), [mode, data, reference]);
-  if (orientation === "horizontal") return <HorizontalBars props={props} chart={chart} />;
+  if (orientation === "horizontal") return <HorizontalBars props={props} chart={chart} better={better} />;
   const { domain, rows, stacked } = chart;
   return (
     <ChartFrame {...props} domain={domain} position="band">

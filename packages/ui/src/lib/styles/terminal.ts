@@ -2,7 +2,9 @@
 export const terminalClasses = {
   "codeBody": "eld-code-body",
   "px4": "e_Yy3dch",
-  "rowAction": "eld-row-action e_xYy5Fi"
+  "rowAction": "eld-row-action e_xYy5Fi",
+  "run": "eld-terminal-run",
+  "copyAction": "eld-terminal-copy eld-copy-action e_sGHHOk"
 } as const;
 
 export type TerminalStyle = keyof typeof terminalClasses;

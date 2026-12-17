@@ -20,35 +20,73 @@
 .eld-doc-search [role=listbox]:empty { display: none; }
 .eld-doc-search [role=status] { padding: 12px; color: var(--muted-foreground); }
 .eld-doc-search a {
-  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 12px;
-  padding: 7px 10px; color: inherit; text-decoration: none; border-radius: 3px;
+  display: grid; grid-template-columns: 1.5em minmax(0,1fr) auto; align-items: center; gap: 2px 8px;
+  padding: 6px 8px; color: inherit; text-decoration: none; border-radius: 3px;
 }
+.eld-doc-search a > .eld-doc-glyph { font-size: .75rem; }
+.eld-doc-search code[data-prose] { font-family: var(--eld-font-sans); }
+/* Kinds are keywords and owners are qualified names: set as code, colored as a signature colors them. */
+.eld-doc-search .eld-doc-kind { font-family: var(--eld-font-mono); font-size: .75rem; color: var(--muted-foreground); }
+.eld-doc-search .eld-doc-owner { flex: none; font-family: var(--eld-font-mono); }
+.eld-doc-search .eld-doc-summary { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.eld-qname [data-token=namespace] { color: var(--subtle-foreground, var(--muted-foreground)); }
+.eld-qname [data-token=type] { color: var(--chart-primary, var(--info-emphasis)); }
 .eld-doc-search a[aria-selected=true] { background: color-mix(in srgb, var(--primary-emphasis) 9%, transparent); }
 .eld-doc-search code { overflow-wrap: anywhere; }
 .eld-doc-search mark { background: none; color: var(--primary-emphasis); font-weight: 700; }
 .eld-doc-search a span { color: var(--muted-foreground); }
-.eld-doc-search .eld-doc-context { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.eld-doc-search pre { grid-column: 1 / -1; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; margin-block-start: 4px; }
+.eld-doc-search .eld-doc-context {
+  grid-column: 2 / -1; display: flex; align-items: center; gap: 6px; min-inline-size: 0;
+  font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.eld-doc-search .eld-doc-context > :not(:first-child) { min-inline-size: 0; }
+.eld-doc-search pre { grid-column: 2 / -1; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; margin-block-start: 4px; }
 
+/* Kind colors: the syntax colors of the page's own theme, wherever a glyph sits, inside a code surface or not. */
+:where(:root) {
+  --eld-kind-default: var(--eld-syntax-light-default);
+  --eld-kind-comment: var(--eld-syntax-light-comment);
+  --eld-kind-function: var(--eld-syntax-light-function);
+  --eld-kind-type: var(--eld-syntax-light-type);
+  --eld-kind-string: var(--eld-syntax-light-string);
+  --eld-kind-number: var(--eld-syntax-light-number);
+  --eld-kind-param: var(--eld-syntax-light-param);
+}
+:where(.dark, [data-theme="dark"]) {
+  --eld-kind-default: var(--eld-syntax-default);
+  --eld-kind-comment: var(--eld-syntax-comment);
+  --eld-kind-function: var(--eld-syntax-function);
+  --eld-kind-type: var(--eld-syntax-type);
+  --eld-kind-string: var(--eld-syntax-string);
+  --eld-kind-number: var(--eld-syntax-number);
+  --eld-kind-param: var(--eld-syntax-param);
+}
 .eld-doc-glyph {
   display: inline-grid; place-items: center; min-inline-size: 1.5em; block-size: 1.5em; border-radius: 2px;
-  background: color-mix(in srgb,currentColor 10%,transparent); font: 700 .9em/1 var(--eld-font-mono,monospace);
+  background: color-mix(in srgb,currentColor 10%,transparent); font: 600 .9em/1 var(--eld-font-mono,monospace);
 }
+/* Annotations are quiet tags: a tint of their own color, no outline. */
 .eld-doc-badge {
-  display: inline-block; padding-inline: 7px; font-size: .75rem; font-weight: 600; line-height: 1.5;
-  color: var(--muted-foreground); border: 1px solid color-mix(in srgb,currentColor 40%,transparent);
+  display: inline-block; padding-inline: 6px; font-size: .75rem; font-weight: 500; line-height: 1.5;
+  color: var(--muted-foreground); background: color-mix(in oklab,currentColor 10%,transparent);
   border-radius: 2px; white-space: nowrap;
 }
+.eld-doc-nullness { font-size: .75rem; color: var(--subtle-foreground, var(--muted-foreground)); white-space: nowrap; }
+.eld-doc-nullness[data-nullable] { color: var(--signal-caution-ink, var(--warning-emphasis)); }
+.eld-doc-nullness[data-nullable]::before { content: "?"; margin-inline-end: 3px; font-family: var(--eld-font-mono,monospace); font-weight: 600; }
 .eld-doc-signature {
-  font-size: .875rem; font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap;
+  font-size: .875rem; font-weight: 400; line-height: 1.5; overflow-wrap: anywhere;
+  /* One declaration, one line: an annotation on a line of its own reads as the subject. Long ones wrap. */
+  white-space: normal;
 }
-.eld-doc-signature [data-token=name] { font-weight: 700; }
-.eld-doc-signature [data-token=annotation] { color: var(--info-emphasis); }
-.eld-doc-signature [data-token=param] { color: var(--danger-emphasis); }
-.eld-doc-signature [data-token=typeParam] { color: var(--primary-emphasis); }
-.eld-doc-signature [data-token=literal] { color: var(--success-emphasis); }
-.eld-doc-member .eld-doc-signature a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.eld-doc-signature a:hover { text-decoration: underline; color: var(--primary-emphasis); }
+/* Signatures are read, not scanned for state: weight and tone carry structure, and the signal hues stay out. */
+.eld-doc-signature [data-token=name] { font-weight: 600; }
+.eld-doc-signature :is([data-token=annotation], [data-token=keyword]) { color: var(--muted-foreground); }
+.eld-doc-signature [data-token=typeParam] { font-style: italic; }
+.eld-doc-signature [data-token=literal] { color: var(--muted-foreground); }
+/* Linked types are marked by a dotted rule that firms up on hover. */
+.eld-doc-signature a { text-decoration: underline dotted 1px; text-underline-offset: 4px; text-decoration-color: color-mix(in oklab,currentColor 45%,transparent); }
+.eld-doc-signature a:is(:hover,:focus-visible) { text-decoration-style: solid; text-decoration-color: currentColor; color: var(--action, var(--primary-emphasis)); }
 .eld-doc-signature[data-compact] :is([data-token=keyword], [data-token=type]) { color: color-mix(in srgb, var(--foreground) 65%, var(--muted-foreground)); }
 .eld-doc-member { position: relative; container-type: inline-size; font-size: .9375rem; overflow-wrap: anywhere; }
 .eld-doc-member > summary {
@@ -64,26 +102,20 @@
 .eld-doc-member[open] > summary svg:first-child { transform: rotate(90deg); }
 .eld-doc-brief { flex: 1; font-size: .875rem; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eld-doc-member > summary svg:last-child { margin-inline-start: auto; }
-.eld-doc-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; padding: 12px 0 24px; padding-inline-start: 24px; scroll-margin-block-start: 5rem; }
-.eld-doc-fact { display: grid; grid-template-columns: minmax(12rem, 42%) 1fr; gap: 8px; }
-.eld-doc-note {
-  --note: var(--primary-emphasis);
-  display: flex; align-items: start; gap: 12px; padding: 12px;
-  border: 1px solid color-mix(in srgb,var(--note) 22%,transparent); border-radius: 3px;
-  background: color-mix(in srgb,var(--note) 7%,transparent);
-}
-.eld-doc-note[data-kind=implSpec] { --note: var(--info-emphasis); }
-.eld-doc-note[data-kind=implNote] { --note: var(--muted-foreground); background: transparent; }
-.eld-doc-note strong { color: var(--note); font-size: .875rem; }
-.eld-doc-note svg { flex: none; background: color-mix(in srgb,var(--note) 10%,transparent); color: var(--note); padding: 4px; }
+.eld-doc-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; padding: 8px 0 18px; padding-inline-start: 24px; scroll-margin-block-start: 5rem; }
 @container (width < 30rem) {
-  .eld-doc-fact { grid-template-columns: 1fr; gap: 4px; }
   .eld-doc-brief { display: none; }
-  .eld-doc-body { padding-inline-start: 4px; }
+  .eld-doc-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; padding: 8px 0 18px; padding-inline-start: 24px; scroll-margin-block-start: 5rem; }
   .eld-doc-body > .eld-doc-signature { margin-inline-start: 20px; }
 }
-.eld-doc-switcher { font-size: .875rem; }
-.eld-doc-switcher nav { padding-block: 6px; }
+/* The catalog switcher: segments of plain links, the page being read filled like a pressed control. */
+.eld-doc-switcher { font-size: .8125rem; }
+.eld-doc-switcher-link { display: inline-flex; align-items: center; min-block-size: 1.5rem; padding-inline: 8px; border-radius: 2px;
+  color: var(--muted-foreground); text-decoration: none; }
+.eld-doc-switcher-link[data-code] { font-family: var(--eld-font-mono); font-size: .75rem; }
+.eld-doc-switcher-link:hover { color: var(--foreground); background: color-mix(in oklab, var(--muted) 60%, transparent); }
+.eld-doc-switcher-link[aria-current] { color: var(--foreground); background: var(--muted); font-weight: 500; }
+.eld-doc-switcher-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .eld-doc-build, .eld-doc-module { font-size: .9375rem; line-height: 1.55; overflow-wrap: anywhere; }
 .eld-doc-build h2 { font-size: 1.25rem; font-weight: 700; border-bottom: 1px solid var(--border); padding-block-end: 6px; }
 .eld-doc-build h3 { font-size: 1.125rem; font-weight: 700; margin-block-end: 8px; }
@@ -95,7 +127,6 @@
 :is(.eld-doc-module, .eld-doc-build) code { font-size: .9em; background: color-mix(in srgb,var(--foreground) 4%, transparent); padding-inline: 3px; border-radius: 2px; }
 :is(.eld-doc-module, .eld-doc-build) ul { padding-inline-start: 2.5rem; list-style: disc; margin-block: 8px; }
 :is(.eld-doc-module, .eld-doc-build) summary { cursor: pointer; }
-.eld-doc-module[open] summary { margin-block-end: 12px; }
 
 .eld-doc-files, .eld-doc-report {
   container-type: inline-size; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere;
@@ -149,3 +180,243 @@
   .eld-doc-distribution dl > div { grid-template-columns: auto 1fr auto; }
   .eld-doc-distribution dd { grid-column: 3; }
 }
+
+
+/*
+ * Member. Four sizes: the declaration as heading, reading text, code one step
+ * under it so mono and sans look the same size, and small for labels and marks.
+ */
+.eld-doc-member {
+  --doc-head: 1rem; --doc-text: .875rem; --doc-code: .8125rem; --doc-small: .75rem;
+  --doc-rule: color-mix(in oklab, var(--border) 70%, transparent);
+  font-size: var(--doc-text); line-height: 1.5;
+}
+.eld-doc-member code { font-size: var(--doc-code); }
+.eld-doc-member :is(.eld-doc-badge, .eld-doc-nullness) { font-size: var(--doc-small); }
+.eld-doc-member > summary .eld-doc-signature { font-size: var(--doc-code); }
+.eld-doc-member .eld-doc-brief { font-size: var(--doc-text); }
+
+/* The heading: the member's name carries the weight and the rest of the declaration steps back. */
+.eld-doc-head { display: flow-root; }
+/* Only as tall as one line of the declaration, so the float shortens the first line and no other. */
+.eld-doc-side { float: inline-end; position: relative; margin-inline-start: 28px; block-size: 1.25rem; }
+.eld-doc-identity { min-inline-size: 0; }
+.eld-doc-head .eld-doc-signature { font-size: var(--doc-head); line-height: 1.45; color: var(--muted-foreground); font-weight: 450; }
+.eld-doc-head .eld-doc-signature [data-token=name] { font-weight: 700; color: var(--foreground); }
+.eld-doc-head .eld-doc-signature :is([data-token=type], [data-token=param], a:not([data-token=annotation])) { color: var(--foreground); }
+.eld-doc-lead { max-inline-size: 72ch; }
+
+/* Statements: kind, subject, meaning. Rows are ruled, and a row that continues a kind sits closer to it. */
+.eld-doc-facts { display: grid; grid-template-columns: fit-content(9.5rem) max-content minmax(0,1fr); column-gap: 20px; }
+.eld-doc-fact, .eld-doc-note {
+  display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline;
+  padding-block: 6px; border-block-start: 1px solid var(--doc-rule);
+}
+.eld-doc-fact[data-continues] { border-block-start: 0; padding-block-start: 0; }
+.eld-doc-fact > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.eld-doc-fact > .eld-doc-see { grid-column: 2 / -1; display: block; color: var(--muted-foreground); }
+/* References close the member: one rule above, links marked like those in the declaration. */
+.eld-doc-fact[data-see]:not([data-continues]) { padding-block-start: 8px; }
+.eld-doc-fact[data-see]:last-child { border-block-end: 0; }
+.eld-doc-note + .eld-doc-fact[data-see] { margin-block-start: 14px; }
+:is(.eld-doc-see, .eld-doc-see-row) a { text-decoration: underline dotted 1px; text-underline-offset: 4px; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
+:is(.eld-doc-see, .eld-doc-see-row) a:is(:hover, :focus-visible) { text-decoration-style: solid; text-decoration-color: currentColor; }
+.eld-doc-fact-label, .eld-doc-note strong { font-size: var(--doc-small); font-weight: 500; line-height: 1.75; }
+.eld-doc-fact-label { color: var(--muted-foreground); }
+
+/* Notes stand apart from the ruled facts: a block with room to breathe, colored per kind by a rule, a mark, the title and a faint wash. */
+.eld-doc-note {
+  --note: var(--action, var(--primary-emphasis));
+  display: block; margin: 10px -4px 0; padding: 10px 14px 12px 14px; border-block-start: 0; border-radius: 0 4px 4px 0;
+  background: color-mix(in oklab, var(--note) 7%, transparent); box-shadow: inset 2px 0 0 var(--note);
+}
+.eld-doc-note:dir(rtl) { border-radius: 4px 0 0 4px; box-shadow: inset -2px 0 0 var(--note); }
+.eld-doc-note:first-child { margin-block-start: 0; }
+.eld-doc-note + .eld-doc-fact { margin-block-start: 12px; }
+.eld-doc-fact:has(+ .eld-doc-note) { border-block-end: 1px solid var(--doc-rule); margin-block-end: 2px; }
+.eld-doc-note[data-kind=implSpec] { --note: var(--chart-primary, var(--info-emphasis)); }
+.eld-doc-note[data-kind=implNote] { --note: var(--muted-foreground); }
+.eld-doc-note:is([data-kind=deprecated], [data-kind=warning]) { --note: var(--signal-caution-ink, var(--warning-emphasis)); }
+.eld-doc-note:is([data-kind=note], [data-kind=example]) { --note: var(--muted-foreground); }
+.eld-doc-note strong { display: flex; align-items: center; gap: 7px; margin-block-end: 2px; font-weight: 600; color: var(--note); }
+.eld-doc-note strong svg { flex: none; }
+.eld-doc-note p { padding-inline-start: 20px; max-inline-size: 76ch; line-height: 1.55; }
+@container (width < 30rem) {
+  .eld-doc-facts { grid-template-columns: minmax(0,1fr); }
+  .eld-doc-fact-label:empty { display: none; }
+  .eld-doc-fact > .eld-doc-see { grid-column: 1; }
+}
+
+/* Framed: the heading is the card's header and the documentation its body. */
+.eld-doc-member[data-bordered] { border: 1px solid var(--border); border-radius: 3px; background: var(--card); }
+.eld-doc-member[data-bordered] > summary { padding: 8px 12px; padding-inline: 10px 12px; }
+.eld-doc-member[data-bordered][open] > summary { inset-inline-start: 12px; padding: 18px 4px 9px 0; }
+.eld-doc-member[data-bordered] .eld-doc-body { padding: 0 0 14px; }
+.eld-doc-member[data-bordered] .eld-doc-body > * { margin-inline: 16px; }
+.eld-doc-member[data-bordered] .eld-doc-head {
+  margin: 0 0 2px; padding: 13px 12px 12px 38px; padding-inline: 38px 12px;
+  /* No tint: the heading sits on the same bright surface as the body, set off only by a rule. */
+  border-block-end: 1px solid var(--doc-rule);
+}
+
+/*
+ * Declarations. Types take the deep data blue and names stay in ink, so the two
+ * are told apart at a glance; modifiers and annotations step back.
+ * A declaration is one line when it fits. When it does not, each parameter takes
+ * its own indented line under the name and the closing parenthesis stays with
+ * the last one, as the language's own formatters write it. The size never changes.
+ */
+.eld-doc-member { --doc-type: var(--chart-primary, var(--info-emphasis)); }
+.eld-doc-signature:not([data-compact]) :is([data-token=type], [data-token=typeParam]) { color: var(--doc-type, var(--foreground)); }
+.eld-doc-signature:not([data-compact]) [data-token=param] { color: var(--foreground); }
+.eld-doc-signature:not([data-compact]) [data-token=annotation] { color: var(--subtle-foreground, var(--muted-foreground)); }
+.eld-doc-head .eld-doc-signature :is([data-token=type], [data-token=typeParam], a[data-token=type]) { color: var(--doc-type, var(--foreground)); }
+.eld-doc-head .eld-doc-signature :is([data-token=annotation], a[data-token=annotation]) { color: var(--subtle-foreground, var(--muted-foreground)); }
+.eld-doc-head .eld-doc-signature [data-token=param] { color: var(--foreground); }
+.eld-doc-signature [data-part] { display: inline-block; max-inline-size: 100%; vertical-align: top; }
+.eld-doc-signature [data-part=params] { display: inline; }
+.eld-doc-signature [data-part=param] + [data-part=param] { margin-inline-start: 1ch; }
+.eld-doc-signature[data-stacked] { display: block; }
+/* The list always starts on its own line, even when it is one parameter long. */
+.eld-doc-signature[data-stacked] [data-part=params]::before { content: ""; display: block; }
+/* A parameter too long for its own line wraps with a hanging indent, so its continuation is not read as a new one. */
+.eld-doc-signature[data-stacked] [data-part=param] { display: block; inline-size: fit-content; margin-inline-start: 4ch; padding-inline-start: 2ch; text-indent: -2ch; }
+.eld-doc-signature[data-stacked] [data-part=param]:last-child { display: inline-block; max-inline-size: calc(100% - 6ch); }
+.eld-doc-signature[data-stacked] [data-part=tail] { display: inline; }
+.eld-doc-signature[data-stacked] [data-part=after] { display: block; margin-block-start: .5em; margin-inline-start: 4ch; }
+
+/* The fold: what comes before the name, reduced to a mark. Hover or focus opens it just below, links intact. */
+.eld-doc-signature :is([data-part=prefix], [data-full]) { display: inline; max-inline-size: none; }
+.eld-doc-signature[data-folded] [data-part=prefix] { position: relative; display: inline-block; margin-inline-end: 1ch; border-radius: 2px; cursor: default; }
+.eld-doc-signature [data-fold] { padding-inline: 3px; border-radius: 2px; color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 7%, transparent); font-weight: 400; }
+.eld-doc-signature[data-folded] [data-part=prefix]:is(:hover, :focus-within) [data-fold] { color: var(--foreground); }
+.eld-doc-signature[data-folded] [data-full] {
+  position: absolute; inset-block-start: 100%; inset-inline-start: 0; z-index: 5;
+  inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.eld-doc-signature[data-folded] [data-part=prefix]:is(:hover, :focus-within) [data-full] {
+  inline-size: max-content; max-inline-size: min(40rem, 100cqi - 64px); block-size: auto; overflow: visible; clip-path: none; white-space: normal;
+  padding: 5px 10px; border: 1px solid var(--border); border-radius: 3px;
+  background: var(--popover, var(--card)); box-shadow: 0 6px 18px rgb(0 0 0 / .14);
+}
+
+/* Constants: quoted text reads as a string, other values as numbers. Muted hues, tuned for the panel. */
+.eld-doc-member {
+  --doc-string: light-dark(oklch(41% 0.09 152), oklch(82% 0.1 152));
+  --doc-value: light-dark(oklch(43% 0.1 55), oklch(82% 0.09 70));
+}
+.eld-doc-signature [data-literal=string] { color: var(--doc-string, var(--muted-foreground)); }
+.eld-doc-signature [data-literal=value] { color: var(--doc-value, var(--muted-foreground)); }
+
+/* Collapsed: the name leads in ink, parameter names follow quietly, and the mark stands for what is left out. */
+.eld-doc-signature[data-compact] { white-space: nowrap; color: var(--muted-foreground); }
+.eld-doc-signature[data-compact] [data-token=name] { font-weight: 600; color: var(--foreground); }
+.eld-doc-signature[data-compact] [data-token=param] { color: color-mix(in oklab, var(--foreground) 78%, var(--muted-foreground)); }
+
+/* A deprecated member says so at its edge: the frame takes the caution color. Rules inside stay grey. */
+.eld-doc-member[data-bordered][data-deprecated] { border-color: var(--signal-caution, var(--warning-emphasis)); }
+.eld-doc-member[data-deprecated] > summary [data-token=name] { text-decoration: line-through; text-decoration-color: color-mix(in oklab, currentColor 55%, transparent); }
+
+/* Collapsed marks: the one in the list sits tight against the names; both open in the heading's colors. */
+.eld-doc-signature[data-compact] [data-mark=list] { margin-inline-end: 0; }
+.eld-doc-signature[data-compact] [data-full] { font-weight: 450; }
+.eld-doc-signature[data-compact] [data-full] [data-token=name] { font-weight: 700; }
+.eld-doc-signature[data-compact] [data-full] :is([data-token=type], [data-token=typeParam]) { color: var(--doc-type, var(--foreground)); }
+.eld-doc-signature[data-compact] [data-full] [data-token=annotation] { color: var(--subtle-foreground, var(--muted-foreground)); }
+
+/* Open, the toggle is the chevron alone: a small square that lights on hover, not a strip of the heading. */
+.eld-doc-member[open] > summary { inset-inline-start: -4px; margin-block-start: 8px; padding: 4px; border-radius: 3px; line-height: 0; }
+.eld-doc-member[data-bordered][open] > summary { inset-inline-start: 8px; margin-block-start: 14px; padding: 4px; }
+.eld-doc-member[open] > summary:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--foreground) 7%, transparent); }
+.eld-doc-member[open] > summary:is(:hover, :focus-visible) svg:first-child { color: var(--foreground); }
+
+/* Code named in prose: the code face at a size that sits level with the words around it. */
+.eld-doc-inline { font-family: var(--font-mono); font-size: .92em; font-weight: 500; color: var(--foreground); }
+
+/* Collapsed, nothing needs clipping, so a mark's popover can leave the row; it rises above the rows that follow. */
+.eld-doc-member[data-bordered]:not([open]) > summary { border-radius: 2px; }
+.eld-doc-member:has([data-part=prefix]:is(:hover, :focus-within)) { z-index: 6; }
+.eld-doc-signature[data-compact] [data-part=prefix]:hover [data-full] { cursor: default; }
+
+/* A collapsed mark's popover hangs from the start of the declaration, not from the mark, so it stays inside the
+   row's width wherever the mark falls. */
+.eld-doc-signature[data-compact] { position: relative; }
+.eld-doc-signature[data-compact][data-folded] [data-part=prefix] { position: static; }
+.eld-doc-signature[data-compact] [data-full] { line-height: 1.6; }
+
+/* Qualifiers on a fact (nullness, checked or not, keyword-only) are small tags, so they read as a remark about the
+   name or type before them and not as more of it. */
+.eld-doc-facts .eld-doc-nullness {
+  display: inline-block; margin-inline-start: 4px; padding: 0 6px; border-radius: 2px; line-height: 1.5;
+  font-family: var(--eld-font-sans, inherit); font-style: normal; vertical-align: 1px;
+  color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+.eld-doc-facts .eld-doc-nullness[data-nullable] {
+  color: var(--signal-caution-ink, var(--warning-emphasis));
+  background: color-mix(in oklab, var(--signal-caution, var(--warning-emphasis)) 14%, transparent);
+}
+
+/* A member shown without a toggle: the heading starts at the body's edge, and a fact with nothing to say in its
+   last column gives that room to the one before it. */
+.eld-doc-member[data-plain][data-bordered] .eld-doc-head { padding-inline-start: 16px; }
+.eld-doc-member[data-plain] [hidden] { display: none; }
+.eld-doc-fact > span:empty { display: none; }
+.eld-doc-fact > div:has(+ span:empty) { grid-column: 2 / -1; }
+.eld-doc-member[data-plain] .eld-doc-fact > div:empty { display: none; }
+.eld-doc-member[data-plain] .eld-doc-fact > div:empty + span { grid-column: 2 / -1; }
+.eld-doc-member[data-plain] .eld-doc-facts { margin-block-start: 4px; }
+.eld-doc-member[data-plain] .eld-doc-facts > .eld-doc-fact:first-child { border-block-start: 0; }
+
+/* Types read the same wherever they are written: the deep data blue, and a dotted underline when they lead somewhere. */
+.eld-doc-fact code [data-token=type] { color: var(--doc-type, var(--foreground)); }
+.eld-doc-fact code a, .eld-doc-signature a { color: inherit; text-decoration: underline dotted 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
+.eld-doc-fact code a[data-token=type] { color: var(--doc-type, var(--foreground)); }
+.eld-doc-fact code a:is(:hover, :focus-visible) { text-decoration-style: solid; text-decoration-color: currentColor; }
+/* Where a function lives is said quietly before its name. */
+.eld-doc-signature [data-token=namespace] { color: var(--subtle-foreground, var(--muted-foreground)); font-weight: 400; }
+/* Code a caller wrote into a description or a row. */
+.eld-doc-member :is(.eld-doc-lead, .eld-doc-fact > span, .eld-doc-note p) code:not([class]) { font-family: var(--font-mono); font-size: .92em; font-weight: 500; color: var(--foreground); }
+/* An example or other block placed after the statements. */
+.eld-doc-body > .eld-doc-facts + * { margin-block-start: 6px; }
+/* A support status in the tags row is sized with the tags beside it. */
+.eld-doc-member .eld-doc-body [data-status] { padding: 1px 7px; font-family: inherit; font-size: var(--doc-small); line-height: 1.5; border-radius: 2px; }
+/* What closes a collapsed row: how the member stands, and whether it carries a note. */
+.eld-doc-summary-end { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 8px; align-self: center; flex: none; }
+.eld-doc-member > summary [data-status] { padding: 1px 7px; font-family: inherit; font-size: var(--doc-small); line-height: 1.5; border-radius: 2px; white-space: nowrap; }
+
+/*
+ * A declaration diff: the baseline line over the candidate line. The whole line is tinted faintly for its side and
+ * the tokens that differ are marked firmly, so the eye lands on what changed and reads the rest as context.
+ * The gutter mark and the struck or underlined tokens carry the same meaning without color. Both sides read the
+ * signal variables, so a color-vision setting moves added lines to blue or to ink with the rest of the page.
+ */
+.eld-api-diff { --doc-type: var(--chart-primary, var(--info-emphasis)); display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content max-content; border: 1px solid var(--border); border-radius: 3px; overflow: clip; background: var(--card); }
+.eld-api-diff-file { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; grid-column: 1 / -1; margin: 0; padding: 5px 10px; border-block-end: 1px solid var(--border); background: var(--muted); font-family: var(--font-mono); font-size: .75rem; color: var(--muted-foreground); }
+.eld-api-diff-hunks, .eld-api-diff-hunk, .eld-api-diff-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; margin: 0; padding: 0; list-style: none; }
+.eld-api-diff-hunk + .eld-api-diff-hunk { border-block-start: 1px solid var(--border); }
+.eld-api-diff-hunk[data-selected] { position: relative; z-index: 1; outline: 1px solid var(--action); outline-offset: -1px; }
+.eld-api-diff-row { align-items: baseline; gap: 0 10px; padding: 3px 10px; box-shadow: inset 2px 0 0 var(--diff-ink, var(--edge, transparent)); }
+.eld-api-diff-row[data-side=removed], .eld-api-diff-code del { --diff: var(--signal-error); --diff-ink: var(--signal-error-ink); }
+.eld-api-diff-row[data-side=added], .eld-api-diff-code ins { --diff: var(--signal-improved); --diff-ink: var(--signal-improved-ink); }
+.eld-api-diff-row[data-side=edited] { --edge: var(--signal-caution-ink); }
+.eld-api-diff-row[data-side=removed] { background: color-mix(in oklab, var(--diff) 8%, transparent); }
+.eld-api-diff-row[data-side=added] { background: color-mix(in oklab, var(--diff) 9%, transparent); }
+.eld-api-diff-gutter { inline-size: 1ch; font-family: var(--font-mono); font-weight: 700; color: var(--diff-ink, var(--edge, var(--muted-foreground))); }
+.eld-api-diff-code { font-family: var(--font-mono); font-size: .8125rem; line-height: 1.6; color: var(--muted-foreground); white-space: pre; overflow: hidden; text-overflow: ellipsis; position: relative; }
+.eld-api-diff-fold { padding: 0 2px; border-radius: 2px; background: var(--muted); color: var(--muted-foreground); cursor: help; }
+.eld-api-diff-code [data-token=name] { font-weight: 700; color: var(--foreground); }
+.eld-api-diff-code [data-token=param] { color: var(--foreground); }
+.eld-api-diff-code [data-token=type] { color: var(--doc-type); }
+.eld-api-diff-code [data-changed] { padding: 1px 3px; border-radius: 2px; font-weight: 600; text-decoration: none; color: var(--foreground); background: color-mix(in oklab, var(--diff) 24%, transparent); }
+.eld-api-diff-code del + ins { margin-inline-start: 3px; }
+.eld-api-diff-code del[data-changed] { text-decoration: line-through; text-decoration-color: var(--diff-ink); color: var(--diff-ink); }
+.eld-api-diff-code ins[data-changed] { box-shadow: inset 0 -2px 0 var(--diff-ink); }
+.eld-api-diff-end { display: flex; justify-content: flex-end; }
+.eld-api-diff-kind { display: inline-flex; gap: 8px; padding: 0 2px; border: 0; border-radius: 2px; background: none; cursor: pointer; font: inherit; }
+.eld-api-diff-kind:hover { text-decoration: underline; }
+.eld-api-diff-link { display: inline-flex; align-items: center; align-self: center; color: var(--muted-foreground); padding: 2px; border-radius: 2px; }
+.eld-api-diff-link:is(:hover, :focus-visible) { color: var(--action); }
+/* The long arrow from the baseline to the candidate: a rule with a head, mirrored in right-to-left pages. */
+.eld-api-diff-arrow { flex: 1; min-inline-size: .75rem; block-size: 1px; position: relative; background: var(--border-strong, var(--border)); }
+.eld-api-diff-arrow::after { content: ""; position: absolute; inset-inline-end: 0; inset-block-start: -3px; inline-size: 7px; block-size: 7px; border-block-start: 1px solid var(--muted-foreground); border-inline-end: 1px solid var(--muted-foreground); rotate: 45deg; }
+[dir=rtl] .eld-api-diff-arrow::after { rotate: -45deg; }
