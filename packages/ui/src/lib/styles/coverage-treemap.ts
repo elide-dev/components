@@ -16,6 +16,7 @@ export const coverageTreemapClasses = {
   "tick": "e_4Gsjms",
   "body": "e_3lCRR_",
   "map": "e_2Ir-I8",
+  "mapOnly": "e_Zbm1ed",
   "group": "e_Sso39U",
   "groupValue": "eld-coverage-mark eld-coverage-ink e_EhG2Sp",
   "groupName": "e_cPU6pw",

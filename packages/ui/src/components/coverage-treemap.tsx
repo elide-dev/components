@@ -41,6 +41,11 @@ export interface CoverageTreemapProps {
   labels?: CoverageTreemapLabels | undefined;
   /** What tile area stands for: executable lines (default) or missed lines. */
   size?: "lines" | "missed" | undefined;
+  /**
+   * `full` (default) draws the header, map, ranked list and unmeasured files. `map` draws only a small map, for a
+   * summary beside the figures: a tile selects its file rather than opening its folder.
+   */
+  variant?: "full" | "map" | undefined;
 }
 
 interface Node {
@@ -153,7 +158,7 @@ function CoverageTotal({ summary, gate, high, stops }: {
   );
 }
 
-export function CoverageTreemap({ label, files, selectedPath, onSelect, className, thresholds, labels = "auto", size = "lines" }: CoverageTreemapProps) {
+export function CoverageTreemap({ label, files, selectedPath, onSelect, className, thresholds, labels = "auto", size = "lines", variant = "full" }: CoverageTreemapProps) {
   const m = useMessages();
   const t = m.coverageTreemap;
   const { locale } = useLocale();
@@ -182,6 +187,10 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
     [report, measuredRows, size, box.width, box.height, mode]);
 
   function open(path: string) {
+    if (variant === "map") {
+      onSelect?.(path);
+      return;
+    }
     const change = activateCoverage(report, viewer, path, selectedPath !== undefined);
     if (!change) return;
     if (change.focus) trail.current?.focus();
@@ -214,8 +223,53 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
   const activeNode = active ? nodes.find(node => node.data.path === active) : undefined;
   const gate = thresholds && summary.kind === "value" ? summary.fraction >= stops.high : undefined;
 
+  const map = (nodes.length > 0 && (
+    <div ref={mapRef} className={css.map}>
+      {nodes.map(node => {
+        const folder = !!node.children;
+        const fraction = ratio(node.data);
+        if (folder) {
+          if (mode !== "all") return null;
+          return (
+            <button type="button" key={node.data.path} className={css.group} aria-label={describeFolder(node)}
+              style={{ ...place(node), height: `${(HEADER - FILE_GAP) / box.height * 100}%` }}
+              onClick={() => open(node.data.path)} {...hover(node.data.path)}>
+              <span className={css.groupValue} style={coverage(fraction, stops)}>{percent(fraction)}</span>{" "}
+              <bdi className={css.groupName}>{nameOf(node.data.path)}</bdi>
+            </button>
+          );
+        }
+        const parent = node.depth === 2 ? node.parent! : undefined;
+        return (
+          <button type="button" key={node.data.path} aria-label={describe(node)} aria-pressed={selected === node.data.path}
+            className={css.tile} style={{ ...place(node), ...coverage(fraction, stops) }}
+            onClick={event => open(event.shiftKey && parent ? parent.data.path : node.data.path)}
+            onKeyDown={event => {
+              // A click from the keyboard carries no modifier, so Shift+Enter is read here.
+              if (event.key === "Enter" && event.shiftKey && parent) { event.preventDefault(); open(parent.data.path); }
+            }} {...hover(node.data.path)}>
+            {mode !== "none" && <>
+              <bdi className={css.tileName}>{node.data.path.slice(parent ? parent.data.path.length : prefix.length)}</bdi>{" "}
+              <span className={css.tileValue}>{percent(fraction)}</span>
+            </>}
+          </button>
+        );
+      })}
+      {activeNode && card(activeNode)}
+    </div>
+  ));
+  const scale = { "--eld-coverage-low-at": stops.low, "--eld-coverage-high-at": stops.high } as React.CSSProperties;
+  if (variant === "map") {
+    return (
+      <div role="group" aria-label={label} className={cn(css.root, css.mapOnly, className)} style={scale}
+        onKeyDown={event => { if (event.key === "Escape") setActive(null); }}>
+        {map}
+      </div>
+    );
+  }
+
   return (
-    <div className={cn(css.root, className)} style={{ "--eld-coverage-low-at": stops.low, "--eld-coverage-high-at": stops.high } as React.CSSProperties}
+    <div className={cn(css.root, className)} style={scale}
       onKeyDown={event => { if (event.key === "Escape") setActive(null); }}>
       <div className={css.head}>
         <nav ref={trail} tabIndex={-1} aria-label={m.breadcrumbs.navLabel} className={css.nav}>
@@ -242,41 +296,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
         )}
       </div>
       <div className={css.body}>
-        {nodes.length > 0 && (
-          <div ref={mapRef} className={css.map}>
-            {nodes.map(node => {
-              const folder = !!node.children;
-              const fraction = ratio(node.data);
-              if (folder) {
-                if (mode !== "all") return null;
-                return (
-                  <button type="button" key={node.data.path} className={css.group} aria-label={describeFolder(node)}
-                    style={{ ...place(node), height: `${(HEADER - FILE_GAP) / box.height * 100}%` }}
-                    onClick={() => open(node.data.path)} {...hover(node.data.path)}>
-                    <span className={css.groupValue} style={coverage(fraction, stops)}>{percent(fraction)}</span>{" "}
-                    <bdi className={css.groupName}>{nameOf(node.data.path)}</bdi>
-                  </button>
-                );
-              }
-              const parent = node.depth === 2 ? node.parent! : undefined;
-              return (
-                <button type="button" key={node.data.path} aria-label={describe(node)} aria-pressed={selected === node.data.path}
-                  className={css.tile} style={{ ...place(node), ...coverage(fraction, stops) }}
-                  onClick={event => open(event.shiftKey && parent ? parent.data.path : node.data.path)}
-                  onKeyDown={event => {
-                    // A click from the keyboard carries no modifier, so Shift+Enter is read here.
-                    if (event.key === "Enter" && event.shiftKey && parent) { event.preventDefault(); open(parent.data.path); }
-                  }} {...hover(node.data.path)}>
-                  {mode !== "none" && <>
-                    <bdi className={css.tileName}>{node.data.path.slice(parent ? parent.data.path.length : prefix.length)}</bdi>{" "}
-                    <span className={css.tileValue}>{percent(fraction)}</span>
-                  </>}
-                </button>
-              );
-            })}
-            {activeNode && card(activeNode)}
-          </div>
-        )}
+        {map}
         <ul className={css.list} aria-label={t.ranked}>
           {measuredRows.length > 0 && (
             <li aria-hidden className={css.listHead}>

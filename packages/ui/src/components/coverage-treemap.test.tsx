@@ -78,3 +78,15 @@ it("opens a tile's folder with Shift+Enter", () => {
   fireEvent.keyDown(screen.getByRole("button", { name: /^src\/a / }), { key: "Enter", shiftKey: true });
   expect(screen.getByText("· 100 / 150")).toBeVisible();
 });
+
+it("draws only the map in the map variant, where a tile selects its file", async () => {
+  const user = userEvent.setup();
+  const select = vi.fn();
+  render(<CoverageTreemap label="All" files={files} onSelect={select} variant="map" labels="none" />);
+  expect(screen.getByRole("group", { name: "All" })).toBeVisible();
+  expect(screen.queryByRole("list")).toBeNull();
+  expect(screen.queryByRole("navigation")).toBeNull();
+  expect(screen.queryByText("No executable lines")).toBeNull();
+  await user.click(screen.getByRole("button", { name: /^src\/a [0-9]/ }));
+  expect(select).toHaveBeenCalledExactlyOnceWith("src/a");
+});
