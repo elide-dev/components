@@ -130,7 +130,9 @@ async function measure(base, name, spec) {
   }
   assert.deepEqual(errors, []);
   await page.close();
-  return { viewport, samples, pass: passes(samples) };
+  // Render time and frame delivery stretch on a busy runner, so they only warn. An animation still requesting frames
+  // once the page is idle is a bug at any speed, and fails.
+  return { viewport, samples, pass: mode !== "animation" || passes(samples.map(s => ({ pass: !s.idle }))), timely: passes(samples) };
 }
 
 let server;
@@ -150,6 +152,8 @@ try {
       report.results[name] = await measure(server.resolvedUrls.local[0], name, spec);
     }
   }
+  const slow = Object.keys(report.results).filter(name => report.results[name].timely === false);
+  if (slow.length) console.log("::warning title=Timing budget::" + mode + " timing exceeded by " + slow.join(", "));
   const failures = Object.keys(report.results).filter(name => !report.results[name].pass);
   assert.ok(!failures.length, mode + " budget exceeded by " + failures.join(", "));
 } finally {

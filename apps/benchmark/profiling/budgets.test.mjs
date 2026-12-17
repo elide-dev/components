@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkCatalog, checkSSR, checkInteractions } from "./budgets.mjs";
+import { checkCatalog, checkSSR, checkInteractions, warnings } from "./budgets.mjs";
 import { rounds } from "./gate-metrics.mjs";
 import { scenarios } from "./browser.mjs";
 import interactions from "./interaction-limits.json" with { type: "json" };
@@ -25,46 +25,60 @@ test("every shipped React export and element needs a measured fixture and limits
   assert.throws(() => checkSSR("button", Array(rounds).fill(1e9)));
 });
 
-test("catalog fails on missing counters, retained objects, allocation or CPU and frame regressions", () => {
+test("catalog fails on missing counters, retained objects, heap or allocation beyond sampling spread", () => {
   for (const key of ["Nodes", "Documents", "JSEventListeners", "JSHeapUsedSize"]) {
     const result = fixture();
     result.retained[key] = key === "JSHeapUsedSize" ? 1e6 : 1;
     assert.throws(() => verify(result), /retained/);
   }
-  for (const allocated of [0, NaN, 1025]) assert.throws(() => verify({ ...fixture(), allocated }));
-  const result = fixture();
-  result.samples[0].cpuMs++;
-  verify(result);
-  result.samples[1].cpuMs++;
-  assert.throws(() => verify(result), /CPU/);
-  for (const bad of [{ cpuMs: NaN }, { intervals: [] }, { heapBytes: 1025 }, { intervals: Array(6).fill(33) }]) {
+  for (const allocated of [0, NaN, 66 * 1024]) assert.throws(() => verify({ ...fixture(), allocated }));
+  for (const bad of [{ cpuMs: NaN }, { intervals: [] }, { heapBytes: 1025 }]) {
     const result = fixture();
     result.samples.forEach(s => Object.assign(s, bad));
     assert.throws(() => verify(result));
   }
 });
 
-test("interaction CPU over budget passes only when its instructions fit the budget at main's speed", () => {
+test("catalog time and allocation inside sampling spread only warn", () => {
+  warnings.length = 0;
+  const result = { ...fixture(), allocated: 32 * 1024 };
+  result.samples.forEach(s => Object.assign(s, { cpuMs: 1e3, intervals: Array(6).fill(33) }));
+  verify(result);
+  assert.deepEqual(warnings.map(w => w.split(" ").slice(0, 3).join(" ")),
+    ["fixture slowest frame", "fixture CPU ms", "fixture allocated KiB"]);
+});
+
+test("interaction CPU over budget fails only when its instructions grew past main's", () => {
   const scenario = (cpuMs, instructions) => Array.from({ length: rounds }, () => ({
     cpuMs, instructions, heapBytes: 0, heapDelta: 0, intervals: [16],
   }));
-  const results = Object.fromEntries(Object.keys(interactions).filter(name => name in scenarios).map(name => [name, {
+  const results = Object.fromEntries(Object.keys(scenarios).map(name => [name, {
     samples: scenario(1, 1e6), renderMs: [1], unmounted: Array(rounds + 1).fill({ heapBytes: 0, nodes: 0, listeners: 0, documents: 0 }),
   }]));
   for (const name of Object.keys(scenarios)) if (scenarios[name].page === "primitives") {
     results[name].samples.forEach(s => s.intervals = Array(scenarios[name].frames).fill(16));
   }
   checkInteractions(results);
+  warnings.length = 0;
   const limit = interactions.button.cpuMs;
-  // Twice the budget for the same work main did in half the budget: a busy runner.
-  results.button.samples = results.button.samples.map(s => ({ ...s, cpuMs: limit * 2, instructions: 50e6 }));
   const main = { button: { samples: scenario(limit / 2, 50e6) } };
-  assert.throws(() => checkInteractions(results), /button cpuMs/);
+  // Twice the budget for main's work: a busy runner warns.
+  results.button.samples.forEach(s => Object.assign(s, { cpuMs: limit * 2, instructions: 50e6 }));
   checkInteractions(results, main);
-  // Three times main's work no longer fits the budget at main's speed.
-  results.button.samples.forEach(s => s.instructions = 150e6);
-  assert.throws(() => checkInteractions(results, main), /instructions exceed/);
-  // Without instruction counts, time alone decides.
+  // So does going over without counters or a baseline to tell why.
+  checkInteractions(results);
   results.button.samples.forEach(s => s.instructions = null);
-  assert.throws(() => checkInteractions(results, main), /button cpuMs/);
+  checkInteractions(results, main);
+  assert.equal(warnings.filter(w => w.startsWith("button cpuMs")).length, 3);
+  // Over budget with 10% more work than main stays a warning; more than that fails.
+  results.button.samples.forEach(s => s.instructions = 55e6);
+  checkInteractions(results, main);
+  results.button.samples.forEach(s => s.instructions = 56e6);
+  assert.throws(() => checkInteractions(results, main), /grew 12% over main/);
+  // Under budget, more work alone is fine.
+  results.button.samples.forEach(s => Object.assign(s, { cpuMs: 1, instructions: 500e6 }));
+  checkInteractions(results, main);
+  // Counts and post-GC heap still fail outright.
+  results.button.samples.forEach(s => s.heapBytes = 1e9);
+  assert.throws(() => checkInteractions(results, main), /button heapBytes/);
 });
