@@ -8,6 +8,7 @@ import { coverageMark } from "../lib/coverage-color";
 import { CircleAlert, Info, TriangleAlert } from "../lib/icons";
 import { Quantity } from "../lib/quantity";
 import { hoverCardClasses as css } from "../lib/styles/hover-card";
+import { hoverCardCoverageClasses as tone } from "../lib/styles/hover-card-coverage";
 import { cn } from "../lib/utils";
 import { ByteSize, Duration } from "./measure";
 import { SourcePath } from "./source-path";
@@ -391,7 +392,7 @@ function Share({ fraction, model, className }: { fraction: number; model: Pick<C
   const { tenth, whole, floor } = percentFormats(useLocale().locale);
   const rest = className ? { className } : {};
   return (
-    <span className={cn("eld-coverage-mark", css.ink)} style={coverageMark(fraction, stopsOf(model))}>
+    <span className={cn(tone.mark, css.ink)} style={coverageMark(fraction, stopsOf(model))}>
       {fraction >= 1 ? <Quantity format={whole} value={1} {...rest} /> : <Quantity format={tenth} value={floor(fraction)} {...rest} />}
     </span>
   );
@@ -403,7 +404,7 @@ function Ratio({ count, m }: { count: CoverageCount; m: HoverCardLabels }) {
 }
 
 /** A measured card's start edge in its tile's colour, tying the card to the tile it describes. */
-const tiered = (model: CoverageFacts) => fractionOf(model.lines) !== undefined ? cn("eld-coverage-mark", css.tiered) : undefined;
+const tiered = (model: CoverageFacts) => fractionOf(model.lines) !== undefined ? cn(tone.mark, css.tiered) : undefined;
 const edge = (model: CoverageFacts) => {
   const fraction = fractionOf(model.lines);
   return fraction === undefined ? undefined : coverageMark(fraction, stopsOf(model));
@@ -431,7 +432,7 @@ function CoverageBody({ model, m, children }: { model: CoverageFacts; m: HoverCa
             <span className={css.quiet}>{m.lines}</span>
             <span className={css.leadRest}><Ratio count={lines} m={m} /></span>
           </div>
-          <svg className={cn(css.bar, "eld-coverage-mark")} style={coverageMark(fraction, stopsOf(model))} role="img"
+          <svg className={cn(css.bar, tone.mark)} style={coverageMark(fraction, stopsOf(model))} role="img"
             aria-label={`${m.lines} ${whole.format(floor(fraction))}`} focusable="false">
             <rect className={css.track} x="0" y="0" width="100%" height="100%" rx="1" />
             {fraction > 0 && <rect className={css.fillMark} x="0" y="0" width={`${fraction * 100}%`} height="100%" rx="1" />}
@@ -459,7 +460,7 @@ function CoverageBody({ model, m, children }: { model: CoverageFacts; m: HoverCa
               {!!model.missedInReport && (
                 <>
                   <Dot />
-                  <svg className={cn(css.share, "eld-coverage-mark")} style={coverageMark(fraction ?? 0, stopsOf(model))} aria-hidden="true" focusable="false">
+                  <svg className={cn(css.share, tone.mark)} style={coverageMark(fraction ?? 0, stopsOf(model))} aria-hidden="true" focusable="false">
                     <rect className={css.track} x="0" y="0" width="100%" height="100%" rx="1" />
                     <rect className={css.fillMissed} x="0" y="0" width={`${Math.max(2, Math.min(1, missed / model.missedInReport) * 100)}%`} height="100%" rx="1" />
                   </svg>
