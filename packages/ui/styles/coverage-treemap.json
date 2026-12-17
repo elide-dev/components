@@ -48,5 +48,6 @@
   "target": "text-muted-foreground",
   "side": "relative min-w-0",
   "percentMet": "text-end font-value tabular-nums text-foreground [font-feature-settings:var(--eld-value-features)]",
-  "detail": "mb-2 grid gap-1.5 rounded-dense border border-border bg-card px-2.5 pt-2 pb-1.5 text-detail"
+  "detail": "mb-2 grid gap-1.5 rounded-dense border border-border bg-card px-2.5 pt-2 pb-1.5 text-detail",
+  "tileBare": "p-0!"
 }

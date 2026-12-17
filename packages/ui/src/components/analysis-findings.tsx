@@ -255,7 +255,8 @@ function OpenButton({ row, selected, selectedRow, onChoose }: {
 }) {
   return (
     <button type="button" ref={row.id === selected ? selectedRow : undefined} aria-pressed={row.id === selected}
-      aria-label={`${row.path}${lines(row)}`} data-finding={row.id} className={css.open} onClick={() => onChoose(row.id)}>
+      aria-label={`${row.path}${lines(row)}`} title={`${row.path}${lines(row)}`} data-finding={row.id} className={css.open}
+      onClick={() => onChoose(row.id)}>
       <ChevronRight aria-hidden size={15} />
     </button>
   );

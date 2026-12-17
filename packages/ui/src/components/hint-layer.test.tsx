@@ -32,7 +32,14 @@ it("opens on a tap, and a second tap elsewhere closes it", () => {
   page();
   const cell = screen.getByRole("button", { name: "a" });
   fireEvent.pointerDown(cell, { pointerType: "touch" });
+  fireEvent.pointerLeave(document.documentElement, { pointerType: "touch" });
   expect(screen.getByRole("tooltip")).toBeVisible();
   fireEvent.pointerDown(document.body, { pointerType: "touch" });
   expect(screen.getByRole("tooltip", { hidden: true })).not.toBeVisible();
+});
+
+it("shows the hint of a truncated part when the control around it takes focus", () => {
+  render(<><HintLayer /><a href="#x"><span title="The whole message">The whole…</span></a></>);
+  act(() => screen.getByRole("link").focus());
+  expect(screen.getByRole("tooltip")).toHaveTextContent("The whole message");
 });

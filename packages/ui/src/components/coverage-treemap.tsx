@@ -241,7 +241,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
         const parent = node.depth === 2 ? node.parent! : undefined;
         return (
           <button type="button" key={node.data.path} aria-label={describe(node)} aria-pressed={selected === node.data.path}
-            title={variant === "map" ? describe(node) : undefined} className={css.tile} style={{ ...place(node), ...coverage(fraction, stops) }}
+            title={variant === "map" ? describe(node) : undefined} className={cn(css.tile, (mode === "none" || node.x1 - node.x0 < 16) && css.tileBare)} style={{ ...place(node), ...coverage(fraction, stops) }}
             onClick={event => open(event.shiftKey && parent ? parent.data.path : node.data.path)}
             onKeyDown={event => {
               // A click from the keyboard carries no modifier, so Shift+Enter is read here.

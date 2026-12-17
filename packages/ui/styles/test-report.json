@@ -15,7 +15,7 @@
   "passedInk": "text-improved-ink",
   "muted": "text-muted-foreground",
   "subtle": "text-subtle-foreground",
-  "track": "order-last col-span-full flex h-2.5 gap-px overflow-hidden rounded-dense bg-[color-mix(in_oklab,var(--chart-primary)_14%,transparent)] @min-[34rem]/report:order-none @min-[34rem]/report:col-span-1",
+  "track": "order-last col-span-full flex h-2.5 gap-px overflow-hidden rounded-dense bg-[color-mix(in_oklab,var(--chart-primary)_14%,transparent)] @min-[34rem]/report:order-none @min-[34rem]/report:col-span-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
   "cell": "min-w-0 flex-1 transition-colors duration-150 motion-reduce:transition-none",
   "segment": "min-w-px transition-[flex-grow,background-color] duration-150 motion-reduce:transition-none",
   "fillPassed": "bg-improved",
@@ -61,7 +61,7 @@
   "tileRight": "ms-auto text-detail whitespace-nowrap text-subtle-foreground",
   "tileVerdict": "grid min-w-0 gap-1.5",
   "tileSay": "min-w-0 truncate text-[13px]",
-  "tileFailure": "grid min-w-0 grid-cols-[auto_16px_minmax(0,1fr)_auto] items-center gap-x-2 text-detail",
+  "tileFailure": "grid min-w-0 grid-cols-[auto_16px_minmax(0,1fr)] items-center gap-x-2 text-detail @min-[28rem]/report:grid-cols-[auto_16px_minmax(0,1fr)_auto]",
   "tileName": "min-w-0 truncate",
   "groups": "grid min-w-0 text-[12.5px] [overflow-anchor:auto]",
   "group": "min-w-0 border-b border-border border-s-[3px]",
@@ -76,5 +76,6 @@
   "caseRow": "grid min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center rounded-dense hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=true]:bg-primary-soft aria-[current=true]:outline-2 aria-[current=true]:-outline-offset-2 aria-[current=true]:outline-action",
   "more": "mt-1 justify-self-start cursor-pointer rounded-dense px-0.5 py-0.5 text-detail text-action select-none hover:underline focus-visible:outline-2 focus-visible:outline-ring",
   "tileLabel": "text-muted-foreground select-none",
-  "tileLink": "text-foreground underline decoration-border-strong underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring"
+  "tileLink": "text-foreground underline decoration-border-strong underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring",
+  "tileLocation": "col-start-3 min-w-0 truncate font-mono text-detail text-subtle-foreground @min-[28rem]/report:col-start-auto"
 }

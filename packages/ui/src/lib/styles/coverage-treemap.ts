@@ -49,7 +49,8 @@ export const coverageTreemapClasses = {
   "target": "e_kralj9",
   "side": "e_3kbAKo",
   "percentMet": "e_1bLVY9",
-  "detail": "e_cZMnrQ"
+  "detail": "e_cZMnrQ",
+  "tileBare": "e_VP_GUM"
 } as const;
 
 export type CoverageTreemapStyle = keyof typeof coverageTreemapClasses;

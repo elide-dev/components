@@ -194,7 +194,7 @@ function Bar({ state, summary, shown, label }: { state: TestRunState; summary: S
   }
   return (
     <span role="progressbar" aria-label={m.progressLabel} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}
-      aria-valuetext={label} title={label} data-eld-graphic="" className={css.track}>
+      aria-valuetext={label} title={label} tabIndex={0} data-eld-graphic="" className={css.track}>
       {content}
     </span>
   );
@@ -443,7 +443,7 @@ function TileFailure({ test, href }: { test: TestCase | undefined; href: TestRep
       {href
         ? <a href={href(test.id)} className={cn(css.tileName, css.tileLink)} title={full}>{test.name}</a>
         : <span className={css.tileName} title={full}>{test.name}</span>}
-      {where && <bdi dir="ltr" className={css.location} title={where}>{where.slice(where.lastIndexOf("/") + 1)}{line !== undefined && `:${line}`}</bdi>}
+      {where && <bdi dir="ltr" className={css.tileLocation} title={where}>{where.slice(where.lastIndexOf("/") + 1)}{line !== undefined && `:${line}`}</bdi>}
     </div>
   );
 }

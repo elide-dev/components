@@ -70,14 +70,17 @@ export function HintLayer() {
       if (el && el !== current) show(el);
       else hide();
     };
+    // A control that wraps a hinted part, such as a link around a truncated message, shows that part's hint.
     const focus = (event: FocusEvent) => {
-      const el = hinted(event.target);
-      if (el && (el === event.target || el.contains(event.target as Node))) show(el);
+      const el = hinted(event.target) ?? (event.target instanceof Element ? event.target.querySelector<HTMLElement>(HINTED) : null);
+      if (el) show(el);
     };
+    // A finger leaves the page after every tap, which must not close the hint the tap opened.
+    const leave = (event: PointerEvent) => { if (event.pointerType !== "touch") hide(); };
     const key = (event: KeyboardEvent) => { if (event.key === "Escape") hide(); };
     document.addEventListener("pointerover", over);
     document.addEventListener("pointerdown", tap);
-    document.documentElement.addEventListener("pointerleave", hide);
+    document.documentElement.addEventListener("pointerleave", leave);
     document.addEventListener("focusin", focus);
     document.addEventListener("focusout", hide);
     document.addEventListener("keydown", key);
@@ -86,7 +89,7 @@ export function HintLayer() {
     return () => {
       document.removeEventListener("pointerover", over);
       document.removeEventListener("pointerdown", tap);
-      document.documentElement.removeEventListener("pointerleave", hide);
+      document.documentElement.removeEventListener("pointerleave", leave);
       document.removeEventListener("focusin", focus);
       document.removeEventListener("focusout", hide);
       document.removeEventListener("keydown", key);
