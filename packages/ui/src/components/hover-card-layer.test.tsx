@@ -257,11 +257,20 @@ describe("placeHoverCard", () => {
   });
 
   it("stays in the viewport and says so when no side has room", () => {
-    const place = placeHoverCard({ anchor: { left: 20, top: 20, right: 300, bottom: 180 }, card: size, viewport: { width: 320, height: 200 } });
+    const place = placeHoverCard({ anchor: { left: 20, top: 20, right: 580, bottom: 180 }, card: size, viewport: { width: 600, height: 200 } });
     expect(place.clear).toBe(false);
+    expect(place.sheet).toBeUndefined();
     expect(place.left).toBeGreaterThanOrEqual(8);
-    expect(place.left + size.width).toBeLessThanOrEqual(312);
+    expect(place.left + size.width).toBeLessThanOrEqual(592);
     expect(place.top).toBe(8);
+  });
+
+  it("is a sheet at the far edge of a narrow viewport when no side has room", () => {
+    const viewport = { width: 390, height: 300 };
+    const low = placeHoverCard({ anchor: { left: 10, top: 120, right: 380, bottom: 290 }, card: { width: 374, height: 150 }, viewport });
+    expect(low).toMatchObject({ sheet: "top", top: 8, left: 8, clear: false });
+    const high = placeHoverCard({ anchor: { left: 10, top: 10, right: 380, bottom: 180 }, card: { width: 374, height: 150 }, viewport });
+    expect(high).toMatchObject({ sheet: "bottom", top: 142, left: 8 });
   });
 });
 

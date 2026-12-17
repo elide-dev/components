@@ -99,6 +99,8 @@ for (const symbol of exports) {
     // Summaries link out through the host's own addresses, which only the host can compute.
     if (key === 'href' && (name === 'AnalysisFindings' || name === 'TestReport')) continue;
     if (key === 'groupHref' && (name === 'TestGrid' || name === 'TestReport')) continue;
+    // A hover card's words come from the locale unless the host gives them.
+    if (name === 'HoverCardLayer' && key === 'labels') continue;
     assert.ok(local.has(key), `${name}.${key} needs a wire field or a host-only declaration`);
   }
   const story = 'src/stories/' + name + '.stories.tsx';

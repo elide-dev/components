@@ -15,6 +15,12 @@
     display: none;
   }
 
+  /* On a narrow screen a card with no free side spans the viewport at its far edge. */
+  .layer[data-sheet] .card {
+    inline-size: calc(100vw - 1rem);
+    max-inline-size: none;
+  }
+
   /* Fades in when it opens. Moving between targets keeps it shown, so that change is instant. */
   @starting-style {
     .layer {

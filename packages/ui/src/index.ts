@@ -152,7 +152,12 @@ export { StackTrace, type StackTraceProps, type ElideExceptionSummary } from "./
 export { SourcePath, type SourcePathProps } from "./components/source-path";
 export { HintLayer } from "./components/hint-layer";
 export * from "./components/hover-card-layer";
-export * from "./components/hover-cards";
+// The cards draw only inside the layer; hosts give it models.
+export {
+  hoverCardLabels, type CoverageCount, type CoverageFileCardModel, type CoverageFolderCardModel, type FindingCardModel,
+  type HoverCardKind, type HoverCardLabels, type HoverCardModel, type OutcomeCounts, type TaskCardModel, type TaskState,
+  type TestCardModel, type TestGroupCardModel, type TestMoreCardModel,
+} from "./components/hover-cards";
 export { NativeDialog, type NativeDialogProps } from "./components/native-dialog";
 export { RunVerdict, type RunVerdictProps, type RunVerdictState } from "./components/run-verdict";
 export { RadioGroup, type RadioGroupProps, type RadioOption } from "./components/radio-group";

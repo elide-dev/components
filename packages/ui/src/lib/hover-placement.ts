@@ -28,7 +28,15 @@ export interface Placement {
   side: PlacementSide;
   /** False when no side had room, so the card may lie over its anchor. */
   clear: boolean;
+  /**
+   * On a narrow viewport with no side free, the card spans the viewport at the edge farther from the anchor, as a
+   * sheet: `top` and `left` then hold that edge's position for the card's measured height.
+   */
+  sheet?: "top" | "bottom";
 }
+
+/** Viewports this narrow show a card that fits no side as a sheet. */
+export const SHEET_BELOW = 480;
 
 const clamp = (value: number, low: number, high: number) => Math.min(Math.max(low, value), Math.max(low, high));
 
@@ -66,5 +74,9 @@ export function placeHoverCard({ anchor, card, viewport, within, prefer = "block
   const side = order.find(fits);
   if (side) return { ...at(side), side, clear: true };
   const widest = order.reduce((best, next) => room[next] - need(next) > room[best] - need(best) ? next : best);
+  if (viewport.width < SHEET_BELOW) {
+    const sheet = anchor.top + anchor.bottom > viewport.height ? "top" : "bottom";
+    return { left: margin, top: sheet === "top" ? margin : viewport.height - margin - card.height, side: sheet === "top" ? "top" : "bottom", clear: false, sheet };
+  }
   return { ...at(widest), side: widest, clear: false };
 }

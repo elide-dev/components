@@ -263,7 +263,7 @@ function CaseBar({ state, summary, shown, groupHref, onGroup }: {
     event.currentTarget.querySelectorAll<HTMLElement>("[data-case-segment]")[index]?.focus();
   };
   return (
-    <span role="group" aria-label={m.casesLabel} aria-describedby={description} title={text} data-eld-graphic=""
+    <span role="group" aria-label={m.casesLabel} aria-describedby={description} data-eld-graphic=""
       className={css.track} onKeyDown={move}>
       <span id={description} hidden>{text}</span>
       {segments.map((segment, index) => {
@@ -271,7 +271,8 @@ function CaseBar({ state, summary, shown, groupHref, onGroup }: {
           ? formatMessage(m.caseRun, { cases: number.format(segment.cases), tests: number.format(segment.tests), state: m[outcomeLabels[segment.state]] })
           : formatMessage(m.caseSegment, { group: segment.group, tests: number.format(segment.tests), state: m[outcomeLabels[segment.state]] });
         const common = {
-          "data-case-segment": "", "aria-label": label, title: label, tabIndex: index === current ? 0 : -1,
+          // A case's hover card comes from the page's layer; a run of merged cases keeps a plain hint.
+          "data-case-segment": "", "aria-label": label, ...(segment.cases > 1 ? { title: label } : { "data-eld-card": `test-group:${segment.group}` }), tabIndex: index === current ? 0 : -1,
           className: cn(css.caseSegment, fills[segment.state]), style: { flexGrow: segment.tests },
           onFocus: () => setActive(index),
         };
@@ -544,9 +545,9 @@ function TileFailure({ test, href }: { test: TestCase | undefined; href: TestRep
       <span className={css.tileLabel}>{m.latest}</span>
       <Badge state={caseState(test)} />
       {href
-        ? <a href={href(test.id)} className={cn(css.tileName, css.tileLink)} title={full}>{test.name}</a>
-        : <span className={css.tileName} title={full}>{test.name}</span>}
-      {where && <bdi dir="ltr" className={css.tileLocation} title={where}>{where.slice(where.lastIndexOf("/") + 1)}{line !== undefined && `:${line}`}</bdi>}
+        ? <a href={href(test.id)} className={cn(css.tileName, css.tileLink)} data-eld-card={`test:${test.id}`} aria-label={full}>{test.name}</a>
+        : <span className={css.tileName} data-eld-card={`test:${test.id}`}>{test.name}</span>}
+      {where && <bdi dir="ltr" className={css.tileLocation} data-eld-card={`test:${test.id}`}>{where.slice(where.lastIndexOf("/") + 1)}{line !== undefined && `:${line}`}</bdi>}
     </div>
   );
 }

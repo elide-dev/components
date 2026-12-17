@@ -78,15 +78,16 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
     return step.blockedBy && <span className={css.description}>{labels.status.blockedBy} · {names.get(step.blockedBy) ?? step.blockedBy}</span>;
   }
 
-  // The phases a bar draws, as text: the row's title on hover and its name for assistive technology.
+  // The phases a bar draws, as text, for assistive technology; a page's hover card layer draws the task.
   const phasesText = (attempt: RunAttempt) =>
     attempt.intervals.map(({ phase, startMs, endMs }) => `${labels[phase]} ${time(startMs)} – ${time(endMs)}`).join(" · ");
 
   function row(attempt: RunAttempt, step: RunStep | undefined) {
     const done = attempt.status === "passed";
+    const task = (step ?? steps.find(item => item.attempts.includes(attempt)))?.id ?? attempt.id;
     return (
       <button key={attempt.id} type="button" ref={selected === attempt ? pressed : undefined} aria-pressed={selected === attempt}
-        title={phasesText(attempt)} className={css.rowAction}
+        data-eld-card={`task:${task}`} className={css.rowAction}
         onClick={() => {
           setSelection(attempt.id); setCursor(attempt.intervals[0]?.startMs);
           const owner = step ?? steps.find(item => item.attempts.includes(attempt));

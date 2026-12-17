@@ -197,18 +197,13 @@ function TestGridOverview({
   const cells = drawn.flat();
   const active = cells.find(row => row.id === cursor) ?? cells.find(row => row.id === selected) ?? cells[0];
   const name = (row: TestResult) => [row.group, row.label, row.detail, m[row.outcome]].filter(Boolean).join(" · ");
-  // The hint of a box or of its count of the rest: how many of each outcome, worst first.
-  const tally = (rows: readonly TestResult[]) => {
-    const counts: Partial<Record<TestOutcome, number>> = {};
-    for (const row of rows) if (!row.pending) counts[row.outcome] = (counts[row.outcome] ?? 0) + 1;
-    return (Object.keys(severity) as TestOutcome[]).filter(key => counts[key])
-      .map(key => `${m[key]} ${number.format(counts[key]!)}`).join(" · ");
-  };
-  const groupLink = (entry: OverviewGroup, children: React.ReactNode, title?: string, className: string = css.groupLink, name?: string) => groupHref
-    ? <a href={groupHref(entry.group)} className={className} title={title} aria-label={name}>{children}</a>
+  // A page's hover card layer draws the group, or its rest, from the card's key: `test-group:<group>`, or
+  // `test-more:<cells drawn>:<group>`, the cells drawn being the group's first, worst first.
+  const groupLink = (entry: OverviewGroup, children: React.ReactNode, card: string, className: string = css.groupLink, name?: string) => groupHref
+    ? <a href={groupHref(entry.group)} className={className} data-eld-card={card} aria-label={name}>{children}</a>
     : onGroup
-      ? <button type="button" className={className} title={title} aria-label={name} onClick={() => onGroup(entry.group)}>{children}</button>
-      : <span className={cn(className, css.groupText)} title={title} aria-label={name}>{children}</span>;
+      ? <button type="button" className={className} data-eld-card={card} aria-label={name} onClick={() => onGroup(entry.group)}>{children}</button>
+      : <span className={cn(className, css.groupText)} data-eld-card={card} aria-label={name}>{children}</span>;
   /** The cell a key moves to from `id`: along the cells, or up and down to the nearest cell in the next row. */
   function step(id: string, key: string, rtl: boolean): TestResult | undefined {
     const from = cells.findIndex(row => row.id === id);
@@ -259,7 +254,7 @@ function TestGridOverview({
               style={snapped(box.x, box.y, box.w, box.h)}>
               <div className={css.boxHead}>
                 {entry.problems > 0 && <span aria-hidden className={cn(css.boxMark, inks[entry.worst])}>{outcomeGlyphs[entry.worst]}</span>}
-                {groupLink(entry, <GroupName group={entry.group} />, [entry.group, tally(entry.cells)].filter(Boolean).join("\n"))}
+                {groupLink(entry, <GroupName group={entry.group} />, `test-group:${entry.group}`)}
                 {entry.problems > 0 && <span className={cn(css.boxCount, inks[entry.worst])}>{number.format(entry.problems)}</span>}
               </div>
               <div data-eld-graphic="" className={css.cells} style={{
@@ -267,7 +262,7 @@ function TestGridOverview({
                 gap: packing.cellGap, fontSize: Math.max(8, Math.round(Math.min(box.cellW, box.cellH) * 0.66)),
               }}>
                 {shown.map(row => (
-                  <button type="button" key={row.id} data-id={row.id} aria-label={name(row)} title={name(row)}
+                  <button type="button" key={row.id} data-id={row.id} aria-label={name(row)} data-eld-card={`test:${row.id}`}
                     aria-pressed={row.id === selected} tabIndex={row.id === active?.id ? 0 : -1}
                     className={cn(css.dot, row.pending ? css.pending : tints[row.outcome])}
                     onClick={() => {
@@ -281,7 +276,7 @@ function TestGridOverview({
                 {box.more && (
                   <span className={css.moreSlot} style={{ gridRow: box.more.row + 1, gridColumn: `${box.more.column + 1} / span ${box.more.span}` }}>
                     {/* Three cells' room holds a short count; its words are its name, its tally the hint. */}
-                    {groupLink(entry, `+${number.format(box.more.count)}`, tally(entry.cells.slice(box.cells)) || undefined, css.more,
+                    {groupLink(entry, `+${number.format(box.more.count)}`, `test-more:${box.cells}:${entry.group}`, css.more,
                       box.more.problems > 0
                         ? formatMessage(m.moreProblems, { count: number.format(box.more.problems), passed: number.format(box.more.count - box.more.problems) })
                         : formatMessage(m.more, { count: number.format(box.more.count) }))}
@@ -356,7 +351,7 @@ function TestGridList({ results, label, selectedId, initialFilter, onSelect, cla
       {visible.length > 0 && (
         <div role="toolbar" aria-label={label} className={css.layoutFlexFlexWrap3}>
           {visible.map(({ id, label, outcome, detail }) => (
-            <button type="button" key={id} aria-label={[label, detail, m[outcome]].filter(Boolean).join(" · ")} title={[label, detail, m[outcome]].filter(Boolean).join(" · ")}
+            <button type="button" key={id} aria-label={[label, detail, m[outcome]].filter(Boolean).join(" · ")} data-eld-card={`test:${id}`}
               aria-pressed={id === selected} tabIndex={id === active?.id ? 0 : -1}
               className={cn(outcomeCell(outcome), css.cell)}
               onClick={() => dispatch({ kind: "select", id })}

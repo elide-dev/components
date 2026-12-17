@@ -239,8 +239,17 @@ export function HoverCardLayer({ resolve, labels, openDelay = 150, closeDelay = 
       prefer: side === "inline" || side === "block" ? side : model.kind.startsWith("coverage") ? "inline" : "block",
     });
     el.style.setProperty("left", `${Math.round(place.left)}px`);
-    el.style.setProperty("top", `${Math.round(place.top)}px`);
+    // A sheet holds to its edge of the viewport, whatever height its full width gives the card.
+    if (place.sheet === "bottom") {
+      el.style.setProperty("top", "auto");
+      el.style.setProperty("bottom", "8px");
+    } else {
+      el.style.setProperty("top", `${Math.round(place.top)}px`);
+      el.style.removeProperty("bottom");
+    }
     el.dataset["side"] = place.side;
+    if (place.sheet) el.dataset["sheet"] = place.sheet;
+    else delete el.dataset["sheet"];
   }, [shown, model, placed]);
 
   return (

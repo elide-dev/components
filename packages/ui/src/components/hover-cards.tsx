@@ -1,5 +1,6 @@
 import type { CaseState } from "@elide-dev/code-core/test-report";
 import type * as React from "react";
+import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { countFormat, shareFormat } from "../i18n/formatters";
 import { useLocale } from "../i18n/locale-context";
@@ -11,7 +12,7 @@ import { ByteSize, Duration } from "./measure";
 import { SourcePath } from "./source-path";
 import { OutcomeMark } from "./test-outcome";
 
-/** Every word a hover card draws itself. Pass a translation of any of them as `labels`. */
+/** Every word a hover card draws itself, in English; the locale's catalog has them under `hoverCard`. */
 export const hoverCardLabels = {
   passed: "Passed",
   failed: "Failed",
@@ -201,7 +202,11 @@ interface CardProps<Model> {
   className?: string | undefined;
 }
 
-const words = (labels: Partial<HoverCardLabels> | undefined): HoverCardLabels => labels ? { ...hoverCardLabels, ...labels } : hoverCardLabels;
+/** The locale's words, with any the host passes over them. */
+function useWords(labels: Partial<HoverCardLabels> | undefined): HoverCardLabels {
+  const { hoverCard } = useMessages();
+  return labels ? { ...hoverCard, ...labels } : hoverCard;
+}
 const firstLine = (text: string) => text.trim().split(/\r?\n/, 1)[0] ?? "";
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
@@ -261,7 +266,7 @@ function Foot({ opens, children }: { opens: boolean | undefined; children: React
 }
 
 export function TestCard({ model, labels, className }: CardProps<TestCardModel>) {
-  const m = words(labels);
+  const m = useWords(labels);
   const number = countFormat(useLocale().locale);
   const { outcome, name, category, durationMs, attempt, attempts, retries, message, expected, actual } = model;
   const failed = outcome === "failed" || outcome === "errored";
@@ -320,7 +325,7 @@ export function TestCard({ model, labels, className }: CardProps<TestCardModel>)
 }
 
 export function TestGroupCard({ model, labels, className }: CardProps<TestGroupCardModel>) {
-  const m = words(labels);
+  const m = useWords(labels);
   const number = countFormat(useLocale().locale);
   const { counts, durationMs, slowest } = model;
   const total = counts ? order.reduce((sum, key) => sum + (counts[key] ?? 0), 0) : 0;
@@ -346,7 +351,7 @@ export function TestGroupCard({ model, labels, className }: CardProps<TestGroupC
 }
 
 export function TestMoreCard({ model, labels, className }: CardProps<TestMoreCardModel>) {
-  const m = words(labels);
+  const m = useWords(labels);
   const number = countFormat(useLocale().locale);
   const counts = model.counts ?? {};
   const total = order.reduce((sum, key) => sum + (counts[key] ?? 0), 0);
@@ -459,16 +464,17 @@ function CoverageBody({ model, m, children }: { model: CoverageFacts; m: HoverCa
 }
 
 export function CoverageFileCard({ model, labels, className }: CardProps<CoverageFileCardModel>) {
+  const m = useWords(labels);
   return (
     <div className={cn(css.card, className)} data-card="coverage-file">
       <Name name={model.path ?? model.id} />
-      <CoverageBody model={model} m={words(labels)} />
+      <CoverageBody model={model} m={m} />
     </div>
   );
 }
 
 export function CoverageFolderCard({ model, labels, className }: CardProps<CoverageFolderCardModel>) {
-  const m = words(labels);
+  const m = useWords(labels);
   const number = countFormat(useLocale().locale);
   const { files, worst } = model;
   const path = model.path ?? model.id;
@@ -496,7 +502,7 @@ const severities = {
 };
 
 export function FindingCard({ model, labels, className }: CardProps<FindingCardModel>) {
-  const m = words(labels);
+  const m = useWords(labels);
   const number = countFormat(useLocale().locale);
   const { severity, rule, tool, message, path, line, endLine, status, count } = model;
   const level = severity && severities[severity];
@@ -532,7 +538,7 @@ const taskWords: Record<TaskState, keyof HoverCardLabels> = {
 };
 
 export function TaskCard({ model, labels, className }: CardProps<TaskCardModel>) {
-  const m = words(labels);
+  const m = useWords(labels);
   const number = countFormat(useLocale().locale);
   const { state, durationMs, waitMs, cache, artifact } = model;
   const after = model.after ?? [];

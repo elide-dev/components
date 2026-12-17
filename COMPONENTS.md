@@ -81,6 +81,7 @@ radii, type. See the package README.
 | `TestGrid` | **done** | Outcome filters, packed cells and exact rows by observation ID | Test run triage |
 | `SourceInspector` | **done** | Versioned excerpts, marked ranges and return to a mounted report | Test and coverage inspection |
 | `CoverageTreemap` | **done** | Directory drill-down, weighted tiles and ranked file meters | Line coverage |
+| `HoverCardLayer` | **done** | One rich card per `data-eld-card="<kind>:<id>"` target, models from a host resolver; tests, groups, overflow, coverage files and folders, findings, tasks; a sheet on narrow screens | Report hover detail |
 | `MetricReadout` | **done** | Static observations, freshness thresholds, limits and optional trends | Build and quota metrics |
 | `InstallInstructions` | **done** | Versioned recipes, synchronized manager tabs and copyable steps | Package docs |
 | `CoverageMeter` | **done** | Covered and executable line counts, including empty and missing data | File and aggregate line coverage |

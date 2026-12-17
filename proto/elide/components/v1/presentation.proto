@@ -336,6 +336,17 @@ message ByteSizeProps {
 // Shows every title on the page as a card on hover, keyboard focus or tap. Mount once.
 message HintLayerProps {}
 
+// One rich hover card for every data-eld-card target on the page; the host resolves each target's model.
+message HoverCardLayerProps {
+  // Milliseconds a pointer rests on a target before its card opens.
+  optional uint32 open_delay = 1;
+  // Milliseconds after the pointer leaves a target before its card closes.
+  optional uint32 close_delay = 2;
+  optional string class_name = 3;
+  // Host action returning a target's card model from its kind and id.
+  HostBinding resolve = 4 [(required_prop) = true];
+}
+
 // Cycles the stored theme through system, light and dark.
 message ThemeSwitchProps {
   optional string class_name = 1;

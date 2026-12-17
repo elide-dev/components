@@ -6245,6 +6245,11 @@
     display: none;
   }
 
+  .e_LtdVHB[data-sheet] .e_VH2iCH {
+    inline-size: calc(100vw - 1rem);
+    max-inline-size: none;
+  }
+
   @starting-style {
     .e_LtdVHB {
       opacity: 0;

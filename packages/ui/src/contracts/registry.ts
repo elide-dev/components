@@ -196,6 +196,7 @@ export const componentSchemas = {
   Duration: presentation.DurationPropsSchema,
   ByteSize: presentation.ByteSizePropsSchema,
   HintLayer: presentation.HintLayerPropsSchema,
+  HoverCardLayer: presentation.HoverCardLayerPropsSchema,
   NativeDialog: presentation.NativeDialogPropsSchema,
   PreferencesDialog: presentation.PreferencesDialogPropsSchema,
   PreferenceSection: presentation.PreferenceSectionPropsSchema,

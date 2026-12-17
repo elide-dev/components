@@ -1,8 +1,7 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { testGridClasses as css } from "../lib/styles/test-grid";
-import { HintLayer } from "./hint-layer";
 import { TestGrid, type TestResult } from "./test-grid";
 
 const results: TestResult[] = [
@@ -152,33 +151,17 @@ it("packs a large run within a height and counts the groups that do not fit", ()
   expect(parseFloat(toolbar.style.blockSize)).toBeLessThanOrEqual(200)
 })
 
-it("opens a hover card for a cell, a box header and the count of the rest, on hover and on keyboard focus", () => {
+it("keys a cell, a box header and the count of the rest to a hover card, without plain hints", () => {
   const group = "src/a.test.ts"
-  render(<>
-    <HintLayer />
-    <TestGrid layout="overview" label="Every test" groupCells={16} groupHref={name => `#group=${name}`} results={[
-      { id: "slow", label: "resolves", outcome: "failed", detail: "1.2 s", group },
-      ...many(1, "errored", group), ...many(2, "skipped", group), ...many(30, "passed", group),
-    ]} />
-  </>)
-  const card = screen.getByRole("tooltip", { hidden: true })
-  const opens = (target: HTMLElement, text: string) => {
-    fireEvent.pointerOver(target, { pointerType: "mouse" })
-    expect(card).toBeVisible()
-    expect(card.textContent).toBe(text)
-    fireEvent.pointerOver(document.body, { pointerType: "mouse" })
-    expect(card).not.toBeVisible()
-    act(() => target.focus())
-    expect(card).toBeVisible()
-    expect(card.textContent).toBe(text)
-    expect(target).toHaveAttribute("aria-describedby", card.id)
-    act(() => target.blur())
-    expect(card).not.toBeVisible()
-  }
-  opens(screen.getByRole("button", { name: /resolves/ }), "src/a.test.ts · resolves · 1.2 s · Failed")
-  opens(screen.getByRole("link", { name: "a.test.ts" }), "src/a.test.ts\nError 1 · Failed 1 · Skipped 2 · Passed 30")
-  // 34 results, 13 drawn: the 21 counted are all passes.
-  opens(screen.getByRole("link", { name: "… 21 more" }), "Passed 21")
+  render(<TestGrid layout="overview" label="Every test" groupCells={16} groupHref={name => `#group=${name}`} results={[
+    { id: "slow", label: "resolves", outcome: "failed", detail: "1.2 s", group },
+    ...many(1, "errored", group), ...many(2, "skipped", group), ...many(30, "passed", group),
+  ]} />)
+  const cell = screen.getByRole("button", { name: /resolves/ })
+  expect(cell).toHaveAttribute("data-eld-card", "test:slow")
+  expect(screen.getByRole("link", { name: "a.test.ts" })).toHaveAttribute("data-eld-card", `test-group:${group}`)
+  expect(screen.getByRole("link", { name: "… 21 more" })).toHaveAttribute("data-eld-card", `test-more:13:${group}`)
+  for (const target of screen.getByRole("toolbar").querySelectorAll("[data-eld-card]")) expect(target).not.toHaveAttribute("title")
 })
 
 it("moves up and down a box's lines and across rows of boxes with the arrow keys", async () => {

@@ -258,7 +258,7 @@ function OpenButton({ row, selected, selectedRow, onChoose }: {
 }) {
   return (
     <button type="button" ref={row.id === selected ? selectedRow : undefined} aria-pressed={row.id === selected}
-      aria-label={`${row.path}${lines(row)}`} title={`${row.path}${lines(row)}`} data-finding={row.id} className={css.open}
+      aria-label={`${row.path}${lines(row)}`} data-finding={row.id} className={css.open}
       onClick={() => onChoose(row.id)}>
       <ChevronRight aria-hidden size={15} />
     </button>
@@ -280,6 +280,7 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
   const resolved = rows.every(row => row.status === "resolved");
   return (
     <li className={cn(css.row, resolved && css.resolved)} data-finding={repeated ? undefined : lead.id}
+      data-eld-card={`finding:${lead.id}`}
       aria-current={!repeated && lead.id === selected ? "true" : undefined}>
       <Severity row={lead} labels={labels} />
       <span className={css.message}>{groupMessage(group)}</span>
@@ -297,7 +298,7 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
       {repeated && expanded && (
         <ul className={css.places}>
           {rows.map(row => (
-            <li key={row.id} className={css.place} data-finding={row.id} aria-current={row.id === selected ? "true" : undefined}>
+            <li key={row.id} className={css.place} data-finding={row.id} data-eld-card={`finding:${row.id}`} aria-current={row.id === selected ? "true" : undefined}>
               <SourcePath path={row.path} suffix={lines(row)} className={css.where} />
               {varied && <span className={css.placeValues}>{messageValues(row.message).join(" · ")}</span>}
               <OpenButton row={row} selected={selected} selectedRow={selectedRow} onChoose={onChoose} />
@@ -336,12 +337,14 @@ function FindingsSummary({ findings, partial, total, labels, href, className }: 
             : <SourcePath path={lead.path} suffix={lines(lead)} />;
           const body = <>
             <Severity row={lead} labels={labels} />
-            <span className={css.summaryMessage} title={groupMessage(group)}>{groupMessage(group)}</span>
+            <span className={css.summaryMessage}>{groupMessage(group)}</span>
             <span className={css.summaryWhere}>{where}</span>
           </>;
           return (
             <li key={key} className={css.summaryItem}>
-              {href ? <a href={href({ finding: lead.id })} className={css.summaryRow}>{body}</a> : <span className={css.summaryRow}>{body}</span>}
+              {href
+                ? <a href={href({ finding: lead.id })} className={css.summaryRow} data-eld-card={`finding:${lead.id}`}>{body}</a>
+                : <span className={css.summaryRow} data-eld-card={`finding:${lead.id}`}>{body}</span>}
             </li>
           );
         })}
