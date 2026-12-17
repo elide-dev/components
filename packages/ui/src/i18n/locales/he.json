@@ -251,5 +251,9 @@
   "catalogSwitcher": {
     "versions": "גרסה",
     "modules": "מודול"
+  },
+  "loaders": {
+    "loading": "טוען",
+    "progress": "התקדמות"
   }
 }

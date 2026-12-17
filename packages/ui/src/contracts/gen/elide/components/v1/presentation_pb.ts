@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file elide/components/v1/presentation.proto.
  */
 export const file_elide_components_v1_presentation: GenFile = /*@__PURE__*/
-  fileDesc("CiZlbGlkZS9jb21wb25lbnRzL3YxL3ByZXNlbnRhdGlvbi5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSKRBAoLQnV0dG9uUHJvcHMSOAoHdmFyaWFudBgBIAEoDjIiLmVsaWRlLmNvbXBvbmVudHMudjEuQnV0dG9uVmFyaWFudEgAiAEBEjIKBHNpemUYAiABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblNpemVIAYgBARIVCghkaXNhYmxlZBgDIAEoCEgCiAEBEjIKBHR5cGUYBCABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblR5cGVIA4gBARIPCgJpZBgFIAEoCUgEiAEBEhEKBG5hbWUYBiABKAlIBYgBARItCgV2YWx1ZRgHIAEoCzIeLmVsaWRlLmNvbXBvbmVudHMudjEuRm9ybVZhbHVlEjIKCG9uX2NsaWNrGAggASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5Ib3N0QmluZGluZxIyCgZyZW5kZXIYCSABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RSZWZlcmVuY2USFwoKY2xhc3NfbmFtZRgKIAEoCUgGiAEBEisKCGNoaWxkcmVuGAsgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgsKCV9kaXNhYmxlZEIHCgVfdHlwZUIFCgNfaWRCBwoFX25hbWVCDQoLX2NsYXNzX25hbWUi/AEKCkJhZGdlUHJvcHMSNwoHdmFyaWFudBgBIAEoDjIhLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VWYXJpYW50SACIAQESMQoEc2l6ZRgCIAEoDjIeLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VTaXplSAGIAQESEAoDZG90GAMgASgISAKIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgDiAEBEisKCGNoaWxkcmVuGAUgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgYKBF9kb3RCDQoLX2NsYXNzX25hbWUi8QEKEFN0YXR1c0JhZGdlUHJvcHMSLgoGc3RhdHVzGAEgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5BcGlTdGF0dXMSEgoFbGFiZWwYAiABKAlIAIgBARIxCgRzaXplGAMgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5CYWRnZVNpemVIAYgBARIXCgpjbGFzc19uYW1lGAQgASgJSAKIAQESKwoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCCAoGX2xhYmVsQgcKBV9zaXplQg0KC19jbGFzc19uYW1lIssBCgxDYWxsb3V0UHJvcHMSMwoEdG9uZRgBIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuQ2FsbG91dFRvbmVIAIgBARIoCgV0aXRsZRgCIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdBIXCgpjbGFzc19uYW1lGAMgASgJSAGIAQESKwoIY2hpbGRyZW4YBCABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBwoFX3RvbmVCDQoLX2NsYXNzX25hbWUihgEKDUNhcmRHcmlkUHJvcHMSFAoHY29sdW1ucxgBIAEoDUgAiAEBEhcKCmNsYXNzX25hbWUYAiABKAlIAYgBARIrCghjaGlsZHJlbhgDIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIKCghfY29sdW1uc0INCgtfY2xhc3NfbmFtZSLjAQoQQ29weUNvbW1hbmRQcm9wcxIPCgdjb21tYW5kGAEgASgJEhMKBnByb21wdBgCIAEoCUgAiAEBEhIKBWxhYmVsGAMgASgJSAGIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgCiAEBEhEKBGxhbmcYBSABKAlIA4gBARITCgZiZWZvcmUYBiABKAlIBIgBARISCgVhZnRlchgHIAEoCUgFiAEBQgkKB19wcm9tcHRCCAoGX2xhYmVsQg0KC19jbGFzc19uYW1lQgcKBV9sYW5nQgkKB19iZWZvcmVCCAoGX2FmdGVyIroBCg9Db3B5QnV0dG9uUHJvcHMSDQoFdmFsdWUYASABKAkSEgoFbGFiZWwYAiABKAlIAIgBARIXCgpjb3B5X2xhYmVsGAMgASgJSAGIAQESGQoMY29waWVkX2xhYmVsGAQgASgJSAKIAQESFwoKY2xhc3NfbmFtZRgFIAEoCUgDiAEBQggKBl9sYWJlbEINCgtfY29weV9sYWJlbEIPCg1fY29waWVkX2xhYmVsQg0KC19jbGFzc19uYW1lIr8BChJBc3Npc3RhbnRJY29uUHJvcHMSEgoFdGl0bGUYASABKAlIAIgBARIwCgV3aWR0aBgCIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEjEKBmhlaWdodBgDIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEhcKCmNsYXNzX25hbWUYBCABKAlIAYgBAUIICgZfdGl0bGVCDQoLX2NsYXNzX25hbWUiuwEKElRoZW1lUHJvdmlkZXJQcm9wcxI2Cg1kZWZhdWx0X3RoZW1lGAEgASgOMhouZWxpZGUuY29tcG9uZW50cy52MS5UaGVtZUgAiAEBEhgKC3N0b3JhZ2Vfa2V5GAIgASgJSAGIAQESMQoIY2hpbGRyZW4YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAFCEAoOX2RlZmF1bHRfdGhlbWVCDgoMX3N0b3JhZ2Vfa2V5In0KDlRyYW5zbGF0aW9uTWFwEj0KBWl0ZW1zGAEgAygLMi4uZWxpZGUuY29tcG9uZW50cy52MS5UcmFuc2xhdGlvbk1hcC5JdGVtc0VudHJ5GiwKCkl0ZW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKaAQoKQ2F0YWxvZ01hcBI5CgVpdGVtcxgBIAMoCzIqLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcC5JdGVtc0VudHJ5GlEKCkl0ZW1zRW50cnkSCwoDa2V5GAEgASgJEjIKBXZhbHVlGAIgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5UcmFuc2xhdGlvbk1hcDoCOAEioQIKFU1lc3NhZ2VzUHJvdmlkZXJQcm9wcxIxCghtZXNzYWdlcxgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcBITCgZsb2NhbGUYAiABKAlIAIgBARI6CglkaXJlY3Rpb24YAyABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLlRleHREaXJlY3Rpb25IAYgBARIgChN0cmFuc2xhdGVfbGFuZG1hcmtzGAQgASgISAKIAQESMQoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAFCCQoHX2xvY2FsZUIMCgpfZGlyZWN0aW9uQhYKFF90cmFuc2xhdGVfbGFuZG1hcmtzIsUCChFJMThuUHJvdmlkZXJQcm9wcxIxCghtZXNzYWdlcxgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcBITCgZsb2NhbGUYAiABKAlIAIgBARI6CglkaXJlY3Rpb24YAyABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLlRleHREaXJlY3Rpb25IAYgBARIgChN0cmFuc2xhdGVfbGFuZG1hcmtzGAQgASgISAKIAQESMQoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAESFwoKY2xhc3NfbmFtZRgGIAEoCUgDiAEBQgkKB19sb2NhbGVCDAoKX2RpcmVjdGlvbkIWChRfdHJhbnNsYXRlX2xhbmRtYXJrc0INCgtfY2xhc3NfbmFtZSKsAQoURGVmZXJyZWRDb250ZW50UHJvcHMSPwoUaW50cmluc2ljX2Jsb2NrX3NpemUYASABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLlRleHRPck51bWJlchIXCgpjbGFzc19uYW1lGAIgASgJSACIAQESKwoIY2hpbGRyZW4YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCDQoLX2NsYXNzX25hbWUiVgoUUmVhZGluZ1Byb2dyZXNzUHJvcHMSDwoCaWQYASABKAlIAIgBARIXCgpjbGFzc19uYW1lGAIgASgJSAGIAQFCBQoDX2lkQg0KC19jbGFzc19uYW1lKtUBCg1CdXR0b25WYXJpYW50Eh4KGkJVVFRPTl9WQVJJQU5UX1VOU1BFQ0lGSUVEEAASGgoWQlVUVE9OX1ZBUklBTlRfUFJJTUFSWRABEhsKF0JVVFRPTl9WQVJJQU5UX0dSQURJRU5UEAISGgoWQlVUVE9OX1ZBUklBTlRfT1VUTElORRADEhgKFEJVVFRPTl9WQVJJQU5UX0dIT1NUEAQSHAoYQlVUVE9OX1ZBUklBTlRfQ0hBTkdFTE9HEAUSFwoTQlVUVE9OX1ZBUklBTlRfTlVMTBAGKqoBCgpCdXR0b25TaXplEhsKF0JVVFRPTl9TSVpFX1VOU1BFQ0lGSUVEEAASEgoOQlVUVE9OX1NJWkVfU00QARISCg5CVVRUT05fU0laRV9NRBACEhIKDkJVVFRPTl9TSVpFX0xHEAMSFAoQQlVUVE9OX1NJWkVfSUNPThAEEhcKE0JVVFRPTl9TSVpFX0lDT05fU00QBRIUChBCVVRUT05fU0laRV9OVUxMEAYqcAoKQnV0dG9uVHlwZRIbChdCVVRUT05fVFlQRV9VTlNQRUNJRklFRBAAEhYKEkJVVFRPTl9UWVBFX0JVVFRPThABEhYKEkJVVFRPTl9UWVBFX1NVQk1JVBACEhUKEUJVVFRPTl9UWVBFX1JFU0VUEAMqzgEKDEJhZGdlVmFyaWFudBIdChlCQURHRV9WQVJJQU5UX1VOU1BFQ0lGSUVEEAASGQoVQkFER0VfVkFSSUFOVF9QUklNQVJZEAESGQoVQkFER0VfVkFSSUFOVF9ORVVUUkFMEAISGwoXQkFER0VfVkFSSUFOVF9TVVBQT1JURUQQAxIZChVCQURHRV9WQVJJQU5UX1BBUlRJQUwQBBIZChVCQURHRV9WQVJJQU5UX01JU1NJTkcQBRIWChJCQURHRV9WQVJJQU5UX05VTEwQBipiCglCYWRnZVNpemUSGgoWQkFER0VfU0laRV9VTlNQRUNJRklFRBAAEhEKDUJBREdFX1NJWkVfU00QARIRCg1CQURHRV9TSVpFX01EEAISEwoPQkFER0VfU0laRV9OVUxMEAMqqAEKC0NhbGxvdXRUb25lEhwKGENBTExPVVRfVE9ORV9VTlNQRUNJRklFRBAAEhUKEUNBTExPVVRfVE9ORV9OT1RFEAESFAoQQ0FMTE9VVF9UT05FX1RJUBACEhoKFkNBTExPVVRfVE9ORV9JTVBPUlRBTlQQAxIYChRDQUxMT1VUX1RPTkVfV0FSTklORxAEEhgKFENBTExPVVRfVE9ORV9DQVVUSU9OEAUqPwoFVGhlbWUSFQoRVEhFTUVfVU5TUEVDSUZJRUQQABIPCgtUSEVNRV9MSUdIVBABEg4KClRIRU1FX0RBUksQAipfCg1UZXh0RGlyZWN0aW9uEh4KGlRFWFRfRElSRUNUSU9OX1VOU1BFQ0lGSUVEEAASFgoSVEVYVF9ESVJFQ1RJT05fTFRSEAESFgoSVEVYVF9ESVJFQ1RJT05fUlRMEAJiBnByb3RvMw", [file_elide_components_v1_common, file_elide_components_v1_navigation]);
+  fileDesc("CiZlbGlkZS9jb21wb25lbnRzL3YxL3ByZXNlbnRhdGlvbi5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSKRBAoLQnV0dG9uUHJvcHMSOAoHdmFyaWFudBgBIAEoDjIiLmVsaWRlLmNvbXBvbmVudHMudjEuQnV0dG9uVmFyaWFudEgAiAEBEjIKBHNpemUYAiABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblNpemVIAYgBARIVCghkaXNhYmxlZBgDIAEoCEgCiAEBEjIKBHR5cGUYBCABKA4yHy5lbGlkZS5jb21wb25lbnRzLnYxLkJ1dHRvblR5cGVIA4gBARIPCgJpZBgFIAEoCUgEiAEBEhEKBG5hbWUYBiABKAlIBYgBARItCgV2YWx1ZRgHIAEoCzIeLmVsaWRlLmNvbXBvbmVudHMudjEuRm9ybVZhbHVlEjIKCG9uX2NsaWNrGAggASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5Ib3N0QmluZGluZxIyCgZyZW5kZXIYCSABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkhvc3RSZWZlcmVuY2USFwoKY2xhc3NfbmFtZRgKIAEoCUgGiAEBEisKCGNoaWxkcmVuGAsgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgsKCV9kaXNhYmxlZEIHCgVfdHlwZUIFCgNfaWRCBwoFX25hbWVCDQoLX2NsYXNzX25hbWUi/AEKCkJhZGdlUHJvcHMSNwoHdmFyaWFudBgBIAEoDjIhLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VWYXJpYW50SACIAQESMQoEc2l6ZRgCIAEoDjIeLmVsaWRlLmNvbXBvbmVudHMudjEuQmFkZ2VTaXplSAGIAQESEAoDZG90GAMgASgISAKIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgDiAEBEisKCGNoaWxkcmVuGAUgASgLMhkuZWxpZGUuY29tcG9uZW50cy52MS5TbG90QgoKCF92YXJpYW50QgcKBV9zaXplQgYKBF9kb3RCDQoLX2NsYXNzX25hbWUi8QEKEFN0YXR1c0JhZGdlUHJvcHMSLgoGc3RhdHVzGAEgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5BcGlTdGF0dXMSEgoFbGFiZWwYAiABKAlIAIgBARIxCgRzaXplGAMgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5CYWRnZVNpemVIAYgBARIXCgpjbGFzc19uYW1lGAQgASgJSAKIAQESKwoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCCAoGX2xhYmVsQgcKBV9zaXplQg0KC19jbGFzc19uYW1lIssBCgxDYWxsb3V0UHJvcHMSMwoEdG9uZRgBIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuQ2FsbG91dFRvbmVIAIgBARIoCgV0aXRsZRgCIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdBIXCgpjbGFzc19uYW1lGAMgASgJSAGIAQESKwoIY2hpbGRyZW4YBCABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBwoFX3RvbmVCDQoLX2NsYXNzX25hbWUihgEKDUNhcmRHcmlkUHJvcHMSFAoHY29sdW1ucxgBIAEoDUgAiAEBEhcKCmNsYXNzX25hbWUYAiABKAlIAYgBARIrCghjaGlsZHJlbhgDIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIKCghfY29sdW1uc0INCgtfY2xhc3NfbmFtZSLjAQoQQ29weUNvbW1hbmRQcm9wcxIPCgdjb21tYW5kGAEgASgJEhMKBnByb21wdBgCIAEoCUgAiAEBEhIKBWxhYmVsGAMgASgJSAGIAQESFwoKY2xhc3NfbmFtZRgEIAEoCUgCiAEBEhEKBGxhbmcYBSABKAlIA4gBARITCgZiZWZvcmUYBiABKAlIBIgBARISCgVhZnRlchgHIAEoCUgFiAEBQgkKB19wcm9tcHRCCAoGX2xhYmVsQg0KC19jbGFzc19uYW1lQgcKBV9sYW5nQgkKB19iZWZvcmVCCAoGX2FmdGVyIroBCg9Db3B5QnV0dG9uUHJvcHMSDQoFdmFsdWUYASABKAkSEgoFbGFiZWwYAiABKAlIAIgBARIXCgpjb3B5X2xhYmVsGAMgASgJSAGIAQESGQoMY29waWVkX2xhYmVsGAQgASgJSAKIAQESFwoKY2xhc3NfbmFtZRgFIAEoCUgDiAEBQggKBl9sYWJlbEINCgtfY29weV9sYWJlbEIPCg1fY29waWVkX2xhYmVsQg0KC19jbGFzc19uYW1lIr8BChJBc3Npc3RhbnRJY29uUHJvcHMSEgoFdGl0bGUYASABKAlIAIgBARIwCgV3aWR0aBgCIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEjEKBmhlaWdodBgDIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEhcKCmNsYXNzX25hbWUYBCABKAlIAYgBAUIICgZfdGl0bGVCDQoLX2NsYXNzX25hbWUiuwEKElRoZW1lUHJvdmlkZXJQcm9wcxI2Cg1kZWZhdWx0X3RoZW1lGAEgASgOMhouZWxpZGUuY29tcG9uZW50cy52MS5UaGVtZUgAiAEBEhgKC3N0b3JhZ2Vfa2V5GAIgASgJSAGIAQESMQoIY2hpbGRyZW4YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAFCEAoOX2RlZmF1bHRfdGhlbWVCDgoMX3N0b3JhZ2Vfa2V5In0KDlRyYW5zbGF0aW9uTWFwEj0KBWl0ZW1zGAEgAygLMi4uZWxpZGUuY29tcG9uZW50cy52MS5UcmFuc2xhdGlvbk1hcC5JdGVtc0VudHJ5GiwKCkl0ZW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKaAQoKQ2F0YWxvZ01hcBI5CgVpdGVtcxgBIAMoCzIqLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcC5JdGVtc0VudHJ5GlEKCkl0ZW1zRW50cnkSCwoDa2V5GAEgASgJEjIKBXZhbHVlGAIgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5UcmFuc2xhdGlvbk1hcDoCOAEioQIKFU1lc3NhZ2VzUHJvdmlkZXJQcm9wcxIxCghtZXNzYWdlcxgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcBITCgZsb2NhbGUYAiABKAlIAIgBARI6CglkaXJlY3Rpb24YAyABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLlRleHREaXJlY3Rpb25IAYgBARIgChN0cmFuc2xhdGVfbGFuZG1hcmtzGAQgASgISAKIAQESMQoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAFCCQoHX2xvY2FsZUIMCgpfZGlyZWN0aW9uQhYKFF90cmFuc2xhdGVfbGFuZG1hcmtzIsUCChFJMThuUHJvdmlkZXJQcm9wcxIxCghtZXNzYWdlcxgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2F0YWxvZ01hcBITCgZsb2NhbGUYAiABKAlIAIgBARI6CglkaXJlY3Rpb24YAyABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLlRleHREaXJlY3Rpb25IAYgBARIgChN0cmFuc2xhdGVfbGFuZG1hcmtzGAQgASgISAKIAQESMQoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCBKC7GAESFwoKY2xhc3NfbmFtZRgGIAEoCUgDiAEBQgkKB19sb2NhbGVCDAoKX2RpcmVjdGlvbkIWChRfdHJhbnNsYXRlX2xhbmRtYXJrc0INCgtfY2xhc3NfbmFtZSKsAQoURGVmZXJyZWRDb250ZW50UHJvcHMSPwoUaW50cmluc2ljX2Jsb2NrX3NpemUYASABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLlRleHRPck51bWJlchIXCgpjbGFzc19uYW1lGAIgASgJSACIAQESKwoIY2hpbGRyZW4YAyABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCDQoLX2NsYXNzX25hbWUiVgoUUmVhZGluZ1Byb2dyZXNzUHJvcHMSDwoCaWQYASABKAlIAIgBARIXCgpjbGFzc19uYW1lGAIgASgJSAGIAQFCBQoDX2lkQg0KC19jbGFzc19uYW1lIuICCg9Mb2FkaW5nQmFyUHJvcHMSNgoEbW9kZRgBIAEoDjIjLmVsaWRlLmNvbXBvbmVudHMudjEuTG9hZGluZ0Jhck1vZGVIAIgBARI4CgVzdGF0ZRgCIAEoDjIkLmVsaWRlLmNvbXBvbmVudHMudjEuTG9hZGluZ0JhclN0YXRlSAGIAQESEgoFdmFsdWUYAyABKAFIAogBARJACglwbGFjZW1lbnQYBCABKA4yKC5lbGlkZS5jb21wb25lbnRzLnYxLkxvYWRpbmdCYXJQbGFjZW1lbnRIA4gBARISCgVsYWJlbBgFIAEoCUgEiAEBEg8KAmlkGAYgASgJSAWIAQESFwoKY2xhc3NfbmFtZRgHIAEoCUgGiAEBQgcKBV9tb2RlQggKBl9zdGF0ZUIICgZfdmFsdWVCDAoKX3BsYWNlbWVudEIICgZfbGFiZWxCBQoDX2lkQg0KC19jbGFzc19uYW1lIugBCgxTcGlubmVyUHJvcHMSMwoEc2l6ZRgBIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuU3Bpbm5lclNpemVIAIgBARIzCgR0b25lGAIgASgOMiAuZWxpZGUuY29tcG9uZW50cy52MS5TcGlubmVyVG9uZUgBiAEBEhIKBWxhYmVsGAMgASgJSAKIAQESDwoCaWQYBCABKAlIA4gBARIXCgpjbGFzc19uYW1lGAUgASgJSASIAQFCBwoFX3NpemVCBwoFX3RvbmVCCAoGX2xhYmVsQgUKA19pZEINCgtfY2xhc3NfbmFtZSLUAgoQUHJvZ3Jlc3NCYXJQcm9wcxISCgV2YWx1ZRgBIAEoAUgAiAEBEhAKA21heBgCIAEoAUgBiAEBEjcKBHRvbmUYAyABKA4yJC5lbGlkZS5jb21wb25lbnRzLnYxLlByb2dyZXNzQmFyVG9uZUgCiAEBEjcKBHNpemUYBCABKA4yJC5lbGlkZS5jb21wb25lbnRzLnYxLlByb2dyZXNzQmFyU2l6ZUgDiAEBEhIKBWxhYmVsGAUgASgJSASIAQESFwoKdmFsdWVfdGV4dBgGIAEoCUgFiAEBEg8KAmlkGAcgASgJSAaIAQESFwoKY2xhc3NfbmFtZRgIIAEoCUgHiAEBQggKBl92YWx1ZUIGCgRfbWF4QgcKBV90b25lQgcKBV9zaXplQggKBl9sYWJlbEINCgtfdmFsdWVfdGV4dEIFCgNfaWRCDQoLX2NsYXNzX25hbWUi9gEKDVNrZWxldG9uUHJvcHMSNgoFc2hhcGUYASABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLlNrZWxldG9uU2hhcGVIAIgBARIwCgV3aWR0aBgCIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEjEKBmhlaWdodBgDIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuVGV4dE9yTnVtYmVyEg8KAmlkGAQgASgJSAGIAQESFwoKY2xhc3NfbmFtZRgFIAEoCUgCiAEBQggKBl9zaGFwZUIFCgNfaWRCDQoLX2NsYXNzX25hbWUicQoRU2tlbGV0b25UZXh0UHJvcHMSEgoFbGluZXMYASABKA1IAIgBARIPCgJpZBgCIAEoCUgBiAEBEhcKCmNsYXNzX25hbWUYAyABKAlIAogBAUIICgZfbGluZXNCBQoDX2lkQg0KC19jbGFzc19uYW1lItsBCgtGYWRlSW5Qcm9wcxI2CgZlZmZlY3QYASABKA4yIS5lbGlkZS5jb21wb25lbnRzLnYxLkZhZGVJbkVmZmVjdEgAiAEBEhIKBWRlbGF5GAIgASgBSAGIAQESDwoCaWQYAyABKAlIAogBARIXCgpjbGFzc19uYW1lGAQgASgJSAOIAQESKwoIY2hpbGRyZW4YBSABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3RCCQoHX2VmZmVjdEIICgZfZGVsYXlCBQoDX2lkQg0KC19jbGFzc19uYW1lIoMCCg1Mb2FkYWJsZVByb3BzEhUKB2xvYWRpbmcYASABKAhCBKC7GAESKwoIZmFsbGJhY2sYAiABKAsyGS5lbGlkZS5jb21wb25lbnRzLnYxLlNsb3QSNgoGZWZmZWN0GAMgASgOMiEuZWxpZGUuY29tcG9uZW50cy52MS5GYWRlSW5FZmZlY3RIAIgBARIPCgJpZBgEIAEoCUgBiAEBEhcKCmNsYXNzX25hbWUYBSABKAlIAogBARIrCghjaGlsZHJlbhgGIAEoCzIZLmVsaWRlLmNvbXBvbmVudHMudjEuU2xvdEIJCgdfZWZmZWN0QgUKA19pZEINCgtfY2xhc3NfbmFtZSrVAQoNQnV0dG9uVmFyaWFudBIeChpCVVRUT05fVkFSSUFOVF9VTlNQRUNJRklFRBAAEhoKFkJVVFRPTl9WQVJJQU5UX1BSSU1BUlkQARIbChdCVVRUT05fVkFSSUFOVF9HUkFESUVOVBACEhoKFkJVVFRPTl9WQVJJQU5UX09VVExJTkUQAxIYChRCVVRUT05fVkFSSUFOVF9HSE9TVBAEEhwKGEJVVFRPTl9WQVJJQU5UX0NIQU5HRUxPRxAFEhcKE0JVVFRPTl9WQVJJQU5UX05VTEwQBiqqAQoKQnV0dG9uU2l6ZRIbChdCVVRUT05fU0laRV9VTlNQRUNJRklFRBAAEhIKDkJVVFRPTl9TSVpFX1NNEAESEgoOQlVUVE9OX1NJWkVfTUQQAhISCg5CVVRUT05fU0laRV9MRxADEhQKEEJVVFRPTl9TSVpFX0lDT04QBBIXChNCVVRUT05fU0laRV9JQ09OX1NNEAUSFAoQQlVUVE9OX1NJWkVfTlVMTBAGKnAKCkJ1dHRvblR5cGUSGwoXQlVUVE9OX1RZUEVfVU5TUEVDSUZJRUQQABIWChJCVVRUT05fVFlQRV9CVVRUT04QARIWChJCVVRUT05fVFlQRV9TVUJNSVQQAhIVChFCVVRUT05fVFlQRV9SRVNFVBADKs4BCgxCYWRnZVZhcmlhbnQSHQoZQkFER0VfVkFSSUFOVF9VTlNQRUNJRklFRBAAEhkKFUJBREdFX1ZBUklBTlRfUFJJTUFSWRABEhkKFUJBREdFX1ZBUklBTlRfTkVVVFJBTBACEhsKF0JBREdFX1ZBUklBTlRfU1VQUE9SVEVEEAMSGQoVQkFER0VfVkFSSUFOVF9QQVJUSUFMEAQSGQoVQkFER0VfVkFSSUFOVF9NSVNTSU5HEAUSFgoSQkFER0VfVkFSSUFOVF9OVUxMEAYqYgoJQmFkZ2VTaXplEhoKFkJBREdFX1NJWkVfVU5TUEVDSUZJRUQQABIRCg1CQURHRV9TSVpFX1NNEAESEQoNQkFER0VfU0laRV9NRBACEhMKD0JBREdFX1NJWkVfTlVMTBADKqgBCgtDYWxsb3V0VG9uZRIcChhDQUxMT1VUX1RPTkVfVU5TUEVDSUZJRUQQABIVChFDQUxMT1VUX1RPTkVfTk9URRABEhQKEENBTExPVVRfVE9ORV9USVAQAhIaChZDQUxMT1VUX1RPTkVfSU1QT1JUQU5UEAMSGAoUQ0FMTE9VVF9UT05FX1dBUk5JTkcQBBIYChRDQUxMT1VUX1RPTkVfQ0FVVElPThAFKj8KBVRoZW1lEhUKEVRIRU1FX1VOU1BFQ0lGSUVEEAASDwoLVEhFTUVfTElHSFQQARIOCgpUSEVNRV9EQVJLEAIqXwoNVGV4dERpcmVjdGlvbhIeChpURVhUX0RJUkVDVElPTl9VTlNQRUNJRklFRBAAEhYKElRFWFRfRElSRUNUSU9OX0xUUhABEhYKElRFWFRfRElSRUNUSU9OX1JUTBACKmoKDkxvYWRpbmdCYXJNb2RlEiAKHExPQURJTkdfQkFSX01PREVfVU5TUEVDSUZJRUQQABIZChVMT0FESU5HX0JBUl9NT0RFX0xPQUQQARIbChdMT0FESU5HX0JBUl9NT0RFX1NDUk9MTBACKosBCg9Mb2FkaW5nQmFyU3RhdGUSIQodTE9BRElOR19CQVJfU1RBVEVfVU5TUEVDSUZJRUQQABIaChZMT0FESU5HX0JBUl9TVEFURV9JRExFEAESHQoZTE9BRElOR19CQVJfU1RBVEVfTE9BRElORxACEhoKFkxPQURJTkdfQkFSX1NUQVRFX0RPTkUQAyqFAQoTTG9hZGluZ0JhclBsYWNlbWVudBIlCiFMT0FESU5HX0JBUl9QTEFDRU1FTlRfVU5TUEVDSUZJRUQQABIiCh5MT0FESU5HX0JBUl9QTEFDRU1FTlRfVklFV1BPUlQQARIjCh9MT0FESU5HX0JBUl9QTEFDRU1FTlRfQ09OVEFJTkVSEAIqagoLU3Bpbm5lclNpemUSHAoYU1BJTk5FUl9TSVpFX1VOU1BFQ0lGSUVEEAASEwoPU1BJTk5FUl9TSVpFX1NNEAESEwoPU1BJTk5FUl9TSVpFX01EEAISEwoPU1BJTk5FUl9TSVpFX0xHEAMqXQoLU3Bpbm5lclRvbmUSHAoYU1BJTk5FUl9UT05FX1VOU1BFQ0lGSUVEEAASGAoUU1BJTk5FUl9UT05FX0NVUlJFTlQQARIWChJTUElOTkVSX1RPTkVfQlJBTkQQAiqoAQoPUHJvZ3Jlc3NCYXJUb25lEiEKHVBST0dSRVNTX0JBUl9UT05FX1VOU1BFQ0lGSUVEEAASGwoXUFJPR1JFU1NfQkFSX1RPTkVfQlJBTkQQARIaChZQUk9HUkVTU19CQVJfVE9ORV9HT09EEAISGgoWUFJPR1JFU1NfQkFSX1RPTkVfV0FSThADEh0KGVBST0dSRVNTX0JBUl9UT05FX05FVVRSQUwQBCqEAQoPUHJvZ3Jlc3NCYXJTaXplEiEKHVBST0dSRVNTX0JBUl9TSVpFX1VOU1BFQ0lGSUVEEAASGgoWUFJPR1JFU1NfQkFSX1NJWkVfVEhJThABEhgKFFBST0dSRVNTX0JBUl9TSVpFX01EEAISGAoUUFJPR1JFU1NfQkFSX1NJWkVfTEcQAyqWAQoNU2tlbGV0b25TaGFwZRIeChpTS0VMRVRPTl9TSEFQRV9VTlNQRUNJRklFRBAAEhcKE1NLRUxFVE9OX1NIQVBFX0xJTkUQARIYChRTS0VMRVRPTl9TSEFQRV9CTE9DSxACEhkKFVNLRUxFVE9OX1NIQVBFX0NJUkNMRRADEhcKE1NLRUxFVE9OX1NIQVBFX1BJTEwQBCp6CgxGYWRlSW5FZmZlY3QSHgoaRkFERV9JTl9FRkZFQ1RfVU5TUEVDSUZJRUQQABIXChNGQURFX0lOX0VGRkVDVF9GQURFEAESFwoTRkFERV9JTl9FRkZFQ1RfUklTRRACEhgKFEZBREVfSU5fRUZGRUNUX1NDQUxFEANiBnByb3RvMw", [file_elide_components_v1_common, file_elide_components_v1_navigation]);
 
 /**
  * Variant and size default to the theme. NULL explicitly clears a variant. The host resolves render and on_click.
@@ -970,6 +970,535 @@ export const ReadingProgressPropsSchema: GenMessage<ReadingProgressProps, {jsonT
   messageDesc(file_elide_components_v1_presentation, 14);
 
 /**
+ * The top-edge burn. Value is a fraction from 0 to 1; absent while loading, the bar eases towards the end.
+ *
+ * @generated from message elide.components.v1.LoadingBarProps
+ */
+export type LoadingBarProps = Message<"elide.components.v1.LoadingBarProps"> & {
+  /**
+   * @generated from field: optional elide.components.v1.LoadingBarMode mode = 1;
+   */
+  mode?: LoadingBarMode | undefined;
+
+  /**
+   * @generated from field: optional elide.components.v1.LoadingBarState state = 2;
+   */
+  state?: LoadingBarState | undefined;
+
+  /**
+   * @generated from field: optional double value = 3;
+   */
+  value?: number | undefined;
+
+  /**
+   * @generated from field: optional elide.components.v1.LoadingBarPlacement placement = 4;
+   */
+  placement?: LoadingBarPlacement | undefined;
+
+  /**
+   * @generated from field: optional string label = 5;
+   */
+  label?: string | undefined;
+
+  /**
+   * @generated from field: optional string id = 6;
+   */
+  id?: string | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 7;
+   */
+  className?: string | undefined;
+};
+
+/**
+ * The top-edge burn. Value is a fraction from 0 to 1; absent while loading, the bar eases towards the end.
+ *
+ * @generated from message elide.components.v1.LoadingBarProps
+ */
+export type LoadingBarPropsJson = {
+  /**
+   * @generated from field: optional elide.components.v1.LoadingBarMode mode = 1;
+   */
+  mode?: LoadingBarModeJson;
+
+  /**
+   * @generated from field: optional elide.components.v1.LoadingBarState state = 2;
+   */
+  state?: LoadingBarStateJson;
+
+  /**
+   * @generated from field: optional double value = 3;
+   */
+  value?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: optional elide.components.v1.LoadingBarPlacement placement = 4;
+   */
+  placement?: LoadingBarPlacementJson;
+
+  /**
+   * @generated from field: optional string label = 5;
+   */
+  label?: string;
+
+  /**
+   * @generated from field: optional string id = 6;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: optional string class_name = 7;
+   */
+  className?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.LoadingBarProps.
+ * Use `create(LoadingBarPropsSchema)` to create a new message.
+ */
+export const LoadingBarPropsSchema: GenMessage<LoadingBarProps, {jsonType: LoadingBarPropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_presentation, 15);
+
+/**
+ * An empty label hides the spinner from assistive technology, for a control that already names the wait.
+ *
+ * @generated from message elide.components.v1.SpinnerProps
+ */
+export type SpinnerProps = Message<"elide.components.v1.SpinnerProps"> & {
+  /**
+   * @generated from field: optional elide.components.v1.SpinnerSize size = 1;
+   */
+  size?: SpinnerSize | undefined;
+
+  /**
+   * @generated from field: optional elide.components.v1.SpinnerTone tone = 2;
+   */
+  tone?: SpinnerTone | undefined;
+
+  /**
+   * @generated from field: optional string label = 3;
+   */
+  label?: string | undefined;
+
+  /**
+   * @generated from field: optional string id = 4;
+   */
+  id?: string | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 5;
+   */
+  className?: string | undefined;
+};
+
+/**
+ * An empty label hides the spinner from assistive technology, for a control that already names the wait.
+ *
+ * @generated from message elide.components.v1.SpinnerProps
+ */
+export type SpinnerPropsJson = {
+  /**
+   * @generated from field: optional elide.components.v1.SpinnerSize size = 1;
+   */
+  size?: SpinnerSizeJson;
+
+  /**
+   * @generated from field: optional elide.components.v1.SpinnerTone tone = 2;
+   */
+  tone?: SpinnerToneJson;
+
+  /**
+   * @generated from field: optional string label = 3;
+   */
+  label?: string;
+
+  /**
+   * @generated from field: optional string id = 4;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: optional string class_name = 5;
+   */
+  className?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.SpinnerProps.
+ * Use `create(SpinnerPropsSchema)` to create a new message.
+ */
+export const SpinnerPropsSchema: GenMessage<SpinnerProps, {jsonType: SpinnerPropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_presentation, 16);
+
+/**
+ * Absent value: indeterminate. Max defaults to 1.
+ *
+ * @generated from message elide.components.v1.ProgressBarProps
+ */
+export type ProgressBarProps = Message<"elide.components.v1.ProgressBarProps"> & {
+  /**
+   * @generated from field: optional double value = 1;
+   */
+  value?: number | undefined;
+
+  /**
+   * @generated from field: optional double max = 2;
+   */
+  max?: number | undefined;
+
+  /**
+   * @generated from field: optional elide.components.v1.ProgressBarTone tone = 3;
+   */
+  tone?: ProgressBarTone | undefined;
+
+  /**
+   * @generated from field: optional elide.components.v1.ProgressBarSize size = 4;
+   */
+  size?: ProgressBarSize | undefined;
+
+  /**
+   * @generated from field: optional string label = 5;
+   */
+  label?: string | undefined;
+
+  /**
+   * @generated from field: optional string value_text = 6;
+   */
+  valueText?: string | undefined;
+
+  /**
+   * @generated from field: optional string id = 7;
+   */
+  id?: string | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 8;
+   */
+  className?: string | undefined;
+};
+
+/**
+ * Absent value: indeterminate. Max defaults to 1.
+ *
+ * @generated from message elide.components.v1.ProgressBarProps
+ */
+export type ProgressBarPropsJson = {
+  /**
+   * @generated from field: optional double value = 1;
+   */
+  value?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: optional double max = 2;
+   */
+  max?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: optional elide.components.v1.ProgressBarTone tone = 3;
+   */
+  tone?: ProgressBarToneJson;
+
+  /**
+   * @generated from field: optional elide.components.v1.ProgressBarSize size = 4;
+   */
+  size?: ProgressBarSizeJson;
+
+  /**
+   * @generated from field: optional string label = 5;
+   */
+  label?: string;
+
+  /**
+   * @generated from field: optional string value_text = 6;
+   */
+  valueText?: string;
+
+  /**
+   * @generated from field: optional string id = 7;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: optional string class_name = 8;
+   */
+  className?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.ProgressBarProps.
+ * Use `create(ProgressBarPropsSchema)` to create a new message.
+ */
+export const ProgressBarPropsSchema: GenMessage<ProgressBarProps, {jsonType: ProgressBarPropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_presentation, 17);
+
+/**
+ * A number is a size in pixels. Strings are CSS lengths.
+ *
+ * @generated from message elide.components.v1.SkeletonProps
+ */
+export type SkeletonProps = Message<"elide.components.v1.SkeletonProps"> & {
+  /**
+   * @generated from field: optional elide.components.v1.SkeletonShape shape = 1;
+   */
+  shape?: SkeletonShape | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.TextOrNumber width = 2;
+   */
+  width?: TextOrNumber | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.TextOrNumber height = 3;
+   */
+  height?: TextOrNumber | undefined;
+
+  /**
+   * @generated from field: optional string id = 4;
+   */
+  id?: string | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 5;
+   */
+  className?: string | undefined;
+};
+
+/**
+ * A number is a size in pixels. Strings are CSS lengths.
+ *
+ * @generated from message elide.components.v1.SkeletonProps
+ */
+export type SkeletonPropsJson = {
+  /**
+   * @generated from field: optional elide.components.v1.SkeletonShape shape = 1;
+   */
+  shape?: SkeletonShapeJson;
+
+  /**
+   * @generated from field: elide.components.v1.TextOrNumber width = 2;
+   */
+  width?: TextOrNumberJson;
+
+  /**
+   * @generated from field: elide.components.v1.TextOrNumber height = 3;
+   */
+  height?: TextOrNumberJson;
+
+  /**
+   * @generated from field: optional string id = 4;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: optional string class_name = 5;
+   */
+  className?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.SkeletonProps.
+ * Use `create(SkeletonPropsSchema)` to create a new message.
+ */
+export const SkeletonPropsSchema: GenMessage<SkeletonProps, {jsonType: SkeletonPropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_presentation, 18);
+
+/**
+ * @generated from message elide.components.v1.SkeletonTextProps
+ */
+export type SkeletonTextProps = Message<"elide.components.v1.SkeletonTextProps"> & {
+  /**
+   * @generated from field: optional uint32 lines = 1;
+   */
+  lines?: number | undefined;
+
+  /**
+   * @generated from field: optional string id = 2;
+   */
+  id?: string | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 3;
+   */
+  className?: string | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.SkeletonTextProps
+ */
+export type SkeletonTextPropsJson = {
+  /**
+   * @generated from field: optional uint32 lines = 1;
+   */
+  lines?: number;
+
+  /**
+   * @generated from field: optional string id = 2;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: optional string class_name = 3;
+   */
+  className?: string;
+};
+
+/**
+ * Describes the message elide.components.v1.SkeletonTextProps.
+ * Use `create(SkeletonTextPropsSchema)` to create a new message.
+ */
+export const SkeletonTextPropsSchema: GenMessage<SkeletonTextProps, {jsonType: SkeletonTextPropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_presentation, 19);
+
+/**
+ * Delay is in milliseconds.
+ *
+ * @generated from message elide.components.v1.FadeInProps
+ */
+export type FadeInProps = Message<"elide.components.v1.FadeInProps"> & {
+  /**
+   * @generated from field: optional elide.components.v1.FadeInEffect effect = 1;
+   */
+  effect?: FadeInEffect | undefined;
+
+  /**
+   * @generated from field: optional double delay = 2;
+   */
+  delay?: number | undefined;
+
+  /**
+   * @generated from field: optional string id = 3;
+   */
+  id?: string | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 4;
+   */
+  className?: string | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.Slot children = 5;
+   */
+  children?: Slot | undefined;
+};
+
+/**
+ * Delay is in milliseconds.
+ *
+ * @generated from message elide.components.v1.FadeInProps
+ */
+export type FadeInPropsJson = {
+  /**
+   * @generated from field: optional elide.components.v1.FadeInEffect effect = 1;
+   */
+  effect?: FadeInEffectJson;
+
+  /**
+   * @generated from field: optional double delay = 2;
+   */
+  delay?: number | "NaN" | "Infinity" | "-Infinity";
+
+  /**
+   * @generated from field: optional string id = 3;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: optional string class_name = 4;
+   */
+  className?: string;
+
+  /**
+   * @generated from field: elide.components.v1.Slot children = 5;
+   */
+  children?: SlotJson;
+};
+
+/**
+ * Describes the message elide.components.v1.FadeInProps.
+ * Use `create(FadeInPropsSchema)` to create a new message.
+ */
+export const FadeInPropsSchema: GenMessage<FadeInProps, {jsonType: FadeInPropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_presentation, 20);
+
+/**
+ * @generated from message elide.components.v1.LoadableProps
+ */
+export type LoadableProps = Message<"elide.components.v1.LoadableProps"> & {
+  /**
+   * @generated from field: bool loading = 1;
+   */
+  loading: boolean;
+
+  /**
+   * @generated from field: elide.components.v1.Slot fallback = 2;
+   */
+  fallback?: Slot | undefined;
+
+  /**
+   * @generated from field: optional elide.components.v1.FadeInEffect effect = 3;
+   */
+  effect?: FadeInEffect | undefined;
+
+  /**
+   * @generated from field: optional string id = 4;
+   */
+  id?: string | undefined;
+
+  /**
+   * @generated from field: optional string class_name = 5;
+   */
+  className?: string | undefined;
+
+  /**
+   * @generated from field: elide.components.v1.Slot children = 6;
+   */
+  children?: Slot | undefined;
+};
+
+/**
+ * @generated from message elide.components.v1.LoadableProps
+ */
+export type LoadablePropsJson = {
+  /**
+   * @generated from field: bool loading = 1;
+   */
+  loading?: boolean;
+
+  /**
+   * @generated from field: elide.components.v1.Slot fallback = 2;
+   */
+  fallback?: SlotJson;
+
+  /**
+   * @generated from field: optional elide.components.v1.FadeInEffect effect = 3;
+   */
+  effect?: FadeInEffectJson;
+
+  /**
+   * @generated from field: optional string id = 4;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: optional string class_name = 5;
+   */
+  className?: string;
+
+  /**
+   * @generated from field: elide.components.v1.Slot children = 6;
+   */
+  children?: SlotJson;
+};
+
+/**
+ * Describes the message elide.components.v1.LoadableProps.
+ * Use `create(LoadablePropsSchema)` to create a new message.
+ */
+export const LoadablePropsSchema: GenMessage<LoadableProps, {jsonType: LoadablePropsJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_presentation, 21);
+
+/**
  * @generated from enum elide.components.v1.ButtonVariant
  */
 export enum ButtonVariant {
@@ -1301,4 +1830,323 @@ export type TextDirectionJson = "TEXT_DIRECTION_UNSPECIFIED" | "TEXT_DIRECTION_L
  */
 export const TextDirectionSchema: GenEnum<TextDirection, TextDirectionJson> = /*@__PURE__*/
   enumDesc(file_elide_components_v1_presentation, 7);
+
+/**
+ * @generated from enum elide.components.v1.LoadingBarMode
+ */
+export enum LoadingBarMode {
+  /**
+   * @generated from enum value: LOADING_BAR_MODE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: LOADING_BAR_MODE_LOAD = 1;
+   */
+  LOAD = 1,
+
+  /**
+   * @generated from enum value: LOADING_BAR_MODE_SCROLL = 2;
+   */
+  SCROLL = 2,
+}
+
+/**
+ * @generated from enum elide.components.v1.LoadingBarMode
+ */
+export type LoadingBarModeJson = "LOADING_BAR_MODE_UNSPECIFIED" | "LOADING_BAR_MODE_LOAD" | "LOADING_BAR_MODE_SCROLL";
+
+/**
+ * Describes the enum elide.components.v1.LoadingBarMode.
+ */
+export const LoadingBarModeSchema: GenEnum<LoadingBarMode, LoadingBarModeJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_presentation, 8);
+
+/**
+ * @generated from enum elide.components.v1.LoadingBarState
+ */
+export enum LoadingBarState {
+  /**
+   * @generated from enum value: LOADING_BAR_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: LOADING_BAR_STATE_IDLE = 1;
+   */
+  IDLE = 1,
+
+  /**
+   * @generated from enum value: LOADING_BAR_STATE_LOADING = 2;
+   */
+  LOADING = 2,
+
+  /**
+   * @generated from enum value: LOADING_BAR_STATE_DONE = 3;
+   */
+  DONE = 3,
+}
+
+/**
+ * @generated from enum elide.components.v1.LoadingBarState
+ */
+export type LoadingBarStateJson = "LOADING_BAR_STATE_UNSPECIFIED" | "LOADING_BAR_STATE_IDLE" | "LOADING_BAR_STATE_LOADING" | "LOADING_BAR_STATE_DONE";
+
+/**
+ * Describes the enum elide.components.v1.LoadingBarState.
+ */
+export const LoadingBarStateSchema: GenEnum<LoadingBarState, LoadingBarStateJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_presentation, 9);
+
+/**
+ * @generated from enum elide.components.v1.LoadingBarPlacement
+ */
+export enum LoadingBarPlacement {
+  /**
+   * @generated from enum value: LOADING_BAR_PLACEMENT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: LOADING_BAR_PLACEMENT_VIEWPORT = 1;
+   */
+  VIEWPORT = 1,
+
+  /**
+   * @generated from enum value: LOADING_BAR_PLACEMENT_CONTAINER = 2;
+   */
+  CONTAINER = 2,
+}
+
+/**
+ * @generated from enum elide.components.v1.LoadingBarPlacement
+ */
+export type LoadingBarPlacementJson = "LOADING_BAR_PLACEMENT_UNSPECIFIED" | "LOADING_BAR_PLACEMENT_VIEWPORT" | "LOADING_BAR_PLACEMENT_CONTAINER";
+
+/**
+ * Describes the enum elide.components.v1.LoadingBarPlacement.
+ */
+export const LoadingBarPlacementSchema: GenEnum<LoadingBarPlacement, LoadingBarPlacementJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_presentation, 10);
+
+/**
+ * @generated from enum elide.components.v1.SpinnerSize
+ */
+export enum SpinnerSize {
+  /**
+   * @generated from enum value: SPINNER_SIZE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: SPINNER_SIZE_SM = 1;
+   */
+  SM = 1,
+
+  /**
+   * @generated from enum value: SPINNER_SIZE_MD = 2;
+   */
+  MD = 2,
+
+  /**
+   * @generated from enum value: SPINNER_SIZE_LG = 3;
+   */
+  LG = 3,
+}
+
+/**
+ * @generated from enum elide.components.v1.SpinnerSize
+ */
+export type SpinnerSizeJson = "SPINNER_SIZE_UNSPECIFIED" | "SPINNER_SIZE_SM" | "SPINNER_SIZE_MD" | "SPINNER_SIZE_LG";
+
+/**
+ * Describes the enum elide.components.v1.SpinnerSize.
+ */
+export const SpinnerSizeSchema: GenEnum<SpinnerSize, SpinnerSizeJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_presentation, 11);
+
+/**
+ * @generated from enum elide.components.v1.SpinnerTone
+ */
+export enum SpinnerTone {
+  /**
+   * @generated from enum value: SPINNER_TONE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: SPINNER_TONE_CURRENT = 1;
+   */
+  CURRENT = 1,
+
+  /**
+   * @generated from enum value: SPINNER_TONE_BRAND = 2;
+   */
+  BRAND = 2,
+}
+
+/**
+ * @generated from enum elide.components.v1.SpinnerTone
+ */
+export type SpinnerToneJson = "SPINNER_TONE_UNSPECIFIED" | "SPINNER_TONE_CURRENT" | "SPINNER_TONE_BRAND";
+
+/**
+ * Describes the enum elide.components.v1.SpinnerTone.
+ */
+export const SpinnerToneSchema: GenEnum<SpinnerTone, SpinnerToneJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_presentation, 12);
+
+/**
+ * @generated from enum elide.components.v1.ProgressBarTone
+ */
+export enum ProgressBarTone {
+  /**
+   * @generated from enum value: PROGRESS_BAR_TONE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: PROGRESS_BAR_TONE_BRAND = 1;
+   */
+  BRAND = 1,
+
+  /**
+   * @generated from enum value: PROGRESS_BAR_TONE_GOOD = 2;
+   */
+  GOOD = 2,
+
+  /**
+   * @generated from enum value: PROGRESS_BAR_TONE_WARN = 3;
+   */
+  WARN = 3,
+
+  /**
+   * @generated from enum value: PROGRESS_BAR_TONE_NEUTRAL = 4;
+   */
+  NEUTRAL = 4,
+}
+
+/**
+ * @generated from enum elide.components.v1.ProgressBarTone
+ */
+export type ProgressBarToneJson = "PROGRESS_BAR_TONE_UNSPECIFIED" | "PROGRESS_BAR_TONE_BRAND" | "PROGRESS_BAR_TONE_GOOD" | "PROGRESS_BAR_TONE_WARN" | "PROGRESS_BAR_TONE_NEUTRAL";
+
+/**
+ * Describes the enum elide.components.v1.ProgressBarTone.
+ */
+export const ProgressBarToneSchema: GenEnum<ProgressBarTone, ProgressBarToneJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_presentation, 13);
+
+/**
+ * @generated from enum elide.components.v1.ProgressBarSize
+ */
+export enum ProgressBarSize {
+  /**
+   * @generated from enum value: PROGRESS_BAR_SIZE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: PROGRESS_BAR_SIZE_THIN = 1;
+   */
+  THIN = 1,
+
+  /**
+   * @generated from enum value: PROGRESS_BAR_SIZE_MD = 2;
+   */
+  MD = 2,
+
+  /**
+   * @generated from enum value: PROGRESS_BAR_SIZE_LG = 3;
+   */
+  LG = 3,
+}
+
+/**
+ * @generated from enum elide.components.v1.ProgressBarSize
+ */
+export type ProgressBarSizeJson = "PROGRESS_BAR_SIZE_UNSPECIFIED" | "PROGRESS_BAR_SIZE_THIN" | "PROGRESS_BAR_SIZE_MD" | "PROGRESS_BAR_SIZE_LG";
+
+/**
+ * Describes the enum elide.components.v1.ProgressBarSize.
+ */
+export const ProgressBarSizeSchema: GenEnum<ProgressBarSize, ProgressBarSizeJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_presentation, 14);
+
+/**
+ * @generated from enum elide.components.v1.SkeletonShape
+ */
+export enum SkeletonShape {
+  /**
+   * @generated from enum value: SKELETON_SHAPE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: SKELETON_SHAPE_LINE = 1;
+   */
+  LINE = 1,
+
+  /**
+   * @generated from enum value: SKELETON_SHAPE_BLOCK = 2;
+   */
+  BLOCK = 2,
+
+  /**
+   * @generated from enum value: SKELETON_SHAPE_CIRCLE = 3;
+   */
+  CIRCLE = 3,
+
+  /**
+   * @generated from enum value: SKELETON_SHAPE_PILL = 4;
+   */
+  PILL = 4,
+}
+
+/**
+ * @generated from enum elide.components.v1.SkeletonShape
+ */
+export type SkeletonShapeJson = "SKELETON_SHAPE_UNSPECIFIED" | "SKELETON_SHAPE_LINE" | "SKELETON_SHAPE_BLOCK" | "SKELETON_SHAPE_CIRCLE" | "SKELETON_SHAPE_PILL";
+
+/**
+ * Describes the enum elide.components.v1.SkeletonShape.
+ */
+export const SkeletonShapeSchema: GenEnum<SkeletonShape, SkeletonShapeJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_presentation, 15);
+
+/**
+ * @generated from enum elide.components.v1.FadeInEffect
+ */
+export enum FadeInEffect {
+  /**
+   * @generated from enum value: FADE_IN_EFFECT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: FADE_IN_EFFECT_FADE = 1;
+   */
+  FADE = 1,
+
+  /**
+   * @generated from enum value: FADE_IN_EFFECT_RISE = 2;
+   */
+  RISE = 2,
+
+  /**
+   * @generated from enum value: FADE_IN_EFFECT_SCALE = 3;
+   */
+  SCALE = 3,
+}
+
+/**
+ * @generated from enum elide.components.v1.FadeInEffect
+ */
+export type FadeInEffectJson = "FADE_IN_EFFECT_UNSPECIFIED" | "FADE_IN_EFFECT_FADE" | "FADE_IN_EFFECT_RISE" | "FADE_IN_EFFECT_SCALE";
+
+/**
+ * Describes the enum elide.components.v1.FadeInEffect.
+ */
+export const FadeInEffectSchema: GenEnum<FadeInEffect, FadeInEffectJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_presentation, 16);
 
