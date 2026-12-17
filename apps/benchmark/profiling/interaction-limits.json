@@ -16,6 +16,6 @@
   "dialog": {"cpuMs": 17, "heapBytes": 3735552, "heapDelta": 327680, "ssrBytes": 50176},
   "sheet": {"cpuMs": 17, "heapBytes": 3735552, "heapDelta": 327680, "ssrBytes": 50176},
   "scroll": {"cpuMs": 144, "heapBytes": 3211264, "heapDelta": 557056},
-  "commands": {"cpuMs": 173, "heapBytes": 4194304, "heapDelta": 1343488},
+  "commands": {"cpuMs": 230, "heapBytes": 4194304, "heapDelta": 1343488},
   "chart": {"cpuMs": 106, "heapBytes": 3670016, "heapDelta": 1081344}
 }
