@@ -22,6 +22,8 @@ export interface TestResult {
   detail?: string;
   /** Group adjacent rows under this label, repeating it at page boundaries. */
   group?: string;
+  /** Not reached yet, as in a replay: drawn as an empty cell, not as a missing result. */
+  pending?: boolean;
 }
 
 export interface TestGridProps {
@@ -96,17 +98,17 @@ function TestGridOverview({ results, label, selectedId, onSelect, className }: O
         event.currentTarget.querySelector<HTMLElement>(`[data-id="${CSS.escape(results[to].id)}"]`)?.focus();
       }}>
       {boxes.map(({ group, rows }) => (
-        <div key={rows[0]!.id} role="group" aria-label={group || undefined} title={group || undefined} className={css.box}>
+        <div key={rows[0]!.id} role="group" aria-label={group || undefined} title={group || undefined} data-eld-graphic="" className={css.box}>
           {rows.map(row => (
             <button type="button" key={row.id} data-id={row.id} aria-label={name(row)} title={name(row)}
               aria-pressed={row.id === selected} tabIndex={row.id === active?.id ? 0 : -1}
-              className={cn(css.dot, tints[row.outcome])}
+              className={cn(css.dot, row.pending ? css.pending : tints[row.outcome])}
               onClick={() => {
                 if (selectedId === undefined) setLocalId(row.id);
                 setCursor(row.id);
                 onSelect?.(row.id);
               }}>
-              <span aria-hidden>{outcomeGlyphs[row.outcome]}</span>
+              <span aria-hidden>{row.pending ? "" : outcomeGlyphs[row.outcome]}</span>
             </button>
           ))}
         </div>

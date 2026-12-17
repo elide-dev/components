@@ -184,7 +184,8 @@ const messages: Messages = {
     "select": "選択",
     "open": "開く",
     "ranked": "未カバー行の多い順",
-    "gate": "しきい値 {percent}"
+    "gate": "しきい値 {percent}",
+    "target": "目標 {percent}"
   },
   "stackTrace": {
     "copy": "トレースをコピー",
@@ -237,7 +238,8 @@ const messages: Messages = {
     "outcomeSkipped": "スキップ",
     "outcomeUnreported": "未報告",
     "outcomePending": "未実行",
-    "outcomeRunning": "実行中"
+    "outcomeRunning": "実行中",
+    "latest": "最新の失敗"
   },
   "analysisFindings": {
     "places": "{count} か所",

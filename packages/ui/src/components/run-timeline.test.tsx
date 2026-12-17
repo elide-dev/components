@@ -7,8 +7,8 @@ import { RunTimeline } from "./run-timeline";
 
 it("counts parallel work and retries once, excluding queues and approvals", () => {
   render(<RunTimeline {...roundTrip("RunTimeline", timeline)} />);
-  expect(screen.getByText(/Elapsed ·/)).toHaveTextContent("1,400 ms");
-  expect(screen.getByText(/Worker time ·/)).toHaveTextContent("2,180 ms");
+  expect(screen.getByText("Elapsed").parentElement).toHaveTextContent(/Elapsed 1\.40\s+s/);
+  expect(screen.getByText("Worker time").parentElement).toHaveTextContent(/Worker time 2\.18\s+s/);
   expect(screen.getByText("Shard B · checks passed")).toBeVisible();
   expect(screen.getByRole("button", { name: /Compile/ })).toHaveTextContent(/Approval 300 ms – 400 ms/);
   expect(screen.getByText("Blocked by · Shard B")).toBeVisible();

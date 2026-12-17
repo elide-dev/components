@@ -184,7 +184,8 @@ const messages: Messages = {
     "select": "בחירה",
     "open": "פתיחה",
     "ranked": "קבצים לפי שורות לא מכוסות",
-    "gate": "סף {percent}"
+    "gate": "סף {percent}",
+    "target": "יעד {percent}"
   },
   "stackTrace": {
     "copy": "העתקת עקבה",
@@ -237,7 +238,8 @@ const messages: Messages = {
     "outcomeSkipped": "דולג",
     "outcomeUnreported": "לא דווח",
     "outcomePending": "עוד לא רץ",
-    "outcomeRunning": "רץ"
+    "outcomeRunning": "רץ",
+    "latest": "כשל אחרון"
   },
   "analysisFindings": {
     "places": "{count} מקומות",

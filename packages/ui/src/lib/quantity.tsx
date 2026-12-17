@@ -5,8 +5,8 @@ import { quantityParts, type Segment } from "./quantity-parts";
 
 /**
  * Figures as written, units quieter: smaller, in the text font and the
- * tertiary color, held close to their figure. The locale's space becomes a
- * hair space, so the unit reads as part of the value and a copy still has a
+ * secondary color, held close to their figure. The locale's space becomes a
+ * thin space, so the unit reads as part of the value and a copy still has a
  * space in it; a unit printed without a space gets the same small gap.
  */
 export function QuantitySegments({ segments }: { segments: readonly Segment[] }) {
@@ -16,7 +16,7 @@ export function QuantitySegments({ segments }: { segments: readonly Segment[] })
     const touches = (index > 0 && !lead) || (index < segments.length - 1 && !trail);
     return (
       <span key={key} className={cn(css.unit, touches && css.unitGap)}>
-        {lead && "\u200a"}{segment.text.trim()}{trail && "\u200a"}
+        {lead && "\u2009"}{segment.text.trim()}{trail && "\u2009"}
       </span>
     );
   });

@@ -184,7 +184,8 @@ const messages: Messages = {
     "select": "選取",
     "open": "開啟",
     "ranked": "依未覆蓋行排序的檔案",
-    "gate": "門檻 {percent}"
+    "gate": "門檻 {percent}",
+    "target": "目標 {percent}"
   },
   "stackTrace": {
     "copy": "複製堆疊",
@@ -237,7 +238,8 @@ const messages: Messages = {
     "outcomeSkipped": "略過",
     "outcomeUnreported": "未回報",
     "outcomePending": "尚未執行",
-    "outcomeRunning": "執行中"
+    "outcomeRunning": "執行中",
+    "latest": "最新失敗"
   },
   "analysisFindings": {
     "places": "{count} 處",

@@ -1,10 +1,10 @@
 import { runTimelineClasses as css } from "../lib/styles/run-timeline";
 import { useRef, useState } from "react";
-import { useLocale } from "../i18n/locale-context";
-import { formatChartValue } from "../lib/chart";
+import { useDurationFormat } from "../lib/duration";
 import { control, linkStyle, panel } from "../lib/explorer-styles";
 import { statusText, type RunAttempt, type RunLabels, type RunPhase, type RunStep } from "../lib/run";
 import { cn } from "../lib/utils";
+import { Measure } from "./measure";
 import { MetricReadout, type MetricReadoutProps } from "./metric-readout";
 
 export interface RunTimelineProps {
@@ -39,7 +39,6 @@ function Evidence({ attempt, labels }: { attempt: RunAttempt; labels: RunTimelin
 
 /** A paused, inspectable run. The time cursor can move independently of the pinned attempt. */
 export function RunTimeline({ durationMs, steps, labels, metric, className }: RunTimelineProps) {
-  const { locale } = useLocale();
   const [selection, setSelection] = useState<string>();
   const [cursor, setCursor] = useState<number>();
   const attempts = steps.flatMap(step => step.attempts);
@@ -48,34 +47,38 @@ export function RunTimeline({ durationMs, steps, labels, metric, className }: Ru
   const at = Math.min(durationMs, cursor ?? selected?.intervals[0]?.startMs ?? 0);
   const intervals = attempts.flatMap(attempt => attempt.intervals);
   const work = intervals.reduce((sum, span) => span.phase === "work" ? sum + span.endMs - span.startMs : sum, 0);
-  const time = (ms: number) => formatChartValue(ms, "ms", locale);
+  const duration = useDurationFormat();
+  const time = (ms: number) => duration.exact(ms);
   const position = (ms: number) => ms / (durationMs || 1) * 100 + "%";
   const names = new Map(steps.map(step => [step.id, step.label]));
 
   function blocker(step: RunStep) {
-    return step.blockedBy && <p className={css.description}>{labels.status.blockedBy} · {names.get(step.blockedBy) ?? step.blockedBy}</p>;
+    return step.blockedBy && <span className={css.description}>{labels.status.blockedBy} · {names.get(step.blockedBy) ?? step.blockedBy}</span>;
   }
 
-  function row(attempt: RunAttempt) {
+  // The phases a bar draws, as text: the row's title on hover and its name for assistive technology.
+  const phasesText = (attempt: RunAttempt) =>
+    attempt.intervals.map(({ phase, startMs, endMs }) => `${labels[phase]} ${time(startMs)} – ${time(endMs)}`).join(" · ");
+
+  function row(attempt: RunAttempt, step: RunStep | undefined) {
+    const done = attempt.status === "passed";
     return (
-      <button key={attempt.id} type="button" aria-pressed={selected === attempt}
+      <button key={attempt.id} type="button" aria-pressed={selected === attempt} title={phasesText(attempt)}
         className={css.rowAction}
         onClick={() => { setSelection(attempt.id); setCursor(attempt.intervals[0]?.startMs); }}>
         <span className={css.rowLabel}>
           <span>{attempt.label}</span>
-          <strong className={statusText[attempt.status]}>{labels.status[attempt.status]}</strong>
+          {/* Done is the expected state: it is said, not shown. */}
+          <span className={done ? css.srOnly : cn(css.state, statusText[attempt.status])}>{labels.status[attempt.status]}</span>
         </span>
+        {step && blocker(step)}
         <span aria-hidden className={css.rowLabelRelativeBlock}>
           {attempt.intervals.map(({ phase, startMs, endMs }) => <span key={phase + startMs}
             className={cn(css.rowLabelAbsoluteHFull, fill[phase])}
             style={{ insetInlineStart: position(startMs), width: position(endMs - startMs) }} />)}
           <span className={css.rowLabelAbsoluteTop05} style={{ insetInlineStart: position(at) }} />
         </span>
-        <span className={css.rowLabelFlexFlexWrap}>
-          {attempt.intervals.map(({ phase, startMs, endMs }) => <span key={phase + startMs}>
-            {labels[phase]} {time(startMs)} – {time(endMs)}
-          </span>)}
-        </span>
+        <span className={css.srOnly}>{phasesText(attempt)}</span>
       </button>
     );
   }
@@ -84,11 +87,11 @@ export function RunTimeline({ durationMs, steps, labels, metric, className }: Ru
     <div className={cn(css.layout, className)}>
       {metric && <MetricReadout {...metric} />}
       <div className={css.layoutFlexFlexWrap}>
-        <strong>{labels.elapsed} · {time(durationMs)}</strong>
-        <strong>{labels.workers} · {time(work)}</strong>
+        <span><span className={css.totalLabel}>{labels.elapsed}</span> <Measure text={time(durationMs)} /></span>
+        <span><span className={css.totalLabel}>{labels.workers}</span> <Measure text={time(work)} /></span>
       </div>
       <label className={css.label}>
-        <span>{labels.cursor} · {time(at)}</span>
+        <span><span className={css.totalLabel}>{labels.cursor}</span> <Measure text={time(at)} /></span>
         <input type="range" className={css.input} min={0} max={durationMs} step="any"
           aria-label={labels.cursor} aria-valuetext={time(at)} value={at} onChange={event => setCursor(event.target.valueAsNumber)} />
       </label>
@@ -102,18 +105,19 @@ export function RunTimeline({ durationMs, steps, labels, metric, className }: Ru
         {steps.map(step => {
           // A step that ran once is its attempt: one row says both.
           const single = step.attempts.length === 1 && step.attempts[0]!.status === step.status;
+          const open = selected && step.attempts.includes(selected) ? selected : undefined;
           return <li key={step.id} className={css.py2}>
             {!single && <div className={css.layoutFlexFlexWrap3}>
               <bdi>{step.label}</bdi>
-              <span className={statusText[step.status]}>{labels.status[step.status]}</span>
+              <span className={step.status === "passed" ? css.srOnly : statusText[step.status]}>{labels.status[step.status]}</span>
             </div>}
             {!single && blocker(step)}
-            {step.attempts.map(row)}
-            {single && blocker(step)}
+            {step.attempts.map(attempt => row(attempt, single ? step : undefined))}
+            {/* The selected attempt's evidence opens under its own row. */}
+            {open && <Evidence key={open.id} attempt={open} labels={labels} />}
           </li>;
         })}
       </ol>
-      {selected && <Evidence key={selected.id} attempt={selected} labels={labels} />}
     </div>
   );
 }

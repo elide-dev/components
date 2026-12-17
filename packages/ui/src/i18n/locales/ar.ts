@@ -184,7 +184,8 @@ const messages: Messages = {
     "select": "تحديد",
     "open": "فتح",
     "ranked": "الملفات مرتبة حسب الأسطر غير المغطاة",
-    "gate": "الحد {percent}"
+    "gate": "الحد {percent}",
+    "target": "الهدف {percent}"
   },
   "stackTrace": {
     "copy": "نسخ التتبع",
@@ -237,7 +238,8 @@ const messages: Messages = {
     "outcomeSkipped": "متخطى",
     "outcomeUnreported": "لم يُبلغ عنه",
     "outcomePending": "لم يُنفذ بعد",
-    "outcomeRunning": "قيد التشغيل"
+    "outcomeRunning": "قيد التشغيل",
+    "latest": "آخر إخفاق"
   },
   "analysisFindings": {
     "places": "المواضع: {count}",

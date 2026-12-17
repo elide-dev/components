@@ -1,7 +1,7 @@
 {
   "low": "text-coverage-low",
   "partial": "text-coverage-partial",
-  "met": "text-coverage-met",
+  "met": "text-foreground",
   "counts": "ms-2 text-detail font-data text-subtle-foreground @max-[34rem]/elide-stat-strip:ms-0 @max-[34rem]/elide-stat-strip:block",
   "slash": "mx-[0.15em] select-none",
   "srOnly": "sr-only",

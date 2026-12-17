@@ -12,6 +12,8 @@ export interface TestResult {
   detail?: string;
   /** Group adjacent rows under this label, repeating it at page boundaries. */
   group?: string;
+  /** Not reached yet, as in a replay: drawn as an empty cell, not as a missing result. */
+  pending?: boolean;
 }
 
 const pageSize = 64;

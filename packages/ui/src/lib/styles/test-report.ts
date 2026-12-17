@@ -75,7 +75,8 @@ export const testReportClasses = {
   "chevron": "e_tVRNcS",
   "cases": "e_bxVphg",
   "caseRow": "e_dROj3A",
-  "more": "e_2SG0hu"
+  "more": "e_2SG0hu",
+  "tileLabel": "e_SEuwm6"
 } as const;
 
 export type TestReportStyle = keyof typeof testReportClasses;

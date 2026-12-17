@@ -184,7 +184,8 @@ const messages: Messages = {
     "select": "선택",
     "open": "열기",
     "ranked": "누락된 줄 순으로 정렬된 파일",
-    "gate": "임계값 {percent}"
+    "gate": "임계값 {percent}",
+    "target": "목표 {percent}"
   },
   "stackTrace": {
     "copy": "트레이스 복사",
@@ -237,7 +238,8 @@ const messages: Messages = {
     "outcomeSkipped": "건너뜀",
     "outcomeUnreported": "보고되지 않음",
     "outcomePending": "아직 실행되지 않음",
-    "outcomeRunning": "실행 중"
+    "outcomeRunning": "실행 중",
+    "latest": "최근 실패"
   },
   "analysisFindings": {
     "places": "{count}곳",

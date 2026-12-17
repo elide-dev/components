@@ -184,7 +184,8 @@ const messages: Messages = {
     "select": "auswählen",
     "open": "öffnen",
     "ranked": "Dateien nach fehlenden Zeilen sortiert",
-    "gate": "Schwelle {percent}"
+    "gate": "Schwelle {percent}",
+    "target": "Ziel {percent}"
   },
   "stackTrace": {
     "copy": "Trace kopieren",
@@ -237,7 +238,8 @@ const messages: Messages = {
     "outcomeSkipped": "übersprungen",
     "outcomeUnreported": "nicht gemeldet",
     "outcomePending": "noch nicht ausgeführt",
-    "outcomeRunning": "läuft"
+    "outcomeRunning": "läuft",
+    "latest": "Letzter Fehlschlag"
   },
   "analysisFindings": {
     "places": "{count} Stellen",

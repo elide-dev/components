@@ -184,7 +184,8 @@ const messages: Messages = {
     "select": "вибрати",
     "open": "відкрити",
     "ranked": "Файли за кількістю непокритих рядків",
-    "gate": "Поріг {percent}"
+    "gate": "Поріг {percent}",
+    "target": "ціль {percent}"
   },
   "stackTrace": {
     "copy": "Копіювати трасування",
@@ -237,7 +238,8 @@ const messages: Messages = {
     "outcomeSkipped": "пропущено",
     "outcomeUnreported": "немає даних",
     "outcomePending": "ще не виконано",
-    "outcomeRunning": "виконується"
+    "outcomeRunning": "виконується",
+    "latest": "Останній збій"
   },
   "analysisFindings": {
     "places": "місць: {count}",

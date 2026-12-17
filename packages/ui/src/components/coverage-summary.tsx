@@ -22,7 +22,7 @@ export interface CoverageSummaryProps {
   label: string;
   /** One headline per kind of coverage, in the order given. */
   metrics: CoverageMetric[];
-  /** Color each percentage by tier: red below `low`, amber below `high`, green from `high`. */
+  /** Color each percentage below `high` by tier: red below `low`, amber below `high`. One at or above `high` is plain. */
   thresholds?: CoverageThresholds | undefined;
   className?: string;
 }
@@ -34,7 +34,8 @@ export interface CoverageSummaryProps {
 export function CoverageSummary({ label, metrics, thresholds, className }: CoverageSummaryProps) {
   const { locale } = useLocale();
   const m = useMessages().coverageMeter;
-  // A headline carries one decimal at most; the counts beside it are exact.
+  // A headline carries one decimal at most, rounded down like every coverage figure so none reads as reaching a
+  // target it misses; the counts beside it are exact.
   const percent = shareFormat(locale);
   const number = countFormat(locale);
   return (
@@ -45,7 +46,7 @@ export function CoverageSummary({ label, metrics, thresholds, className }: Cover
       return {
         label: metric.label,
         value: <>
-          <span data-coverage-tier={tier} className={tier && css[tier]}><Quantity format={percent} value={measurement.fraction} /></span>
+          <span data-coverage-tier={tier} className={tier && css[tier]}><Quantity format={percent} value={Math.floor(measurement.fraction * 1000 + 1e-9) / 1000} /></span>
           <span className={cn(evidence.value, css.counts)}>
             <data value={measurement.covered}>{number.format(measurement.covered)}</data>
             <span aria-hidden="true" className={css.slash}>/</span>

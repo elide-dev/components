@@ -9,8 +9,6 @@ export const coverageTreemapClasses = {
   "action": "e_Jv7-x7",
   "total": "e_vcRjA_",
   "totalValue": "eld-coverage-mark eld-coverage-ink e_l5mGYD",
-  "gatePass": "e__LdXZN",
-  "gateFail": "e_QjE40I",
   "legend": "e_H6eDWE",
   "scale": "eld-coverage-scale e_o-aht_",
   "tick": "e_4Gsjms",
@@ -48,7 +46,9 @@ export const coverageTreemapClasses = {
   "gapUnavailable": "e_fYvF0y",
   "gapEmpty": "e_lVq588",
   "gapFile": "e_F-iRS8",
-  "gateMark": "e_wHmn-8"
+  "target": "e_kralj9",
+  "side": "e_3kbAKo",
+  "percentMet": "e_1bLVY9"
 } as const;
 
 export type CoverageTreemapStyle = keyof typeof coverageTreemapClasses;

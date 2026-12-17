@@ -185,7 +185,8 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "select": "select",
     "open": "open",
     "ranked": "Files ranked by missed lines",
-    "gate": "Threshold {percent}"
+    "gate": "Threshold {percent}",
+    "target": "target {percent}"
   },
   "stackTrace": {
     "copy": "Copy trace",
@@ -238,7 +239,8 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "outcomeSkipped": "skipped",
     "outcomeUnreported": "unreported",
     "outcomePending": "not run yet",
-    "outcomeRunning": "running"
+    "outcomeRunning": "running",
+    "latest": "Latest failure"
   },
   "analysisFindings": {
     "places": "{count} places",

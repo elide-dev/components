@@ -184,7 +184,8 @@ const messages: Messages = {
     "select": "sélectionner",
     "open": "ouvrir",
     "ranked": "Fichiers classés par lignes non couvertes",
-    "gate": "Seuil {percent}"
+    "gate": "Seuil {percent}",
+    "target": "cible {percent}"
   },
   "stackTrace": {
     "copy": "Copier la trace",
@@ -237,7 +238,8 @@ const messages: Messages = {
     "outcomeSkipped": "ignoré",
     "outcomeUnreported": "non signalé",
     "outcomePending": "pas encore exécuté",
-    "outcomeRunning": "en cours"
+    "outcomeRunning": "en cours",
+    "latest": "Dernier échec"
   },
   "analysisFindings": {
     "places": "{count} emplacements",

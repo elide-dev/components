@@ -12,6 +12,7 @@ import { cn } from "../lib/utils";
 import { SourcePath } from "./source-path";
 import { StackTrace } from "./stack-trace";
 import { Measure } from "./measure";
+import { type DurationFormat, useDurationFormat } from "../lib/duration";
 import { OutcomeMark, ValueDiff } from "./test-outcome";
 import { TestGrid, type TestResult } from "./test-grid";
 import { usePlayback } from "./use-playback";
@@ -61,26 +62,7 @@ function Badge({ state }: { state: CaseState }) {
 }
 
 
-function useDuration() {
-  const { locale } = useLocale();
-  return useMemo(() => {
-    const ms = new Intl.NumberFormat(locale, { style: "unit", unit: "millisecond", maximumFractionDigits: 1 });
-    const msWhole = new Intl.NumberFormat(locale, { style: "unit", unit: "millisecond", maximumFractionDigits: 0 });
-    const s = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "narrow", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const whole = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "narrow", maximumFractionDigits: 0 });
-    const tenths = new Intl.NumberFormat(locale, { style: "unit", unit: "second", unitDisplay: "narrow", minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    return {
-      /** A test's or file's duration. */
-      exact: (value: number) => value >= 1000 ? s.format(value / 1000) : value >= 10 ? msWhole.format(value) : ms.format(value),
-      /** A ticking clock: whole seconds. */
-      clock: (value: number) => whole.format(Math.floor(value / 1000)),
-      /** A replay position. */
-      position: (value: number) => tenths.format(value / 1000),
-    };
-  }, [locale]);
-}
-
-type Duration = ReturnType<typeof useDuration>;
+type Duration = DurationFormat;
 type Summary = ReturnType<typeof runSummary>;
 
 /**
@@ -204,7 +186,7 @@ function Bar({ state, summary, shown, label }: { state: TestRunState; summary: S
   }
   return (
     <span role="progressbar" aria-label={m.progressLabel} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}
-      aria-valuetext={label} className={css.track}>
+      aria-valuetext={label} title={label} data-eld-graphic="" className={css.track}>
       {content}
     </span>
   );
@@ -264,7 +246,7 @@ function useReplay(state: TestRunState, tests: readonly TestCase[], elapsedMs: n
 export function TestReport({ title, project, state, tests, elapsedMs, startedAt, environment, appPrefixes, sourceMaps, layout = "report", className }: TestReportProps) {
   const { testReport: m } = useMessages();
   const { locale } = useLocale();
-  const duration = useDuration();
+  const duration = useDurationFormat();
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
   const replay = useReplay(state, tests, elapsedMs);
@@ -299,7 +281,8 @@ export function TestReport({ title, project, state, tests, elapsedMs, startedAt,
     );
   }
 
-  const meta = finished && !replaying ? (
+  // The header describes the run, so a replay leaves it as it is; progress shows in the verdict line.
+  const meta = state === "finished" ? (
     <FinishedMeta startedAt={startedAt} elapsedMs={elapsedMs} duration={duration}
       replay={replayable ? <button ref={replayButton} type="button" className={css.replay} title={m.replayTitle} onClick={replay.open}>▶ {m.replay}</button> : null} />
   ) : clockText;
@@ -349,7 +332,7 @@ function ReportTop({ title, project, meta, environment }: {
 }) {
   return (
     <div className={css.top}>
-      <h2 className={css.title}>{title}</h2>
+      {title && <h2 className={css.title}>{title}</h2>}
       {project && <span className={css.project}>{project}</span>}
       <span className={css.meta}>{meta}{environment?.length ? <span>{environment.join(" · ")}</span> : null}</span>
     </div>
@@ -363,14 +346,14 @@ function ReportTile({ rootRef, title, project, className, say, bar, right, lates
 }) {
   return (
     <div ref={rootRef} className={cn(css.tile, className)}>
-      <div className={css.top}>
-        <h2 className={css.tileTitle}>{title}</h2>
+      {(title || project) && <div className={css.top}>
+        {title && <h2 className={css.tileTitle}>{title}</h2>}
         {project && <span className={css.project}>{project}</span>}
-        <span className={css.tileRight}>{right}</span>
-      </div>
-      <div className={css.tileVerdict}>
+      </div>}
+      <div className={css.verdict}>
         <span className={css.tileSay} data-say>{say}</span>
         {bar}
+        <span className={css.right}>{right}</span>
       </div>
       <TileFailure test={latest} />
       {children}
@@ -411,11 +394,13 @@ function FinishedMeta({ startedAt, elapsedMs, duration, replay }: {
 
 /** The newest failure on a dashboard tile: its badge, name and file. */
 function TileFailure({ test }: { test: TestCase | undefined }) {
+  const { testReport: m } = useMessages();
   if (!test) return null;
   const where = test.failure?.file ?? test.file;
   const line = test.failure?.file ? test.failure.line : undefined;
   return (
     <div className={css.tileFailure}>
+      <span className={css.tileLabel}>{m.latest}</span>
       <Badge state={caseState(test)} />
       <span className={css.tileName} title={[...test.suite ?? [], test.name].join(" › ")}>{test.name}</span>
       {where && <bdi dir="ltr" className={css.location} title={where}>{where.slice(where.lastIndexOf("/") + 1)}{line !== undefined && `:${line}`}</bdi>}
@@ -429,6 +414,7 @@ function gridResult(test: TestCase): TestResult {
   return {
     id: test.id, label: [...test.suite ?? [], test.name].join(" › "), group: test.file,
     outcome: state === "running" || state === "pending" ? "unreported" : state,
+    ...(state === "running" || state === "pending" ? { pending: true } : {}),
   };
 }
 
@@ -551,7 +537,7 @@ function ReplayPlayer({ clock, playback, length, tests, playButton, duration, on
 }) {
   const { testReport: m } = useMessages();
   return (
-    <div role="group" aria-label={m.replay} className={css.player}>
+    <div role="group" aria-label={m.replay} data-replay="" className={css.player}>
       <button ref={playButton} type="button" className={css.playerPlay} aria-label={clock.playing ? m.pause : m.play}
         onClick={() => playback.toggle()}>{clock.playing ? "❚❚" : "▶"}</button>
       <span>
@@ -596,6 +582,12 @@ function FailureBody({ failure, detail, appPrefixes, sourceMaps }: {
   );
 }
 
+/** A test name that wraps after `_`, `[` and `.` rather than inside a word. */
+function breakable(name: string): React.ReactNode {
+  const parts = name.split(/(?<=[_[.])/);
+  return parts.length < 2 ? name : parts.map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>);
+}
+
 function Failure({ test, appPrefixes, sourceMaps }: {
   test: TestCase; appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
 }) {
@@ -609,7 +601,7 @@ function Failure({ test, appPrefixes, sourceMaps }: {
     <div className={css.failure}>
       <Badge state={caseState(test)} />
       <span className={css.name}>
-        {test.suite?.length ? <span className={css.crumb}>{test.suite.join(" › ")} › </span> : null}{test.name}
+        {test.suite?.length ? <span className={css.crumb}>{test.suite.join(" › ")} › </span> : null}{breakable(test.name)}
       </span>
       <span className={css.location} title={line !== undefined ? `${where}:${line}` : where}>
         <SourcePath path={where} suffix={line !== undefined && `:${line}`} />

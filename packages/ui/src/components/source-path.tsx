@@ -12,17 +12,24 @@ export interface SourcePathProps {
 }
 
 /**
- * A path shaded from dim to bright: the source root a reader skips, the package or folder, then the file name. One
- * unbroken run of text, so it copies and wraps as the path it is.
+ * A path shaded from dim to bright: the source root a reader skips, the package or folder, then the file name. When
+ * it does not fit, the folders give way first, so the file name and line always show; the full path is its title.
  */
 export function SourcePath({ path, suffix, className, title }: SourcePathProps) {
   const [root, folder, name] = splitSourcePath(path);
+  const hasSuffix = suffix !== undefined && suffix !== null && suffix !== false;
   return (
-    <bdi dir="ltr" className={cn(css.path, className)} title={title}>
-      {root && <span className={css.root}>{root}</span>}
-      {folder && <span className={css.folder}>{folder}</span>}
-      <span className={css.name}>{name}</span>
-      {suffix !== undefined && suffix !== null && suffix !== false && <span className={css.suffix}>{suffix}</span>}
+    <bdi dir="ltr" className={cn(css.path, className)} title={title ?? path}>
+      {(root || folder) && (
+        <span className={css.lead}>
+          {root && <span className={css.root}>{root}</span>}
+          {folder && <span className={css.folder}>{folder}</span>}
+        </span>
+      )}
+      <span className={css.tail}>
+        <span className={css.name}>{name}</span>
+        {hasSuffix && <span className={css.suffix}>{suffix}</span>}
+      </span>
     </bdi>
   );
 }

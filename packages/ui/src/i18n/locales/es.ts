@@ -184,7 +184,8 @@ const messages: Messages = {
     "select": "seleccionar",
     "open": "abrir",
     "ranked": "Archivos ordenados por líneas sin cubrir",
-    "gate": "Umbral {percent}"
+    "gate": "Umbral {percent}",
+    "target": "objetivo {percent}"
   },
   "stackTrace": {
     "copy": "Copiar traza",
@@ -237,7 +238,8 @@ const messages: Messages = {
     "outcomeSkipped": "omitida",
     "outcomeUnreported": "sin informar",
     "outcomePending": "aún no ejecutada",
-    "outcomeRunning": "en curso"
+    "outcomeRunning": "en curso",
+    "latest": "Último fallo"
   },
   "analysisFindings": {
     "places": "{count} lugares",

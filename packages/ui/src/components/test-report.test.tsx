@@ -18,7 +18,7 @@ it("grows while running without moving rows, and surfaces failures as they happe
   expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "10")
   expect(screen.getByText("10 of 21")).toBeVisible()
   expect(screen.getByText("10 of 21").parentElement).toHaveTextContent("10 of 21, 2 failed, 1 errored")
-  expect(screen.getByText("about 5s left")).toBeVisible()
+  expect(screen.getByText("about 5 s left")).toBeVisible()
   expect(screen.getByRole("heading", { name: /Failures/ })).toHaveTextContent("Failures3")
   expect(screen.getAllByRole("img", { name: "running" })).toHaveLength(1)
   expect(screen.getAllByRole("img", { name: "not run yet" })).toHaveLength(10)

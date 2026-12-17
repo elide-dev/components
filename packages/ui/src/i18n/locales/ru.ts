@@ -184,7 +184,8 @@ const messages: Messages = {
     "select": "выбрать",
     "open": "открыть",
     "ranked": "Файлы по числу непокрытых строк",
-    "gate": "Порог {percent}"
+    "gate": "Порог {percent}",
+    "target": "цель {percent}"
   },
   "stackTrace": {
     "copy": "Копировать трассировку",
@@ -237,7 +238,8 @@ const messages: Messages = {
     "outcomeSkipped": "пропущен",
     "outcomeUnreported": "нет данных",
     "outcomePending": "ещё не выполнен",
-    "outcomeRunning": "выполняется"
+    "outcomeRunning": "выполняется",
+    "latest": "Последний сбой"
   },
   "analysisFindings": {
     "places": "мест: {count}",

@@ -182,7 +182,8 @@
     "select": "вибрати",
     "open": "відкрити",
     "ranked": "Файли за кількістю непокритих рядків",
-    "gate": "Поріг {percent}"
+    "gate": "Поріг {percent}",
+    "target": "ціль {percent}"
   },
   "stackTrace": {
     "copy": "Копіювати трасування",
@@ -235,7 +236,8 @@
     "outcomeSkipped": "пропущено",
     "outcomeUnreported": "немає даних",
     "outcomePending": "ще не виконано",
-    "outcomeRunning": "виконується"
+    "outcomeRunning": "виконується",
+    "latest": "Останній збій"
   },
   "analysisFindings": {
     "places": "місць: {count}",

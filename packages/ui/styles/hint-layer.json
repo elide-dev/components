@@ -1,0 +1,3 @@
+{
+  "card": "pointer-events-none fixed z-50 max-w-[min(28rem,calc(100vw-1rem))] rounded-dense border border-border bg-popover px-2 py-1 text-detail text-popover-foreground shadow-md wrap-anywhere whitespace-pre-line"
+}

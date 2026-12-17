@@ -149,6 +149,9 @@ export { SourceInspector, type SourceInspectorProps, type SourceInspection, type
 export { CoverageTreemap, type CoverageTreemapProps, type CoverageFile } from "./components/coverage-treemap";
 export { StackTrace, type StackTraceProps, type ElideExceptionSummary } from "./components/stack-trace";
 export { SourcePath, type SourcePathProps } from "./components/source-path";
+export { HintLayer } from "./components/hint-layer";
+export { ByteSize, Duration, Measure } from "./components/measure";
+export { byteFormat, durationFormat, useDurationFormat, type DurationFormat } from "./lib/duration";
 export { TestReport, type TestReportProps, type TestCase, type TestFailure, type TestRunState } from "./components/test-report";
 export { MetricReadout, type MetricReadoutProps, type MetricState } from "./components/metric-readout";
 export { InstallInstructions, type InstallInstructionsProps, type InstallRecipe, type InstallStep } from "./components/install-instructions";

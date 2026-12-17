@@ -33,7 +33,7 @@ it("retains a selected finding through independent filters and restores keyboard
   await user.click(screen.getByRole("button", { name: "Existing 3" }));
   await user.selectOptions(screen.getByRole("combobox", { name: "All tools" }), "ESLint");
   expect(screen.getByRole("button", { name: /2 places/ })).toBeVisible();
-  await user.selectOptions(screen.getByRole("combobox", { name: "All severities" }), "error");
+  await user.click(within(screen.getByRole("group", { name: labels.severity })).getByRole("button", { name: /^Error/ }));
   expect(screen.getByText("No matching findings")).toBeVisible();
   const reveal = screen.getByRole("button", { name: /Reveal selection/ });
   reveal.focus();
@@ -44,8 +44,8 @@ it("retains a selected finding through independent filters and restores keyboard
 });
 
 it("summarizes open findings by severity with repeats rolled up", () => {
-  render(<AnalysisFindings {...props} layout="summary" />);
-  const counts = screen.getAllByRole("definition").map(node => node.textContent);
+  const { container } = render(<AnalysisFindings {...props} layout="summary" />);
+  const counts = [...container.querySelectorAll("data")].map(node => node.textContent);
   expect(counts).toEqual(["2", "2", "0"]);
   expect(screen.getByText("2 places")).toBeVisible();
   expect(screen.queryByRole("combobox")).toBeNull();
@@ -61,14 +61,33 @@ it("distinguishes unavailable, complete and truncated reports even with zero row
   expect(screen.queryByText(labels.clean)).toBeNull();
 });
 
-it("gives every place its own message when the repeats quote different values", async () => {
+it("shows each place's own values when the repeats quote different ones", async () => {
   const user = userEvent.setup();
   const row = (id: string, path: string, uses: number) => ({
     id, severity: "warning" as const, status: "new" as const, tool: "oxlint", rule: "no-explicit-any", path, line: 1,
     message: `Unexpected any (${uses} uses).`,
   });
   render(<AnalysisFindings {...props} findings={[row("a", "a.ts", 3), row("b", "b.ts", 5)]} />);
+  // The heading says what the places share; each place says only what differs.
+  expect(screen.getByText("Unexpected any (… uses).")).toBeVisible();
   await user.click(screen.getByRole("button", { name: /2 places/ }));
-  expect(screen.getAllByText("Unexpected any (3 uses).")).toHaveLength(2);
-  expect(screen.getByText("Unexpected any (5 uses).")).toBeVisible();
+  expect(screen.getByText("3")).toBeVisible();
+  expect(screen.getByText("5")).toBeVisible();
+});
+
+it("filters by a severity count and links a summary's counts and findings to the host", async () => {
+  const user = userEvent.setup();
+  render(<AnalysisFindings {...props} initialSeverity="warning" />);
+  const counts = within(screen.getByRole("group", { name: labels.severity }));
+  expect(counts.getByRole("button", { name: /^Warning/ })).toHaveAttribute("aria-pressed", "true");
+  await user.click(counts.getByRole("button", { name: /^Warning/ }));
+  expect(counts.getByRole("button", { name: /^Warning/ })).toHaveAttribute("aria-pressed", "false");
+});
+
+it("links a summary's counts and leading findings through the host's addresses", () => {
+  const href = ({ finding, severity }: { finding?: string; severity?: string }) => finding ? `#finding=${finding}` : `#severity=${severity}`;
+  render(<AnalysisFindings {...props} layout="summary" href={href} />);
+  expect(screen.getByRole("link", { name: /^Error\s*2$/ })).toHaveAttribute("href", "#severity=error");
+  const first = screen.getAllByRole("link").find(link => link.getAttribute("href")?.startsWith("#finding="));
+  expect(first).toBeDefined();
 });

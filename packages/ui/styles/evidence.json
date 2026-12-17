@@ -2,7 +2,7 @@
   "headline": "font-headline text-headline font-medium tracking-[-0.03em] proportional-nums whitespace-nowrap",
   "headlineCard": "font-headline text-headline-card font-medium tracking-[-0.03em] proportional-nums whitespace-nowrap",
   "value": "font-value tabular-nums [font-feature-settings:var(--eld-value-features)]",
-  "unit": "font-sans text-[max(0.75rem,0.5em)] font-normal tracking-normal text-subtle-foreground select-none [font-feature-settings:normal]",
+  "unit": "font-sans text-[max(0.75rem,0.5em)] font-normal tracking-normal text-muted-foreground select-none [font-feature-settings:normal]",
   "unitGap": "ms-[0.08em]",
   "body": "font-sans text-data font-data text-foreground",
   "title": "font-sans text-title font-medium text-foreground",

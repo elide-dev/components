@@ -337,15 +337,19 @@
    * rest, and four signals with one meaning each. Pair every signal with a
    * second cue (an arrow, a mark, a position or a word).
    * ====================================================================== */
-  /* Environment: never pure white or black. */
-  --env-background: oklch(94.5% 0.008 170);
-  --env-panel: oklch(97.2% 0.006 170);
-  --env-sunk: oklch(91.5% 0.01 172);
-  --env-line: oklch(86% 0.012 175);
-  --env-highlight: oklch(89% 0.035 170);
-  --env-foreground: oklch(27% 0.015 220);
-  --env-foreground-secondary: oklch(37% 0.015 215);
-  --env-foreground-tertiary: oklch(45% 0.014 210);
+  /* Environment: never pure white or black. --env-hue, when set on the
+     environment's root, turns surfaces, rules and text to one hue at the same
+     lightness and chroma; --env-lift raises the dark surfaces' lightness, and
+     dark text by half as much so it keeps its contrast. Both
+     are unset by default, which keeps the values below. */
+  --env-background: oklch(94.5% 0.008 var(--env-hue, 170));
+  --env-panel: oklch(97.2% 0.006 var(--env-hue, 170));
+  --env-sunk: oklch(91.5% 0.01 var(--env-hue, 172));
+  --env-line: oklch(86% 0.012 var(--env-hue, 175));
+  --env-highlight: oklch(89% 0.035 var(--env-hue, 170));
+  --env-foreground: oklch(27% 0.015 var(--env-hue, 220));
+  --env-foreground-secondary: oklch(37% 0.015 var(--env-hue, 215));
+  --env-foreground-tertiary: oklch(45% 0.014 var(--env-hue, 210));
   /* Data at rest: visible, not asking for attention. */
   --data-rest: oklch(64% 0.032 228);
   --data-rest-quiet: oklch(83% 0.016 205);
@@ -454,14 +458,14 @@
   --code-border: color-mix(in oklab, var(--eld-neutral-50) 9%, transparent);
 
   --eld-weight-data: 400;
-  --env-background: oklch(22% 0.012 200);
-  --env-panel: oklch(25.5% 0.013 200);
-  --env-sunk: oklch(29.5% 0.014 200);
-  --env-line: oklch(33.5% 0.014 200);
-  --env-highlight: oklch(33% 0.03 178);
-  --env-foreground: oklch(90% 0.01 180);
-  --env-foreground-secondary: oklch(81% 0.012 190);
-  --env-foreground-tertiary: oklch(71% 0.012 195);
+  --env-background: oklch(calc(22% + var(--env-lift, 0%)) 0.012 var(--env-hue, 200));
+  --env-panel: oklch(calc(25.5% + var(--env-lift, 0%)) 0.013 var(--env-hue, 200));
+  --env-sunk: oklch(calc(29.5% + var(--env-lift, 0%)) 0.014 var(--env-hue, 200));
+  --env-line: oklch(calc(33.5% + var(--env-lift, 0%)) 0.014 var(--env-hue, 200));
+  --env-highlight: oklch(calc(33% + var(--env-lift, 0%)) 0.03 var(--env-hue, 178));
+  --env-foreground: oklch(calc(90% + var(--env-lift, 0%) / 2) 0.01 var(--env-hue, 180));
+  --env-foreground-secondary: oklch(calc(81% + var(--env-lift, 0%) / 2) 0.012 var(--env-hue, 190));
+  --env-foreground-tertiary: oklch(calc(71% + var(--env-lift, 0%) / 2) 0.012 var(--env-hue, 195));
   --data-rest: oklch(60% 0.03 225);
   --data-rest-quiet: oklch(38% 0.018 212);
   --signal-caution: oklch(77% 0.14 78);

@@ -12,7 +12,6 @@ export const runTimelineClasses = {
   "rowLabelRelativeBlock": "e_OaUhR2",
   "rowLabelAbsoluteHFull": "e_rmTvb7",
   "rowLabelAbsoluteTop05": "e_phGqOA",
-  "rowLabelFlexFlexWrap": "e_pi3vKF",
   "layout": "e_DXjtZN",
   "layoutFlexFlexWrap": "e_G5YVkT",
   "label": "e_24IwiM",
@@ -23,7 +22,10 @@ export const runTimelineClasses = {
   "list": "e_dNNI1d",
   "py2": "e_ZzBXPO",
   "layoutFlexFlexWrap3": "e_8N8M4b",
-  "description": "e_l8LaZL"
+  "description": "e_l8LaZL",
+  "totalLabel": "e_htmX_Y",
+  "state": "e_y6aMVE",
+  "srOnly": "e_tcx-Wt"
 } as const;
 
 export type RunTimelineStyle = keyof typeof runTimelineClasses;

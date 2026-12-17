@@ -50,7 +50,8 @@ it("weights area by total or missed lines and ranks rows by missed lines", () =>
 it("rounds down, so a file just short of a gate never reads as meeting it", () => {
   render(<CoverageTreemap label="All" files={[{ path: "a", covered: 7999, total: 10000 }]} thresholds={{ low: 0.5, high: 0.8 }} />);
   expect(screen.getAllByText("79.9%").length).toBeGreaterThan(0);
-  expect(screen.getByTitle("Threshold 80.0%")).toHaveTextContent("✕ < 80.0%");
+  expect(screen.getByText("· target 80.0%")).toBeVisible();
+
 });
 
 it("names each tile with its counts, missed lines and rank, and shows the same in a card on focus", () => {
@@ -89,4 +90,13 @@ it("draws only the map in the map variant, where a tile selects its file", async
   expect(screen.queryByText("No executable lines")).toBeNull();
   await user.click(screen.getByRole("button", { name: /^src\/a [0-9]/ }));
   expect(select).toHaveBeenCalledExactlyOnceWith("src/a");
+});
+
+it("colours a file's percentage only when it falls short of the target", () => {
+  render(<CoverageTreemap label="All" thresholds={{ low: 0.5, high: 0.8 }}
+    files={[{ path: "short", covered: 70, total: 100 }, { path: "met", covered: 90, total: 100 }, { path: "low", covered: 60, total: 100 }]} />);
+  const list = within(screen.getByRole("list"));
+  const short = list.getByText("70.0%").className, met = list.getByText("90.0%").className;
+  expect(met).not.toBe(short);
+  expect(list.getByText("60.0%").className).toBe(short);
 });

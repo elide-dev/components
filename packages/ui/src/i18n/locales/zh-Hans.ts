@@ -184,7 +184,8 @@ const messages: Messages = {
     "select": "选择",
     "open": "打开",
     "ranked": "按未覆盖行排序的文件",
-    "gate": "阈值 {percent}"
+    "gate": "阈值 {percent}",
+    "target": "目标 {percent}"
   },
   "stackTrace": {
     "copy": "复制堆栈",
@@ -237,7 +238,8 @@ const messages: Messages = {
     "outcomeSkipped": "跳过",
     "outcomeUnreported": "未报告",
     "outcomePending": "尚未运行",
-    "outcomeRunning": "运行中"
+    "outcomeRunning": "运行中",
+    "latest": "最新失败"
   },
   "analysisFindings": {
     "places": "{count} 处",
