@@ -14,7 +14,8 @@ export const radioGroupClasses = {
   "segment": "e_kEvawk",
   "segmentInput": "e_wvbVQc",
   "icon": "e_TvKqp_",
-  "groupDescription": "e_gD4fc1"
+  "groupDescription": "e_gD4fc1",
+  "hiddenLegend": "e_GYrj2g"
 } as const;
 
 export type RadioGroupStyle = keyof typeof radioGroupClasses;

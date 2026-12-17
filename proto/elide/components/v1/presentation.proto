@@ -268,6 +268,7 @@ message RadioGroupProps {
   repeated RadioOption options = 5;
   optional RadioGroupVariant variant = 6;
   optional RadioGroupLayout layout = 7;
+  optional bool hide_legend = 10;
   optional string name = 8;
   optional string class_name = 9;
 }

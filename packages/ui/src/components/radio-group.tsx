@@ -24,6 +24,8 @@ export interface RadioGroupProps<T extends string = string> {
   variant?: "list" | "segmented";
   /** `row` puts the legend in a column beside the choices; `stack` puts it above. */
   layout?: "stack" | "row";
+  /** Keeps the legend for assistive technology only, where a heading above already names the group. */
+  hideLegend?: boolean;
   name?: string;
   className?: string;
 }
@@ -33,14 +35,14 @@ export interface RadioGroupProps<T extends string = string> {
  * the group is one tab stop, and the legend names it.
  */
 export function RadioGroup<T extends string>({
-  legend, description, value, onValueChange, options, variant = "list", layout = "stack", name, className,
+  legend, description, value, onValueChange, options, variant = "list", layout = "stack", hideLegend, name, className,
 }: RadioGroupProps<T>) {
   const id = useId();
   const group = name ?? id;
   const descriptionId = description ? `${id}-description` : undefined;
   return (
     <fieldset aria-describedby={descriptionId} className={cn(css.root, layout === "row" && css.row, className)}>
-      <legend className={css.legend}>{legend}</legend>
+      <legend className={hideLegend ? css.hiddenLegend : css.legend}>{legend}</legend>
       <div className={css.field}>
         <div className={variant === "segmented" ? css.segments : css.list}>
           {options.map(option => (

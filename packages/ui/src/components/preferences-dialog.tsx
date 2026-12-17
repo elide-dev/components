@@ -104,11 +104,11 @@ export function PreferencesDialog({ colorVision, onColorVisionChange, onReset, c
           <div className={css.columns}>
             <div className={css.controls}>
               <PreferenceSection title={m.appearance}>
-                <RadioGroup legend={m.theme} variant="segmented" name="eld-preference-theme"
+                <RadioGroup legend={m.theme} hideLegend variant="segmented" name="eld-preference-theme"
                   value={preference} onValueChange={setPreference} options={themes} />
               </PreferenceSection>
               <PreferenceSection title={m.colorVision}>
-                <RadioGroup legend={m.mode} name="eld-preference-color-vision" value={colorVision}
+                <RadioGroup legend={m.mode} hideLegend name="eld-preference-color-vision" value={colorVision}
                   onValueChange={onColorVisionChange}
                   options={colorVisions.map(value => ({ value, label: m[value], description: m[`${value}Description`] }))} />
               </PreferenceSection>
