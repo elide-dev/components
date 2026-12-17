@@ -244,6 +244,8 @@ export interface PageMeta {
   kind: "module" | "package" | "type" | "guide" | "index" | "notfound";
   /** The declaration's stable id. */
   id?: string;
+  /** The qualified name, nested types joined with dots. */
+  name?: string;
   package?: string;
   language?: string;
   /** Terms a search should find this page by, most specific first. */
@@ -379,8 +381,10 @@ export function headData(ctx: PageContext, props: Pick<ShellProps, "title" | "de
     ...(theme.webMcp === true ? [{ name: "apidocs:webmcp", content: "enabled" }] : []),
     ...(m.version ? [{ name: "apidocs:version", content: m.version }] : []),
     ...(meta?.id ? [{ name: "apidocs:id", content: meta.id }] : []),
-    ...(meta?.package && !lean ? [{ name: "apidocs:package", content: meta.package }] : []),
-    ...(meta?.language && !lean ? [{ name: "apidocs:language", content: meta.language }] : []),
+    // An outlined page keeps these too: copying a symbol's link (client/symbol-link.ts) reads them.
+    ...(meta?.name ? [{ name: "apidocs:name", content: meta.name }] : []),
+    ...(meta?.package ? [{ name: "apidocs:package", content: meta.package }] : []),
+    ...(meta?.language ? [{ name: "apidocs:language", content: meta.language }] : []),
     ...(lean && !image
       ? []
       : [

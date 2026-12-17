@@ -253,6 +253,10 @@ const messages: Messages = {
   "catalogSwitcher": {
     "versions": "Version",
     "modules": "Modul"
+  },
+  "loaders": {
+    "loading": "Wird geladen",
+    "progress": "Fortschritt"
   }
 };
 export default messages;

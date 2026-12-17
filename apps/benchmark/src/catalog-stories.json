@@ -43,6 +43,7 @@
   "JvmArtifactDetails": "Build",
   "JvmModuleDescriptor": "RuntimeKit",
   "LineChart": "Percentiles",
+  "Loaders": "Overview",
   "MetricReadout": "Shard",
   "MobileNav": "Default",
   "NativeImageMetadata": "RuntimeKit",

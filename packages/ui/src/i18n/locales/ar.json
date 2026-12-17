@@ -251,5 +251,9 @@
   "catalogSwitcher": {
     "versions": "الإصدار",
     "modules": "الوحدة"
+  },
+  "loaders": {
+    "loading": "جارٍ التحميل",
+    "progress": "التقدّم"
   }
 }

@@ -251,5 +251,9 @@
   "catalogSwitcher": {
     "versions": "Версия",
     "modules": "Модуль"
+  },
+  "loaders": {
+    "loading": "Загрузка",
+    "progress": "Ход выполнения"
   }
 }

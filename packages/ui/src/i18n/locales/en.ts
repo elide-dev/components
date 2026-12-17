@@ -254,6 +254,10 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
   "catalogSwitcher": {
     "versions": "Version",
     "modules": "Module"
+  },
+  "loaders": {
+    "loading": "Loading",
+    "progress": "Progress"
   }
 } as const);
 export default messages;

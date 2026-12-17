@@ -53,6 +53,7 @@ import { fileSourceViewerClasses } from "./lib/styles/file-source-viewer";
 import { filterBarClasses } from "./lib/styles/filter-bar";
 import { installInstructionsClasses } from "./lib/styles/install-instructions";
 import { linePlotClasses } from "./lib/styles/line-plot";
+import { loadersClasses } from "./lib/styles/loaders";
 import { measureClasses } from "./lib/styles/measure";
 import { metricReadoutClasses } from "./lib/styles/metric-readout";
 import { mobileNavClasses } from "./lib/styles/mobile-nav";
@@ -154,6 +155,7 @@ export {
   filterBarClasses,
   installInstructionsClasses,
   linePlotClasses,
+  loadersClasses,
   measureClasses,
   metricReadoutClasses,
   mobileNavClasses,
@@ -256,6 +258,7 @@ export const componentClasses = {
   filterBar: filterBarClasses,
   installInstructions: installInstructionsClasses,
   linePlot: linePlotClasses,
+  loaders: loadersClasses,
   measure: measureClasses,
   metricReadout: metricReadoutClasses,
   mobileNav: mobileNavClasses,
