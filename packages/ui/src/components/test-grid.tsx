@@ -106,9 +106,19 @@ function useWidth(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const element = ref.current;
     if (!element || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry!.contentRect.width) || null));
+    // The width is applied a frame later: packing to it resizes what is observed, which in the same frame would be
+    // a resize loop.
+    let frame = 0;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry!.contentRect.width) || null;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setWidth(width));
+    });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [ref]);
   return width;
 }
