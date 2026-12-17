@@ -1,6 +1,6 @@
 {
   "name": "@elide-dev/components",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Elide's React/Preact component catalog, built on shadcn + Base UI with customizable CSS properties.",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
