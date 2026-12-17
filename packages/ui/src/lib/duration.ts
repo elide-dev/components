@@ -45,10 +45,22 @@ export type DurationFormat = ReturnType<typeof durationFormat>;
 
 /** A byte count in decimal units: `412 B`, `402.1 kB`, `74.1 MB`. */
 export function byteFormat(locale: string) {
-  const units = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
+  const units = byteUnits(locale);
   return (value: number) => {
     const step = Math.min(units.length - 1, Math.max(0, Math.floor(Math.log10(Math.max(1, value)) / 3)));
-    return spaced(new Intl.NumberFormat(locale, { style: "unit", unit: units[step], unitDisplay: "short", maximumFractionDigits: step ? 1 : 0 }))
-      .format(value / 1000 ** step);
+    return units[step]!.format(value / 1000 ** step);
   };
+}
+
+const byteFormats = new Map<string, ReturnType<typeof spaced>[]>();
+
+/** Byte to terabyte formats for a locale, built once. */
+function byteUnits(locale: string) {
+  let units = byteFormats.get(locale);
+  if (units) return units;
+  const unit = (unit: string, digits: number) =>
+    spaced(new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "short", maximumFractionDigits: digits }));
+  units = [unit("byte", 0), unit("kilobyte", 1), unit("megabyte", 1), unit("gigabyte", 1), unit("terabyte", 1)];
+  byteFormats.set(locale, units);
+  return units;
 }

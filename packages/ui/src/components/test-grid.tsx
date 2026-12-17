@@ -3,7 +3,7 @@ import { testGridClasses as css } from "../lib/styles/test-grid";
 import { packTests } from "@elide-dev/code-core/test-packing";
 import { caseRank, testGroups, testPage, testViewer, updateTestViewer, type TestIntent } from "@elide-dev/code-core/test-report";
 import type * as React from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { formatMessage } from "../i18n/format";
 import { useMessages } from "../i18n/context";
 import { useLocale } from "../i18n/locale-context";
@@ -192,7 +192,7 @@ function TestGridOverview({
       : maxHeight === undefined ? {} : { maxHeight }),
   }), [groups, width, height, groupCells, maxHeight]);
   // A resize keeps the last shapes while they still fit, so the cells only stretch.
-  previous.current = height === undefined ? undefined : packing;
+  useLayoutEffect(() => { previous.current = height === undefined ? undefined : packing; }, [height, packing]);
   const drawn = packing.boxes.map(box => groups[box.index]!.cells.slice(0, box.cells));
   const cells = drawn.flat();
   const active = cells.find(row => row.id === cursor) ?? cells.find(row => row.id === selected) ?? cells[0];
@@ -287,6 +287,8 @@ function TestGridOverview({
           );
         })}
         {packing.more && (
+          // Not an action: focus lets keyboard readers reach the tally and names in its hint.
+          // oxlint-disable-next-line react-doctor/no-noninteractive-tabindex
           <div className={cn(css.box, css.boxQuiet, css.moreGroups)} tabIndex={0}
             title={[formatMessage(m.moreGroupsDetail, {
               tests: number.format(packing.more.tests), problems: number.format(packing.more.problems),

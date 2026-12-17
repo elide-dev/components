@@ -136,6 +136,11 @@ export function HoverCardLayer({ resolve, labels, openDelay = 150, closeDelay = 
       hold(anchor);
       return anchor;
     };
+    /** Opens the card for `anchor` once the pointer has rested there. */
+    const wait = (anchor: HTMLElement) => {
+      pending = anchor;
+      openTimer = setTimeout(() => show(anchor, "pointer"), settings.current.openDelay);
+    };
     const leave = () => {
       clearTimeout(openTimer);
       openTimer = undefined;
@@ -157,8 +162,7 @@ export function HoverCardLayer({ resolve, labels, openDelay = 150, closeDelay = 
       pending = null;
       // From one open card to the next, or just after one closed, there is nothing to wait for.
       if (current || performance.now() - closedAt < WARM || settings.current.openDelay <= 0) return show(anchor, "pointer");
-      pending = anchor;
-      openTimer = setTimeout(() => show(anchor, "pointer"), settings.current.openDelay);
+      wait(anchor);
     };
     const out = (event: PointerEvent) => { if (event.pointerType !== "touch") leave(); };
     const down = (event: PointerEvent) => {
@@ -205,6 +209,8 @@ export function HoverCardLayer({ resolve, labels, openDelay = 150, closeDelay = 
     window.addEventListener("scroll", scroll, true);
     window.addEventListener("resize", hide);
     return () => {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
       hide();
       release(document);
       document.removeEventListener("pointerover", over, true);

@@ -6,6 +6,7 @@ import { Monitor, Moon, SlidersHorizontal, Sun } from "../lib/icons";
 import { outcomeGlyphs, tints } from "../lib/outcome";
 import { preferencesDialogClasses as css } from "../lib/styles/preferences-dialog";
 import { cn } from "../lib/utils";
+import { colorVisions, type ColorVision } from "../lib/color-vision";
 import { Button } from "./button";
 import { NativeDialog } from "./native-dialog";
 import { RadioGroup } from "./radio-group";
@@ -13,9 +14,6 @@ import { RunVerdict } from "./run-verdict";
 import { testReportClasses as report } from "../lib/styles/test-report";
 import { type ThemePreference, useThemePreference } from "./theme-context";
 
-/** The colour-vision settings the tokens implement, as `data-eld-color-vision` values; `default` sets none. */
-export const colorVisions = ["default", "protanopia", "deuteranopia", "tritanopia", "achromatopsia"] as const;
-export type ColorVision = (typeof colorVisions)[number];
 
 export interface PreferencesDialogProps {
   colorVision: ColorVision;

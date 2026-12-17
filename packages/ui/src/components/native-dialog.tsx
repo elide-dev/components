@@ -44,13 +44,18 @@ export function NativeDialog({ open, onClose, title, description, children, foot
     if (!dialog) return;
     // The browser closes the dialog on Escape before the host hears of it; the host's state follows.
     const closed = () => onClose();
+    // A click on the dialog itself, not its frame, lands on the backdrop.
+    const backdrop = (event: MouseEvent) => { if (event.target === dialog) onClose(); };
     dialog.addEventListener("close", closed);
-    return () => dialog.removeEventListener("close", closed);
+    dialog.addEventListener("click", backdrop);
+    return () => {
+      dialog.removeEventListener("close", closed);
+      dialog.removeEventListener("click", backdrop);
+    };
   }, [onClose]);
   return (
     <dialog ref={ref} aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined}
-      className={cn(css.dialog, className)}
-      onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+      className={cn(css.dialog, className)}>
       <div className={css.frame}>
         <header className={css.head}>
           <div className={css.heading}>

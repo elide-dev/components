@@ -2,7 +2,8 @@ import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, it } from "vitest"
 import { appPrefixes, finishedRun, passingRun, runningRun } from "../stories/fixtures/test-run"
-import { caseSegments, TestReport, type TestCase } from "./test-report"
+import { caseSegments } from "../lib/case-segments"
+import { TestReport, type TestCase } from "./test-report"
 
 const base = { title: "Unit tests", project: "elide-compiler", environment: ["bun 1.4.4", "linux x64"], appPrefixes }
 

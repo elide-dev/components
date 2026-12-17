@@ -1,6 +1,6 @@
 import type * as React from "react";
 import {
-  canReplay, caseRank, caseState, caseStates, failureCues, flooredPercent, remainingMs, replayAt, replayDuration, runSummary, testFailures, testFiles,
+  canReplay, caseState, caseStates, failureCues, flooredPercent, remainingMs, replayAt, replayDuration, runSummary, testFailures, testFiles,
   type CaseState, type TestCase, type TestFailure, type TestRunState,
 } from "@elide-dev/code-core/test-report";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -16,6 +16,7 @@ import { type DurationFormat, useDurationFormat } from "../lib/duration";
 import { OutcomeMark, ValueDiff } from "./test-outcome";
 import { TestGrid, type TestResult } from "./test-grid";
 import { usePlayback } from "./use-playback";
+import { caseSegments } from "../lib/case-segments";
 
 export type { TestCase, TestFailure, TestRunState };
 
@@ -199,40 +200,6 @@ function rateClass({ counts }: Summary) {
   if (counts.failed) return css.rateFailed;
   if (counts.running || counts.pending) return css.rate;
   return css.ratePassed;
-}
-
-/** Cases past which neighbouring segments of the same colour merge. */
-const CASE_SEGMENTS = 150;
-/** Overview order: a case sorts by its worst result, pending with unreported. */
-const caseOrder = caseRank;
-
-interface CaseSegment { group: string; cases: number; tests: number; state: CaseState; failing: number }
-
-/** One segment per case, in the overview's order, coloured by the case's worst result. */
-export function caseSegments(tests: readonly TestCase[], locale?: string): CaseSegment[] {
-  const groups = new Map<string, Record<CaseState, number>>();
-  for (const test of tests) {
-    let counts = groups.get(test.file);
-    if (!counts) groups.set(test.file, counts = { passed: 0, failed: 0, errored: 0, skipped: 0, unreported: 0, running: 0, pending: 0 });
-    counts[caseState(test)]++;
-  }
-  const rows = [...groups].map(([group, counts]) => {
-    const tests = Object.values(counts).reduce((a, b) => a + b, 0);
-    const state: CaseState = counts.errored ? "errored" : counts.failed ? "failed"
-      : counts.running || (counts.pending && counts.pending < tests) ? "running" : counts.pending ? "pending"
-      : counts.passed ? "passed" : counts.unreported ? "unreported" : "skipped";
-    const worst = (Object.keys(caseOrder) as CaseState[]).filter(key => counts[key]).reduce((a, b) => caseOrder[a] <= caseOrder[b] ? a : b);
-    return { group, cases: 1, tests, state, failing: counts.errored || counts.failed ? 1 : 0, order: caseOrder[worst] };
-  }).sort((a, b) => a.order - b.order || a.group.localeCompare(b.group, locale));
-  const segments: CaseSegment[] = rows.map(({ group, cases, tests, state, failing }) => ({ group, cases, tests, state, failing }));
-  if (segments.length <= CASE_SEGMENTS) return segments;
-  const merged: CaseSegment[] = [];
-  for (const segment of segments) {
-    const last = merged.at(-1);
-    if (last && last.state === segment.state) Object.assign(last, { cases: last.cases + segment.cases, tests: last.tests + segment.tests, failing: last.failing + segment.failing });
-    else merged.push({ ...segment });
-  }
-  return merged;
 }
 
 /**
@@ -636,9 +603,10 @@ function CaseList({ shown, finished, busy, total, duration, groups, onPick }: {
           const expanded = groups.open.has(file.file) || (!finished && (total <= CELLS || file.counts.running > 0));
           const problems = file.tests.filter(test => test.outcome === "failed" || test.outcome === "errored");
           const all = groups.full.has(file.file) || !finished || !problems.length;
+          const problemSet = new Set(problems);
           // Problems lead; the rest follow in run order once asked for.
           const listed = !finished || !problems.length ? file.tests
-            : all ? [...problems, ...file.tests.filter(test => !problems.includes(test))] : problems;
+            : all ? [...problems, ...file.tests.filter(test => !problemSet.has(test))] : problems;
           return (
             <div key={file.file} className={cn(css.group, groupBorders[state])}>
               <button type="button" className={css.groupHead} data-group-head={file.file} aria-expanded={expanded} onClick={() => groups.toggle(file.file)}>
@@ -684,9 +652,15 @@ function TestRow({ test, duration, rowRef, onPick }: {
   const key = caseState(test);
   const timed = test.outcome && test.outcome !== "skipped" && test.durationMs !== undefined;
   return (
-    // Not a button, so the name stays selectable; a click that selects no text picks the case.
-    <div ref={rowRef} tabIndex={-1} data-case={test.id} className={css.caseRow} aria-current={rowRef ? "true" : undefined}
-      onClick={() => { if (!getSelection()?.toString()) onPick(test.id); }}>
+    // Not a <button>, so the name stays selectable; a click that selects no text picks the case.
+    // oxlint-disable-next-line react-doctor/prefer-tag-over-role
+    <div ref={rowRef} role="button" tabIndex={-1} data-case={test.id} className={css.caseRow} aria-current={rowRef ? "true" : undefined}
+      onClick={() => { if (!getSelection()?.toString()) onPick(test.id); }}
+      onKeyDown={event => {
+        if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        onPick(test.id);
+      }}>
       <span className={key === "pending" ? css.testPending : css.test}><Badge state={key} /><span className={css.testName}>{test.name}</span></span>
       <span className={css.testTime}>{timed ? <Measure text={duration.exact(test.durationMs ?? 0)} /> : ""}</span>
     </div>

@@ -7,6 +7,7 @@ import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { useLocale } from "../i18n/locale-context";
 import { cn } from "../lib/utils";
+import { messageShape, messageValues } from "../lib/finding-message";
 import { SourcePath } from "./source-path";
 
 interface Location {
@@ -70,18 +71,6 @@ interface Group {
   rows: AnalysisFinding[];
 }
 
-const QUOTED = /(["'`‘“]).*?["'`’”]|\b\d+(?:\.\d+)?\b/g;
-
-/** A message with its quoted names and numbers blanked, so repeats of one diagnostic compare equal. */
-export function messageShape(message: string): string {
-  return message.replaceAll(QUOTED, "#");
-}
-
-/** The names and numbers a message quotes: what tells repeats of one diagnostic apart. */
-export function messageValues(message: string): string[] {
-  return [...message.matchAll(QUOTED)].map(match => match[0]);
-}
-
 function rollUp(rows: readonly AnalysisFinding[]): Group[] {
   const groups = new Map<string, Group>();
   for (const row of rows) {
@@ -95,7 +84,7 @@ function rollUp(rows: readonly AnalysisFinding[]): Group[] {
 
 /** A group's message: the lead's, or with an ellipsis where its places quote different values. */
 function groupMessage({ lead, rows }: Group) {
-  return rows.some(row => row.message !== lead.message) ? lead.message.replaceAll(QUOTED, "…") : lead.message;
+  return rows.some(row => row.message !== lead.message) ? messageShape(lead.message, "…") : lead.message;
 }
 
 const lines = (row: Location) => `:${row.line}${row.endLine && row.endLine !== row.line ? `–${row.endLine}` : ""}`;

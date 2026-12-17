@@ -52,7 +52,7 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
   useEffect(() => {
     if (!selectedId) return;
     const step = steps.find(item => item.id === selectedId);
-    const attempt = step ? step.attempts.at(-1) : attempts.find(item => item.id === selectedId);
+    const attempt = step ? step.attempts.at(-1) : steps.flatMap(item => item.attempts).find(item => item.id === selectedId);
     if (attempt) {
       setSelection(attempt.id);
       setCursor(attempt.intervals[0]?.startMs);

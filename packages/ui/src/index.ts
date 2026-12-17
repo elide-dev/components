@@ -153,15 +153,17 @@ export { SourcePath, type SourcePathProps } from "./components/source-path";
 export { HintLayer } from "./components/hint-layer";
 export * from "./components/hover-card-layer";
 // The cards draw only inside the layer; hosts give it models.
+export { hoverCardLabels } from "./lib/hover-card-labels";
 export {
-  hoverCardLabels, type CoverageCount, type CoverageFileCardModel, type CoverageFolderCardModel, type FindingCardModel,
+  type CoverageCount, type CoverageFileCardModel, type CoverageFolderCardModel, type FindingCardModel,
   type HoverCardKind, type HoverCardLabels, type HoverCardModel, type OutcomeCounts, type TaskCardModel, type TaskState,
   type TestCardModel, type TestGroupCardModel, type TestMoreCardModel,
 } from "./components/hover-cards";
 export { NativeDialog, type NativeDialogProps } from "./components/native-dialog";
 export { RunVerdict, type RunVerdictProps, type RunVerdictState } from "./components/run-verdict";
 export { RadioGroup, type RadioGroupProps, type RadioOption } from "./components/radio-group";
-export { PreferencesDialog, PreferenceSection, colorVisions, type ColorVision, type PreferencesDialogProps } from "./components/preferences-dialog";
+export { PreferencesDialog, PreferenceSection, type PreferencesDialogProps } from "./components/preferences-dialog";
+export { colorVisions, type ColorVision } from "./lib/color-vision";
 export { ByteSize, Duration } from "./components/measure";
 export { byteFormat, durationFormat, useDurationFormat, type DurationFormat } from "./lib/duration";
 export { TestReport, type TestReportProps, type TestCase, type TestFailure, type TestRunState } from "./components/test-report";

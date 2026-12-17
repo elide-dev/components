@@ -10,73 +10,12 @@ import { Quantity } from "../lib/quantity";
 import { hoverCardClasses as css } from "../lib/styles/hover-card";
 import { hoverCardCoverageClasses as tone } from "../lib/styles/hover-card-coverage";
 import { cn } from "../lib/utils";
+import type { HoverCardLabels } from "../lib/hover-card-labels";
 import { ByteSize, Duration } from "./measure";
 import { SourcePath } from "./source-path";
 import { OutcomeMark } from "./test-outcome";
 
-/** Every word a hover card draws itself, in English; the locale's catalog has them under `hoverCard`. */
-export const hoverCardLabels = {
-  passed: "Passed",
-  failed: "Failed",
-  errored: "Errored",
-  skipped: "Skipped",
-  pending: "Pending",
-  running: "Running",
-  unreported: "Not reported",
-  duration: "Duration",
-  slow: "slow",
-  attempt: "Attempt",
-  attemptOf: "{attempt} of {attempts}",
-  retries: "Retries",
-  runner: "Runner",
-  expected: "Expected",
-  actual: "Actual",
-  open: "Click to open",
-  tests: "Tests",
-  slowest: "Slowest",
-  hidden: "{count} more",
-  hiddenProblems: "{problems} need attention",
-  opensGroup: "Click to list all of {target}",
-  opensList: "Click to list them all",
-  lines: "Lines",
-  branches: "Branches",
-  functions: "Functions",
-  ratio: "{covered} / {total}",
-  belowTarget: "{points} pts below {target} target",
-  aboveTarget: "{points} pts above {target} target",
-  atTarget: "At {target} target",
-  missed: "Missed lines",
-  missedShare: "{share} of all missed",
-  uncovered: "Uncovered",
-  moreRanges: "+{count} more",
-  files: "Files",
-  worst: "Worst file",
-  unmeasured: "No executable lines",
-  error: "Error",
-  warning: "Warning",
-  note: "Note",
-  rule: "Rule",
-  location: "Location",
-  state: "State",
-  new: "New",
-  existing: "Existing",
-  resolved: "Resolved",
-  occurrences: "Occurrences",
-  succeeded: "Succeeded",
-  taskFailed: "Failed",
-  taskRunning: "Running",
-  queued: "Queued",
-  taskSkipped: "Skipped",
-  canceled: "Canceled",
-  waited: "Waited",
-  after: "After",
-  cache: "Cache",
-  cacheHit: "hit",
-  cacheMiss: "miss",
-  output: "Output",
-} as const;
-
-export type HoverCardLabels = { -readonly [K in keyof typeof hoverCardLabels]: string };
+export type { HoverCardLabels };
 
 /** One test. Only `id` is required: a card draws what it is given. */
 export interface TestCardModel {
@@ -267,13 +206,58 @@ function Foot({ opens, children }: { opens: boolean | undefined; children: React
   return opens === false ? null : <div className={css.foot}>{children}</div>;
 }
 
+/** A failure's first message line and the expected and actual values, as a diff. */
+function TestDetail({ message, expected, actual, m }: Pick<TestCardModel, "message" | "expected" | "actual"> & { m: HoverCardLabels }) {
+  return (
+    <div className={css.section}>
+      {message && <bdi dir="ltr" className={css.message}>{firstLine(message)}</bdi>}
+      {(expected !== undefined || actual !== undefined) && (
+        <div className={css.diff}>
+          {expected !== undefined && <>
+            <span className={css.diffSign} aria-hidden="true">−</span>
+            <bdi dir="ltr" className={cn(css.diffValue, css.diffExpected)}><span className={css.srOnly}>{m.expected}: </span>{firstLine(expected)}</bdi>
+          </>}
+          {actual !== undefined && <>
+            <span className={css.diffSignActual} aria-hidden="true">+</span>
+            <bdi dir="ltr" className={css.diffValue}><span className={css.srOnly}>{m.actual}: </span>{firstLine(actual)}</bdi>
+          </>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A test's duration, attempt or retries, and runner. */
+function TestFacts({ model, runner, m }: { model: TestCardModel; runner: string[]; m: HoverCardLabels }) {
+  const number = countFormat(useLocale().locale);
+  const { durationMs, attempt, attempts, retries } = model;
+  return (
+    <dl className={cn(css.facts, css.section)}>
+      {durationMs !== undefined && (
+        <Fact label={m.duration}>
+          <Duration ms={durationMs} />
+          {model.slow && <><Dot /><span className={css.caution}>{m.slow}</span></>}
+        </Fact>
+      )}
+      {attempt !== undefined && (
+        <Fact label={m.attempt}>
+          <span className={css.number}>
+            {attempts !== undefined ? formatMessage(m.attemptOf, { attempt: number.format(attempt), attempts: number.format(attempts) }) : number.format(attempt)}
+          </span>
+        </Fact>
+      )}
+      {attempt === undefined && !!retries && <Fact label={m.retries}><data value={retries} className={css.number}>{number.format(retries)}</data></Fact>}
+      {runner.length > 0 && <Fact label={m.runner}>{runner.join(" · ")}</Fact>}
+    </dl>
+  );
+}
+
 export function TestCard({ model, labels, className }: CardProps<TestCardModel>) {
   const m = useWords(labels);
-  const number = countFormat(useLocale().locale);
-  const { outcome, name, category, durationMs, attempt, attempts, retries, message, expected, actual } = model;
+  const { outcome, name, category, durationMs, attempt, retries, message, expected, actual } = model;
   const failed = outcome === "failed" || outcome === "errored";
   const detail = failed && (message || expected !== undefined || actual !== undefined);
-  const runner = [model.runner, model.language].filter(Boolean);
+  const runner = [model.runner, model.language].filter((part): part is string => !!part);
   const facts = durationMs !== undefined || attempt !== undefined || !!retries || runner.length > 0;
   return (
     <div className={cn(css.card, className)} data-card="test">
@@ -285,42 +269,8 @@ export function TestCard({ model, labels, className }: CardProps<TestCardModel>)
       )}
       {name && <bdi dir="ltr" className={css.title}>{name}</bdi>}
       {category && <Name name={category} line={model.line} />}
-      {detail && (
-        <div className={css.section}>
-          {message && <bdi dir="ltr" className={css.message}>{firstLine(message)}</bdi>}
-          {(expected !== undefined || actual !== undefined) && (
-            <div className={css.diff}>
-              {expected !== undefined && <>
-                <span className={css.diffSign} aria-hidden="true">−</span>
-                <bdi dir="ltr" className={cn(css.diffValue, css.diffExpected)}><span className={css.srOnly}>{m.expected}: </span>{firstLine(expected)}</bdi>
-              </>}
-              {actual !== undefined && <>
-                <span className={css.diffSignActual} aria-hidden="true">+</span>
-                <bdi dir="ltr" className={css.diffValue}><span className={css.srOnly}>{m.actual}: </span>{firstLine(actual)}</bdi>
-              </>}
-            </div>
-          )}
-        </div>
-      )}
-      {facts && (
-        <dl className={cn(css.facts, css.section)}>
-          {durationMs !== undefined && (
-            <Fact label={m.duration}>
-              <Duration ms={durationMs} />
-              {model.slow && <><Dot /><span className={css.caution}>{m.slow}</span></>}
-            </Fact>
-          )}
-          {attempt !== undefined && (
-            <Fact label={m.attempt}>
-              <span className={css.number}>
-                {attempts !== undefined ? formatMessage(m.attemptOf, { attempt: number.format(attempt), attempts: number.format(attempts) }) : number.format(attempt)}
-              </span>
-            </Fact>
-          )}
-          {attempt === undefined && !!retries && <Fact label={m.retries}><data value={retries} className={css.number}>{number.format(retries)}</data></Fact>}
-          {runner.length > 0 && <Fact label={m.runner}>{runner.join(" · ")}</Fact>}
-        </dl>
-      )}
+      {detail && <TestDetail message={message} expected={expected} actual={actual} m={m} />}
+      {facts && <TestFacts model={model} runner={runner} m={m} />}
       <Foot opens={model.opens}>{m.open}</Foot>
     </div>
   );
@@ -410,71 +360,89 @@ const edge = (model: CoverageFacts) => {
   return fraction === undefined ? undefined : coverageMark(fraction, stopsOf(model));
 };
 
-function CoverageBody({ model, m, children }: { model: CoverageFacts; m: HoverCardLabels; children?: React.ReactNode }) {
+/** The line share as a figure and a bar against the gate, with the distance to it. */
+function CoverageLines({ model, lines, fraction, m }: { model: CoverageFacts; lines: CoverageCount; fraction: number; m: HoverCardLabels }) {
+  const { whole, floor, points } = percentFormats(useLocale().locale);
+  const { gate } = model;
+  // Against the gate in the figures the card prints, so the distance and the percentage agree.
+  const distance = gate !== undefined ? Math.round((floor(fraction) - gate) * 1000) / 10 : undefined;
+  const target = gate !== undefined ? whole.format(gate) : "";
+  return (
+    <>
+      <div className={css.lead}>
+        <Share fraction={fraction} model={model} className={css.figure} />
+        <span className={css.quiet}>{m.lines}</span>
+        <span className={css.leadRest}><Ratio count={lines} m={m} /></span>
+      </div>
+      <svg className={cn(css.bar, tone.mark)} style={coverageMark(fraction, stopsOf(model))} role="img"
+        aria-label={`${m.lines} ${whole.format(floor(fraction))}`} focusable="false">
+        <rect className={css.track} x="0" y="0" width="100%" height="100%" rx="1" />
+        {fraction > 0 && <rect className={css.fillMark} x="0" y="0" width={`${fraction * 100}%`} height="100%" rx="1" />}
+        {gate !== undefined && <rect className={css.tick} x={`${gate * 100}%`} y="-3" width="2" height="12" rx="0.5" transform="translate(-1 0)" />}
+      </svg>
+      {distance !== undefined && (
+        // Below the gate in the treemap's low or partial ink, at or above it in the good signal; the words say which.
+        <div className={cn(css.distance, distance >= 0 ? css.good : model.low !== undefined && fraction < model.low ? css.error : css.caution)}>
+          {distance === 0 ? formatMessage(m.atTarget, { target })
+            : formatMessage(distance < 0 ? m.belowTarget : m.aboveTarget, { points: points.format(Math.abs(distance)), target })}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Missed lines, with their share of the report's when it is known. */
+function MissedFact({ model, missed, fraction, m }: { model: CoverageFacts; missed: number; fraction: number | undefined; m: HoverCardLabels }) {
   const { locale } = useLocale();
   const number = countFormat(locale);
-  const { whole, floor, points } = percentFormats(locale);
-  const { lines, branches, functions, gate, uncovered } = model;
+  return (
+    <Fact label={m.missed}>
+      <data value={missed} className={css.number}>{number.format(missed)}</data>
+      {!!model.missedInReport && (
+        <>
+          <Dot />
+          <svg className={cn(css.share, tone.mark)} style={coverageMark(fraction ?? 0, stopsOf(model))} aria-hidden="true" focusable="false">
+            <rect className={css.track} x="0" y="0" width="100%" height="100%" rx="1" />
+            <rect className={css.fillMissed} x="0" y="0" width={`${Math.max(2, Math.min(1, missed / model.missedInReport) * 100)}%`} height="100%" rx="1" />
+          </svg>
+          <span className={css.muted}>{formatMessage(m.missedShare, { share: shareFormat(locale).format(Math.min(1, missed / model.missedInReport)) })}</span>
+        </>
+      )}
+    </Fact>
+  );
+}
+
+/** The first uncovered ranges, and how many more there are. */
+function UncoveredFact({ uncovered, m }: { uncovered: NonNullable<CoverageFacts["uncovered"]>; m: HoverCardLabels }) {
+  const number = countFormat(useLocale().locale);
+  const ranges = uncovered.slice(0, 4);
+  return (
+    <Fact label={m.uncovered}>
+      <span className={css.number}>{ranges.map(([start, end]) => end > start ? `${start}–${end}` : `${start}`).join(", ")}</span>
+      {uncovered.length > ranges.length && <span className={css.muted}> {formatMessage(m.moreRanges, { count: number.format(uncovered.length - ranges.length) })}</span>}
+    </Fact>
+  );
+}
+
+function CoverageBody({ model, m, children }: { model: CoverageFacts; m: HoverCardLabels; children?: React.ReactNode }) {
+  const { lines, branches, functions, uncovered } = model;
   const fraction = fractionOf(lines);
   const missed = lines ? Math.max(0, lines.total - lines.covered) : undefined;
-  // Against the gate in the figures the card prints, so the distance and the percentage agree.
-  const distance = fraction !== undefined && gate !== undefined ? Math.round((floor(fraction) - gate) * 1000) / 10 : undefined;
-  const target = gate !== undefined ? whole.format(gate) : "";
-  const ranges = uncovered?.slice(0, 4) ?? [];
+  const ranged = !!uncovered?.length;
   const secondary = ([["branches", branches], ["functions", functions]] as const).filter(([, count]) => count && count.total > 0);
   return (
     <>
       {lines && fraction === undefined && <div className={css.quiet}>{m.unmeasured}</div>}
-      {lines && fraction !== undefined && (
-        <>
-          <div className={css.lead}>
-            <Share fraction={fraction} model={model} className={css.figure} />
-            <span className={css.quiet}>{m.lines}</span>
-            <span className={css.leadRest}><Ratio count={lines} m={m} /></span>
-          </div>
-          <svg className={cn(css.bar, tone.mark)} style={coverageMark(fraction, stopsOf(model))} role="img"
-            aria-label={`${m.lines} ${whole.format(floor(fraction))}`} focusable="false">
-            <rect className={css.track} x="0" y="0" width="100%" height="100%" rx="1" />
-            {fraction > 0 && <rect className={css.fillMark} x="0" y="0" width={`${fraction * 100}%`} height="100%" rx="1" />}
-            {gate !== undefined && <rect className={css.tick} x={`${gate * 100}%`} y="-3" width="2" height="12" rx="0.5" transform="translate(-1 0)" />}
-          </svg>
-          {distance !== undefined && (
-            // Below the gate in the treemap's low or partial ink, at or above it in the good signal; the words say which.
-            <div className={cn(css.distance, distance >= 0 ? css.good : model.low !== undefined && fraction < model.low ? css.error : css.caution)}>
-              {distance === 0 ? formatMessage(m.atTarget, { target })
-                : formatMessage(distance < 0 ? m.belowTarget : m.aboveTarget, { points: points.format(Math.abs(distance)), target })}
-            </div>
-          )}
-        </>
-      )}
-      {(secondary.length > 0 || !!missed || ranges.length > 0 || children) && (
+      {lines && fraction !== undefined && <CoverageLines model={model} lines={lines} fraction={fraction} m={m} />}
+      {(secondary.length > 0 || !!missed || ranged || children) && (
         <dl className={cn(css.facts, css.section)}>
           {secondary.map(([key, count]) => (
             <Fact key={key} label={m[key]}>
               <Share fraction={fractionOf(count)!} model={model} className={css.number} /> <Ratio count={count!} m={m} />
             </Fact>
           ))}
-          {!!missed && (
-            <Fact label={m.missed}>
-              <data value={missed} className={css.number}>{number.format(missed)}</data>
-              {!!model.missedInReport && (
-                <>
-                  <Dot />
-                  <svg className={cn(css.share, tone.mark)} style={coverageMark(fraction ?? 0, stopsOf(model))} aria-hidden="true" focusable="false">
-                    <rect className={css.track} x="0" y="0" width="100%" height="100%" rx="1" />
-                    <rect className={css.fillMissed} x="0" y="0" width={`${Math.max(2, Math.min(1, missed / model.missedInReport) * 100)}%`} height="100%" rx="1" />
-                  </svg>
-                  <span className={css.muted}>{formatMessage(m.missedShare, { share: shareFormat(locale).format(Math.min(1, missed / model.missedInReport)) })}</span>
-                </>
-              )}
-            </Fact>
-          )}
-          {ranges.length > 0 && (
-            <Fact label={m.uncovered}>
-              <span className={css.number}>{ranges.map(([start, end]) => end > start ? `${start}–${end}` : `${start}`).join(", ")}</span>
-              {uncovered!.length > ranges.length && <span className={css.muted}> {formatMessage(m.moreRanges, { count: number.format(uncovered!.length - ranges.length) })}</span>}
-            </Fact>
-          )}
+          {!!missed && <MissedFact model={model} missed={missed} fraction={fraction} m={m} />}
+          {ranged && <UncoveredFact uncovered={uncovered!} m={m} />}
           {children}
         </dl>
       )}
@@ -521,30 +489,41 @@ const severities = {
   note: { icon: Info, ink: css.muted },
 };
 
-export function FindingCard({ model, labels, className }: CardProps<FindingCardModel>) {
-  const m = useWords(labels);
-  const number = countFormat(useLocale().locale);
-  const { severity, rule, tool, message, path, line, endLine, status, count } = model;
+/** A finding's severity, in its icon and ink, and the tool that reported it. */
+function FindingHead({ severity, tool, m }: Pick<FindingCardModel, "severity" | "tool"> & { m: HoverCardLabels }) {
   const level = severity && severities[severity];
+  return (
+    <div className={css.head}>
+      {level && <span className={cn(css.icon, level.ink)}><level.icon className={css.glyph} /></span>}
+      {severity && <span className={cn(css.state, severity !== "note" && level?.ink)}>{m[severity]}</span>}
+      {tool && <span className={css.aside}>{tool}</span>}
+    </div>
+  );
+}
+
+/** Where a finding is, its state against the baseline, and how often it occurs. */
+function FindingFacts({ model, m }: { model: FindingCardModel; m: HoverCardLabels }) {
+  const number = countFormat(useLocale().locale);
+  const { path, line, endLine, status, count } = model;
   const span = line === undefined ? undefined : endLine !== undefined && endLine > line ? `:${line}–${endLine}` : `:${line}`;
   return (
+    <dl className={cn(css.facts, css.section)}>
+      {path && <Fact label={m.location}><span className={css.code}><SourcePath path={path} suffix={span} title="" /></span></Fact>}
+      {status && <Fact label={m.state}>{m[status]}</Fact>}
+      {count !== undefined && count > 1 && <Fact label={m.occurrences}><data value={count} className={css.number}>{number.format(count)}</data></Fact>}
+    </dl>
+  );
+}
+
+export function FindingCard({ model, labels, className }: CardProps<FindingCardModel>) {
+  const m = useWords(labels);
+  const { severity, rule, tool, message, path, status, count } = model;
+  return (
     <div className={cn(css.card, className)} data-card="finding">
-      {(level || tool) && (
-        <div className={css.head}>
-          {level && <span className={cn(css.icon, level.ink)}><level.icon className={css.glyph} /></span>}
-          {severity && <span className={cn(css.state, severity !== "note" && level?.ink)}>{m[severity]}</span>}
-          {tool && <span className={css.aside}>{tool}</span>}
-        </div>
-      )}
+      {(severity || tool) && <FindingHead severity={severity} tool={tool} m={m} />}
       {rule && <bdi dir="ltr" className={css.title}>{rule}</bdi>}
       {message && <div className={css.prose}>{message}</div>}
-      {(path || status || (count ?? 0) > 1) && (
-        <dl className={cn(css.facts, css.section)}>
-          {path && <Fact label={m.location}><span className={css.code}><SourcePath path={path} suffix={span} title="" /></span></Fact>}
-          {status && <Fact label={m.state}>{m[status]}</Fact>}
-          {count !== undefined && count > 1 && <Fact label={m.occurrences}><data value={count} className={css.number}>{number.format(count)}</data></Fact>}
-        </dl>
-      )}
+      {(path || status || (count ?? 0) > 1) && <FindingFacts model={model} m={m} />}
       <Foot opens={model.opens}>{m.open}</Foot>
     </div>
   );
@@ -557,12 +536,36 @@ const taskWords: Record<TaskState, keyof HoverCardLabels> = {
   succeeded: "succeeded", failed: "taskFailed", running: "taskRunning", queued: "queued", skipped: "taskSkipped", canceled: "canceled",
 };
 
+/** How long a task ran and waited, what it ran after, its cache result and its output. */
+function TaskFacts({ model, m }: { model: TaskCardModel; m: HoverCardLabels }) {
+  const number = countFormat(useLocale().locale);
+  const { durationMs, waitMs, cache, artifact } = model;
+  const after = model.after ?? [];
+  return (
+    <dl className={cn(css.facts, css.section)}>
+      {durationMs !== undefined && <Fact label={m.duration}><Duration ms={durationMs} /></Fact>}
+      {waitMs !== undefined && <Fact label={m.waited}><Duration ms={waitMs} /></Fact>}
+      {after.length > 0 && (
+        <Fact label={m.after}>
+          <bdi dir="ltr" className={css.code}>{after.slice(0, 2).join(", ")}</bdi>
+          {after.length > 2 && <span className={css.muted}> {formatMessage(m.moreRanges, { count: number.format(after.length - 2) })}</span>}
+        </Fact>
+      )}
+      {cache && <Fact label={m.cache}>{cache === "hit" ? m.cacheHit : m.cacheMiss}</Fact>}
+      {artifact && (
+        <Fact label={m.output}>
+          {artifact.bytes !== undefined && <><ByteSize bytes={artifact.bytes} /><Dot /></>}
+          <bdi dir="ltr" className={css.code}>{artifact.name}</bdi>
+        </Fact>
+      )}
+    </dl>
+  );
+}
+
 export function TaskCard({ model, labels, className }: CardProps<TaskCardModel>) {
   const m = useWords(labels);
-  const number = countFormat(useLocale().locale);
   const { state, durationMs, waitMs, cache, artifact } = model;
-  const after = model.after ?? [];
-  const facts = durationMs !== undefined || waitMs !== undefined || after.length > 0 || cache || artifact;
+  const facts = durationMs !== undefined || waitMs !== undefined || !!model.after?.length || cache || artifact;
   return (
     <div className={cn(css.card, className)} data-card="task">
       {state && (
@@ -572,25 +575,7 @@ export function TaskCard({ model, labels, className }: CardProps<TaskCardModel>)
         </div>
       )}
       <bdi dir="ltr" className={css.title}>{model.name ?? model.id}</bdi>
-      {facts && (
-        <dl className={cn(css.facts, css.section)}>
-          {durationMs !== undefined && <Fact label={m.duration}><Duration ms={durationMs} /></Fact>}
-          {waitMs !== undefined && <Fact label={m.waited}><Duration ms={waitMs} /></Fact>}
-          {after.length > 0 && (
-            <Fact label={m.after}>
-              <bdi dir="ltr" className={css.code}>{after.slice(0, 2).join(", ")}</bdi>
-              {after.length > 2 && <span className={css.muted}> {formatMessage(m.moreRanges, { count: number.format(after.length - 2) })}</span>}
-            </Fact>
-          )}
-          {cache && <Fact label={m.cache}>{cache === "hit" ? m.cacheHit : m.cacheMiss}</Fact>}
-          {artifact && (
-            <Fact label={m.output}>
-              {artifact.bytes !== undefined && <><ByteSize bytes={artifact.bytes} /><Dot /></>}
-              <bdi dir="ltr" className={css.code}>{artifact.name}</bdi>
-            </Fact>
-          )}
-        </dl>
-      )}
+      {facts && <TaskFacts model={model} m={m} />}
       <Foot opens={model.opens}>{m.open}</Foot>
     </div>
   );

@@ -135,76 +135,47 @@ function CoverageTotal({ summary, gate, high, stops }: {
   );
 }
 
-export function CoverageTreemap({ label, files, selectedPath, onSelect, className, thresholds, labels = "auto", size = "lines", variant = "full" }: CoverageTreemapProps) {
+type Stops = { low: number; high: number };
+type Ranks = { rank: ReadonlyMap<string, number>; count: number };
+type Hover = (path: string) => Pick<React.DOMAttributes<HTMLElement>, "onPointerEnter" | "onPointerLeave" | "onFocus" | "onBlur">;
+
+const ratio = (node: Node) => node.covered / node.total;
+
+/** The formatters and phrases every part of the treemap shares, with names relative to the open folder. */
+function useCoverageText(prefix: string) {
   const m = useMessages();
   const t = m.coverageTreemap;
   const { locale } = useLocale();
   const number = countFormat(locale);
   const percent = percentFormatter(locale);
-  const trail = useRef<HTMLElement>(null);
-  const mapRef = useRef<HTMLDivElement>(null);
-  const measured = useSize(mapRef);
-  const box = measured ?? FALLBACK;
-  const [viewer, setViewer] = useState<CoverageViewer>({ directory: "", localPath: null });
-  const [active, setActive] = useState<string | null>(null);
-  const selected = selectedPath === undefined ? viewer.localPath : selectedPath;
-  const selectedRow = useRef<HTMLLIElement>(null);
-  // A file chosen on the map is shown in the ranked list too.
-  useEffect(() => { selectedRow.current?.scrollIntoView?.({ block: "nearest" }); }, [selected]);
-  const report = useMemo(() => coverageReport(files, viewer.directory), [files, viewer.directory]);
-  const { prefix, rows, summary } = report;
-  const mode = labelsFor(labels, box);
-  const stops = thresholds && thresholds.low <= thresholds.high ? thresholds : DEFAULT_STOPS;
-  const parts = prefix.split("/").filter(Boolean);
+  return {
+    m, t, number, percent,
+    nameOf: (path: string) => path.slice(prefix.length),
+    counts: (node: Node) => `${number.format(node.covered)} / ${number.format(node.total)}`,
+    missedText: (node: Node) => formatMessage(t.missed, { count: number.format(node.total - node.covered) }),
+  };
+}
 
-  const measuredRows = useMemo(() => rows.flatMap(row => row.measurement.kind === "value" && row.measurement.total > 0
-    ? [{ path: row.path, covered: row.measurement.covered, total: row.measurement.total, missed: row.measurement.missed }] : []), [rows]);
-  const totalMissed = report.total - report.covered;
-  const maxMissed = Math.max(1, ...measuredRows.map(row => row.missed));
-  const rank = useMemo(() => new Map(measuredRows.map((row, i) => [row.path, i + 1])), [measuredRows]);
-
-  const nodes = useMemo(() => layoutTiles(report, measuredRows, size, box, mode === "all"),
-    [report, measuredRows, size, box.width, box.height, mode]);
-
-  function open(path: string) {
-    if (variant === "map") {
-      onSelect?.(path);
-      return;
-    }
-    const change = activateCoverage(report, viewer, path, selectedPath !== undefined);
-    if (!change) return;
-    if (change.focus) trail.current?.focus();
-    setViewer(change.viewer);
-    setActive(null);
-    if (change.select !== undefined) onSelect?.(change.select);
-  }
-
+/** The map's tiles: folder headers when labels allow, and a button per file. */
+function TreemapTiles({ nodes, box, mode, stops, prefix, selected, variant, ranks, open, hover, mapRef }: {
+  nodes: Box[]; box: { width: number; height: number }; mode: CoverageTreemapLabels; stops: Stops; prefix: string;
+  selected: string | null; variant: CoverageTreemapProps["variant"]; ranks: Ranks; open: (path: string) => void; hover: Hover;
+  mapRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  const { t, percent, nameOf, counts, missedText } = useCoverageText(prefix);
   const place = (node: Box) => ({
     insetInlineStart: `${(node.x0 / box.width) * 100}%`, top: `${(node.y0 / box.height) * 100}%`,
     width: `${((node.x1 - node.x0) / box.width) * 100}%`, height: `${((node.y1 - node.y0) / box.height) * 100}%`,
   });
-  const ratio = (node: Node) => node.covered / node.total;
-  const counts = (node: Node) => `${number.format(node.covered)} / ${number.format(node.total)}`;
-  const missedText = (node: Node) => formatMessage(t.missed, { count: number.format(node.total - node.covered) });
-  const nameOf = (path: string) => path.slice(prefix.length);
   const describe = (node: Box) => {
     const name = nameOf(node.data.path);
-    const place = rank.get(node.data.path);
+    const place = ranks.rank.get(node.data.path);
     return [`${name} ${percent(ratio(node.data))}`, counts(node.data), missedText(node.data),
-      ...(place ? [formatMessage(t.rank, { rank: place, count: measuredRows.length })] : [])].join(" · ");
+      ...(place ? [formatMessage(t.rank, { rank: place, count: ranks.count })] : [])].join(" · ");
   };
   // A folder label reads percentage first, as drawn, so its name starts the same way.
   const describeFolder = (node: Box) => [`${percent(ratio(node.data))} ${nameOf(node.data.path)}`, counts(node.data), missedText(node.data)].join(" · ");
-  const hover = (path: string) => ({
-    onPointerEnter: () => setActive(path), onPointerLeave: () => setActive(current => current === path ? null : current),
-    onFocus: () => setActive(path), onBlur: () => setActive(current => current === path ? null : current),
-  });
-
-  const activeNode = active ? nodes.find(node => node.data.path === active) : undefined;
-  const selectedNode = selected && variant !== "map" ? nodes.find(node => node.data.path === selected) : undefined;
-  const gate = thresholds && summary.kind === "value" ? summary.fraction >= stops.high : undefined;
-
-  const map = (nodes.length > 0 && (
+  return (
     <div ref={mapRef} data-eld-graphic="" className={css.map}>
       {nodes.map(node => {
         const folder = !!node.children;
@@ -238,150 +209,264 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
         );
       })}
     </div>
-  ));
+  );
+}
+
+/** The folder trail: the label, then each folder down to the open one, which is not a link. */
+function CoverageTrail({ label, prefix, trailRef, open }: {
+  label: string; prefix: string; trailRef: React.RefObject<HTMLElement | null>; open: (path: string) => void;
+}) {
+  const m = useMessages();
+  const parts = prefix.split("/").filter(Boolean);
+  return (
+    <nav ref={trailRef} tabIndex={-1} aria-label={m.breadcrumbs.navLabel} className={css.nav}>
+      {[label, ...parts].map((part, i) => {
+        const path = i ? parts.slice(0, i).join("/") + "/" : "";
+        return (
+          <span key={path} className={css.crumb}>
+            {i > 0 && <span aria-hidden className={css.sep}>/ </span>}
+            {path === prefix ? <bdi aria-current="location" className={css.current}>{part}</bdi> :
+              <button type="button" className={css.action} onClick={() => open(path)}>{part}</button>}
+          </span>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** The colour scale from 0 to 100%, with a tick at the gate when thresholds are set. */
+function CoverageLegend({ stops, gated }: { stops: Stops; gated: boolean }) {
+  const { coverageTreemap: t } = useMessages();
+  const { locale } = useLocale();
+  const percent = percentFormatter(locale);
+  return (
+    <span dir="ltr" aria-hidden className={css.legend}>
+      0
+      <span className={css.scale}>
+        {gated && <span className={css.tick} style={{ left: `${stops.high * 100}%` }} title={formatMessage(t.target, { percent: percent(stops.high) })} />}
+      </span>
+      {percent(1)}
+    </span>
+  );
+}
+
+type MeasuredRow = { path: string; covered: number; total: number; missed: number };
+
+/** Every measured file, ranked by missed lines on a scale shared by every row. */
+function RankedList({ rows, selected, selectedRow, prefix, stops, open }: {
+  rows: readonly MeasuredRow[]; selected: string | null; selectedRow: React.RefObject<HTMLLIElement | null>; prefix: string;
+  stops: Stops; open: (path: string) => void;
+}) {
+  const { m, t, number, percent, nameOf } = useCoverageText(prefix);
+  const maxMissed = Math.max(1, ...rows.map(row => row.missed));
+  return (
+    <ul className={css.list} aria-label={t.ranked}>
+      {rows.length > 0 && (
+        <li aria-hidden className={css.listHead}>
+          <span /><span /><span className={css.hint}>{m.coverageMeter.missed}</span><span className={css.hint}>{m.coverageMeter.covered}</span>
+        </li>
+      )}
+      {rows.map(row => {
+        const name = nameOf(row.path);
+        const fraction = row.covered / row.total;
+        return (
+          <li key={row.path} ref={selected === row.path ? selectedRow : undefined} aria-current={selected === row.path ? "true" : undefined}
+            className={cn(css.row, css.mark)} style={coverage(fraction, stops)}>
+            <SourcePath path={name} className={css.path} />
+            {/* The track draws missed lines on a scale shared by every row, which a native meter cannot. */}
+            {/* oxlint-disable-next-line react-doctor/prefer-tag-over-role */}
+            <span className={css.track} role="meter" aria-label={row.path} aria-valuemin={0} aria-valuemax={row.total} aria-valuenow={row.covered}
+              aria-valuetext={formatMessage(m.coverageMeter.value, { covered: number.format(row.covered), total: number.format(row.total), percent: percent(fraction) })}>
+              {row.missed > 0 && <i className={css.fill} style={{ width: `${(row.missed / maxMissed) * 100}%` }} />}
+            </span>
+            <span className={css.count}>{number.format(row.missed)}</span>
+            {/* Colour marks a shortfall; a file at or above the target reads as plain text. */}
+            <span className={fraction >= stops.high ? css.percentMet : css.percent}>{percent(fraction)}</span>
+            <button type="button" data-file={row.path} data-eld-card={`coverage-file:${row.path}`} data-eld-card-side="block" aria-label={row.path} aria-pressed={selected === row.path} className={css.rowAction}
+              onClick={() => open(row.path)} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Files with no coverage data, and files with no executable lines. */
+function CoverageGaps({ rows, selected, prefix, open }: {
+  rows: ReturnType<typeof coverageReport>["rows"]; selected: string | null; prefix: string; open: (path: string) => void;
+}) {
+  const m = useMessages();
+  const unmeasured = (kind: "missing" | "empty") => rows.filter(row => row.measurement.kind === kind);
+  const lines = ([["missing", css.gapUnavailable], ["empty", css.gapEmpty]] as const)
+    .map(([kind, tone]) => [kind, tone, unmeasured(kind)] as const).filter(([, , list]) => list.length);
+  if (!lines.length) return null;
+  return (
+    <div className={css.gaps}>
+      {lines.map(([kind, tone, list]) => (
+        <p key={kind} className={css.gap}>
+          <span className={tone}>{m.coverageMeter[kind]}</span>
+          {list.map(row => (
+            <button type="button" key={row.path} className={css.gapFile} aria-pressed={selected === row.path}
+              onClick={() => open(row.path)}><bdi>{row.path.slice(prefix.length)}</bdi></button>
+          ))}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** A folder's least covered file, or a file's folder, each in its coverage colour. */
+function CardRelatives({ node, prefix, stops }: { node: Box; prefix: string; stops: Stops }) {
+  const { t, percent, nameOf, missedText } = useCoverageText(prefix);
+  const parent = node.depth === 2 ? node.parent! : undefined;
+  const least = node.children?.reduce((a, b) => ratio(a.data) <= ratio(b.data) ? a : b);
+  return (
+    <>
+      {least && least !== node && (
+        <div className={css.cardLine}>
+          {t.least} <bdi className={css.cardStrong}>{least.data.path.slice(node.data.path.length)}</bdi>{" "}
+          <span className={cn(css.mark, css.percent)} style={coverage(ratio(least.data), stops)}>{percent(ratio(least.data))}</span>
+        </div>
+      )}
+      {parent && (
+        <div className={css.cardLine}>
+          <bdi>{nameOf(parent.data.path)}</bdi>{" "}
+          <span className={cn(css.mark, css.percent)} style={coverage(ratio(parent.data), stops)}>{percent(ratio(parent.data))}</span>
+          {" · "}{missedText(parent.data)}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** A tile's detail: the hover card over the list, or the selected file's pinned above it. */
+function CoverageCard({ node, pinned = false, report, prefix, ranks, stops }: {
+  node: Box; pinned?: boolean; report: ReturnType<typeof coverageReport>; prefix: string; ranks: Ranks; stops: Stops;
+}) {
+  const { t, number, percent, nameOf, counts, missedText } = useCoverageText(prefix);
+  const folder = !!node.children;
+  const fraction = ratio(node.data);
+  const missed = node.data.total - node.data.covered;
+  const totalMissed = report.total - report.covered;
+  const parent = node.depth === 2 ? node.parent! : undefined;
+  const name = nameOf(node.data.path);
+  const folderLength = parent ? parent.data.path.length - prefix.length : folder ? name.length : 0;
+  const place = ranks.rank.get(node.data.path);
+  const ifCovered = report.total ? (report.covered + missed) / report.total : 1;
+  return (
+    <div aria-hidden={!pinned} data-coverage-detail={pinned ? node.data.path : undefined}
+      className={cn(pinned ? css.detail : css.card, css.mark)} style={coverage(fraction, stops)}>
+      <bdi className={css.cardPath}><span className={css.folder}>{name.slice(0, folderLength)}</span>{name.slice(folderLength)}</bdi>
+      <div className={css.cardHead}>
+        <span className={css.cardValue}>{percent(fraction)}</span>
+        <span className={css.cardTrack}><i className={css.fill} style={{ width: `${fraction * 100}%` }} /></span>
+      </div>
+      <div className={css.cardLine}>
+        <span className={css.cardStrong}>{counts(node.data)}</span>
+        {" · "}{missedText(node.data)}
+        {place ? <>{" · "}{formatMessage(t.rank, { rank: place, count: ranks.count })}</> : folder ? <>{" · "}{formatMessage(t.files, { count: number.format(node.children!.length) })}</> : null}
+      </div>
+      {missed > 0 && totalMissed > 0 && (
+        <div className={css.cardLine}>
+          {formatMessage(t.share, { percent: percent(missed / totalMissed) })}
+          {" · "}{formatMessage(t.ifCovered, { percent: percent(ifCovered) })}
+        </div>
+      )}
+      <CardRelatives node={node} prefix={prefix} stops={stops} />
+      <div className={css.cardHint}>
+        {folder ? `↵ ${t.open}` : `↵ ${t.select}`}{parent && ` · ⇧↵ ${t.open} ${nameOf(parent.data.path)}`}
+      </div>
+    </div>
+  );
+}
+
+/** The hovered tile's card over the list, never over the map a reader is comparing tiles in; the selected file's stays above it. */
+function CoverageDetail({ nodes, active, selected, report, ranks, stops }: {
+  nodes: Box[]; active: string | null; selected: string | null; report: ReturnType<typeof coverageReport>; ranks: Ranks; stops: Stops;
+}) {
+  const activeNode = active ? nodes.find(node => node.data.path === active) : undefined;
+  const selectedNode = selected ? nodes.find(node => node.data.path === selected) : undefined;
+  const card = { report, prefix: report.prefix, ranks, stops };
+  return (
+    <>
+      {activeNode && activeNode !== selectedNode && <CoverageCard node={activeNode} {...card} />}
+      {selectedNode && <CoverageCard node={selectedNode} pinned {...card} />}
+    </>
+  );
+}
+
+export function CoverageTreemap({ label, files, selectedPath, onSelect, className, thresholds, labels = "auto", size = "lines", variant = "full" }: CoverageTreemapProps) {
+  const trail = useRef<HTMLElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const measured = useSize(mapRef);
+  const box = measured ?? FALLBACK;
+  const [viewer, setViewer] = useState<CoverageViewer>({ directory: "", localPath: null });
+  const [active, setActive] = useState<string | null>(null);
+  const selected = selectedPath === undefined ? viewer.localPath : selectedPath;
+  const selectedRow = useRef<HTMLLIElement>(null);
+  // A file chosen on the map is shown in the ranked list too.
+  useEffect(() => { selectedRow.current?.scrollIntoView?.({ block: "nearest" }); }, [selected]);
+  const report = useMemo(() => coverageReport(files, viewer.directory), [files, viewer.directory]);
+  const { prefix, rows, summary } = report;
+  const mode = labelsFor(labels, box);
+  const stops = thresholds && thresholds.low <= thresholds.high ? thresholds : DEFAULT_STOPS;
+
+  const measuredRows = useMemo(() => rows.flatMap(row => row.measurement.kind === "value" && row.measurement.total > 0
+    ? [{ path: row.path, covered: row.measurement.covered, total: row.measurement.total, missed: row.measurement.missed }] : []), [rows]);
+  const ranks = useMemo(() => ({ rank: new Map(measuredRows.map((row, i) => [row.path, i + 1])), count: measuredRows.length }), [measuredRows]);
+
+  const nodes = useMemo(() => layoutTiles(report, measuredRows, size, box, mode === "all"),
+    [report, measuredRows, size, box.width, box.height, mode]);
+
+  function open(path: string) {
+    if (variant === "map") {
+      onSelect?.(path);
+      return;
+    }
+    const change = activateCoverage(report, viewer, path, selectedPath !== undefined);
+    if (!change) return;
+    if (change.focus) trail.current?.focus();
+    setViewer(change.viewer);
+    setActive(null);
+    if (change.select !== undefined) onSelect?.(change.select);
+  }
+
+  const hover: Hover = path => ({
+    onPointerEnter: () => setActive(path), onPointerLeave: () => setActive(current => current === path ? null : current),
+    onFocus: () => setActive(path), onBlur: () => setActive(current => current === path ? null : current),
+  });
+
+  const gate = thresholds && summary.kind === "value" ? summary.fraction >= stops.high : undefined;
+
+  const map = nodes.length > 0 && (
+    <TreemapTiles nodes={nodes} box={box} mode={mode} stops={stops} prefix={prefix} selected={selected} variant={variant}
+      ranks={ranks} open={open} hover={hover} mapRef={mapRef} />
+  );
   const scale = { "--eld-coverage-low-at": stops.low, "--eld-coverage-high-at": stops.high } as React.CSSProperties;
+  const escape = (event: React.KeyboardEvent) => { if (event.key === "Escape") setActive(null); };
   if (variant === "map") {
     return (
-      <div role="group" aria-label={label} className={cn(css.root, css.mapOnly, className)} style={scale}
-        onKeyDown={event => { if (event.key === "Escape") setActive(null); }}>
+      <div role="group" aria-label={label} className={cn(css.root, css.mapOnly, className)} style={scale} onKeyDown={escape}>
         {map}
       </div>
     );
   }
 
   return (
-    <div className={cn(css.root, className)} style={scale}
-      onKeyDown={event => { if (event.key === "Escape") setActive(null); }}>
+    <div className={cn(css.root, className)} style={scale} onKeyDown={escape}>
       <div className={css.head}>
-        <nav ref={trail} tabIndex={-1} aria-label={m.breadcrumbs.navLabel} className={css.nav}>
-          {[label, ...parts].map((part, i) => {
-            const path = i ? parts.slice(0, i).join("/") + "/" : "";
-            return (
-              <span key={path} className={css.crumb}>
-                {i > 0 && <span aria-hidden className={css.sep}>/ </span>}
-                {path === prefix ? <bdi aria-current="location" className={css.current}>{part}</bdi> :
-                  <button type="button" className={css.action} onClick={() => open(path)}>{part}</button>}
-              </span>
-            );
-          })}
-        </nav>
+        <CoverageTrail label={label} prefix={prefix} trailRef={trail} open={open} />
         <CoverageTotal summary={summary} gate={gate} high={stops.high} stops={stops} />
-        {nodes.length > 0 && (
-          <span dir="ltr" aria-hidden className={css.legend}>
-            0
-            <span className={css.scale}>
-              {thresholds && <span className={css.tick} style={{ left: `${stops.high * 100}%` }} title={formatMessage(t.target, { percent: percent(stops.high) })} />}
-            </span>
-            {percent(1)}
-          </span>
-        )}
+        {nodes.length > 0 && <CoverageLegend stops={stops} gated={!!thresholds} />}
       </div>
       <div className={css.body}>
         {map}
         <div className={css.side}>
-        {/* Hover detail opens over the list, never over the map a reader is comparing tiles in; the selected file's stays above it. */}
-        {activeNode && activeNode !== selectedNode && card(activeNode)}
-        {selectedNode && card(selectedNode, true)}
-        <ul className={css.list} aria-label={t.ranked}>
-          {measuredRows.length > 0 && (
-            <li aria-hidden className={css.listHead}>
-              <span /><span /><span className={css.hint}>{m.coverageMeter.missed}</span><span className={css.hint}>{m.coverageMeter.covered}</span>
-            </li>
-          )}
-          {measuredRows.map(row => {
-            const name = nameOf(row.path);
-            const fraction = row.covered / row.total;
-            return (
-              <li key={row.path} ref={selected === row.path ? selectedRow : undefined} aria-current={selected === row.path ? "true" : undefined}
-                className={cn(css.row, css.mark)} style={coverage(fraction, stops)}>
-                <SourcePath path={name} className={css.path} />
-                {/* The track draws missed lines on a scale shared by every row, which a native meter cannot. */}
-                {/* oxlint-disable-next-line react-doctor/prefer-tag-over-role */}
-                <span className={css.track} role="meter" aria-label={row.path} aria-valuemin={0} aria-valuemax={row.total} aria-valuenow={row.covered}
-                  aria-valuetext={formatMessage(m.coverageMeter.value, { covered: number.format(row.covered), total: number.format(row.total), percent: percent(fraction) })}>
-                  {row.missed > 0 && <i className={css.fill} style={{ width: `${(row.missed / maxMissed) * 100}%` }} />}
-                </span>
-                <span className={css.count}>{number.format(row.missed)}</span>
-                {/* Colour marks a shortfall; a file at or above the target reads as plain text. */}
-                <span className={fraction >= stops.high ? css.percentMet : css.percent}>{percent(fraction)}</span>
-                <button type="button" data-file={row.path} data-eld-card={`coverage-file:${row.path}`} data-eld-card-side="block" aria-label={row.path} aria-pressed={selected === row.path} className={css.rowAction}
-                  onClick={() => open(row.path)} />
-              </li>
-            );
-          })}
-        </ul>
+        <CoverageDetail nodes={nodes} active={active} selected={selected} report={report} ranks={ranks} stops={stops} />
+        <RankedList rows={measuredRows} selected={selected} selectedRow={selectedRow} prefix={prefix} stops={stops} open={open} />
         </div>
       </div>
-      {gaps()}
+      <CoverageGaps rows={rows} selected={selected} prefix={prefix} open={open} />
     </div>
   );
-
-  function gaps() {
-    const unmeasured = (kind: "missing" | "empty") => rows.filter(row => row.measurement.kind === kind);
-    const lines = ([["missing", css.gapUnavailable], ["empty", css.gapEmpty]] as const)
-      .map(([kind, tone]) => [kind, tone, unmeasured(kind)] as const).filter(([, , list]) => list.length);
-    if (!lines.length) return null;
-    return (
-      <div className={css.gaps}>
-        {lines.map(([kind, tone, list]) => (
-          <p key={kind} className={css.gap}>
-            <span className={tone}>{m.coverageMeter[kind]}</span>
-            {list.map(row => (
-              <button type="button" key={row.path} className={css.gapFile} aria-pressed={selected === row.path}
-                onClick={() => open(row.path)}><bdi>{nameOf(row.path)}</bdi></button>
-            ))}
-          </p>
-        ))}
-      </div>
-    );
-  }
-
-  function card(node: Box, pinned = false) {
-    const folder = !!node.children;
-    const fraction = ratio(node.data);
-    const missed = node.data.total - node.data.covered;
-    const parent = node.depth === 2 ? node.parent! : undefined;
-    const name = nameOf(node.data.path);
-    const folderLength = parent ? parent.data.path.length - prefix.length : folder ? name.length : 0;
-    const place = rank.get(node.data.path);
-    const least = folder ? node.children!.reduce((a, b) => ratio(a.data) <= ratio(b.data) ? a : b) : undefined;
-    const ifCovered = report.total ? (report.covered + missed) / report.total : 1;
-    return (
-      <div aria-hidden={!pinned} data-coverage-detail={pinned ? node.data.path : undefined}
-        className={cn(pinned ? css.detail : css.card, css.mark)} style={coverage(fraction, stops)}>
-        <bdi className={css.cardPath}><span className={css.folder}>{name.slice(0, folderLength)}</span>{name.slice(folderLength)}</bdi>
-        <div className={css.cardHead}>
-          <span className={css.cardValue}>{percent(fraction)}</span>
-          <span className={css.cardTrack}><i className={css.fill} style={{ width: `${fraction * 100}%` }} /></span>
-        </div>
-        <div className={css.cardLine}>
-          <span className={css.cardStrong}>{counts(node.data)}</span>
-          {" · "}{missedText(node.data)}
-          {place ? <>{" · "}{formatMessage(t.rank, { rank: place, count: measuredRows.length })}</> : folder ? <>{" · "}{formatMessage(t.files, { count: number.format(node.children!.length) })}</> : null}
-        </div>
-        {missed > 0 && totalMissed > 0 && (
-          <div className={css.cardLine}>
-            {formatMessage(t.share, { percent: percent(missed / totalMissed) })}
-            {" · "}{formatMessage(t.ifCovered, { percent: percent(ifCovered) })}
-          </div>
-        )}
-        {least && least !== node && (
-          <div className={css.cardLine}>
-            {t.least} <bdi className={css.cardStrong}>{least.data.path.slice(node.data.path.length)}</bdi>{" "}
-            <span className={cn(css.mark, css.percent)} style={coverage(ratio(least.data), stops)}>{percent(ratio(least.data))}</span>
-          </div>
-        )}
-        {parent && (
-          <div className={css.cardLine}>
-            <bdi>{nameOf(parent.data.path)}</bdi>{" "}
-            <span className={cn(css.mark, css.percent)} style={coverage(ratio(parent.data), stops)}>{percent(ratio(parent.data))}</span>
-            {" · "}{missedText(parent.data)}
-          </div>
-        )}
-        <div className={css.cardHint}>
-          {folder ? `↵ ${t.open}` : `↵ ${t.select}`}{parent && ` · ⇧↵ ${t.open} ${nameOf(parent.data.path)}`}
-        </div>
-      </div>
-    );
-  }
 }
