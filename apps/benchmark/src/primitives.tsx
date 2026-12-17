@@ -107,6 +107,10 @@ async function reset() {
   if (container.hasChildNodes()) throw new Error("Primitive did not unmount");
 }
 
+// Scroll-driven animations (the `scroll-quiet` position mark) follow scroll position and never finish, so only
+// time-based ones count as a transition.
+const timed = (animations: Animation[]) => animations.filter(animation => animation.timeline instanceof DocumentTimeline);
+
 // Allow both enter and exit transitions to finish with normal motion enabled.
 async function transition(name: Primitive) {
   const intervals = [];
@@ -122,9 +126,9 @@ async function transition(name: Primitive) {
       const now = await frame();
       intervals.push(now - last);
       last = now;
-      if (slot(name + "-content")?.getAnimations().length) animated = true;
+      if (timed(slot(name + "-content")?.getAnimations() ?? []).length) animated = true;
     }
-    if (!animated || !workloads[name].check(active) || document.getAnimations().length) {
+    if (!animated || !workloads[name].check(active) || timed(document.getAnimations()).length) {
       throw new Error(name + " did not complete transition to " + active);
     }
   }
