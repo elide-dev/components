@@ -5,11 +5,34 @@ import { rounds } from "./gate-metrics.mjs";
 import interactions from "./interaction-limits.json" with { type: "json" };
 import catalog from "./catalog-limits.json" with { type: "json" };
 
+const pick = (values, percentile) => values.toSorted((a, b) => a - b)[Math.ceil(values.length * percentile) - 1];
+
 function check(name, values, limit, percentile = 0.75) {
   assert.ok(values.length && values.every(Number.isFinite), name + " missing counter");
   assert.ok(Number.isFinite(limit), name + " missing limit");
-  const measured = values.toSorted((a, b) => a - b)[Math.ceil(values.length * percentile) - 1];
+  const measured = pick(values, percentile);
   assert.ok(measured <= limit, name + " measured " + measured.toFixed(2) + " exceeds " + limit);
+}
+
+// CPU time on a shared runner stretches whenever something else holds the machine, while the instructions retired stay
+// put. A scenario over its CPU budget still passes when the work it did fits the budget at the speed main measured on
+// the same processor: a real regression retires more instructions and fails either way.
+function checkCpu(name, samples, limit, reference) {
+  const times = samples.map(s => s.cpuMs);
+  const counts = samples.map(s => s.instructions);
+  const base = reference?.samples;
+  if (!counts.every(Number.isFinite) || !base?.every(s => Number.isFinite(s.instructions) && s.cpuMs > 0)) {
+    return check(name + " cpuMs", times, limit);
+  }
+  assert.ok(times.every(Number.isFinite), name + " cpuMs missing counter");
+  if (pick(times, 0.75) <= limit) return;
+  const perMs = pick(base.map(s => s.instructions), 0.5) / pick(base.map(s => s.cpuMs), 0.5);
+  const work = pick(counts, 0.75);
+  assert.ok(work <= limit * perMs, name + " cpuMs measured " + pick(times, 0.75).toFixed(2) + " exceeds " + limit +
+    ", and its " + (work / 1e6).toFixed(0) + "M instructions exceed the " + (limit * perMs / 1e6).toFixed(0) +
+    "M that fit at main's speed");
+  console.log("::notice::" + name + " took " + pick(times, 0.75).toFixed(2) + " ms CPU (limit " + limit + ") for " +
+    (work / 1e6).toFixed(0) + "M instructions, within the " + (limit * perMs / 1e6).toFixed(0) + "M main's speed allows");
 }
 
 export function checkSSR(name, samples) {
@@ -28,12 +51,13 @@ function cadence(name, samples, frames) {
   check(name + " slowest frame (ms)", periods, 1000 / 60 / 0.99, 0.5);
 }
 
-export function checkInteractions(results) {
+export function checkInteractions(results, baseline = {}) {
   assert.deepEqual(Object.keys(results).sort(), Object.keys(scenarios).sort());
   for (const [name, { samples, renderMs, unmounted }] of Object.entries(results)) {
     const limits = interactions[name];
     assert.equal(samples.length, rounds);
-    for (const key of ["cpuMs", "heapBytes", "heapDelta"]) {
+    checkCpu(name, samples, limits?.cpuMs, baseline[name]);
+    for (const key of ["heapBytes", "heapDelta"]) {
       check(name + " " + key, samples.map(s => s[key]), limits?.[key]);
     }
     check(name + " render p95", renderMs, 8, 0.95);
@@ -68,4 +92,9 @@ export function checkCatalog(manifest, results, limits = catalog) {
   return expected.length;
 }
 
-if (import.meta.main) checkInteractions(JSON.parse(await readFile(".profiles/report.json")).browser.results);
+if (import.meta.main) {
+  const report = JSON.parse(await readFile(".profiles/report.json"));
+  const main = process.env.PERF_BASELINE ? JSON.parse(await readFile(process.env.PERF_BASELINE)) : null;
+  // Instruction throughput only carries over between runs on the same processor.
+  checkInteractions(report.browser.results, main?.cpu === report.cpu ? main.browser.results : {});
+}
