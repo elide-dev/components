@@ -95,6 +95,7 @@ import { testGridClasses } from "./lib/styles/test-grid";
 import { testHistoryMatrixClasses } from "./lib/styles/test-history-matrix";
 import { testOutcomeClasses } from "./lib/styles/test-outcome";
 import { testReportClasses } from "./lib/styles/test-report";
+import { themeSwitchClasses } from "./lib/styles/theme-switch";
 import { tooltipClasses } from "./lib/styles/tooltip";
 import { traceWaterfallClasses } from "./lib/styles/trace-waterfall";
 import { trendDetailClasses } from "./lib/styles/trend-detail";
@@ -198,6 +199,7 @@ export {
   testHistoryMatrixClasses,
   testOutcomeClasses,
   testReportClasses,
+  themeSwitchClasses,
   tooltipClasses,
   traceWaterfallClasses,
   trendDetailClasses,
@@ -302,6 +304,7 @@ export const componentClasses = {
   testHistoryMatrix: testHistoryMatrixClasses,
   testOutcome: testOutcomeClasses,
   testReport: testReportClasses,
+  themeSwitch: themeSwitchClasses,
   tooltip: tooltipClasses,
   traceWaterfall: traceWaterfallClasses,
   trendDetail: trendDetailClasses,

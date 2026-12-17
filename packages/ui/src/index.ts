@@ -53,6 +53,7 @@ export { CopyButton, type CopyButtonProps, type CopyAction } from "./components/
 export { cn } from "./lib/utils";
 export * from "./i18n/index";
 export { ThemeProvider, type ThemeProviderProps } from "./components/theme-provider";
+export { ThemeSwitch, type ThemeSwitchProps } from "./components/theme-switch";
 export { useTheme, useThemePreference, type Theme, type ThemePreference } from "./components/theme-context";
 export { Breadcrumbs, type BreadcrumbSegment, type BreadcrumbsProps } from "./components/breadcrumbs";
 export { PageFooterNav, type PageFooterNavLink, type PageFooterNavProps } from "./components/page-footer-nav";
@@ -150,7 +151,7 @@ export { CoverageTreemap, type CoverageTreemapProps, type CoverageFile } from ".
 export { StackTrace, type StackTraceProps, type ElideExceptionSummary } from "./components/stack-trace";
 export { SourcePath, type SourcePathProps } from "./components/source-path";
 export { HintLayer } from "./components/hint-layer";
-export { ByteSize, Duration, Measure } from "./components/measure";
+export { ByteSize, Duration } from "./components/measure";
 export { byteFormat, durationFormat, useDurationFormat, type DurationFormat } from "./lib/duration";
 export { TestReport, type TestReportProps, type TestCase, type TestFailure, type TestRunState } from "./components/test-report";
 export { MetricReadout, type MetricReadoutProps, type MetricState } from "./components/metric-readout";

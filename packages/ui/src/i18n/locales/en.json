@@ -259,5 +259,11 @@
   "catalogSwitcher": {
     "versions": "Version",
     "modules": "Module"
+  },
+  "themeSwitch": {
+    "label": "Theme: {current}. Switch to {next}",
+    "system": "system",
+    "light": "light",
+    "dark": "dark"
   }
 }

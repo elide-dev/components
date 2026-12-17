@@ -261,6 +261,12 @@ const messages: Messages = {
   "catalogSwitcher": {
     "versions": "版本",
     "modules": "模块"
+  },
+  "themeSwitch": {
+    "label": "主题：{current}。切换到{next}",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色"
   }
 };
 export default messages;

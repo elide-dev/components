@@ -261,6 +261,12 @@ const messages: Messages = {
   "catalogSwitcher": {
     "versions": "버전",
     "modules": "모듈"
+  },
+  "themeSwitch": {
+    "label": "테마: {current}. {next}(으)로 전환",
+    "system": "시스템",
+    "light": "라이트",
+    "dark": "다크"
   }
 };
 export default messages;

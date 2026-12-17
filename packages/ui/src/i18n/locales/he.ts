@@ -261,6 +261,12 @@ const messages: Messages = {
   "catalogSwitcher": {
     "versions": "גרסה",
     "modules": "מודול"
+  },
+  "themeSwitch": {
+    "label": "ערכת נושא: {current}. מעבר אל {next}",
+    "system": "מערכת",
+    "light": "בהירה",
+    "dark": "כהה"
   }
 };
 export default messages;

@@ -261,6 +261,12 @@ const messages: Messages = {
   "catalogSwitcher": {
     "versions": "バージョン",
     "modules": "モジュール"
+  },
+  "themeSwitch": {
+    "label": "テーマ: {current}。{next}に切り替え",
+    "system": "システム",
+    "light": "ライト",
+    "dark": "ダーク"
   }
 };
 export default messages;

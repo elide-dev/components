@@ -261,6 +261,12 @@ const messages: Messages = {
   "catalogSwitcher": {
     "versions": "الإصدار",
     "modules": "الوحدة"
+  },
+  "themeSwitch": {
+    "label": "السمة: {current}. التبديل إلى {next}",
+    "system": "النظام",
+    "light": "فاتحة",
+    "dark": "داكنة"
   }
 };
 export default messages;

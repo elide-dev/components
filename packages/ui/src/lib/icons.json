@@ -1,6 +1,6 @@
 {
   "lucide": "1.91.0",
-  "font": "2c546cdb5553aba6902009169ad8c5e88fda171ab2420dfbd7839a1473db8597",
+  "font": "a873e39288b8a733858f518e7603f21154096c980f34480cf36f9c5b06303a6e",
   "glyphs": {
     "Activity": {
       "codepoint": 57400
@@ -178,6 +178,12 @@
     },
     "MessageSquareWarning": {
       "codepoint": 58742
+    },
+    "Monitor": {
+      "codepoint": 57629
+    },
+    "Moon": {
+      "codepoint": 57630
     },
     "OctagonAlert": {
       "codepoint": 57639

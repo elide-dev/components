@@ -262,6 +262,12 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
   "catalogSwitcher": {
     "versions": "Version",
     "modules": "Module"
+  },
+  "themeSwitch": {
+    "label": "Theme: {current}. Switch to {next}",
+    "system": "system",
+    "light": "light",
+    "dark": "dark"
   }
 } as const);
 export default messages;
