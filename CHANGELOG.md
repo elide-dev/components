@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/elide-dev/components/compare/v0.9.0...v0.9.1) (2026-12-17)
+
+
+### Performance Improvements
+
+* **benchmark:** tell a busy runner from a CPU regression in interaction budgets ([2a853a2](https://github.com/elide-dev/components/commit/2a853a267a4668244839d39396ad650ae16f5d9a))
+
 ## [0.9.0](https://github.com/elide-dev/components/compare/v0.8.0...v0.9.0) (2026-12-17)
 
 
