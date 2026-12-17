@@ -25,8 +25,8 @@ const { light, dark } = controlRoom;
 const LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
 
 // Prose and headings: Elide's families first, then the reader's system font while they load or for other scripts.
-const SANS = '"Inter Variable", "Inter", var(--apidocs-font-system), var(--apidocs-font-symbol), var(--apidocs-font-emoji)';
-const DISPLAY = '"Instrument Sans Variable", "Instrument Sans", ' + SANS;
+const SANS = '"Inter Variable", "Inter", "Apidocs Sans Fallback", var(--apidocs-font-system), var(--apidocs-font-symbol), var(--apidocs-font-emoji)';
+const DISPLAY = '"Instrument Sans Variable", "Instrument Sans", "Apidocs Display Fallback", ' + SANS;
 
 const MONO =
   '"JetBrains Mono Variable", "JetBrains Mono", "Apidocs Mono Fallback", var(--apidocs-font-system-mono), var(--apidocs-font-symbol), var(--apidocs-font-emoji)';
@@ -60,8 +60,12 @@ export const elide: Theme = {
   // text takes the same space either way.
   // The title and the declaration specimen keep exact sizes, set in JetBrains Mono: 30px and 15px, 25px and 13.3333px
   // where the navigator is a drawer. A fluid size between them would put the characters off the pixel grid.
+  // Inter and Instrument Sans get the same treatment from Arial or its metric twin, Liberation Sans, so headings and
+  // the top bar do not move when the web fonts arrive.
   css:
     '@font-face{font-family:"Apidocs Mono Fallback";src:local("Consolas");size-adjust:109.1%}\n' +
+    '@font-face{font-family:"Apidocs Sans Fallback";src:local("Arial"),local("Liberation Sans");size-adjust:107.48%;ascent-override:90.14%;descent-override:22.44%;line-gap-override:0%}\n' +
+    '@font-face{font-family:"Apidocs Display Fallback";src:local("Arial"),local("Liberation Sans");size-adjust:103.25%;ascent-override:93.95%;descent-override:24.21%;line-gap-override:0%}\n' +
     "/* good-css exception (fluid-clamp): exact type sizes for JetBrains Mono, stepped where the navigator becomes a drawer. */\n" +
     "@media (max-width:860px){:root:root{--apidocs-size-title:25px;--apidocs-size-specimen:13.3333px}}",
   tokens: {
