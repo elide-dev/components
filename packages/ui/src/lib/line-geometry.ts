@@ -1,4 +1,3 @@
-import { area, line, type CurveGenerator } from "d3-shape";
 import { measured } from "./chart";
 
 type Values = readonly (number | null)[];
@@ -26,62 +25,75 @@ export function valueExtent(series: readonly Values[], reference?: number): [num
  */
 const TENSION = 0.55;
 
-/** The drawing calls a curve makes; a canvas context and D3's path both provide them. */
-interface Pen {
-  moveTo(x: number, y: number): void;
-  lineTo(x: number, y: number): void;
-  bezierCurveTo(ax: number, ay: number, bx: number, by: number, x: number, y: number): void;
-  closePath(): void;
-}
+// Three decimals, as D3 writes its paths.
+const round = (n: number) => Math.round(n * 1000) / 1000;
 
-class Soft implements CurveGenerator {
-  private points: [number, number][] = [];
-  private edge = Number.NaN;
-  constructor(private readonly context: Pen) {}
-  areaStart() { this.edge = 0; }
-  areaEnd() { this.edge = Number.NaN; }
-  lineStart() { this.points = []; }
-  point(x: number, y: number) { this.points.push([+x, +y]); }
-  lineEnd() {
-    const { points, context } = this;
-    const count = points.length;
-    if (count) {
-      const [x, y] = points[0]!;
-      if (this.edge) context.lineTo(x, y); else context.moveTo(x, y);
-      const secant = (i: number) => (points[i + 1]![1] - points[i]![1]) / (points[i + 1]![0] - points[i]![0] || 1);
-      const slope = (i: number) => {
-        if (i === 0) return secant(0);
-        if (i === count - 1) return secant(count - 2);
-        const [before, after] = [secant(i - 1), secant(i)];
-        return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
-      };
-      for (let i = 0; i + 1 < count; i++) {
-        const [x0, y0] = points[i]!;
-        const [x1, y1] = points[i + 1]!;
-        const reach = ((x1 - x0) * TENSION) / 3;
-        if (count === 2 || !reach) context.lineTo(x1, y1);
-        else context.bezierCurveTo(x0 + reach, y0 + slope(i) * reach, x1 - reach, y1 - slope(i + 1) * reach, x1, y1);
-      }
-    }
-    if (this.edge || (this.edge !== 0 && count === 1)) context.closePath();
-    this.edge = 1 - this.edge;
+/**
+ * Appends one run of points to a path: a move to the first (or a line, continuing an area's outline), then the
+ * smoothed segments. Each point's slope is the harmonic mean of the secants on either side, or flat at a peak or a
+ * trough. Points are flat coordinate arrays and segments are joined once, so a run allocates little beyond its text.
+ */
+function run(out: string[], xs: readonly number[], ys: readonly number[], continued: boolean) {
+  const count = xs.length;
+  out.push((continued ? "L" : "M") + round(xs[0]!) + "," + round(ys[0]!));
+  if (count === 2) out.push("L" + round(xs[1]!) + "," + round(ys[1]!));
+  if (count < 3) return;
+  const slopes = new Float64Array(count);
+  let before = (ys[1]! - ys[0]!) / (xs[1]! - xs[0]! || 1);
+  slopes[0] = before;
+  for (let i = 1; i < count - 1; i++) {
+    const after = (ys[i + 1]! - ys[i]!) / (xs[i + 1]! - xs[i]! || 1);
+    slopes[i] = before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+    before = after;
+  }
+  slopes[count - 1] = before;
+  for (let i = 0; i + 1 < count; i++) {
+    const x0 = xs[i]!, y0 = ys[i]!, x1 = xs[i + 1]!, y1 = ys[i + 1]!;
+    const reach = ((x1 - x0) * TENSION) / 3;
+    out.push(reach
+      ? "C" + round(x0 + reach) + "," + round(y0 + slopes[i]! * reach) + "," + round(x1 - reach) + "," +
+        round(y1 - slopes[i + 1]! * reach) + "," + round(x1) + "," + round(y1)
+      : "L" + round(x1) + "," + round(y1));
   }
 }
 
-const SMOOTH = (context: Pen) => new Soft(context);
-
-/** D3 ends each segment at a gap, retaining the original slot indices. */
-export function linePath(values: Values, x: Scale, y: Scale) {
-  return line<number | null>().curve(SMOOTH).defined(measured).x((_, i) => x(i)).y(n => y(n!))(values);
+/** The measured runs of a series, as slot indices; a missing sample ends a run. */
+function runs(values: Values) {
+  const found: [number, number][] = [];
+  for (let i = 0; i < values.length; i++) {
+    if (!measured(values[i])) continue;
+    let end = i;
+    while (end + 1 < values.length && measured(values[end + 1])) end++;
+    found.push([i, end]);
+    i = end;
+  }
+  return found;
 }
 
+/** The measured line, one smoothed run per stretch between gaps. A lone sample is a closed point. */
+export function linePath(values: Values, x: Scale, y: Scale) {
+  const out: string[] = [];
+  for (const [from, to] of runs(values)) {
+    const xs: number[] = [], ys: number[] = [];
+    for (let i = from; i <= to; i++) { xs.push(x(i)); ys.push(y(values[i]!)); }
+    run(out, xs, ys, false);
+    if (from === to) out.push("Z");
+  }
+  return out.length ? out.join("") : null;
+}
+
+/** The area under each measured run: along the values, back along the baseline, closed. */
 export function areaPath(values: Values, x: Scale, y: Scale, baseline?: Values) {
-  return area<number | null>()
-    .curve(SMOOTH)
-    .defined(measured)
-    .x((_, i) => x(i))
-    .y0((_, i) => y(baseline?.[i] ?? 0))
-    .y1(n => y(n!))(values);
+  const out: string[] = [];
+  for (const [from, to] of runs(values)) {
+    const xs: number[] = [], top: number[] = [], bottom: number[] = [], back: number[] = [];
+    for (let i = from; i <= to; i++) { xs.push(x(i)); top.push(y(values[i]!)); }
+    for (let i = to; i >= from; i--) { back.push(x(i)); bottom.push(y(baseline?.[i] ?? 0)); }
+    run(out, xs, top, false);
+    run(out, back, bottom, true);
+    out.push("Z");
+  }
+  return out.length ? out.join("") : null;
 }
 
 /** A run of missing samples: the slots that bound it, or the chart's edge where it has no neighbor. */
@@ -100,9 +112,6 @@ export function gaps(values: Values): Gap[] {
   }
   return runs;
 }
-
-// Three decimals, as D3 writes its paths.
-const round = (n: number) => Math.round(n * 1000) / 1000;
 
 /** Straight segments across each bridged gap: an interpolation, drawn apart from the measured line. */
 export function bridgePath(values: Values, x: Scale, y: Scale) {

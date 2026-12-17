@@ -109,5 +109,9 @@
   "eld-nullness-badge": {"cpuMs": 16, "heapKiB": 192, "allocatedKiB": 256},
   "eld-playback": {"cpuMs": 20, "heapKiB": 192, "allocatedKiB": 384},
   "eld-select": {"cpuMs": 20, "heapKiB": 192, "allocatedKiB": 256},
-  "eld-terminal": {"cpuMs": 20, "heapKiB": 192, "allocatedKiB": 256}
+  "eld-terminal": {"cpuMs": 20, "heapKiB": 192, "allocatedKiB": 256},
+  "ParamRow": {"cpuMs": 12, "heapKiB": 64, "allocatedKiB": 128},
+  "CoverageSummary": {"cpuMs": 16, "heapKiB": 128, "allocatedKiB": 256},
+  "StackTrace": {"cpuMs": 20, "heapKiB": 128, "allocatedKiB": 384},
+  "TestReport": {"cpuMs": 32, "heapKiB": 448, "allocatedKiB": 1536}
 }
