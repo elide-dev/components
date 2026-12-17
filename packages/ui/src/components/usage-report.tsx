@@ -1,7 +1,7 @@
 import { dayFormat } from "../i18n/formatters";
 import { usageReportClasses as css } from "../lib/styles/usage-report";
 import { useMemo, useState } from "react";
-import { CalendarDays, TriangleAlert } from "lucide-react";
+import { CalendarDays, TriangleAlert } from "../lib/icons";
 import { useLocale } from "../i18n/locale-context";
 import { formatChartValue, measured, seriesTone, type ChartData, type ChartProps } from "../lib/chart";
 import { invalidPeriod } from "../lib/usage-period";

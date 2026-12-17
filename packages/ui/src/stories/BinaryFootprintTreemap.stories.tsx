@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Boxes } from "lucide-react";
+import { Boxes } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { BinaryFootprintTreemap } from "../components/binary-footprint-treemap";
 import { imageSize } from "./fixtures/engineering";

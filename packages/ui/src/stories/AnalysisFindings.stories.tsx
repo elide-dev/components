@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScanSearch } from "lucide-react";
+import { ScanSearch } from "../lib/icons";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { AnalysisFindings, type AnalysisFindingsProps } from "../components/analysis-findings";

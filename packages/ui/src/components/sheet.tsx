@@ -10,7 +10,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 
 import { mergeClassName } from "../lib/utils"
 import { Button } from "./button"
-import { XIcon } from "lucide-react"
+import { XIcon } from "../lib/icons"
 
 function Sheet(props: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />

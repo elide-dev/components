@@ -3,7 +3,7 @@ import { docletClasses as doc } from "../lib/styles/doclet";
 import { declarationTokens } from "../lib/declaration";
 import { ApiMemberBody, type ApiSignatureProps } from "./doclet";
 import { memo, useId, useRef, useState } from "react";
-import { Link2 } from "lucide-react";
+import { Link2 } from "../lib/icons";
 import { useMessages } from "../i18n/context";
 import { control, linkStyle } from "../lib/explorer-styles";
 import { mergeClassName } from "../lib/utils";

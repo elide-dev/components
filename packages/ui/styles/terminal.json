@@ -3,5 +3,5 @@
   "px4": "px-4",
   "rowAction": "eld-row-action override:px-1 override:py-0.5",
   "run": "eld-terminal-run",
-  "copyAction": "eld-terminal-copy eld-copy-action override:gap-1.5 override:rounded-[var(--eld-code-control-radius,var(--eld-radius-dense))] override:border-[var(--eld-copy-border)] override:bg-[var(--eld-copy-bg)] override:px-2.5 override:py-1 override:text-xs override:font-medium override:text-[var(--code-syntax-default)] override:shadow-none override:hover:border-[var(--code-prompt)] override:hover:bg-[var(--eld-copy-bg-hover)] [&_svg]:size-3.5"
+  "copyAction": "eld-terminal-copy eld-copy-action override:gap-1.5 override:rounded-[var(--eld-code-control-radius,var(--eld-radius-dense))] override:border-[var(--eld-copy-border)] override:bg-[var(--eld-copy-bg)] override:px-2.5 override:py-1 override:text-xs override:font-medium override:text-[var(--code-syntax-default)] override:shadow-none override:hover:border-[var(--code-prompt)] override:hover:bg-[var(--eld-copy-bg-hover)] [&_:is(svg,[data-glyph])]:size-3.5"
 }

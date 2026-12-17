@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Waypoints } from "lucide-react";
+import { Waypoints } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { TraceWaterfall } from "../components/trace-waterfall";
 import { request } from "./fixtures/engineering";

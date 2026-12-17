@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { IconComponent } from "../../lib/icons";
 
 /** Shared story framing: one short title and the scope it applies to. All report data is illustrative. */
 export function Report({ title, subtitle, children }: {
-  icon?: LucideIcon;
+  icon?: IconComponent;
   title: string;
   subtitle: string;
   children: ReactNode;

@@ -1,6 +1,6 @@
 import { cardGridClasses as css } from "../lib/styles/card-grid";
 import * as React from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "../lib/icons";
 import { cn } from "../lib/utils";
 
 /**

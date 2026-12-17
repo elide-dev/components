@@ -121,13 +121,13 @@ describe("Select", () => {
     const first = screen.getByRole("option", { name: "Project 0" });
     const second = screen.getByRole("option", { name: "Project 1" });
     expect(first).toHaveAttribute("aria-selected", "true");
-    expect(first.querySelector("svg")).toBeInTheDocument();
-    expect(second.querySelector("svg")).toBeNull();
+    expect(first.querySelector("[data-glyph]")).toBeInTheDocument();
+    expect(second.querySelector("[data-glyph]")).toBeNull();
 
     rerender(list("1", "Project"));
     expect(first).toHaveAttribute("aria-selected", "false");
-    expect(first.querySelector("svg")).toBeNull();
-    expect(second.querySelector("svg")).toBeInTheDocument();
+    expect(first.querySelector("[data-glyph]")).toBeNull();
+    expect(second.querySelector("[data-glyph]")).toBeInTheDocument();
 
     rerender(list("1", "Team", true));
     expect(first).toHaveAccessibleName("Team 0");
@@ -144,7 +144,7 @@ describe("Select", () => {
     </Select>);
     const option = screen.getByRole("option", { name: "Apple" });
     expect(option).toHaveAttribute("data-custom");
-    expect(option.querySelector("svg")).toBeInTheDocument();
+    expect(option.querySelector("[data-glyph]")).toBeInTheDocument();
   });
 
   it("preserves rich option children and selects by keyboard", async () => {

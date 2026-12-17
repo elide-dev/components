@@ -2,7 +2,7 @@
   "groupHeadingCls": "px-2.5 pt-1.5 pb-1 font-mono text-[10.5px] font-semibold tracking-normal text-subtle-foreground",
   "action": "flex w-full items-center gap-[11px] rounded-md px-2.5 py-[9px] text-start",
   "activeItem": "[background:var(--primary-soft)]",
-  "label": "flex h-4 w-4 shrink-0 items-center justify-center [&_svg]:h-4 [&_svg]:w-4",
+  "label": "flex h-4 w-4 shrink-0 items-center justify-center [&_:is(svg,[data-glyph])]:h-4 [&_:is(svg,[data-glyph])]:w-4",
   "textPrimaryEmphasis": "text-primary-emphasis",
   "textMutedForeground": "text-muted-foreground",
   "labelMinW0Flex1": "min-w-0 flex-1",

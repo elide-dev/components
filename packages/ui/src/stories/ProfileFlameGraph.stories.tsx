@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Flame } from "lucide-react";
+import { Flame } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { ProfileFlameGraph } from "../components/profile-flame-graph";
 import { profile } from "./fixtures/investigation";

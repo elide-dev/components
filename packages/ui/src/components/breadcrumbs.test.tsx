@@ -41,7 +41,7 @@ describe("Breadcrumbs", () => {
 
   it("renders a separator between segments, hidden from assistive tech", () => {
     const { container } = render(<Breadcrumbs segments={segments} />);
-    const separators = container.querySelectorAll("svg[aria-hidden]");
+    const separators = container.querySelectorAll("[data-glyph][aria-hidden]");
     // One separator after every segment except the last.
     expect(separators).toHaveLength(segments.length - 1);
   });

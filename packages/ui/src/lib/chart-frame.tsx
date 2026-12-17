@@ -2,7 +2,7 @@ import { compactFormat, preciseFormat, shareFormat } from "../i18n/formatters";
 import { chartFrameClasses as css } from "./styles/chart-frame";
 import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { scaleLinear } from "d3-scale";
-import { Table2 } from "lucide-react";
+import { Table2 } from "./icons";
 import { useLocale } from "../i18n/locale-context";
 import { ChartValue } from "./chart-value";
 import { chartColor, chartSymbols, formatChartValue, measured, type ChartProps } from "./chart";

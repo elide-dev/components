@@ -10,7 +10,7 @@ export type {
 } from "@elide-dev/code-core/doclet";
 import type React from "react";
 import { Fragment, type ReactNode, useLayoutEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChartPie, ChevronRight, CircleAlert, Code, Copy, Download, FileArchive, Link2, SquareCheck, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, ChartPie, ChevronRight, CircleAlert, Code, Copy, Download, FileArchive, Link2, SquareCheck, TriangleAlert } from "../lib/icons";
 import { useCodeMessages, useMessages } from "../i18n/context";
 import { Disclosure } from "../lib/disclosure";
 import { KEYWORDS, LEX, PRIMITIVES, signatureParts } from "../lib/declaration";

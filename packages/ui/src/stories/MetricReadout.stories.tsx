@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Activity } from "lucide-react";
+import { Activity } from "../lib/icons";
 import { MetricReadout } from "../components/metric-readout";
 import { StatStrip } from "../components/stat-strip";
 import { Report } from "./software-engineering/Report";

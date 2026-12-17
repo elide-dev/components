@@ -6,7 +6,7 @@ import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/naviga
 
 import { mergeClassName } from "../lib/utils"
 import { navigationMenuTriggerStyle } from "./navigation-menu-variants"
-import { ChevronDownIcon } from "lucide-react"
+import { ChevronDownIcon } from "../lib/icons"
 
 function NavigationMenu({
   align = "start",

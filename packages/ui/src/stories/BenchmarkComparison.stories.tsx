@@ -1,5 +1,5 @@
 import { buildPhases } from "@elide-dev/code-core/fixtures/build-phases";
-import { Timer } from "lucide-react";
+import { Timer } from "../lib/icons";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { BenchmarkComparison } from "../components/benchmark-comparison";

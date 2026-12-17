@@ -1,7 +1,7 @@
 import { codeSceneClasses as css } from "../lib/styles/code-scene";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import * as React from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "../lib/icons";
 import { cueIndexAt, type Playback } from "../lib/playback";
 import { coveragePercent, sceneStateAt, sceneTimeline, type CodeScene as Scene, type SceneFrame } from "../lib/scene";
 import { cn } from "../lib/utils";

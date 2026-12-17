@@ -1,5 +1,5 @@
 import { coverageReport } from "@elide-dev/code-core/coverage";
-import { ChartNoAxesColumn } from "lucide-react";
+import { ChartNoAxesColumn } from "../lib/icons";
 import type { CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";

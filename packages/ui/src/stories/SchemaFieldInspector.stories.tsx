@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Braces } from "lucide-react";
+import { Braces } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { SchemaFieldInspector } from "../components/schema-field-inspector";
 import { schemas } from "./fixtures/investigation";

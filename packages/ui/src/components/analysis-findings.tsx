@@ -1,6 +1,6 @@
 import { countFormat, numericCollator } from "../i18n/formatters";
 import { analysisFindingsClasses as css } from "../lib/styles/analysis-findings";
-import { ChevronRight, CircleAlert, Info, TriangleAlert } from "lucide-react";
+import { ChevronRight, CircleAlert, Info, TriangleAlert } from "../lib/icons";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { cn } from "../lib/utils";

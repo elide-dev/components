@@ -3,7 +3,7 @@
   "layoutFlexMinW0": "flex min-w-0 flex-1 items-center gap-2.5",
   "label": "font-mono text-[12.5px]",
   "code": "eld-lines flex-1 overflow-x-auto font-mono text-[12.5px] whitespace-nowrap scroll-quiet-x scroll-fade-x",
-  "copyButton": "override:shrink-0 eld-copy-action override:gap-1.5 override:rounded-[var(--eld-code-control-radius,var(--eld-radius-dense))] override:border-[var(--eld-copy-border)] override:bg-[var(--eld-copy-bg)] override:px-2.5 override:py-1 override:text-xs override:font-medium override:text-[var(--code-syntax-default)] override:shadow-none override:hover:border-[var(--code-prompt)] override:hover:bg-[var(--eld-copy-bg-hover)] [&_svg]:size-3.5",
+  "copyButton": "override:shrink-0 eld-copy-action override:gap-1.5 override:rounded-[var(--eld-code-control-radius,var(--eld-radius-dense))] override:border-[var(--eld-copy-border)] override:bg-[var(--eld-copy-bg)] override:px-2.5 override:py-1 override:text-xs override:font-medium override:text-[var(--code-syntax-default)] override:shadow-none override:hover:border-[var(--code-prompt)] override:hover:bg-[var(--eld-copy-bg-hover)] [&_:is(svg,[data-glyph])]:size-3.5",
   "line": "block whitespace-pre",
   "context": "block whitespace-pre opacity-55"
 }

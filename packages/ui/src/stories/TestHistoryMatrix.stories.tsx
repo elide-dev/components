@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { History } from "lucide-react";
+import { History } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { TestHistoryMatrix } from "../components/test-history-matrix";
 import { Disclosure } from "../lib/disclosure";

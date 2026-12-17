@@ -1,7 +1,7 @@
 import { millisecondFormat, preciseFormat, timestampFormat } from "../i18n/formatters";
 import { trendDetailClasses as css } from "../lib/styles/trend-detail";
 import { scaleLinear } from "d3-scale";
-import { ArrowUpRight, ChevronDown, Clock3, Table2 } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Clock3, Table2 } from "../lib/icons";
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";

@@ -94,14 +94,14 @@
   cursor: pointer; list-style: none;
 }
 .eld-doc-member > summary::-webkit-details-marker { display: none; }
-.eld-doc-member > summary svg { flex: none; align-self: center; }
-.eld-doc-member > summary svg:first-child { color: var(--muted-foreground); }
+.eld-doc-member > summary :is(svg,[data-glyph]) { flex: none; align-self: center; }
+.eld-doc-member > summary :is(svg,[data-glyph]):first-child { color: var(--muted-foreground); }
 .eld-doc-member > summary:is(:hover,:focus-visible) { background: color-mix(in srgb, var(--foreground) 3%,transparent); }
 .eld-doc-member[open] > summary { position: absolute; inset-inline-start: 0; padding: 12px 4px 12px 0; }
 .eld-doc-member[open] > summary > :not(:first-child) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-.eld-doc-member[open] > summary svg:first-child { transform: rotate(90deg); }
+.eld-doc-member[open] > summary :is(svg,[data-glyph]):first-child { transform: rotate(90deg); }
 .eld-doc-brief { flex: 1; font-size: .875rem; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.eld-doc-member > summary svg:last-child { margin-inline-start: auto; }
+.eld-doc-member > summary :is(svg,[data-glyph]):last-child { margin-inline-start: auto; }
 .eld-doc-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; padding: 8px 0 18px; padding-inline-start: 24px; scroll-margin-block-start: 5rem; }
 @container (width < 30rem) {
   .eld-doc-brief { display: none; }
@@ -137,7 +137,7 @@
   display: flex; gap: 12px; align-items: center; padding: 16px 20px;
 }
 .eld-doc-files > li > a:is(:hover,:focus-visible) { background: var(--muted); }
-.eld-doc-files svg, .eld-doc-report svg { flex: none; color: var(--primary-emphasis); }
+.eld-doc-files :is(svg,[data-glyph]), .eld-doc-report :is(svg,[data-glyph]) { flex: none; color: var(--primary-emphasis); }
 .eld-doc-files > li > a > span { display: flex; flex: 1; gap: 2px 16px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
 .eld-doc-files code, .eld-doc-report small, .eld-doc-metrics dt { color: var(--muted-foreground); font-size: .8125rem; }
 .eld-doc-files > li > .eld-doc-report { margin: 0 20px 16px; background: color-mix(in srgb,var(--foreground) 2%,transparent); }
@@ -166,7 +166,7 @@
 .eld-doc-report details { border-block-start: 1px solid var(--border); }
 .eld-doc-report summary { cursor: pointer; list-style: none; padding: 12px 20px; }
 .eld-doc-report summary::-webkit-details-marker { display: none; }
-.eld-doc-report details[open] summary svg { transform: rotate(90deg); }
+.eld-doc-report details[open] summary :is(svg,[data-glyph]) { transform: rotate(90deg); }
 .eld-doc-report iframe { width: 100%; height: 65dvh; border-block-start: 1px solid var(--border); }
 @container (width < 32rem) {
   .eld-doc-files > li > a > span { flex-direction: column; }
@@ -239,7 +239,7 @@
 .eld-doc-note:is([data-kind=deprecated], [data-kind=warning]) { --note: var(--signal-caution-ink, var(--warning-emphasis)); }
 .eld-doc-note:is([data-kind=note], [data-kind=example]) { --note: var(--muted-foreground); }
 .eld-doc-note strong { display: flex; align-items: center; gap: 7px; margin-block-end: 2px; font-weight: 600; color: var(--note); }
-.eld-doc-note strong svg { flex: none; }
+.eld-doc-note strong :is(svg,[data-glyph]) { flex: none; }
 .eld-doc-note p { padding-inline-start: 20px; max-inline-size: 76ch; line-height: 1.55; }
 @container (width < 30rem) {
   .eld-doc-facts { grid-template-columns: minmax(0,1fr); }
@@ -328,7 +328,7 @@
 .eld-doc-member[open] > summary { inset-inline-start: -4px; margin-block-start: 8px; padding: 4px; border-radius: 3px; line-height: 0; }
 .eld-doc-member[data-bordered][open] > summary { inset-inline-start: 8px; margin-block-start: 14px; padding: 4px; }
 .eld-doc-member[open] > summary:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--foreground) 7%, transparent); }
-.eld-doc-member[open] > summary:is(:hover, :focus-visible) svg:first-child { color: var(--foreground); }
+.eld-doc-member[open] > summary:is(:hover, :focus-visible) :is(svg,[data-glyph]):first-child { color: var(--foreground); }
 
 /* Code named in prose: the code face at a size that sits level with the words around it. */
 .eld-doc-inline { font-family: var(--font-mono); font-size: .92em; font-weight: 500; color: var(--foreground); }

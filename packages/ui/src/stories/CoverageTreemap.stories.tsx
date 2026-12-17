@@ -1,5 +1,5 @@
 import { useReportSource } from "./software-engineering/use-report-source";
-import { ChartNoAxesColumn } from "lucide-react";
+import { ChartNoAxesColumn } from "../lib/icons";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CoverageTreemap, type CoverageTreemapProps } from "../components/coverage-treemap";

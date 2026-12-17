@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, userEvent, within } from "storybook/test";
-import { Activity } from "lucide-react";
+import { Activity } from "../lib/icons";
 import { coldInstall, warmInstall } from "@elide-dev/code-core/fixtures/installs";
 import { InstallRecording } from "./software-engineering/InstallRecording";
 import { Report } from "./software-engineering/Report";

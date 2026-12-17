@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, within } from "storybook/test";
-import { Compass } from "lucide-react";
+import { Compass } from "../lib/icons";
 import { MobileNav } from "../components/mobile-nav";
 
 const meta = {

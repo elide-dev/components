@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ListTree } from "lucide-react";
+import { ListTree } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { SymbolOutline } from "../components/symbol-outline";
 import { explorer, symbols } from "./fixtures/navigation";

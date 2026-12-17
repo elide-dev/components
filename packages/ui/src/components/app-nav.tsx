@@ -2,7 +2,7 @@ import { appNavClasses as css } from "../lib/styles/app-nav";
 import { useLandmarkMessages } from "../i18n/landmarks";
 import { useLocale } from "../i18n/locale-context";
 import * as React from "react";
-import { ChevronDown, Globe, History, Search, Sparkles, Sun } from "lucide-react";
+import { ChevronDown, Globe, History, Search, Sparkles, Sun } from "../lib/icons";
 import { mergeClassName } from "../lib/utils";
 import { Button } from "./button";
 import { useMessages } from "../i18n/context";

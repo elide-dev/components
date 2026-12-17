@@ -1,7 +1,7 @@
 {
   "cardBase": "group flex flex-col gap-[var(--eld-card-gap,0.5rem)] rounded-xl border border-border bg-card p-[var(--eld-card-padding,1rem)] text-start no-underline transition-[background-color,border-color] duration-[var(--eld-motion-hover)] ease-[var(--eld-motion-ease-out)] motion-reduce:transition-none",
   "cardInteractive": "cursor-pointer hover:border-primary-emphasis/50 hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-  "icon": "flex h-8 w-8 items-center justify-center rounded-md bg-[var(--primary-soft)] text-[var(--primary-emphasis)] [&_svg]:h-[17px] [&_svg]:w-[17px]",
+  "icon": "flex h-8 w-8 items-center justify-center rounded-md bg-[var(--primary-soft)] text-[var(--primary-emphasis)] [&_:is(svg,[data-glyph])]:h-[17px] [&_:is(svg,[data-glyph])]:w-[17px]",
   "header": "flex items-center gap-2",
   "title": "text-[14.5px] font-semibold text-foreground",
   "externalLink": "h-3.5 w-3.5 shrink-0 text-muted-foreground",

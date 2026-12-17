@@ -30,7 +30,7 @@ describe("SidebarItem", () => {
     const link = screen.getByRole("link", { name: "elide.dev" });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
-    expect(link.querySelector("svg")).toBeInTheDocument();
+    expect(link.querySelector("[data-glyph]")).toBeInTheDocument();
   });
 
   it("fires onSelect when clicked", async () => {

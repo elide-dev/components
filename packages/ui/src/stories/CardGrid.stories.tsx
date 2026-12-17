@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
 import { expect, within } from "storybook/test";
-import { BookOpen, Boxes, Database, Globe, Layers, Server } from "lucide-react";
+import { BookOpen, Boxes, Database, Globe, Layers, Server } from "../lib/icons";
 import { CardGrid, FeatureCard } from "../components/card-grid";
 import { Badge } from "../components/badge";
 

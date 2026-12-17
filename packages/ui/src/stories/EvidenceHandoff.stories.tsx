@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Send } from "lucide-react";
+import { Send } from "../lib/icons";
 import { expect, userEvent, within } from "storybook/test";
 import { EvidenceHandoff } from "../components/evidence-handoff";
 import { handoff } from "./fixtures/investigation";

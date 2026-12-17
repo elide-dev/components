@@ -1,0 +1,279 @@
+{
+  "lucide": "1.91.0",
+  "font": "2c546cdb5553aba6902009169ad8c5e88fda171ab2420dfbd7839a1473db8597",
+  "glyphs": {
+    "Activity": {
+      "codepoint": 57400
+    },
+    "ArrowDown": {
+      "codepoint": 57410
+    },
+    "ArrowDownToLine": {
+      "codepoint": 58453
+    },
+    "ArrowLeft": {
+      "codepoint": 57416
+    },
+    "ArrowRight": {
+      "codepoint": 57417
+    },
+    "ArrowUp": {
+      "codepoint": 57418
+    },
+    "ArrowUpRight": {
+      "codepoint": 57421
+    },
+    "Ban": {
+      "codepoint": 57425
+    },
+    "BookOpen": {
+      "codepoint": 57439
+    },
+    "Box": {
+      "codepoint": 57441
+    },
+    "Boxes": {
+      "codepoint": 58064
+    },
+    "Braces": {
+      "codepoint": 58218
+    },
+    "CalendarDays": {
+      "codepoint": 58041
+    },
+    "ChartGantt": {
+      "codepoint": 58916
+    },
+    "ChartNoAxesColumn": {
+      "codepoint": 57448
+    },
+    "ChartPie": {
+      "codepoint": 57451
+    },
+    "Check": {
+      "codepoint": 57452
+    },
+    "CheckIcon": {
+      "codepoint": 57452
+    },
+    "ChevronDown": {
+      "codepoint": 57453
+    },
+    "ChevronDownIcon": {
+      "codepoint": 57453
+    },
+    "ChevronLeft": {
+      "codepoint": 57454
+    },
+    "ChevronRight": {
+      "codepoint": 57455
+    },
+    "ChevronRightIcon": {
+      "codepoint": 57455
+    },
+    "CircleAlert": {
+      "codepoint": 57463
+    },
+    "CircleDashed": {
+      "codepoint": 58544
+    },
+    "CircleDot": {
+      "codepoint": 58181
+    },
+    "CircleSlash": {
+      "codepoint": 58370
+    },
+    "Clock": {
+      "codepoint": 57479
+    },
+    "Clock3": {
+      "codepoint": 57936
+    },
+    "Code": {
+      "codepoint": 57491
+    },
+    "Code2": {
+      "codepoint": 57862
+    },
+    "Coffee": {
+      "codepoint": 57494
+    },
+    "Compass": {
+      "codepoint": 57499
+    },
+    "Copy": {
+      "codepoint": 57502
+    },
+    "CornerDownLeft": {
+      "codepoint": 57505
+    },
+    "Cpu": {
+      "codepoint": 57513
+    },
+    "Database": {
+      "codepoint": 57517
+    },
+    "Download": {
+      "codepoint": 57522
+    },
+    "ExternalLink": {
+      "codepoint": 57529
+    },
+    "FileArchive": {
+      "codepoint": 58125
+    },
+    "FileCode": {
+      "codepoint": 57539
+    },
+    "FileLock2": {
+      "codepoint": 58142
+    },
+    "FileText": {
+      "codepoint": 57548
+    },
+    "Flame": {
+      "codepoint": 57554
+    },
+    "FlaskConical": {
+      "codepoint": 57557
+    },
+    "Folder": {
+      "codepoint": 57559
+    },
+    "FolderTree": {
+      "codepoint": 58172
+    },
+    "GitCommitHorizontal": {
+      "codepoint": 57571
+    },
+    "GitCompare": {
+      "codepoint": 58201
+    },
+    "GitFork": {
+      "codepoint": 57997
+    },
+    "Globe": {
+      "codepoint": 57576
+    },
+    "History": {
+      "codepoint": 57845
+    },
+    "Info": {
+      "codepoint": 57593
+    },
+    "Layers": {
+      "codepoint": 58665
+    },
+    "Lightbulb": {
+      "codepoint": 57794
+    },
+    "Link2": {
+      "codepoint": 57603
+    },
+    "ListTree": {
+      "codepoint": 58376
+    },
+    "Menu": {
+      "codepoint": 57621
+    },
+    "MessageSquareWarning": {
+      "codepoint": 58742
+    },
+    "OctagonAlert": {
+      "codepoint": 57639
+    },
+    "Package": {
+      "codepoint": 57641
+    },
+    "Pause": {
+      "codepoint": 57646
+    },
+    "Play": {
+      "codepoint": 57660
+    },
+    "Plus": {
+      "codepoint": 57661
+    },
+    "Rocket": {
+      "codepoint": 57990
+    },
+    "RotateCcw": {
+      "codepoint": 57672
+    },
+    "ScanSearch": {
+      "codepoint": 58679
+    },
+    "Search": {
+      "codepoint": 57681
+    },
+    "Send": {
+      "codepoint": 57682
+    },
+    "Server": {
+      "codepoint": 57683
+    },
+    "SkipBack": {
+      "codepoint": 57695
+    },
+    "SkipForward": {
+      "codepoint": 57696
+    },
+    "SlidersHorizontal": {
+      "codepoint": 58010
+    },
+    "Sparkle": {
+      "codepoint": 58494
+    },
+    "Sparkles": {
+      "codepoint": 58386
+    },
+    "SquareCheck": {
+      "codepoint": 58713
+    },
+    "SquareTerminal": {
+      "codepoint": 57866
+    },
+    "Sun": {
+      "codepoint": 57720
+    },
+    "Table2": {
+      "codepoint": 58105
+    },
+    "TerminalSquare": {
+      "codepoint": 57866
+    },
+    "Timer": {
+      "codepoint": 57824
+    },
+    "TimerOff": {
+      "codepoint": 57929
+    },
+    "TriangleAlert": {
+      "codepoint": 57747
+    },
+    "Unplug": {
+      "codepoint": 58461
+    },
+    "Waypoints": {
+      "codepoint": 58690
+    },
+    "Workflow": {
+      "codepoint": 58405
+    },
+    "WrapText": {
+      "codepoint": 57928
+    },
+    "Wrench": {
+      "codepoint": 57777
+    },
+    "X": {
+      "codepoint": 57778
+    },
+    "XIcon": {
+      "codepoint": 57778
+    },
+    "Zap": {
+      "codepoint": 57780
+    }
+  }
+}

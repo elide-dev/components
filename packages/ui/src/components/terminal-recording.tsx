@@ -1,6 +1,6 @@
 import { terminalRecordingClasses as css } from "../lib/styles/terminal-recording";
 import * as React from "react";
-import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
+import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "../lib/icons";
 import {
   CastRenderer,
   normalizeCast,
