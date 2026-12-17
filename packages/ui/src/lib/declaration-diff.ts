@@ -8,13 +8,16 @@ type Token = ApiSignatureProps["tokens"][number];
  */
 export function declarationDiff(before: readonly Token[], after: readonly Token[]) {
   const a = before, b = after;
-  const table = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  // One flat table: row i starts at i * width.
+  const width = b.length + 1;
+  const table = new Uint32Array((a.length + 1) * width);
+  const at = (i: number, j: number) => table[i * width + j]!;
   for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--)
-    table[i]![j] = a[i]!.text === b[j]!.text ? table[i + 1]![j + 1]! + 1 : Math.max(table[i + 1]![j]!, table[i]![j + 1]!);
+    table[i * width + j] = a[i]!.text === b[j]!.text ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1));
   const line: { token: Token; change?: "removed" | "added" }[] = [];
   for (let i = 0, j = 0; i < a.length || j < b.length;) {
     if (i < a.length && j < b.length && a[i]!.text === b[j]!.text) { line.push({ token: b[j]! }); i++; j++; }
-    else if (j >= b.length || (i < a.length && table[i + 1]![j]! >= table[i]![j + 1]!)) line.push({ token: a[i++]!, change: "removed" });
+    else if (j >= b.length || (i < a.length && at(i + 1, j) >= at(i, j + 1))) line.push({ token: a[i++]!, change: "removed" });
     else line.push({ token: b[j++]!, change: "added" });
   }
   return line;
@@ -49,13 +52,14 @@ export function fitLine(line: readonly DiffPart[], budget: number): (DiffPart | 
     }
     return out.flatMap((part, i) => "folded" in part ? (part.folded.trim() ? [part, ...(i < out.length - 1 || /\s$/.test(part.folded) ? [{ token: { kind: "punct", text: " " } } as DiffPart] : [])] : []) : [part]);
   };
-  const lead = line.slice(0, name), list = line.slice(name, close), tail = line.slice(close);
-  const fitted = [...fold(lead), ...list, ...tail];
+  const lead = fold(line.slice(0, name)), list = line.slice(name, close), tail = line.slice(close);
+  const fitted = [...lead, ...list, ...tail];
   if (size(fitted) <= budget) return fitted;
   const folded = tail.some(part => part.token.text.trim()) ? [{ token: { kind: "punct", text: " " } } as DiffPart, ...fold(tail)] : [];
   // Parameters give way from the end: each unchanged one between commas becomes a mark until the line fits.
   const kept: (DiffPart | { folded: string })[] = [...list];
-  for (let end = kept.length - 1; size([...fold(lead), ...kept, ...folded]) > budget && end > 1;) {
+  const fixed = size(lead) + size(folded);
+  for (let end = kept.length - 1; fixed + size(kept) > budget && end > 1;) {
     let start = end - 1;
     while (start > 1 && !("folded" in kept[start]!) && !(kept[start] as DiffPart).change && !/^[,(]/.test((kept[start] as DiffPart).token.text)) start--;
     const run = kept.slice(start + 1, end).filter((part): part is DiffPart => !("folded" in part));
@@ -63,5 +67,5 @@ export function fitLine(line: readonly DiffPart[], budget: number): (DiffPart | 
       kept.splice(start + 1, end - start - 1, { folded: run.map(part => part.token.text).join("") });
     end = start;
   }
-  return [...fold(lead), ...kept, ...folded];
+  return [...lead, ...kept, ...folded];
 }

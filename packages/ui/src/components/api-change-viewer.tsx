@@ -7,9 +7,12 @@ import type { ApiSymbol } from "./api-symbol-details";
 import { declarationTokens } from "../lib/declaration";
 import { declarationDiff, fitLine, type DiffPart } from "../lib/declaration-diff";
 import type { ApiSignatureProps } from "./doclet";
-import { Link2 } from "lucide-react";
 
 const kinds = ["added", "removed", "changed", "deprecated"] as const;
+// Lucide's link-2, as one static element: the icon component rebuilds its tree for every hunk on every render.
+const LINK = <svg aria-hidden width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
+  strokeLinecap="round" strokeLinejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 1 1 0 10h-2" />
+  <line x1="8" x2="16" y1="12" y2="12" /></svg>;
 const MARKS = { added: "+", removed: "\u2212", changed: "~", deprecated: "!" } as const;
 type Kind = typeof kinds[number];
 
@@ -49,13 +52,9 @@ export function ApiChangeViewer({ versions, labels, selectedId, onSelect, classN
     id, was: before.get(id), now: after.get(id), symbol: (after.get(id) ?? before.get(id))!, delta: changes(before.get(id), after.get(id)),
   })).filter(row => row.delta.length);
   const rows = filter === "all" ? all : all.filter(row => row.delta.includes(filter));
-  const count = (kind: Kind | "all") => kind === "all" ? all.length : all.filter(row => row.delta.includes(kind)).length;
+  const count = countKinds(all);
   // Hunks are grouped by where the symbol lives, as a diff groups them by file.
-  const groups = new Map<string, typeof rows>();
-  for (const row of rows) {
-    const where = row.symbol.module + "\u0000" + row.symbol.owner;
-    groups.set(where, [...groups.get(where) ?? [], row]);
-  }
+  const groups = groupBy(rows, row => row.symbol.module + "\u0000" + row.symbol.owner);
 
   return (
     <div className={cn(css.layout, className)}>
@@ -109,6 +108,22 @@ export function ApiChangeViewer({ versions, labels, selectedId, onSelect, classN
   );
 }
 
+function countKinds(rows: readonly { delta: readonly Kind[] }[]) {
+  const counts = new Map<Kind | "all", number>([["all", rows.length]]);
+  for (const row of rows) for (const kind of row.delta) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  return (kind: Kind | "all") => counts.get(kind) ?? 0;
+}
+
+function groupBy<T>(items: readonly T[], keyOf: (item: T) => string) {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const key = keyOf(item), group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  return groups;
+}
+
 type Token = ApiSignatureProps["tokens"][number];
 const DEPRECATED: Token[] = [{ kind: "annotation", text: "@Deprecated" }, { kind: "punct", text: " " }];
 const tokensOf = (symbol: ApiSymbol): readonly Token[] => {
@@ -132,6 +147,8 @@ function Hunk({ before, after, baseline, candidate, selected, children }: {
   // The line never wraps. Its width in characters decides how much unchanged text gives way to a mark.
   const code = useRef<HTMLElement>(null);
   const [budget, setBudget] = useState(Infinity);
+  // A line that fits keeps the unlimited budget, so measuring it does not render it again.
+  const length = useMemo(() => line.reduce((sum, part) => sum + part.token.text.length, 0), [line]);
   useEffect(() => {
     const node = code.current;
     if (!node || typeof ResizeObserver === "undefined") return;
@@ -143,13 +160,15 @@ function Hunk({ before, after, baseline, candidate, selected, children }: {
       const wide = probe.getBoundingClientRect().width / 20;
       probe.remove();
       // Two characters spare, for the padding of a mark and of a changed token.
-      if (wide) setBudget(Math.floor(node.clientWidth / wide) - 2);
+      if (!wide) return;
+      const fits = Math.floor(node.clientWidth / wide) - 2;
+      setBudget(fits >= length ? Infinity : fits);
     };
+    // The observer's first callback is the initial measurement.
     const observer = new ResizeObserver(measure);
     observer.observe(node);
-    measure();
     return () => observer.disconnect();
-  }, []);
+  }, [length]);
   const shown = useMemo(() => fitLine(line, budget), [line, budget]);
   const side = before && after ? "edited" : after ? "added" : "removed", symbol = (after ?? before)!;
   return <li className={css.hunk} data-selected={selected || undefined}>
@@ -170,7 +189,7 @@ function Hunk({ before, after, baseline, candidate, selected, children }: {
       </code>
       <span className={css.diffEnd}>{children}</span>
       {symbol.href ? <a className={css.diffLink} href={symbol.href} title={symbol.signature}>
-        <Link2 aria-hidden size={12} /><bdi className={css.srOnly}>{symbol.signature}</bdi>
+        {LINK}<bdi className={css.srOnly}>{symbol.signature}</bdi>
       </a> : <span />}
     </div>
   </li>;
