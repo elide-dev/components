@@ -1,0 +1,31 @@
+/* One look for the states of a report's targets: rows, tasks, cases, cells, tiles and segments.
+ * Hover is a faint accent tint. Selected is the accent's soft tint plus a hairline accent line, both drawn inside the
+ * element, so nothing shifts or overlaps a neighbour. Keyboard focus stays a 2 px ring, shown only for the keyboard.
+ * A mark that carries a status colour (a test cell, a coverage tile, a bar segment) keeps its fill: hovered or
+ * selected, it gains only a 1 px inset line, in the border colour or the foreground.
+ * A host tunes the hover tint with --eld-pick-hover. In the components layer, so a target's own utilities win. */
+@layer components {
+  :where(.eld-pick):hover {
+    background-color: var(--eld-pick-hover, color-mix(in oklab, var(--primary-soft) 55%, transparent));
+  }
+  :where(.eld-pick):is([aria-pressed="true"], [aria-current="true"], [aria-selected="true"]) {
+    background-color: var(--primary-soft);
+    box-shadow: inset 0 0 0 1px var(--signal-action);
+  }
+  :where(.eld-pick-mark):hover {
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  :where(.eld-pick-mark):is([aria-pressed="true"], [aria-current="true"], [aria-selected="true"]) {
+    box-shadow: inset 0 0 0 1px var(--foreground);
+  }
+  :where(.eld-pick, .eld-pick-mark):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @media (forced-colors: active) {
+    :where(.eld-pick, .eld-pick-mark):is([aria-pressed="true"], [aria-current="true"], [aria-selected="true"]) {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+}
