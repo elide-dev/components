@@ -58,6 +58,10 @@
       "types": "./dist/lib/timing.d.ts",
       "import": "./dist/lib/timing.js"
     },
+    "./dynamic-ui": {
+      "types": "./dist/dynamic-ui/index.d.ts",
+      "import": "./dist/dynamic-ui/index.js"
+    },
     "./proto": {
       "types": "./dist/contracts/index.d.ts",
       "import": "./dist/contracts/index.js"

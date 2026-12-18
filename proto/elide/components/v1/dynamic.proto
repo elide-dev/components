@@ -1,0 +1,177 @@
+syntax = "proto3";
+
+package elide.components.v1;
+
+// Portable, finite component tree. Action and resource keys resolve only in the host.
+message DynamicSurface {
+  oneof view {
+    DynamicMessage message = 1;
+    DynamicForm form = 2;
+  }
+}
+
+message DynamicMessage {
+  repeated DynamicBlock blocks = 1;
+}
+
+message DynamicBlock {
+  oneof content {
+    DynamicCard card = 1;
+    DynamicItem item = 2;
+  }
+}
+
+message DynamicCard {
+  optional uint32 accent = 1;
+  repeated DynamicItem items = 2;
+}
+
+message DynamicItem {
+  oneof content {
+    string text = 1;
+    string heading = 2;
+    DynamicDivider divider = 3;
+    DynamicSection section = 4;
+    DynamicActions actions = 5;
+    DynamicSelect select = 6;
+    DynamicGallery gallery = 7;
+    string file = 8;
+    DynamicProgress progress = 9;
+    DynamicTable table = 10;
+  }
+}
+
+message DynamicProgress {
+  string label = 1;
+  oneof value {
+    uint32 percent = 2;
+  }
+}
+
+message DynamicTable {
+  repeated string columns = 1;
+  repeated DynamicRow rows = 2;
+}
+
+message DynamicRow {
+  repeated string cells = 1;
+}
+
+message DynamicDivider {
+  optional bool large = 1;
+  optional bool hidden = 2;
+}
+
+message DynamicSection {
+  repeated string paragraphs = 1;
+  oneof accessory {
+    DynamicButton button = 2;
+    DynamicImage thumbnail = 3;
+  }
+}
+
+message DynamicImage {
+  string resource = 1;
+  string alt = 2;
+  optional bool spoiler = 3;
+}
+
+message DynamicGallery {
+  repeated DynamicImage images = 1;
+}
+
+message DynamicActions {
+  repeated DynamicButton buttons = 1;
+}
+
+message DynamicButton {
+  string label = 1;
+  oneof target {
+    string action = 2;
+    string link = 3;
+  }
+  optional DynamicTone tone = 4;
+  optional bool disabled = 5;
+}
+
+enum DynamicTone {
+  DYNAMIC_TONE_UNSPECIFIED = 0;
+  DYNAMIC_TONE_PRIMARY = 1;
+  DYNAMIC_TONE_SUCCESS = 2;
+  DYNAMIC_TONE_DANGER = 3;
+}
+
+message DynamicChoice {
+  string label = 1;
+  string value = 2;
+  optional string description = 3;
+  optional bool selected = 4;
+}
+
+message DynamicChoices {
+  repeated DynamicChoice options = 1;
+}
+
+enum DynamicEntity {
+  DYNAMIC_ENTITY_UNSPECIFIED = 0;
+  DYNAMIC_ENTITY_USER = 1;
+  DYNAMIC_ENTITY_ROLE = 2;
+  DYNAMIC_ENTITY_MENTIONABLE = 3;
+  DYNAMIC_ENTITY_CHANNEL = 4;
+}
+
+message DynamicSelect {
+  string action = 1;
+  optional string placeholder = 2;
+  optional uint32 minimum = 3;
+  optional uint32 maximum = 4;
+  optional bool disabled = 5;
+  oneof source {
+    DynamicChoices choices = 6;
+    DynamicEntity entity = 7;
+  }
+}
+
+message DynamicForm {
+  string title = 1;
+  string submit = 2;
+  repeated DynamicField fields = 3;
+}
+
+message DynamicField {
+  string label = 1;
+  optional string description = 2;
+  optional bool optional = 3;
+  oneof control {
+    DynamicInput input = 4;
+    DynamicSelect select = 5;
+    DynamicUpload upload = 6;
+    DynamicGroup radio = 7;
+    DynamicGroup checks = 8;
+    DynamicToggle toggle = 9;
+  }
+}
+
+message DynamicInput {
+  string name = 1;
+  optional bool multiline = 2;
+  optional string placeholder = 3;
+  optional string value = 4;
+  optional uint32 minimum = 5;
+  optional uint32 maximum = 6;
+}
+
+message DynamicUpload {
+  string name = 1;
+  optional uint32 maximum = 2;
+}
+
+message DynamicGroup {
+  string name = 1;
+  repeated DynamicChoice options = 2;
+}
+
+message DynamicToggle {
+  string name = 1;
+  optional bool checked = 2;
+}
