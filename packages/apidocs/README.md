@@ -671,6 +671,8 @@ node dist/catalog.mjs serve reference 8080
 
 Choose a new output directory. The catalog adds a version and module menu,
 cross-module search, guide backlinks and changes since each older release.
+The version page bundles `eld-docs-catalog-search` locally. Press `/` to focus search,
+use the arrow keys to select a result, then press Enter to open it or Escape to clear.
 Optional shared guide suites use the Doclet Java frontend. Set
 `APIDOCS_CLASSPATH` to its JAR and optionally `APIDOCS_JAVA` to a Java executable.
 

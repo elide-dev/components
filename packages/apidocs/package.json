@@ -44,6 +44,7 @@
   "dependencies": {
     "@elide-dev/brand": "workspace:*",
     "@elide-dev/code-core": "workspace:*",
+    "@elide-dev/elements": "workspace:*",
     "@elide-dev/tokens": "workspace:*",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/google-sans-flex": "^5.3.5",

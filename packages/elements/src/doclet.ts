@@ -64,7 +64,9 @@ export abstract class DocletElement extends LitElement {
     iframe { width:100%; height:24rem; border:none; }
     input { width:100%; font:inherit; }
     [role=listbox] { overflow:auto; max-height:50vh; }
-    [role=option] { display:block; padding:.6rem; }
+    [role=option] { display:block; padding:.6rem; color:inherit; text-decoration:none; }
+    [role=option] code { color:var(--eld-doc-link, var(--primary-emphasis, LinkText)); }
+    [role=option]:is(:hover, [aria-selected=true]) code { text-decoration:underline; text-underline-offset:.2em; }
     [aria-selected=true] { background:color-mix(in srgb,currentColor 12%,transparent); }
     small { display:block; }
     .sr { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
