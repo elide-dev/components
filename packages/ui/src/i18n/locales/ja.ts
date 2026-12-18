@@ -367,6 +367,22 @@ const messages: Messages = {
     "cacheHit": "ヒット",
     "cacheMiss": "ミス",
     "output": "出力"
+  },
+  "testOutput": {
+    "output": "出力",
+    "streams": "ストリーム",
+    "all": "すべて",
+    "stdout": "stdout",
+    "stderr": "stderr",
+    "log": "ログ",
+    "search": "出力を検索",
+    "matches": "{count} 件一致",
+    "wrap": "折り返し",
+    "copyAll": "すべてコピー",
+    "openLog": "完全なログを開く",
+    "omitted": "{count} 行を省略",
+    "empty": "出力なし",
+    "openFull": "出力全体を開く"
   }
 };
 export default messages;

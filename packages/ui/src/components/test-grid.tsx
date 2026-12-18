@@ -9,6 +9,9 @@ import { useMessages } from "../i18n/context";
 import { useLocale } from "../i18n/locale-context";
 import { splitQualified } from "@elide-dev/code-core/stack-trace";
 import { cn } from "../lib/utils";
+import { useDisplayName } from "../lib/source-names";
+import { mixesLanguages } from "@elide-dev/code-core/languages";
+import { LanguageMark } from "./language-mark";
 import { Measure } from "./measure";
 import { outcomeCell, outcomeGlyphs, tints } from "../lib/outcome";
 import { OutcomeMark } from "./test-outcome";
@@ -232,6 +235,7 @@ function TestGridOverview({
     return list[Math.min(pick, list.length - 1)];
   }
   if (!results.length) return null;
+  const mixed = mixesLanguages(groups.map(entry => entry.group));
   return (
     <div ref={root} className={cn(css.overview, fill && css.fill, className)}>
       <div role="toolbar" aria-label={label} className={css.boxes} style={{ blockSize: packing.height }}
@@ -254,6 +258,7 @@ function TestGridOverview({
               style={snapped(box.x, box.y, box.w, box.h)}>
               <div className={css.boxHead}>
                 {entry.problems > 0 && <span aria-hidden className={cn(css.boxMark, inks[entry.worst])}>{outcomeGlyphs[entry.worst]}</span>}
+                {mixed && <GroupLanguage group={entry.group} />}
                 {groupLink(entry, <GroupName group={entry.group} />, `test-group:${entry.group}`)}
                 {entry.problems > 0 && <span className={cn(css.boxCount, inks[entry.worst])}>{number.format(entry.problems)}</span>}
               </div>
@@ -302,9 +307,15 @@ function TestGridOverview({
   );
 }
 
-/** A group's file name, with its folders in the title. */
+/** A group's short name: a JVM class by its type, any other file by its name under the display rule. */
 function GroupName({ group }: { group: string }) {
-  return <bdi className={css.groupName}>{group.slice(Math.max(group.lastIndexOf("/"), group.lastIndexOf("\\")) + 1) || group}</bdi>;
+  return <bdi className={css.groupName}>{useDisplayName(group).name}</bdi>;
+}
+
+/** A group's language square, when the overview mixes languages. */
+function GroupLanguage({ group }: { group: string }) {
+  const { language } = useDisplayName(group);
+  return language ? <LanguageMark language={language} className={css.boxLanguage} /> : null;
 }
 
 /** One ordered page drives both the packed overview and the exact list. */

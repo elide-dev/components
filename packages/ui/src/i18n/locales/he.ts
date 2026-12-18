@@ -367,6 +367,22 @@ const messages: Messages = {
     "cacheHit": "פגיעה",
     "cacheMiss": "החטאה",
     "output": "פלט"
+  },
+  "testOutput": {
+    "output": "פלט",
+    "streams": "זרמים",
+    "all": "הכול",
+    "stdout": "stdout",
+    "stderr": "stderr",
+    "log": "יומנים",
+    "search": "חיפוש בפלט",
+    "matches": "{count} התאמות",
+    "wrap": "גלישת שורות",
+    "copyAll": "העתקת הכול",
+    "openLog": "פתיחת היומן המלא",
+    "omitted": "הושמטו {count} שורות",
+    "empty": "אין פלט",
+    "openFull": "פתיחת הפלט המלא"
   }
 };
 export default messages;

@@ -31,8 +31,7 @@ function Evidence({ attempt, labels, language }: { attempt: RunAttempt; labels: 
   return (
     <div className={cn(panel, css.evidenceLayout)}>
       <div className={css.evidenceLayoutFlexFlexWrap}>
-        {language && <LanguageMark language={language} />}
-        <strong>{attempt.label} · {labels.status[attempt.status]}</strong>
+        <strong>{language && <LanguageMark language={language} className={css.language} />}{attempt.label} · {labels.status[attempt.status]}</strong>
         {attempt.log && <button type="button" ref={toggle} className={control} aria-expanded={open}
           onClick={() => { setOpen(!open); toggle.current?.focus(); }}>{open ? labels.back : labels.inspect}</button>}
       </div>
@@ -108,8 +107,7 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
           if (owner) onSelect?.(attempt.id, owner.id);
         }}>
         <span className={css.rowLabel}>
-          {mark && <LanguageMark language={mark} className={css.language} />}
-          <span>{attempt.label}</span>
+          <span>{mark && <LanguageMark language={mark} className={css.language} />}{attempt.label}</span>
           {/* Done is the expected state: it is said, not shown. */}
           <span className={done ? css.srOnly : cn(css.state, statusText[attempt.status])}>{labels.status[attempt.status]}</span>
         </span>
@@ -151,8 +149,7 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
           const open = selected && step.attempts.includes(selected) ? selected : undefined;
           return <li key={step.id} data-task={step.id} tabIndex={step.attempts.length ? undefined : -1} className={css.py2}>
             {!single && <div className={css.layoutFlexFlexWrap3}>
-              {marks.get(step.id) && <LanguageMark language={marks.get(step.id)!} />}
-              <bdi>{step.label}</bdi>
+              <bdi>{marks.get(step.id) && <LanguageMark language={marks.get(step.id)!} className={css.language} />}{step.label}</bdi>
               <span className={step.status === "passed" ? css.srOnly : statusText[step.status]}>{labels.status[step.status]}</span>
             </div>}
             {!single && blocker(step)}

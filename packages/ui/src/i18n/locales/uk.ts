@@ -367,6 +367,22 @@ const messages: Messages = {
     "cacheHit": "влучання",
     "cacheMiss": "промах",
     "output": "Вивід"
+  },
+  "testOutput": {
+    "output": "Вивід",
+    "streams": "Потоки",
+    "all": "Усі",
+    "stdout": "stdout",
+    "stderr": "stderr",
+    "log": "журнал",
+    "search": "Пошук у виводі",
+    "matches": "Збігів: {count}",
+    "wrap": "Переносити",
+    "copyAll": "Копіювати все",
+    "openLog": "Відкрити повний журнал",
+    "omitted": "Пропущено рядків: {count}",
+    "empty": "Немає виводу",
+    "openFull": "Відкрити весь вивід"
   }
 };
 export default messages;

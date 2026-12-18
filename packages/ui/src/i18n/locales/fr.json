@@ -365,5 +365,21 @@
     "cacheHit": "succès",
     "cacheMiss": "défaut",
     "output": "Sortie"
+  },
+  "testOutput": {
+    "output": "Sortie",
+    "streams": "Flux",
+    "all": "Tout",
+    "stdout": "stdout",
+    "stderr": "stderr",
+    "log": "journaux",
+    "search": "Rechercher dans la sortie",
+    "matches": "{count} correspondances",
+    "wrap": "Renvoi à la ligne",
+    "copyAll": "Tout copier",
+    "openLog": "Ouvrir le journal complet",
+    "omitted": "{count} lignes omises",
+    "empty": "Aucune sortie",
+    "openFull": "Ouvrir la sortie complète"
   }
 }

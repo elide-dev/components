@@ -9,6 +9,9 @@ import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { coverageMark } from "../lib/coverage-color";
 import { cn } from "../lib/utils";
+import { useDisplayName } from "../lib/source-names";
+import { languageOfPath, mixesLanguages } from "@elide-dev/code-core/languages";
+import { LanguageMark } from "./language-mark";
 import type { CoverageThresholds } from "./coverage-meter";
 import { SourcePath } from "./source-path";
 
@@ -171,6 +174,7 @@ function TreemapTiles({ nodes, box, mode, stops, prefix, selected, variant, rank
   };
   // A folder label reads percentage first, as drawn, so its name starts the same way.
   const describeFolder = (node: Box) => [`${percent(ratio(node.data))} ${nameOf(node.data.path)}`, counts(node.data), missedText(node.data)].join(" · ");
+  const mixed = mixesLanguages(nodes.filter(node => !node.children).map(node => node.data.path));
   return (
     <div ref={mapRef} data-eld-graphic="" className={css.map}>
       {nodes.map(node => {
@@ -198,7 +202,7 @@ function TreemapTiles({ nodes, box, mode, stops, prefix, selected, variant, rank
             }} {...(variant === "map" ? {} : hover(node.data.path))}>
             {mode !== "none" && <>
               {/* The file name, which tells tiles apart; the folder is on the card and in the list. */}
-              <bdi className={css.tileName}>{node.data.path.slice(node.data.path.lastIndexOf("/") + 1)}</bdi>{" "}
+              <TileName path={node.data.path} mixed={mixed} />{" "}
               <span className={css.tileValue}>{percent(fraction)}</span>
             </>}
           </button>
@@ -248,6 +252,15 @@ function CoverageLegend({ stops, gated }: { stops: Stops; gated: boolean }) {
 
 type MeasuredRow = { path: string; covered: number; total: number; missed: number };
 
+/** A tile's short name, and its language where the map mixes languages and the tile has room for the square. */
+function TileName({ path, mixed }: { path: string; mixed: boolean }) {
+  const { name, language } = useDisplayName(path);
+  return <>
+    <bdi className={css.tileName}>{name}</bdi>
+    {mixed && language && <LanguageMark language={language} className={css.tileLanguage} />}
+  </>;
+}
+
 /** Every measured file, ranked by missed lines on a scale shared by every row. */
 function RankedList({ rows, selected, selectedRow, prefix, stops, open }: {
   rows: readonly MeasuredRow[]; selected: string | null; selectedRow: React.RefObject<HTMLLIElement | null>; prefix: string;
@@ -255,6 +268,9 @@ function RankedList({ rows, selected, selectedRow, prefix, stops, open }: {
 }) {
   const { m, t, number, percent, nameOf } = useCoverageText(prefix);
   const maxMissed = Math.max(1, ...rows.map(row => row.missed));
+  // A list that mixes languages marks a row where its language differs from the row above.
+  const mixed = mixesLanguages(rows.map(row => row.path));
+  const languageOf = (index: number) => languageOfPath(rows[index]?.path ?? "");
   return (
     <ul className={css.list} aria-label={t.ranked}>
       {rows.length > 0 && (
@@ -262,13 +278,18 @@ function RankedList({ rows, selected, selectedRow, prefix, stops, open }: {
           <span /><span /><span className={css.hint}>{m.coverageMeter.missed}</span><span className={css.hint}>{m.coverageMeter.covered}</span>
         </li>
       )}
-      {rows.map(row => {
+      {rows.map((row, index) => {
         const name = nameOf(row.path);
         const fraction = row.covered / row.total;
         return (
           <li key={row.path} ref={selected === row.path ? selectedRow : undefined} aria-current={selected === row.path ? "true" : undefined}
             className={cn(css.row, css.mark)} style={coverage(fraction, stops)}>
-            <SourcePath path={name} className={css.path} />
+            <span className={css.pathCell}>
+              {mixed && languageOf(index) && languageOf(index) !== languageOf(index - 1)
+                ? <LanguageMark language={languageOf(index)!} className={css.rowLanguage} />
+                : mixed && <span aria-hidden className={css.rowLanguageSpace} />}
+              <SourcePath path={name} className={css.path} />
+            </span>
             {/* The track draws missed lines on a scale shared by every row, which a native meter cannot. */}
             {/* oxlint-disable-next-line react-doctor/prefer-tag-over-role */}
             <span className={css.track} role="meter" aria-label={row.path} aria-valuemin={0} aria-valuemax={row.total} aria-valuenow={row.covered}

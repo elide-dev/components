@@ -26,16 +26,16 @@
      reaches nowhere on the card's side facing its target, and the target's own rectangle is cut out of it, so the
      target and its neighbours stay crisp. A host tunes it with --eld-hover-halo-reach, -blur and -fade. */
   .halo {
-    --halo-top: var(--eld-hover-halo-reach, 32px);
-    --halo-right: var(--eld-hover-halo-reach, 32px);
-    --halo-bottom: var(--eld-hover-halo-reach, 32px);
-    --halo-left: var(--eld-hover-halo-reach, 32px);
+    --halo-top: var(--eld-hover-halo-reach, 64px);
+    --halo-right: var(--eld-hover-halo-reach, 64px);
+    --halo-bottom: var(--eld-hover-halo-reach, 64px);
+    --halo-left: var(--eld-hover-halo-reach, 64px);
     position: absolute;
     inset: calc(-1 * var(--halo-top)) calc(-1 * var(--halo-right)) calc(-1 * var(--halo-bottom)) calc(-1 * var(--halo-left));
     pointer-events: none;
-    background: color-mix(in oklab, var(--background) var(--eld-hover-halo-fade, 30%), transparent);
-    -webkit-backdrop-filter: blur(var(--eld-hover-halo-blur, 3px));
-    backdrop-filter: blur(var(--eld-hover-halo-blur, 3px));
+    background: color-mix(in oklab, var(--background) var(--eld-hover-halo-fade, 60%), transparent);
+    -webkit-backdrop-filter: blur(var(--eld-hover-halo-blur, 7px));
+    backdrop-filter: blur(var(--eld-hover-halo-blur, 7px));
     /* Feathered across, feathered down, less the target. */
     mask-image:
       linear-gradient(to right, transparent, #000 var(--halo-left), #000 calc(100% - var(--halo-right)), transparent),
@@ -66,7 +66,7 @@
   /* Where the page cannot blur behind an element, the fade alone. */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .halo {
-      background: color-mix(in oklab, var(--background) calc(var(--eld-hover-halo-fade, 30%) + 15%), transparent);
+      background: color-mix(in oklab, var(--background) calc(var(--eld-hover-halo-fade, 60%) + 10%), transparent);
     }
   }
 

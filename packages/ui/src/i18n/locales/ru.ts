@@ -367,6 +367,22 @@ const messages: Messages = {
     "cacheHit": "попадание",
     "cacheMiss": "промах",
     "output": "Вывод"
+  },
+  "testOutput": {
+    "output": "Вывод",
+    "streams": "Потоки",
+    "all": "Все",
+    "stdout": "stdout",
+    "stderr": "stderr",
+    "log": "журнал",
+    "search": "Поиск в выводе",
+    "matches": "Совпадений: {count}",
+    "wrap": "Переносить",
+    "copyAll": "Копировать всё",
+    "openLog": "Открыть полный журнал",
+    "omitted": "Пропущено строк: {count}",
+    "empty": "Нет вывода",
+    "openFull": "Открыть весь вывод"
   }
 };
 export default messages;

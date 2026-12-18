@@ -367,6 +367,22 @@ const messages: Messages = {
     "cacheHit": "acierto",
     "cacheMiss": "fallo",
     "output": "Salida"
+  },
+  "testOutput": {
+    "output": "Salida",
+    "streams": "Flujos",
+    "all": "Todo",
+    "stdout": "stdout",
+    "stderr": "stderr",
+    "log": "registros",
+    "search": "Buscar en la salida",
+    "matches": "{count} coincidencias",
+    "wrap": "Ajustar",
+    "copyAll": "Copiar todo",
+    "openLog": "Abrir registro completo",
+    "omitted": "{count} líneas omitidas",
+    "empty": "Sin salida",
+    "openFull": "Abrir salida completa"
   }
 };
 export default messages;

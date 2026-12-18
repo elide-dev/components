@@ -368,6 +368,22 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "cacheHit": "hit",
     "cacheMiss": "miss",
     "output": "Output"
+  },
+  "testOutput": {
+    "output": "Output",
+    "streams": "Streams",
+    "all": "All",
+    "stdout": "stdout",
+    "stderr": "stderr",
+    "log": "logs",
+    "search": "Search output",
+    "matches": "{count} matches",
+    "wrap": "Wrap",
+    "copyAll": "Copy all",
+    "openLog": "Open full log",
+    "omitted": "{count} lines omitted",
+    "empty": "No output",
+    "openFull": "Open full output"
   }
 } as const);
 export default messages;

@@ -42,7 +42,8 @@ export const testGridClasses = {
   "moreSlot": "e_v-wYrR",
   "moreGroups": "e_aHYiW-",
   "moreGroupsText": "e_zALzAu",
-  "fill": "e_r81bG-"
+  "fill": "e_r81bG-",
+  "boxLanguage": "e_RelBcm"
 } as const;
 
 export type TestGridStyle = keyof typeof testGridClasses;

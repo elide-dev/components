@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { displayFileName, languageOfPath, languageOfTask, languageOfTool } from "../src/languages.ts";
+import { displayFileName, languageOfPath, languageOfTask, languageOfTool, mixesLanguages } from "../src/languages.ts";
 import { formatJvmSourceName, jvmPackageName, jvmSourceName, jvmSourceNames, splitSourcePath } from "../src/source-path.ts";
 
 describe("splitSourcePath", () => {
@@ -82,4 +82,9 @@ describe("languages", () => {
     expect(languageOfTask("compile typescript")).toBe("ts");
     expect(languageOfTask("package jar")).toBeUndefined();
   });
+});
+
+test("a view mixes languages when its paths span two", () => {
+  expect(mixesLanguages(["a.ts", "b.ts", "README"])).toBe(false);
+  expect(mixesLanguages(["a.ts", "src/main/kotlin/B.kt"])).toBe(true);
 });

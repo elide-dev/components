@@ -367,6 +367,22 @@ const messages: Messages = {
     "cacheHit": "命中",
     "cacheMiss": "未命中",
     "output": "輸出"
+  },
+  "testOutput": {
+    "output": "輸出",
+    "streams": "串流",
+    "all": "全部",
+    "stdout": "stdout",
+    "stderr": "stderr",
+    "log": "日誌",
+    "search": "搜尋輸出",
+    "matches": "{count} 個符合",
+    "wrap": "自動換行",
+    "copyAll": "全部複製",
+    "openLog": "開啟完整日誌",
+    "omitted": "省略了 {count} 行",
+    "empty": "無輸出",
+    "openFull": "開啟完整輸出"
   }
 };
 export default messages;

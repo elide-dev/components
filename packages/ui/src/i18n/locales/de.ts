@@ -367,6 +367,22 @@ const messages: Messages = {
     "cacheHit": "Treffer",
     "cacheMiss": "Fehltreffer",
     "output": "Ausgabe"
+  },
+  "testOutput": {
+    "output": "Ausgabe",
+    "streams": "Streams",
+    "all": "Alle",
+    "stdout": "stdout",
+    "stderr": "stderr",
+    "log": "Logs",
+    "search": "Ausgabe durchsuchen",
+    "matches": "{count} Treffer",
+    "wrap": "Umbrechen",
+    "copyAll": "Alles kopieren",
+    "openLog": "Vollständiges Log öffnen",
+    "omitted": "{count} Zeilen ausgelassen",
+    "empty": "Keine Ausgabe",
+    "openFull": "Gesamte Ausgabe öffnen"
   }
 };
 export default messages;

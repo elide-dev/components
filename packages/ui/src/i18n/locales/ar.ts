@@ -367,6 +367,22 @@ const messages: Messages = {
     "cacheHit": "إصابة",
     "cacheMiss": "إخفاق",
     "output": "المخرجات"
+  },
+  "testOutput": {
+    "output": "المخرجات",
+    "streams": "التدفقات",
+    "all": "الكل",
+    "stdout": "stdout",
+    "stderr": "stderr",
+    "log": "السجلات",
+    "search": "البحث في المخرجات",
+    "matches": "{count} تطابق",
+    "wrap": "التفاف",
+    "copyAll": "نسخ الكل",
+    "openLog": "فتح السجل الكامل",
+    "omitted": "حُذف {count} سطر",
+    "empty": "لا توجد مخرجات",
+    "openFull": "فتح المخرجات كاملة"
   }
 };
 export default messages;

@@ -9,6 +9,9 @@ import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { useLocale } from "../i18n/locale-context";
 import { cn } from "../lib/utils";
+import { useDisplayName } from "../lib/source-names";
+import { languageOfPath } from "@elide-dev/code-core/languages";
+import { LanguageMark } from "./language-mark";
 import { SourcePath } from "./source-path";
 import { StackTrace } from "./stack-trace";
 import { Measure } from "./measure";
@@ -337,6 +340,8 @@ export function TestReport({
   // Summary ------------------------------------------------------------------
   const summary = runSummary(shown);
   const failures = testFailures(shown);
+  // Views mark each case's language only when the run mixes languages.
+  const mixed = useMemo(() => new Set(tests.flatMap(test => caseLanguage(test) ?? [])).size > 1, [tests]);
   const finished = shownState === "finished";
   const running = shownState === "running";
   const remaining = running && elapsed !== undefined ? remainingMs(summary, elapsed) : null;
@@ -382,7 +387,7 @@ export function TestReport({
   if (layout === "tile") {
     return (
       <ReportTile rootRef={root} title={title} project={project} className={className} say={say} bar={bar}
-        right={tileRight({ finished, rated: summary.passRate !== null, steady, rate, clock: clockText })} latest={failures.at(-1)} href={href}>
+        right={tileRight({ finished, rated: summary.passRate !== null, steady, rate, clock: clockText })} latest={failures.at(-1)} href={href} mixed={mixed}>
         {statusRegion}
       </ReportTile>
     );
@@ -410,10 +415,10 @@ export function TestReport({
           selectedId={groups.focus ?? null} onSelect={pick} onGroup={file => groups.revealGroup(file, true)} />
       )}
 
-      <FailureList failures={failures} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={groups.focus} />
+      <FailureList failures={failures} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={groups.focus} mixed={mixed} />
 
       {shownState !== "waiting" && (
-        <CaseList shown={shown} finished={finished} busy={running} total={summary.total} duration={duration} groups={groups} onPick={pick} />
+        <CaseList shown={shown} finished={finished} busy={running} total={summary.total} duration={duration} groups={groups} onPick={pick} mixed={mixed} />
       )}
 
       {replaying && (
@@ -447,9 +452,9 @@ function ReportTop({ title, project, meta, environment }: {
 }
 
 /** The dashboard layout: title, verdict and bar, and the newest failure. */
-function ReportTile({ rootRef, title, project, className, say, bar, right, latest, href, children }: {
+function ReportTile({ rootRef, title, project, className, say, bar, right, latest, href, mixed, children }: {
   rootRef: React.Ref<HTMLDivElement>; title: string; project: string | undefined; className: string | undefined;
-  say: React.ReactNode; bar: React.ReactNode; right: React.ReactNode; latest: TestCase | undefined;
+  say: React.ReactNode; bar: React.ReactNode; right: React.ReactNode; latest: TestCase | undefined; mixed: boolean;
   href: TestReportProps["href"]; children: React.ReactNode;
 }) {
   return (
@@ -463,15 +468,15 @@ function ReportTile({ rootRef, title, project, className, say, bar, right, lates
         {bar}
         <span className={css.right}>{right}</span>
       </div>
-      <TileFailure test={latest} href={href} />
+      <TileFailure test={latest} href={href} mixed={mixed} />
       {children}
     </div>
   );
 }
 
 /** Every failure with its trace, in the order they happened. */
-function FailureList({ failures, appPrefixes, sourceMaps, selected }: {
-  selected: string | undefined;
+function FailureList({ failures, appPrefixes, sourceMaps, selected, mixed }: {
+  selected: string | undefined; mixed: boolean;
   failures: readonly TestCase[]; appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
 }) {
   const { testReport: m } = useMessages();
@@ -481,7 +486,7 @@ function FailureList({ failures, appPrefixes, sourceMaps, selected }: {
   return (
     <section className={css.section}>
       <h3 className={css.heading}>{m.failures}<span className={css.count}>{number.format(failures.length)}</span></h3>
-      {failures.map(test => <Failure key={test.id} test={test} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={test.id === selected} />)}
+      {failures.map(test => <Failure key={test.id} test={test} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={test.id === selected} mixed={mixed} />)}
     </section>
   );
 }
@@ -502,7 +507,7 @@ function FinishedMeta({ startedAt, elapsedMs, duration, replay }: {
 }
 
 /** The newest failure on a dashboard tile: its badge, name and file. */
-function TileFailure({ test, href }: { test: TestCase | undefined; href: TestReportProps["href"] }) {
+function TileFailure({ test, href, mixed }: { test: TestCase | undefined; href: TestReportProps["href"]; mixed: boolean }) {
   const { testReport: m } = useMessages();
   if (!test) return null;
   const where = test.failure?.file ?? test.file;
@@ -515,10 +520,25 @@ function TileFailure({ test, href }: { test: TestCase | undefined; href: TestRep
       {href
         ? <a href={href(test.id)} className={cn(css.tileName, css.tileLink)} data-eld-card={`test:${test.id}`} aria-label={full}>{test.name}</a>
         : <span className={css.tileName} data-eld-card={`test:${test.id}`}>{test.name}</span>}
-      {where && <bdi dir="ltr" className={css.tileLocation} data-eld-card={`test:${test.id}`}>{where.slice(where.lastIndexOf("/") + 1)}{line !== undefined && `:${line}`}</bdi>}
+      {where && <TileLocation test={test} where={where} line={line} mixed={mixed} />}
     </div>
   );
 }
+
+/** Where a tile's failure happened, by its short name, with its language where the run mixes them. */
+function TileLocation({ test, where, line, mixed }: { test: TestCase; where: string; line: number | undefined; mixed: boolean }) {
+  const { name } = useDisplayName(where);
+  const language = caseLanguage(test);
+  return (
+    <bdi dir="ltr" className={css.tileLocation} data-eld-card={`test:${test.id}`}>
+      {mixed && language && <LanguageMark language={language} className={css.inlineLanguage} />}
+      {name}{line !== undefined && `:${line}`}
+    </bdi>
+  );
+}
+
+/** A case's language: as its runner gave it, or from its file. */
+const caseLanguage = (test: TestCase) => test.language ?? languageOfPath(test.failure?.file ?? test.file);
 
 /** A result for the overview grid: one cell per test, boxed by its group. */
 function gridResult(test: TestCase): TestResult {
@@ -584,8 +604,8 @@ function groupState(counts: Record<CaseState, number>): CaseState {
  * Case groups (files, or classes on the JVM) with their result and time. A group opens on demand; a failing group
  * opens to its failed cases first, and groups with running cases open while the run lasts.
  */
-function CaseList({ shown, finished, busy, total, duration, groups, onPick }: {
-  shown: readonly TestCase[]; finished: boolean; busy: boolean; total: number; duration: Duration; groups: Groups;
+function CaseList({ shown, finished, busy, total, duration, groups, onPick, mixed }: {
+  shown: readonly TestCase[]; finished: boolean; busy: boolean; total: number; duration: Duration; groups: Groups; mixed: boolean;
   onPick: (id: string) => void;
 }) {
   const { testReport: m } = useMessages();
@@ -611,7 +631,10 @@ function CaseList({ shown, finished, busy, total, duration, groups, onPick }: {
             <div key={file.file} className={cn(css.group, groupBorders[state])}>
               <button type="button" className={css.groupHead} data-group-head={file.file} aria-expanded={expanded} onClick={() => groups.toggle(file.file)}>
                 <span aria-hidden className={css.chevron}>{expanded ? "▾" : "▸"}</span>
-                <SourcePath path={file.file} className={css.path} />
+                <span className={css.pathCell}>
+                  {mixed && file.tests[0] && caseLanguage(file.tests[0]) && <LanguageMark language={caseLanguage(file.tests[0])!} className={css.inlineLanguage} />}
+                  <SourcePath path={file.file} className={css.path} />
+                </span>
                 <span className={css.result}><FileResult file={file} /></span>
                 <span className={css.time}>{file.done === file.total ? <Measure text={duration.exact(file.durationMs)} /> : ""}</span>
               </button>
@@ -725,8 +748,8 @@ function breakable(name: string): React.ReactNode {
   return parts.length < 2 ? name : parts.map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>);
 }
 
-function Failure({ test, appPrefixes, sourceMaps, selected }: {
-  selected: boolean;
+function Failure({ test, appPrefixes, sourceMaps, selected, mixed }: {
+  selected: boolean; mixed: boolean;
   test: TestCase; appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
 }) {
   const failure = test.failure;
@@ -742,6 +765,7 @@ function Failure({ test, appPrefixes, sourceMaps, selected }: {
         {test.suite?.length ? <span className={css.crumb}>{test.suite.join(" › ")} › </span> : null}{breakable(test.name)}
       </span>
       <span className={css.location} title={line !== undefined ? `${where}:${line}` : where}>
+        {mixed && caseLanguage(test) && <LanguageMark language={caseLanguage(test)!} className={css.inlineLanguage} />}
         <SourcePath path={where} suffix={line !== undefined && `:${line}`} />
       </span>
       <div className={css.body}>

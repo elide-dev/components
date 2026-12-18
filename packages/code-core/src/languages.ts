@@ -55,3 +55,14 @@ export function displayFileName(file: string): string {
   if (!language || languages[language].keepExtension) return file;
   return file.slice(0, file.lastIndexOf("."));
 }
+
+/** Whether `paths` span more than one language, which is when a view marks each with its language. */
+export function mixesLanguages(paths: Iterable<string>): boolean {
+  const seen = new Set<string>();
+  for (const path of paths) {
+    const language = languageOfPath(path);
+    if (language) seen.add(language);
+    if (seen.size > 1) return true;
+  }
+  return false;
+}

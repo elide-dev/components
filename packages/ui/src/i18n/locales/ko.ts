@@ -367,6 +367,22 @@ const messages: Messages = {
     "cacheHit": "적중",
     "cacheMiss": "누락",
     "output": "출력"
+  },
+  "testOutput": {
+    "output": "출력",
+    "streams": "스트림",
+    "all": "전체",
+    "stdout": "stdout",
+    "stderr": "stderr",
+    "log": "로그",
+    "search": "출력 검색",
+    "matches": "{count}개 일치",
+    "wrap": "줄 바꿈",
+    "copyAll": "모두 복사",
+    "openLog": "전체 로그 열기",
+    "omitted": "{count}줄 생략됨",
+    "empty": "출력 없음",
+    "openFull": "전체 출력 열기"
   }
 };
 export default messages;
