@@ -98,9 +98,11 @@ import { tableOfContentsClasses } from "./lib/styles/table-of-contents";
 import { tabsClasses } from "./lib/styles/tabs";
 import { terminalRecordingClasses } from "./lib/styles/terminal-recording";
 import { terminalClasses } from "./lib/styles/terminal";
+import { testDetailClasses } from "./lib/styles/test-detail";
 import { testGridClasses } from "./lib/styles/test-grid";
 import { testHistoryMatrixClasses } from "./lib/styles/test-history-matrix";
 import { testOutcomeClasses } from "./lib/styles/test-outcome";
+import { testOutputClasses } from "./lib/styles/test-output";
 import { testReportClasses } from "./lib/styles/test-report";
 import { themeSwitchClasses } from "./lib/styles/theme-switch";
 import { tooltipClasses } from "./lib/styles/tooltip";
@@ -209,9 +211,11 @@ export {
   tabsClasses,
   terminalRecordingClasses,
   terminalClasses,
+  testDetailClasses,
   testGridClasses,
   testHistoryMatrixClasses,
   testOutcomeClasses,
+  testOutputClasses,
   testReportClasses,
   themeSwitchClasses,
   tooltipClasses,
@@ -321,9 +325,11 @@ export const componentClasses = {
   tabs: tabsClasses,
   terminalRecording: terminalRecordingClasses,
   terminal: terminalClasses,
+  testDetail: testDetailClasses,
   testGrid: testGridClasses,
   testHistoryMatrix: testHistoryMatrixClasses,
   testOutcome: testOutcomeClasses,
+  testOutput: testOutputClasses,
   testReport: testReportClasses,
   themeSwitch: themeSwitchClasses,
   tooltip: tooltipClasses,

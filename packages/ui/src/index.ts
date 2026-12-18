@@ -170,6 +170,8 @@ export { colorVisions, type ColorVision } from "./lib/color-vision";
 export { ByteSize, Duration } from "./components/measure";
 export { byteFormat, durationFormat, useDurationFormat, type DurationFormat } from "./lib/duration";
 export { TestReport, type TestReportProps, type TestCase, type TestFailure, type TestRunState } from "./components/test-report";
+export { TestOutput, type TestOutputProps, type TestOutputChunk, type TestOutputStream } from "./components/test-output";
+export { TestDetail, type TestDetailProps, type TestDetailSection } from "./components/test-detail";
 export { MetricReadout, type MetricReadoutProps, type MetricState } from "./components/metric-readout";
 export { InstallInstructions, type InstallInstructionsProps, type InstallRecipe, type InstallStep } from "./components/install-instructions";
 export { BenchmarkRace, type BenchmarkRaceProps } from "./components/benchmark-race";

@@ -384,6 +384,16 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "omitted": "{count} lines omitted",
     "empty": "No output",
     "openFull": "Open full output"
+  },
+  "testDetail": {
+    "back": "← Back to cases",
+    "case": "Case",
+    "duration": "Duration",
+    "runner": "Runner",
+    "attempts": "Attempts",
+    "attempt": "Attempt {n}",
+    "result": "Result",
+    "output": "Output"
   }
 } as const);
 export default messages;

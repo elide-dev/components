@@ -383,6 +383,16 @@ const messages: Messages = {
     "omitted": "{count} 行を省略",
     "empty": "出力なし",
     "openFull": "出力全体を開く"
+  },
+  "testDetail": {
+    "back": "← ケースに戻る",
+    "case": "ケース",
+    "duration": "所要時間",
+    "runner": "ランナー",
+    "attempts": "試行",
+    "attempt": "試行 {n}",
+    "result": "結果",
+    "output": "出力"
   }
 };
 export default messages;

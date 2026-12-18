@@ -190,6 +190,8 @@ export const componentSchemas = {
   TestGrid: reports.TestGridPropsSchema,
   TestHistoryMatrix: reports.TestHistoryMatrixPropsSchema,
   TestReport: reports.TestReportPropsSchema,
+  TestOutput: reports.TestOutputPropsSchema,
+  TestDetail: reports.TestDetailPropsSchema,
   ThemeProvider: presentation.ThemeProviderPropsSchema,
   ThemeSwitch: presentation.ThemeSwitchPropsSchema,
   SourcePath: presentation.SourcePathPropsSchema,

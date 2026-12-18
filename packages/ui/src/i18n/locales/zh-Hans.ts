@@ -383,6 +383,16 @@ const messages: Messages = {
     "omitted": "省略了 {count} 行",
     "empty": "无输出",
     "openFull": "打开完整输出"
+  },
+  "testDetail": {
+    "back": "← 返回用例",
+    "case": "用例",
+    "duration": "耗时",
+    "runner": "运行器",
+    "attempts": "尝试",
+    "attempt": "第 {n} 次尝试",
+    "result": "结果",
+    "output": "输出"
   }
 };
 export default messages;

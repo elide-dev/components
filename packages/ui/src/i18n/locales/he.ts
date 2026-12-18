@@ -383,6 +383,16 @@ const messages: Messages = {
     "omitted": "הושמטו {count} שורות",
     "empty": "אין פלט",
     "openFull": "פתיחת הפלט המלא"
+  },
+  "testDetail": {
+    "back": "← חזרה למקרים",
+    "case": "מקרה",
+    "duration": "משך",
+    "runner": "מריץ",
+    "attempts": "ניסיונות",
+    "attempt": "ניסיון {n}",
+    "result": "תוצאה",
+    "output": "פלט"
   }
 };
 export default messages;

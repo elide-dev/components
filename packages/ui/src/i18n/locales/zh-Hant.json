@@ -381,5 +381,15 @@
     "omitted": "省略了 {count} 行",
     "empty": "無輸出",
     "openFull": "開啟完整輸出"
+  },
+  "testDetail": {
+    "back": "← 返回案例",
+    "case": "案例",
+    "duration": "耗時",
+    "runner": "執行器",
+    "attempts": "嘗試",
+    "attempt": "第 {n} 次嘗試",
+    "result": "結果",
+    "output": "輸出"
   }
 }

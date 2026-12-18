@@ -383,6 +383,16 @@ const messages: Messages = {
     "omitted": "Пропущено рядків: {count}",
     "empty": "Немає виводу",
     "openFull": "Відкрити весь вивід"
+  },
+  "testDetail": {
+    "back": "← До випадків",
+    "case": "Випадок",
+    "duration": "Тривалість",
+    "runner": "Ранер",
+    "attempts": "Спроби",
+    "attempt": "Спроба {n}",
+    "result": "Результат",
+    "output": "Вивід"
   }
 };
 export default messages;

@@ -508,6 +508,37 @@ message TestReportProps {
   optional TestReportBar bar = 15;
 }
 
+// What one test wrote, in order, with each line marked by its stream.
+message TestOutputProps {
+  TestOutputChunkList output = 1 [(required_prop) = true];
+  // The complete log, relative to the page.
+  optional string href = 2;
+  // Draw only the last this many lines, linking more_href for the rest.
+  optional uint32 tail = 3;
+  optional string more_href = 4;
+  optional string class_name = 5;
+}
+
+message TestCaseList {
+  repeated TestCase items = 1;
+}
+
+// One test all the way down: outcome, case, timing, attempts, failure and output.
+message TestDetailProps {
+  TestCase test = 1 [(required_prop) = true];
+  // Every attempt at this test, first to last, this one among them.
+  TestCaseList attempts = 2;
+  // Host action receiving the picked attempt's ID.
+  HostBinding on_attempt = 3;
+  // The runner and its version, such as "vitest 3.2.4".
+  optional string runner = 4;
+  // Where Back goes.
+  optional string back_href = 5;
+  StringList app_prefixes = 6;
+  SourceMapJsonMap source_maps = 7;
+  optional string class_name = 8;
+}
+
 // The original outcome lives on the exact result, independently of retries.
 message OriginalAttempt {
   string id = 1;

@@ -383,6 +383,16 @@ const messages: Messages = {
     "omitted": "Пропущено строк: {count}",
     "empty": "Нет вывода",
     "openFull": "Открыть весь вывод"
+  },
+  "testDetail": {
+    "back": "← К случаям",
+    "case": "Случай",
+    "duration": "Длительность",
+    "runner": "Раннер",
+    "attempts": "Попытки",
+    "attempt": "Попытка {n}",
+    "result": "Результат",
+    "output": "Вывод"
   }
 };
 export default messages;

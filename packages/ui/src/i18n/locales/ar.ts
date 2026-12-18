@@ -383,6 +383,16 @@ const messages: Messages = {
     "omitted": "حُذف {count} سطر",
     "empty": "لا توجد مخرجات",
     "openFull": "فتح المخرجات كاملة"
+  },
+  "testDetail": {
+    "back": "← العودة إلى الحالات",
+    "case": "الحالة",
+    "duration": "المدة",
+    "runner": "المشغّل",
+    "attempts": "المحاولات",
+    "attempt": "المحاولة {n}",
+    "result": "النتيجة",
+    "output": "المخرجات"
   }
 };
 export default messages;

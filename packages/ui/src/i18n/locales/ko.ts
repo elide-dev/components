@@ -383,6 +383,16 @@ const messages: Messages = {
     "omitted": "{count}줄 생략됨",
     "empty": "출력 없음",
     "openFull": "전체 출력 열기"
+  },
+  "testDetail": {
+    "back": "← 케이스로 돌아가기",
+    "case": "케이스",
+    "duration": "소요 시간",
+    "runner": "러너",
+    "attempts": "시도",
+    "attempt": "시도 {n}",
+    "result": "결과",
+    "output": "출력"
   }
 };
 export default messages;

@@ -383,6 +383,16 @@ const messages: Messages = {
     "omitted": "{count} Zeilen ausgelassen",
     "empty": "Keine Ausgabe",
     "openFull": "Gesamte Ausgabe öffnen"
+  },
+  "testDetail": {
+    "back": "← Zurück zu den Fällen",
+    "case": "Fall",
+    "duration": "Dauer",
+    "runner": "Runner",
+    "attempts": "Versuche",
+    "attempt": "Versuch {n}",
+    "result": "Ergebnis",
+    "output": "Ausgabe"
   }
 };
 export default messages;
