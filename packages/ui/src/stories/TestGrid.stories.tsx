@@ -120,7 +120,9 @@ export const LargeOverview: Story = {
     const canvas = within(canvasElement);
     const drawn = canvas.getAllByRole("group").length;
     await expect(drawn).toBeLessThan(50);
-    await expect(canvas.getByText(`… ${50 - drawn} more groups`)).toBeVisible();
+    // A narrow tile says the count alone; a wide one in words.
+    const rest = 50 - drawn;
+    await expect(canvas.getByText(text => text === `… ${rest} more groups` || text === `+${rest}`)).toBeVisible();
     releaseFocus();
   },
 };
