@@ -88,6 +88,8 @@ message RunTimelineProps {
   NullableString selected_id = 6;
   // Host action receiving the picked attempt ID and its step ID.
   HostBinding on_select = 7;
+  // Compact leaves out the totals, and evidence that repeats a passed step's row. Unspecified is full.
+  optional ReportDensity density = 8;
 }
 
 enum SessionKind {

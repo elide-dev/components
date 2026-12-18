@@ -350,6 +350,8 @@ message Stat {
   Slot value = 1 [(required_prop) = true];
   string label = 2;
   optional bool emphasis = 3;
+  // What stands behind the value, shown as the cell's hint.
+  optional string hint = 4;
 }
 
 message StatStripProps {

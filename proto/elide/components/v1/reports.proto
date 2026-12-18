@@ -91,6 +91,25 @@ message AnalysisFindingsProps {
   optional AnalysisFindingsLayout layout = 8;
   // The list's severity filter when it first draws.
   optional FindingSeverity initial_severity = 9;
+  // Compact leaves out empty counts and tabs, the sort of a short list and the tool and rule, which stay in the
+  // row's accessible text and on its card. Unspecified is full.
+  optional ReportDensity density = 10;
+  // How a row says whether its finding is new: the word, or a dot the New tab explains. Unspecified is the word.
+  optional FindingStatusStyle status = 11;
+}
+
+// How much a report component shows at rest. Compact moves what does not judge the run behind a hint, a card or
+// a disclosure.
+enum ReportDensity {
+  REPORT_DENSITY_UNSPECIFIED = 0;
+  REPORT_DENSITY_FULL = 1;
+  REPORT_DENSITY_COMPACT = 2;
+}
+
+enum FindingStatusStyle {
+  FINDING_STATUS_STYLE_UNSPECIFIED = 0;
+  FINDING_STATUS_STYLE_WORD = 1;
+  FINDING_STATUS_STYLE_MARK = 2;
 }
 
 enum AnalysisFindingsLayout {
@@ -179,6 +198,14 @@ message CoverageSummaryProps {
   // Omit to leave the percentages uncolored.
   optional CoverageThresholds thresholds = 3;
   optional string class_name = 4;
+  // Where the counts behind each percentage go: beside it, or into the cell's hint. Unspecified is beside it.
+  optional CoverageSummaryCounts counts = 5;
+}
+
+enum CoverageSummaryCounts {
+  COVERAGE_SUMMARY_COUNTS_UNSPECIFIED = 0;
+  COVERAGE_SUMMARY_COUNTS_INLINE = 1;
+  COVERAGE_SUMMARY_COUNTS_HINT = 2;
 }
 
 message CoverageFile {
@@ -225,6 +252,20 @@ message CoverageTreemapProps {
   optional CoverageTreemapSize size = 8;
   // Map draws only the tiles, sized to fill their container, for dashboards.
   optional CoverageTreemapVariant variant = 9;
+  // Compact lists the files below the target and folds the rest behind their count. Unspecified is full.
+  optional ReportDensity density = 10;
+  // A summary above gives the report's percentage and counts, so the header leaves them out at the root.
+  optional bool summarized = 11;
+  // False where the host's own cards say what a tile holds. Unspecified is true.
+  optional bool hover_detail = 12;
+  // Which labelled tiles show a percentage. Unspecified is every one.
+  optional CoverageTreemapTileValues tile_values = 13;
+}
+
+enum CoverageTreemapTileValues {
+  COVERAGE_TREEMAP_TILE_VALUES_UNSPECIFIED = 0;
+  COVERAGE_TREEMAP_TILE_VALUES_ALL = 1;
+  COVERAGE_TREEMAP_TILE_VALUES_BELOW = 2;
 }
 
 enum CoverageTreemapVariant {
@@ -357,6 +398,10 @@ message StackTraceProps {
   SourceMapJsonMap source_maps = 5;
   // Shown under the first headline, such as expected and actual values.
   Slot children = 6;
+  // Compact names a type by its own name and folds the frames behind their count. Unspecified is full.
+  optional ReportDensity density = 7;
+  // In a compact trace, draws the frames open.
+  optional bool expanded = 8;
 }
 
 message SourceMapJsonMap {
@@ -506,6 +551,20 @@ message TestReportProps {
   NullableString selected_group = 14;
   // "cases" draws a segment per case, as wide as its tests and coloured by its worst result; "tests", the default, a cell per test.
   optional TestReportBar bar = 15;
+  // Compact folds a failure's frames behind their count, shows a finished group's result as marks and, with no
+  // title, carries the run's time on the verdict line. Unspecified is full.
+  optional ReportDensity density = 16;
+  // Which case groups show their time. Unspecified is every one.
+  optional TestReportGroupTimes group_times = 17;
+  // In a tile, whether the newest failure is named under the bar. Unspecified is true.
+  optional bool latest = 18;
+}
+
+enum TestReportGroupTimes {
+  TEST_REPORT_GROUP_TIMES_UNSPECIFIED = 0;
+  TEST_REPORT_GROUP_TIMES_ALL = 1;
+  // Only groups that took at least twice the median.
+  TEST_REPORT_GROUP_TIMES_SLOW = 2;
 }
 
 // What one test wrote, in order, with each line marked by its stream.
