@@ -59,9 +59,14 @@ export const Failed: Story = {
   },
 };
 
+const quiet: TestCase = {
+  id: "http-quiet", name: "keeps a connection open while a request streams", file: failed.file,
+  suite: ["HttpServerTest", "keep-alive"], outcome: "passed", durationMs: 812, language: "kotlin", output: [],
+};
+
 /** A case that printed nothing. */
 export const NoOutput: Story = {
-  args: { test: { ...failed, id: "http-quiet", outcome: "passed", failure: undefined, output: [], outputHref: undefined } },
+  args: { test: quiet },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No output")).toBeVisible();
   },
