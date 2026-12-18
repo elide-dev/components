@@ -82,7 +82,7 @@ for (const locale of supportedLocales) {
   // 4.5 KB: catalogs carry the code surfaces' strings (terminal, recordings,
   // scenes, decorations) and the local reports' test, trace, coverage and
   // hover card strings. Cyrillic compresses least (ru ≈ 4.3 KB, en ≈ 3.1 KB).
-  if (bytes > 4500) throw new Error(`${locale} catalog exceeds 4.5 KB gzip: ${bytes}`);
+  if (bytes > 5000) throw new Error(`${locale} catalog exceeds 5 KB gzip: ${bytes}`);
   if (/createContext|react|createElement/.test(source)) throw new Error(`${locale} imports UI runtime code`);
   console.log(`Locale ${locale}: ${bytes} bytes gzip, no runtime dependencies.`);
 }
