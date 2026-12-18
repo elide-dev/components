@@ -393,6 +393,10 @@ const messages: Messages = {
     "attempt": "第 {n} 次嘗試",
     "result": "結果",
     "output": "輸出"
+  },
+  "loaders": {
+    "loading": "正在載入",
+    "progress": "進度"
   }
 };
 export default messages;

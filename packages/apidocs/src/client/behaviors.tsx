@@ -10,6 +10,7 @@
 
 import { css } from "../styles/classes";
 import { type Entry, search } from "./search";
+import { copySymbolLink, symbolLinkFor } from "./symbol-link";
 
 declare global {
   interface Window {
@@ -87,13 +88,28 @@ export function copyButtons(signal?: AbortSignal) {
     button.dataset["copyText"] = id.replace(/\$/g, ".");
     name.append(button);
   }
+  // A link to the symbol, for the page's package or type and for each member (client/symbol-link.ts).
+  if (symbolLinkFor(document)) {
+    const link = control(`<button type="button" class="${css.copy}" data-copy-link aria-label="Copy a link to this symbol" title="Copy a link to this symbol">Link</button>`);
+    if (name && !name.querySelector("[data-copy-link]")) name.append(link.cloneNode(true));
+    for (const anchor of document.querySelectorAll<HTMLAnchorElement>("details.member > div > header > a[href]")) {
+      if (!anchor.parentElement!.querySelector(":scope > [data-copy-link]")) anchor.after(link.cloneNode(true));
+    }
+  }
   for (const [selector, label] of [[".sig", "Copy signature"], [".code-block", "Copy code"], ["details.member > div > header", "Copy signature"]] as const) {
     const template = control(`<button type="button" class="${css.copy}" data-copy aria-label="${label}" title="${label}">Copy</button>`);
     for (const box of document.querySelectorAll<HTMLElement>(selector)) {
-      if (!box.querySelector(":scope > .copy")) box.append(template.cloneNode(true));
+      if (!box.querySelector(":scope > [data-copy]")) box.append(template.cloneNode(true));
     }
   }
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy][hidden]")) button.hidden = false;
+  document.addEventListener("click", async event => {
+    const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-copy-link]") : null;
+    if (!button) return;
+    const anchor = button.parentElement?.matches("header") ? button.parentElement.querySelector<HTMLAnchorElement>(":scope > a[href]") ?? undefined : undefined;
+    const link = symbolLinkFor(document, anchor);
+    copied(button, !!link && await copySymbolLink(link), "Link");
+  }, signal ? { signal } : undefined);
   // A large reference page can have hundreds of member signatures.
   document.addEventListener("click", async event => {
     const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-copy]") : null;
@@ -120,13 +136,18 @@ export function copyButtons(signal?: AbortSignal) {
       }
       area.remove();
     }
-    button.textContent = ok ? "Copied" : "Copy failed";
-    button.dataset["copied"] = "";
-    setTimeout(() => {
-      button.textContent = "Copy";
-      delete button.dataset["copied"];
-    }, 1500);
+    copied(button, ok, "Copy");
   }, signal ? { signal } : undefined);
+}
+
+/** A copy button's feedback: "Copied" or "Copy failed" for a moment, then its own label again. */
+function copied(button: HTMLButtonElement, ok: boolean, label: string) {
+  button.textContent = ok ? "Copied" : "Copy failed";
+  button.dataset["copied"] = "";
+  setTimeout(() => {
+    button.textContent = label;
+    delete button.dataset["copied"];
+  }, 1500);
 }
 
 // ---- Search over the lazily loaded index.

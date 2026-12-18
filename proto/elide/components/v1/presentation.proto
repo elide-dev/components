@@ -360,3 +360,130 @@ message HoverCardLayerProps {
 message ThemeSwitchProps {
   optional string class_name = 1;
 }
+
+enum LoadingBarMode {
+  LOADING_BAR_MODE_UNSPECIFIED = 0;
+  LOADING_BAR_MODE_LOAD = 1;
+  LOADING_BAR_MODE_SCROLL = 2;
+}
+
+enum LoadingBarState {
+  LOADING_BAR_STATE_UNSPECIFIED = 0;
+  LOADING_BAR_STATE_IDLE = 1;
+  LOADING_BAR_STATE_LOADING = 2;
+  LOADING_BAR_STATE_DONE = 3;
+}
+
+enum LoadingBarPlacement {
+  LOADING_BAR_PLACEMENT_UNSPECIFIED = 0;
+  LOADING_BAR_PLACEMENT_VIEWPORT = 1;
+  LOADING_BAR_PLACEMENT_CONTAINER = 2;
+}
+
+// The top-edge burn. Value is a fraction from 0 to 1; absent while loading, the bar eases towards the end.
+message LoadingBarProps {
+  optional LoadingBarMode mode = 1;
+  optional LoadingBarState state = 2;
+  optional double value = 3;
+  optional LoadingBarPlacement placement = 4;
+  optional string label = 5;
+  optional string id = 6;
+  optional string class_name = 7;
+}
+
+enum SpinnerSize {
+  SPINNER_SIZE_UNSPECIFIED = 0;
+  SPINNER_SIZE_SM = 1;
+  SPINNER_SIZE_MD = 2;
+  SPINNER_SIZE_LG = 3;
+}
+
+enum SpinnerTone {
+  SPINNER_TONE_UNSPECIFIED = 0;
+  SPINNER_TONE_CURRENT = 1;
+  SPINNER_TONE_BRAND = 2;
+}
+
+// An empty label hides the spinner from assistive technology, for a control that already names the wait.
+message SpinnerProps {
+  optional SpinnerSize size = 1;
+  optional SpinnerTone tone = 2;
+  optional string label = 3;
+  optional string id = 4;
+  optional string class_name = 5;
+}
+
+enum ProgressBarTone {
+  PROGRESS_BAR_TONE_UNSPECIFIED = 0;
+  PROGRESS_BAR_TONE_BRAND = 1;
+  PROGRESS_BAR_TONE_GOOD = 2;
+  PROGRESS_BAR_TONE_WARN = 3;
+  PROGRESS_BAR_TONE_NEUTRAL = 4;
+}
+
+enum ProgressBarSize {
+  PROGRESS_BAR_SIZE_UNSPECIFIED = 0;
+  PROGRESS_BAR_SIZE_THIN = 1;
+  PROGRESS_BAR_SIZE_MD = 2;
+  PROGRESS_BAR_SIZE_LG = 3;
+}
+
+// Absent value: indeterminate. Max defaults to 1.
+message ProgressBarProps {
+  optional double value = 1;
+  optional double max = 2;
+  optional ProgressBarTone tone = 3;
+  optional ProgressBarSize size = 4;
+  optional string label = 5;
+  optional string value_text = 6;
+  optional string id = 7;
+  optional string class_name = 8;
+}
+
+enum SkeletonShape {
+  SKELETON_SHAPE_UNSPECIFIED = 0;
+  SKELETON_SHAPE_LINE = 1;
+  SKELETON_SHAPE_BLOCK = 2;
+  SKELETON_SHAPE_CIRCLE = 3;
+  SKELETON_SHAPE_PILL = 4;
+}
+
+// A number is a size in pixels. Strings are CSS lengths.
+message SkeletonProps {
+  optional SkeletonShape shape = 1;
+  TextOrNumber width = 2;
+  TextOrNumber height = 3;
+  optional string id = 4;
+  optional string class_name = 5;
+}
+
+message SkeletonTextProps {
+  optional uint32 lines = 1;
+  optional string id = 2;
+  optional string class_name = 3;
+}
+
+enum FadeInEffect {
+  FADE_IN_EFFECT_UNSPECIFIED = 0;
+  FADE_IN_EFFECT_FADE = 1;
+  FADE_IN_EFFECT_RISE = 2;
+  FADE_IN_EFFECT_SCALE = 3;
+}
+
+// Delay is in milliseconds.
+message FadeInProps {
+  optional FadeInEffect effect = 1;
+  optional double delay = 2;
+  optional string id = 3;
+  optional string class_name = 4;
+  Slot children = 5;
+}
+
+message LoadableProps {
+  bool loading = 1 [(required_prop) = true];
+  Slot fallback = 2;
+  optional FadeInEffect effect = 3;
+  optional string id = 4;
+  optional string class_name = 5;
+  Slot children = 6;
+}

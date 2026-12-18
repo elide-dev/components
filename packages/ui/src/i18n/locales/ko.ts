@@ -393,6 +393,10 @@ const messages: Messages = {
     "attempt": "시도 {n}",
     "result": "결과",
     "output": "출력"
+  },
+  "loaders": {
+    "loading": "로드 중",
+    "progress": "진행률"
   }
 };
 export default messages;

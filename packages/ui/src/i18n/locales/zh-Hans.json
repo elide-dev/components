@@ -391,5 +391,9 @@
     "attempt": "第 {n} 次尝试",
     "result": "结果",
     "output": "输出"
+  },
+  "loaders": {
+    "loading": "正在加载",
+    "progress": "进度"
   }
 }

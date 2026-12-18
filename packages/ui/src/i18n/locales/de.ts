@@ -393,6 +393,10 @@ const messages: Messages = {
     "attempt": "Versuch {n}",
     "result": "Ergebnis",
     "output": "Ausgabe"
+  },
+  "loaders": {
+    "loading": "Wird geladen",
+    "progress": "Fortschritt"
   }
 };
 export default messages;

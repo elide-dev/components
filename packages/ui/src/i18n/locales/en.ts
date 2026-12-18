@@ -394,6 +394,10 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "attempt": "Attempt {n}",
     "result": "Result",
     "output": "Output"
+  },
+  "loaders": {
+    "loading": "Loading",
+    "progress": "Progress"
   }
 } as const);
 export default messages;

@@ -393,6 +393,10 @@ const messages: Messages = {
     "attempt": "ניסיון {n}",
     "result": "תוצאה",
     "output": "פלט"
+  },
+  "loaders": {
+    "loading": "טוען",
+    "progress": "התקדמות"
   }
 };
 export default messages;

@@ -53,6 +53,11 @@ radii, type. See the package README.
 | `TableOfContents` | **done** | Heading and section tracking, dated release and compact tour variants | Docs, changelogs and product tours |
 | `DeferredContent` | **done** | `intrinsicBlockSize`; opt-in offscreen layout/paint containment | long document bodies |
 | `ReadingProgress` | **done** | decorative root scroll-timeline indicator; reduced-motion and print aware | long documents |
+| `LoadingBar` | **done** | the top-edge "burn": `state` idle·loading·done, `value` (known progress), `mode` load·scroll (scroll burn, CSS scroll timeline), `placement` viewport·container | page and data loads, reading position |
+| `Spinner` | **done** | `size` sm·md·lg, `tone` current·brand, `label` (role=status; "" inside a labelled control) | inline waits, buttons |
+| `ProgressBar` | **done** | determinate `value`/`max` or indeterminate; `tone` brand·good·warn·neutral; `size` thin·md·lg; `valueText` | uploads, builds, quotas |
+| `Skeleton` / `SkeletonText` | **done** | `shape` line·block·circle·pill, `width`, `height`; `lines` | placeholders while loading |
+| `FadeIn` / `Loadable` | **done** | `effect` fade·rise·scale, `delay` (CSS @starting-style); `Loadable`: `loading`, `fallback`, aria-busy | content arriving after a load |
 | `AiActions` | **done** | Copy as Markdown · View as text · Open in ChatGPT/Claude | right rail panel |
 | `Breadcrumbs` | **done** | `segments` | above page title |
 | `PageFooterNav` | **done** | `prev?`, `next?` (right-grouped cards) | bottom prev/next |

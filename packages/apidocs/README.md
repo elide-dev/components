@@ -66,6 +66,23 @@ on its own content, not on the size of the module. With JavaScript off, pages ke
 navigator is that copy, with every branch in it open; only search, the theme switch, copy buttons, folding, the rest
 of the tree and "Show more" go away.
 
+## Symbol links
+
+Type and package pages, and every member on them, have a **Link** button beside the name or the member's `#`. It
+copies a link to the symbol that works as an ordinary link wherever it is pasted, and also says precisely which
+declaration it is, so an editor can turn it into a reference with its import. The clipboard holds:
+
+- `text/plain`: the symbol's absolute URL (the canonical address when the theme has a `baseUrl`, else the address the
+  page was read at), with the member's fragment for a member.
+- `text/html`: one `<a>` to that URL, labelled with the symbol's name, carrying `data-apidocs-symbol="apidocs-symbol/1"`,
+  `data-kind` (`package`, `type` or `member`), `data-name` (the qualified name as imported, `p.Outer.Inner`; for a
+  member its owner's, `#` and its anchor, `p.Outer.Inner#parse(java.lang.String)`), `data-member` (a member's simple
+  name), `data-id` (the model's id), `data-package`, `data-language`, `data-module` and `data-version`.
+
+Pages carry what it reads in their head: `apidocs:name` (the qualified name), `apidocs:package` and `apidocs:language`,
+on outlined pages too. `src/client/symbol-link.ts` writes and parses the format (`symbolLinkHtml`, `parseSymbolLink`).
+The format is a proposal, to be agreed with the VS Code extension and the Elide LSP that resolve a pasted link.
+
 ## Guides
 
 A module can carry narrative guides in `module.guides`: `{ id, slug, title, summary?, group?, order?, body?,

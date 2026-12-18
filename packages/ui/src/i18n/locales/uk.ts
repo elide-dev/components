@@ -393,6 +393,10 @@ const messages: Messages = {
     "attempt": "Спроба {n}",
     "result": "Результат",
     "output": "Вивід"
+  },
+  "loaders": {
+    "loading": "Завантаження",
+    "progress": "Перебіг виконання"
   }
 };
 export default messages;

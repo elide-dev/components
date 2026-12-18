@@ -391,5 +391,9 @@
     "attempt": "Attempt {n}",
     "result": "Result",
     "output": "Output"
+  },
+  "loaders": {
+    "loading": "Loading",
+    "progress": "Progress"
   }
 }

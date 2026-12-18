@@ -393,6 +393,10 @@ const messages: Messages = {
     "attempt": "المحاولة {n}",
     "result": "النتيجة",
     "output": "المخرجات"
+  },
+  "loaders": {
+    "loading": "جارٍ التحميل",
+    "progress": "التقدّم"
   }
 };
 export default messages;
