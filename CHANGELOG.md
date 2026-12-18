@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.10.0](https://github.com/elide-dev/components/compare/v0.9.1...v0.10.0) (2026-12-18)
+
+
+### Features
+
+* add inline charts for Dynamic UI and Discord ([#210](https://github.com/elide-dev/components/issues/210)) ([526ba15](https://github.com/elide-dev/components/commit/526ba15c0ddc6ab2073ab5f305b1501437821cbb))
+* add portable Dynamic UI contracts and Discord rendering ([#209](https://github.com/elide-dev/components/issues/209)) ([b5aa592](https://github.com/elide-dev/components/commit/b5aa592eae0abd7c16b6ec7e8e95f7e8ba2a2cf5))
+* **apidocs:** data-driven link-preview cards with stats and language bar ([c102c1e](https://github.com/elide-dev/components/commit/c102c1e336756d299a7cc4b9691c75a992d13fcb))
+* **apidocs:** light link-preview cards with soft purple rims and ecosystem layouts ([0c4d7a4](https://github.com/elide-dev/components/commit/0c4d7a4c84846ff9fc7c7df4e76d2a753ef09b07))
+* loader components and symbol links for API docs ([#203](https://github.com/elide-dev/components/issues/203)) ([035ac2e](https://github.com/elide-dev/components/commit/035ac2e63d718e910ee4fb63a5c1f1ff6333dd07))
+* **ui:** local reports that read at a glance ([#205](https://github.com/elide-dev/components/issues/205)) ([6147ab8](https://github.com/elide-dev/components/commit/6147ab82068e524b27e1921a9a22ed7cefb65624))
+
+
+### Bug Fixes
+
+* **storybook:** key the Discord preview by content, not position ([#211](https://github.com/elide-dev/components/issues/211)) ([ec8208a](https://github.com/elide-dev/components/commit/ec8208a46ddeb1e0740d7aacc46dd7ac8791e341))
+
 ## [0.9.1](https://github.com/elide-dev/components/compare/v0.9.0...v0.9.1) (2026-12-17)
 
 
