@@ -312,7 +312,7 @@ function TestGridOverview({
         {packing.more && (
           // Not an action: focus lets keyboard readers reach the tally and names in its hint.
           // oxlint-disable-next-line react-doctor/no-noninteractive-tabindex
-          <div className={cn(css.box, css.boxQuiet, css.moreGroups)} tabIndex={0}
+          <div className={cn(css.box, css.boxMore, css.moreGroups)} tabIndex={0}
             title={[formatMessage(m.moreGroupsDetail, {
               tests: number.format(packing.more.tests), problems: number.format(packing.more.problems),
             }), ...packing.more.ids.slice(0, 12), ...(packing.more.ids.length > 12 ? ["…"] : [])].join("\n")}

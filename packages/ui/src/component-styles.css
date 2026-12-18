@@ -2000,7 +2000,7 @@
     border-color: var(--signal-action);
   }
 
-  .e_Fr02-z, .e_tMYJSR, .e_aI08r7, .e_rPg6tj, .e_uAOFr9, .e_3myM1t, .e_o06ncK, .e_fO3QmH, .e_TQ8Lgc, .e_jhjTmG, .e_Nu3bAN, .e_ry8nrM, .e_2plUR6, .e_Fqvyfj, .e_i5WIRL, .e_g1XtWy, .e_DFHmUM, .e_DiZ7uN, .e_D6IY15, .e_F3VTla, .e_yO9bfB, .e_I-L9iV, .e_8JWg-7, .e_CYwHOn, .e_4aZlBG, .e_CduG5Y, .e_72iq3l, .e_x1BPA2, .e_y3F5wr, .e_241Nmz, .e_cZMnrQ, .e_MtklkK, .e_XR3nKw, .e_LpyYGq, .e_BeXfyI, .e_lahdab, .e_tj3b6Z, .e_YmLueN, .e_G-Au1z, .e_ST1z40, .e_2ENMCC, .e_3jddUH, .e_qS0s8h, .e_cR_qoV, .e_9S3FwQ, .e_nBXH6A, .e_zEWtDj, .e_gBqcI5, .e_U13lks, .e_GlHuHY, .e_mSUwt-, .e_fMfGNt, .e_dPs53-, .e_xcXsPx, .e_PJlrvb, .e_sPxz5k, .e_pMptMx, .e_nS8zTb, .e_QZDVQ-, .e_z6WHw0, .e_JvyY5V, .e_gXC8GU, .e_5cPIg2, .e_G5YVkT, .e_0p_aet, .e_7NH7jo, .e_fNiaZ_, .e_eXYRth, .e_BGwBSw, .e_Qw3SbP, .e_bag62J, .e_7vUycF, .e_DXUgaW, .e_uxxxL3, .e_O_Oaj3, .e_mSccwm, .e_WGtFzX, .e_wZPDnu, .e_2lRvRS, .e_e96bm6, .e_9Q-HGc, .e_fqm9KU, .e_UA-JMm, .e_Jszrdm, .e_utG3WO, .e_Mx-m4n, .e_RRFL6w, .e_Uf5VDD, .e_bxVphg, .e_0dO5Xs, .e_w3j7TR, .e_3MqG_I, .e_Avh_vr, .e_Kz8GhD, .e_9Fjjyr, .e_RWtc7U, .e_l3Wbgi, .e_Y1oNRT, .e_8mVzsk {
+  .e_Fr02-z, .e_tMYJSR, .e_aI08r7, .e_rPg6tj, .e_uAOFr9, .e_3myM1t, .e_o06ncK, .e_fO3QmH, .e_TQ8Lgc, .e_jhjTmG, .e_Nu3bAN, .e_ry8nrM, .e_2plUR6, .e_Fqvyfj, .e_i5WIRL, .e_g1XtWy, .e_DFHmUM, .e_DiZ7uN, .e_D6IY15, .e_F3VTla, .e_yO9bfB, .e_I-L9iV, .e_8JWg-7, .e_CYwHOn, .e_4aZlBG, .e_CduG5Y, .e_72iq3l, .e_x1BPA2, .e_y3F5wr, .e_241Nmz, .e_cZMnrQ, .e_MtklkK, .e_XR3nKw, .e_LpyYGq, .e_BeXfyI, .e_lahdab, .e_tj3b6Z, .e_YmLueN, .e_G-Au1z, .e_ST1z40, .e_2ENMCC, .e_3jddUH, .e_qS0s8h, .e_cR_qoV, .e_9S3FwQ, .e_nBXH6A, .e_zEWtDj, .e_gBqcI5, .e_U13lks, .e_GlHuHY, .e_mSUwt-, .e_fMfGNt, .e_dPs53-, .e_xcXsPx, .e_PJlrvb, .e_sPxz5k, .e_pMptMx, .e_nS8zTb, .e_QZDVQ-, .e_z6WHw0, .e_JvyY5V, .e_gXC8GU, .e_5cPIg2, .e_G5YVkT, .e_0p_aet, .e_7NH7jo, .e_fNiaZ_, .e_eXYRth, .e_BGwBSw, .e_Qw3SbP, .e_bag62J, .e_7vUycF, .e_DXUgaW, .e_uxxxL3, .e_O_Oaj3, .e_mSccwm, .e_WGtFzX, .e_wZPDnu, .e_2lRvRS, .e_Q3cec6, .e_e96bm6, .e_9Q-HGc, .e_fqm9KU, .e_UA-JMm, .e_Jszrdm, .e_utG3WO, .e_Mx-m4n, .e_RRFL6w, .e_Uf5VDD, .e_bxVphg, .e_0dO5Xs, .e_w3j7TR, .e_3MqG_I, .e_Avh_vr, .e_Kz8GhD, .e_9Fjjyr, .e_RWtc7U, .e_l3Wbgi, .e_Y1oNRT, .e_8mVzsk {
     border-color: var(--border);
   }
 
@@ -2026,10 +2026,6 @@
 
   .e_JIq40Q {
     border-color: var(--signal-caution-ink);
-
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--signal-caution-ink) 40%, transparent);
-    }
   }
 
   .e_Peayn5, .e_I_4Q8o, .e_cWrgrW, .e_JcEgY0, .e_UTjrbT, .e_yTJWhc, .e_L3_JFm {
@@ -2050,10 +2046,6 @@
 
   .e_PSrIG0 {
     border-color: var(--signal-error-ink);
-
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--signal-error-ink) 45%, transparent);
-    }
   }
 
   .e_MZvCW8, .e_RcIOqN, .e_2XGSnL, .e_phGqOA, .e_aTYECE, .e_2MUsRb {
@@ -2228,7 +2220,7 @@
     background-color: var(--signal-caution);
   }
 
-  .e_cSqDjp, .e_JIq40Q, .e_Xk3fWN, .e_CCiNfQ {
+  .e_cSqDjp, .e_Xk3fWN, .e_CCiNfQ {
     background-color: var(--signal-caution-soft);
   }
 
@@ -2292,7 +2284,7 @@
     background-color: var(--signal-error);
   }
 
-  .e_bIm9A6, .e_PSrIG0, .e_Al6pES {
+  .e_bIm9A6, .e_Al6pES {
     background-color: var(--signal-error-soft);
   }
 
@@ -2300,7 +2292,7 @@
     background-color: var(--foreground);
   }
 
-  .e_wZPDnu {
+  .e_Q3cec6 {
     background-color: var(--foreground);
 
     @supports (color: color-mix(in lab, red, red)) {

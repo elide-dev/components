@@ -26,9 +26,9 @@
   "pending": "bg-data-rest/30",
   "boxes": "relative min-w-0",
   "box": "absolute box-border grid min-w-0 content-start overflow-hidden rounded-dense border p-1.5",
-  "boxErrored": "border-error-ink/45 bg-error-soft",
-  "boxFailed": "border-caution-ink/40 bg-caution-soft",
-  "boxQuiet": "border-border bg-foreground/3",
+  "boxErrored": "border-error-ink",
+  "boxFailed": "border-caution-ink",
+  "boxQuiet": "border-border",
   "boxPassed": "border-border",
   "boxHead": "flex h-4 min-w-0 items-center gap-1.5 mb-1 text-detail leading-4",
   "boxMark": "w-3 flex-none text-center font-semibold",
@@ -43,5 +43,6 @@
   "moreGroupsText": "block truncate",
   "fill": "h-full min-h-0 content-start",
   "boxLanguage": "flex-none",
-  "srOnly": "sr-only"
+  "srOnly": "sr-only",
+  "boxMore": "border-border bg-foreground/3"
 }
