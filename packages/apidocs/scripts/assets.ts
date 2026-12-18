@@ -6,6 +6,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { elide } from "../src/presets/elide";
+import { CARD_FONT_LIST } from "../src/social";
 
 const require = createRequire(import.meta.url);
 const pkg = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
@@ -21,7 +22,8 @@ const css = transform({ filename: "apidocs.css", code: readFileSync(pkg("src/sty
 writeFileSync(pkg("dist/assets/apidocs.css"), css.code);
 copyFileSync(pkg("src/runner.mjs"), pkg("dist/runner.mjs"));
 copyFileSync(pkg("schema/apidocs-1.schema.json"), pkg("dist/apidocs-1.schema.json"));
-for (const font of elide.fonts ?? []) {
+// The preset's fonts, and the link-preview cards' (src/social.tsx), which the runner draws every theme's cards in.
+for (const font of [...(elide.fonts ?? []), ...CARD_FONT_LIST]) {
   const file = font.asset.slice("fonts/".length);
   const family = file.replace(/-latin-.*$/, "");
   copyFileSync(require.resolve(`@fontsource-variable/${family}/files/${file}`), pkg(`dist/assets/${font.asset}`));

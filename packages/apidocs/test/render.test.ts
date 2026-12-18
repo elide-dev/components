@@ -198,7 +198,7 @@ describe("agent readiness", () => {
     expect(h).toContain(`<meta property="og:image" content="${base}assets/social/elide.png"/>`);
     expect(h).toContain('<meta property="og:image:width" content="1200"/>');
     expect(h).toContain('<meta property="og:image:height" content="630"/>');
-    expect(h).toContain('<meta property="og:image:alt" content="The Elide logo on a dark background"/>');
+    expect(h).toContain('<meta property="og:image:alt" content="The Elide logo on a pale ground in soft purple light"/>');
     expect(h).toContain('<meta name="twitter:card" content="summary_large_image"/>');
     expect(elide["assets/social/elide.png"]).toEqual({ asset: "social/elide.png" });
     // Without a base URL the image would be relative, which link previews ignore: the page names none.

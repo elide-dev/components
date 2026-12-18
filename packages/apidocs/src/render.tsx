@@ -13,7 +13,7 @@ import { renderToString } from "preact-render-to-string";
 import { DeprecatedPage, IndexAllPage, PackagesIndexPage, TypesIndexPage } from "./indexes";
 import { Ctx, type Outputs, outputsOf, type PageContext } from "./context";
 import { bootScript, kindGlyph, NAV_SCRIPT, NavTree, navScript } from "./components/chrome";
-import { CARD_FONT, type CardDetail, type CardLanguage, type CardMetric, type CardStats, cardMarkup, cardPath, hasCard, type Tone } from "./social";
+import { CARD_FONT_LIST, type CardFont, type CardDetail, type CardLanguage, type CardMetric, type CardStats, cardMarkup, cardPath, hasCard, type Tone } from "./social";
 import { contractRows, deprecatedIndexMarkdown, frontmatter, guideMarkdown, guideTwin, indexAllMarkdown, indexAllParts, indexMarkdown, indexTwin, moduleTwin, NOT_FOUND, notFoundMarkdown, packageMarkdown, packagesIndexMarkdown, packageTwin, type TwinMeta, typeMarkdown, typesIndexMarkdown, typeTwin } from "./markdown";
 import type { Model, Type } from "./model";
 import { GuidePage } from "./narrative";
@@ -34,12 +34,11 @@ export interface AssetRef {
   append?: string;
 }
 
-/** A link-preview card the caller rasterizes: its markup (src/social.tsx), drawn at 1200 by 630 in `font`. */
+/** A link-preview card the caller rasterizes: its markup (src/social.tsx), drawn at 1200 by 630 in `fonts`. */
 export interface CardRef {
   card: string;
-  /** The card's font, a path below the renderer's assets directory. */
-  font: string;
-  family: string;
+  /** The card's fonts, each a family and its file below the renderer's assets directory. */
+  fonts: CardFont[];
 }
 
 export type Output = Record<string, string | AssetRef | CardRef>;
@@ -85,7 +84,7 @@ export function render(modelInput: Model | string, themeInput?: Theme | string, 
     if (outputs.llms) sections.set(page, body);
     // A page someone may share gets its own link-preview card; the page's head names it (headData).
     const kind = meta.kind === "module" || meta.kind === "package" || meta.kind === "guide" ? meta.kind : "type";
-    if (card && hasCard(theme, kind)) out[cardPath(page)] = { card: cardMarkup(site, theme, meta, card), font: CARD_FONT.asset, family: CARD_FONT.family };
+    if (card && hasCard(theme, kind)) out[cardPath(page)] = { card: cardMarkup(site, theme, meta, card), fonts: CARD_FONT_LIST };
   };
 
   const html = (page: string, language: string, node: preact.VNode) => {

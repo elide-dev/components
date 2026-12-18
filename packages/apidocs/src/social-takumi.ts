@@ -9,9 +9,8 @@ import { initSync, Renderer } from "@takumi-rs/wasm";
 export interface Card {
   /** The card's markup, inline styles only. */
   card: string;
-  /** The font file the card is set in, as bytes, and its family name. */
-  font: Uint8Array;
-  family: string;
+  /** The fonts the card is set in, each its family name and its file's bytes. */
+  fonts: { family: string; data: Uint8Array }[];
   width: number;
   height: number;
 }
@@ -28,10 +27,9 @@ export async function rasterize(wasm: Uint8Array, cards: Card[]): Promise<Uint8A
   const out: Uint8Array[] = [];
   const active = renderer;
   await pool(cards, 1, async card => {
-    if (!families.has(card.family)) {
-      await active.registerFont({ name: card.family, data: card.font });
-      families.add(card.family);
-    }
+    const fresh = card.fonts.filter(font => !families.has(font.family));
+    for (const font of fresh) families.add(font.family);
+    await Promise.all(fresh.map(font => active.registerFont({ name: font.family, data: font.data })));
     out.push(await active.render(card.card, { width: card.width, height: card.height }));
   });
   return out;

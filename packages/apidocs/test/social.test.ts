@@ -9,6 +9,7 @@ import { renderPage } from "../src/astro";
 import type { Model } from "../src/model";
 import { type CardRef, render } from "../src/render";
 import { rasterize } from "../src/social-takumi";
+import { BRAND_INK, statCardMarkup } from "../src/social";
 import { resolveTheme } from "../src/theme";
 import { fileURLToPath } from "node:url";
 import { guidesModel, importMarkdown, readSuite } from "../src/import";
@@ -41,13 +42,19 @@ describe("link-preview cards", () => {
     const type = Object.entries(out).find(([path]) => /social\/.*Geometry\.png$/.test(path))![1] as CardRef;
     expect(type.card).toContain("Geometry");
     expect(type.card).toContain("Class");
-    // The Elide preset draws its cards on the dark scheme: its dark page is the ground.
+    // The Elide preset draws its cards light: a pale ground lit by its accent, the purple of its light scheme.
     const elide = resolveTheme({ extends: "elide" });
-    expect(type.card).toContain(`background:${elide.tokens!.dark!["bg"]}`);
+    expect(type.card).toContain("background:#ffffff");
+    expect(type.card).toContain(elide.tokens!.light!["accent"]!.replace(/\)$/, " / 0.3)"));
+    // The dark variant draws the same card on near-black.
+    const dark = render(fixture, { baseUrl, extends: "elide", socialCard: { scheme: "dark" } }, { compact: true });
+    expect((dark[cards(dark).find(p => /Geometry/.test(p))!] as CardRef).card).toContain("background:#0c0a12");
     // The foot carries the type's numbers from the model, and its language along the bar.
     expect(type.card).toMatch(/>\d+<\/span><span[^>]*>methods</);
     expect(type.card).toContain(">Java<");
-    expect(type.font).toBe("fonts/jetbrains-mono-latin-wght-normal.woff2");
+    // Geist sets the title, Google Sans Flex the values, Inter the labels, JetBrains Mono the declaration.
+    expect(type.fonts.map(f => f.family)).toEqual(["Geist", "Google Sans Flex", "Inter", "JetBrains Mono"]);
+    expect(type.card).toContain("font-family:Geist");
   });
 
   test("each guide gets one", () => {
@@ -61,6 +68,19 @@ describe("link-preview cards", () => {
     expect(card.card).toContain(">Guide<");
   });
 
+  test("any page of the ecosystem is a card from its data: a figure in its outcome's color, its runs, its numbers", () => {
+    const card = statCardMarkup({
+      ink: BRAND_INK.light, kind: "Tests", title: "Conformance suite",
+      figure: { value: "98.6%", label: "passing", tone: "good", change: { value: "0.4", direction: "up" }, series: [{ value: 97 }, { value: 98.6 }] },
+      stats: { metrics: [{ value: 37, label: "failed", tone: "bad" }], diff: { added: 1200, removed: 40 } },
+    });
+    expect(card).toContain(">98.6%<");
+    expect(card).toContain("color:#02873f");
+    expect(card).toContain("↑ 0.4");
+    expect(card).toContain("color:#c50516");
+    expect(card).toContain(">+1,200<");
+  });
+
   test("a served site has none: its pages name the theme's image", () => {
     const page = renderPage(fixture, "index", { baseUrl }, { base: "/" });
     expect(page.head).not.toContain("social/index.png");
@@ -70,8 +90,11 @@ describe("link-preview cards", () => {
     const out = render(fixture, { baseUrl }, { compact: true });
     const card = out["social/index.png"] as CardRef;
     const wasm = readFileSync(require.resolve("@takumi-rs/wasm/takumi_wasm_bg.wasm"));
-    const font = readFileSync(require.resolve("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2"));
-    const [png] = await rasterize(wasm, [{ card: card.card, font, family: card.family, width: 1200, height: 630 }]);
+    const fonts = card.fonts.map(f => {
+      const file = f.asset.replace(/^fonts\//, "");
+      return { family: f.family, data: readFileSync(require.resolve(`@fontsource-variable/${file.replace(/-latin-.*$/, "")}/files/${file}`)) };
+    });
+    const [png] = await rasterize(wasm, [{ card: card.card, fonts, width: 1200, height: 630 }]);
     expect([...png!.slice(1, 4)].map(c => String.fromCharCode(c)).join("")).toBe("PNG");
     const view = new DataView(png!.buffer, png!.byteOffset);
     expect([view.getUint32(16), view.getUint32(20)]).toEqual([1200, 630]);
