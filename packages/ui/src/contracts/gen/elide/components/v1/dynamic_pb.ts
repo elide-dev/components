@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file elide/components/v1/dynamic.proto.
  */
 export const file_elide_components_v1_dynamic: GenFile = /*@__PURE__*/
-  fileDesc("CiFlbGlkZS9jb21wb25lbnRzL3YxL2R5bmFtaWMucHJvdG8SE2VsaWRlLmNvbXBvbmVudHMudjEiggEKDkR5bmFtaWNTdXJmYWNlEjYKB21lc3NhZ2UYASABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNNZXNzYWdlSAASMAoEZm9ybRgCIAEoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0Zvcm1IAEIGCgR2aWV3IkMKDkR5bmFtaWNNZXNzYWdlEjEKBmJsb2NrcxgBIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0Jsb2NrIn0KDER5bmFtaWNCbG9jaxIwCgRjYXJkGAEgASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljQ2FyZEgAEjAKBGl0ZW0YAiABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNJdGVtSABCCQoHY29udGVudCJeCgtEeW5hbWljQ2FyZBITCgZhY2NlbnQYASABKA1IAIgBARIvCgVpdGVtcxgCIAMoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0l0ZW1CCQoHX2FjY2VudCLPAwoLRHluYW1pY0l0ZW0SDgoEdGV4dBgBIAEoCUgAEhEKB2hlYWRpbmcYAiABKAlIABI2CgdkaXZpZGVyGAMgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljRGl2aWRlckgAEjYKB3NlY3Rpb24YBCABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNTZWN0aW9uSAASNgoHYWN0aW9ucxgFIAEoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0FjdGlvbnNIABI0CgZzZWxlY3QYBiABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNTZWxlY3RIABI2CgdnYWxsZXJ5GAcgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljR2FsbGVyeUgAEg4KBGZpbGUYCCABKAlIABI4Cghwcm9ncmVzcxgJIAEoCzIkLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY1Byb2dyZXNzSAASMgoFdGFibGUYCiABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNUYWJsZUgAQgkKB2NvbnRlbnQiPAoPRHluYW1pY1Byb2dyZXNzEg0KBWxhYmVsGAEgASgJEhEKB3BlcmNlbnQYAiABKA1IAEIHCgV2YWx1ZSJOCgxEeW5hbWljVGFibGUSDwoHY29sdW1ucxgBIAMoCRItCgRyb3dzGAIgAygLMh8uZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljUm93IhsKCkR5bmFtaWNSb3cSDQoFY2VsbHMYASADKAkiTgoORHluYW1pY0RpdmlkZXISEgoFbGFyZ2UYASABKAhIAIgBARITCgZoaWRkZW4YAiABKAhIAYgBAUIICgZfbGFyZ2VCCQoHX2hpZGRlbiKfAQoORHluYW1pY1NlY3Rpb24SEgoKcGFyYWdyYXBocxgBIAMoCRI0CgZidXR0b24YAiABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNCdXR0b25IABI2Cgl0aHVtYm5haWwYAyABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNJbWFnZUgAQgsKCWFjY2Vzc29yeSJPCgxEeW5hbWljSW1hZ2USEAoIcmVzb3VyY2UYASABKAkSCwoDYWx0GAIgASgJEhQKB3Nwb2lsZXIYAyABKAhIAIgBAUIKCghfc3BvaWxlciJDCg5EeW5hbWljR2FsbGVyeRIxCgZpbWFnZXMYASADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNJbWFnZSJFCg5EeW5hbWljQWN0aW9ucxIzCgdidXR0b25zGAEgAygLMiIuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljQnV0dG9uIqwBCg1EeW5hbWljQnV0dG9uEg0KBWxhYmVsGAEgASgJEhAKBmFjdGlvbhgCIAEoCUgAEg4KBGxpbmsYAyABKAlIABIzCgR0b25lGAQgASgOMiAuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljVG9uZUgBiAEBEhUKCGRpc2FibGVkGAUgASgISAKIAQFCCAoGdGFyZ2V0QgcKBV90b25lQgsKCV9kaXNhYmxlZCJ7Cg1EeW5hbWljQ2hvaWNlEg0KBWxhYmVsGAEgASgJEg0KBXZhbHVlGAIgASgJEhgKC2Rlc2NyaXB0aW9uGAMgASgJSACIAQESFQoIc2VsZWN0ZWQYBCABKAhIAYgBAUIOCgxfZGVzY3JpcHRpb25CCwoJX3NlbGVjdGVkIkUKDkR5bmFtaWNDaG9pY2VzEjMKB29wdGlvbnMYASADKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNDaG9pY2UiqQIKDUR5bmFtaWNTZWxlY3QSDgoGYWN0aW9uGAEgASgJEhgKC3BsYWNlaG9sZGVyGAIgASgJSAGIAQESFAoHbWluaW11bRgDIAEoDUgCiAEBEhQKB21heGltdW0YBCABKA1IA4gBARIVCghkaXNhYmxlZBgFIAEoCEgEiAEBEjYKB2Nob2ljZXMYBiABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNDaG9pY2VzSAASNAoGZW50aXR5GAcgASgOMiIuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljRW50aXR5SABCCAoGc291cmNlQg4KDF9wbGFjZWhvbGRlckIKCghfbWluaW11bUIKCghfbWF4aW11bUILCglfZGlzYWJsZWQiXwoLRHluYW1pY0Zvcm0SDQoFdGl0bGUYASABKAkSDgoGc3VibWl0GAIgASgJEjEKBmZpZWxkcxgDIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0ZpZWxkIrUDCgxEeW5hbWljRmllbGQSDQoFbGFiZWwYASABKAkSGAoLZGVzY3JpcHRpb24YAiABKAlIAYgBARIVCghvcHRpb25hbBgDIAEoCEgCiAEBEjIKBWlucHV0GAQgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljSW5wdXRIABI0CgZzZWxlY3QYBSABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNTZWxlY3RIABI0CgZ1cGxvYWQYBiABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNVcGxvYWRIABIyCgVyYWRpbxgHIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0dyb3VwSAASMwoGY2hlY2tzGAggASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljR3JvdXBIABI0CgZ0b2dnbGUYCSABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNUb2dnbGVIAEIJCgdjb250cm9sQg4KDF9kZXNjcmlwdGlvbkILCglfb3B0aW9uYWwizgEKDER5bmFtaWNJbnB1dBIMCgRuYW1lGAEgASgJEhYKCW11bHRpbGluZRgCIAEoCEgAiAEBEhgKC3BsYWNlaG9sZGVyGAMgASgJSAGIAQESEgoFdmFsdWUYBCABKAlIAogBARIUCgdtaW5pbXVtGAUgASgNSAOIAQESFAoHbWF4aW11bRgGIAEoDUgEiAEBQgwKCl9tdWx0aWxpbmVCDgoMX3BsYWNlaG9sZGVyQggKBl92YWx1ZUIKCghfbWluaW11bUIKCghfbWF4aW11bSI/Cg1EeW5hbWljVXBsb2FkEgwKBG5hbWUYASABKAkSFAoHbWF4aW11bRgCIAEoDUgAiAEBQgoKCF9tYXhpbXVtIlEKDER5bmFtaWNHcm91cBIMCgRuYW1lGAEgASgJEjMKB29wdGlvbnMYAiADKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNDaG9pY2UiPwoNRHluYW1pY1RvZ2dsZRIMCgRuYW1lGAEgASgJEhQKB2NoZWNrZWQYAiABKAhIAIgBAUIKCghfY2hlY2tlZCp4CgtEeW5hbWljVG9uZRIcChhEWU5BTUlDX1RPTkVfVU5TUEVDSUZJRUQQABIYChREWU5BTUlDX1RPTkVfUFJJTUFSWRABEhgKFERZTkFNSUNfVE9ORV9TVUNDRVNTEAISFwoTRFlOQU1JQ19UT05FX0RBTkdFUhADKp0BCg1EeW5hbWljRW50aXR5Eh4KGkRZTkFNSUNfRU5USVRZX1VOU1BFQ0lGSUVEEAASFwoTRFlOQU1JQ19FTlRJVFlfVVNFUhABEhcKE0RZTkFNSUNfRU5USVRZX1JPTEUQAhIeChpEWU5BTUlDX0VOVElUWV9NRU5USU9OQUJMRRADEhoKFkRZTkFNSUNfRU5USVRZX0NIQU5ORUwQBGIGcHJvdG8z");
+  fileDesc("CiFlbGlkZS9jb21wb25lbnRzL3YxL2R5bmFtaWMucHJvdG8SE2VsaWRlLmNvbXBvbmVudHMudjEiggEKDkR5bmFtaWNTdXJmYWNlEjYKB21lc3NhZ2UYASABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNNZXNzYWdlSAASMAoEZm9ybRgCIAEoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0Zvcm1IAEIGCgR2aWV3IkMKDkR5bmFtaWNNZXNzYWdlEjEKBmJsb2NrcxgBIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0Jsb2NrIn0KDER5bmFtaWNCbG9jaxIwCgRjYXJkGAEgASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljQ2FyZEgAEjAKBGl0ZW0YAiABKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNJdGVtSABCCQoHY29udGVudCJeCgtEeW5hbWljQ2FyZBITCgZhY2NlbnQYASABKA1IAIgBARIvCgVpdGVtcxgCIAMoCzIgLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0l0ZW1CCQoHX2FjY2VudCKDBAoLRHluYW1pY0l0ZW0SDgoEdGV4dBgBIAEoCUgAEhEKB2hlYWRpbmcYAiABKAlIABI2CgdkaXZpZGVyGAMgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljRGl2aWRlckgAEjYKB3NlY3Rpb24YBCABKAsyIy5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNTZWN0aW9uSAASNgoHYWN0aW9ucxgFIAEoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0FjdGlvbnNIABI0CgZzZWxlY3QYBiABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNTZWxlY3RIABI2CgdnYWxsZXJ5GAcgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljR2FsbGVyeUgAEg4KBGZpbGUYCCABKAlIABI4Cghwcm9ncmVzcxgJIAEoCzIkLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY1Byb2dyZXNzSAASMgoFdGFibGUYCiABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNUYWJsZUgAEjIKBWNoYXJ0GAsgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljQ2hhcnRIAEIJCgdjb250ZW50IpEBCgxEeW5hbWljQ2hhcnQSDQoFdGl0bGUYASABKAkSDAoEdW5pdBgCIAEoCRIOCgZ2YWx1ZXMYAyADKAESDgoGbGFiZWxzGAQgAygJEjoKBXN0eWxlGAUgASgOMiYuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljQ2hhcnRTdHlsZUgAiAEBQggKBl9zdHlsZSI8Cg9EeW5hbWljUHJvZ3Jlc3MSDQoFbGFiZWwYASABKAkSEQoHcGVyY2VudBgCIAEoDUgAQgcKBXZhbHVlIk4KDER5bmFtaWNUYWJsZRIPCgdjb2x1bW5zGAEgAygJEi0KBHJvd3MYAiADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNSb3ciGwoKRHluYW1pY1JvdxINCgVjZWxscxgBIAMoCSJOCg5EeW5hbWljRGl2aWRlchISCgVsYXJnZRgBIAEoCEgAiAEBEhMKBmhpZGRlbhgCIAEoCEgBiAEBQggKBl9sYXJnZUIJCgdfaGlkZGVuIp8BCg5EeW5hbWljU2VjdGlvbhISCgpwYXJhZ3JhcGhzGAEgAygJEjQKBmJ1dHRvbhgCIAEoCzIiLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0J1dHRvbkgAEjYKCXRodW1ibmFpbBgDIAEoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0ltYWdlSABCCwoJYWNjZXNzb3J5Ik8KDER5bmFtaWNJbWFnZRIQCghyZXNvdXJjZRgBIAEoCRILCgNhbHQYAiABKAkSFAoHc3BvaWxlchgDIAEoCEgAiAEBQgoKCF9zcG9pbGVyIkMKDkR5bmFtaWNHYWxsZXJ5EjEKBmltYWdlcxgBIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0ltYWdlIkUKDkR5bmFtaWNBY3Rpb25zEjMKB2J1dHRvbnMYASADKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNCdXR0b24irAEKDUR5bmFtaWNCdXR0b24SDQoFbGFiZWwYASABKAkSEAoGYWN0aW9uGAIgASgJSAASDgoEbGluaxgDIAEoCUgAEjMKBHRvbmUYBCABKA4yIC5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNUb25lSAGIAQESFQoIZGlzYWJsZWQYBSABKAhIAogBAUIICgZ0YXJnZXRCBwoFX3RvbmVCCwoJX2Rpc2FibGVkInsKDUR5bmFtaWNDaG9pY2USDQoFbGFiZWwYASABKAkSDQoFdmFsdWUYAiABKAkSGAoLZGVzY3JpcHRpb24YAyABKAlIAIgBARIVCghzZWxlY3RlZBgEIAEoCEgBiAEBQg4KDF9kZXNjcmlwdGlvbkILCglfc2VsZWN0ZWQiRQoORHluYW1pY0Nob2ljZXMSMwoHb3B0aW9ucxgBIAMoCzIiLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0Nob2ljZSKpAgoNRHluYW1pY1NlbGVjdBIOCgZhY3Rpb24YASABKAkSGAoLcGxhY2Vob2xkZXIYAiABKAlIAYgBARIUCgdtaW5pbXVtGAMgASgNSAKIAQESFAoHbWF4aW11bRgEIAEoDUgDiAEBEhUKCGRpc2FibGVkGAUgASgISASIAQESNgoHY2hvaWNlcxgGIAEoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0Nob2ljZXNIABI0CgZlbnRpdHkYByABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNFbnRpdHlIAEIICgZzb3VyY2VCDgoMX3BsYWNlaG9sZGVyQgoKCF9taW5pbXVtQgoKCF9tYXhpbXVtQgsKCV9kaXNhYmxlZCJfCgtEeW5hbWljRm9ybRINCgV0aXRsZRgBIAEoCRIOCgZzdWJtaXQYAiABKAkSMQoGZmllbGRzGAMgAygLMiEuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljRmllbGQitQMKDER5bmFtaWNGaWVsZBINCgVsYWJlbBgBIAEoCRIYCgtkZXNjcmlwdGlvbhgCIAEoCUgBiAEBEhUKCG9wdGlvbmFsGAMgASgISAKIAQESMgoFaW5wdXQYBCABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNJbnB1dEgAEjQKBnNlbGVjdBgFIAEoCzIiLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY1NlbGVjdEgAEjQKBnVwbG9hZBgGIAEoCzIiLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY1VwbG9hZEgAEjIKBXJhZGlvGAcgASgLMiEuZWxpZGUuY29tcG9uZW50cy52MS5EeW5hbWljR3JvdXBIABIzCgZjaGVja3MYCCABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkR5bmFtaWNHcm91cEgAEjQKBnRvZ2dsZRgJIAEoCzIiLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY1RvZ2dsZUgAQgkKB2NvbnRyb2xCDgoMX2Rlc2NyaXB0aW9uQgsKCV9vcHRpb25hbCLOAQoMRHluYW1pY0lucHV0EgwKBG5hbWUYASABKAkSFgoJbXVsdGlsaW5lGAIgASgISACIAQESGAoLcGxhY2Vob2xkZXIYAyABKAlIAYgBARISCgV2YWx1ZRgEIAEoCUgCiAEBEhQKB21pbmltdW0YBSABKA1IA4gBARIUCgdtYXhpbXVtGAYgASgNSASIAQFCDAoKX211bHRpbGluZUIOCgxfcGxhY2Vob2xkZXJCCAoGX3ZhbHVlQgoKCF9taW5pbXVtQgoKCF9tYXhpbXVtIj8KDUR5bmFtaWNVcGxvYWQSDAoEbmFtZRgBIAEoCRIUCgdtYXhpbXVtGAIgASgNSACIAQFCCgoIX21heGltdW0iUQoMRHluYW1pY0dyb3VwEgwKBG5hbWUYASABKAkSMwoHb3B0aW9ucxgCIAMoCzIiLmVsaWRlLmNvbXBvbmVudHMudjEuRHluYW1pY0Nob2ljZSI/Cg1EeW5hbWljVG9nZ2xlEgwKBG5hbWUYASABKAkSFAoHY2hlY2tlZBgCIAEoCEgAiAEBQgoKCF9jaGVja2VkKngKEUR5bmFtaWNDaGFydFN0eWxlEiMKH0RZTkFNSUNfQ0hBUlRfU1RZTEVfVU5TUEVDSUZJRUQQABIhCh1EWU5BTUlDX0NIQVJUX1NUWUxFX1NQQVJLTElORRABEhsKF0RZTkFNSUNfQ0hBUlRfU1RZTEVfQkFSEAIqeAoLRHluYW1pY1RvbmUSHAoYRFlOQU1JQ19UT05FX1VOU1BFQ0lGSUVEEAASGAoURFlOQU1JQ19UT05FX1BSSU1BUlkQARIYChREWU5BTUlDX1RPTkVfU1VDQ0VTUxACEhcKE0RZTkFNSUNfVE9ORV9EQU5HRVIQAyqdAQoNRHluYW1pY0VudGl0eRIeChpEWU5BTUlDX0VOVElUWV9VTlNQRUNJRklFRBAAEhcKE0RZTkFNSUNfRU5USVRZX1VTRVIQARIXChNEWU5BTUlDX0VOVElUWV9ST0xFEAISHgoaRFlOQU1JQ19FTlRJVFlfTUVOVElPTkFCTEUQAxIaChZEWU5BTUlDX0VOVElUWV9DSEFOTkVMEARiBnByb3RvMw");
 
 /**
  * Portable, finite component tree. Action and resource keys resolve only in the host.
@@ -235,6 +235,12 @@ export type DynamicItem = Message<"elide.components.v1.DynamicItem"> & {
      */
     value: DynamicTable;
     case: "table";
+  } | {
+    /**
+     * @generated from field: elide.components.v1.DynamicChart chart = 11;
+     */
+    value: DynamicChart;
+    case: "chart";
   } | { case: undefined; value?: undefined };
 };
 
@@ -291,6 +297,11 @@ export type DynamicItemJson = {
    * @generated from field: elide.components.v1.DynamicTable table = 10;
    */
   table?: DynamicTableJson;
+
+  /**
+   * @generated from field: elide.components.v1.DynamicChart chart = 11;
+   */
+  chart?: DynamicChartJson;
 };
 
 /**
@@ -299,6 +310,79 @@ export type DynamicItemJson = {
  */
 export const DynamicItemSchema: GenMessage<DynamicItem, {jsonType: DynamicItemJson}> = /*@__PURE__*/
   messageDesc(file_elide_components_v1_dynamic, 4);
+
+/**
+ * One ordered series in a single unit. The default sparkline reads left to
+ * right. Labels, when present, correspond to values at the same positions.
+ *
+ * @generated from message elide.components.v1.DynamicChart
+ */
+export type DynamicChart = Message<"elide.components.v1.DynamicChart"> & {
+  /**
+   * @generated from field: string title = 1;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string unit = 2;
+   */
+  unit: string;
+
+  /**
+   * @generated from field: repeated double values = 3;
+   */
+  values: number[];
+
+  /**
+   * @generated from field: repeated string labels = 4;
+   */
+  labels: string[];
+
+  /**
+   * @generated from field: optional elide.components.v1.DynamicChartStyle style = 5;
+   */
+  style?: DynamicChartStyle | undefined;
+};
+
+/**
+ * One ordered series in a single unit. The default sparkline reads left to
+ * right. Labels, when present, correspond to values at the same positions.
+ *
+ * @generated from message elide.components.v1.DynamicChart
+ */
+export type DynamicChartJson = {
+  /**
+   * @generated from field: string title = 1;
+   */
+  title?: string;
+
+  /**
+   * @generated from field: string unit = 2;
+   */
+  unit?: string;
+
+  /**
+   * @generated from field: repeated double values = 3;
+   */
+  values?: (number | "NaN" | "Infinity" | "-Infinity")[];
+
+  /**
+   * @generated from field: repeated string labels = 4;
+   */
+  labels?: string[];
+
+  /**
+   * @generated from field: optional elide.components.v1.DynamicChartStyle style = 5;
+   */
+  style?: DynamicChartStyleJson;
+};
+
+/**
+ * Describes the message elide.components.v1.DynamicChart.
+ * Use `create(DynamicChartSchema)` to create a new message.
+ */
+export const DynamicChartSchema: GenMessage<DynamicChart, {jsonType: DynamicChartJson}> = /*@__PURE__*/
+  messageDesc(file_elide_components_v1_dynamic, 5);
 
 /**
  * @generated from message elide.components.v1.DynamicProgress
@@ -341,7 +425,7 @@ export type DynamicProgressJson = {
  * Use `create(DynamicProgressSchema)` to create a new message.
  */
 export const DynamicProgressSchema: GenMessage<DynamicProgress, {jsonType: DynamicProgressJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 5);
+  messageDesc(file_elide_components_v1_dynamic, 6);
 
 /**
  * @generated from message elide.components.v1.DynamicTable
@@ -378,7 +462,7 @@ export type DynamicTableJson = {
  * Use `create(DynamicTableSchema)` to create a new message.
  */
 export const DynamicTableSchema: GenMessage<DynamicTable, {jsonType: DynamicTableJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 6);
+  messageDesc(file_elide_components_v1_dynamic, 7);
 
 /**
  * @generated from message elide.components.v1.DynamicRow
@@ -405,7 +489,7 @@ export type DynamicRowJson = {
  * Use `create(DynamicRowSchema)` to create a new message.
  */
 export const DynamicRowSchema: GenMessage<DynamicRow, {jsonType: DynamicRowJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 7);
+  messageDesc(file_elide_components_v1_dynamic, 8);
 
 /**
  * @generated from message elide.components.v1.DynamicDivider
@@ -442,7 +526,7 @@ export type DynamicDividerJson = {
  * Use `create(DynamicDividerSchema)` to create a new message.
  */
 export const DynamicDividerSchema: GenMessage<DynamicDivider, {jsonType: DynamicDividerJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 8);
+  messageDesc(file_elide_components_v1_dynamic, 9);
 
 /**
  * @generated from message elide.components.v1.DynamicSection
@@ -496,7 +580,7 @@ export type DynamicSectionJson = {
  * Use `create(DynamicSectionSchema)` to create a new message.
  */
 export const DynamicSectionSchema: GenMessage<DynamicSection, {jsonType: DynamicSectionJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 9);
+  messageDesc(file_elide_components_v1_dynamic, 10);
 
 /**
  * @generated from message elide.components.v1.DynamicImage
@@ -543,7 +627,7 @@ export type DynamicImageJson = {
  * Use `create(DynamicImageSchema)` to create a new message.
  */
 export const DynamicImageSchema: GenMessage<DynamicImage, {jsonType: DynamicImageJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 10);
+  messageDesc(file_elide_components_v1_dynamic, 11);
 
 /**
  * @generated from message elide.components.v1.DynamicGallery
@@ -570,7 +654,7 @@ export type DynamicGalleryJson = {
  * Use `create(DynamicGallerySchema)` to create a new message.
  */
 export const DynamicGallerySchema: GenMessage<DynamicGallery, {jsonType: DynamicGalleryJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 11);
+  messageDesc(file_elide_components_v1_dynamic, 12);
 
 /**
  * @generated from message elide.components.v1.DynamicActions
@@ -597,7 +681,7 @@ export type DynamicActionsJson = {
  * Use `create(DynamicActionsSchema)` to create a new message.
  */
 export const DynamicActionsSchema: GenMessage<DynamicActions, {jsonType: DynamicActionsJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 12);
+  messageDesc(file_elide_components_v1_dynamic, 13);
 
 /**
  * @generated from message elide.components.v1.DynamicButton
@@ -671,7 +755,7 @@ export type DynamicButtonJson = {
  * Use `create(DynamicButtonSchema)` to create a new message.
  */
 export const DynamicButtonSchema: GenMessage<DynamicButton, {jsonType: DynamicButtonJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 13);
+  messageDesc(file_elide_components_v1_dynamic, 14);
 
 /**
  * @generated from message elide.components.v1.DynamicChoice
@@ -728,7 +812,7 @@ export type DynamicChoiceJson = {
  * Use `create(DynamicChoiceSchema)` to create a new message.
  */
 export const DynamicChoiceSchema: GenMessage<DynamicChoice, {jsonType: DynamicChoiceJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 14);
+  messageDesc(file_elide_components_v1_dynamic, 15);
 
 /**
  * @generated from message elide.components.v1.DynamicChoices
@@ -755,7 +839,7 @@ export type DynamicChoicesJson = {
  * Use `create(DynamicChoicesSchema)` to create a new message.
  */
 export const DynamicChoicesSchema: GenMessage<DynamicChoices, {jsonType: DynamicChoicesJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 15);
+  messageDesc(file_elide_components_v1_dynamic, 16);
 
 /**
  * @generated from message elide.components.v1.DynamicSelect
@@ -849,7 +933,7 @@ export type DynamicSelectJson = {
  * Use `create(DynamicSelectSchema)` to create a new message.
  */
 export const DynamicSelectSchema: GenMessage<DynamicSelect, {jsonType: DynamicSelectJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 16);
+  messageDesc(file_elide_components_v1_dynamic, 17);
 
 /**
  * @generated from message elide.components.v1.DynamicForm
@@ -896,7 +980,7 @@ export type DynamicFormJson = {
  * Use `create(DynamicFormSchema)` to create a new message.
  */
 export const DynamicFormSchema: GenMessage<DynamicForm, {jsonType: DynamicFormJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 17);
+  messageDesc(file_elide_components_v1_dynamic, 18);
 
 /**
  * @generated from message elide.components.v1.DynamicField
@@ -1014,7 +1098,7 @@ export type DynamicFieldJson = {
  * Use `create(DynamicFieldSchema)` to create a new message.
  */
 export const DynamicFieldSchema: GenMessage<DynamicField, {jsonType: DynamicFieldJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 18);
+  messageDesc(file_elide_components_v1_dynamic, 19);
 
 /**
  * @generated from message elide.components.v1.DynamicInput
@@ -1091,7 +1175,7 @@ export type DynamicInputJson = {
  * Use `create(DynamicInputSchema)` to create a new message.
  */
 export const DynamicInputSchema: GenMessage<DynamicInput, {jsonType: DynamicInputJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 19);
+  messageDesc(file_elide_components_v1_dynamic, 20);
 
 /**
  * @generated from message elide.components.v1.DynamicUpload
@@ -1128,7 +1212,7 @@ export type DynamicUploadJson = {
  * Use `create(DynamicUploadSchema)` to create a new message.
  */
 export const DynamicUploadSchema: GenMessage<DynamicUpload, {jsonType: DynamicUploadJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 20);
+  messageDesc(file_elide_components_v1_dynamic, 21);
 
 /**
  * @generated from message elide.components.v1.DynamicGroup
@@ -1165,7 +1249,7 @@ export type DynamicGroupJson = {
  * Use `create(DynamicGroupSchema)` to create a new message.
  */
 export const DynamicGroupSchema: GenMessage<DynamicGroup, {jsonType: DynamicGroupJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 21);
+  messageDesc(file_elide_components_v1_dynamic, 22);
 
 /**
  * @generated from message elide.components.v1.DynamicToggle
@@ -1202,7 +1286,38 @@ export type DynamicToggleJson = {
  * Use `create(DynamicToggleSchema)` to create a new message.
  */
 export const DynamicToggleSchema: GenMessage<DynamicToggle, {jsonType: DynamicToggleJson}> = /*@__PURE__*/
-  messageDesc(file_elide_components_v1_dynamic, 22);
+  messageDesc(file_elide_components_v1_dynamic, 23);
+
+/**
+ * @generated from enum elide.components.v1.DynamicChartStyle
+ */
+export enum DynamicChartStyle {
+  /**
+   * @generated from enum value: DYNAMIC_CHART_STYLE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: DYNAMIC_CHART_STYLE_SPARKLINE = 1;
+   */
+  SPARKLINE = 1,
+
+  /**
+   * @generated from enum value: DYNAMIC_CHART_STYLE_BAR = 2;
+   */
+  BAR = 2,
+}
+
+/**
+ * @generated from enum elide.components.v1.DynamicChartStyle
+ */
+export type DynamicChartStyleJson = "DYNAMIC_CHART_STYLE_UNSPECIFIED" | "DYNAMIC_CHART_STYLE_SPARKLINE" | "DYNAMIC_CHART_STYLE_BAR";
+
+/**
+ * Describes the enum elide.components.v1.DynamicChartStyle.
+ */
+export const DynamicChartStyleSchema: GenEnum<DynamicChartStyle, DynamicChartStyleJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_dynamic, 0);
 
 /**
  * @generated from enum elide.components.v1.DynamicTone
@@ -1238,7 +1353,7 @@ export type DynamicToneJson = "DYNAMIC_TONE_UNSPECIFIED" | "DYNAMIC_TONE_PRIMARY
  * Describes the enum elide.components.v1.DynamicTone.
  */
 export const DynamicToneSchema: GenEnum<DynamicTone, DynamicToneJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_dynamic, 0);
+  enumDesc(file_elide_components_v1_dynamic, 1);
 
 /**
  * @generated from enum elide.components.v1.DynamicEntity
@@ -1279,5 +1394,5 @@ export type DynamicEntityJson = "DYNAMIC_ENTITY_UNSPECIFIED" | "DYNAMIC_ENTITY_U
  * Describes the enum elide.components.v1.DynamicEntity.
  */
 export const DynamicEntitySchema: GenEnum<DynamicEntity, DynamicEntityJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_dynamic, 1);
+  enumDesc(file_elide_components_v1_dynamic, 2);
 

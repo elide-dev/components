@@ -38,7 +38,24 @@ message DynamicItem {
     string file = 8;
     DynamicProgress progress = 9;
     DynamicTable table = 10;
+    DynamicChart chart = 11;
   }
+}
+
+enum DynamicChartStyle {
+  DYNAMIC_CHART_STYLE_UNSPECIFIED = 0;
+  DYNAMIC_CHART_STYLE_SPARKLINE = 1;
+  DYNAMIC_CHART_STYLE_BAR = 2;
+}
+
+// One ordered series in a single unit. The default sparkline reads left to
+// right. Labels, when present, correspond to values at the same positions.
+message DynamicChart {
+  string title = 1;
+  string unit = 2;
+  repeated double values = 3;
+  repeated string labels = 4;
+  optional DynamicChartStyle style = 5;
 }
 
 message DynamicProgress {
