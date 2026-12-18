@@ -74,6 +74,17 @@ type Scenario = "Capacity" | "Highlights" | "Proposal" | "Charts";
 type Row = Extract<ReturnType<typeof discordMessage>["components"][number], { type: 17 }>["components"][number];
 
 // A visual fixture for the wire components used below. No requests or real action handlers.
+/** Keys a list by its items' content, counting repeats such as two separators, so no key rests on position. */
+function keyed<T>(items: readonly T[]): [string, T][] {
+  const seen = new Map<string, number>();
+  return items.map(item => {
+    const content = JSON.stringify(item);
+    const nth = seen.get(content) ?? 0;
+    seen.set(content, nth + 1);
+    return [content + "#" + nth, item];
+  });
+}
+
 function PreviewRow({ row, click }: { row: Row; click: (id: string) => void }) {
   if (row.type === 14) return <hr className="border-border" />;
   if (row.type === 10) {
@@ -125,10 +136,10 @@ function Lab({ scenario }: { scenario: Scenario }) {
         </label>)}
         <div className="flex justify-end gap-2">{scenario === "Capacity" && <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>}
           <Button type="submit">Review draft</Button></div>
-      </form> : wire.components.map((card, index) => card.type === 17 &&
-        <article key={index} className="grid min-w-0 gap-3 rounded-xl border border-l-4 border-border bg-card p-4"
+      </form> : keyed(wire.components).map(([key, card]) => card.type === 17 &&
+        <article key={key} className="grid min-w-0 gap-3 rounded-xl border border-l-4 border-border bg-card p-4"
           style={{ borderLeftColor: "#" + card.accent_color?.toString(16).padStart(6, "0") }}>
-          {card.components.map((row, i) => <PreviewRow key={i} row={row} click={click} />)}
+          {keyed(card.components).map(([rowKey, row]) => <PreviewRow key={rowKey} row={row} click={click} />)}
         </article>)}
     <output className="text-sm text-muted-foreground">{notice}</output>
   </section>;
