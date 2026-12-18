@@ -71,7 +71,8 @@ test("catalog combines local search with sibling modules and compares versions",
       expect(html).toContain(`href="${prefix}api/core/assets/theme.css"`);
       expect(html).not.toMatch(/(?:\{|;)(?:min-|max-)?(?:width|height):/);
     }
-    expect(read("index.html")).toContain('id="status" role="status"');
+    expect(read("index.html")).toContain('<eld-docs-catalog-search label="Search all modules"');
+    expect(read("search.js")).toContain("eld-docs-catalog-search");
     expect(read("../index.html")).toContain("Latest · v2");
     expect(read("changes/v1.html")).toContain("Added module sdk");
     expect(read("api/core/index.html")).toContain("Versions and modules");

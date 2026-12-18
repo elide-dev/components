@@ -35,5 +35,9 @@ const takumi = await Bun.build({ entrypoints: [pkg("src/social-takumi.ts")], tar
 if (!takumi.success) throw new AggregateError(takumi.logs, "bundling src/social-takumi.ts failed");
 writeFileSync(pkg("dist/social/takumi.mjs"), await takumi.outputs[0]!.text());
 copyFileSync(require.resolve("@takumi-rs/wasm/takumi_wasm_bg.wasm"), pkg("dist/social/takumi.wasm"));
-copyFileSync(pkg("src/catalog.mjs"), pkg("dist/catalog.mjs"));
+// Keep the catalog CLI self-contained for hosts that extract just this file.
+const client = await Bun.build({ entrypoints: [pkg("src/catalog-search.ts")], target: "browser", format: "iife", minify: true });
+if (!client.success) throw new AggregateError(client.logs, "bundling src/catalog-search.ts failed");
+writeFileSync(pkg("dist/catalog.mjs"),
+  "const catalogClient = " + JSON.stringify(await client.outputs[0]!.text()) + ";\n" + readFileSync(pkg("src/catalog.mjs"), "utf8"));
 copyFileSync(pkg("takumi.txt"), pkg("dist/social/takumi.txt"));

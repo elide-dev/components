@@ -38,11 +38,11 @@ function catalogPage(version, prefix, title, content) {
   const footer = `<footer><nav aria-label="Catalog">${link(prefix + "../index.html", "All versions")}${link(prefix + "index.html", "Modules · " + version.id)}</nav></footer>`;
   const style = (themed ? "" : "body{font:1rem/1.6 system-ui;color-scheme:light dark}") +
     "main,footer{box-sizing:border-box;max-inline-size:60rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere}footer nav{padding-block-start:1rem;border-block-start:1px solid var(--apidocs-rule,currentColor)}" +
-    "nav{display:flex;gap:1rem;flex-wrap:wrap}input{font:inherit;color:inherit;background:var(--apidocs-surface,Canvas);border:1px solid var(--apidocs-rule-strong,currentColor);border-radius:var(--apidocs-radius,0);padding:.4rem;max-inline-size:100%}pre{white-space:pre-wrap}" +
+    "nav{display:flex;gap:1rem;flex-wrap:wrap}eld-docs-catalog-search::part(input){font:inherit;color:inherit;background:var(--apidocs-surface,Canvas);border:1px solid var(--apidocs-rule-strong,currentColor);border-radius:var(--apidocs-radius,0);padding:.4rem;max-inline-size:100%}pre{white-space:pre-wrap}" +
     ".destinations{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:.75rem}" +
     ".destinations li{margin:0}.destinations a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem;border:1px solid var(--apidocs-rule-strong,currentColor);border-radius:var(--apidocs-radius,0);background:var(--apidocs-surface,Canvas);font-weight:600}" +
     ".destinations a::after{content:'→' / '';flex:none}.destinations a:is(:hover,:focus-visible){border-color:currentColor;background:var(--apidocs-accent-soft,Canvas)}" +
-    "label,input{display:block}input{box-sizing:border-box;inline-size:100%;margin-block-start:.5rem;min-block-size:44px}#status{color:var(--apidocs-muted,inherit)}" +
+    "eld-docs-catalog-search:not(:defined){display:none}eld-docs-catalog-search{--eld-doc-link:var(--apidocs-link,LinkText);margin-block:1rem}eld-docs-catalog-search::part(input){box-sizing:border-box;inline-size:100%;margin-block-start:.5rem;min-block-size:44px}" +
     ".brand img{max-inline-size:50vw;object-fit:contain}main li{margin-block:.4rem}";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title>${styles}${icon}<style>${style}</style></head><body>${header}<main><h1>${escape(title)}</h1>${content}</main>${footer}</body></html>`;
 }
@@ -434,7 +434,7 @@ function build(manifest, output) {
       }
       write(
         v.id + "/search.js",
-        "window.catalogSearch=" + JSON.stringify(search) + ";",
+        "const catalogSearch=" + JSON.stringify(search) + ";\n" + catalogClient,
       );
       write(
         v.id + "/index.html",
@@ -444,11 +444,9 @@ function build(manifest, output) {
           v.id,
           link("../index.html", "All versions") +
             list(moduleLinks, true) +
-            '<label>Search all modules <input type="search" id="query" aria-controls="results"></label><p id="status" role="status"></p><ul id="results"></ul>' +
+            '<eld-docs-catalog-search label="Search all modules" placeholder="Search all modules (/)" empty="No matches" shortcut></eld-docs-catalog-search>' +
             comparisons.join(" · ") +
-            '<script src="search.js"></script><script>' +
-            searchClient.toString() +
-            ";searchClient();</script>",
+            '<script src="search.js"></script>',
         ),
       );
     }
@@ -460,41 +458,6 @@ function build(manifest, output) {
     fs.rmSync(temp, { recursive: true, force: true });
     fs.rmSync(staging, { recursive: true, force: true });
   }
-}
-
-function searchClient() {
-  const input = document.querySelector("#query"),
-    results = document.querySelector("#results"),
-    status = document.querySelector("#status");
-  input.addEventListener("input", () => {
-    results.replaceChildren();
-    status.textContent = "";
-    const q = input.value.toLowerCase().trim();
-    if (!q) return;
-    for (const [
-      label,
-      kind,
-      href,
-      module,
-      owner,
-      summary,
-    ] of window.catalogSearch) {
-      if (![label, module, owner, summary].join(" ").toLowerCase().includes(q))
-        continue;
-      const item = document.createElement("li"),
-        a = document.createElement("a");
-      a.href = href;
-      a.textContent = module + " · " + label + " (" + kind + ")";
-      item.append(a);
-      results.append(item);
-      if (results.childElementCount === 100) {
-        status.textContent = "Showing the first 100 matches";
-        return;
-      }
-    }
-    const count = results.childElementCount;
-    status.textContent = count === 0 ? "No matches" : count === 1 ? "1 match" : count + " matches";
-  });
 }
 
 function serve(directory, port) {
