@@ -7,5 +7,5 @@
   "tail": "shrink-0 whitespace-nowrap",
   "name": "text-foreground",
   "suffix": "text-muted-foreground dark:text-[color-mix(in_oklab,var(--muted-foreground)_50%,var(--subtle-foreground))]",
-  "mark": "ms-1 align-[-2px]"
+  "mark": "ms-1"
 }

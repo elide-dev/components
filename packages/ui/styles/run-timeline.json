@@ -25,5 +25,5 @@
   "totalLabel": "text-muted-foreground select-none",
   "state": "font-medium select-none",
   "srOnly": "sr-only",
-  "language": "me-1.5 align-[-3px]"
+  "language": "me-1.5"
 }
