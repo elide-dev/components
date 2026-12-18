@@ -91,3 +91,38 @@ Inside `ThemeProvider`, `useThemePreference()` exposes `preference` and
 `setPreference`. Selecting `system` follows OS changes. `useTheme().theme`
 continues to resolve to `light` or `dark`. Explicit choices persist under
 the provider's storage key and synchronize across tabs.
+
+## Dynamic UI
+
+Use `@elide-dev/components/dynamic-ui` with the `@bufbuild/protobuf` peer in a Worker or a browser.
+The portable [v1 surface](../../proto/elide/components/v1/dynamic.proto) carries a message or a form.
+The same schema is available as `DynamicSurfaceSchema` from `@elide-dev/components/proto` for binary transport.
+Open **Dynamic UI → Discord** in Storybook to compare a local approximation, the portable plan and its exact payload.
+The fixtures simulate clicks without contacting Discord or changing infrastructure.
+
+```ts
+import { discordMessage, type Message } from "@elide-dev/components/dynamic-ui";
+
+const message: Message = { blocks: [{ card: {
+  accent: 0x8054e8,
+  items: [
+    { heading: "Runner capacity" },
+    { progress: { label: "Utilization", percent: 80 } },
+    { actions: { buttons: [{ label: "Refresh", action: "refresh" }] } },
+  ],
+} }] };
+const payload = discordMessage(message, { actions: new Map([["refresh", "pool:v1:refresh"]]) });
+```
+
+For generated plans, supply `surfaceSchema` and the permitted symbolic keys to the planner.
+Parse JSON with `parseSurface` and pass the resulting message to `discordMessage` or the form to `discordModal`.
+The schema describes the portable tree. Rendering also checks target limits, unique handles, select ranges,
+table widths and resources. Handle rejection with a plain text response. Enforce an input byte limit before JSON parsing.
+
+* Host maps bind action, form and field names to Discord IDs, and resource keys to approved HTTPS URLs
+  or uploaded file references such as `attachment://run.txt`. The caller supplies the multipart attachments.
+* Only expose actions safe for this surface. Verify permissions, audience, freshness and submitted values at interaction time.
+  Text displays support Discord Markdown. Filter untrusted links and text according to the host's policy.
+* Send the returned [Components V2](https://docs.discord.com/developers/components/reference) payload on its own.
+  To keep an existing content or embed message, use `discordButtons` for a classic row.
+  Modal output is the data object for a modal interaction response.
