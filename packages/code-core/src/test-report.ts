@@ -1,4 +1,5 @@
 import type { ElideExceptionSummary } from "./stack-trace.js";
+import type { TestOutputChunk } from "./test-output.js";
 
 /**
  * Outcomes worst first. Every count line, bar, box, filter and legend reads in this order, left to right (mirrored
@@ -136,6 +137,28 @@ export interface TestCase {
   /** When the test started, from the start of the run. Needed for replay. */
   startMs?: number;
   failure?: TestFailure;
+  /** What the test wrote, in emission order; an embedded copy may leave lines out (see `TestOutputChunk.omitted`). */
+  output?: readonly TestOutputChunk[] | undefined;
+  /** The complete output, relative to the page. */
+  outputHref?: string | undefined;
+  /** The source language, as Elide names it. */
+  language?: string | undefined;
+  /** W3C trace context of the test's span, when the run was traced. Reserved: not yet produced. */
+  traceId?: string | undefined;
+  spanId?: string | undefined;
+  /** When the test ended, on the clock of `startMs`. */
+  endMs?: number | undefined;
+  /** Further evidence: traces, profiles, logs, screenshots. Reserved: not yet produced. */
+  attachments?: readonly TestAttachment[] | undefined;
+}
+
+export interface TestAttachment {
+  kind: "trace" | "profile" | "stacks" | "log" | "screenshot" | "other";
+  title: string;
+  /** Relative to the page, or absent when `inline` holds it. */
+  href?: string | undefined;
+  inline?: string | undefined;
+  mediaType?: string | undefined;
 }
 
 export type CaseState = TestOutcome | "running" | "pending";

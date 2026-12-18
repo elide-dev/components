@@ -392,6 +392,69 @@ message TestCase {
   // When the test started, from the start of the run. Replay needs it for every test that ran.
   optional double start_ms = 8;
   TestFailure failure = 9;
+  // What the test wrote, in emission order. An embedded copy may leave lines out; a chunk with `omitted` marks where.
+  TestOutputChunkList output = 10;
+  // The complete output, relative to the page.
+  optional string output_href = 11;
+  // The source language as Elide names it, such as "kotlin".
+  optional string language = 12;
+  // W3C trace context of the test's span, as lowercase hex. Reserved: not yet produced.
+  optional string trace_id = 13;
+  optional string span_id = 14;
+  // When the test ended, on the clock of start_ms.
+  optional double end_ms = 15;
+  // Further evidence such as traces, profiles and screenshots. Reserved: not yet produced.
+  TestAttachmentList attachments = 16;
+}
+
+enum TestOutputStream {
+  TEST_OUTPUT_STREAM_UNSPECIFIED = 0;
+  TEST_OUTPUT_STREAM_STDOUT = 1;
+  TEST_OUTPUT_STREAM_STDERR = 2;
+  TEST_OUTPUT_STREAM_LOG = 3;
+}
+
+// One write by a test, or one log record.
+message TestOutputChunk {
+  TestOutputStream stream = 1;
+  // As written, ANSI escapes included; a log record's message.
+  string text = 2;
+  // Milliseconds from the test's start.
+  optional double at_ms = 3;
+  // A log record's level and logger, as its logging library names them.
+  optional string level = 4;
+  optional string logger = 5;
+  // The trace span it was written under.
+  optional string span_id = 6;
+  // Lines left out of an embedded copy at this point, kept in the complete output; the text is then empty.
+  optional uint32 omitted = 7;
+}
+
+message TestOutputChunkList {
+  repeated TestOutputChunk items = 1;
+}
+
+message TestAttachmentList {
+  repeated TestAttachment items = 1;
+}
+
+enum TestAttachmentKind {
+  TEST_ATTACHMENT_KIND_UNSPECIFIED = 0;
+  TEST_ATTACHMENT_KIND_TRACE = 1;
+  TEST_ATTACHMENT_KIND_PROFILE = 2;
+  TEST_ATTACHMENT_KIND_STACKS = 3;
+  TEST_ATTACHMENT_KIND_LOG = 4;
+  TEST_ATTACHMENT_KIND_SCREENSHOT = 5;
+  TEST_ATTACHMENT_KIND_OTHER = 6;
+}
+
+message TestAttachment {
+  TestAttachmentKind kind = 1;
+  string title = 2;
+  // Relative to the page; absent when inline holds the content.
+  optional string href = 3;
+  optional string inline = 4;
+  optional string media_type = 5;
 }
 
 enum TestReportLayout {
