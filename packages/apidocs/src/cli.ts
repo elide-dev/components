@@ -150,7 +150,7 @@ async function guides(argv: string[]): Promise<number> {
   if (cards.length) {
     const { rasterize } = await import("./social-takumi");
     const wasm = readFileSync(require.resolve("@takumi-rs/wasm/takumi_wasm_bg.wasm"));
-    const pngs = await rasterize(wasm, cards.map(([, c]) => ({ card: c.card, font: readFileSync(assetSource(c.font, assetsDir)), family: c.family, width: CARD_WIDTH, height: CARD_HEIGHT })));
+    const pngs = await rasterize(wasm, cards.map(([, c]) => ({ card: c.card, fonts: c.fonts.map(f => ({ family: f.family, data: readFileSync(assetSource(f.asset, assetsDir)) })), width: CARD_WIDTH, height: CARD_HEIGHT })));
     cards.forEach(([path], i) => drawn.set(path, pngs[i]!));
   }
   for (const [path, content] of Object.entries(site.output)) {

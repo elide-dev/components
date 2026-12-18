@@ -41,10 +41,10 @@ export const elide: Theme = {
       { label: "elide.help", url: "https://elide.help" },
     ],
   },
-  // The dark lockup on the dark surface, 1200 by 630 (scripts/gen-social.ts).
-  socialImage: { asset: "social/elide.png", width: 1200, height: 630, alt: "The Elide logo on a dark background" },
-  // Page cards on the same dark surface.
-  socialCard: { scheme: "dark" },
+  // The light lockup on a pale ground in soft purple light, 1200 by 630 (scripts/gen-social.ts).
+  socialImage: { asset: "social/elide.png", width: 1200, height: 630, alt: "The Elide logo on a pale ground in soft purple light" },
+  // Page cards in the same light; `{ scheme: "dark" }` draws them on near-black.
+  socialCard: { scheme: "light" },
   // Elide's families, as @elide-dev/tokens names them: JetBrains Mono for code and every type and member name,
   // Inter for prose, Instrument Sans for headings. Each is one variable file per style, so every weight comes from
   // the same download. The files hold Latin only, and the unicode-range says so, so other scripts, symbols and
