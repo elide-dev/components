@@ -83,7 +83,9 @@ export const testReportClasses = {
   "tileLink": "e_Z79uJS",
   "tileLocation": "e_XBhn65",
   "pathCell": "e_w0Fw11",
-  "inlineLanguage": "e_DzMmUs"
+  "inlineLanguage": "e_DzMmUs",
+  "opened": "e_UarS2_",
+  "tail": "e_PuJGdW"
 } as const;
 
 export type TestReportStyle = keyof typeof testReportClasses;

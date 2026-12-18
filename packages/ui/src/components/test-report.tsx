@@ -9,6 +9,7 @@ import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { useLocale } from "../i18n/locale-context";
 import { cn } from "../lib/utils";
+import { TestOutput } from "./test-output";
 import { useDisplayName } from "../lib/source-names";
 import { languageOfPath } from "@elide-dev/code-core/languages";
 import { LanguageMark } from "./language-mark";
@@ -57,6 +58,8 @@ export interface TestReportProps {
   bar?: "tests" | "cases";
   /** Link to a case by its group, for the segments of a "cases" bar. Without it a segment opens its group here. */
   groupHref?: ((group: string) => string) | undefined;
+  /** Link to one test's detail. With it, the addressed case shows its last lines of output and links the rest. */
+  testHref?: ((caseId: string) => string) | undefined;
   className?: string;
 }
 
@@ -326,7 +329,7 @@ function useReplay(state: TestRunState, tests: readonly TestCase[], elapsedMs: n
  */
 export function TestReport({
   title, project, state, tests, elapsedMs, startedAt, environment, appPrefixes, sourceMaps, layout = "report", selectedId, selectedGroup,
-  onSelect, href, bar: barMode = "tests", groupHref,
+  onSelect, href, bar: barMode = "tests", groupHref, testHref,
   className,
 }: TestReportProps) {
   const { testReport: m } = useMessages();
@@ -418,7 +421,7 @@ export function TestReport({
       <FailureList failures={failures} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={groups.focus} mixed={mixed} />
 
       {shownState !== "waiting" && (
-        <CaseList shown={shown} finished={finished} busy={running} total={summary.total} duration={duration} groups={groups} onPick={pick} mixed={mixed} />
+        <CaseList shown={shown} finished={finished} busy={running} total={summary.total} duration={duration} groups={groups} onPick={pick} mixed={mixed} testHref={testHref} />
       )}
 
       {replaying && (
@@ -604,8 +607,9 @@ function groupState(counts: Record<CaseState, number>): CaseState {
  * Case groups (files, or classes on the JVM) with their result and time. A group opens on demand; a failing group
  * opens to its failed cases first, and groups with running cases open while the run lasts.
  */
-function CaseList({ shown, finished, busy, total, duration, groups, onPick, mixed }: {
+function CaseList({ shown, finished, busy, total, duration, groups, onPick, mixed, testHref }: {
   shown: readonly TestCase[]; finished: boolean; busy: boolean; total: number; duration: Duration; groups: Groups; mixed: boolean;
+  testHref: TestReportProps["testHref"];
   onPick: (id: string) => void;
 }) {
   const { testReport: m } = useMessages();
@@ -640,10 +644,12 @@ function CaseList({ shown, finished, busy, total, duration, groups, onPick, mixe
               </button>
               {expanded && (
                 <div className={css.cases}>
-                  {listed.map(test => (
-                    <TestRow key={test.id} test={test} duration={duration} onPick={onPick}
-                      {...(test.id === groups.focus ? { rowRef: focused } : {})} />
-                  ))}
+                  {listed.map(test => test.id === groups.focus ? (
+                    <div key={test.id} className={css.opened}>
+                      <TestRow test={test} duration={duration} onPick={onPick} rowRef={focused} />
+                      {testHref && <TestOutput output={test.output ?? []} tail={10} moreHref={testHref(test.id)} className={css.tail} />}
+                    </div>
+                  ) : <TestRow key={test.id} test={test} duration={duration} onPick={onPick} />)}
                   {!all && (
                     <button type="button" className={css.more} onClick={() => groups.showAll(file.file)}>
                       {formatMessage(m.showMore, { count: number.format(file.tests.length - problems.length) })}
@@ -724,7 +730,7 @@ function ReplayPlayer({ clock, playback, length, tests, playButton, duration, on
   );
 }
 
-function FailureBody({ failure, detail, appPrefixes, sourceMaps }: {
+export function FailureBody({ failure, detail, appPrefixes, sourceMaps }: {
   failure: TestFailure; detail: React.ReactNode;
   appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
 }) {

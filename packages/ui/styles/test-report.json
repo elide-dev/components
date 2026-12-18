@@ -82,5 +82,7 @@
   "tileLink": "text-foreground underline decoration-border-strong underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring",
   "tileLocation": "col-start-3 min-w-0 truncate font-mono text-detail text-subtle-foreground @min-[28rem]/report:col-start-auto",
   "pathCell": "flex min-w-0 items-center gap-1.5",
-  "inlineLanguage": "me-1.5"
+  "inlineLanguage": "me-1.5",
+  "opened": "grid min-w-0 gap-1",
+  "tail": "ms-7 me-2 mb-1.5"
 }
