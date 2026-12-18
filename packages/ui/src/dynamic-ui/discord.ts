@@ -1,4 +1,4 @@
-import { parseSurface, type Button, type Select, type Field, type Item, type Message, type Form } from "./model";
+import { parseSurface, type Chart, type Button, type Select, type Field, type Item, type Message, type Form } from "./model";
 import type { DynamicImageJson, DynamicChoiceJson } from "../contracts/gen/elide/components/v1/dynamic_pb";
 
 export interface Bindings {
@@ -24,6 +24,44 @@ function options(choices: DynamicChoiceJson[], min: number, max: number, default
     ...(c.description && { description: bounded(c.description, 100) }),
     ...(c.selected && { default: true }),
   }));
+}
+
+// A chart is one Text Display. Keep the title, scale and exact values in
+// the same code fence so they survive text-only transcripts and copying.
+function chartText({ title, unit, style, values, labels }: Chart) {
+  function caption(value: string, limit: number) {
+    requireLimit(value.length <= limit && !/[\p{Cc}\p{Zl}\p{Zp}\u0060\u202a-\u202e\u2066-\u2069]/u.test(value), "chart label");
+    return value.trim();
+  }
+  const lines = ["\u0060\u0060\u0060", caption(title, 64) + " · " + caption(unit, 24)];
+  const names = labels?.map(label => caption(label, 24));
+  requireLimit(!names || names.length === values.length, "chart labels");
+  const min = Math.min(...values), max = Math.max(...values);
+  if (style === "DYNAMIC_CHART_STYLE_BAR") {
+    requireLimit(min >= 0 && values.length <= 10, "bar values");
+    const categories = names ?? values.map((_, i) => "#" + (i + 1));
+    const width = Math.max(...categories.map(name => name.length));
+    for (const [i, value] of values.entries()) {
+      const ticks = value === 0 ? 0 : Math.max(1, Math.round(value / max * 80));
+      const bar = "█".repeat(Math.floor(ticks / 8)) + " ▏▎▍▌▋▊▉".charAt(ticks % 8).trim();
+      lines.push(categories[i]!.padEnd(width) + "  " + bar.padEnd(10) + "  " + value);
+    }
+    lines.push(max === 0 ? "All zero" : "Scale 0 – " + max);
+  } else {
+    requireLimit(values.length >= 2, "sparkline values");
+    const span = max - min;
+    // Halve first when the difference between two finite endpoints overflows.
+    const symbols = values.map(value => {
+      if (!span) return "─";
+      const ratio = Number.isFinite(span) ? (value - min) / span :
+        (value / 2 - min / 2) / (max / 2 - min / 2);
+      return "▁▂▃▄▅▆▇█"[Math.round(7 * ratio)];
+    });
+    lines.push(symbols.join(""));
+    if (names) lines.push(names[0] + " → " + names.at(-1));
+    lines.push("Last " + values.at(-1) + " · Min " + min + " · Max " + max);
+  }
+  return [...lines, "\u0060\u0060\u0060"].join("\n");
 }
 
 function compiler(host: Bindings) {
@@ -143,6 +181,7 @@ function compiler(host: Bindings) {
       return { type: 12 as const, items: i.gallery.images.map(image) };
     }
     if (i.file) return { type: 13 as const, file: { url: resource(i.file, true) } };
+    if (i.chart) return text(chartText(i.chart));
     if (i.progress) {
       const n = i.progress.percent;
       requireLimit(n <= 100, "percent");

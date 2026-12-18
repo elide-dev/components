@@ -126,3 +126,32 @@ table widths and resources. Handle rejection with a plain text response. Enforce
 * Send the returned [Components V2](https://docs.discord.com/developers/components/reference) payload on its own.
   To keep an existing content or embed message, use `discordButtons` for a classic row.
   Modal output is the data object for a modal interaction response.
+
+### Inline charts
+
+Put a chart in a card or directly in a message. The Discord adapter renders it in a monospace
+text display. No external host or image attachment is needed. See **Dynamic UI → Discord → Charts**
+for a live preview with sample data.
+
+```ts
+import { discordMessage } from "@elide-dev/components/dynamic-ui";
+
+const payload = discordMessage({ blocks: [{ card: { items: [
+  { chart: {
+    title: "Queue depth", unit: "jobs",
+    labels: ["10:00", "10:05", "10:10", "10:15"], values: [0, 8, 12, 6],
+  } },
+  { chart: {
+    title: "Queue by pool", unit: "jobs", style: "DYNAMIC_CHART_STYLE_BAR",
+    labels: ["Linux", "Arm64", "Windows"], values: [4, 2, 0],
+  } },
+] } }] });
+```
+
+The default sparkline shows 2–40 finite values in sample order, scaled to the observed
+minimum and maximum. Its caption includes the last reading and both limits. Supply
+evenly spaced samples and state the interval in accompanying text. The first and last
+labels mark the displayed window. A bar chart shows 1–10 nonnegative values relative to
+zero, with a numeric value beside each bar. Labels are optional for both styles.
+If supplied, provide one per value. Keep titles within 64 characters, units and labels
+within 24 characters, and all three free of line breaks, backticks and control characters.

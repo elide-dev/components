@@ -16,7 +16,7 @@ describe("portable surfaces", () => {
     expect(parseSurface(json)).toEqual(plan);
     const zero = { message: { blocks: [{ item: { progress: { label: "Start", percent: 0 } } }] } };
     expect(toJson(schema, fromBinary(schema, toBinary(schema, fromJson(schema, zero))))).toEqual(zero);
-    expect(surfaceSchema.$defs["DynamicItem"]?.oneOf).toHaveLength(10);
+    expect(surfaceSchema.$defs["DynamicItem"]?.oneOf).toHaveLength(11);
     expect(discordMessage(plan.message)).toEqual({ flags: 32768, allowed_mentions: { parse: [] },
       components: [{ type: 10, content: "Hello @everyone" }] });
   });
@@ -68,5 +68,50 @@ describe("portable surfaces", () => {
     ] }, { actions });
     expect(modal.components.map(c => c.component.type)).toEqual([21, 4, 19, 23, 5]);
     expect(modal.components[2]?.component).toMatchObject({ required: false, min_values: 0 });
+  });
+});
+
+describe("portable charts", () => {
+  const series = { title: "Queue wait", unit: "seconds", values: [0, 3.5, 7] };
+  const bars = { ...series, style: "DYNAMIC_CHART_STYLE_BAR" as const };
+  const chartText = (chart: typeof series & { style?: typeof bars.style; labels?: string[] }) => {
+    const result = discordMessage({ blocks: [{ item: { chart } }] });
+    const row = result.components[0];
+    if (row?.type !== 10 || result.components.length !== 1) throw Error("Expected one Text Display");
+    return row.content;
+  };
+
+  it("round trips a chart through protobuf, including zero and decimal samples", () => {
+    const value = { message: { blocks: [{ item: { chart: series } }] } };
+    const schema = DynamicSurfaceSchema;
+    const json = toJson(schema, fromBinary(schema, toBinary(schema, fromJson(schema, value))));
+    expect(parseSurface(json)).toEqual(value);
+    expect(surfaceSchema.$defs["DynamicChart"]?.properties["values"]).toMatchObject({
+      type: "array", items: { type: "number" },
+    });
+  });
+
+  it("renders a scaled sparkline with a plain text summary and optional time bounds", () => {
+    expect(chartText({ ...series, labels: ["10:00", "10:15", "10:30"] })).toBe(
+      "\u0060\u0060\u0060\nQueue wait · seconds\n▁▅█\n10:00 → 10:30\nLast 7 · Min 0 · Max 7\n\u0060\u0060\u0060");
+    expect(chartText({ ...series, values: [2, 2, 2] })).toContain("───\nLast 2 · Min 2 · Max 2");
+    expect(chartText({ ...series, values: [-Number.MAX_VALUE, 0, Number.MAX_VALUE] })).toContain("▁▅█");
+  });
+
+  it("anchors bars at zero and preserves the exact category values", () => {
+    const output = chartText({ ...bars, labels: ["Windows", "Arm64", "Linux"] });
+    expect(output).toMatch(/Windows +0\nArm64 +█████ +3.5\nLinux +██████████ +7\nScale 0 – 7/);
+    expect(chartText({ ...bars, values: [0] })).toMatch(/#1 +0\nAll zero/);
+    expect(chartText({ ...bars, values: [1, 80] })).toMatch(/#1 +▏ +1/);
+  });
+
+  it("rejects unsafe labels, inconsistent lengths, invalid values and over-budget payloads", () => {
+    for (const chart of [
+      { ...series, values: [1] }, { ...series, values: [0, Infinity] }, { ...series, values: [NaN, 2] },
+      { ...series, labels: ["today"] }, { ...series, title: "exit\u0060\u0060\u0060" },
+      { ...series, values: Array(41).fill(1) }, { ...series, unit: "\nplain" },
+      { ...bars, values: [-1] }, { ...bars, values: Array(11).fill(0) },
+    ]) expect(() => chartText(chart)).toThrow();
+    expect(() => render({ text: "a".repeat(3999) }, { chart: series })).toThrow(/message length/);
   });
 });

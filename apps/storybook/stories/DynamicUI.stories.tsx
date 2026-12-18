@@ -28,6 +28,28 @@ function capacity(updated: boolean): Surface {
   } }] } };
 }
 
+function trends(updated: boolean): Surface {
+  const values = updated ? [3, 5, 4, 7, 8, 10, 9, 8, 6, 5, 3, 2] : [1, 2, 1, 1, 3, 5, 4, 7, 8, 10, 9, 8];
+  const start = updated ? 4 : 0;
+  return { message: { blocks: [{ card: {
+    accent: updated ? 0x31a36b : 0xe7a13f,
+    items: [
+      { heading: "Runner trends" },
+      { text: updated ? "The queue is draining. Two Linux jobs are waiting." : "Linux accounts for six of the eight waiting jobs." },
+      { chart: {
+        title: "Queue depth", unit: "jobs", values,
+        labels: values.map((_, i) => "10:" + String((start + i) * 2).padStart(2, "0")),
+      } },
+      { chart: {
+        title: "Queue by pool", unit: "jobs", style: "DYNAMIC_CHART_STYLE_BAR",
+        labels: ["Linux", "Arm64", "Windows"], values: updated ? [2, 0, 0] : [6, 2, 0],
+      } },
+      { text: "Two-minute samples · UTC" },
+      { actions: { buttons: [{ label: updated ? "Previous sample" : "Refresh", action: "refresh" }] } },
+    ],
+  } }] } };
+}
+
 function recap(period: string): Surface {
   return { message: { blocks: [{ card: { accent: 0x8054e8, items: [
     { heading: "Channel highlights · " + period },
@@ -48,7 +70,7 @@ const proposal: Surface = { form: {
   ],
 } };
 
-type Scenario = "Capacity" | "Highlights" | "Proposal";
+type Scenario = "Capacity" | "Highlights" | "Proposal" | "Charts";
 type Row = Extract<ReturnType<typeof discordMessage>["components"][number], { type: 17 }>["components"][number];
 
 // A visual fixture for the wire components used below. No requests or real action handlers.
@@ -56,7 +78,7 @@ function PreviewRow({ row, click }: { row: Row; click: (id: string) => void }) {
   if (row.type === 14) return <hr className="border-border" />;
   if (row.type === 10) {
     if (row.content.startsWith("## ")) return <h2 className="text-xl font-semibold">{row.content.slice(3)}</h2>;
-    if (row.content.startsWith("\u0060\u0060\u0060")) return <pre className="overflow-x-auto rounded-md border border-border bg-background p-3 font-mono text-[13px] leading-6">{row.content.slice(4, -4)}</pre>;
+    if (row.content.startsWith("\u0060\u0060\u0060")) return <pre tabIndex={0} className="overflow-x-auto rounded-md border border-border bg-background p-3 font-mono text-[13px] leading-6">{row.content.slice(4, -4)}</pre>;
     return <p className="text-sm leading-relaxed">{row.content}</p>;
   }
   if (row.type === 1) return <div className="flex flex-wrap gap-2">{row.components.map(c =>
@@ -71,10 +93,11 @@ function Lab({ scenario }: { scenario: Scenario }) {
   const [updated, setUpdated] = useState(false);
   const [editing, setEditing] = useState(scenario === "Proposal");
   const [notice, setNotice] = useState("");
-  const plan = editing ? proposal : scenario === "Highlights" ? recap(period) : capacity(updated);
+  const plan = editing ? proposal : scenario === "Highlights" ? recap(period) :
+    scenario === "Charts" ? trends(updated) : capacity(updated);
   const wire = plan.message ? discordMessage(plan.message, host) : discordModal(plan.form, host);
   function click(id: string) {
-    if (id === "demo:refresh") setUpdated(true);
+    if (id === "demo:refresh") setUpdated(scenario === "Charts" ? !updated : true);
     if (id === "demo:adjust") setEditing(true);
     if (id.startsWith("recap:v1:")) setPeriod(periods[Number(id.slice(-1))]!);
     setNotice("");
@@ -116,6 +139,17 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const RunnerCapacity: Story = { args: { scenario: "Capacity" } };
+export const Charts: Story = { args: { scenario: "Charts" }, play: async ({ canvasElement }) => {
+  const c = within(canvasElement);
+  await c.findByText(/Last 8 · Min 1 · Max 10/);
+  await userEvent.click(c.getByText("Model"));
+  await c.findByText(/DYNAMIC_CHART_STYLE_BAR/);
+  await userEvent.click(c.getByText("Preview"));
+  await userEvent.click(c.getByRole("button", { name: "Refresh" }));
+  await c.findByText(/Last 2 · Min 2 · Max 10/);
+  await c.findByText(/Scale 0 – 2/);
+  await userEvent.click(c.getByRole("button", { name: "Previous sample" }));
+} };
 export const ChannelHighlights: Story = { args: { scenario: "Highlights" }, play: async ({ canvasElement }) => {
   const c = within(canvasElement);
   await userEvent.click(c.getByRole("button", { name: "Yesterday" }));
