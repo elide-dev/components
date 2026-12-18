@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/elide-dev/components/compare/v0.10.0...v0.11.0) (2026-12-18)
+
+
+### Features
+
+* **apidocs:** use the catalog search element on version pages ([#212](https://github.com/elide-dev/components/issues/212)) ([e187fa7](https://github.com/elide-dev/components/commit/e187fa79c46c5ae00536f7606adf68c9f3f4b690))
+
 ## [0.10.0](https://github.com/elide-dev/components/compare/v0.9.1...v0.10.0) (2026-12-18)
 
 
