@@ -384,6 +384,10 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "omitted": "{count} lines omitted",
     "empty": "No output",
     "openFull": "Open full output"
+  },
+  "loaders": {
+    "loading": "Loading",
+    "progress": "Progress"
   }
 } as const);
 export default messages;

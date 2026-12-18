@@ -383,6 +383,10 @@ const messages: Messages = {
     "omitted": "{count} 行を省略",
     "empty": "出力なし",
     "openFull": "出力全体を開く"
+  },
+  "loaders": {
+    "loading": "読み込み中",
+    "progress": "進行状況"
   }
 };
 export default messages;

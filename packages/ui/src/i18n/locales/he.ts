@@ -383,6 +383,10 @@ const messages: Messages = {
     "omitted": "הושמטו {count} שורות",
     "empty": "אין פלט",
     "openFull": "פתיחת הפלט המלא"
+  },
+  "loaders": {
+    "loading": "טוען",
+    "progress": "התקדמות"
   }
 };
 export default messages;

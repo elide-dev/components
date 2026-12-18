@@ -383,6 +383,10 @@ const messages: Messages = {
     "omitted": "{count}줄 생략됨",
     "empty": "출력 없음",
     "openFull": "전체 출력 열기"
+  },
+  "loaders": {
+    "loading": "로드 중",
+    "progress": "진행률"
   }
 };
 export default messages;

@@ -202,7 +202,7 @@ export function PackagePage({ pkg }: { pkg: Package }) {
       crumbs={[{ label: site.model.module.name, page: INDEX, symbol: true }, { label: pkg.name, symbol: true }]} heading={pkg.name || "(default package)"}
       toc={toc}
       jsonLd={jsonLd(site.model.module, pkg.name, description, "package")}
-      meta={{ kind: "package", id: pkg.id, package: pkg.name, keywords: [pkg.name, ...tops.map(t => t.name)].slice(0, 24) }}
+      meta={{ kind: "package", id: pkg.id, name: pkg.name, package: pkg.name, keywords: [pkg.name, ...tops.map(t => t.name)].slice(0, 24) }}
     >
       <PackageHeader pkg={pkg} />
       {pkg.annotations?.length ? <Signature tokens={[]} annotations={pkg.annotations} /> : null}
@@ -328,7 +328,7 @@ export function TypePage({ type }: { type: Type }) {
   return (
     <Shell title={`${type.name} (${moduleTitle(site.model.module)})`} description={description} crumbs={crumbs} heading={type.name} toc={toc} jsonLd={jsonLd(site.model.module, type.name, description, typeKindWord(type))}
       meta={{
-        kind: "type", id: type.id, package: pkg.name, language: type.language,
+        kind: "type", id: type.id, name: pkg.name ? `${pkg.name}.${type.name}` : type.name, package: pkg.name, language: type.language,
         // Member names stay out of the head: there they answered every search for a member with the keyword lines.
         keywords: [type.name, `${pkg.name}.${type.name}`, typeKindWord(type)],
       }}>

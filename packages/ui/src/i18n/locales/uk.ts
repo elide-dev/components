@@ -383,6 +383,10 @@ const messages: Messages = {
     "omitted": "Пропущено рядків: {count}",
     "empty": "Немає виводу",
     "openFull": "Відкрити весь вивід"
+  },
+  "loaders": {
+    "loading": "Завантаження",
+    "progress": "Перебіг виконання"
   }
 };
 export default messages;

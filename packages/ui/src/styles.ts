@@ -57,6 +57,7 @@ import { hoverCardClasses } from "./lib/styles/hover-card";
 import { installInstructionsClasses } from "./lib/styles/install-instructions";
 import { languageMarkClasses } from "./lib/styles/language-mark";
 import { linePlotClasses } from "./lib/styles/line-plot";
+import { loadersClasses } from "./lib/styles/loaders";
 import { measureClasses } from "./lib/styles/measure";
 import { metricReadoutClasses } from "./lib/styles/metric-readout";
 import { mobileNavClasses } from "./lib/styles/mobile-nav";
@@ -168,6 +169,7 @@ export {
   installInstructionsClasses,
   languageMarkClasses,
   linePlotClasses,
+  loadersClasses,
   measureClasses,
   metricReadoutClasses,
   mobileNavClasses,
@@ -280,6 +282,7 @@ export const componentClasses = {
   installInstructions: installInstructionsClasses,
   languageMark: languageMarkClasses,
   linePlot: linePlotClasses,
+  loaders: loadersClasses,
   measure: measureClasses,
   metricReadout: metricReadoutClasses,
   mobileNav: mobileNavClasses,

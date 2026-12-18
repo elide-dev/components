@@ -381,5 +381,9 @@
     "omitted": "{count} Zeilen ausgelassen",
     "empty": "Keine Ausgabe",
     "openFull": "Gesamte Ausgabe öffnen"
+  },
+  "loaders": {
+    "loading": "Wird geladen",
+    "progress": "Fortschritt"
   }
 }

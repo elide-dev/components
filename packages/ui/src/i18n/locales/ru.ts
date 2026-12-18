@@ -383,6 +383,10 @@ const messages: Messages = {
     "omitted": "Пропущено строк: {count}",
     "empty": "Нет вывода",
     "openFull": "Открыть весь вывод"
+  },
+  "loaders": {
+    "loading": "Загрузка",
+    "progress": "Ход выполнения"
   }
 };
 export default messages;

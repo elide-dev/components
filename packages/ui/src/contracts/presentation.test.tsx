@@ -37,6 +37,13 @@ it("preserves default, explicit and empty content across presentation components
   roundTrip("DeferredContent", { intrinsicBlockSize: 0, children: "Next page" });
   roundTrip("DeferredContent", { intrinsicBlockSize: "10rem" });
   roundTrip("ReadingProgress", { id: "reading", className: "article" });
+  roundTrip("LoadingBar", { mode: "scroll", state: "loading", value: 0.4, placement: "container", label: "Loading page" });
+  roundTrip("Spinner", { size: "sm", tone: "brand", label: "" });
+  roundTrip("ProgressBar", { value: 3, max: 8, tone: "good", size: "thin", label: "Upload", valueText: "3 of 8 files" });
+  roundTrip("Skeleton", { shape: "circle", width: 32, height: "2rem" });
+  roundTrip("SkeletonText", { lines: 4, className: "summary" });
+  roundTrip("FadeIn", { effect: "rise", delay: 80, children: "Row" });
+  roundTrip("Loadable", { loading: false, effect: "scale", fallback: "Loading", children: "Report" });
 });
 
 it("preserves assistant icon dimensions", () => {

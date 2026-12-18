@@ -383,6 +383,10 @@ const messages: Messages = {
     "omitted": "{count} lignes omises",
     "empty": "Aucune sortie",
     "openFull": "Ouvrir la sortie complète"
+  },
+  "loaders": {
+    "loading": "Chargement",
+    "progress": "Progression"
   }
 };
 export default messages;

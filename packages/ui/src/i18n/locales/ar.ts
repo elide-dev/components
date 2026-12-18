@@ -383,6 +383,10 @@ const messages: Messages = {
     "omitted": "حُذف {count} سطر",
     "empty": "لا توجد مخرجات",
     "openFull": "فتح المخرجات كاملة"
+  },
+  "loaders": {
+    "loading": "جارٍ التحميل",
+    "progress": "التقدّم"
   }
 };
 export default messages;

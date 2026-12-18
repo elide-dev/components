@@ -1,0 +1,313 @@
+@layer components {
+  /* Loaders share one look: a muted track, the brand gradient (or an outcome colour) for what is moving, soft
+     edges and light rather than outlines. Only transform and opacity animate. With reduced motion nothing slides or
+     spins: what is still loading holds still and fades. */
+
+  /* ---- The burn: a thin bar along the top edge that burns towards done, with a glowing head. */
+  .burn {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 50;
+    block-size: var(--eld-burn-size, 2px);
+    /* Clipped at the sides, so the trail starts at the edge; open above and below, for the head's glow. */
+    clip-path: inset(-8px 0);
+    pointer-events: none;
+  }
+
+  .burn[data-placement="container"] {
+    position: absolute;
+  }
+
+  .burn:dir(rtl) {
+    scale: -1 1;
+  }
+
+  .trail {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateX(-101%);
+    background: linear-gradient(90deg, transparent, var(--eld-gradient-start) 45%, var(--eld-gradient-middle) 80%, var(--eld-gradient-end));
+    transition: opacity 300ms ease-out 200ms, transform var(--eld-motion-settle) var(--eld-motion-ease-out);
+  }
+
+  /* The head: a short, blurred light at the leading edge. Not scaled with the trail, so it stays round. */
+  .trail::after {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(var(--eld-burn-size, 2px) * -1);
+    inset-inline-end: 0;
+    inline-size: 5rem;
+    block-size: calc(var(--eld-burn-size, 2px) * 3);
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--eld-gradient-end));
+    filter: blur(3px);
+    opacity: 0.7;
+  }
+
+  .burn[data-state="loading"] > .trail {
+    opacity: 1;
+    transition: opacity 120ms ease-out;
+  }
+
+  /* Determinate: the trail ends at the value. */
+  .burn[data-state="loading"][data-value] > .trail {
+    transform: translateX(calc((var(--eld-burn-value) - 1) * 100%));
+    transition: opacity 120ms ease-out, transform var(--eld-motion-settle) var(--eld-motion-ease-out);
+  }
+
+  /* Done: it finishes from wherever it got to, then fades. */
+  .burn[data-state="done"] > .trail {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Indeterminate: it eases out over eight seconds, so a slow load still shows movement and never looks done. */
+    .burn[data-state="loading"]:not([data-value]) > .trail {
+      animation: eld-loader-burn-trickle 8s cubic-bezier(0.08, 0.82, 0.17, 1) forwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .burn[data-state="loading"]:not([data-value]) > .trail {
+      transform: translateX(-30%);
+      transition: opacity 120ms ease-out;
+    }
+
+    .burn[data-state="done"] > .trail {
+      transition: opacity 300ms ease-out;
+    }
+  }
+
+  @keyframes eld-loader-burn-trickle {
+    from { transform: translateX(-101%); }
+    to { transform: translateX(-10%); }
+  }
+
+  /* Scroll burn: the same bar, driven by how far the document has scrolled. No timer fallback: an unsupported
+     timeline must not imply false progress. */
+  .burn[data-mode="scroll"] > .trail {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll(root block)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .burn[data-mode="scroll"] > .trail {
+        display: block;
+        opacity: 1;
+        animation: eld-loader-burn-scroll linear both;
+        animation-duration: auto;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+
+  @keyframes eld-loader-burn-scroll {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+
+  /* ---- Spinner: an arc over a faint ring, in the current colour unless toned. */
+  .spinner {
+    display: inline-flex;
+    flex: none;
+    inline-size: var(--eld-spinner-size, 1rem);
+    block-size: var(--eld-spinner-size, 1rem);
+    color: currentColor;
+    vertical-align: middle;
+  }
+
+  .spinner[data-size="sm"] { --eld-spinner-size: 0.75rem; }
+  .spinner[data-size="lg"] { --eld-spinner-size: 1.5rem; }
+  .spinner[data-tone="brand"] { color: var(--primary); }
+
+  .spinner svg {
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-opacity: 0.18;
+  }
+
+  .arc {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .arc { animation: eld-loader-spin 0.8s linear infinite; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arc { animation: eld-loader-breathe 1.6s ease-in-out infinite; }
+  }
+
+  @keyframes eld-loader-spin {
+    to { transform: rotate(1turn); }
+  }
+
+  @keyframes eld-loader-breathe {
+    50% { opacity: 0.35; }
+  }
+
+  /* ---- Progress bar: a soft, recessed track; the fill is the brand gradient or an outcome colour. */
+  .progress {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: var(--eld-progress-size, 0.375rem);
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--muted);
+    box-shadow: inset 0 1px 1px color-mix(in oklab, black 12%, transparent);
+  }
+
+  .progress[data-size="thin"] { --eld-progress-size: 0.1875rem; }
+  .progress[data-size="lg"] { --eld-progress-size: 0.625rem; }
+
+  .progress:dir(rtl) {
+    scale: -1 1;
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--eld-gradient-brand);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, white 22%, transparent);
+    transform: translateX(calc((var(--eld-progress, 0) - 1) * 100%));
+    transition: transform var(--eld-motion-settle) var(--eld-motion-ease-out);
+  }
+
+  .progress[data-tone="good"] > .fill { background: var(--eld-success); }
+  .progress[data-tone="warn"] > .fill { background: var(--eld-warning); }
+  .progress[data-tone="neutral"] > .fill { background: var(--muted-foreground); }
+
+  /* Indeterminate: a short run that sweeps across, or with reduced motion a dim, still track-length fill. */
+  .progress:not([aria-valuenow]) > .fill {
+    inset-inline-end: auto;
+    inline-size: 40%;
+    transform: translateX(-100%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .progress:not([aria-valuenow]) > .fill {
+      animation: eld-loader-sweep 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress:not([aria-valuenow]) > .fill {
+      inline-size: 100%;
+      transform: none;
+      animation: eld-loader-breathe 1.6s ease-in-out infinite;
+    }
+  }
+
+  @keyframes eld-loader-sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+  }
+
+  /* ---- Skeleton shapes: the muted surface, with a faint light passing over. */
+  .skeleton {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--muted);
+    border-radius: calc(var(--radius) * 0.6);
+  }
+
+  .skeleton[data-shape="line"] {
+    block-size: 0.75em;
+    border-radius: 0.25rem;
+  }
+
+  .skeleton[data-shape="circle"] {
+    inline-size: var(--eld-skeleton-size, 2.5rem);
+    block-size: var(--eld-skeleton-size, 2.5rem);
+    border-radius: 50%;
+  }
+
+  .skeleton[data-shape="pill"] {
+    block-size: 1.5rem;
+    inline-size: 4.5rem;
+    border-radius: 999px;
+  }
+
+  .skeleton[data-shape="block"] {
+    block-size: 6rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 6%, transparent), transparent);
+      animation: eld-loader-shimmer 1.6s ease-in-out infinite;
+    }
+  }
+
+  @keyframes eld-loader-shimmer {
+    to { transform: translateX(100%); }
+  }
+
+  .lines {
+    display: grid;
+    gap: 0.5em;
+  }
+
+  /* The last line of a paragraph is shorter. */
+  .lines > .skeleton:last-child:not(:only-child) {
+    inline-size: 62%;
+  }
+
+  /* ---- Transitions: content arrives with a fade, a short rise or a small scale, by CSS alone (@starting-style). */
+  .fade {
+    transition-property: opacity, translate, scale;
+    transition-duration: var(--eld-motion-settle);
+    transition-timing-function: var(--eld-motion-ease-out);
+    transition-delay: var(--eld-fade-delay, 0ms);
+  }
+
+  @starting-style {
+    .fade { opacity: 0; }
+    .fade[data-effect="rise"] { translate: 0 0.375rem; }
+    .fade[data-effect="scale"] { scale: 0.97; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade { transition-property: opacity; }
+  }
+
+  .hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .trail, .fill { background: Highlight; forced-color-adjust: none; }
+    .trail::after { display: none; }
+    .progress, .skeleton { border: 1px solid CanvasText; }
+  }
+
+  @media print {
+    .burn, .spinner { display: none; }
+    .skeleton::after { display: none; }
+  }
+}

@@ -129,6 +129,15 @@ export {
 
 export { DeferredContent, type DeferredContentProps } from "./components/deferred-content";
 export { ReadingProgress, type ReadingProgressProps } from "./components/reading-progress";
+export {
+  FadeIn, type FadeInProps,
+  Loadable, type LoadableProps,
+  LoadingBar, type LoadingBarProps, type LoadingBarState,
+  ProgressBar, type ProgressBarProps,
+  Skeleton, type SkeletonProps,
+  SkeletonText, type SkeletonTextProps,
+  Spinner, type SpinnerProps,
+} from "./components/loaders";
 export { AnchoredPopover, type AnchoredPopoverProps } from "./components/anchored-popover";
 export { IslandContext } from "./components/island-context";
 export { NativeSelect, type NativeSelectProps } from "./components/native-select";

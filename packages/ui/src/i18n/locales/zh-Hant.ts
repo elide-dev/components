@@ -383,6 +383,10 @@ const messages: Messages = {
     "omitted": "省略了 {count} 行",
     "empty": "無輸出",
     "openFull": "開啟完整輸出"
+  },
+  "loaders": {
+    "loading": "正在載入",
+    "progress": "進度"
   }
 };
 export default messages;
