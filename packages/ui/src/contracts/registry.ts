@@ -1,3 +1,4 @@
+import { file_elide_components_v1_dynamic } from "./gen/elide/components/v1/dynamic_pb";
 import * as doclet from "./gen/elide/components/v1/doclet_pb";
 import { createRegistry } from "@bufbuild/protobuf";
 import { file_elide_components_v1_common } from "./gen/elide/components/v1/common_pb";
@@ -209,5 +210,6 @@ export const componentSchemas = {
 /** Includes nested records and enums as well as the top-level props. */
 export const componentRegistry = createRegistry(
   file_elide_components_v1_common,
+  file_elide_components_v1_dynamic,
   ...new Set(Object.values(componentSchemas).map(schema => schema.file)),
 );
