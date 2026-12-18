@@ -1,3 +1,4 @@
+import { languageOfPath } from "@elide-dev/code-core/languages";
 import type * as React from "react";
 import { countFormat, numericCollator } from "../i18n/formatters";
 import { analysisFindingsClasses as css } from "../lib/styles/analysis-findings";
@@ -260,6 +261,22 @@ function Severity({ row, labels }: { row: AnalysisFinding; labels: Labels }) {
   );
 }
 
+/** A row's severity, then its languages: the order every finding row reads in. */
+function Lead({ row, labels, languages }: { row: AnalysisFinding; labels: Labels; languages: readonly string[] | undefined }) {
+  return (
+    <span className={css.lead}>
+      <Severity row={row} labels={labels} />
+      {languages?.map(id => <LanguageMark key={id} language={id} />)}
+    </span>
+  );
+}
+
+/** Every language a group's findings are in, each once; a summary shows them on every row. */
+const groupLanguages = (group: Group) => [...new Set(group.rows.flatMap(row => {
+  const language = row.language ?? languageOfPath(row.path);
+  return language ? [language] : [];
+}))];
+
 /** The status tabs, each with its count. */
 function StatusTabs({ scoped, status, labels, onPick }: {
   scoped: readonly AnalysisFinding[]; status: AnalysisFinding["status"] | "all"; labels: Labels;
@@ -350,7 +367,7 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
     <li className={cn(css.row, resolved && css.resolved)} data-finding={repeated ? undefined : lead.id}
       data-eld-card={`finding:${lead.id}`}
       aria-current={!repeated && lead.id === selected ? "true" : undefined}>
-      <Severity row={lead} labels={labels} />
+      <Lead row={lead} labels={labels} languages={marks} />
       <span className={css.message}>{groupMessage(group)}</span>
       {repeated ? (
         <button type="button" aria-expanded={expanded} className={css.repeat} onClick={onToggle}>
@@ -360,10 +377,7 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
       ) : (
         <SourcePath path={lead.path} suffix={lines(lead)} className={css.where} />
       )}
-      <span className={css.rule}>
-        {marks?.map(id => <LanguageMark key={id} language={id} className={css.language} />)}
-        <bdi>{lead.tool} · {lead.rule}</bdi>
-      </span>
+      <span className={css.rule}><bdi>{lead.tool} · {lead.rule}</bdi></span>
       <span className={status === "new" ? css.statusNew : css.status}>{labels[status]}</span>
       {repeated ? <span aria-hidden /> : <OpenButton row={lead} selected={selected} selectedRow={selectedRow} onChoose={onChoose} />}
       {repeated && expanded && (
@@ -407,7 +421,7 @@ function FindingsSummary({ findings, partial, total, labels, href, className }: 
             ? <span className={css.repeatCount}>{formatMessage(m.places, { count: number.format(rows.length) })}</span>
             : <SourcePath path={lead.path} suffix={lines(lead)} />;
           const body = <>
-            <Severity row={lead} labels={labels} />
+            <Lead row={lead} labels={labels} languages={groupLanguages(group)} />
             <span className={css.summaryMessage}>{groupMessage(group)}</span>
             <span className={css.summaryWhere}>{where}</span>
           </>;

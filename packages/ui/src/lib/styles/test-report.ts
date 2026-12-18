@@ -85,7 +85,8 @@ export const testReportClasses = {
   "pathCell": "e_w0Fw11",
   "inlineLanguage": "e_DzMmUs",
   "opened": "e_UarS2_",
-  "tail": "e_PuJGdW"
+  "tail": "e_PuJGdW",
+  "tileLead": "e_PnMzO-"
 } as const;
 
 export type TestReportStyle = keyof typeof testReportClasses;

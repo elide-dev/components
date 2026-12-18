@@ -41,11 +41,11 @@
   "countZero": "font-value text-[18px] leading-none text-subtle-foreground [font-feature-settings:var(--eld-value-features)]",
   "summaryList": "m-0 grid list-none grid-cols-[max-content_minmax(0,1fr)] gap-0 p-0 @min-[32rem]:grid-cols-[max-content_minmax(0,1fr)_minmax(0,auto)]",
   "summaryItem": "col-span-full grid grid-cols-subgrid",
-  "summaryRow": "col-span-full grid min-w-0 grid-cols-subgrid items-baseline gap-x-3 border-t border-border px-0.5 py-1 text-detail text-foreground no-underline hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-  "summaryMessage": "min-w-0 truncate",
-  "summaryWhere": "col-start-2 min-w-0 font-mono text-muted-foreground @min-[32rem]:col-start-auto @min-[32rem]:max-w-[40cqi]",
+  "summaryRow": "col-span-full grid min-w-0 grid-cols-subgrid items-start leading-5 gap-x-3 border-t border-border px-0.5 py-1 text-detail text-foreground no-underline hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+  "summaryMessage": "min-w-0 truncate leading-5",
+  "summaryWhere": "col-start-2 min-w-0 font-mono text-muted-foreground @min-[32rem]:col-start-auto @min-[32rem]:max-w-[40cqi] leading-5",
   "repeatCount": "font-sans",
   "summaryMore": "m-0 text-detail text-subtle-foreground select-none",
   "summaryMoreLink": "justify-self-start text-detail text-action no-underline select-none hover:underline focus-visible:outline-2 focus-visible:outline-ring",
-  "language": "me-1.5"
+  "lead": "inline-flex h-5 items-center gap-1.5 select-none"
 }

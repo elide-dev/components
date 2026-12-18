@@ -64,7 +64,7 @@
   "tileRight": "ms-auto text-detail whitespace-nowrap text-subtle-foreground",
   "tileVerdict": "grid min-w-0 gap-1.5",
   "tileSay": "min-w-0 truncate text-[13px]",
-  "tileFailure": "grid min-w-0 grid-cols-[auto_16px_minmax(0,1fr)] items-center gap-x-2 text-detail @min-[28rem]/report:grid-cols-[auto_16px_minmax(0,1fr)_auto]",
+  "tileFailure": "grid min-w-0 grid-cols-[auto_max-content_minmax(0,1fr)] items-center leading-5 gap-x-2 text-detail @min-[28rem]/report:grid-cols-[auto_max-content_minmax(0,1fr)_auto]",
   "tileName": "min-w-0 truncate",
   "groups": "grid min-w-0 text-[12.5px] [overflow-anchor:auto]",
   "group": "min-w-0 border-b border-border border-s-[3px]",
@@ -84,5 +84,6 @@
   "pathCell": "flex min-w-0 items-center gap-1.5",
   "inlineLanguage": "me-1.5",
   "opened": "grid min-w-0 gap-1",
-  "tail": "ms-7 me-2 mb-1.5"
+  "tail": "ms-7 me-2 mb-1.5",
+  "tileLead": "inline-flex h-5 items-center gap-1.5 select-none"
 }

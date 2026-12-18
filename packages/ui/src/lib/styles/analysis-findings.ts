@@ -48,7 +48,7 @@ export const analysisFindingsClasses = {
   "repeatCount": "e_UJhNV3",
   "summaryMore": "e_BGrDuZ",
   "summaryMoreLink": "e_Q1WkoE",
-  "language": "e_tqQpol"
+  "lead": "e_y3bGI6"
 } as const;
 
 export type AnalysisFindingsStyle = keyof typeof analysisFindingsClasses;

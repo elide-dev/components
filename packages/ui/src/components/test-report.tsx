@@ -390,7 +390,7 @@ export function TestReport({
   if (layout === "tile") {
     return (
       <ReportTile rootRef={root} title={title} project={project} className={className} say={say} bar={bar}
-        right={tileRight({ finished, rated: summary.passRate !== null, steady, rate, clock: clockText })} latest={failures.at(-1)} href={href} mixed={mixed}>
+        right={tileRight({ finished, rated: summary.passRate !== null, steady, rate, clock: clockText })} latest={failures.at(-1)} href={href}>
         {statusRegion}
       </ReportTile>
     );
@@ -455,9 +455,9 @@ function ReportTop({ title, project, meta, environment }: {
 }
 
 /** The dashboard layout: title, verdict and bar, and the newest failure. */
-function ReportTile({ rootRef, title, project, className, say, bar, right, latest, href, mixed, children }: {
+function ReportTile({ rootRef, title, project, className, say, bar, right, latest, href, children }: {
   rootRef: React.Ref<HTMLDivElement>; title: string; project: string | undefined; className: string | undefined;
-  say: React.ReactNode; bar: React.ReactNode; right: React.ReactNode; latest: TestCase | undefined; mixed: boolean;
+  say: React.ReactNode; bar: React.ReactNode; right: React.ReactNode; latest: TestCase | undefined;
   href: TestReportProps["href"]; children: React.ReactNode;
 }) {
   return (
@@ -471,7 +471,7 @@ function ReportTile({ rootRef, title, project, className, say, bar, right, lates
         {bar}
         <span className={css.right}>{right}</span>
       </div>
-      <TileFailure test={latest} href={href} mixed={mixed} />
+      <TileFailure test={latest} href={href} />
       {children}
     </div>
   );
@@ -510,7 +510,7 @@ function FinishedMeta({ startedAt, elapsedMs, duration, replay }: {
 }
 
 /** The newest failure on a dashboard tile: its badge, name and file. */
-function TileFailure({ test, href, mixed }: { test: TestCase | undefined; href: TestReportProps["href"]; mixed: boolean }) {
+function TileFailure({ test, href }: { test: TestCase | undefined; href: TestReportProps["href"] }) {
   const { testReport: m } = useMessages();
   if (!test) return null;
   const where = test.failure?.file ?? test.file;
@@ -519,22 +519,23 @@ function TileFailure({ test, href, mixed }: { test: TestCase | undefined; href: 
   return (
     <div className={css.tileFailure}>
       <span className={css.tileLabel}>{m.latest}</span>
-      <Badge state={caseState(test)} />
+      <span className={css.tileLead}>
+        <Badge state={caseState(test)} />
+        {caseLanguage(test) && <LanguageMark language={caseLanguage(test)!} />}
+      </span>
       {href
         ? <a href={href(test.id)} className={cn(css.tileName, css.tileLink)} data-eld-card={`test:${test.id}`} aria-label={full}>{test.name}</a>
         : <span className={css.tileName} data-eld-card={`test:${test.id}`}>{test.name}</span>}
-      {where && <TileLocation test={test} where={where} line={line} mixed={mixed} />}
+      {where && <TileLocation test={test} where={where} line={line} />}
     </div>
   );
 }
 
-/** Where a tile's failure happened, by its short name, with its language where the run mixes them. */
-function TileLocation({ test, where, line, mixed }: { test: TestCase; where: string; line: number | undefined; mixed: boolean }) {
+/** Where a tile's failure happened, by its short name. */
+function TileLocation({ test, where, line }: { test: TestCase; where: string; line: number | undefined }) {
   const { name } = useDisplayName(where);
-  const language = caseLanguage(test);
   return (
     <bdi dir="ltr" className={css.tileLocation} data-eld-card={`test:${test.id}`}>
-      {mixed && language && <LanguageMark language={language} className={css.inlineLanguage} />}
       {name}{line !== undefined && `:${line}`}
     </bdi>
   );
