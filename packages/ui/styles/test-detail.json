@@ -2,7 +2,7 @@
   "layout": "grid min-w-0 gap-4",
   "back": "justify-self-start text-detail text-action no-underline hover:underline focus-visible:outline-2 focus-visible:outline-ring",
   "head": "flex min-w-0 items-start gap-2",
-  "name": "m-0 min-w-0 text-[17px] leading-6 font-medium text-foreground wrap-anywhere",
+  "name": "m-0 min-w-0 text-[17px] leading-6 font-medium text-foreground wrap-anywhere outline-none",
   "crumb": "text-muted-foreground font-normal",
   "facts": "m-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 text-detail leading-5",
   "fact": "col-span-full grid grid-cols-subgrid [&_dt]:text-muted-foreground [&_dd]:m-0 [&_dd]:min-w-0 [&_dd]:font-mono",

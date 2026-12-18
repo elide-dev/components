@@ -104,7 +104,7 @@ export function TestDetail({ test, attempts, onAttempt, runner, backHref, appPre
       {backHref && <a className={css.back} href={backHref}>{m.back}</a>}
       <header className={css.head}>
         <OutcomeMark state={state} label={r[outcomeWords[state]]} />
-        <h2 className={css.name}>
+        <h2 tabIndex={-1} className={css.name}>
           {test.suite?.length ? <span className={css.crumb}>{test.suite.join(" › ")} › </span> : null}{test.name}
         </h2>
       </header>
