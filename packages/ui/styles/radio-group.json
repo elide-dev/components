@@ -1,0 +1,18 @@
+{
+  "root": "m-0 grid min-w-0 gap-2 border-0 p-0",
+  "row": "sm:grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)] sm:items-start sm:gap-x-4",
+  "legend": "float-start mb-2 p-0 text-data font-medium text-foreground select-none",
+  "field": "grid min-w-0 gap-1",
+  "list": "grid",
+  "choice": "flex min-h-9 cursor-pointer items-start gap-2.5 rounded-dense px-2 py-2 -mx-2 select-none hover:bg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-0 has-[:focus-visible]:outline-ring",
+  "input": "mt-[2px] ms-0 size-3.5 shrink-0 cursor-pointer accent-[var(--ring)] focus-visible:outline-none",
+  "text": "grid min-w-0 gap-px",
+  "label": "text-data leading-snug text-foreground",
+  "description": "text-detail leading-snug text-muted-foreground",
+  "segments": "inline-flex w-fit max-w-full rounded-dense border border-border bg-muted p-0.5",
+  "segment": "relative inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-[2px] px-3.5 text-data text-muted-foreground select-none hover:text-foreground has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-[var(--elevation-1)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring",
+  "segmentInput": "absolute inset-0 m-0 cursor-pointer appearance-none opacity-0",
+  "icon": "inline-grid shrink-0 place-items-center [&_:is(svg,[data-glyph])]:size-3.5",
+  "groupDescription": "m-0 text-detail text-muted-foreground",
+  "hiddenLegend": "sr-only"
+}

@@ -123,7 +123,7 @@ export const Directories: Story = {
 export const ReleaseGate: Story = {
   args: { files: compilerProject, thresholds: { low: 0.5, high: 0.8 } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByTitle("Threshold 80.0%")).toHaveTextContent("✓ ≥ 80.0%");
+    await expect(canvas.getByText(/target 80/)).toBeVisible();
     await expect(canvas.getByRole("button", { name: /^[0-9.]+% src\/ / })).toBeVisible();
   },
 };
@@ -169,4 +169,9 @@ export const SizedByMissed: Story = {
 export const RedGreenColorVision: Story = {
   args: { files: compilerProject, thresholds: { low: 0.5, high: 0.8 } },
   render: args => <div data-eld-color-vision="deuteranopia"><CoverageTreemap {...args} /></div>,
+};
+
+/** Beneath a summary: files below the target listed, the rest behind their count, and a percentage only on tiles below it. */
+export const Compact: Story = {
+  args: { files: compilerProject, thresholds: { low: 0.5, high: 0.8 }, density: "compact", summarized: true, tileValues: "below", hoverDetail: false },
 };

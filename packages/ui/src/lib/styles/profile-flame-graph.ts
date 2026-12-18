@@ -5,7 +5,7 @@ export const profileFlameGraphClasses = {
   "layoutFlexFlexWrap": "e_EtYzjp",
   "layoutFlexGap2": "e_KFgYia",
   "viewport": "e_r9J1l7",
-  "action": "e_ElmvTb",
+  "action": "eld-pick-mark e_ElmvTb",
   "px1": "e_30Kknh",
   "layoutFlexFlexWrap2": "e_yu2Bmv",
   "layoutFlexFlexWrap3": "e_Wy83Ai",

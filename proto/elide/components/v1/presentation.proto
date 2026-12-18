@@ -193,6 +193,84 @@ message ThemeProviderProps {
   optional Theme default_theme = 1;
   optional string storage_key = 2;
   Slot children = 3 [(required_prop) = true];
+  // A host that stores the choice passes it here; the provider then uses no storage.
+  optional ThemePreference preference = 4;
+  HostBinding on_preference_change = 5;
+}
+
+enum ThemePreference {
+  THEME_PREFERENCE_UNSPECIFIED = 0;
+  THEME_PREFERENCE_SYSTEM = 1;
+  THEME_PREFERENCE_LIGHT = 2;
+  THEME_PREFERENCE_DARK = 3;
+}
+
+// A modal on the browser's own dialog element.
+message NativeDialogProps {
+  bool open = 1;
+  HostBinding on_close = 2 [(required_prop) = true];
+  Slot title = 3 [(required_prop) = true];
+  Slot description = 4;
+  Slot children = 5;
+  optional string class_name = 6;
+  Slot footer = 7;
+}
+
+enum ColorVision {
+  COLOR_VISION_UNSPECIFIED = 0;
+  COLOR_VISION_DEFAULT = 1;
+  COLOR_VISION_PROTANOPIA = 2;
+  COLOR_VISION_DEUTERANOPIA = 3;
+  COLOR_VISION_TRITANOPIA = 4;
+  COLOR_VISION_ACHROMATOPSIA = 5;
+}
+
+// A button opening the theme and colour-vision preferences; the host stores them.
+message PreferencesDialogProps {
+  ColorVision color_vision = 1;
+  HostBinding on_color_vision_change = 2 [(required_prop) = true];
+  HostBinding on_reset = 3 [(required_prop) = true];
+  Slot children = 4;
+  optional string class_name = 5;
+}
+
+// One preference in a preferences dialog.
+message PreferenceSectionProps {
+  Slot title = 1 [(required_prop) = true];
+  Slot children = 2 [(required_prop) = true];
+}
+
+enum RadioGroupVariant {
+  RADIO_GROUP_VARIANT_UNSPECIFIED = 0;
+  RADIO_GROUP_VARIANT_LIST = 1;
+  RADIO_GROUP_VARIANT_SEGMENTED = 2;
+}
+
+enum RadioGroupLayout {
+  RADIO_GROUP_LAYOUT_UNSPECIFIED = 0;
+  RADIO_GROUP_LAYOUT_STACK = 1;
+  RADIO_GROUP_LAYOUT_ROW = 2;
+}
+
+message RadioOption {
+  string value = 1 [(required_prop) = true];
+  Slot label = 2 [(required_prop) = true];
+  Slot description = 3;
+  Slot icon = 4;
+}
+
+// A single choice among a few, on native radio buttons in a fieldset.
+message RadioGroupProps {
+  Slot legend = 1 [(required_prop) = true];
+  Slot description = 2;
+  string value = 3 [(required_prop) = true];
+  HostBinding on_value_change = 4 [(required_prop) = true];
+  repeated RadioOption options = 5;
+  optional RadioGroupVariant variant = 6;
+  optional RadioGroupLayout layout = 7;
+  optional bool hide_legend = 10;
+  optional string name = 8;
+  optional string class_name = 9;
 }
 
 message TranslationMap {
@@ -231,6 +309,56 @@ message DeferredContentProps {
 message ReadingProgressProps {
   optional string id = 1;
   optional string class_name = 2;
+}
+
+// A path shaded from source root to file name; folders give way first when it does not fit.
+message SourcePathProps {
+  string path = 1;
+  // A line or position, drawn after the name.
+  optional string suffix = 2;
+  optional string class_name = 3;
+  // Defaults to the path.
+  optional string title = 4;
+}
+
+// A duration in the reader's locale, with seconds above one second.
+message DurationProps {
+  double ms = 1;
+  optional string class_name = 2;
+}
+
+// A size in decimal units in the reader's locale.
+message ByteSizeProps {
+  double bytes = 1;
+  optional string class_name = 2;
+}
+
+// Shows every title on the page as a card on hover, keyboard focus or tap. Mount once.
+message HintLayerProps {}
+
+// A source language as a square with its monogram, named by the language; an unknown one reads as text.
+message LanguageMarkProps {
+  // As Elide names it, such as "kotlin" or "ts".
+  string language = 1 [(required_prop) = true];
+  optional string class_name = 2;
+}
+
+// One rich hover card for every data-eld-card target on the page; the host resolves each target's model.
+message HoverCardLayerProps {
+  // Milliseconds a pointer rests on a target before its card opens.
+  optional uint32 open_delay = 1;
+  // Milliseconds after the pointer leaves a target before its card closes.
+  optional uint32 close_delay = 2;
+  optional string class_name = 3;
+  // Blurs and fades the page around an open card, never over its target. On unless false.
+  optional bool halo = 5;
+  // Host action returning a target's card model from its kind and id.
+  HostBinding resolve = 4 [(required_prop) = true];
+}
+
+// Cycles the stored theme through system, light and dark.
+message ThemeSwitchProps {
+  optional string class_name = 1;
 }
 
 enum LoadingBarMode {

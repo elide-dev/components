@@ -1,0 +1,7 @@
+{
+  "root": "inline-flex flex-none items-center gap-1.5 text-[13px] leading-4 font-medium whitespace-nowrap select-none",
+  "icon": "size-3",
+  "failedInk": "text-error-ink",
+  "succeededInk": "text-improved-ink",
+  "canceledInk": "text-muted-foreground"
+}

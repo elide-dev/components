@@ -4,7 +4,7 @@
   "layoutFlexFlexWrap": "flex flex-wrap items-center gap-2",
   "layoutFlexGap2": "flex gap-2",
   "viewport": "relative overflow-hidden",
-  "action": "absolute h-6 cursor-pointer truncate rounded-dense border border-card text-start font-mono hover:brightness-95 aria-pressed:z-10 aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-action",
+  "action": "absolute h-6 cursor-pointer truncate rounded-dense border border-card text-start font-mono hover:brightness-95 aria-pressed:z-10 eld-pick-mark",
   "px1": "px-1",
   "layoutFlexFlexWrap2": "flex flex-wrap items-baseline gap-x-3",
   "layoutFlexFlexWrap3": "flex flex-wrap items-baseline gap-x-2",

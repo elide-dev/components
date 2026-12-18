@@ -45,6 +45,16 @@ message RunStep {
   repeated RunAttempt attempts = 4;
   // Explicit upstream step ID. Dependencies alone never imply a blocker.
   optional string blocked_by = 5;
+  // The language the step compiles or checks, as Elide names it.
+  optional string language = 6;
+  // Whether the step's output came from the build cache.
+  optional RunCache cache = 7;
+}
+
+enum RunCache {
+  RUN_CACHE_UNSPECIFIED = 0;
+  RUN_CACHE_HIT = 1;
+  RUN_CACHE_MISS = 2;
 }
 
 message RunLabels {
@@ -74,6 +84,12 @@ message RunTimelineProps {
   RunTimelineLabels labels = 3 [(required_prop) = true];
   MetricReadoutProps metric = 4;
   optional string class_name = 5;
+  // The step or attempt the host addresses: it opens and comes into view with focus.
+  NullableString selected_id = 6;
+  // Host action receiving the picked attempt ID and its step ID.
+  HostBinding on_select = 7;
+  // Compact leaves out the totals, and evidence that repeats a passed step's row. Unspecified is full.
+  optional ReportDensity density = 8;
 }
 
 enum SessionKind {

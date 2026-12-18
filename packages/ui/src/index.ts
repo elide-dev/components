@@ -53,6 +53,7 @@ export { CopyButton, type CopyButtonProps, type CopyAction } from "./components/
 export { cn } from "./lib/utils";
 export * from "./i18n/index";
 export { ThemeProvider, type ThemeProviderProps } from "./components/theme-provider";
+export { ThemeSwitch, type ThemeSwitchProps } from "./components/theme-switch";
 export { useTheme, useThemePreference, type Theme, type ThemePreference } from "./components/theme-context";
 export { Breadcrumbs, type BreadcrumbSegment, type BreadcrumbsProps } from "./components/breadcrumbs";
 export { PageFooterNav, type PageFooterNavLink, type PageFooterNavProps } from "./components/page-footer-nav";
@@ -157,7 +158,29 @@ export { quantityParts, type NumberPart } from "./lib/quantity-parts";
 export { SourceInspector, type SourceInspectorProps, type SourceInspection, type SourceMark } from "./components/source-inspector";
 export { CoverageTreemap, type CoverageTreemapProps, type CoverageFile } from "./components/coverage-treemap";
 export { StackTrace, type StackTraceProps, type ElideExceptionSummary } from "./components/stack-trace";
+export { SourcePath, type SourcePathProps } from "./components/source-path";
+// SourceNamesProvider is imported from its module: a host wraps its own tree in it.
+export { useSourceName, type SourceNames } from "./lib/source-names";
+export { HintLayer } from "./components/hint-layer";
+export { LanguageMark, type LanguageMarkProps } from "./components/language-mark";
+export * from "./components/hover-card-layer";
+// The cards draw only inside the layer; hosts give it models.
+export { hoverCardLabels } from "./lib/hover-card-labels";
+export {
+  type CoverageCount, type CoverageFileCardModel, type CoverageFolderCardModel, type FindingCardModel,
+  type HoverCardKind, type HoverCardLabels, type HoverCardModel, type OutcomeCounts, type TaskCardModel, type TaskState,
+  type TestCardModel, type TestGroupCardModel, type TestMoreCardModel,
+} from "./components/hover-cards";
+export { NativeDialog, type NativeDialogProps } from "./components/native-dialog";
+export { RunVerdict, type RunVerdictProps, type RunVerdictState } from "./components/run-verdict";
+export { RadioGroup, type RadioGroupProps, type RadioOption } from "./components/radio-group";
+export { PreferencesDialog, PreferenceSection, type PreferencesDialogProps } from "./components/preferences-dialog";
+export { colorVisions, type ColorVision } from "./lib/color-vision";
+export { ByteSize, Duration } from "./components/measure";
+export { byteFormat, durationFormat, useDurationFormat, type DurationFormat } from "./lib/duration";
 export { TestReport, type TestReportProps, type TestCase, type TestFailure, type TestRunState } from "./components/test-report";
+export { TestOutput, type TestOutputProps, type TestOutputChunk, type TestOutputStream } from "./components/test-output";
+export { TestDetail, type TestDetailProps, type TestDetailSection } from "./components/test-detail";
 export { MetricReadout, type MetricReadoutProps, type MetricState } from "./components/metric-readout";
 export { InstallInstructions, type InstallInstructionsProps, type InstallRecipe, type InstallStep } from "./components/install-instructions";
 export { BenchmarkRace, type BenchmarkRaceProps } from "./components/benchmark-race";

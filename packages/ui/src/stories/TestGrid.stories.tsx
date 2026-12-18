@@ -87,6 +87,46 @@ export const DenseRun: Story = {
   },
 };
 
+/** A run of `count` results over files of about `perFile`, with problems at the given indexes. */
+function run(count: number, perFile: number, problems: (i: number) => TestGridProps["results"][number]["outcome"]) {
+  return Array.from({ length: count }, (_, i) => ({
+    id: `t${i}`, label: `case ${i + 1}`, outcome: problems(i),
+    group: `src/suite/part-${String(Math.floor(i / perFile) + 1).padStart(2, "0")}.test.ts`,
+  }));
+}
+
+export const Overview: Story = {
+  args: {
+    layout: "overview",
+    label: "Every test",
+    results: run(369, 27, i => i === 40 ? "errored" : i % 61 === 7 ? "failed" : i % 47 === 3 ? "skipped" : "passed"),
+  },
+  play: async ({ canvasElement }) => {
+    const groups = within(canvasElement).getAllByRole("group");
+    await expect(groups).toHaveLength(14);
+    await expect(groups[0]).toHaveAccessibleName("src/suite/part-02.test.ts");
+  },
+};
+
+/** A large run held to a card's height: passes are counted first, then the groups that do not fit form one tile. */
+export const LargeOverview: Story = {
+  args: {
+    layout: "overview",
+    label: "Every test",
+    maxHeight: 260,
+    results: run(5000, 100, i => i % 125 === 60 ? "failed" : "passed"),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const drawn = canvas.getAllByRole("group").length;
+    await expect(drawn).toBeLessThan(50);
+    // A narrow tile says the count alone; a wide one in words.
+    const rest = 50 - drawn;
+    await expect(canvas.getByText(text => text === `… ${rest} more groups` || text === `+${rest}`)).toBeVisible();
+    releaseFocus();
+  },
+};
+
 export const IndependentReports: Story = {
   render: args => (
     <div className="grid gap-4 lg:grid-cols-2">

@@ -1,6 +1,11 @@
 import type { ElideExceptionSummary } from "./stack-trace.js";
+import type { TestOutputChunk } from "./test-output.js";
 
-export const outcomes = ["passed", "failed", "errored", "skipped", "unreported"] as const;
+/**
+ * Outcomes worst first. Every count line, bar, box, filter and legend reads in this order, left to right (mirrored
+ * under RTL); `caseStates` and `caseRank` extend it to unfinished cases.
+ */
+export const outcomes = ["errored", "failed", "skipped", "unreported", "passed"] as const;
 export type TestOutcome = typeof outcomes[number];
 
 export interface TestResult {
@@ -12,6 +17,8 @@ export interface TestResult {
   detail?: string;
   /** Group adjacent rows under this label, repeating it at page boundaries. */
   group?: string;
+  /** Not reached yet, as in a replay: drawn as an empty cell, not as a missing result. */
+  pending?: boolean;
 }
 
 const pageSize = 64;
@@ -130,9 +137,37 @@ export interface TestCase {
   /** When the test started, from the start of the run. Needed for replay. */
   startMs?: number;
   failure?: TestFailure;
+  /** What the test wrote, in emission order; an embedded copy may leave lines out (see `TestOutputChunk.omitted`). */
+  output?: readonly TestOutputChunk[] | undefined;
+  /** The complete output, relative to the page. */
+  outputHref?: string | undefined;
+  /** The source language, as Elide names it. */
+  language?: string | undefined;
+  /** W3C trace context of the test's span, when the run was traced. Reserved: not yet produced. */
+  traceId?: string | undefined;
+  spanId?: string | undefined;
+  /** When the test ended, on the clock of `startMs`. */
+  endMs?: number | undefined;
+  /** Further evidence: traces, profiles, logs, screenshots. Reserved: not yet produced. */
+  attachments?: readonly TestAttachment[] | undefined;
+}
+
+export interface TestAttachment {
+  kind: "trace" | "profile" | "stacks" | "log" | "screenshot" | "other";
+  title: string;
+  /** Relative to the page, or absent when `inline` holds it. */
+  href?: string | undefined;
+  inline?: string | undefined;
+  mediaType?: string | undefined;
 }
 
 export type CaseState = TestOutcome | "running" | "pending";
+
+/** `outcomes` with unfinished cases beside unreported ones: a case without a result needs no more attention than that. */
+export const caseStates = ["errored", "failed", "skipped", "unreported", "running", "pending", "passed"] as const satisfies readonly CaseState[];
+
+/** Sort key from `caseStates`: unreported, running and pending share a rank. */
+export const caseRank: Record<CaseState, number> = { errored: 0, failed: 1, skipped: 2, unreported: 3, running: 3, pending: 3, passed: 4 };
 
 export function caseState(test: TestCase): CaseState {
   return test.outcome ?? (test.running ? "running" : "pending");

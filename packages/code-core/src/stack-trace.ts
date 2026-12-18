@@ -498,7 +498,8 @@ function rubyFrameOf(file: string, line: number, label: string, raw: string, ind
 
 // JVM ---------------------------------------------------------------------
 
-const jvmFrame = /^\s*at (?:([\w.$-]+(?:@[\w.-]+)?)\/{1,2})?([\w$.<>]+)\.([\w$<>-]+)\((.*)\)\s*$/;
+// Kotlin's backquoted names may hold spaces; a JVM method name holds none of . ; [ ] / ( ).
+const jvmFrame = /^\s*at (?:([\w.$-]+(?:@[\w.-]+)?)\/{1,2})?([\w$.<>]+)\.([\w$<>-][^.;[\]/()]*)\((.*)\)\s*$/;
 const jvmHeader = /^(?:Exception in thread "[^"]*" )?([a-zA-Z_$][\w$]*(?:\.[\w$]+)+)(?:: ?(.*))?$/;
 
 function parseJvm(text: string): TraceException[] {

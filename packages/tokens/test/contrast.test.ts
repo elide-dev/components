@@ -10,14 +10,22 @@ import { purple, magenta, neutral, status, syntax, syntaxLight, code, ansi, cont
 
 type RGBA = [number, number, number, number];
 
-const css = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const source = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
-function block(selector: RegExp, from = 0): Map<string, string> {
+/** The stylesheet with the environment's hue and dark lift resolved: their fallbacks, or the given values. */
+function environment(hue?: number, lift = 0): string {
+  return source
+    .replace(/var\(--env-hue, ([\d.]+)\)/g, (_, fallback: string) => String(hue ?? fallback))
+    .replace(/calc\(([\d.]+)% \+ var\(--env-lift, 0%\)( \/ 2)?\)/g, (_, base: string, half?: string) => `${Number(base) + (half ? lift / 2 : lift)}%`);
+}
+const css = environment();
+
+function block(selector: RegExp, from = 0, text = css): Map<string, string> {
   const m = new RegExp(selector.source, "g");
   m.lastIndex = from;
-  const hit = m.exec(css);
+  const hit = m.exec(text);
   if (!hit) throw new Error(`no block for ${selector}`);
-  const body = css.slice(hit.index + hit[0].length, css.indexOf("}", hit.index));
+  const body = text.slice(hit.index + hit[0].length, text.indexOf("}", hit.index));
   return new Map([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, k, v]) => [k!, v!.trim()]));
 }
 
@@ -32,6 +40,10 @@ const dark = new Map([...light, ...block(DARK)]);
 const wide = css.indexOf("@media (color-gamut: p3)");
 if (wide < 0) throw new Error("no wide-gamut block");
 const lightP3 = new Map([...light, ...block(/:root\s*\{/, wide)]);
+/** The cool, lifted environment the report pages use: hue 240, dark surfaces 4.5 points lighter. */
+const cool = environment(240, 4.5);
+const coolLight = new Map([...block(/:root\s*\{/, 0, cool), ...block(ENVIRONMENT, 0, cool)]);
+const coolDark = new Map([...block(/:root\s*\{/, 0, cool), ...block(DARK, 0, cool), ...block(ENVIRONMENT, 0, cool)]);
 const themes = {
   light,
   dark,
@@ -41,6 +53,8 @@ const themes = {
   // every pairing below is measured again inside it.
   "light-control-room": new Map([...light, ...block(ENVIRONMENT)]),
   "dark-control-room": new Map([...dark, ...block(ENVIRONMENT)]),
+  "light-cool": coolLight,
+  "dark-cool": coolDark,
 };
 type Theme = keyof typeof themes;
 
@@ -217,7 +231,9 @@ if (process.env["CONTRAST_REPORT"]) {
   }
 }
 
-for (const theme of Object.keys(themes) as Theme[]) {
+// The cool, lifted environment is for report pages, which draw no chart series; its own gate below covers the
+// marks they do draw.
+for (const theme of (Object.keys(themes) as Theme[]).filter((theme) => !theme.endsWith("-cool"))) {
   test(theme + " chart strokes contrast with dashboard surfaces", () => {
     for (const role of ["primary", "secondary", "tertiary", "quaternary", "neutral", "positive", "negative"]) {
       for (const surface of ["--card", "--background"]) {
@@ -403,6 +419,28 @@ describe("control-room palette", () => {
     if (process.env["CONTRAST_REPORT"]) {
       console.log(theme, "signals", among(fills).map(([a, b]) => `${a}/${b} ${distance(theme, a, b).toFixed(1)}`).join(", "),
         [...TEXT, ...fills, ...SIGNALS.map((signal) => `--signal-${signal}-ink`)].map((t) => `${t} ${contrast(theme, t, "--env-panel", "--env-panel").toFixed(2)}`).join(", "));
+    }
+  }
+});
+
+describe("control-room palette at the report pages' cool hue and dark lift", () => {
+  const SURFACES = ["--env-background", "--env-panel", "--env-sunk"];
+  const TEXT = ["--env-foreground", "--env-foreground-secondary", "--env-foreground-tertiary", "--signal-action"];
+  for (const theme of ["light-cool", "dark-cool"] as const) {
+    test.each(TEXT.flatMap((t) => SURFACES.map((s): [string, string] => [t, s])))(theme + ": %s on %s", (text, surface) => {
+      expect(contrast(theme, text, surface, surface)).toBeGreaterThanOrEqual(AA);
+    });
+    test.each(["caution", "error", "improved"])(theme + ": %s ink on surfaces", (signal) => {
+      for (const surface of SURFACES) expect(contrast(theme, `--signal-${signal}-ink`, surface, surface)).toBeGreaterThanOrEqual(AA);
+    });
+    test.each(["--data-rest", "--signal-caution", "--signal-error", "--signal-improved", "--coverage-low", "--coverage-partial", "--coverage-met"])(
+      theme + ": %s marks on the panel", (mark) => {
+        if (theme === "light-cool" && mark === "--signal-caution") return; // The known amber gap, as in the default palette.
+        expect(contrast(theme, mark, "--env-panel", "--env-panel")).toBeGreaterThanOrEqual(3);
+      });
+    if (process.env["CONTRAST_REPORT"]) {
+      console.log(theme, [...TEXT, "--data-rest", "--signal-caution", "--signal-error", "--signal-improved", "--signal-caution-ink", "--signal-error-ink", "--signal-improved-ink"]
+        .map((t) => `${t} ${contrast(theme, t, "--env-panel", "--env-panel").toFixed(2)}`).join(", "));
     }
   }
 });

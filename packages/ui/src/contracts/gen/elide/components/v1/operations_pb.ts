@@ -4,8 +4,9 @@
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { HostBinding, HostBindingJson, NullableString, NullableStringJson } from "./common_pb";
 import { file_elide_components_v1_common } from "./common_pb";
-import type { EvidenceLink, EvidenceLinkJson, MetricReadoutProps, MetricReadoutPropsJson } from "./reports_pb";
+import type { EvidenceLink, EvidenceLinkJson, MetricReadoutProps, MetricReadoutPropsJson, ReportDensity, ReportDensityJson } from "./reports_pb";
 import { file_elide_components_v1_reports } from "./reports_pb";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -13,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file elide/components/v1/operations.proto.
  */
 export const file_elide_components_v1_operations: GenFile = /*@__PURE__*/
-  fileDesc("CiRlbGlkZS9jb21wb25lbnRzL3YxL29wZXJhdGlvbnMucHJvdG8SE2VsaWRlLmNvbXBvbmVudHMudjEiXQoLUnVuSW50ZXJ2YWwSLAoFcGhhc2UYASABKA4yHS5lbGlkZS5jb21wb25lbnRzLnYxLlJ1blBoYXNlEhAKCHN0YXJ0X21zGAIgASgBEg4KBmVuZF9tcxgDIAEoASL3AQoKUnVuQXR0ZW1wdBIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIuCgZzdGF0dXMYAyABKA4yHi5lbGlkZS5jb21wb25lbnRzLnYxLlJ1blN0YXR1cxIzCglpbnRlcnZhbHMYBCADKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLlJ1bkludGVydmFsEhMKBmRldGFpbBgFIAEoCUgAiAEBEhAKA2xvZxgGIAEoCUgBiAEBEi8KBGxpbmsYByABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGlua0IJCgdfZGV0YWlsQgYKBF9sb2cirwEKB1J1blN0ZXASCgoCaWQYASABKAkSDQoFbGFiZWwYAiABKAkSLgoGc3RhdHVzGAMgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5SdW5TdGF0dXMSMQoIYXR0ZW1wdHMYBCADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlJ1bkF0dGVtcHQSFwoKYmxvY2tlZF9ieRgFIAEoCUgAiAEBQg0KC19ibG9ja2VkX2J5ImEKCVJ1bkxhYmVscxIOCgZwYXNzZWQYASABKAkSDgoGZmFpbGVkGAIgASgJEg8KB2Jsb2NrZWQYAyABKAkSDwoHbWlzc2luZxgEIAEoCRISCgpibG9ja2VkX2J5GAUgASgJItgBChFSdW5UaW1lbGluZUxhYmVscxI0CgZzdGF0dXMYASABKAsyHi5lbGlkZS5jb21wb25lbnRzLnYxLlJ1bkxhYmVsc0IEoLsYARINCgVxdWV1ZRgCIAEoCRIMCgR3b3JrGAMgASgJEhAKCGFwcHJvdmFsGAQgASgJEg8KB2VsYXBzZWQYBSABKAkSDwoHd29ya2VycxgGIAEoCRIOCgZjdXJzb3IYByABKAkSDwoHaW5zcGVjdBgIIAEoCRIMCgRiYWNrGAkgASgJEg0KBWVtcHR5GAogASgJIvMBChBSdW5UaW1lbGluZVByb3BzEhMKC2R1cmF0aW9uX21zGAEgASgBEisKBXN0ZXBzGAIgAygLMhwuZWxpZGUuY29tcG9uZW50cy52MS5SdW5TdGVwEjwKBmxhYmVscxgDIAEoCzImLmVsaWRlLmNvbXBvbmVudHMudjEuUnVuVGltZWxpbmVMYWJlbHNCBKC7GAESNwoGbWV0cmljGAQgASgLMicuZWxpZGUuY29tcG9uZW50cy52MS5NZXRyaWNSZWFkb3V0UHJvcHMSFwoKY2xhc3NfbmFtZRgFIAEoCUgAiAEBQg0KC19jbGFzc19uYW1lIlEKDVNlc3Npb25Tb3VyY2USDAoEcGF0aBgBIAEoCRIQCghyZXZpc2lvbhgCIAEoCRISCgpzdGFydF9saW5lGAMgASgNEgwKBGNvZGUYBCABKAkivgEKDVNlc3Npb25SZWNvcmQSCgoCaWQYASABKAkSDQoFYXRfbXMYAiABKAESLgoEa2luZBgDIAEoDjIgLmVsaWRlLmNvbXBvbmVudHMudjEuU2Vzc2lvbktpbmQSFAoHY2FsbF9pZBgEIAEoCUgAiAEBEgwKBHRleHQYBSABKAkSMgoGc291cmNlGAYgASgLMiIuZWxpZGUuY29tcG9uZW50cy52MS5TZXNzaW9uU291cmNlQgoKCF9jYWxsX2lkIvIBCg1TZXNzaW9uTGFiZWxzEgwKBGNhbGwYASABKAkSDwoHcGFydGlhbBgCIAEoCRIQCghwcm9ncmVzcxgDIAEoCRIOCgZyZXN1bHQYBCABKAkSDQoFZXJyb3IYBSABKAkSDwoHbWVzc2FnZRgGIAEoCRIUCgxtaXNzaW5nX2NhbGwYByABKAkSFgoObWlzc2luZ19yZXN1bHQYCCABKAkSEAoIcHJldmlvdXMYCSABKAkSDAoEbmV4dBgKIAEoCRIPCgdmYWlsdXJlGAsgASgJEg0KBWVtcHR5GAwgASgJEhIKCnRyYW5zY3JpcHQYDSABKAkivwEKElNlc3Npb25SZXBsYXlQcm9wcxISCgpzZXNzaW9uX2lkGAEgASgJEjMKB3JlY29yZHMYAiADKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLlNlc3Npb25SZWNvcmQSOAoGbGFiZWxzGAMgASgLMiIuZWxpZGUuY29tcG9uZW50cy52MS5TZXNzaW9uTGFiZWxzQgSguxgBEhcKCmNsYXNzX25hbWUYBCABKAlIAIgBAUINCgtfY2xhc3NfbmFtZSJdCgxXb3JrZmxvd05vZGUSMAoEc3RlcBgBIAEoCzIcLmVsaWRlLmNvbXBvbmVudHMudjEuUnVuU3RlcEIEoLsYARIOCgZjb2x1bW4YAiABKA0SCwoDcm93GAMgASgNIokBCgxXb3JrZmxvd0VkZ2USCgoCaWQYASABKAkSDAoEZnJvbRgCIAEoCRIKCgJ0bxgDIAEoCRI3CghyZWxhdGlvbhgEIAEoDjIlLmVsaWRlLmNvbXBvbmVudHMudjEuV29ya2Zsb3dSZWxhdGlvbhIRCgRyYXRlGAUgASgJSACIAQFCBwoFX3JhdGUiOgoNV29ya2Zsb3dFdmVudBIKCgJpZBgBIAEoCRIPCgdlZGdlX2lkGAIgASgJEgwKBHRleHQYAyABKAkitQEKDldvcmtmbG93TGFiZWxzEjQKBnN0YXR1cxgBIAEoCzIeLmVsaWRlLmNvbXBvbmVudHMudjEuUnVuTGFiZWxzQgSguxgBEhIKCmRlcGVuZGVuY3kYAiABKAkSDwoHaGFuZG9mZhgDIAEoCRIMCgRmbG93GAQgASgJEg4KBmV2ZW50cxgFIAEoCRIMCgRwYXRoGAYgASgJEg0KBWVtcHR5GAcgASgJEg0KBXN0ZXBzGAggASgJIpECChRXb3JrZmxvd0RpYWdyYW1Qcm9wcxIwCgVub2RlcxgBIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuV29ya2Zsb3dOb2RlEjAKBWVkZ2VzGAIgAygLMiEuZWxpZGUuY29tcG9uZW50cy52MS5Xb3JrZmxvd0VkZ2USMgoGZXZlbnRzGAMgAygLMiIuZWxpZGUuY29tcG9uZW50cy52MS5Xb3JrZmxvd0V2ZW50EjkKBmxhYmVscxgEIAEoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuV29ya2Zsb3dMYWJlbHNCBKC7GAESFwoKY2xhc3NfbmFtZRgFIAEoCUgAiAEBQg0KC19jbGFzc19uYW1lKmYKCFJ1blBoYXNlEhkKFVJVTl9QSEFTRV9VTlNQRUNJRklFRBAAEhMKD1JVTl9QSEFTRV9RVUVVRRABEhIKDlJVTl9QSEFTRV9XT1JLEAISFgoSUlVOX1BIQVNFX0FQUFJPVkFMEAMqhQEKCVJ1blN0YXR1cxIaChZSVU5fU1RBVFVTX1VOU1BFQ0lGSUVEEAASFQoRUlVOX1NUQVRVU19QQVNTRUQQARIVChFSVU5fU1RBVFVTX0ZBSUxFRBACEhYKElJVTl9TVEFUVVNfQkxPQ0tFRBADEhYKElJVTl9TVEFUVVNfTUlTU0lORxAEKsIBCgtTZXNzaW9uS2luZBIcChhTRVNTSU9OX0tJTkRfVU5TUEVDSUZJRUQQABIVChFTRVNTSU9OX0tJTkRfQ0FMTBABEhgKFFNFU1NJT05fS0lORF9QQVJUSUFMEAISGQoVU0VTU0lPTl9LSU5EX1BST0dSRVNTEAMSFwoTU0VTU0lPTl9LSU5EX1JFU1VMVBAEEhYKElNFU1NJT05fS0lORF9FUlJPUhAFEhgKFFNFU1NJT05fS0lORF9NRVNTQUdFEAYqkgEKEFdvcmtmbG93UmVsYXRpb24SIQodV09SS0ZMT1dfUkVMQVRJT05fVU5TUEVDSUZJRUQQABIgChxXT1JLRkxPV19SRUxBVElPTl9ERVBFTkRFTkNZEAESHQoZV09SS0ZMT1dfUkVMQVRJT05fSEFORE9GRhACEhoKFldPUktGTE9XX1JFTEFUSU9OX0ZMT1cQA2IGcHJvdG8z", [file_elide_components_v1_common, file_elide_components_v1_reports]);
+  fileDesc("CiRlbGlkZS9jb21wb25lbnRzL3YxL29wZXJhdGlvbnMucHJvdG8SE2VsaWRlLmNvbXBvbmVudHMudjEiXQoLUnVuSW50ZXJ2YWwSLAoFcGhhc2UYASABKA4yHS5lbGlkZS5jb21wb25lbnRzLnYxLlJ1blBoYXNlEhAKCHN0YXJ0X21zGAIgASgBEg4KBmVuZF9tcxgDIAEoASL3AQoKUnVuQXR0ZW1wdBIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIuCgZzdGF0dXMYAyABKA4yHi5lbGlkZS5jb21wb25lbnRzLnYxLlJ1blN0YXR1cxIzCglpbnRlcnZhbHMYBCADKAsyIC5lbGlkZS5jb21wb25lbnRzLnYxLlJ1bkludGVydmFsEhMKBmRldGFpbBgFIAEoCUgAiAEBEhAKA2xvZxgGIAEoCUgBiAEBEi8KBGxpbmsYByABKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkV2aWRlbmNlTGlua0IJCgdfZGV0YWlsQgYKBF9sb2cikAIKB1J1blN0ZXASCgoCaWQYASABKAkSDQoFbGFiZWwYAiABKAkSLgoGc3RhdHVzGAMgASgOMh4uZWxpZGUuY29tcG9uZW50cy52MS5SdW5TdGF0dXMSMQoIYXR0ZW1wdHMYBCADKAsyHy5lbGlkZS5jb21wb25lbnRzLnYxLlJ1bkF0dGVtcHQSFwoKYmxvY2tlZF9ieRgFIAEoCUgAiAEBEhUKCGxhbmd1YWdlGAYgASgJSAGIAQESMQoFY2FjaGUYByABKA4yHS5lbGlkZS5jb21wb25lbnRzLnYxLlJ1bkNhY2hlSAKIAQFCDQoLX2Jsb2NrZWRfYnlCCwoJX2xhbmd1YWdlQggKBl9jYWNoZSJhCglSdW5MYWJlbHMSDgoGcGFzc2VkGAEgASgJEg4KBmZhaWxlZBgCIAEoCRIPCgdibG9ja2VkGAMgASgJEg8KB21pc3NpbmcYBCABKAkSEgoKYmxvY2tlZF9ieRgFIAEoCSLYAQoRUnVuVGltZWxpbmVMYWJlbHMSNAoGc3RhdHVzGAEgASgLMh4uZWxpZGUuY29tcG9uZW50cy52MS5SdW5MYWJlbHNCBKC7GAESDQoFcXVldWUYAiABKAkSDAoEd29yaxgDIAEoCRIQCghhcHByb3ZhbBgEIAEoCRIPCgdlbGFwc2VkGAUgASgJEg8KB3dvcmtlcnMYBiABKAkSDgoGY3Vyc29yGAcgASgJEg8KB2luc3BlY3QYCCABKAkSDAoEYmFjaxgJIAEoCRINCgVlbXB0eRgKIAEoCSKoAwoQUnVuVGltZWxpbmVQcm9wcxITCgtkdXJhdGlvbl9tcxgBIAEoARIrCgVzdGVwcxgCIAMoCzIcLmVsaWRlLmNvbXBvbmVudHMudjEuUnVuU3RlcBI8CgZsYWJlbHMYAyABKAsyJi5lbGlkZS5jb21wb25lbnRzLnYxLlJ1blRpbWVsaW5lTGFiZWxzQgSguxgBEjcKBm1ldHJpYxgEIAEoCzInLmVsaWRlLmNvbXBvbmVudHMudjEuTWV0cmljUmVhZG91dFByb3BzEhcKCmNsYXNzX25hbWUYBSABKAlIAIgBARI4CgtzZWxlY3RlZF9pZBgGIAEoCzIjLmVsaWRlLmNvbXBvbmVudHMudjEuTnVsbGFibGVTdHJpbmcSMwoJb25fc2VsZWN0GAcgASgLMiAuZWxpZGUuY29tcG9uZW50cy52MS5Ib3N0QmluZGluZxI4CgdkZW5zaXR5GAggASgOMiIuZWxpZGUuY29tcG9uZW50cy52MS5SZXBvcnREZW5zaXR5SAGIAQFCDQoLX2NsYXNzX25hbWVCCgoIX2RlbnNpdHkiUQoNU2Vzc2lvblNvdXJjZRIMCgRwYXRoGAEgASgJEhAKCHJldmlzaW9uGAIgASgJEhIKCnN0YXJ0X2xpbmUYAyABKA0SDAoEY29kZRgEIAEoCSK+AQoNU2Vzc2lvblJlY29yZBIKCgJpZBgBIAEoCRINCgVhdF9tcxgCIAEoARIuCgRraW5kGAMgASgOMiAuZWxpZGUuY29tcG9uZW50cy52MS5TZXNzaW9uS2luZBIUCgdjYWxsX2lkGAQgASgJSACIAQESDAoEdGV4dBgFIAEoCRIyCgZzb3VyY2UYBiABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLlNlc3Npb25Tb3VyY2VCCgoIX2NhbGxfaWQi8gEKDVNlc3Npb25MYWJlbHMSDAoEY2FsbBgBIAEoCRIPCgdwYXJ0aWFsGAIgASgJEhAKCHByb2dyZXNzGAMgASgJEg4KBnJlc3VsdBgEIAEoCRINCgVlcnJvchgFIAEoCRIPCgdtZXNzYWdlGAYgASgJEhQKDG1pc3NpbmdfY2FsbBgHIAEoCRIWCg5taXNzaW5nX3Jlc3VsdBgIIAEoCRIQCghwcmV2aW91cxgJIAEoCRIMCgRuZXh0GAogASgJEg8KB2ZhaWx1cmUYCyABKAkSDQoFZW1wdHkYDCABKAkSEgoKdHJhbnNjcmlwdBgNIAEoCSK/AQoSU2Vzc2lvblJlcGxheVByb3BzEhIKCnNlc3Npb25faWQYASABKAkSMwoHcmVjb3JkcxgCIAMoCzIiLmVsaWRlLmNvbXBvbmVudHMudjEuU2Vzc2lvblJlY29yZBI4CgZsYWJlbHMYAyABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLlNlc3Npb25MYWJlbHNCBKC7GAESFwoKY2xhc3NfbmFtZRgEIAEoCUgAiAEBQg0KC19jbGFzc19uYW1lIl0KDFdvcmtmbG93Tm9kZRIwCgRzdGVwGAEgASgLMhwuZWxpZGUuY29tcG9uZW50cy52MS5SdW5TdGVwQgSguxgBEg4KBmNvbHVtbhgCIAEoDRILCgNyb3cYAyABKA0iiQEKDFdvcmtmbG93RWRnZRIKCgJpZBgBIAEoCRIMCgRmcm9tGAIgASgJEgoKAnRvGAMgASgJEjcKCHJlbGF0aW9uGAQgASgOMiUuZWxpZGUuY29tcG9uZW50cy52MS5Xb3JrZmxvd1JlbGF0aW9uEhEKBHJhdGUYBSABKAlIAIgBAUIHCgVfcmF0ZSI6Cg1Xb3JrZmxvd0V2ZW50EgoKAmlkGAEgASgJEg8KB2VkZ2VfaWQYAiABKAkSDAoEdGV4dBgDIAEoCSK1AQoOV29ya2Zsb3dMYWJlbHMSNAoGc3RhdHVzGAEgASgLMh4uZWxpZGUuY29tcG9uZW50cy52MS5SdW5MYWJlbHNCBKC7GAESEgoKZGVwZW5kZW5jeRgCIAEoCRIPCgdoYW5kb2ZmGAMgASgJEgwKBGZsb3cYBCABKAkSDgoGZXZlbnRzGAUgASgJEgwKBHBhdGgYBiABKAkSDQoFZW1wdHkYByABKAkSDQoFc3RlcHMYCCABKAkikQIKFFdvcmtmbG93RGlhZ3JhbVByb3BzEjAKBW5vZGVzGAEgAygLMiEuZWxpZGUuY29tcG9uZW50cy52MS5Xb3JrZmxvd05vZGUSMAoFZWRnZXMYAiADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLldvcmtmbG93RWRnZRIyCgZldmVudHMYAyADKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLldvcmtmbG93RXZlbnQSOQoGbGFiZWxzGAQgASgLMiMuZWxpZGUuY29tcG9uZW50cy52MS5Xb3JrZmxvd0xhYmVsc0IEoLsYARIXCgpjbGFzc19uYW1lGAUgASgJSACIAQFCDQoLX2NsYXNzX25hbWUqZgoIUnVuUGhhc2USGQoVUlVOX1BIQVNFX1VOU1BFQ0lGSUVEEAASEwoPUlVOX1BIQVNFX1FVRVVFEAESEgoOUlVOX1BIQVNFX1dPUksQAhIWChJSVU5fUEhBU0VfQVBQUk9WQUwQAyqFAQoJUnVuU3RhdHVzEhoKFlJVTl9TVEFUVVNfVU5TUEVDSUZJRUQQABIVChFSVU5fU1RBVFVTX1BBU1NFRBABEhUKEVJVTl9TVEFUVVNfRkFJTEVEEAISFgoSUlVOX1NUQVRVU19CTE9DS0VEEAMSFgoSUlVOX1NUQVRVU19NSVNTSU5HEAQqTAoIUnVuQ2FjaGUSGQoVUlVOX0NBQ0hFX1VOU1BFQ0lGSUVEEAASEQoNUlVOX0NBQ0hFX0hJVBABEhIKDlJVTl9DQUNIRV9NSVNTEAIqwgEKC1Nlc3Npb25LaW5kEhwKGFNFU1NJT05fS0lORF9VTlNQRUNJRklFRBAAEhUKEVNFU1NJT05fS0lORF9DQUxMEAESGAoUU0VTU0lPTl9LSU5EX1BBUlRJQUwQAhIZChVTRVNTSU9OX0tJTkRfUFJPR1JFU1MQAxIXChNTRVNTSU9OX0tJTkRfUkVTVUxUEAQSFgoSU0VTU0lPTl9LSU5EX0VSUk9SEAUSGAoUU0VTU0lPTl9LSU5EX01FU1NBR0UQBiqSAQoQV29ya2Zsb3dSZWxhdGlvbhIhCh1XT1JLRkxPV19SRUxBVElPTl9VTlNQRUNJRklFRBAAEiAKHFdPUktGTE9XX1JFTEFUSU9OX0RFUEVOREVOQ1kQARIdChlXT1JLRkxPV19SRUxBVElPTl9IQU5ET0ZGEAISGgoWV09SS0ZMT1dfUkVMQVRJT05fRkxPVxADYgZwcm90bzM", [file_elide_components_v1_common, file_elide_components_v1_reports]);
 
 /**
  * @generated from message elide.components.v1.RunInterval
@@ -187,6 +188,20 @@ export type RunStep = Message<"elide.components.v1.RunStep"> & {
    * @generated from field: optional string blocked_by = 5;
    */
   blockedBy?: string | undefined;
+
+  /**
+   * The language the step compiles or checks, as Elide names it.
+   *
+   * @generated from field: optional string language = 6;
+   */
+  language?: string | undefined;
+
+  /**
+   * Whether the step's output came from the build cache.
+   *
+   * @generated from field: optional elide.components.v1.RunCache cache = 7;
+   */
+  cache?: RunCache | undefined;
 };
 
 /**
@@ -219,6 +234,20 @@ export type RunStepJson = {
    * @generated from field: optional string blocked_by = 5;
    */
   blockedBy?: string;
+
+  /**
+   * The language the step compiles or checks, as Elide names it.
+   *
+   * @generated from field: optional string language = 6;
+   */
+  language?: string;
+
+  /**
+   * Whether the step's output came from the build cache.
+   *
+   * @generated from field: optional elide.components.v1.RunCache cache = 7;
+   */
+  cache?: RunCacheJson;
 };
 
 /**
@@ -440,6 +469,27 @@ export type RunTimelineProps = Message<"elide.components.v1.RunTimelineProps"> &
    * @generated from field: optional string class_name = 5;
    */
   className?: string | undefined;
+
+  /**
+   * The step or attempt the host addresses: it opens and comes into view with focus.
+   *
+   * @generated from field: elide.components.v1.NullableString selected_id = 6;
+   */
+  selectedId?: NullableString | undefined;
+
+  /**
+   * Host action receiving the picked attempt ID and its step ID.
+   *
+   * @generated from field: elide.components.v1.HostBinding on_select = 7;
+   */
+  onSelect?: HostBinding | undefined;
+
+  /**
+   * Compact leaves out the totals, and evidence that repeats a passed step's row. Unspecified is full.
+   *
+   * @generated from field: optional elide.components.v1.ReportDensity density = 8;
+   */
+  density?: ReportDensity | undefined;
 };
 
 /**
@@ -470,6 +520,27 @@ export type RunTimelinePropsJson = {
    * @generated from field: optional string class_name = 5;
    */
   className?: string;
+
+  /**
+   * The step or attempt the host addresses: it opens and comes into view with focus.
+   *
+   * @generated from field: elide.components.v1.NullableString selected_id = 6;
+   */
+  selectedId?: NullableStringJson;
+
+  /**
+   * Host action receiving the picked attempt ID and its step ID.
+   *
+   * @generated from field: elide.components.v1.HostBinding on_select = 7;
+   */
+  onSelect?: HostBindingJson;
+
+  /**
+   * Compact leaves out the totals, and evidence that repeats a passed step's row. Unspecified is full.
+   *
+   * @generated from field: optional elide.components.v1.ReportDensity density = 8;
+   */
+  density?: ReportDensityJson;
 };
 
 /**
@@ -1240,6 +1311,37 @@ export const RunStatusSchema: GenEnum<RunStatus, RunStatusJson> = /*@__PURE__*/
   enumDesc(file_elide_components_v1_operations, 1);
 
 /**
+ * @generated from enum elide.components.v1.RunCache
+ */
+export enum RunCache {
+  /**
+   * @generated from enum value: RUN_CACHE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: RUN_CACHE_HIT = 1;
+   */
+  HIT = 1,
+
+  /**
+   * @generated from enum value: RUN_CACHE_MISS = 2;
+   */
+  MISS = 2,
+}
+
+/**
+ * @generated from enum elide.components.v1.RunCache
+ */
+export type RunCacheJson = "RUN_CACHE_UNSPECIFIED" | "RUN_CACHE_HIT" | "RUN_CACHE_MISS";
+
+/**
+ * Describes the enum elide.components.v1.RunCache.
+ */
+export const RunCacheSchema: GenEnum<RunCache, RunCacheJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_operations, 2);
+
+/**
  * @generated from enum elide.components.v1.SessionKind
  */
 export enum SessionKind {
@@ -1288,7 +1390,7 @@ export type SessionKindJson = "SESSION_KIND_UNSPECIFIED" | "SESSION_KIND_CALL" |
  * Describes the enum elide.components.v1.SessionKind.
  */
 export const SessionKindSchema: GenEnum<SessionKind, SessionKindJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_operations, 2);
+  enumDesc(file_elide_components_v1_operations, 3);
 
 /**
  * @generated from enum elide.components.v1.WorkflowRelation
@@ -1324,5 +1426,5 @@ export type WorkflowRelationJson = "WORKFLOW_RELATION_UNSPECIFIED" | "WORKFLOW_R
  * Describes the enum elide.components.v1.WorkflowRelation.
  */
 export const WorkflowRelationSchema: GenEnum<WorkflowRelation, WorkflowRelationJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_operations, 3);
+  enumDesc(file_elide_components_v1_operations, 4);
 

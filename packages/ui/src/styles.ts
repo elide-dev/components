@@ -51,12 +51,17 @@ import { explorerClasses } from "./lib/styles/explorer";
 import { failureInspectorClasses } from "./lib/styles/failure-inspector";
 import { fileSourceViewerClasses } from "./lib/styles/file-source-viewer";
 import { filterBarClasses } from "./lib/styles/filter-bar";
+import { hintLayerClasses } from "./lib/styles/hint-layer";
+import { hoverCardCoverageClasses } from "./lib/styles/hover-card-coverage";
+import { hoverCardClasses } from "./lib/styles/hover-card";
 import { installInstructionsClasses } from "./lib/styles/install-instructions";
+import { languageMarkClasses } from "./lib/styles/language-mark";
 import { linePlotClasses } from "./lib/styles/line-plot";
 import { loadersClasses } from "./lib/styles/loaders";
 import { measureClasses } from "./lib/styles/measure";
 import { metricReadoutClasses } from "./lib/styles/metric-readout";
 import { mobileNavClasses } from "./lib/styles/mobile-nav";
+import { nativeDialogClasses } from "./lib/styles/native-dialog";
 import { navigationMenuClasses } from "./lib/styles/navigation-menu";
 import { navigationClasses } from "./lib/navigation-styles";
 import { packageCoordinateClasses } from "./lib/styles/package-coordinate";
@@ -65,11 +70,14 @@ import { paginationClasses } from "./lib/styles/pagination";
 import { patchViewerClasses } from "./lib/styles/patch-viewer";
 import { pieChartClasses } from "./lib/styles/pie-chart";
 import { popoverClasses } from "./lib/styles/popover";
+import { preferencesDialogClasses } from "./lib/styles/preferences-dialog";
 import { profileFlameGraphClasses } from "./lib/styles/profile-flame-graph";
 import { qualifiedNameClasses } from "./lib/styles/qualified-name";
+import { radioGroupClasses } from "./lib/styles/radio-group";
 import { readingProgressClasses } from "./lib/styles/reading-progress";
 import { releaseComparisonClasses } from "./lib/styles/release-comparison";
 import { runTimelineClasses } from "./lib/styles/run-timeline";
+import { runVerdictClasses } from "./lib/styles/run-verdict";
 import { runClasses } from "./lib/styles/run";
 import { schemaFieldInspectorClasses } from "./lib/styles/schema-field-inspector";
 import { scrollAreaClasses } from "./lib/styles/scroll-area";
@@ -80,6 +88,7 @@ import { sessionReplayClasses } from "./lib/styles/session-replay";
 import { sheetClasses } from "./lib/styles/sheet";
 import { sidebarClasses } from "./lib/styles/sidebar";
 import { sourceInspectorClasses } from "./lib/styles/source-inspector";
+import { sourcePathClasses } from "./lib/styles/source-path";
 import { sparklineClasses } from "./lib/styles/sparkline";
 import { stackTraceClasses } from "./lib/styles/stack-trace";
 import { statStripClasses } from "./lib/styles/stat-strip";
@@ -90,10 +99,13 @@ import { tableOfContentsClasses } from "./lib/styles/table-of-contents";
 import { tabsClasses } from "./lib/styles/tabs";
 import { terminalRecordingClasses } from "./lib/styles/terminal-recording";
 import { terminalClasses } from "./lib/styles/terminal";
+import { testDetailClasses } from "./lib/styles/test-detail";
 import { testGridClasses } from "./lib/styles/test-grid";
 import { testHistoryMatrixClasses } from "./lib/styles/test-history-matrix";
 import { testOutcomeClasses } from "./lib/styles/test-outcome";
+import { testOutputClasses } from "./lib/styles/test-output";
 import { testReportClasses } from "./lib/styles/test-report";
+import { themeSwitchClasses } from "./lib/styles/theme-switch";
 import { tooltipClasses } from "./lib/styles/tooltip";
 import { traceWaterfallClasses } from "./lib/styles/trace-waterfall";
 import { trendDetailClasses } from "./lib/styles/trend-detail";
@@ -153,12 +165,17 @@ export {
   failureInspectorClasses,
   fileSourceViewerClasses,
   filterBarClasses,
+  hintLayerClasses,
+  hoverCardCoverageClasses,
+  hoverCardClasses,
   installInstructionsClasses,
+  languageMarkClasses,
   linePlotClasses,
   loadersClasses,
   measureClasses,
   metricReadoutClasses,
   mobileNavClasses,
+  nativeDialogClasses,
   navigationMenuClasses,
   navigationClasses,
   packageCoordinateClasses,
@@ -167,11 +184,14 @@ export {
   patchViewerClasses,
   pieChartClasses,
   popoverClasses,
+  preferencesDialogClasses,
   profileFlameGraphClasses,
   qualifiedNameClasses,
+  radioGroupClasses,
   readingProgressClasses,
   releaseComparisonClasses,
   runTimelineClasses,
+  runVerdictClasses,
   runClasses,
   schemaFieldInspectorClasses,
   scrollAreaClasses,
@@ -182,6 +202,7 @@ export {
   sheetClasses,
   sidebarClasses,
   sourceInspectorClasses,
+  sourcePathClasses,
   sparklineClasses,
   stackTraceClasses,
   statStripClasses,
@@ -192,10 +213,13 @@ export {
   tabsClasses,
   terminalRecordingClasses,
   terminalClasses,
+  testDetailClasses,
   testGridClasses,
   testHistoryMatrixClasses,
   testOutcomeClasses,
+  testOutputClasses,
   testReportClasses,
+  themeSwitchClasses,
   tooltipClasses,
   traceWaterfallClasses,
   trendDetailClasses,
@@ -256,12 +280,17 @@ export const componentClasses = {
   failureInspector: failureInspectorClasses,
   fileSourceViewer: fileSourceViewerClasses,
   filterBar: filterBarClasses,
+  hintLayer: hintLayerClasses,
+  hoverCardCoverage: hoverCardCoverageClasses,
+  hoverCard: hoverCardClasses,
   installInstructions: installInstructionsClasses,
+  languageMark: languageMarkClasses,
   linePlot: linePlotClasses,
   loaders: loadersClasses,
   measure: measureClasses,
   metricReadout: metricReadoutClasses,
   mobileNav: mobileNavClasses,
+  nativeDialog: nativeDialogClasses,
   navigationMenu: navigationMenuClasses,
   navigation: navigationClasses,
   packageCoordinate: packageCoordinateClasses,
@@ -270,11 +299,14 @@ export const componentClasses = {
   patchViewer: patchViewerClasses,
   pieChart: pieChartClasses,
   popover: popoverClasses,
+  preferencesDialog: preferencesDialogClasses,
   profileFlameGraph: profileFlameGraphClasses,
   qualifiedName: qualifiedNameClasses,
+  radioGroup: radioGroupClasses,
   readingProgress: readingProgressClasses,
   releaseComparison: releaseComparisonClasses,
   runTimeline: runTimelineClasses,
+  runVerdict: runVerdictClasses,
   run: runClasses,
   schemaFieldInspector: schemaFieldInspectorClasses,
   scrollArea: scrollAreaClasses,
@@ -285,6 +317,7 @@ export const componentClasses = {
   sheet: sheetClasses,
   sidebar: sidebarClasses,
   sourceInspector: sourceInspectorClasses,
+  sourcePath: sourcePathClasses,
   sparkline: sparklineClasses,
   stackTrace: stackTraceClasses,
   statStrip: statStripClasses,
@@ -295,10 +328,13 @@ export const componentClasses = {
   tabs: tabsClasses,
   terminalRecording: terminalRecordingClasses,
   terminal: terminalClasses,
+  testDetail: testDetailClasses,
   testGrid: testGridClasses,
   testHistoryMatrix: testHistoryMatrixClasses,
   testOutcome: testOutcomeClasses,
+  testOutput: testOutputClasses,
   testReport: testReportClasses,
+  themeSwitch: themeSwitchClasses,
   tooltip: tooltipClasses,
   traceWaterfall: traceWaterfallClasses,
   trendDetail: trendDetailClasses,

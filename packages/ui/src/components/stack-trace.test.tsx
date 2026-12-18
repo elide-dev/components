@@ -103,3 +103,25 @@ it("shows source-mapped frames at their original source, with the compiled posit
   render(<StackTrace text={bundledTrace} sourceMaps={{ "/repo/dist/report.js": "{" }} />)
   expect(document.body.textContent).toContain("/repo/dist/report.js:2:7")
 })
+
+it("in a compact trace folds every frame behind their count and names a type by its leaf", async () => {
+  const user = userEvent.setup()
+  const { container, rerender } = render(<StackTrace text={kotlinTrace} density="compact" />)
+  const type = container.querySelector<HTMLElement>("[title]")!
+  expect(type.title).toContain(".")
+  expect(type.title.endsWith(`.${type.textContent}`)).toBe(true)
+  expect(type).toHaveAttribute("tabindex", "0")
+  const fold = screen.getAllByRole("button", { name: /^▸ \d+ frames$/ })[0]!
+  const rows = container.querySelectorAll("[data-lines]").length
+  await user.click(fold)
+  expect(container.querySelectorAll("[data-lines]").length).toBeGreaterThan(rows)
+  await user.click(screen.getAllByRole("button", { name: "▾ Fewer frames" })[0]!)
+  expect(container.querySelectorAll("[data-lines]")).toHaveLength(rows)
+  // Folded or not, a copy of the whole trace is the runtime's own text.
+  const whole = copySelection(container, container.firstElementChild!)
+  const full = render(<StackTrace text={kotlinTrace} />)
+  expect(whole).toBe(copySelection(full.container, full.container.firstElementChild!))
+  full.unmount()
+  rerender(<StackTrace text={kotlinTrace} density="compact" expanded />)
+  expect(screen.queryByRole("button", { name: /^▸ \d+ frames$/ })).toBeNull()
+})

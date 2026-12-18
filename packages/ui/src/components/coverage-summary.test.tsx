@@ -21,3 +21,11 @@ it("leaves the percentages uncolored without thresholds", () => {
   const { container } = render(<CoverageSummary label="Coverage" metrics={[{ label: "Lines", covered: 1, total: 2 }]} />);
   expect(container.querySelector("[data-coverage-tier]")).toBeNull();
 });
+
+it("moves the counts into each cell's hint, focusable to be read by keyboard", () => {
+  const { container } = render(<CoverageSummary label="Coverage" counts="hint" metrics={[{ label: "Lines", covered: 184, total: 200 }]} />);
+  const cell = container.querySelector("[data-slot=stat-cell]")!;
+  expect(cell).toHaveAttribute("title", "184 of 200");
+  expect(cell).toHaveAttribute("tabindex", "0");
+  expect(container.querySelector("dd")).not.toHaveTextContent("184");
+});

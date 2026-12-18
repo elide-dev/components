@@ -1,0 +1,4 @@
+{
+  "mark": "inline-grid size-4 align-middle flex-none place-items-center rounded-dense outline-1 -outline-offset-1 outline-border font-mono text-[8.5px] leading-none font-semibold tracking-[-0.04em] text-subtle-foreground uppercase select-none",
+  "plain": "font-mono text-detail text-subtle-foreground select-none"
+}

@@ -34,3 +34,6 @@ export const Retry: Story = {
     releaseFocus();
   },
 };
+
+/** Under a headline that gives the totals: the bars, and evidence only for what failed or is chosen. */
+export const Compact: Story = { args: { density: "compact" } };

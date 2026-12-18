@@ -28,6 +28,10 @@ export interface RunStep {
   attempts: readonly RunAttempt[];
   /** Producer-confirmed upstream step. Dependencies alone do not imply failure. */
   blockedBy?: string;
+  /** The language the step compiles or checks, as Elide names it, such as `kotlin`. */
+  language?: string;
+  /** Whether the step's output came from the build cache. */
+  cache?: "hit" | "miss";
 }
 
 export const statusText = {

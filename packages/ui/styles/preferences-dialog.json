@@ -1,0 +1,23 @@
+{
+  "button": "text-muted-foreground",
+  "dialog": "w-[min(680px,calc(100vw-48px))]! max-[480px]:w-full!",
+  "layout": "@container",
+  "columns": "grid gap-6 @min-[560px]:grid-cols-[minmax(0,1fr)_13.5rem] @min-[560px]:gap-8",
+  "controls": "grid content-start gap-6",
+  "section": "grid gap-3",
+  "heading": "m-0 text-detail font-semibold text-muted-foreground select-none",
+  "preview": "grid content-start gap-3 self-start rounded-[3px] border border-border bg-card p-4 @min-[560px]:sticky @min-[560px]:top-0",
+  "previewTitle": "m-0 text-detail font-semibold text-muted-foreground select-none",
+  "previewGroup": "grid gap-1.5",
+  "previewLabel": "text-[11px] text-subtle-foreground select-none",
+  "bar": "flex h-2.5 gap-px overflow-hidden rounded-dense",
+  "cells": "flex flex-wrap gap-0.5",
+  "cell": "inline-grid size-[15px] place-items-center rounded-[2px] text-[10px] leading-none font-semibold",
+  "legendItems": "m-0 grid list-none gap-1 p-0 text-detail text-foreground",
+  "legendItem": "inline-flex items-center gap-1.5 whitespace-nowrap",
+  "tier": "inline-block h-2.5 w-5 flex-none rounded-[2px]",
+  "low": "bg-[var(--coverage-low)]",
+  "partial": "bg-[var(--coverage-partial)]",
+  "met": "bg-[var(--coverage-met)]",
+  "verdicts": "grid gap-1.5"
+}

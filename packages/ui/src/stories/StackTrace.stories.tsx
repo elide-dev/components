@@ -86,3 +86,8 @@ export const SourceMapped: Story = {
 export const Unrecognised: Story = {
   args: { text: "Segmentation fault (core dumped)\nexit code 139" },
 }
+
+/** In a list of failures: the type by its own name and the frames behind their count. */
+export const Compact: Story = {
+  args: { text: kotlinTrace, appPrefixes: ["org.example"], density: "compact" },
+}

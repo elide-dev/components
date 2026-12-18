@@ -11,7 +11,7 @@ import { StackTrace } from "./stack-trace";
 export function OutcomeMark({ state, label, size = "badge", className }: {
   state: CaseState; label?: string; size?: "badge" | "cell"; className?: string;
 }) {
-  const accessible = label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label };
+  const accessible = label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label, title: label };
   return (
     <span {...accessible} className={cn(size === "cell" ? css.badgeCell : css.badge, tints[state], className)}>
       {state === "running" ? <><span className={css.spinner} /><span className={css.reducedGlyph}>{runningGlyph}</span></> : outcomeGlyphs[state]}

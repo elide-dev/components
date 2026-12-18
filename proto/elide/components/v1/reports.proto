@@ -46,6 +46,8 @@ message AnalysisFinding {
   optional uint32 end_line = 8;
   string message = 9;
   FindingLocationList related = 10;
+  // The source language as Elide names it, such as "kotlin"; producers derive it from the path or tool.
+  optional string language = 11;
 }
 
 message AnalysisFindingList {
@@ -85,6 +87,35 @@ message AnalysisFindingsProps {
   // Required host action receiving the selected observation ID.
   HostBinding on_select = 6 [(required_prop) = true];
   optional string class_name = 7;
+  // Summary draws the counts by severity and the leading findings, for dashboards.
+  optional AnalysisFindingsLayout layout = 8;
+  // The list's severity filter when it first draws.
+  optional FindingSeverity initial_severity = 9;
+  // Compact leaves out empty counts and tabs, the sort of a short list and the tool and rule, which stay in the
+  // row's accessible text and on its card. Unspecified is full.
+  optional ReportDensity density = 10;
+  // How a row says whether its finding is new: the word, or a dot the New tab explains. Unspecified is the word.
+  optional FindingStatusStyle status = 11;
+}
+
+// How much a report component shows at rest. Compact moves what does not judge the run behind a hint, a card or
+// a disclosure.
+enum ReportDensity {
+  REPORT_DENSITY_UNSPECIFIED = 0;
+  REPORT_DENSITY_FULL = 1;
+  REPORT_DENSITY_COMPACT = 2;
+}
+
+enum FindingStatusStyle {
+  FINDING_STATUS_STYLE_UNSPECIFIED = 0;
+  FINDING_STATUS_STYLE_WORD = 1;
+  FINDING_STATUS_STYLE_MARK = 2;
+}
+
+enum AnalysisFindingsLayout {
+  ANALYSIS_FINDINGS_LAYOUT_UNSPECIFIED = 0;
+  ANALYSIS_FINDINGS_LAYOUT_LIST = 1;
+  ANALYSIS_FINDINGS_LAYOUT_SUMMARY = 2;
 }
 
 // Maps to the ordered [low, high] tuple in the run's measurement unit.
@@ -167,6 +198,14 @@ message CoverageSummaryProps {
   // Omit to leave the percentages uncolored.
   optional CoverageThresholds thresholds = 3;
   optional string class_name = 4;
+  // Where the counts behind each percentage go: beside it, or into the cell's hint. Unspecified is beside it.
+  optional CoverageSummaryCounts counts = 5;
+}
+
+enum CoverageSummaryCounts {
+  COVERAGE_SUMMARY_COUNTS_UNSPECIFIED = 0;
+  COVERAGE_SUMMARY_COUNTS_INLINE = 1;
+  COVERAGE_SUMMARY_COUNTS_HINT = 2;
 }
 
 message CoverageFile {
@@ -175,6 +214,25 @@ message CoverageFile {
   // Same line counts and presence rules as CoverageMeterProps.
   ChartValue covered = 2;
   ChartValue total = 3;
+  // Branch and function counts and uncovered line ranges, for a file's detail; the map sizes by lines alone.
+  optional CoverageCount branches = 4;
+  optional CoverageCount functions = 5;
+  LineRangeList uncovered = 6;
+}
+
+message CoverageCount {
+  uint32 covered = 1;
+  uint32 total = 2;
+}
+
+message LineRangeList {
+  repeated LineRange items = 1;
+}
+
+// One-based inclusive source lines.
+message LineRange {
+  uint32 start = 1;
+  uint32 end = 2;
 }
 
 message CoverageTreemapProps {
@@ -192,6 +250,28 @@ message CoverageTreemapProps {
   optional CoverageTreemapLabels labels = 7;
   // What tile area stands for. Unspecified is executable lines.
   optional CoverageTreemapSize size = 8;
+  // Map draws only the tiles, sized to fill their container, for dashboards.
+  optional CoverageTreemapVariant variant = 9;
+  // Compact lists the files below the target and folds the rest behind their count. Unspecified is full.
+  optional ReportDensity density = 10;
+  // A summary above gives the report's percentage and counts, so the header leaves them out at the root.
+  optional bool summarized = 11;
+  // False where the host's own cards say what a tile holds. Unspecified is true.
+  optional bool hover_detail = 12;
+  // Which labelled tiles show a percentage. Unspecified is every one.
+  optional CoverageTreemapTileValues tile_values = 13;
+}
+
+enum CoverageTreemapTileValues {
+  COVERAGE_TREEMAP_TILE_VALUES_UNSPECIFIED = 0;
+  COVERAGE_TREEMAP_TILE_VALUES_ALL = 1;
+  COVERAGE_TREEMAP_TILE_VALUES_BELOW = 2;
+}
+
+enum CoverageTreemapVariant {
+  COVERAGE_TREEMAP_VARIANT_UNSPECIFIED = 0;
+  COVERAGE_TREEMAP_VARIANT_FULL = 1;
+  COVERAGE_TREEMAP_VARIANT_MAP = 2;
 }
 
 enum CoverageTreemapSize {
@@ -266,6 +346,24 @@ message TestGridProps {
   // Host action receiving the observation ID.
   HostBinding on_select = 5;
   optional string class_name = 6;
+  // Overview boxes each group's problems, worst groups first, and counts the passes.
+  optional TestGridLayout layout = 7;
+  // Host action receiving a group to list whole, when the overview has no group links.
+  HostBinding on_group = 8;
+  // Cells an overview box asks for before it counts the rest.
+  optional uint32 group_cells = 9;
+  reserved 10;
+  reserved "max_groups";
+  // Height an overview stays within; groups that do not fit collapse into one tile.
+  optional uint32 max_height = 11;
+  // Fill the overview's rectangle exactly, cells sized to it.
+  optional bool fill = 12;
+}
+
+enum TestGridLayout {
+  TEST_GRID_LAYOUT_UNSPECIFIED = 0;
+  TEST_GRID_LAYOUT_LIST = 1;
+  TEST_GRID_LAYOUT_OVERVIEW = 2;
 }
 
 // One frame of Elide's structured exception (StackFrame in its protocol).
@@ -300,6 +398,10 @@ message StackTraceProps {
   SourceMapJsonMap source_maps = 5;
   // Shown under the first headline, such as expected and actual values.
   Slot children = 6;
+  // Compact names a type by its own name and folds the frames behind their count. Unspecified is full.
+  optional ReportDensity density = 7;
+  // In a compact trace, draws the frames open.
+  optional bool expanded = 8;
 }
 
 message SourceMapJsonMap {
@@ -335,12 +437,81 @@ message TestCase {
   // When the test started, from the start of the run. Replay needs it for every test that ran.
   optional double start_ms = 8;
   TestFailure failure = 9;
+  // What the test wrote, in emission order. An embedded copy may leave lines out; a chunk with `omitted` marks where.
+  TestOutputChunkList output = 10;
+  // The complete output, relative to the page.
+  optional string output_href = 11;
+  // The source language as Elide names it, such as "kotlin".
+  optional string language = 12;
+  // W3C trace context of the test's span, as lowercase hex. Reserved: not yet produced.
+  optional string trace_id = 13;
+  optional string span_id = 14;
+  // When the test ended, on the clock of start_ms.
+  optional double end_ms = 15;
+  // Further evidence such as traces, profiles and screenshots. Reserved: not yet produced.
+  TestAttachmentList attachments = 16;
+}
+
+enum TestOutputStream {
+  TEST_OUTPUT_STREAM_UNSPECIFIED = 0;
+  TEST_OUTPUT_STREAM_STDOUT = 1;
+  TEST_OUTPUT_STREAM_STDERR = 2;
+  TEST_OUTPUT_STREAM_LOG = 3;
+}
+
+// One write by a test, or one log record.
+message TestOutputChunk {
+  TestOutputStream stream = 1;
+  // As written, ANSI escapes included; a log record's message.
+  string text = 2;
+  // Milliseconds from the test's start.
+  optional double at_ms = 3;
+  // A log record's level and logger, as its logging library names them.
+  optional string level = 4;
+  optional string logger = 5;
+  // The trace span it was written under.
+  optional string span_id = 6;
+  // Lines left out of an embedded copy at this point, kept in the complete output; the text is then empty.
+  optional uint32 omitted = 7;
+}
+
+message TestOutputChunkList {
+  repeated TestOutputChunk items = 1;
+}
+
+message TestAttachmentList {
+  repeated TestAttachment items = 1;
+}
+
+enum TestAttachmentKind {
+  TEST_ATTACHMENT_KIND_UNSPECIFIED = 0;
+  TEST_ATTACHMENT_KIND_TRACE = 1;
+  TEST_ATTACHMENT_KIND_PROFILE = 2;
+  TEST_ATTACHMENT_KIND_STACKS = 3;
+  TEST_ATTACHMENT_KIND_LOG = 4;
+  TEST_ATTACHMENT_KIND_SCREENSHOT = 5;
+  TEST_ATTACHMENT_KIND_OTHER = 6;
+}
+
+message TestAttachment {
+  TestAttachmentKind kind = 1;
+  string title = 2;
+  // Relative to the page; absent when inline holds the content.
+  optional string href = 3;
+  optional string inline = 4;
+  optional string media_type = 5;
 }
 
 enum TestReportLayout {
   TEST_REPORT_LAYOUT_UNSPECIFIED = 0;
   TEST_REPORT_LAYOUT_REPORT = 1;
   TEST_REPORT_LAYOUT_TILE = 2;
+}
+
+enum TestReportBar {
+  TEST_REPORT_BAR_UNSPECIFIED = 0;
+  TEST_REPORT_BAR_TESTS = 1;
+  TEST_REPORT_BAR_CASES = 2;
 }
 
 enum TestRunState {
@@ -372,6 +543,59 @@ message TestReportProps {
   SourceMapJsonMap source_maps = 10;
   // "tile" draws only the verdict, the bar and the newest failure, for dashboards.
   optional TestReportLayout layout = 11;
+  // The case the host addresses: its group opens, and the case comes into view with focus.
+  NullableString selected_id = 12;
+  // Host action receiving the picked case ID.
+  HostBinding on_select = 13;
+  // The group the host addresses: it opens with every case listed and takes focus.
+  NullableString selected_group = 14;
+  // "cases" draws a segment per case, as wide as its tests and coloured by its worst result; "tests", the default, a cell per test.
+  optional TestReportBar bar = 15;
+  // Compact folds a failure's frames behind their count, shows a finished group's result as marks and, with no
+  // title, carries the run's time on the verdict line. Unspecified is full.
+  optional ReportDensity density = 16;
+  // Which case groups show their time. Unspecified is every one.
+  optional TestReportGroupTimes group_times = 17;
+  // In a tile, whether the newest failure is named under the bar. Unspecified is true.
+  optional bool latest = 18;
+}
+
+enum TestReportGroupTimes {
+  TEST_REPORT_GROUP_TIMES_UNSPECIFIED = 0;
+  TEST_REPORT_GROUP_TIMES_ALL = 1;
+  // Only groups that took at least twice the median.
+  TEST_REPORT_GROUP_TIMES_SLOW = 2;
+}
+
+// What one test wrote, in order, with each line marked by its stream.
+message TestOutputProps {
+  TestOutputChunkList output = 1 [(required_prop) = true];
+  // The complete log, relative to the page.
+  optional string href = 2;
+  // Draw only the last this many lines, linking more_href for the rest.
+  optional uint32 tail = 3;
+  optional string more_href = 4;
+  optional string class_name = 5;
+}
+
+message TestCaseList {
+  repeated TestCase items = 1;
+}
+
+// One test all the way down: outcome, case, timing, attempts, failure and output.
+message TestDetailProps {
+  TestCase test = 1 [(required_prop) = true];
+  // Every attempt at this test, first to last, this one among them.
+  TestCaseList attempts = 2;
+  // Host action receiving the picked attempt's ID.
+  HostBinding on_attempt = 3;
+  // The runner and its version, such as "vitest 3.2.4".
+  optional string runner = 4;
+  // Where Back goes.
+  optional string back_href = 5;
+  StringList app_prefixes = 6;
+  SourceMapJsonMap source_maps = 7;
+  optional string class_name = 8;
 }
 
 // The original outcome lives on the exact result, independently of retries.
@@ -676,4 +900,18 @@ message BinaryFootprintTreemapProps {
   NullableString selected_path = 5;
   HostBinding on_select = 6;
   optional string class_name = 7;
+}
+
+enum RunVerdictState {
+  RUN_VERDICT_STATE_UNSPECIFIED = 0;
+  RUN_VERDICT_STATE_FAILED = 1;
+  RUN_VERDICT_STATE_CANCELED = 2;
+  RUN_VERDICT_STATE_SUCCEEDED = 3;
+}
+
+// A run's overall verdict as a mark and its words.
+message RunVerdictProps {
+  RunVerdictState verdict = 1 [(required_prop) = true];
+  string label = 2 [(required_prop) = true];
+  optional string class_name = 3;
 }
