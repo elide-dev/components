@@ -13,6 +13,8 @@ export interface Stat {
   label: string;
   /** Render the value in the primary accent color instead of the default foreground. */
   emphasis?: boolean;
+  /** What stands behind the value, as a hint the cell shows on hover, tap and keyboard focus. */
+  hint?: string | undefined;
 }
 
 export interface StatStripProps extends React.ComponentProps<"dl"> {
@@ -44,6 +46,7 @@ export function StatStrip({
             key={stat.label}
             data-slot="stat-cell"
             className={css.cell}
+            {...(stat.hint ? { title: stat.hint, tabIndex: 0 } : {})}
           >
             <dt className={css.label}>{stat.label}</dt>
             <dd

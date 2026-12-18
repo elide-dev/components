@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { diagnostics, labels, sarifFindings } from "../stories/fixtures/findings";
+import { analysisFindingsClasses as css } from "../lib/styles/analysis-findings";
 import { AnalysisFindings } from "./analysis-findings";
 
 const props = { findings: diagnostics, labels, onSelect: vi.fn() };
@@ -111,3 +112,14 @@ it("shows no language mark in a one-language list", () => {
   ]} />)
   expect(screen.queryByRole("img", { name: "TypeScript" })).toBeNull()
 })
+
+it("in compact density hides empty counts, the sort of a short list and the tool and rule, and keys a roll-up to its own card", () => {
+  const { container } = render(<AnalysisFindings {...props} density="compact" status="mark" />);
+  expect(screen.queryByRole("combobox", { name: labels.sort })).toBeNull();
+  const rolled = container.querySelector('[data-eld-card^="finding-group:"]')!;
+  expect(rolled.getAttribute("data-eld-card")).toMatch(/^finding-group:3:/);
+  expect(container.querySelectorAll('[data-eld-card^="finding:"]').length).toBeGreaterThan(0);
+  // The tool and rule stay in the row for a reader and a search, out of sight.
+  const first = diagnostics[0]!;
+  expect(screen.getAllByText(`${first.tool} · ${first.rule}`)[0]!.closest("span")).toHaveClass(css.srOnly);
+});

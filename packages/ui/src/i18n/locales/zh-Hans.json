@@ -197,6 +197,7 @@
     "rootCause": "根本原因",
     "folded": "{count} 个库和运行时帧",
     "fewer": "收起帧",
+    "frames": "{count} 个帧",
     "shared": "{count} 个帧与上方相同",
     "host": "Elide 宿主帧",
     "member": "组内错误 {n}",

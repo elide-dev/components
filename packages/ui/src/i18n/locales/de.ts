@@ -199,6 +199,7 @@ const messages: Messages = {
     "rootCause": "Grundursache",
     "folded": "{count} Bibliotheks- und Laufzeit-Frames",
     "fewer": "Weniger Frames",
+    "frames": "{count} Frames",
     "shared": "{count} Frames wie oben",
     "host": "Elide-Host-Frame",
     "member": "Gruppierter Fehler {n}",

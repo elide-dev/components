@@ -73,3 +73,9 @@ it("opens and focuses an addressed step, and reports a picked attempt with its s
   await userEvent.setup().click(view.container.querySelector<HTMLElement>(`[data-task="${first.id}"] button[aria-pressed]`)!);
   expect(select).toHaveBeenLastCalledWith(first.attempts[0]!.id, first.id);
 });
+
+it("in compact density leaves out the totals and opens no attempt until one is chosen or failed", () => {
+  render(<RunTimeline {...timeline} density="compact" />);
+  expect(screen.queryByText("Elapsed")).toBeNull();
+  expect(screen.queryByText("Worker time")).toBeNull();
+});

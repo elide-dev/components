@@ -42,5 +42,6 @@
   "moreGroups": "content-center text-detail text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
   "moreGroupsText": "block truncate",
   "fill": "h-full min-h-0 content-start",
-  "boxLanguage": "flex-none"
+  "boxLanguage": "flex-none",
+  "srOnly": "sr-only"
 }

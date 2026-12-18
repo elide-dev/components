@@ -199,6 +199,7 @@ const messages: Messages = {
     "rootCause": "根本原因",
     "folded": "ライブラリとランタイムのフレーム {count} 件",
     "fewer": "フレームを減らす",
+    "frames": "フレーム {count} 件",
     "shared": "上と共通のフレーム {count} 件",
     "host": "Elide ホストのフレーム",
     "member": "グループ内のエラー {n}",

@@ -199,6 +199,7 @@ const messages: Messages = {
     "rootCause": "גורם שורש",
     "folded": "{count} מסגרות של ספריות וסביבת ריצה",
     "fewer": "פחות מסגרות",
+    "frames": "{count} מסגרות",
     "shared": "{count} מסגרות משותפות עם הקודם",
     "host": "מסגרת מארח של Elide",
     "member": "שגיאה בקבוצה {n}",

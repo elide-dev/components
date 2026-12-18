@@ -197,6 +197,7 @@
     "rootCause": "causa raíz",
     "folded": "{count} marcos de bibliotecas y del entorno",
     "fewer": "Menos marcos",
+    "frames": "{count} marcos",
     "shared": "{count} marcos compartidos con el anterior",
     "host": "Marco del host de Elide",
     "member": "Error agrupado {n}",

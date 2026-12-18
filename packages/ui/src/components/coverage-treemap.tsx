@@ -45,6 +45,18 @@ export interface CoverageTreemapProps {
    * summary beside the figures: a tile selects its file rather than opening its folder.
    */
   variant?: "full" | "map" | undefined;
+  /**
+   * "compact" leaves the ranked list at what needs attention: files below the target, each with its bar and
+   * percentage, and the rest folded behind their count. The missed count a bar draws is left to a host's card.
+   * Defaults to "full".
+   */
+  density?: "full" | "compact" | undefined;
+  /** A summary above already gives the report's percentage and counts, so the header leaves them out at the root. */
+  summarized?: boolean | undefined;
+  /** Whether a hovered or focused tile shows its detail over the list. A host with its own cards passes false. Defaults to true. */
+  hoverDetail?: boolean | undefined;
+  /** Which labelled tiles show a percentage: every one, or only those below the target. Defaults to "all". */
+  tileValues?: "all" | "below" | undefined;
 }
 
 interface Node {
@@ -80,6 +92,10 @@ function percentFormatter(locale: string) {
   return (fraction: number) => fraction >= 1 ? whole.format(1) : tenth.format(Math.max(0, Math.floor(fraction * 1000 + 1e-9) / 1000));
 }
 
+/** A target as it was set: whole where it is whole, so 80% does not read as a measurement. */
+const targetPercent = (locale: string, fraction: number) =>
+  new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(fraction);
+
 const coverage = coverageMark;
 
 function useSize(ref: React.RefObject<HTMLElement | null>) {
@@ -114,8 +130,10 @@ function layoutTiles(report: ReturnType<typeof coverageReport>, files: readonly 
 }
 
 /** The report's total coverage, its line counts, and the release gate when thresholds are set. */
-function CoverageTotal({ summary, gate, high, stops }: {
+function CoverageTotal({ summary, gate, high, stops, brief }: {
   summary: ReturnType<typeof coverageReport>["summary"]; gate: boolean | undefined; high: number; stops: { low: number; high: number };
+  /** Leaves out the percentage and counts a summary above the map already gives. */
+  brief: boolean;
 }) {
   const m = useMessages();
   const t = m.coverageTreemap;
@@ -125,10 +143,12 @@ function CoverageTotal({ summary, gate, high, stops }: {
   return (
     <span className={css.total} aria-live="polite">
       {summary.kind === "value" ? <>
-        <span className={css.totalValue} style={coverage(summary.fraction, stops)}>{percent(summary.fraction)}</span>
-        <span>· {number.format(summary.covered)} / {number.format(summary.total)}</span>
-        <span>· {formatMessage(t.missed, { count: number.format(summary.missed) })}</span>
-        {gate !== undefined && <span className={css.target}>· {formatMessage(t.target, { percent: percent(high) })}</span>}
+        {!brief && <>
+          <span className={css.totalValue} style={coverage(summary.fraction, stops)}>{percent(summary.fraction)}</span>
+          <span>· {number.format(summary.covered)} / {number.format(summary.total)}</span>
+        </>}
+        <span>{!brief && "· "}{formatMessage(t.missed, { count: number.format(summary.missed) })}</span>
+        {gate !== undefined && <span className={css.target}>· {formatMessage(t.target, { percent: targetPercent(locale, high) })}</span>}
       </> : m.coverageMeter[summary.kind]}
     </span>
   );
@@ -137,6 +157,9 @@ function CoverageTotal({ summary, gate, high, stops }: {
 type Stops = { low: number; high: number };
 type Ranks = { rank: ReadonlyMap<string, number>; count: number };
 type Hover = (path: string) => Pick<React.DOMAttributes<HTMLElement>, "onPointerEnter" | "onPointerLeave" | "onFocus" | "onBlur">;
+
+/** No hover detail: the host's own cards say what a tile holds. */
+const still: Hover = () => ({});
 
 const ratio = (node: Node) => node.covered / node.total;
 
@@ -156,9 +179,10 @@ function useCoverageText(prefix: string) {
 }
 
 /** The map's tiles: folder headers when labels allow, and a button per file. */
-function TreemapTiles({ nodes, box, mode, stops, prefix, selected, variant, ranks, open, hover, mapRef }: {
+function TreemapTiles({ nodes, box, mode, stops, prefix, selected, variant, ranks, open, hover, mapRef, values }: {
   nodes: Box[]; box: { width: number; height: number }; mode: CoverageTreemapLabels; stops: Stops; prefix: string;
   selected: string | null; variant: CoverageTreemapProps["variant"]; ranks: Ranks; open: (path: string) => void; hover: Hover;
+  values: NonNullable<CoverageTreemapProps["tileValues"]>;
   mapRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const { t, percent, nameOf, counts, missedText } = useCoverageText(prefix);
@@ -203,7 +227,8 @@ function TreemapTiles({ nodes, box, mode, stops, prefix, selected, variant, rank
             {mode !== "none" && <>
               {/* The file name, which tells tiles apart; the folder is on the card and in the list. */}
               <TileName path={node.data.path} mixed={mixed} />{" "}
-              <span className={css.tileValue}>{percent(fraction)}</span>
+              {/* "below": a tile at its target is unremarkable, and says so by showing its name alone. */}
+              {(values === "all" || fraction < stops.high) && <span className={css.tileValue}>{percent(fraction)}</span>}
             </>}
           </button>
         );
@@ -243,7 +268,7 @@ function CoverageLegend({ stops, gated }: { stops: Stops; gated: boolean }) {
     <span dir="ltr" aria-hidden className={css.legend}>
       0
       <span className={css.scale}>
-        {gated && <span className={css.tick} style={{ left: `${stops.high * 100}%` }} title={formatMessage(t.target, { percent: percent(stops.high) })} />}
+        {gated && <span className={css.tick} style={{ left: `${stops.high * 100}%` }} title={formatMessage(t.target, { percent: targetPercent(locale, stops.high) })} />}
       </span>
       {percent(1)}
     </span>
@@ -256,32 +281,54 @@ type MeasuredRow = { path: string; covered: number; total: number; missed: numbe
 function TileName({ path, mixed }: { path: string; mixed: boolean }) {
   const { name, language } = useDisplayName(path);
   return <>
-    <bdi className={css.tileName}>{name}</bdi>
-    {mixed && language && <LanguageMark language={language} className={css.tileLanguage} />}
+    <bdi className={cn(css.tileName, mixed && language && css.tileNameMarked)}>{name}</bdi>
+    {/* Shown by its wrapper, whose display the mark's own class cannot override. */}
+    {mixed && language && <span className={css.tileLanguage}><LanguageMark language={language} /></span>}
   </>;
 }
 
 /** Every measured file, ranked by missed lines on a scale shared by every row. */
-function RankedList({ rows, selected, selectedRow, prefix, stops, open }: {
+/** Rows a compact list shows before it counts the rest, when no target says which need attention. */
+const COMPACT_ROWS = 20;
+
+function RankedList({ rows: all, selected, selectedRow, prefix, stops, open, compact, gated }: {
   rows: readonly MeasuredRow[]; selected: string | null; selectedRow: React.RefObject<HTMLLIElement | null>; prefix: string;
-  stops: Stops; open: (path: string) => void;
+  stops: Stops; open: (path: string) => void; compact: boolean; gated: boolean;
 }) {
   const { m, t, number, percent, nameOf } = useCoverageText(prefix);
-  const maxMissed = Math.max(1, ...rows.map(row => row.missed));
+  const { locale } = useLocale();
+  const [unfolded, setUnfolded] = useState(false);
+  const maxMissed = Math.max(1, ...all.map(row => row.missed));
+  // Compact: files below the target lead, or the worst twenty where there is none; the rest fold behind their count.
+  const leads = (row: MeasuredRow, index: number) => !compact || (gated ? row.covered / row.total < stops.high : index < COMPACT_ROWS);
+  const lead = all.filter(leads), rest = all.filter((row, index) => !leads(row, index));
+  const folded = rest.length > 1 && !unfolded && !rest.some(row => row.path === selected);
+  const rows = folded ? lead : [...lead, ...rest];
   // A list that mixes languages marks a row where its language differs from the row above.
-  const mixed = mixesLanguages(rows.map(row => row.path));
+  const mixed = mixesLanguages(all.map(row => row.path));
   const languageOf = (index: number) => languageOfPath(rows[index]?.path ?? "");
+  const fold = rest.length > 1 && (
+    <li key="fold" className={css.foldRow}>
+      <button type="button" aria-expanded={!folded} className={css.fold} onClick={() => setUnfolded(folded)}>
+        <span aria-hidden>{folded ? "▸" : "▾"}</span>{" "}
+        {gated ? `${number.format(rest.length)} ≥ ${targetPercent(locale, stops.high)}` : `+${number.format(rest.length)}`}
+      </button>
+    </li>
+  );
   return (
-    <ul className={css.list} aria-label={t.ranked}>
+    <ul className={compact ? css.listCompact : css.list} aria-label={t.ranked}>
       {rows.length > 0 && (
         <li aria-hidden className={css.listHead}>
-          <span /><span /><span className={css.hint}>{m.coverageMeter.missed}</span><span className={css.hint}>{m.coverageMeter.covered}</span>
+          {compact
+            ? <><span /><span>{m.coverageMeter.missed}</span><span className={css.hint}>{m.coverageMeter.covered}</span></>
+            : <><span /><span /><span className={css.hint}>{m.coverageMeter.missed}</span><span className={css.hint}>{m.coverageMeter.covered}</span></>}
         </li>
       )}
-      {rows.map((row, index) => {
+      {rows.flatMap((row, index) => {
         const name = nameOf(row.path);
         const fraction = row.covered / row.total;
-        return (
+        return [
+          index === lead.length && fold,
           <li key={row.path} ref={selected === row.path ? selectedRow : undefined} aria-current={selected === row.path ? "true" : undefined}
             className={cn(css.row, css.mark)} style={coverage(fraction, stops)}>
             <span className={css.pathCell}>
@@ -296,14 +343,15 @@ function RankedList({ rows, selected, selectedRow, prefix, stops, open }: {
               aria-valuetext={formatMessage(m.coverageMeter.value, { covered: number.format(row.covered), total: number.format(row.total), percent: percent(fraction) })}>
               {row.missed > 0 && <i className={css.fill} style={{ width: `${(row.missed / maxMissed) * 100}%` }} />}
             </span>
-            <span className={css.count}>{number.format(row.missed)}</span>
+            {!compact && <span className={css.count}>{number.format(row.missed)}</span>}
             {/* Colour marks a shortfall; a file at or above the target reads as plain text. */}
             <span className={fraction >= stops.high ? css.percentMet : css.percent}>{percent(fraction)}</span>
             <button type="button" data-file={row.path} data-eld-card={`coverage-file:${row.path}`} data-eld-card-side="block" aria-label={row.path} aria-pressed={selected === row.path} className={css.rowAction}
               onClick={() => open(row.path)} />
-          </li>
-        );
+          </li>,
+        ];
       })}
+      {folded && fold}
     </ul>
   );
 }
@@ -412,7 +460,10 @@ function CoverageDetail({ nodes, active, selected, report, ranks, stops }: {
   );
 }
 
-export function CoverageTreemap({ label, files, selectedPath, onSelect, className, thresholds, labels = "auto", size = "lines", variant = "full" }: CoverageTreemapProps) {
+export function CoverageTreemap({
+  label, files, selectedPath, onSelect, className, thresholds, labels = "auto", size = "lines", variant = "full",
+  density, summarized, hoverDetail = true, tileValues = "all",
+}: CoverageTreemapProps) {
   const trail = useRef<HTMLElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const measured = useSize(mapRef);
@@ -457,7 +508,7 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
 
   const map = nodes.length > 0 && (
     <TreemapTiles nodes={nodes} box={box} mode={mode} stops={stops} prefix={prefix} selected={selected} variant={variant}
-      ranks={ranks} open={open} hover={hover} mapRef={mapRef} />
+      ranks={ranks} open={open} hover={hoverDetail ? hover : still} mapRef={mapRef} values={tileValues} />
   );
   const scale = { "--eld-coverage-low-at": stops.low, "--eld-coverage-high-at": stops.high } as React.CSSProperties;
   const escape = (event: React.KeyboardEvent) => { if (event.key === "Escape") setActive(null); };
@@ -473,14 +524,15 @@ export function CoverageTreemap({ label, files, selectedPath, onSelect, classNam
     <div className={cn(css.root, className)} style={scale} onKeyDown={escape}>
       <div className={css.head}>
         <CoverageTrail label={label} prefix={prefix} trailRef={trail} open={open} />
-        <CoverageTotal summary={summary} gate={gate} high={stops.high} stops={stops} />
+        <CoverageTotal summary={summary} gate={gate} high={stops.high} stops={stops} brief={!!summarized && prefix === ""} />
         {nodes.length > 0 && <CoverageLegend stops={stops} gated={!!thresholds} />}
       </div>
       <div className={css.body}>
         {map}
         <div className={css.side}>
         <CoverageDetail nodes={nodes} active={active} selected={selected} report={report} ranks={ranks} stops={stops} />
-        <RankedList rows={measuredRows} selected={selected} selectedRow={selectedRow} prefix={prefix} stops={stops} open={open} />
+        <RankedList rows={measuredRows} selected={selected} selectedRow={selectedRow} prefix={prefix} stops={stops} open={open}
+          compact={density === "compact"} gated={!!thresholds} />
         </div>
       </div>
       <CoverageGaps rows={rows} selected={selected} prefix={prefix} open={open} />

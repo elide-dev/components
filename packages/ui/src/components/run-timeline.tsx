@@ -19,22 +19,33 @@ export interface RunTimelineProps {
   selectedId?: string | null | undefined;
   /** The reader picked an attempt; its step's id comes with it. */
   onSelect?: ((attemptId: string, stepId: string) => void) | undefined;
+  /**
+   * "compact" leaves at rest what the bars do not already say: no totals above them, no line naming what a step
+   * that ran came after, no attempt opened unless one failed or is picked, and an opened attempt's name only where
+   * its step has several. A host shows the rest on a card per task. Defaults to "full".
+   */
+  density?: "full" | "compact" | undefined;
   className?: string;
 }
 
 const phases = ["queue", "work", "approval"] as const;
 const fill = { queue: css.bgMutedForeground, work: css.bgPrimary, approval: css.bgWarningEmphasis };
 
-function Evidence({ attempt, labels, language }: { attempt: RunAttempt; labels: RunTimelineProps["labels"]; language?: string | undefined }) {
+function Evidence({ attempt, labels, language, named = true }: {
+  attempt: RunAttempt; labels: RunTimelineProps["labels"]; language?: string | undefined; named?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   return (
     <div className={cn(panel, css.evidenceLayout)}>
-      <div className={css.evidenceLayoutFlexFlexWrap}>
-        <strong>{language && <LanguageMark language={language} className={css.language} />}{attempt.label} · {labels.status[attempt.status]}</strong>
-        {attempt.log && <button type="button" ref={toggle} className={control} aria-expanded={open}
-          onClick={() => { setOpen(!open); toggle.current?.focus(); }}>{open ? labels.back : labels.inspect}</button>}
-      </div>
+      {(named || attempt.log) && (
+        <div className={css.evidenceLayoutFlexFlexWrap}>
+          {/* Under a step's only row the name and state are already said. */}
+          {named ? <strong>{language && <LanguageMark language={language} className={css.language} />}{attempt.label} · {labels.status[attempt.status]}</strong> : <span />}
+          {attempt.log && <button type="button" ref={toggle} className={control} aria-expanded={open}
+            onClick={() => { setOpen(!open); toggle.current?.focus(); }}>{open ? labels.back : labels.inspect}</button>}
+        </div>
+      )}
       {attempt.detail && <p>{attempt.detail}</p>}
       {open && <pre dir="ltr" className={css.pre}>{attempt.log}</pre>}
       {attempt.link && <a className={cn(linkStyle, css.py1)} href={attempt.link.href}>{attempt.link.label}</a>}
@@ -55,7 +66,8 @@ function languageRuns(steps: readonly RunStep[]): Map<string, string> {
 }
 
 /** A paused, inspectable run. The time cursor can move independently of the pinned attempt. */
-export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onSelect, className }: RunTimelineProps) {
+export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onSelect, density, className }: RunTimelineProps) {
+  const compact = density === "compact";
   const [selection, setSelection] = useState<string>();
   const [cursor, setCursor] = useState<number>();
   const attempts = steps.flatMap(step => step.attempts);
@@ -77,7 +89,7 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
       target?.focus({ preventScroll: true });
     });
   }, [selectedId, steps]);
-  const selected = selection === undefined ? attempts.find(item => item.status === "failed") ?? attempts[0] :
+  const selected = selection === undefined ? attempts.find(item => item.status === "failed") ?? (compact ? undefined : attempts[0]) :
     attempts.find(item => item.id === selection);
   const at = Math.min(durationMs, cursor ?? selected?.intervals[0]?.startMs ?? 0);
   const intervals = attempts.flatMap(attempt => attempt.intervals);
@@ -88,6 +100,8 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
   const names = new Map(steps.map(step => [step.id, step.label]));
 
   function blocker(step: RunStep) {
+    // Compact: what a step that ran came after is on its card; for one that did not run it is the reason.
+    if (compact && step.status === "passed") return null;
     return step.blockedBy && <span className={css.description}>{labels.status.blockedBy} · {names.get(step.blockedBy) ?? step.blockedBy}</span>;
   }
 
@@ -127,17 +141,20 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
   return (
     <div className={cn(css.layout, className)}>
       {metric && <MetricReadout {...metric} />}
-      <div className={css.layoutFlexFlexWrap}>
-        <span><span className={css.totalLabel}>{labels.elapsed}</span> <Measure text={time(durationMs)} /></span>
-        <span><span className={css.totalLabel}>{labels.workers}</span> <Measure text={time(work)} /></span>
-      </div>
+      {!compact && (
+        <div className={css.layoutFlexFlexWrap}>
+          <span><span className={css.totalLabel}>{labels.elapsed}</span> <Measure text={time(durationMs)} /></span>
+          <span><span className={css.totalLabel}>{labels.workers}</span> <Measure text={time(work)} /></span>
+        </div>
+      )}
       <label className={css.label}>
         <span><span className={css.totalLabel}>{labels.cursor}</span> <Measure text={time(at)} /></span>
         <input type="range" className={css.input} min={0} max={durationMs} step="any"
           aria-label={labels.cursor} aria-valuetext={time(at)} value={at} onChange={event => setCursor(event.target.valueAsNumber)} />
       </label>
       <div className={css.layoutFlexFlexWrap2}>
-        {phases.map(phase => <span key={phase} className={css.labelFlexItemsCenter}>
+        {/* Only the phases this run has: a legend entry with no bar explains nothing. */}
+        {phases.filter(phase => intervals.some(span => span.phase === phase)).map(phase => <span key={phase} className={css.labelFlexItemsCenter}>
           <span aria-hidden className={cn(css.labelSize2RoundedSm, fill[phase])} />{labels[phase]}
         </span>)}
       </div>
@@ -155,7 +172,7 @@ export function RunTimeline({ durationMs, steps, labels, metric, selectedId, onS
             {!single && blocker(step)}
             {step.attempts.map(attempt => row(attempt, single ? step : undefined, single ? marks.get(step.id) : undefined))}
             {/* The selected attempt's evidence opens under its own row. */}
-            {open && <Evidence key={open.id} attempt={open} labels={labels} language={step.language} />}
+            {open && (!compact || !single || open.log || open.detail || open.link) && <Evidence key={open.id} attempt={open} labels={labels} language={step.language} named={!compact || !single} />}
           </li>;
         })}
       </ol>

@@ -199,6 +199,7 @@ const messages: Messages = {
     "rootCause": "السبب الجذري",
     "folded": "{count} إطارات للمكتبات وبيئة التشغيل",
     "fewer": "إطارات أقل",
+    "frames": "{count} إطارات",
     "shared": "{count} إطارات مشتركة مع ما سبق",
     "host": "إطار مضيف Elide",
     "member": "خطأ ضمن مجموعة {n}",

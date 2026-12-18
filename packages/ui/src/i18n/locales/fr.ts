@@ -199,6 +199,7 @@ const messages: Messages = {
     "rootCause": "cause première",
     "folded": "{count} frames de bibliothèques et d’exécution",
     "fewer": "Moins de frames",
+    "frames": "{count} frames",
     "shared": "{count} frames partagées avec ci-dessus",
     "host": "Frame de l’hôte Elide",
     "member": "Erreur groupée {n}",

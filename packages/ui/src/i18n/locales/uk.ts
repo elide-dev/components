@@ -199,6 +199,7 @@ const messages: Messages = {
     "rootCause": "першопричина",
     "folded": "Кадри бібліотек і середовища: {count}",
     "fewer": "Менше кадрів",
+    "frames": "Кадри: {count}",
     "shared": "Кадри, спільні з попереднім: {count}",
     "host": "Кадр хоста Elide",
     "member": "Помилка групи {n}",

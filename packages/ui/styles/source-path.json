@@ -2,6 +2,8 @@
   "path": "inline-flex max-w-full min-w-0 align-bottom",
   "lead": "min-w-0 truncate",
   "leadStart": "min-w-0 truncate [direction:rtl] text-start",
+  "leadJvm": "flex h-[1lh] min-w-0 flex-row-reverse flex-wrap justify-start overflow-hidden",
+  "module": "order-1 whitespace-pre text-subtle-foreground",
   "root": "text-subtle-foreground",
   "folder": "text-muted-foreground dark:text-[color-mix(in_oklab,var(--muted-foreground)_50%,var(--subtle-foreground))]",
   "tail": "shrink-0 whitespace-nowrap",

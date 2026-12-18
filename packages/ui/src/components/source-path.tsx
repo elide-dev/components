@@ -37,11 +37,10 @@ function JvmPath({ path, jvm, suffix, className, title }: SourcePathProps & { jv
   return (
     <bdi dir="ltr" className={cn(css.path, className)} title={title ?? path} onCopy={copyPath(path)} data-path={path}>
       {(jvm.module || jvm.qualifier) && (
-        <span className={css.leadStart}>
-          <bdi dir="ltr">
-            {jvm.module && <span className={css.root}>{jvm.module} · </span>}
-            {jvm.qualifier && <span className={css.folder}>{jvm.qualifier}.</span>}
-          </bdi>
+        // The module leaves whole when the two do not fit, then the package trims from its start: never "… ·".
+        <span className={css.leadJvm}>
+          {jvm.module && <span className={css.module}>{jvm.module} · </span>}
+          {jvm.qualifier && <span className={css.leadStart}><bdi dir="ltr" className={css.folder}>{jvm.qualifier}.</bdi></span>}
         </span>
       )}
       <span className={css.tail}>

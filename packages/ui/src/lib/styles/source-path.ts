@@ -3,6 +3,8 @@ export const sourcePathClasses = {
   "path": "e_GSIfjM",
   "lead": "e_NXP4Qf",
   "leadStart": "e_uPVTQN",
+  "leadJvm": "e_9Ny4Xy",
+  "module": "e_w2mlAe",
   "root": "e_jhpTUd",
   "folder": "e_xRrDCN",
   "tail": "e_9oVmgc",

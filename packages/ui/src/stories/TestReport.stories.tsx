@@ -145,3 +145,8 @@ export const Dashboard: Story = {
     </div>
   ),
 }
+
+/** Under a host's own heading: marks for a finished group's result, a time only on the slow groups, folded frames. */
+export const Compact: Story = {
+  args: { title: "", project: "", environment: [], density: "compact", groupTimes: "slow" },
+}

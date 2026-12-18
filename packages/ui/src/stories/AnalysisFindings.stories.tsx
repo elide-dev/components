@@ -71,3 +71,5 @@ export const Sarif: Story = { args: { findings: sarifFindings } };
 export const PartialReport: Story = { args: { findings: diagnostics.slice(0, 2), partial: true, total: 34 } };
 export const CleanScan: Story = { args: { findings: [] } };
 export const MissingReport: Story = { args: { findings: null } };
+/** Without empty counts, the sort of a short list or the tool and rule; a dot marks a new finding. */
+export const Compact: Story = { args: { density: "compact", status: "mark" } };

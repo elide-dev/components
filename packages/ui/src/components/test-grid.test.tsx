@@ -124,9 +124,9 @@ it("tones each box by its worst result and orders boxes worst first, then by nam
     .toEqual(["src/error.test.ts", "src/fail.test.ts", "src/skip.test.ts", "src/a-pass.test.ts", "src/z-pass.test.ts"])
   expect(boxes.map(node => [css.boxErrored, css.boxFailed, css.boxQuiet, css.boxPassed].findIndex(tone => node.classList.contains(tone))))
     .toEqual([0, 1, 2, 3, 3])
-  // The header repeats the tone without colour: the worst outcome's glyph and the count of problems.
-  expect(boxes[0]!.firstElementChild).toHaveTextContent("!error.test.ts4")
-  expect(boxes[1]!.firstElementChild).toHaveTextContent("✕fail.test.ts2")
+  // The header repeats the tone without colour: the worst outcome's glyph. Its cells draw every failure, so it counts none.
+  expect(boxes[0]!.firstElementChild).toHaveTextContent(/^!error\.test\.ts$/)
+  expect(boxes[1]!.firstElementChild).toHaveTextContent(/^✕fail\.test\.ts$/)
   expect(boxes[4]!.firstElementChild).toHaveTextContent(/^z-pass\.test\.ts$/)
   await user.click(screen.getByRole("button", { name: "fail.test.ts" }))
   expect(onGroup).toHaveBeenCalledExactlyOnceWith("src/fail.test.ts")
@@ -146,8 +146,11 @@ it("packs a large run within a height and counts the groups that do not fit", ()
   rerender(<TestGrid layout="overview" label="Every test" results={run} maxHeight={200} />)
   const drawn = screen.getAllByRole("group").length
   expect(drawn).toBeLessThan(50)
-  expect(screen.getByText(`… ${50 - drawn} more groups`)).toBeVisible()
   const toolbar = screen.getByRole("toolbar", { name: "Every test" })
+  // The tile of collapsed groups says so in words where it has room, and counts them as a box counts cells where not.
+  const tile = toolbar.lastElementChild!
+  expect(tile).toHaveAttribute("title", expect.stringContaining("tests"))
+  expect(tile.textContent).toMatch(new RegExp(`^(\\+${50 - drawn}|… ${50 - drawn} more groups)$`))
   expect(parseFloat(toolbar.style.blockSize)).toBeLessThanOrEqual(200)
 })
 

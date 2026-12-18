@@ -86,7 +86,10 @@ export const testReportClasses = {
   "inlineLanguage": "e_DzMmUs",
   "opened": "e_UarS2_",
   "tail": "e_PuJGdW",
-  "tileLead": "e_PnMzO-"
+  "tileLead": "e_PnMzO-",
+  "rightMeta": "e_9YuSXq",
+  "marks": "e__qfeq0",
+  "marked": "e_hTQ50-"
 } as const;
 
 export type TestReportStyle = keyof typeof testReportClasses;

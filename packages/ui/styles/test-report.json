@@ -8,7 +8,7 @@
   "value": "font-value tabular-nums [font-feature-settings:var(--eld-value-features)]",
   "replay": "cursor-pointer rounded-dense px-1 text-detail text-action select-none hover:underline hover:underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
   "verdict": "grid min-h-[22px] min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1.5 @min-[34rem]/report:grid-cols-[max-content_minmax(0,1fr)_auto]",
-  "say": "min-w-0 text-[13.5px]",
+  "say": "min-w-0 text-[13.5px] @max-[24rem]/report:[&_[data-skipped]]:hidden",
   "strong": "font-medium",
   "failedInk": "text-caution-ink",
   "erroredInk": "text-error-ink",
@@ -63,7 +63,7 @@
   "tileTitle": "m-0 min-w-0 truncate font-headline text-[13.5px] leading-snug font-medium",
   "tileRight": "ms-auto text-detail whitespace-nowrap text-subtle-foreground",
   "tileVerdict": "grid min-w-0 gap-1.5",
-  "tileSay": "min-w-0 truncate text-[13px]",
+  "tileSay": "min-w-0 truncate text-[13px] @max-[24rem]/report:[&_[data-skipped]]:hidden",
   "tileFailure": "grid min-w-0 grid-cols-[auto_max-content_minmax(0,1fr)] items-center leading-5 gap-x-2 text-detail @min-[28rem]/report:grid-cols-[auto_max-content_minmax(0,1fr)_auto]",
   "tileName": "min-w-0 truncate",
   "groups": "grid min-w-0 text-[12.5px] [overflow-anchor:auto]",
@@ -85,5 +85,8 @@
   "inlineLanguage": "me-1.5",
   "opened": "grid min-w-0 gap-1",
   "tail": "ms-7 me-2 mb-1.5",
-  "tileLead": "inline-flex h-5 items-center gap-1.5 select-none"
+  "tileLead": "inline-flex h-5 items-center gap-1.5 select-none",
+  "rightMeta": "flex min-w-[6em] items-baseline justify-end gap-x-3 text-detail text-subtle-foreground",
+  "marks": "inline-flex items-center gap-2",
+  "marked": "inline-flex items-center gap-1 font-value [font-feature-settings:var(--eld-value-features)]"
 }

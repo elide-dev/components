@@ -36,7 +36,7 @@ it("settles into the final report: failures, a floored pass rate and collapsed p
   const verdict = screen.getByText("2 failed").parentElement!
   expect(verdict).toHaveTextContent("1 errored, 2 failed, 2 skipped of 21")
   // 16 of 19 that ran is 84.21%: floored, never rounded up.
-  expect(screen.getByText("84.2%")).toHaveAttribute("title", "16 of 19 run, skipped excluded")
+  expect(screen.getByText("84.2%")).toHaveAttribute("title", "16 of 19 run, skipped excluded · 2 skipped")
   expect(screen.queryByText("emits ES2022")).toBeNull()
   expect(screen.getByText("6 passed")).toBeVisible()
   // Only the differing words of a diff are marked.
@@ -156,4 +156,17 @@ it("colours the pass rate by the tests' verdict", () => {
   rerender(<TestReport title="Tests" state="finished" tests={caseRun({ "a.ts": ["passed", "errored", "failed"] })} />)
   const errored = screen.getByText("33.3%").className
   expect(new Set([all, failed, errored]).size).toBe(3)
+})
+
+it("in compact density marks a finished group, keys it to a card and times only the slow ones", () => {
+  const { container } = render(<TestReport {...base} title="" project="" environment={[]} density="compact" groupTimes="slow" latest={false}
+    state="finished" tests={finishedRun} elapsedMs={9000} />)
+  const heads = [...container.querySelectorAll<HTMLElement>('button[data-eld-card^="test-group:"]')]
+  expect(heads.length).toBeGreaterThan(1)
+  expect(screen.queryByText(/^\d+ passed$/)).toBeNull()
+  // The pass rate says what it leaves out, and a keyboard reaches it.
+  const rate = screen.getByText("84.2%")
+  expect(rate).toHaveAttribute("tabindex", "0")
+  expect(rate.title).toContain("2 skipped")
+  expect(screen.getAllByRole("button", { name: /^▸ \d+ frames$/ }).length).toBeGreaterThan(0)
 })

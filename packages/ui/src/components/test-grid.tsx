@@ -141,6 +141,19 @@ function snapped(x: number, y: number, w: number, h: number): React.CSSPropertie
   return { insetInlineStart: left, insetBlockStart: top, inlineSize: edge(x + w) - left, blockSize: edge(y + h) - top };
 }
 
+/** Below this width a tile of collapsed groups has no room for its words. */
+const MORE_WORDS = 132;
+const failed = (row: TestResult) => !row.pending && (row.outcome === "failed" || row.outcome === "errored");
+
+/**
+ * What a box's header has room for beside its mark and count: the language square and the name, the name alone, or,
+ * where the name would be cut to a letter or two, the square alone with the name left to the box's hover card.
+ */
+function headFit(width: number, marked: boolean, counted: boolean): "both" | "name" | "mark" {
+  const room = width - 2 * (GEOMETRY.border + GEOMETRY.padding) - (marked ? 18 : 0) - (counted ? 20 : 0);
+  return room >= 78 ? "both" : room >= 42 ? "name" : "mark";
+}
+
 /** Packing order of a result: the packing draws problems, then unreported and pending results, then passes. */
 const rank = (row: TestResult) => row.pending ? 3 : severity[row.outcome];
 
@@ -252,15 +265,20 @@ function TestGridOverview({
         {packing.boxes.map((box, b) => {
           const entry = groups[box.index]!;
           const shown = drawn[b]!;
+          // Failures the box could not draw are the only ones its cells do not already count.
+          const failing = entry.cells.filter(failed).length;
+          const counted = failing > shown.filter(failed).length;
+          // Without a language square to stand for it, a name is drawn however short.
+          const fit = mixed ? headFit(box.w, entry.problems > 0, counted) : "name";
           return (
             <div key={entry.group} role="group" aria-label={entry.group || undefined} data-group={entry.group}
               className={cn(css.box, boxTones[entry.worst])}
               style={snapped(box.x, box.y, box.w, box.h)}>
               <div className={css.boxHead}>
                 {entry.problems > 0 && <span aria-hidden className={cn(css.boxMark, inks[entry.worst])}>{outcomeGlyphs[entry.worst]}</span>}
-                {mixed && <GroupLanguage group={entry.group} />}
-                {groupLink(entry, <GroupName group={entry.group} />, `test-group:${entry.group}`)}
-                {entry.problems > 0 && <span className={cn(css.boxCount, inks[entry.worst])}>{number.format(entry.problems)}</span>}
+                {fit === "both" && <GroupLanguage group={entry.group} />}
+                {groupLink(entry, <GroupName group={entry.group} marked={fit === "mark"} />, `test-group:${entry.group}`)}
+                {counted && <span className={cn(css.boxCount, inks[entry.worst])}>{number.format(failing)}</span>}
               </div>
               <div data-eld-graphic="" className={css.cells} style={{
                 gridTemplateColumns: `repeat(${box.columns}, ${box.cellW}px)`, gridAutoRows: `${box.cellH}px`,
@@ -299,7 +317,10 @@ function TestGridOverview({
               tests: number.format(packing.more.tests), problems: number.format(packing.more.problems),
             }), ...packing.more.ids.slice(0, 12), ...(packing.more.ids.length > 12 ? ["…"] : [])].join("\n")}
             style={snapped(packing.more.x, packing.more.y, packing.more.w, packing.more.h)}>
-            <span className={css.moreGroupsText}>{formatMessage(m.moreGroups, { count: number.format(packing.more.count) })}</span>
+            {/* A narrow tile counts the groups as a box counts its cells; its hint says the rest. */}
+            <span className={css.moreGroupsText}>
+              {packing.more.w < MORE_WORDS ? `+${number.format(packing.more.count)}` : formatMessage(m.moreGroups, { count: number.format(packing.more.count) })}
+            </span>
           </div>
         )}
       </div>
@@ -308,8 +329,11 @@ function TestGridOverview({
 }
 
 /** A group's short name: a JVM class by its type, any other file by its name under the display rule. */
-function GroupName({ group }: { group: string }) {
-  return <bdi className={css.groupName}>{useDisplayName(group).name}</bdi>;
+function GroupName({ group, marked }: { group: string; marked?: boolean }) {
+  const { name, language } = useDisplayName(group);
+  // Too narrow for a name worth reading: the language square stands for it, and the name stays the link's text.
+  if (marked && language) return <><LanguageMark language={language} className={css.boxLanguage} /><span className={css.srOnly}>{name}</span></>;
+  return <bdi className={css.groupName}>{name}</bdi>;
 }
 
 /** A group's language square, when the overview mixes languages. */

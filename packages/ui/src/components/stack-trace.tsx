@@ -26,6 +26,13 @@ export interface StackTraceProps {
    */
   sourceMaps?: Readonly<Record<string, string>>;
   className?: string;
+  /**
+   * "compact" draws each exception's headline, with its type by its own name, and folds its frames behind their
+   * count until the reader opens them. Copying still yields the whole trace. Defaults to "full".
+   */
+  density?: "full" | "compact" | undefined;
+  /** In a compact trace, draws the frames open, as for the one trace a host addresses. */
+  expanded?: boolean | undefined;
   /** Shown under the first exception's headline, such as an expected and actual diff. */
   children?: React.ReactNode;
 }
@@ -68,7 +75,7 @@ const frameLines = (frame: StackFrame) => frame.lines ? Array.from({ length: fra
  * than one. Copying a selection, or the whole trace, yields the runtime's own
  * text in its own order.
  */
-export function StackTrace({ text = "", exception, appPrefixes, sourceMaps, className, children }: StackTraceProps) {
+export function StackTrace({ text = "", exception, appPrefixes, sourceMaps, className, density, expanded, children }: StackTraceProps) {
   const { stackTrace: m } = useMessages();
   const trace: ParsedTrace = useMemo(() => {
     const options = appPrefixes ? { appPrefixes } : {};
@@ -106,6 +113,7 @@ export function StackTrace({ text = "", exception, appPrefixes, sourceMaps, clas
     );
   }
 
+  const compact = density === "compact";
   let deepest = -1;
   trace.exceptions.forEach((item, index) => { if (item.relation === "cause" || item.relation === "context") deepest = index; });
   // Members of an AggregateError or exception group are numbered in the order printed.
@@ -120,17 +128,17 @@ export function StackTrace({ text = "", exception, appPrefixes, sourceMaps, clas
           {index === 0 ? (
             <div className={css.headline} {...lineAttr(item.lines ?? [])}>
               {copy}
-              <Headline exception={item} />
+              <Headline exception={item} leaf={compact} />
             </div>
           ) : (
             <div className={css.chain} {...lineAttr(item.lines ?? [])}>
               <span className={css.relation}>{relationLabel(item, index)}</span>
-              <span className={css.headline}><Headline exception={item} /></span>
+              <span className={css.headline}><Headline exception={item} leaf={compact} /></span>
               {index === deepest && <span className={css.tag}>{m.rootCause}</span>}
             </div>
           )}
           {index === 0 && children}
-          <Frames exception={item} id={String(index)} polyglot={polyglot} open={open}
+          <Frames exception={item} id={String(index)} polyglot={polyglot} open={open} folded={compact && !expanded}
             toggle={key => setOpen(current => { const next = new Set(current); if (!next.delete(key)) next.add(key); return next; })} />
         </Fragment>
       ))}
@@ -138,10 +146,15 @@ export function StackTrace({ text = "", exception, appPrefixes, sourceMaps, clas
   );
 }
 
-function Headline({ exception }: { exception: TraceException }) {
+function Headline({ exception, leaf }: { exception: TraceException; leaf?: boolean }) {
+  const tone = isAssertion(exception.type) ? css.typeFailure : css.typeError;
+  const name = exception.type ? splitQualified(exception.type)[1] : undefined;
   return (
     <>
-      {exception.type && <Qualified name={exception.type} className={isAssertion(exception.type) ? css.typeFailure : css.typeError} />}
+      {exception.type && (leaf
+        // The type by its own name; its package is its hint, focusable to be read without a pointer.
+        ? <span className={tone} {...(name === exception.type ? {} : { title: exception.type, tabIndex: 0 })}>{name}</span>
+        : <Qualified name={exception.type} className={tone} />)}
       {exception.type && exception.message !== undefined && ": "}
       {exception.message}
     </>
@@ -207,10 +220,23 @@ function FrameRow({ frame, dim, edge, first, polyglot }: { frame: StackFrame; di
   );
 }
 
-function Frames({ exception, id, polyglot, open, toggle }: {
-  exception: TraceException; id: string; polyglot: boolean; open: ReadonlySet<string>; toggle: (key: string) => void;
+function Frames({ exception, id, polyglot, open, toggle, folded }: {
+  exception: TraceException; id: string; polyglot: boolean; open: ReadonlySet<string>; toggle: (key: string) => void; folded: boolean;
 }) {
   const { stackTrace: m } = useMessages();
+  const all = `${id}:all`;
+  const fold = polyglot ? css.foldPolyglot : css.fold;
+  // Folded, the one row stands for every frame and the line that counts those shared with the trace above.
+  if (folded && exception.frames.length && !open.has(all)) {
+    const lines = [...exception.frames.flatMap(frameLines), ...(exception.omittedLine === undefined ? [] : [exception.omittedLine])];
+    return (
+      <div className={css.frames}>
+        <button type="button" aria-expanded={false} className={css.fold} onClick={() => toggle(all)} {...lineAttr(lines)}>
+          ▸ {formatMessage(m.frames, { count: exception.frames.length })}
+        </button>
+      </div>
+    );
+  }
   const out: React.ReactNode[] = frameEntries(exception.frames, id, open, polyglot).map(entry => entry.kind === "frame"
     ? <FrameRow key={entry.key} frame={entry.frame} dim={entry.dim} edge={entry.edge} first={entry.key === "0"} polyglot={polyglot} />
     : (
@@ -226,6 +252,7 @@ function Frames({ exception, id, polyglot, open, toggle }: {
       </div>,
     );
   }
+  if (folded && exception.frames.length) out.push(<button key="all" type="button" aria-expanded className={fold} onClick={() => toggle(all)}>▾ {m.fewer}</button>);
   return <div className={polyglot ? css.framesPolyglot : css.frames}>{out}</div>;
 }
 

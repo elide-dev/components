@@ -197,6 +197,7 @@
     "rootCause": "근본 원인",
     "folded": "라이브러리 및 런타임 프레임 {count}개",
     "fewer": "프레임 줄이기",
+    "frames": "프레임 {count}개",
     "shared": "위와 같은 프레임 {count}개",
     "host": "Elide 호스트 프레임",
     "member": "그룹 오류 {n}",

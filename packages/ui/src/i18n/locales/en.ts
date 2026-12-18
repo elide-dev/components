@@ -200,6 +200,7 @@ const messages = /* @__PURE__ */ Object.assign({}, codeMessages, {
     "rootCause": "root cause",
     "folded": "{count} library and runtime frames",
     "fewer": "Fewer frames",
+    "frames": "{count} frames",
     "shared": "{count} frames shared with above",
     "host": "Elide host frame",
     "member": "Grouped error {n}",

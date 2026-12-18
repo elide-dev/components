@@ -50,7 +50,7 @@ it("weights area by total or missed lines and ranks rows by missed lines", () =>
 it("rounds down, so a file just short of a gate never reads as meeting it", () => {
   render(<CoverageTreemap label="All" files={[{ path: "a", covered: 7999, total: 10000 }]} thresholds={{ low: 0.5, high: 0.8 }} />);
   expect(screen.getAllByText("79.9%").length).toBeGreaterThan(0);
-  expect(screen.getByText("· target 80.0%")).toBeVisible();
+  expect(screen.getByText("· target 80%")).toBeVisible();
 
 });
 
@@ -109,4 +109,32 @@ it("keeps the selected file's detail open above the list", () => {
   const { container } = render(<CoverageTreemap label="Coverage" files={files} selectedPath="src/lib/b.ts" />);
   expect(container.querySelector('[data-coverage-detail="src/lib/b.ts"]')).not.toBeNull();
   expect(screen.getByRole("button", { name: "src/lib/b.ts" })).toHaveAttribute("aria-pressed", "true");
+});
+
+it("in a compact list folds files at their target behind a count, and unfolds for a selected one", async () => {
+  const user = userEvent.setup();
+  const met = [{ path: "low", covered: 1, total: 10 }, { path: "ok/a", covered: 9, total: 10 }, { path: "ok/b", covered: 10, total: 10 }];
+  const { rerender } = render(<CoverageTreemap label="All" files={met} thresholds={{ low: 0.5, high: 0.8 }} density="compact" summarized />);
+  const list = within(screen.getByRole("list"));
+  expect(list.getAllByRole("meter")).toHaveLength(1);
+  // A summary above gives the percentage and counts; the header keeps what is missed and the target.
+  expect(screen.queryByText("· 20 / 30")).toBeNull();
+  expect(screen.getByText("10 missed")).toBeVisible();
+  const fold = list.getByRole("button", { name: "2 ≥ 80%", expanded: false });
+  await user.click(fold);
+  expect(list.getAllByRole("meter")).toHaveLength(3);
+  await user.click(list.getByRole("button", { name: "2 ≥ 80%", expanded: true }));
+  expect(list.getAllByRole("meter")).toHaveLength(1);
+  rerender(<CoverageTreemap label="All" files={met} thresholds={{ low: 0.5, high: 0.8 }} density="compact" selectedPath="ok/b" />);
+  expect(within(screen.getByRole("list")).getAllByRole("meter")).toHaveLength(3);
+});
+
+it("shows a tile's percentage only below the target when asked, and leaves hover detail to the host", () => {
+  const two = [{ path: "low", covered: 1, total: 10 }, { path: "met", covered: 9, total: 10 }];
+  const { container } = render(<CoverageTreemap label="All" files={two} thresholds={{ low: 0.5, high: 0.8 }} variant="map" tileValues="below" hoverDetail={false} />);
+  const tiles = [...container.querySelectorAll<HTMLElement>("button[aria-pressed]")];
+  expect(tiles.map(tile => /%/.test(tile.textContent))).toEqual([true, false]);
+  fireEvent.pointerEnter(tiles[0]!);
+  fireEvent.focus(tiles[0]!);
+  expect(screen.queryByText(/of missed lines/)).toBeNull();
 });

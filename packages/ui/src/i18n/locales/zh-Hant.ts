@@ -199,6 +199,7 @@ const messages: Messages = {
     "rootCause": "根本原因",
     "folded": "{count} 個程式庫與執行階段框架",
     "fewer": "收合框架",
+    "frames": "{count} 個框架",
     "shared": "{count} 個框架與上方相同",
     "host": "Elide 主機框架",
     "member": "群組內錯誤 {n}",

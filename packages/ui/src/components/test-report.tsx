@@ -60,6 +60,16 @@ export interface TestReportProps {
   groupHref?: ((group: string) => string) | undefined;
   /** Link to one test's detail. With it, the addressed case shows its last lines of output and links the rest. */
   testHref?: ((caseId: string) => string) | undefined;
+  /**
+   * "compact" leaves at rest what judges the run: a failure's frames fold behind their count, a case group shows
+   * its outcome as a mark with its tally on its hover card, and a report with no title carries its time and replay
+   * on the verdict line. Defaults to "full".
+   */
+  density?: "full" | "compact" | undefined;
+  /** Which case groups show their time: every one, or only those that took at least twice the median. */
+  groupTimes?: "all" | "slow" | undefined;
+  /** In a tile, whether the newest failure is named under the bar. Defaults to true. */
+  latest?: boolean | undefined;
   className?: string;
 }
 
@@ -161,7 +171,8 @@ function Say({ state, summary }: { state: TestRunState; summary: Summary }) {
   const { counts, total, done } = summary;
   const problems = counts.failed > 0 || counts.errored > 0 ? [<Problems key="p" counts={counts} strong />] : [];
   const skipped = counts.skipped > 0
-    ? <span key="k" className={css.muted}>{formatMessage(m.skipped, { count: number.format(counts.skipped) })}</span>
+    // With its comma, so a narrow report can drop it whole; the pass rate's hint keeps the count.
+    ? <span key="k" data-skipped="">, <span className={css.muted}>{formatMessage(m.skipped, { count: number.format(counts.skipped) })}</span></span>
     : null;
   const progress = formatMessage(m.progress, { done: number.format(done), total: number.format(total) });
   if (state === "waiting") return <span className={css.subtle}>{m.waiting}</span>;
@@ -170,9 +181,9 @@ function Say({ state, summary }: { state: TestRunState; summary: Summary }) {
   }
   if (state !== "finished") return join([<span key="progress" className={css.value}>{progress}</span>, ...problems]);
   if (problems.length) {
-    return <>{join([...problems, ...(skipped ? [skipped] : [])])}{" "}<span className={css.subtle}>{formatMessage(m.ofTotal, { total: number.format(total) })}</span></>;
+    return <>{join(problems)}{skipped}{" "}<span className={css.subtle}>{formatMessage(m.ofTotal, { total: number.format(total) })}</span></>;
   }
-  return <><b className={cn(css.strong, css.passedInk)}>{formatMessage(m.allPassed, { count: number.format(total - counts.skipped) })}</b>{skipped && <>, {skipped}</>}</>;
+  return <><b className={cn(css.strong, css.passedInk)}>{formatMessage(m.allPassed, { count: number.format(total - counts.skipped) })}</b>{skipped}</>;
 }
 
 /** The pass rate once finished, or the time left while the estimate is steady. */
@@ -187,8 +198,11 @@ function Rate({ state, summary, remaining, steady, duration }: {
   const rate = summary.passRate;
   if (state === "finished" && rate !== null) {
     return (
-      <span className={rateClass(summary)}
-        title={formatMessage(m.rateTitle, { passed: number.format(summary.counts.passed), ran: number.format(summary.ran) })}>
+      // Not an action: focus lets keyboard readers reach what the rate counts.
+      // oxlint-disable-next-line react-doctor/no-noninteractive-tabindex
+      <span className={rateClass(summary)} tabIndex={0}
+        title={[formatMessage(m.rateTitle, { passed: number.format(summary.counts.passed), ran: number.format(summary.ran) }),
+          ...(summary.counts.skipped ? [formatMessage(m.skipped, { count: number.format(summary.counts.skipped) })] : [])].join(" · ")}>
         {rate >= 1 ? whole.format(1) : percent.format(flooredPercent(rate))}
       </span>
     );
@@ -329,7 +343,7 @@ function useReplay(state: TestRunState, tests: readonly TestCase[], elapsedMs: n
  */
 export function TestReport({
   title, project, state, tests, elapsedMs, startedAt, environment, appPrefixes, sourceMaps, layout = "report", selectedId, selectedGroup,
-  onSelect, href, bar: barMode = "tests", groupHref, testHref,
+  onSelect, href, bar: barMode = "tests", groupHref, testHref, density, groupTimes = "all", latest = true,
   className,
 }: TestReportProps) {
   const { testReport: m } = useMessages();
@@ -379,6 +393,7 @@ export function TestReport({
   const status = useAnnouncement({ state, replaying, done: summary.done, firstFailure: failures[0]?.name, progressText, root });
 
   // Render -------------------------------------------------------------------
+  const compact = density === "compact";
   const say = <Say state={shownState} summary={summary} />;
   const rate = <Rate state={shownState} summary={summary} remaining={remaining} steady={steady} duration={duration} />;
   const bar = barMode === "cases"
@@ -390,7 +405,7 @@ export function TestReport({
   if (layout === "tile") {
     return (
       <ReportTile rootRef={root} title={title} project={project} className={className} say={say} bar={bar}
-        right={tileRight({ finished, rated: summary.passRate !== null, steady, rate, clock: clockText })} latest={failures.at(-1)} href={href}>
+        right={tileRight({ finished, rated: summary.passRate !== null, steady, rate, clock: clockText })} latest={newest(latest, failures)} href={href}>
         {statusRegion}
       </ReportTile>
     );
@@ -399,18 +414,13 @@ export function TestReport({
   // The header describes the run, so a replay leaves it as it is; progress shows in the verdict line.
   const meta = state === "finished" ? (
     <FinishedMeta startedAt={startedAt} elapsedMs={elapsedMs} duration={duration}
-      replay={replayable ? <button ref={replayButton} type="button" className={css.replay} title={m.replayTitle} onClick={replay.open}>▶ {m.replay}</button> : null} />
+      replay={replayable ? <ReplayButton buttonRef={replayButton} onOpen={replay.open} compact={compact} /> : null} />
   ) : clockText;
 
   return (
     <div ref={root} className={cn(css.root, className)}>
       <div className={css.head}>
-        <ReportTop title={title} project={project} meta={meta} environment={environment} />
-        <div className={css.verdict}>
-          <span className={css.say} data-say>{say}</span>
-          {bar}
-          <span className={css.right}>{rate}</span>
-        </div>
+        <ReportHead title={title} project={project} meta={meta} environment={environment} compact={compact} say={say} bar={bar} rate={rate} />
       </div>
 
       {shownState !== "waiting" && summary.total > CELLS && (
@@ -418,10 +428,10 @@ export function TestReport({
           selectedId={groups.focus ?? null} onSelect={pick} onGroup={file => groups.revealGroup(file, true)} />
       )}
 
-      <FailureList failures={failures} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={groups.focus} mixed={mixed} />
+      <FailureList failures={failures} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={groups.focus} mixed={mixed} compact={compact} />
 
       {shownState !== "waiting" && (
-        <CaseList shown={shown} finished={finished} busy={running} total={summary.total} duration={duration} groups={groups} onPick={pick} mixed={mixed} testHref={testHref} />
+        <CaseList shown={shown} finished={finished} busy={running} total={summary.total} duration={duration} groups={groups} onPick={pick} mixed={mixed} testHref={testHref} compact={compact} times={groupTimes} />
       )}
 
       {replaying && (
@@ -477,9 +487,39 @@ function ReportTile({ rootRef, title, project, className, say, bar, right, lates
   );
 }
 
+/** A tile's newest failure, where the host wants it named. */
+const newest = (shown: boolean, failures: readonly TestCase[]) => shown ? failures.at(-1) : undefined;
+
+/** Opens the replay. In a compact report the mark alone, the word its accessible name. */
+function ReplayButton({ buttonRef, onOpen, compact }: { buttonRef: React.Ref<HTMLButtonElement>; onOpen: () => void; compact: boolean }) {
+  const { testReport: m } = useMessages();
+  return (
+    <button ref={buttonRef} type="button" className={css.replay} title={m.replayTitle} onClick={onOpen}
+      {...(compact ? { "aria-label": m.replay } : {})}>▶{!compact && ` ${m.replay}`}</button>
+  );
+}
+
+/** The report's title row and verdict line. A compact report with nothing to title carries its time and replay on the verdict line. */
+function ReportHead({ title, project, meta, environment, compact, say, bar, rate }: {
+  title: string; project: string | undefined; meta: React.ReactNode; environment: readonly string[] | undefined; compact: boolean;
+  say: React.ReactNode; bar: React.ReactNode; rate: React.ReactNode;
+}) {
+  const inline = compact && !title && !project && !environment?.length;
+  return (
+    <>
+      {!inline && <ReportTop title={title} project={project} meta={meta} environment={environment} />}
+      <div className={css.verdict}>
+        <span className={css.say} data-say>{say}</span>
+        {bar}
+        <span className={inline ? css.rightMeta : css.right}>{inline && meta}{rate}</span>
+      </div>
+    </>
+  );
+}
+
 /** Every failure with its trace, in the order they happened. */
-function FailureList({ failures, appPrefixes, sourceMaps, selected, mixed }: {
-  selected: string | undefined; mixed: boolean;
+function FailureList({ failures, appPrefixes, sourceMaps, selected, mixed, compact }: {
+  selected: string | undefined; mixed: boolean; compact: boolean;
   failures: readonly TestCase[]; appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
 }) {
   const { testReport: m } = useMessages();
@@ -489,7 +529,7 @@ function FailureList({ failures, appPrefixes, sourceMaps, selected, mixed }: {
   return (
     <section className={css.section}>
       <h3 className={css.heading}>{m.failures}<span className={css.count}>{number.format(failures.length)}</span></h3>
-      {failures.map(test => <Failure key={test.id} test={test} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={test.id === selected} mixed={mixed} />)}
+      {failures.map(test => <Failure key={test.id} test={test} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={test.id === selected} mixed={mixed} compact={compact} />)}
     </section>
   );
 }
@@ -608,15 +648,16 @@ function groupState(counts: Record<CaseState, number>): CaseState {
  * Case groups (files, or classes on the JVM) with their result and time. A group opens on demand; a failing group
  * opens to its failed cases first, and groups with running cases open while the run lasts.
  */
-function CaseList({ shown, finished, busy, total, duration, groups, onPick, mixed, testHref }: {
+function CaseList({ shown, finished, busy, total, duration, groups, onPick, mixed, testHref, compact, times }: {
   shown: readonly TestCase[]; finished: boolean; busy: boolean; total: number; duration: Duration; groups: Groups; mixed: boolean;
-  testHref: TestReportProps["testHref"];
+  testHref: TestReportProps["testHref"]; compact: boolean; times: NonNullable<TestReportProps["groupTimes"]>;
   onPick: (id: string) => void;
 }) {
   const { testReport: m } = useMessages();
   const { locale } = useLocale();
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const files = testFiles(shown);
+  const slow = times === "slow" ? slowFrom(files.filter(file => file.done === file.total).map(file => file.durationMs)) : 0;
   const focused = useRef<HTMLDivElement>(null);
   useEffect(() => { focused.current?.scrollIntoView?.({ block: "nearest" }); }, [groups.focus]);
   return (
@@ -634,14 +675,14 @@ function CaseList({ shown, finished, busy, total, duration, groups, onPick, mixe
             : all ? [...problems, ...file.tests.filter(test => !problemSet.has(test))] : problems;
           return (
             <div key={file.file} className={cn(css.group, groupBorders[state])}>
-              <button type="button" className={css.groupHead} data-group-head={file.file} aria-expanded={expanded} onClick={() => groups.toggle(file.file)}>
+              <button type="button" className={css.groupHead} data-group-head={file.file} data-eld-card={`test-group:${file.file}`} aria-expanded={expanded} onClick={() => groups.toggle(file.file)}>
                 <span aria-hidden className={css.chevron}>{expanded ? "▾" : "▸"}</span>
                 <span className={css.pathCell}>
                   {mixed && file.tests[0] && caseLanguage(file.tests[0]) && <LanguageMark language={caseLanguage(file.tests[0])!} className={css.inlineLanguage} />}
                   <SourcePath path={file.file} className={css.path} />
                 </span>
-                <span className={css.result}><FileResult file={file} /></span>
-                <span className={css.time}>{file.done === file.total ? <Measure text={duration.exact(file.durationMs)} /> : ""}</span>
+                <span className={css.result}><FileResult file={file} compact={compact} /></span>
+                <span className={css.time}>{file.done === file.total && file.durationMs >= slow ? <Measure text={duration.exact(file.durationMs)} /> : ""}</span>
               </button>
               {expanded && (
                 <div className={css.cases}>
@@ -666,11 +707,42 @@ function CaseList({ shown, finished, busy, total, duration, groups, onPick, mixe
   );
 }
 
-function FileResult({ file }: { file: ReturnType<typeof testFiles>[number] }) {
+/**
+ * The time from which a group counts as slow: twice the median of the finished groups, so only the ones a reader
+ * would look into show a time. With too few groups to have a usual time, every one shows.
+ */
+function slowFrom(times: readonly number[]) {
+  if (times.length < 4) return 0;
+  const sorted = [...times].sort((a, b) => a - b);
+  const middle = sorted.length >> 1;
+  return 2 * (sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2);
+}
+
+/** A finished group's result as marks: its worst outcomes with their counts, or the passed mark alone. */
+function ResultMarks({ file }: { file: ReturnType<typeof testFiles>[number] }) {
+  const { testReport: m } = useMessages();
+  const { locale } = useLocale();
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const { errored, failed, passed } = file.counts;
+  if (!errored && !failed) {
+    return passed || !file.counts.skipped
+      ? <OutcomeMark state="passed" label={formatMessage(m.passed, { count: number.format(passed) })} />
+      : <OutcomeMark state="skipped" label={formatMessage(m.skipped, { count: number.format(file.counts.skipped) })} />;
+  }
+  return (
+    <span className={css.marks}>
+      {errored > 0 && <span className={css.marked}><OutcomeMark state="errored" label={formatMessage(m.errored, { count: number.format(errored) })} /><span aria-hidden className={css.erroredInk}>{number.format(errored)}</span></span>}
+      {failed > 0 && <span className={css.marked}><OutcomeMark state="failed" label={formatMessage(m.failed, { count: number.format(failed) })} /><span aria-hidden className={css.failedInk}>{number.format(failed)}</span></span>}
+    </span>
+  );
+}
+
+function FileResult({ file, compact }: { file: ReturnType<typeof testFiles>[number]; compact?: boolean }) {
   const { testReport: m } = useMessages();
   const { locale } = useLocale();
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   if (!file.started) return <span className={css.subtle}>{formatMessage(m.tests, { count: number.format(file.total) })}</span>;
+  if (compact && file.done === file.total) return <ResultMarks file={file} />;
   if (file.counts.failed || file.counts.errored) return <Problems counts={file.counts} />;
   if (file.done === file.total) return <>{formatMessage(m.passed, { count: number.format(file.counts.passed) })}</>;
   return <span className={css.subtle}>{m.running}</span>;
@@ -731,9 +803,11 @@ function ReplayPlayer({ clock, playback, length, tests, playButton, duration, on
   );
 }
 
-export function FailureBody({ failure, detail, appPrefixes, sourceMaps }: {
+export function FailureBody({ failure, detail, appPrefixes, sourceMaps, density, expanded }: {
   failure: TestFailure; detail: React.ReactNode;
   appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
+  /** As `StackTrace` takes them: "compact" folds the frames, and `expanded` opens them. */
+  density?: "full" | "compact" | undefined; expanded?: boolean | undefined;
 }) {
   if (!failure.trace && !failure.exception) {
     return <><div className={css.message}>{failure.type ? `${failure.type}: ` : ""}{failure.message}</div>{detail}</>;
@@ -743,7 +817,8 @@ export function FailureBody({ failure, detail, appPrefixes, sourceMaps }: {
       {...(failure.trace ? { text: failure.trace } : {})}
       {...(failure.exception ? { exception: failure.exception } : {})}
       {...(appPrefixes ? { appPrefixes } : {})}
-      {...(sourceMaps ? { sourceMaps } : {})}>
+      {...(sourceMaps ? { sourceMaps } : {})}
+      {...(density ? { density, expanded } : {})}>
       {detail}
     </StackTrace>
   );
@@ -755,8 +830,8 @@ function breakable(name: string): React.ReactNode {
   return parts.length < 2 ? name : parts.map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>);
 }
 
-function Failure({ test, appPrefixes, sourceMaps, selected, mixed }: {
-  selected: boolean; mixed: boolean;
+function Failure({ test, appPrefixes, sourceMaps, selected, mixed, compact }: {
+  selected: boolean; mixed: boolean; compact?: boolean;
   test: TestCase; appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
 }) {
   const failure = test.failure;
@@ -771,12 +846,15 @@ function Failure({ test, appPrefixes, sourceMaps, selected, mixed }: {
       <span className={css.name}>
         {test.suite?.length ? <span className={css.crumb}>{test.suite.join(" › ")} › </span> : null}{breakable(test.name)}
       </span>
-      <span className={css.location} title={line !== undefined ? `${where}:${line}` : where}>
+      {/* Not an action: focus lets keyboard readers reach the whole path in its hint. */}
+      {/* oxlint-disable-next-line react-doctor/no-noninteractive-tabindex */}
+      <span className={css.location} tabIndex={0} title={line !== undefined ? `${where}:${line}` : where}>
         {mixed && caseLanguage(test) && <LanguageMark language={caseLanguage(test)!} className={css.inlineLanguage} />}
         <SourcePath path={where} suffix={line !== undefined && `:${line}`} />
       </span>
       <div className={css.body}>
-        {failure && <FailureBody failure={failure} detail={detail} appPrefixes={appPrefixes} sourceMaps={sourceMaps} />}
+        {failure && <FailureBody failure={failure} detail={detail} appPrefixes={appPrefixes} sourceMaps={sourceMaps}
+          {...(compact ? { density: "compact" as const, expanded: selected } : {})} />}
       </div>
     </div>
   );

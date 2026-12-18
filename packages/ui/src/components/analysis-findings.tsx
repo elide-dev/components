@@ -57,6 +57,15 @@ export interface AnalysisFindingsProps {
   initialSeverity?: AnalysisFinding["severity"] | undefined;
   /** In a summary, links each count and finding to the full list, which the host addresses. */
   href?: ((target: FindingTarget) => string) | undefined;
+  /**
+   * "compact" leaves at rest only what a reader scans by: a row's tool and rule are drawn while the list is sorted
+   * by rule and are otherwise in its accessible text, counts of zero and filters with nothing to filter are left
+   * out, and a summary drops a row's path when it is narrow. A host that pairs the list with a card per finding
+   * loses nothing. Defaults to "full".
+   */
+  density?: "full" | "compact" | undefined;
+  /** Marks a new finding with a dot and leaves the other states unmarked, where "word" spells each state out. */
+  status?: "word" | "mark" | undefined;
   className?: string;
 }
 
@@ -69,6 +78,8 @@ const levels = {
 };
 const severities = ["error", "warning", "note"] as const;
 const SUMMARY_ROWS = 5;
+/** Rolled-up rows from which a compact list offers to sort them. */
+const SORTABLE = 6;
 
 /** Findings that differ only in the names and numbers they quote: one rule tripped in several places. */
 interface Group {
@@ -93,6 +104,12 @@ function groupMessage({ lead, rows }: Group) {
   return rows.some(row => row.message !== lead.message) ? messageShape(lead.message, "…") : lead.message;
 }
 
+/**
+ * The hover card a row asks a page's layer for: `finding:<id>`, or for a roll-up `finding-group:<places>:<lead id>`,
+ * so its card can say it stands for several places.
+ */
+const cardKey = ({ lead, rows }: Group) => rows.length > 1 ? `finding-group:${rows.length}:${lead.id}` : `finding:${lead.id}`;
+
 const lines = (row: Location) => `:${row.line}${row.endLine && row.endLine !== row.line ? `–${row.endLine}` : ""}`;
 const selectStyle = css.selectStyle;
 
@@ -102,9 +119,9 @@ export function AnalysisFindings(props: AnalysisFindingsProps) {
 }
 
 /** Counts by severity. In a list each count filters it; in a summary each links to the list. */
-function SeverityCounts({ findings, labels, active, onPick, href }: {
+function SeverityCounts({ findings, labels, active, onPick, href, compact }: {
   findings: readonly AnalysisFinding[]; labels: Labels; active?: string; onPick?: (key: AnalysisFinding["severity"] | "") => void;
-  href?: AnalysisFindingsProps["href"];
+  href?: AnalysisFindingsProps["href"]; compact?: boolean;
 }) {
   const { locale } = useLocale();
   const number = countFormat(locale);
@@ -112,6 +129,8 @@ function SeverityCounts({ findings, labels, active, onPick, href }: {
     <div role={onPick ? "group" : undefined} aria-label={labels.severity} className={css.counts}>
       {severities.map(key => {
         const count = findings.filter(row => row.severity === key).length;
+        // A count of nothing is no reading, unless it is the filter that emptied the list.
+        if (compact && !count && active !== key) return null;
         const { color, icon: Icon } = levels[key];
         const body = <>
           <span className={cn(css.countLabel, count ? color : css.textMutedForeground)}><Icon size={14} aria-hidden />{labels[key]}</span>
@@ -168,7 +187,7 @@ function Partial({ shown, total, label }: { shown: number; total: number | null 
 const matches = (row: AnalysisFinding, tool: string, language: string) =>
   (!tool || row.tool === tool) && (!language || row.language === language);
 
-function FindingsList({ findings, partial, total, labels, selectedId, onSelect, initialSeverity, className }: AnalysisFindingsProps) {
+function FindingsList({ findings, partial, total, labels, selectedId, onSelect, initialSeverity, density, status: statusStyle, className }: AnalysisFindingsProps) {
   const { analysisFindings: m } = useMessages();
   const { locale } = useLocale();
   const number = countFormat(locale);
@@ -209,25 +228,18 @@ function FindingsList({ findings, partial, total, labels, selectedId, onSelect, 
     if (!next.delete(key)) next.add(key);
     return next;
   });
+  const compact = density === "compact";
 
   return (
     <div className={cn(css.layout, className)}>
       {truncated && <Partial shown={findings.length} total={total} label={labels.partial} />}
       <SeverityCounts findings={byTool.filter(row => status === "all" || row.status === status)} labels={labels}
-        active={severity} onPick={setSeverity} />
+        active={severity} onPick={setSeverity} compact={compact} />
       <div className={css.controls}>
-        <StatusTabs scoped={scoped} status={status} labels={labels} onPick={setStatus} />
+        <StatusTabs scoped={scoped} status={status} labels={labels} onPick={setStatus} compact={compact} look={statusStyle} />
         <Filter values={tools} label={labels.tool} value={tool} onChange={setTool} />
         <LanguageFilter spoken={spoken} label={labels.language ?? m.language} value={language} onChange={setLanguage} />
-        <label className={css.label}>
-          {labels.sort}
-          <select className={selectStyle} value={sort}
-            onChange={event => setSort(event.target.value)}>
-            <option value="severity">{labels.priority}</option>
-            <option value="file">{labels.file}</option>
-            <option value="rule">{labels.rule}</option>
-          </select>
-        </label>
+        <Sort findings={findings} labels={labels} value={sort} onChange={setSort} compact={compact} />
       </div>
       {hidden && (
         <button type="button" className={css.actionButton} onClick={reveal}>
@@ -240,12 +252,29 @@ function FindingsList({ findings, partial, total, labels, selectedId, onSelect, 
       <ul aria-label={labels.results} className={css.list}>
         {groups.map(group => (
           <FindingRow key={group.key} group={group} labels={labels} selected={selected} selectedRow={selectedRow}
-            marks={marks?.get(group.key)}
+            marks={marks?.get(group.key)} rule={compact ? sort : "shown"} look={statusStyle}
             expanded={open.has(group.key) || group.rows.some(row => row.id === selected)}
             onChoose={choose} onToggle={() => toggle(group.key)} />
         ))}
       </ul>
     </div>
+  );
+}
+
+/** The order of the list. A handful of rows is read whole, so a compact list offers no order below that. */
+function Sort({ findings, labels, value, onChange, compact }: {
+  findings: readonly AnalysisFinding[]; labels: Labels; value: string; onChange: (sort: string) => void; compact: boolean;
+}) {
+  if (compact && rollUp(findings).length < SORTABLE) return null;
+  return (
+    <label className={css.label}>
+      <span className={compact ? css.srOnly : undefined}>{labels.sort}</span>
+      <select className={selectStyle} value={value} onChange={event => onChange(event.target.value)}>
+        <option value="severity">{labels.priority}</option>
+        <option value="file">{labels.file}</option>
+        <option value="rule">{labels.rule}</option>
+      </select>
+    </label>
   );
 }
 
@@ -278,20 +307,37 @@ const groupLanguages = (group: Group) => [...new Set(group.rows.flatMap(row => {
 }))];
 
 /** The status tabs, each with its count. */
-function StatusTabs({ scoped, status, labels, onPick }: {
+function StatusTabs({ scoped, status, labels, onPick, compact, look }: {
   scoped: readonly AnalysisFinding[]; status: AnalysisFinding["status"] | "all"; labels: Labels;
-  onPick: (status: AnalysisFinding["status"] | "all") => void;
+  onPick: (status: AnalysisFinding["status"] | "all") => void; compact: boolean; look: AnalysisFindingsProps["status"];
 }) {
   const number = countFormat(useLocale().locale);
+  const count = (key: AnalysisFinding["status"] | "all") => key === "all" ? scoped.length : scoped.filter(row => row.status === key).length;
+  // Compact: a state no finding is in is not a filter, and one state alone is the whole list.
+  const tabs = (["all", "new", "existing", "resolved"] as const).filter(key => !compact || key === "all" || key === status || count(key) > 0);
+  if (compact && tabs.length <= 2 && status === "all") return null;
   return (
     <div className={css.tabs}>
-      {(["all", "new", "existing", "resolved"] as const).map(key => (
+      {tabs.map(key => (
         <button type="button" key={key} aria-pressed={status === key} className={css.action} onClick={() => onPick(key)}>
+          {/* The dot a new row carries, named once here. */}
+          {look === "mark" && key === "new" && <span aria-hidden className={css.newMark}>●</span>}
           {labels[key]}{" "}
-          <span className={css.tabCount}>{number.format(key === "all" ? scoped.length : scoped.filter(row => row.status === key).length)}</span>
+          <span className={css.tabCount}>{number.format(count(key))}</span>
         </button>
       ))}
     </div>
+  );
+}
+
+/** A row's state against the baseline: the word, or a dot for a new finding and nothing drawn for the rest. */
+function Status({ status, labels, mark }: { status: AnalysisFinding["status"]; labels: Labels; mark: boolean }) {
+  if (!mark) return <span className={status === "new" ? css.statusNew : css.status}>{labels[status]}</span>;
+  return (
+    <span className={css.statusMark}>
+      {status === "new" && <span aria-hidden className={css.newMark} title={labels.new}>●</span>}
+      <span className={css.srOnly}>{labels[status]}</span>
+    </span>
   );
 }
 
@@ -351,8 +397,10 @@ function OpenButton({ row, selected, selectedRow, onChoose }: {
 }
 
 /** One finding, or one rolled-up repeat that opens to its places: one line when there is room. */
-function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, onToggle, marks }: {
+function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, onToggle, marks, rule: ruleShown, look }: {
   group: Group; labels: Labels; expanded: boolean; selected: string | null; marks?: readonly string[] | undefined;
+  /** The sort in force where the tool and rule show only when sorted by rule; "shown" otherwise. */
+  rule: string; look: AnalysisFindingsProps["status"];
   selectedRow: React.RefObject<HTMLButtonElement | null>; onChoose: (id: string) => void; onToggle: () => void;
 }) {
   const { analysisFindings: m } = useMessages();
@@ -365,7 +413,7 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
   const resolved = rows.every(row => row.status === "resolved");
   return (
     <li className={cn(css.row, resolved && css.resolved)} data-finding={repeated ? undefined : lead.id}
-      data-eld-card={`finding:${lead.id}`}
+      data-eld-card={cardKey(group)}
       aria-current={!repeated && lead.id === selected ? "true" : undefined}>
       <Lead row={lead} labels={labels} languages={marks} />
       <span className={css.message}>{groupMessage(group)}</span>
@@ -377,8 +425,8 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
       ) : (
         <SourcePath path={lead.path} suffix={lines(lead)} className={css.where} />
       )}
-      <span className={css.rule}><bdi>{lead.tool} · {lead.rule}</bdi></span>
-      <span className={status === "new" ? css.statusNew : css.status}>{labels[status]}</span>
+      <span className={ruleShown === "shown" || ruleShown === "rule" ? css.rule : css.srOnly}><bdi>{lead.tool} · {lead.rule}</bdi></span>
+      <Status status={status} labels={labels} mark={look === "mark"} />
       {repeated ? <span aria-hidden /> : <OpenButton row={lead} selected={selected} selectedRow={selectedRow} onChoose={onChoose} />}
       {repeated && expanded && (
         <ul className={css.places}>
@@ -396,7 +444,7 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
 }
 
 /** Counts by severity and the leading open findings, repeats rolled up, for a dashboard. */
-function FindingsSummary({ findings, partial, total, labels, href, className }: AnalysisFindingsProps) {
+function FindingsSummary({ findings, partial, total, labels, href, density, className }: AnalysisFindingsProps) {
   const { analysisFindings: m } = useMessages();
   const { locale } = useLocale();
   const number = countFormat(locale);
@@ -412,7 +460,7 @@ function FindingsSummary({ findings, partial, total, labels, href, className }: 
   const rest = groups.slice(shown.length).reduce((sum, group) => sum + group.rows.length, 0);
   return (
     <div className={cn(css.summary, className)}>
-      <SeverityCounts findings={open} labels={labels} href={href} />
+      <SeverityCounts findings={open} labels={labels} href={href} compact={density === "compact"} />
       {truncated && <p className={css.summaryMore}>{labels.partial}</p>}
       <ul aria-label={labels.results} className={css.summaryList}>
         {shown.map(group => {
@@ -423,13 +471,13 @@ function FindingsSummary({ findings, partial, total, labels, href, className }: 
           const body = <>
             <Lead row={lead} labels={labels} languages={groupLanguages(group)} />
             <span className={css.summaryMessage}>{groupMessage(group)}</span>
-            <span className={css.summaryWhere}>{where}</span>
+            <span className={rows.length > 1 || density !== "compact" ? css.summaryWhere : css.summaryPath}>{where}</span>
           </>;
           return (
             <li key={key} className={css.summaryItem}>
               {href
-                ? <a href={href({ finding: lead.id })} className={css.summaryRow} data-eld-card={`finding:${lead.id}`}>{body}</a>
-                : <span className={css.summaryRow} data-eld-card={`finding:${lead.id}`}>{body}</span>}
+                ? <a href={href({ finding: lead.id })} className={css.summaryRow} data-eld-card={cardKey(group)}>{body}</a>
+                : <span className={css.summaryRow} data-eld-card={cardKey(group)}>{body}</span>}
             </li>
           );
         })}
