@@ -86,7 +86,8 @@ export function HoverCardLayer({ resolve, labels, openDelay = 150, closeDelay = 
   useLayoutEffect(() => { settings.current = { resolve, openDelay, closeDelay }; });
   const close = useRef<() => void>(() => {});
 
-  useEffect(() => {
+  // Listening from the commit, not after paint, so a pointer already moving when the layer mounts is not missed.
+  useLayoutEffect(() => {
     let current: HTMLElement | null = null;
     let via: "pointer" | "focus" | "touch" = "pointer";
     let pending: HTMLElement | null = null;

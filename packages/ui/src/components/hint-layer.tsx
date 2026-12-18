@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { hintLayerClasses as css } from "../lib/styles/hint-layer";
 
 interface Shown {
@@ -25,7 +25,8 @@ export function HintLayer() {
   const card = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
 
-  useEffect(() => {
+  // Listening from the commit, not after paint, so a pointer already moving when the layer mounts is not missed.
+  useLayoutEffect(() => {
     let current: HTMLElement | null = null;
     // Keep the hint in a data attribute while the card shows, so the browser's own tooltip does not double it.
     const text = (el: HTMLElement) => {
