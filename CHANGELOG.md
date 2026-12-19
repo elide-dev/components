@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/elide-dev/components/compare/v0.11.0...v0.12.0) (2026-12-19)
+
+
+### Features
+
+* ship first-party build inputs in @elide-dev/internal ([#216](https://github.com/elide-dev/components/issues/216)) ([50dd462](https://github.com/elide-dev/components/commit/50dd4621e6861e3c4d79a898659569ba2469b370))
+
 ## [0.11.0](https://github.com/elide-dev/components/compare/v0.10.0...v0.11.0) (2026-12-18)
 
 
