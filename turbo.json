@@ -19,6 +19,7 @@
     },
     "lint": {},
     "@elide-dev/components#lint": { "dependsOn": ["^build"] },
+    "@elide-dev/internal#lint": { "dependsOn": ["^build"] },
     "test": {
       "dependsOn": [
         "^build"

@@ -24,6 +24,11 @@
           "type": "json",
           "path": "packages/ui/package.json",
           "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "packages/internal/package.json",
+          "jsonpath": "$.version"
         }
       ]
     }

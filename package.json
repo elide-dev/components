@@ -15,7 +15,7 @@
     "build": "turbo run build",
     "pack:brand": "turbo run build --filter=@elide-dev/brand && node scripts/pack-private.mjs brand",
     "pack:website": "turbo run build --filter=@elide-dev/website && node scripts/pack-private.mjs website",
-    "build:cdn": "turbo run build --filter=@elide-dev/components --filter=@elide-dev/elements && bun scripts/build-cdn.ts",
+    "build:cdn": "turbo run build --filter=@elide-dev/internal && bun scripts/build-cdn.ts",
     "perf": "turbo run build --filter=@elide-dev/benchmark && bun run --cwd apps/benchmark perf",
     "perf:catalog": "turbo run build --filter=@elide-dev/benchmark && cd apps/benchmark && node profiling/catalog.mjs",
     "perf:gate": "turbo run build --filter=@elide-dev/benchmark && cd apps/benchmark && node profiling/gates.mjs",

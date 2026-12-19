@@ -3,11 +3,12 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const packages = ["code-core", "elements", "ui"];
+const previews = ["code-core", "elements", "ui"];
+export const packages = [...previews, "internal"];
 
 export function stagePackages(destination, version) {
   const names = new Set();
-  for (const pkg of packages) {
+  for (const pkg of version ? packages : previews) {
     const source = join("packages", pkg);
     const target = join(destination, pkg);
     const manifest = JSON.parse(readFileSync(join(source, "package.json"), "utf8"));
