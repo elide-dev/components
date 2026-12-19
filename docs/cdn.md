@@ -22,7 +22,7 @@ Each version has its own immutable directory. Use the numeric version without th
 | `SHA256SUMS` | SHA-256 checksums for all distributions |
 
 React and Preact consumers still need a bundler and the package dependencies.
-Starting with the first stable npm release, the three public packages share the CDN version.
+Starting with the first stable npm release, the three supported packages share the CDN version.
 The earlier 0.3.0 CDN archives predate the npm naming change.
 
 ## Release process
@@ -49,7 +49,7 @@ A byte mismatch stops the upload. Never replace an existing version's bytes.
 
 ## npm publishing
 
-Release Please updates the three package manifests in the same PR as the CDN
+Release Please updates all four package manifests in the same PR as the CDN
 version. After the CDN and GitHub release succeed, the `npm` job publishes the
 same signed archives with provenance, in dependency order.
 
@@ -59,9 +59,10 @@ same signed archives with provenance, in dependency order.
 | `elements.tgz` | `@elide-dev/elements` |
 | `ui.tgz` | `@elide-dev/components` |
 
-Brand and tokens are private build inputs. They have no npm or preview
-publishing job. The standalone CDN modules remain available. Apps, API docs,
-graphics and islands also remain private.
+The release also signs and publishes `internal.tgz` as `@elide-dev/internal` for
+first-party builds only. It includes selected brand and token outputs. Keep it
+out of public package dependencies, browser bundles and preview installs.
+Brand and tokens remain private workspaces, as do apps, API docs, graphics and islands.
 Run `bun run release:dry` and `bash scripts/check-npm.sh` to lint the packed
 archives with publint, check for private imports and test an isolated npm installation before release.
 
@@ -84,7 +85,7 @@ signer has no npm credentials. Validate new trusted publisher mappings with
 a successful publish within two days of setup.
 If publication fails, rerun the failed job. It skips existing versions only
 when their SHA-512 integrity matches and waits up to ten minutes for npm to
-report provenance for all three packages.
+report provenance for all four packages.
 
 ## Verify a release
 

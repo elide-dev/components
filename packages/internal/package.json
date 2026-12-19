@@ -1,0 +1,77 @@
+{
+  "name": "@elide-dev/internal",
+  "version": "0.11.0",
+  "description": "First-party build inputs for Elide applications. No API stability guarantee.",
+  "license": "Apache-2.0 OR MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./brand": {
+      "types": "./dist/brand/index.d.ts",
+      "import": "./dist/brand/index.js"
+    },
+    "./brand/logo": {
+      "types": "./dist/brand/components/elide-logo.d.ts",
+      "import": "./dist/brand/components/elide-logo.js"
+    },
+    "./brand/ssr": {
+      "types": "./dist/brand/elements/ssr.d.ts",
+      "import": "./dist/brand/elements/ssr.js"
+    },
+    "./brand/assets/svg/*": "./dist/brand/assets/svg/*",
+    "./brand/styles.css": "./dist/brand/styles.css",
+    "./tokens": {
+      "types": "./dist/tokens/index.d.ts",
+      "import": "./dist/tokens/index.js"
+    },
+    "./tokens/theme.css": "./dist/tokens/theme.css",
+    "./tokens/tokens.css": "./dist/tokens/tokens.css",
+    "./reports": {
+      "types": "./dist/reports.d.ts",
+      "import": "./dist/reports.js"
+    },
+    "./reports.css": "./dist/reports.css",
+    "./styles/button.css": "./dist/button.css",
+    "./styles/code.css": "./dist/code.css",
+    "./build/styles": {
+      "types": "./dist/styles.d.ts",
+      "import": "./dist/styles.js"
+    },
+    "./tsconfig.strict.json": "./dist/tsconfig.strict.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node build.mjs && tsc -p .",
+    "lint": "tsc -p . --noEmit"
+  },
+  "dependencies": {
+    "@elide-dev/components": "workspace:*",
+    "tailwind-merge": "^3.7.3",
+    "lit": "3.3.3",
+    "@lit-labs/ssr": "4.1.0",
+    "lightningcss": "1.33.0",
+    "postcss": "8.5.35"
+  },
+  "peerDependencies": {
+    "react": ">=19.2.8"
+  },
+  "devDependencies": {
+    "@elide-dev/brand": "workspace:*",
+    "@elide-dev/tokens": "workspace:*",
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elide-dev/components.git",
+    "directory": "packages/internal"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
