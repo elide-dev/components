@@ -1,6 +1,6 @@
 {
   "name": "@elide-dev/internal",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "First-party build inputs for Elide applications. No API stability guarantee.",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
