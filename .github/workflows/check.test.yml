@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - name: "Setup: Workspace"
-        uses: ./.github/actions/setup-workspace
+        uses: $/.github/actions/setup-workspace
         with:
           cache-scope: test
       - name: "Setup: Playwright Chromium"
@@ -108,7 +108,7 @@ jobs:
         with:
           persist-credentials: false
       - name: "Setup: Workspace"
-        uses: ./.github/actions/setup-workspace
+        uses: $/.github/actions/setup-workspace
         with:
           cache-scope: desktop
           turbo-cache: "false"
@@ -138,7 +138,7 @@ jobs:
         with:
           persist-credentials: false
       - name: "Setup: Workspace"
-        uses: ./.github/actions/setup-workspace
+        uses: $/.github/actions/setup-workspace
         with:
           cache-scope: model-port
           turbo-cache: "false"
