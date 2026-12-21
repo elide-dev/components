@@ -19,7 +19,7 @@ jobs:
         with:
           persist-credentials: false
       - name: "Setup: Workspace"
-        uses: ./.github/actions/setup-workspace
+        uses: $/.github/actions/setup-workspace
         with:
           cache-scope: build
       - name: "Build: Packages and CDN distributions"
