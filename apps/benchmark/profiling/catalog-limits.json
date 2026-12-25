@@ -63,6 +63,7 @@
   "JvmModuleDescriptor": {"cpuMs": 20, "heapKiB": 192, "allocatedKiB": 256},
   "LineChart": {"cpuMs": 28, "heapKiB": 256, "allocatedKiB": 512},
   "Loaders": {"cpuMs": 24, "heapKiB": 320, "allocatedKiB": 512},
+  "ChangeIndicator": {"cpuMs": 24, "heapKiB": 192, "allocatedKiB": 384},
   "MetricReadout": {"cpuMs": 24, "heapKiB": 192, "allocatedKiB": 384},
   "MobileNav": {"cpuMs": 24, "heapKiB": 192, "allocatedKiB": 512},
   "NativeImageMetadata": {"cpuMs": 24, "heapKiB": 192, "allocatedKiB": 256},

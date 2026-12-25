@@ -59,7 +59,7 @@ it("keeps balance, direction and exact case identities across bar surfaces", () 
   const bar = { ...props, mode: "diverging" as const, orientation: "horizontal" as const };
   const json = toJson(chartSchemas.BarChart, contractProps("BarChart", bar));
   expect(expandProps("BarChart", fromJson(chartSchemas.BarChart, json))).toStrictEqual(bar);
-  const pair = { unit: "ms", better: "lower" as const, rows: [{ label: "Cold", baseline: 0, candidate: null }] };
+  const pair = { unit: "ms", better: "lower" as const, narrowValues: "always" as const, rows: [{ label: "Cold", baseline: 0, candidate: null }] };
   expect(expandProps("BenchmarkComparison", contractProps("BenchmarkComparison", pair))).toStrictEqual(pair);
   const bindings = { change: vi.fn(), open: vi.fn() };
   const input = {

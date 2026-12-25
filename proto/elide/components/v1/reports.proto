@@ -725,10 +725,43 @@ message MetricLabels {
 }
 
 // Inline sparkline inputs in the same unit as the readout.
+// A judgment made by the host, separate from the direction a value moved.
+enum ChangeTone {
+  CHANGE_TONE_UNSPECIFIED = 0;
+  CHANGE_TONE_IMPROVED = 1;
+  CHANGE_TONE_REGRESSED = 2;
+  CHANGE_TONE_NEUTRAL = 3;
+}
+
+enum ChangeDirection {
+  CHANGE_DIRECTION_UNSPECIFIED = 0;
+  CHANGE_DIRECTION_UP = 1;
+  CHANGE_DIRECTION_DOWN = 2;
+  CHANGE_DIRECTION_FLAT = 3;
+}
+
+message ChangeIndicatorProps {
+  ChangeDirection direction = 1;
+  ChangeTone tone = 2;
+  string amount = 3;
+  // The change in words, for a screen reader.
+  string label = 4;
+  Slot since = 5;
+  optional string class_name = 6;
+}
+
+enum MetricStatusDisplay {
+  METRIC_STATUS_DISPLAY_UNSPECIFIED = 0;
+  METRIC_STATUS_DISPLAY_ALWAYS = 1;
+  METRIC_STATUS_DISPLAY_EXCEPTIONS = 2;
+}
+
 message MetricTrend {
   repeated ChartValue values = 1;
   string label = 2;
   optional double reference = 3;
+  // Omit to use the color of the reading's state.
+  optional ChangeTone tone = 4;
 }
 
 message MetricReadoutProps {
@@ -745,6 +778,9 @@ message MetricReadoutProps {
   MetricLabels labels = 8 [(required_prop) = true];
   MetricTrend trend = 9;
   optional string class_name = 10;
+  HostBinding format_time = 11;
+  optional MetricStatusDisplay status = 12;
+  Slot change = 13;
 }
 
 // Duration in milliseconds, or work per second when batch_size is present.

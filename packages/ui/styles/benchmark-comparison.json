@@ -26,5 +26,7 @@
   "readout": "pointer-events-none absolute inset-x-0 bottom-0 hidden truncate bg-card text-end text-detail @max-[27.5rem]/bench:group-hover/row:block @max-[27.5rem]/bench:group-focus-visible/row:block",
   "srOnly": "sr-only",
   "wordUnitGap": "ms-[0.25em]",
-  "readoutArrow": "mx-1 text-subtle-foreground"
+  "readoutArrow": "mx-1 text-subtle-foreground",
+  "legend": "hidden pb-1 font-sans text-detail text-subtle-foreground @max-[27.5rem]/bench:block",
+  "kept": "col-[3/-1] row-start-2 hidden text-start text-detail text-muted-foreground @max-[27.5rem]/bench:block"
 }

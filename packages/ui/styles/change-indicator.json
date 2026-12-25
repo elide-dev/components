@@ -1,0 +1,11 @@
+{
+  "root": "inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5 font-sans text-detail text-muted-foreground",
+  "move": "inline-flex items-baseline gap-1 rounded-sm px-1.5 font-value font-medium whitespace-nowrap tabular-nums text-foreground [font-feature-settings:var(--eld-value-features)]",
+  "improved": "bg-improved-soft",
+  "regressed": "bg-caution-soft",
+  "neutral": "bg-muted",
+  "improvedInk": "text-improved-ink",
+  "regressedInk": "text-caution-ink",
+  "neutralInk": "text-muted-foreground",
+  "srOnly": "sr-only"
+}

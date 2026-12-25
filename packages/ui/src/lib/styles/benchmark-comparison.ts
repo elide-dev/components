@@ -27,7 +27,9 @@ export const benchmarkComparisonClasses = {
   "readout": "e_ivccMu",
   "srOnly": "e_fK9jdY",
   "wordUnitGap": "e_6ZbQJJ",
-  "readoutArrow": "e_p5feLu"
+  "readoutArrow": "e_p5feLu",
+  "legend": "e_BAPY5D",
+  "kept": "e_DMtIS3"
 } as const;
 
 export type BenchmarkComparisonStyle = keyof typeof benchmarkComparisonClasses;

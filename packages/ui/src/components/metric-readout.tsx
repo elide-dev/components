@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { preciseFormat, timestampFormat } from "../i18n/formatters";
 import { metricReadoutClasses as css } from "../lib/styles/metric-readout";
 import { Activity, Clock3, CircleDashed, Pause, Unplug, TimerOff } from "../lib/icons";
@@ -19,9 +20,18 @@ export interface MetricReadoutProps {
   state: Exclude<MetricState, "stale" | "missing">;
   /** Localized status names, e.g. running for a shard or consuming for a quota. */
   labels: Record<MetricState | "lastKnown", string>;
-  trend?: Pick<SparklineProps, "values" | "label" | "reference"> | undefined;
+  /** The sparkline takes the state's color. Set tone when the trend has a judgment of its own. */
+  trend?: (Pick<SparklineProps, "values" | "label" | "reference"> & { tone?: "improved" | "regressed" | "neutral" }) | undefined;
+  /** Formats the reading's time. The default prints the time to the second, in UTC. */
+  formatTime?: ((at: number) => string) | undefined;
+  /** "exceptions" shows the status name only when it is not `active`, so one stale reading stands out on a page. */
+  status?: "always" | "exceptions" | undefined;
+  /** The change since an earlier reading, usually a ChangeIndicator. */
+  change?: ReactNode;
   className?: string;
 }
+
+const trendTones = { improved: css.textInfoEmphasis, regressed: css.textWarningEmphasis, neutral: css.textMutedForeground };
 
 const states = {
   idle: { icon: Pause, tone: css.textMutedForeground },
@@ -40,23 +50,40 @@ function observation(sample: MetricReadoutProps["sample"], now: number, staleAft
   return { reading, status };
 }
 
+function Trend({ trend, tone, historical }: { trend: NonNullable<MetricReadoutProps["trend"]>; tone: string; historical: boolean }) {
+  const { tone: judged, ...line } = trend;
+  return <Sparkline {...line} className={cn(css.sparkline, judged && !historical ? trendTones[judged] : tone)} />;
+}
+
+function Captured({ at, lastKnown, formatTime }: { at: number; lastKnown: string | undefined; formatTime: MetricReadoutProps["formatTime"] }) {
+  const { locale } = useLocale();
+  return (
+    <div className={css.layoutFlexFlexWrap3}>
+      {lastKnown !== undefined && <span className={css.valueLabel}>{lastKnown}</span>}
+      <time className={css.tabularNums} dateTime={new Date(at).toISOString()}>
+        {formatTime ? formatTime(at) : timestampFormat(locale).format(at)}
+      </time>
+    </div>
+  );
+}
+
 /** An observation at a specific point in time. No timers or inferred completion. */
 export function MetricReadout({
-  label, unit, sample, limit, state, now, staleAfter, labels, trend, className,
+  label, unit, sample, limit, state, now, staleAfter, labels, trend, formatTime, status: shown = "always", change, className,
 }: MetricReadoutProps) {
   const { locale } = useLocale();
   const number = preciseFormat(locale);
   const { reading, status } = observation(sample, now, staleAfter, state);
   const { icon: Icon, tone } = states[status];
   const historical = status === "stale" || status === "disconnected";
-  const time = reading && timestampFormat(locale).format(reading.at);
+  const quiet = shown === "exceptions" && status === "active";
 
   return (
     <div role="group" aria-label={label} data-state={status}
       className={cn(css.layout, className)}>
       <div className={css.layoutFlexFlexWrap}>
         <bdi className={css.bdi}>{label}</bdi>
-        <span className={cn(css.label, tone)}>
+        <span className={quiet ? css.srOnly : cn(css.label, tone)}>
           <Icon aria-hidden size={14} />
           {labels[status]}
         </span>
@@ -69,16 +96,11 @@ export function MetricReadout({
             <bdi className={css.textMutedForeground}>{unit}</bdi>
           </div>
         </div>
-        {trend && <Sparkline {...trend} className={cn(css.sparkline, historical ? css.textMutedForeground : tone)} />}
+        {trend && <Trend trend={trend} tone={historical ? css.textMutedForeground : tone} historical={historical} />}
       </div>
-      {reading ? (
-        <div className={css.layoutFlexFlexWrap3}>
-          {historical && <span className={css.valueLabel}>{labels.lastKnown}</span>}
-          <time className={css.tabularNums} dateTime={new Date(reading.at).toISOString()}>
-            {time}
-          </time>
-        </div>
-      ) : status === "disconnected" && <span className={css.textXs}>{labels.missing}</span>}
+      {reading ? <Captured at={reading.at} lastKnown={historical ? labels.lastKnown : undefined} formatTime={formatTime} />
+        : status === "disconnected" && <span className={css.textXs}>{labels.missing}</span>}
+      {reading && change}
     </div>
   );
 }

@@ -39,6 +39,12 @@ message BenchmarkRow {
   ChartValue candidate = 3;
 }
 
+enum NarrowValues {
+  NARROW_VALUES_UNSPECIFIED = 0;
+  NARROW_VALUES_HOVER = 1;
+  NARROW_VALUES_ALWAYS = 2;
+}
+
 // Both measurements have the same unit and zero baseline.
 message BenchmarkComparisonProps {
   repeated BenchmarkRow rows = 1;
@@ -47,6 +53,7 @@ message BenchmarkComparisonProps {
   optional string baseline_label = 4;
   optional string candidate_label = 5;
   optional string class_name = 6;
+  optional NarrowValues narrow_values = 7;
 }
 
 enum TestOutcome {

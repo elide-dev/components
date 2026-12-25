@@ -119,6 +119,7 @@ export const componentSchemas = {
   InstallInstructions: reports.InstallInstructionsPropsSchema,
   MarkdownIcon: presentation.AssistantIconPropsSchema,
   MessagesProvider: presentation.MessagesProviderPropsSchema,
+  ChangeIndicator: reports.ChangeIndicatorPropsSchema,
   MetricReadout: reports.MetricReadoutPropsSchema,
   MobileNav: navigation.MobileNavPropsSchema,
   NativeSelect: controls.NativeSelectPropsSchema,

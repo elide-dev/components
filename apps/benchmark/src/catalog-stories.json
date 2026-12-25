@@ -45,6 +45,7 @@
   "JvmModuleDescriptor": "RuntimeKit",
   "LineChart": "Percentiles",
   "Loaders": "Overview",
+  "ChangeIndicator": "Share",
   "MetricReadout": "Shard",
   "MobileNav": "Default",
   "NativeImageMetadata": "RuntimeKit",

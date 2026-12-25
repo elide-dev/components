@@ -8,7 +8,13 @@ export const dataTableClasses = {
   "cell": "e_XR3nKw",
   "numeric": "e_9trbhz",
   "empty": "e_LpyYGq",
-  "toggle": "e_BeXfyI"
+  "toggle": "e_BeXfyI",
+  "sort": "e_KXzTpi",
+  "sortNumeric": "e_Qb1o6E",
+  "sortActive": "e_8RUi9L",
+  "sortIcon": "e_XYqYO6",
+  "sortIdle": "e_Xd2kj0",
+  "start": "e_KQ-kVj"
 } as const;
 
 export type DataTableStyle = keyof typeof dataTableClasses;
