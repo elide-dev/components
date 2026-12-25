@@ -181,6 +181,7 @@ export { byteFormat, durationFormat, useDurationFormat, type DurationFormat } fr
 export { TestReport, type TestReportProps, type TestCase, type TestFailure, type TestRunState } from "./components/test-report";
 export { TestOutput, type TestOutputProps, type TestOutputChunk, type TestOutputStream } from "./components/test-output";
 export { TestDetail, type TestDetailProps, type TestDetailSection } from "./components/test-detail";
+export { ChangeIndicator, type ChangeDirection, type ChangeIndicatorProps, type ChangeTone } from "./components/change-indicator";
 export { MetricReadout, type MetricReadoutProps, type MetricState } from "./components/metric-readout";
 export { InstallInstructions, type InstallInstructionsProps, type InstallRecipe, type InstallStep } from "./components/install-instructions";
 export { BenchmarkRace, type BenchmarkRaceProps } from "./components/benchmark-race";
@@ -226,6 +227,6 @@ export {
   type DocsCatalogSearchProps,
 } from "./components/doclet";
 export { componentClasses, type StyleModule, type ComponentStyle, type ComponentClass } from "./styles";
-export { DataTable, type DataTableColumn, type DataTableRow, type DataTableDisclosure, type DataTableProps } from "./components/data-table";
+export { DataTable, type DataTableColumn, type DataTableRow, type DataTableDisclosure, type DataTableProps, type DataTableSort, type SortDirection, type SortValue } from "./components/data-table";
 export { Pagination, type PaginationProps } from "./components/pagination";
 export { FilterBar, type FilterBarProps, type FilterBarOptions } from "./components/filter-bar";

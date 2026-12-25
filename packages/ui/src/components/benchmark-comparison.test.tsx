@@ -40,3 +40,12 @@ it("keeps a drop to zero on the axis and names the compared versions", () => {
   expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Improved by 100%");
   expect(screen.getAllByText("v1.5").length).toBeGreaterThan(0);
 });
+
+it("can keep both values and their names for narrow containers", () => {
+  const args = { rows: [{ label: "A", baseline: 10, candidate: 5 }], better: "lower", unit: "ms", baselineLabel: "K2", candidateLabel: "Substrate" } as const;
+  const { container, rerender } = render(<BenchmarkComparison {...args} />);
+  expect(container.querySelector("p")).toBeNull();
+  rerender(<BenchmarkComparison {...args} narrowValues="always" />);
+  expect(container.querySelector("p")).toHaveTextContent("K2→Substrate");
+  expect(container.querySelector("p")).toHaveAttribute("aria-hidden", "true");
+});

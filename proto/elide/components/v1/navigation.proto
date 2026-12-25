@@ -401,15 +401,34 @@ message SupportMatrixProps {
   optional string class_name = 4;
 }
 
+enum SortDirection {
+  SORT_DIRECTION_UNSPECIFIED = 0;
+  SORT_DIRECTION_ASCENDING = 1;
+  SORT_DIRECTION_DESCENDING = 2;
+}
+
 message DataTableColumn {
   string id = 1;
   string label = 2;
   optional bool numeric = 3;
+  optional bool sortable = 4;
+  optional SortDirection first = 5;
+}
+
+message DataTableSort {
+  string column = 1;
+  SortDirection direction = 2;
+}
+
+message SortKeyMap {
+  map<string, TextOrNumber> items = 1;
 }
 
 message DataTableRow {
   string id = 1;
   map<string, Slot> cells = 2;
+  // Values to sort by. Omit a column whose value is missing.
+  SortKeyMap order = 3;
 }
 
 message DataTableDisclosure {
@@ -425,6 +444,10 @@ message DataTableProps {
   Slot empty = 4 [(required_prop) = true];
   DataTableDisclosure disclosure = 5;
   optional string class_name = 6;
+  DataTableSort default_sort = 7;
+  DataTableSort sort = 8;
+  optional bool host_sorted = 9;
+  HostBinding on_sort_change = 10;
 }
 
 message FilterBarOptions {

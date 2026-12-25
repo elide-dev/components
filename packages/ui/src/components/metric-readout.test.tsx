@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
+import { metricReadoutClasses as css } from "../lib/styles/metric-readout";
 import { MetricReadout, type MetricReadoutProps } from "./metric-readout";
 
 const props: MetricReadoutProps = {
@@ -34,4 +35,20 @@ it("shows disconnection even when the last observation reached the budget", () =
   expect(screen.getByText("Last known")).toBeVisible();
   expect(screen.getByRole("img")).toHaveAccessibleName("Queue filled");
   expect(container.querySelector("time")).toHaveAttribute("datetime", "1970-01-01T00:00:00.000Z");
+});
+
+it("quiets the active state only, and takes a time format, a trend tone and a change", () => {
+  const daily: MetricReadoutProps = { ...props, state: "active", status: "exceptions", formatTime: at => `day ${at}`,
+    trend: { label: "Fewer jobs", values: [2, 1], tone: "regressed" }, change: <span>Down 1</span> };
+  const { rerender } = render(<MetricReadout {...daily} />);
+  expect(screen.getByText("Working")).toHaveClass(css.srOnly);
+  expect(screen.getByText("day 100")).toBeVisible();
+  expect(screen.getByText("Down 1")).toBeVisible();
+  const tone = screen.getByRole("img").getAttribute("class");
+  rerender(<MetricReadout {...daily} trend={{ ...daily.trend!, tone: "improved" }} />);
+  expect(screen.getByRole("img").getAttribute("class")).not.toBe(tone);
+  rerender(<MetricReadout {...daily} now={150} />);
+  expect(screen.getByText("Stale")).not.toHaveClass(css.srOnly);
+  rerender(<MetricReadout {...daily} sample={null} />);
+  expect(screen.queryByText("Down 1")).toBeNull();
 });

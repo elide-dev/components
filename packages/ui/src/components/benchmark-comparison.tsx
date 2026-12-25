@@ -22,6 +22,8 @@ export interface BenchmarkComparisonProps {
   better: "lower" | "higher";
   baselineLabel?: string;
   candidateLabel?: string;
+  /** In a narrow container the two values show on hover and focus. "always" keeps them, with their names, under each row. */
+  narrowValues?: "hover" | "always" | undefined;
   className?: string;
 }
 
@@ -41,7 +43,7 @@ function shift({ baseline, candidate }: BenchmarkRow) {
  * arrow, and both drop out before the plot when the container narrows.
  */
 export function BenchmarkComparison({
-  rows, unit, better, baselineLabel, candidateLabel, className,
+  rows, unit, better, baselineLabel, candidateLabel, narrowValues = "hover", className,
 }: BenchmarkComparisonProps) {
   const { locale } = useLocale();
   const m = useMessages().benchmarkComparison;
@@ -57,9 +59,11 @@ export function BenchmarkComparison({
   const unitGap = /^\p{L}{3,}/u.test(unit) ? css.wordUnitGap : evidence.unitGap;
   const value = (measurement: number | null) => measured(measurement) ? number.format(measurement) : "—";
 
+  const keep = narrowValues === "always";
   if (!rows.length) return <EmptyState className={className} />;
   return (
     <div className={cn(css.root, className)}>
+      {keep && <p aria-hidden="true" className={css.legend}>{before}<span className={css.readoutArrow}>→</span>{after}</p>}
       <ul className={css.list}>
         <li aria-hidden="true" className={css.row}>
           <span className={cn(css.hint, css.hintBefore)}>{before}</span>
@@ -102,7 +106,7 @@ export function BenchmarkComparison({
                   <i data-dot="" className={css.dot} style={{ left: `${offset}%` }} />
                 </>}
               </div>
-              <span aria-hidden="true" className={cn(evidence.value, css.readout)}>
+              <span aria-hidden="true" className={cn(evidence.value, keep ? css.kept : css.readout)}>
                 {value(row.baseline)}{measured(row.baseline) && <span className={cn(evidence.unit, unitGap)}>{unit}</span>}
                 <span className={css.readoutArrow}>→</span>
                 {value(row.candidate)}{measured(row.candidate) && <span className={cn(evidence.unit, unitGap)}>{unit}</span>}

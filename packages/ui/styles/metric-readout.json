@@ -14,5 +14,6 @@
   "layoutFlexFlexWrap3": "flex flex-wrap gap-x-2 text-detail text-muted-foreground",
   "valueLabel": "font-medium text-foreground",
   "tabularNums": "font-value tabular-nums [font-feature-settings:var(--eld-value-features)]",
-  "textXs": "text-detail"
+  "textXs": "text-detail",
+  "srOnly": "sr-only"
 }

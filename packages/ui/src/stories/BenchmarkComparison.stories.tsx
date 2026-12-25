@@ -49,3 +49,8 @@ export const Throughput: Story = {
     ],
   },
 };
+
+export const NarrowWithValues: Story = {
+  args: { narrowValues: "always", baselineLabel: "v1.5", candidateLabel: "v1.6" },
+  render: args => <div className="mx-auto w-80"><BenchmarkComparison {...args} /></div>,
+};

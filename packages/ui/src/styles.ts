@@ -20,6 +20,7 @@ import { buildArtifactBrowserClasses } from "./lib/styles/build-artifact-browser
 import { buttonClasses } from "./lib/styles/button";
 import { calloutClasses } from "./lib/styles/callout";
 import { cardGridClasses } from "./lib/styles/card-grid";
+import { changeIndicatorClasses } from "./lib/styles/change-indicator";
 import { chartFrameClasses } from "./lib/styles/chart-frame";
 import { chartClasses } from "./lib/styles/chart";
 import { codeBlockClasses } from "./lib/styles/code-block";
@@ -134,6 +135,7 @@ export {
   buttonClasses,
   calloutClasses,
   cardGridClasses,
+  changeIndicatorClasses,
   chartFrameClasses,
   chartClasses,
   codeBlockClasses,
@@ -249,6 +251,7 @@ export const componentClasses = {
   button: buttonClasses,
   callout: calloutClasses,
   cardGrid: cardGridClasses,
+  changeIndicator: changeIndicatorClasses,
   chartFrame: chartFrameClasses,
   chart: chartClasses,
   codeBlock: codeBlockClasses,

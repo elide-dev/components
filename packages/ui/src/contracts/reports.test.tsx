@@ -71,6 +71,11 @@ it("keeps a zero sample, zero limit and missing sparkline slots distinct", () =>
     ...base, state: "active", sample: { value: 0, at: 0 }, limit: 0,
     trend: { values: [1, null, 0], label: "Requests fell to zero", reference: 0 },
   });
+  roundTrip("MetricReadout", {
+    ...base, state: "active", sample: { value: 1, at: 0 }, status: "exceptions", change: "Down 1",
+    formatTime: bindings.inspect, trend: { values: [2, 1], label: "Requests fell", tone: "regressed" },
+  }, bindings);
+  roundTrip("ChangeIndicator", { direction: "down", tone: "improved", amount: "12%", label: "Down 12 percent", since: "since v1" });
 });
 
 const source = {

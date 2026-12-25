@@ -15,7 +15,8 @@ export const metricReadoutClasses = {
   "layoutFlexFlexWrap3": "e_XkfhSh",
   "valueLabel": "e_NcSzlQ",
   "tabularNums": "e_cLyGRz",
-  "textXs": "e_KD91ou"
+  "textXs": "e_KD91ou",
+  "srOnly": "e__lVr-n"
 } as const;
 
 export type MetricReadoutStyle = keyof typeof metricReadoutClasses;

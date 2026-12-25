@@ -3,9 +3,15 @@
   "scroll": "overflow-x-auto scroll-quiet-x scroll-fade-x",
   "table": "w-full border-collapse text-start text-sm",
   "caption": "sr-only",
-  "heading": "bg-muted px-3 py-2 text-start text-detail font-semibold text-muted-foreground",
+  "heading": "bg-muted px-3 py-2 text-detail font-semibold text-muted-foreground",
   "cell": "border-t border-border px-3 py-2 align-top",
   "numeric": "text-end font-value tabular-nums [font-feature-settings:var(--eld-value-features)]",
   "empty": "border-t border-border px-3 py-6 text-center text-muted-foreground",
-  "toggle": "w-full cursor-pointer border-t border-border px-3 py-2 text-sm font-medium text-primary-emphasis hover:bg-muted focus-visible:-outline-offset-2"
+  "toggle": "w-full cursor-pointer border-t border-border px-3 py-2 text-sm font-medium text-primary-emphasis hover:bg-muted focus-visible:-outline-offset-2",
+  "sort": "-mx-1 inline-flex cursor-pointer items-center gap-1 rounded-sm px-1 font-semibold whitespace-nowrap hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+  "sortNumeric": "flex-row-reverse",
+  "sortActive": "text-foreground",
+  "sortIcon": "shrink-0",
+  "sortIdle": "shrink-0 opacity-35",
+  "start": "text-start"
 }

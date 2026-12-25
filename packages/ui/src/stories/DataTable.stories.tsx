@@ -35,3 +35,17 @@ export const Inventory: StoryObj<typeof meta> = {
   },
 };
 export const Empty: StoryObj<typeof meta> = { args: { rows: [] } };
+
+export const Sortable: StoryObj<typeof meta> = {
+  args: {
+    columns: [{ id: "name", label: "Repository", sortable: true }, { id: "status", label: "State" }, { id: "count", label: "Patches", numeric: true, sortable: true, first: "descending" }],
+    defaultSort: { column: "count", direction: "descending" },
+    rows: meta.args.rows.map((row, i) => ({ ...row, order: { name: row.id, count: [6, 2, 0][i] ?? 0 } })),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Repository" }));
+    await expect(canvas.getByRole("columnheader", { name: "Repository" })).toHaveAttribute("aria-sort", "ascending");
+    await expect(canvas.getAllByRole("row")[1]).toHaveTextContent("Compiler");
+  },
+};

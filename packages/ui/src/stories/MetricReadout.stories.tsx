@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Activity } from "../lib/icons";
 import { MetricReadout } from "../components/metric-readout";
+import { ChangeIndicator } from "../components/change-indicator";
 import { StatStrip } from "../components/stat-strip";
 import { Report } from "./software-engineering/Report";
 
@@ -51,5 +52,21 @@ export const Quotas: Story = {
       <MetricReadout {...args} label="Egress" unit="GiB" sample={{ value: 0, at: now }} state="idle" trend={undefined} />
       <MetricReadout {...args} label="Requests" unit="reads" sample={null} trend={undefined} />
     </Report>
+  ),
+};
+const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+/** Daily figures: dates, not seconds, and a status only on the one that is stale. */
+export const DailyFigures: Story = {
+  args: { status: "exceptions", formatTime: at => day.format(at), limit: undefined, staleAfter: 14 * 86400000 },
+  render: args => (
+    <div className="mx-auto grid max-w-2xl gap-6 sm:grid-cols-2">
+      <MetricReadout {...args} label="Upstream cases" unit="%" sample={{ value: 90.3, at: now }}
+        trend={{ values: [80, 82, 86, 89.4, 90.3], label: "Rose from 80% to 90.3%", tone: "improved" }}
+        change={<ChangeIndicator direction="up" tone="improved" amount="0.9 pts" label="Up 0.9 points" since="since Dec 11" />} />
+      <MetricReadout {...args} label="Faster than the JVM" unit="kernels" sample={{ value: 20, at: now }} limit={37}
+        trend={{ values: [24, 24, 21, 20], label: "Fell from 24 to 20", tone: "regressed" }}
+        change={<ChangeIndicator direction="down" tone="regressed" amount="1 kernel" label="Down 1 kernel" since="since Dec 10" />} />
+      <MetricReadout {...args} label="Build time" unit="ms" sample={{ value: 27.2, at: now - 20 * 86400000 }} trend={undefined} />
+    </div>
   ),
 };
