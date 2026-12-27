@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file elide/components/v1/bar.proto.
  */
 export const file_elide_components_v1_bar: GenFile = /*@__PURE__*/
-  fileDesc("Ch1lbGlkZS9jb21wb25lbnRzL3YxL2Jhci5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSKOAgoNQmFyQ2hhcnRQcm9wcxIuCgVjaGFydBgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRQcm9wcxI9CgtvcmllbnRhdGlvbhgCIAEoDjIjLmVsaWRlLmNvbXBvbmVudHMudjEuQmFyT3JpZW50YXRpb25IAIgBARIvCgRtb2RlGAMgASgOMhwuZWxpZGUuY29tcG9uZW50cy52MS5CYXJNb2RlSAGIAQESOQoGYmV0dGVyGAQgASgOMiQuZWxpZGUuY29tcG9uZW50cy52MS5CZXR0ZXJEaXJlY3Rpb25IAogBAUIOCgxfb3JpZW50YXRpb25CBwoFX21vZGVCCQoHX2JldHRlciKEAQoMQmVuY2htYXJrUm93Eg0KBWxhYmVsGAEgASgJEjEKCGJhc2VsaW5lGAIgASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5DaGFydFZhbHVlEjIKCWNhbmRpZGF0ZRgDIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZSLqAgoYQmVuY2htYXJrQ29tcGFyaXNvblByb3BzEi8KBHJvd3MYASADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkJlbmNobWFya1JvdxIMCgR1bml0GAIgASgJEjQKBmJldHRlchgDIAEoDjIkLmVsaWRlLmNvbXBvbmVudHMudjEuQmV0dGVyRGlyZWN0aW9uEhsKDmJhc2VsaW5lX2xhYmVsGAQgASgJSACIAQESHAoPY2FuZGlkYXRlX2xhYmVsGAUgASgJSAGIAQESFwoKY2xhc3NfbmFtZRgGIAEoCUgCiAEBEj0KDW5hcnJvd192YWx1ZXMYByABKA4yIS5lbGlkZS5jb21wb25lbnRzLnYxLk5hcnJvd1ZhbHVlc0gDiAEBQhEKD19iYXNlbGluZV9sYWJlbEISChBfY2FuZGlkYXRlX2xhYmVsQg0KC19jbGFzc19uYW1lQhAKDl9uYXJyb3dfdmFsdWVzIt0BCgtTdWl0ZVJlc3VsdBIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIxCgdvdXRjb21lGAMgASgOMiAuZWxpZGUuY29tcG9uZW50cy52MS5UZXN0T3V0Y29tZRITCgZkZXRhaWwYBCABKAlIAIgBARISCgVncm91cBgFIAEoCUgBiAEBEhQKB2Nhc2VfaWQYBiABKAlIAogBARIUCgdwZW5kaW5nGAcgASgISAOIAQFCCQoHX2RldGFpbEIICgZfZ3JvdXBCCgoIX2Nhc2VfaWRCCgoIX3BlbmRpbmcitwEKDFN1aXRlUmVsZWFzZRIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIxCgdyZXN1bHRzGAMgAygLMiAuZWxpZGUuY29tcG9uZW50cy52MS5TdWl0ZVJlc3VsdBIxCghleGNsdWRlZBgEIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZRIXCgpjb21wbGlhbmNlGAUgASgBSACIAQFCDQoLX2NvbXBsaWFuY2Ui2gEKDVJlbGVhc2VMYWJlbHMSCwoDbmV3GAEgASgJEg0KBWZpeGVkGAIgASgJEhIKCnBlcnNpc3RlbnQYAyABKAkSEgoKdW5yZXBvcnRlZBgEIAEoCRINCgVvdGhlchgFIAEoCRIMCgRyYXRlGAYgASgJEg4KBnBvbGljeRgHIAEoCRIOCgZwb2ludHMYCCABKAkSEAoIZXhjbHVkZWQYCSABKAkSEgoKY29tcGxpYW5jZRgKIAEoCRINCgVlbXB0eRgLIAEoCRITCgt1bmF2YWlsYWJsZRgMIAEoCSL4AQoWUmVsZWFzZUNvbXBhcmlzb25Qcm9wcxIzCghyZWxlYXNlcxgBIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuU3VpdGVSZWxlYXNlEhMKC2Jhc2VsaW5lX2lkGAIgASgJEhQKDGNhbmRpZGF0ZV9pZBgDIAEoCRIRCglvbl9jaGFuZ2UYBCABKAkSDwoHb25fb3BlbhgFIAEoCRIyCgZsYWJlbHMYBiABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLlJlbGVhc2VMYWJlbHMSFwoKY2xhc3NfbmFtZRgHIAEoCUgAiAEBQg0KC19jbGFzc19uYW1lKm8KDkJhck9yaWVudGF0aW9uEh8KG0JBUl9PUklFTlRBVElPTl9VTlNQRUNJRklFRBAAEhwKGEJBUl9PUklFTlRBVElPTl9WRVJUSUNBTBABEh4KGkJBUl9PUklFTlRBVElPTl9IT1JJWk9OVEFMEAIqZwoHQmFyTW9kZRIYChRCQVJfTU9ERV9VTlNQRUNJRklFRBAAEhQKEEJBUl9NT0RFX0dST1VQRUQQARIUChBCQVJfTU9ERV9TVEFDS0VEEAISFgoSQkFSX01PREVfRElWRVJHSU5HEAMqbAoPQmV0dGVyRGlyZWN0aW9uEiAKHEJFVFRFUl9ESVJFQ1RJT05fVU5TUEVDSUZJRUQQABIaChZCRVRURVJfRElSRUNUSU9OX0xPV0VSEAESGwoXQkVUVEVSX0RJUkVDVElPTl9ISUdIRVIQAipgCgxOYXJyb3dWYWx1ZXMSHQoZTkFSUk9XX1ZBTFVFU19VTlNQRUNJRklFRBAAEhcKE05BUlJPV19WQUxVRVNfSE9WRVIQARIYChROQVJST1dfVkFMVUVTX0FMV0FZUxACKq4BCgtUZXN0T3V0Y29tZRIcChhURVNUX09VVENPTUVfVU5TUEVDSUZJRUQQABIXChNURVNUX09VVENPTUVfUEFTU0VEEAESFwoTVEVTVF9PVVRDT01FX0ZBSUxFRBACEhgKFFRFU1RfT1VUQ09NRV9FUlJPUkVEEAMSGAoUVEVTVF9PVVRDT01FX1NLSVBQRUQQBBIbChdURVNUX09VVENPTUVfVU5SRVBPUlRFRBAFYgZwcm90bzM", [file_elide_components_v1_chart]);
+  fileDesc("Ch1lbGlkZS9jb21wb25lbnRzL3YxL2Jhci5wcm90bxITZWxpZGUuY29tcG9uZW50cy52MSKOAgoNQmFyQ2hhcnRQcm9wcxIuCgVjaGFydBgBIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRQcm9wcxI9CgtvcmllbnRhdGlvbhgCIAEoDjIjLmVsaWRlLmNvbXBvbmVudHMudjEuQmFyT3JpZW50YXRpb25IAIgBARIvCgRtb2RlGAMgASgOMhwuZWxpZGUuY29tcG9uZW50cy52MS5CYXJNb2RlSAGIAQESOQoGYmV0dGVyGAQgASgOMiQuZWxpZGUuY29tcG9uZW50cy52MS5CZXR0ZXJEaXJlY3Rpb25IAogBAUIOCgxfb3JpZW50YXRpb25CBwoFX21vZGVCCQoHX2JldHRlciKEAQoMQmVuY2htYXJrUm93Eg0KBWxhYmVsGAEgASgJEjEKCGJhc2VsaW5lGAIgASgLMh8uZWxpZGUuY29tcG9uZW50cy52MS5DaGFydFZhbHVlEjIKCWNhbmRpZGF0ZRgDIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZSKzBAoYQmVuY2htYXJrQ29tcGFyaXNvblByb3BzEi8KBHJvd3MYASADKAsyIS5lbGlkZS5jb21wb25lbnRzLnYxLkJlbmNobWFya1JvdxIMCgR1bml0GAIgASgJEjQKBmJldHRlchgDIAEoDjIkLmVsaWRlLmNvbXBvbmVudHMudjEuQmV0dGVyRGlyZWN0aW9uEhsKDmJhc2VsaW5lX2xhYmVsGAQgASgJSACIAQESHAoPY2FuZGlkYXRlX2xhYmVsGAUgASgJSAGIAQESFwoKY2xhc3NfbmFtZRgGIAEoCUgCiAEBEj0KDW5hcnJvd192YWx1ZXMYByABKA4yIS5lbGlkZS5jb21wb25lbnRzLnYxLk5hcnJvd1ZhbHVlc0gDiAEBEjUKBHBsb3QYCCABKA4yIi5lbGlkZS5jb21wb25lbnRzLnYxLkJlbmNobWFya1Bsb3RIBIgBARI5CgZjaGFuZ2UYCSABKA4yJC5lbGlkZS5jb21wb25lbnRzLnYxLkJlbmNobWFya0NoYW5nZUgFiAEBEjcKBXNjYWxlGAogASgOMiMuZWxpZGUuY29tcG9uZW50cy52MS5CZW5jaG1hcmtTY2FsZUgGiAEBQhEKD19iYXNlbGluZV9sYWJlbEISChBfY2FuZGlkYXRlX2xhYmVsQg0KC19jbGFzc19uYW1lQhAKDl9uYXJyb3dfdmFsdWVzQgcKBV9wbG90QgkKB19jaGFuZ2VCCAoGX3NjYWxlIt0BCgtTdWl0ZVJlc3VsdBIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIxCgdvdXRjb21lGAMgASgOMiAuZWxpZGUuY29tcG9uZW50cy52MS5UZXN0T3V0Y29tZRITCgZkZXRhaWwYBCABKAlIAIgBARISCgVncm91cBgFIAEoCUgBiAEBEhQKB2Nhc2VfaWQYBiABKAlIAogBARIUCgdwZW5kaW5nGAcgASgISAOIAQFCCQoHX2RldGFpbEIICgZfZ3JvdXBCCgoIX2Nhc2VfaWRCCgoIX3BlbmRpbmcitwEKDFN1aXRlUmVsZWFzZRIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIxCgdyZXN1bHRzGAMgAygLMiAuZWxpZGUuY29tcG9uZW50cy52MS5TdWl0ZVJlc3VsdBIxCghleGNsdWRlZBgEIAEoCzIfLmVsaWRlLmNvbXBvbmVudHMudjEuQ2hhcnRWYWx1ZRIXCgpjb21wbGlhbmNlGAUgASgBSACIAQFCDQoLX2NvbXBsaWFuY2Ui2gEKDVJlbGVhc2VMYWJlbHMSCwoDbmV3GAEgASgJEg0KBWZpeGVkGAIgASgJEhIKCnBlcnNpc3RlbnQYAyABKAkSEgoKdW5yZXBvcnRlZBgEIAEoCRINCgVvdGhlchgFIAEoCRIMCgRyYXRlGAYgASgJEg4KBnBvbGljeRgHIAEoCRIOCgZwb2ludHMYCCABKAkSEAoIZXhjbHVkZWQYCSABKAkSEgoKY29tcGxpYW5jZRgKIAEoCRINCgVlbXB0eRgLIAEoCRITCgt1bmF2YWlsYWJsZRgMIAEoCSL4AQoWUmVsZWFzZUNvbXBhcmlzb25Qcm9wcxIzCghyZWxlYXNlcxgBIAMoCzIhLmVsaWRlLmNvbXBvbmVudHMudjEuU3VpdGVSZWxlYXNlEhMKC2Jhc2VsaW5lX2lkGAIgASgJEhQKDGNhbmRpZGF0ZV9pZBgDIAEoCRIRCglvbl9jaGFuZ2UYBCABKAkSDwoHb25fb3BlbhgFIAEoCRIyCgZsYWJlbHMYBiABKAsyIi5lbGlkZS5jb21wb25lbnRzLnYxLlJlbGVhc2VMYWJlbHMSFwoKY2xhc3NfbmFtZRgHIAEoCUgAiAEBQg0KC19jbGFzc19uYW1lKm8KDkJhck9yaWVudGF0aW9uEh8KG0JBUl9PUklFTlRBVElPTl9VTlNQRUNJRklFRBAAEhwKGEJBUl9PUklFTlRBVElPTl9WRVJUSUNBTBABEh4KGkJBUl9PUklFTlRBVElPTl9IT1JJWk9OVEFMEAIqZwoHQmFyTW9kZRIYChRCQVJfTU9ERV9VTlNQRUNJRklFRBAAEhQKEEJBUl9NT0RFX0dST1VQRUQQARIUChBCQVJfTU9ERV9TVEFDS0VEEAISFgoSQkFSX01PREVfRElWRVJHSU5HEAMqbAoPQmV0dGVyRGlyZWN0aW9uEiAKHEJFVFRFUl9ESVJFQ1RJT05fVU5TUEVDSUZJRUQQABIaChZCRVRURVJfRElSRUNUSU9OX0xPV0VSEAESGwoXQkVUVEVSX0RJUkVDVElPTl9ISUdIRVIQAipgCgxOYXJyb3dWYWx1ZXMSHQoZTkFSUk9XX1ZBTFVFU19VTlNQRUNJRklFRBAAEhcKE05BUlJPV19WQUxVRVNfSE9WRVIQARIYChROQVJST1dfVkFMVUVTX0FMV0FZUxACKmIKDUJlbmNobWFya1Bsb3QSHgoaQkVOQ0hNQVJLX1BMT1RfVU5TUEVDSUZJRUQQABIYChRCRU5DSE1BUktfUExPVF9TSElGVBABEhcKE0JFTkNITUFSS19QTE9UX0JBUlMQAipuCg9CZW5jaG1hcmtDaGFuZ2USIAocQkVOQ0hNQVJLX0NIQU5HRV9VTlNQRUNJRklFRBAAEhwKGEJFTkNITUFSS19DSEFOR0VfUEVSQ0VOVBABEhsKF0JFTkNITUFSS19DSEFOR0VfRkFDVE9SEAIqZgoOQmVuY2htYXJrU2NhbGUSHwobQkVOQ0hNQVJLX1NDQUxFX1VOU1BFQ0lGSUVEEAASGgoWQkVOQ0hNQVJLX1NDQUxFX1NIQVJFRBABEhcKE0JFTkNITUFSS19TQ0FMRV9ST1cQAiquAQoLVGVzdE91dGNvbWUSHAoYVEVTVF9PVVRDT01FX1VOU1BFQ0lGSUVEEAASFwoTVEVTVF9PVVRDT01FX1BBU1NFRBABEhcKE1RFU1RfT1VUQ09NRV9GQUlMRUQQAhIYChRURVNUX09VVENPTUVfRVJST1JFRBADEhgKFFRFU1RfT1VUQ09NRV9TS0lQUEVEEAQSGwoXVEVTVF9PVVRDT01FX1VOUkVQT1JURUQQBWIGcHJvdG8z", [file_elide_components_v1_chart]);
 
 /**
  * Grouped vertical bars by default. A diverging stack has symmetric bounds.
@@ -168,6 +168,21 @@ export type BenchmarkComparisonProps = Message<"elide.components.v1.BenchmarkCom
    * @generated from field: optional elide.components.v1.NarrowValues narrow_values = 7;
    */
   narrowValues?: NarrowValues | undefined;
+
+  /**
+   * @generated from field: optional elide.components.v1.BenchmarkPlot plot = 8;
+   */
+  plot?: BenchmarkPlot | undefined;
+
+  /**
+   * @generated from field: optional elide.components.v1.BenchmarkChange change = 9;
+   */
+  change?: BenchmarkChange | undefined;
+
+  /**
+   * @generated from field: optional elide.components.v1.BenchmarkScale scale = 10;
+   */
+  scale?: BenchmarkScale | undefined;
 };
 
 /**
@@ -210,6 +225,21 @@ export type BenchmarkComparisonPropsJson = {
    * @generated from field: optional elide.components.v1.NarrowValues narrow_values = 7;
    */
   narrowValues?: NarrowValuesJson;
+
+  /**
+   * @generated from field: optional elide.components.v1.BenchmarkPlot plot = 8;
+   */
+  plot?: BenchmarkPlotJson;
+
+  /**
+   * @generated from field: optional elide.components.v1.BenchmarkChange change = 9;
+   */
+  change?: BenchmarkChangeJson;
+
+  /**
+   * @generated from field: optional elide.components.v1.BenchmarkScale scale = 10;
+   */
+  scale?: BenchmarkScaleJson;
 };
 
 /**
@@ -751,6 +781,111 @@ export const NarrowValuesSchema: GenEnum<NarrowValues, NarrowValuesJson> = /*@__
   enumDesc(file_elide_components_v1_bar, 3);
 
 /**
+ * How a row is drawn: its relative change around a center line, or its two values as bars from zero.
+ *
+ * @generated from enum elide.components.v1.BenchmarkPlot
+ */
+export enum BenchmarkPlot {
+  /**
+   * @generated from enum value: BENCHMARK_PLOT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: BENCHMARK_PLOT_SHIFT = 1;
+   */
+  SHIFT = 1,
+
+  /**
+   * @generated from enum value: BENCHMARK_PLOT_BARS = 2;
+   */
+  BARS = 2,
+}
+
+/**
+ * How a row is drawn: its relative change around a center line, or its two values as bars from zero.
+ *
+ * @generated from enum elide.components.v1.BenchmarkPlot
+ */
+export type BenchmarkPlotJson = "BENCHMARK_PLOT_UNSPECIFIED" | "BENCHMARK_PLOT_SHIFT" | "BENCHMARK_PLOT_BARS";
+
+/**
+ * Describes the enum elide.components.v1.BenchmarkPlot.
+ */
+export const BenchmarkPlotSchema: GenEnum<BenchmarkPlot, BenchmarkPlotJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_bar, 4);
+
+/**
+ * How a row's change is written: a percentage of the baseline, or the factor between the two values.
+ *
+ * @generated from enum elide.components.v1.BenchmarkChange
+ */
+export enum BenchmarkChange {
+  /**
+   * @generated from enum value: BENCHMARK_CHANGE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: BENCHMARK_CHANGE_PERCENT = 1;
+   */
+  PERCENT = 1,
+
+  /**
+   * @generated from enum value: BENCHMARK_CHANGE_FACTOR = 2;
+   */
+  FACTOR = 2,
+}
+
+/**
+ * How a row's change is written: a percentage of the baseline, or the factor between the two values.
+ *
+ * @generated from enum elide.components.v1.BenchmarkChange
+ */
+export type BenchmarkChangeJson = "BENCHMARK_CHANGE_UNSPECIFIED" | "BENCHMARK_CHANGE_PERCENT" | "BENCHMARK_CHANGE_FACTOR";
+
+/**
+ * Describes the enum elide.components.v1.BenchmarkChange.
+ */
+export const BenchmarkChangeSchema: GenEnum<BenchmarkChange, BenchmarkChangeJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_bar, 5);
+
+/**
+ * What a row's bars are measured against: the largest value of all rows, or of that row.
+ *
+ * @generated from enum elide.components.v1.BenchmarkScale
+ */
+export enum BenchmarkScale {
+  /**
+   * @generated from enum value: BENCHMARK_SCALE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: BENCHMARK_SCALE_SHARED = 1;
+   */
+  SHARED = 1,
+
+  /**
+   * @generated from enum value: BENCHMARK_SCALE_ROW = 2;
+   */
+  ROW = 2,
+}
+
+/**
+ * What a row's bars are measured against: the largest value of all rows, or of that row.
+ *
+ * @generated from enum elide.components.v1.BenchmarkScale
+ */
+export type BenchmarkScaleJson = "BENCHMARK_SCALE_UNSPECIFIED" | "BENCHMARK_SCALE_SHARED" | "BENCHMARK_SCALE_ROW";
+
+/**
+ * Describes the enum elide.components.v1.BenchmarkScale.
+ */
+export const BenchmarkScaleSchema: GenEnum<BenchmarkScale, BenchmarkScaleJson> = /*@__PURE__*/
+  enumDesc(file_elide_components_v1_bar, 6);
+
+/**
  * @generated from enum elide.components.v1.TestOutcome
  */
 export enum TestOutcome {
@@ -794,5 +929,5 @@ export type TestOutcomeJson = "TEST_OUTCOME_UNSPECIFIED" | "TEST_OUTCOME_PASSED"
  * Describes the enum elide.components.v1.TestOutcome.
  */
 export const TestOutcomeSchema: GenEnum<TestOutcome, TestOutcomeJson> = /*@__PURE__*/
-  enumDesc(file_elide_components_v1_bar, 4);
+  enumDesc(file_elide_components_v1_bar, 7);
 

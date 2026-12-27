@@ -29,7 +29,19 @@ export const benchmarkComparisonClasses = {
   "wordUnitGap": "e_6ZbQJJ",
   "readoutArrow": "e_p5feLu",
   "legend": "e_BAPY5D",
-  "kept": "e_DMtIS3"
+  "kept": "e_DMtIS3",
+  "barsKey": "e_ESR-_U",
+  "barsKeyItem": "e_oFBf3g",
+  "barsSwatch": "e_AkGbyi",
+  "barsList": "e_GXcg3u",
+  "barsRow": "group/row e_roej6p",
+  "barsName": "e_u1GUo8",
+  "barsVerdict": "e_2okL7E",
+  "barsTrack": "e_gUwIoy",
+  "barsValue": "e_gY1a-U",
+  "barsBaseline": "e_9eHfQb",
+  "barsCandidate": "e_JfSYKI",
+  "barsQuiet": "e_kh-6cx"
 } as const;
 
 export type BenchmarkComparisonStyle = keyof typeof benchmarkComparisonClasses;

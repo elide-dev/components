@@ -28,5 +28,17 @@
   "wordUnitGap": "ms-[0.25em]",
   "readoutArrow": "mx-1 text-subtle-foreground",
   "legend": "hidden pb-1 font-sans text-detail text-subtle-foreground @max-[27.5rem]/bench:block",
-  "kept": "col-[3/-1] row-start-2 hidden text-start text-detail text-muted-foreground @max-[27.5rem]/bench:block"
+  "kept": "col-[3/-1] row-start-2 hidden text-start text-detail text-muted-foreground @max-[27.5rem]/bench:block",
+  "barsKey": "flex flex-wrap items-center gap-x-3 gap-y-1 pb-1 font-sans text-detail text-muted-foreground select-none",
+  "barsKeyItem": "flex items-center gap-1.5",
+  "barsSwatch": "size-2 shrink-0 rounded-xs forced-color-adjust-none",
+  "barsList": "grid min-w-0 grid-cols-[fit-content(40%)_minmax(3rem,1fr)_auto_auto] items-center gap-x-2.5 @max-[27.5rem]/bench:grid-cols-[minmax(0,1fr)_auto]",
+  "barsRow": "group/row col-span-full grid grid-cols-subgrid items-center gap-y-0.5 rounded-dense py-1 outline-offset-1 outline-ring focus-visible:outline-[1.5px]",
+  "barsName": "col-start-1 row-span-2 row-start-1 min-w-0 @max-[27.5rem]/bench:row-span-1",
+  "barsVerdict": "col-start-4 row-span-2 row-start-1 text-end whitespace-nowrap @max-[27.5rem]/bench:col-start-2 @max-[27.5rem]/bench:row-span-1",
+  "barsTrack": "relative col-start-2 h-2 rounded-xs bg-muted @max-[27.5rem]/bench:col-start-1",
+  "barsValue": "col-start-3 text-end text-detail leading-none whitespace-nowrap @max-[27.5rem]/bench:col-start-2",
+  "barsBaseline": "row-start-1 @max-[27.5rem]/bench:row-start-2",
+  "barsCandidate": "row-start-2 @max-[27.5rem]/bench:row-start-3",
+  "barsQuiet": "text-muted-foreground"
 }
