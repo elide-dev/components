@@ -20,6 +20,11 @@ export interface BarChartProps extends ChartProps {
    * With one series, a bar on the wrong side is marked as needing a look.
    */
   better?: "lower" | "higher" | undefined;
+  /**
+   * Horizontal rows only: something to show beside a row's value, by category id. Usually how the value last
+   * changed. It sits inside the row's button, so it must not be interactive.
+   */
+  details?: Readonly<Record<string, React.ReactNode>> | undefined;
 }
 
 interface Interval {
@@ -70,7 +75,7 @@ function Tracks({ bars, series, scale, stacked, vertical }: {
     <span className={cn(css.flex, vertical ? css.verticalTracks : css.horizontalTracks)}
       style={vertical ? { columnGap: `min(3px, ${16 / bars.length}%)` } : undefined}>
       {(stacked ? [bars] : bars.map(bar => [bar])).map((track, i) => (
-        <span key={stacked ? "stack" : series[i]!.id} className={cn(css.relative, vertical ? css.columnTrack : css.rowTrack)}>
+        <span key={stacked ? "stack" : series[i]!.id} className={cn(css.relative, vertical ? css.columnTrack : stacked ? css.stackedTrack : css.rowTrack)}>
           {!track[0] && <span className={cn(css.referenceLine,
             vertical ? css.horizontalLine : css.verticalLine)}
             style={vertical ? { top: `${scale(0)}%` } : { insetInlineStart: `${scale(0)}%` }} />}
@@ -84,15 +89,31 @@ function Tracks({ bars, series, scale, stacked, vertical }: {
   );
 }
 
-function HorizontalBars({ props, chart, better }: { props: ChartProps; chart: ReturnType<typeof layout>; better: BarChartProps["better"] }) {
+/** A stacked row's total. One unobserved part leaves the whole row without one, as it leaves it without a bar. */
+function sum(series: ChartProps["data"]["series"], i: number) {
+  let total = 0;
+  for (const { values } of series) {
+    const value = values[i];
+    if (!measured(value)) return null;
+    total += value;
+  }
+  // Binary fractions do not add exactly: 24.6 + 12.6 + 5.2 + 7 must read 49.4.
+  return Number(total.toPrecision(12));
+}
+
+function HorizontalBars({ props, chart, better, details }: { props: ChartProps; chart: ReturnType<typeof layout>; better: BarChartProps["better"]; details: BarChartProps["details"] }) {
   const { data, label, labels, reference, className, selectedId, onSelect } = props;
   const m = useMessages().barChart;
   const { rows, domain: [low, high], stacked } = chart;
   const { locale } = useLocale();
   const [cursor, setCursor] = useState<string>();
   const scale = comparisonScale(high, low);
-  const active = rows.find(({ category }) => category.id === (selectedId ?? cursor)) ?? rows[0];
+  // No row is marked until one is chosen: a marked first row reads as a finding.
+  const active = rows.find(({ category }) => category.id === (selectedId ?? cursor));
   const observed = rows.some((_, i) => data.series.some(series => measured(series.values[i])));
+  const several = data.series.length > 1;
+  // Parts of a stack read against one key above the rows; each row then has room for its total.
+  const totals = stacked && several;
   return (
     <figure className={cn(css.figure, className)}>
       <figcaption className={css.caption}>
@@ -100,14 +121,23 @@ function HorizontalBars({ props, chart, better }: { props: ChartProps; chart: Re
           <strong className={css.title}>{label}</strong>
           {data.series.length === 1 && <span className={css.subtitle}>{data.series[0]!.label}</span>}
         </span>
+        {several && <span aria-hidden className={css.keys}>
+          {data.series.map((series, j) => (
+            <span key={series.id} className={css.key}>
+              <span className={cn(css.swatch, chartSymbols[j % chartSymbols.length])} style={{ backgroundColor: chartColor(series.tone, j) }} />
+              {series.label}
+            </span>
+          ))}
+        </span>}
         {measured(reference) && <span className={css.legend}>
           <span aria-hidden className={css.legendLine} />
           {labels.reference} <bdi>{formatChartValue(reference, data.unit, locale)}</bdi>
         </span>}
       </figcaption>
       {!observed ? <p role="status" className={css.muted}>{labels.empty}</p> : (
-        <ul className={css.list}>
+        <ul className={totals ? css.stackedList : css.list}>
           {rows.map(({ category, bars }, i) => {
+            const detail = details?.[category.id] !== undefined && <span className={css.detail}>{details[category.id]}</span>;
             const missed = data.series.length === 1 ? missedReference(data.series[0]!.values[i], reference, better) : undefined;
             return (
             <li key={category.id} className={css.item}>
@@ -126,14 +156,34 @@ function HorizontalBars({ props, chart, better }: { props: ChartProps; chart: Re
                   {measured(reference) && <span className={css.reference}
                     style={{ insetInlineStart: `${scale(reference)}%` }} />}
                 </span>
+                {totals ? (
+                  <>
+                  <span className={css.stackedValues}>
+                    {detail}
+                    <bdi className={cn(css.value, css.total)}>{formatChartValue(sum(data.series, i), data.unit, locale)}</bdi>
+                  </span>
+                  {/* Each part's value under its bar, told apart by the key's marks. */}
+                  <span className={css.breakdown}>
+                    {data.series.map((series, j) => (
+                      <span key={series.id} className={css.series}>
+                        <span aria-hidden className={cn(css.swatch, chartSymbols[j % chartSymbols.length])}
+                          style={{ backgroundColor: chartColor(series.tone, j) }} />
+                        <span className={css.srOnly}>{series.label} </span>
+                        <bdi className={css.value}>{formatChartValue(series.values[i], "", locale)}</bdi>
+                      </span>
+                    ))}
+                  </span>
+                  </>
+                ) : (
                 <span className={css.values}>
                   {data.series.map((series, j) => (
                     <span key={series.id} className={css.series}>
-                      {data.series.length > 1 && <>
+                      {several && <>
                         <span aria-hidden className={cn(css.swatch, chartSymbols[j % chartSymbols.length])}
                           style={{ backgroundColor: chartColor(series.tone, j) }} />
-                        <bdi className={css.muted}>{series.label}</bdi>
+                        <span className={css.srOnly}>{series.label}</span>
                       </>}
+                      {j === 0 && detail}
                       <bdi className={cn(css.value, missed && css.missed)}>
                         {missed && <><span aria-hidden className={css.mark}>{missed === "over" ? "↑" : "↓"}</span><span className={css.srOnly}>{m[missed]} </span></>}
                         {formatChartValue(series.values[i], data.unit, locale)}
@@ -141,6 +191,7 @@ function HorizontalBars({ props, chart, better }: { props: ChartProps; chart: Re
                     </span>
                   ))}
                 </span>
+                )}
               </button>
             </li>
             );
@@ -152,10 +203,10 @@ function HorizontalBars({ props, chart, better }: { props: ChartProps; chart: Re
 }
 
 /** Compare categories on a common zero-based scale. Signed changes keep their supplied semantic tones. */
-export function BarChart({ mode, orientation, better, ...props }: BarChartProps) {
+export function BarChart({ mode, orientation, better, details, ...props }: BarChartProps) {
   const { data, reference } = props;
   const chart = useMemo(() => layout({ mode, data, reference }), [mode, data, reference]);
-  if (orientation === "horizontal") return <HorizontalBars props={props} chart={chart} better={better} />;
+  if (orientation === "horizontal") return <HorizontalBars props={props} chart={chart} better={better} details={details} />;
   const { domain, rows, stacked } = chart;
   return (
     <ChartFrame {...props} domain={domain} position="band">
