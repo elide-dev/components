@@ -80,3 +80,10 @@ it("writes a factor in the shift plot too", () => {
   render(<BenchmarkComparison rows={[{ label: "Parse", baseline: 12, candidate: 66 }]} better="higher" unit="MiB/s" change="factor" />);
   expect(screen.getByRole("listitem")).toHaveTextContent("5.5×");
 });
+
+it("lets a host write each bar's value and keeps the exact one in the title", () => {
+  const format = (value: number, unit: string) => (value >= 1000 ? `${(value / 1000).toFixed(1)} s` : `${value} ${unit}`);
+  render(<BenchmarkComparison rows={[{ label: "Cold", baseline: 1740, candidate: 37.2 }]} better="lower" unit="ms" plot="bars" format={format} />);
+  expect(screen.getByText("1.7 s")).toHaveAttribute("title", "1,740 ms");
+  expect(screen.getByText("37.2 ms")).toHaveAttribute("title", "37.2 ms");
+});

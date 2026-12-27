@@ -25,6 +25,12 @@ export interface BarChartProps extends ChartProps {
    * changed. It sits inside the row's button, so it must not be interactive.
    */
   details?: Readonly<Record<string, React.ReactNode>> | undefined;
+  /**
+   * Horizontal rows only. Writes each value a row shows, in place of the exact number: a host rounds it and picks its
+   * unit ("5.1 s" for 5,126 ms). The exact value stays in the element's title and in the table. `unit` is empty for
+   * a part under a stacked bar, whose unit the total carries.
+   */
+  format?: ((value: number, unit: string) => string) | undefined;
 }
 
 interface Interval {
@@ -101,7 +107,7 @@ function sum(series: ChartProps["data"]["series"], i: number) {
   return Number(total.toPrecision(12));
 }
 
-function HorizontalBars({ props, chart, better, details }: { props: ChartProps; chart: ReturnType<typeof layout>; better: BarChartProps["better"]; details: BarChartProps["details"] }) {
+function HorizontalBars({ props, chart, better, details, format }: { props: ChartProps; chart: ReturnType<typeof layout>; better: BarChartProps["better"]; details: BarChartProps["details"]; format: BarChartProps["format"] }) {
   const { data, label, labels, reference, className, selectedId, onSelect } = props;
   const m = useMessages().barChart;
   const { rows, domain: [low, high], stacked } = chart;
@@ -114,6 +120,9 @@ function HorizontalBars({ props, chart, better, details }: { props: ChartProps; 
   const several = data.series.length > 1;
   // Parts of a stack read against one key above the rows; each row then has room for its total.
   const totals = stacked && several;
+  // A host's rounded text is what a row shows; the exact value is then one hover away, in the title.
+  const shown = (value: number | null | undefined, unit: string) => (format && measured(value) ? format(value, unit) : formatChartValue(value, unit, locale));
+  const exact = (value: number | null | undefined, unit: string) => (format && measured(value) ? formatChartValue(value, unit, locale) : undefined);
   return (
     <figure className={cn(css.figure, className)}>
       <figcaption className={css.caption}>
@@ -160,7 +169,7 @@ function HorizontalBars({ props, chart, better, details }: { props: ChartProps; 
                   <>
                   <span className={css.stackedValues}>
                     {detail}
-                    <bdi className={cn(css.value, css.total)}>{formatChartValue(sum(data.series, i), data.unit, locale)}</bdi>
+                    <bdi className={cn(css.value, css.total)} title={exact(sum(data.series, i), data.unit)}>{shown(sum(data.series, i), data.unit)}</bdi>
                   </span>
                   {/* Each part's value under its bar, told apart by the key's marks. */}
                   <span className={css.breakdown}>
@@ -169,7 +178,7 @@ function HorizontalBars({ props, chart, better, details }: { props: ChartProps; 
                         <span aria-hidden className={cn(css.swatch, chartSymbols[j % chartSymbols.length])}
                           style={{ backgroundColor: chartColor(series.tone, j) }} />
                         <span className={css.srOnly}>{series.label} </span>
-                        <bdi className={css.value}>{formatChartValue(series.values[i], "", locale)}</bdi>
+                        <bdi className={css.value} title={exact(series.values[i], data.unit)}>{shown(series.values[i], "")}</bdi>
                       </span>
                     ))}
                   </span>
@@ -184,9 +193,9 @@ function HorizontalBars({ props, chart, better, details }: { props: ChartProps; 
                         <span className={css.srOnly}>{series.label}</span>
                       </>}
                       {j === 0 && detail}
-                      <bdi className={cn(css.value, missed && css.missed)}>
+                      <bdi className={cn(css.value, missed && css.missed)} title={exact(series.values[i], data.unit)}>
                         {missed && <><span aria-hidden className={css.mark}>{missed === "over" ? "↑" : "↓"}</span><span className={css.srOnly}>{m[missed]} </span></>}
-                        {formatChartValue(series.values[i], data.unit, locale)}
+                        {shown(series.values[i], data.unit)}
                       </bdi>
                     </span>
                   ))}
@@ -203,10 +212,10 @@ function HorizontalBars({ props, chart, better, details }: { props: ChartProps; 
 }
 
 /** Compare categories on a common zero-based scale. Signed changes keep their supplied semantic tones. */
-export function BarChart({ mode, orientation, better, details, ...props }: BarChartProps) {
+export function BarChart({ mode, orientation, better, details, format, ...props }: BarChartProps) {
   const { data, reference } = props;
   const chart = useMemo(() => layout({ mode, data, reference }), [mode, data, reference]);
-  if (orientation === "horizontal") return <HorizontalBars props={props} chart={chart} better={better} details={details} />;
+  if (orientation === "horizontal") return <HorizontalBars props={props} chart={chart} better={better} details={details} format={format} />;
   const { domain, rows, stacked } = chart;
   return (
     <ChartFrame {...props} domain={domain} position="band">

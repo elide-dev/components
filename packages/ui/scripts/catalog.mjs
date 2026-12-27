@@ -106,6 +106,8 @@ for (const symbol of exports) {
     if (name === 'HoverCardLayer' && key === 'labels') continue;
     // What stands beside a row's value is the host's own content, such as a change indicator.
     if (name === 'BarChart' && key === 'details') continue;
+    // A function cannot cross the wire: a host that renders from the contract gets the exact values.
+    if ((name === 'BarChart' || name === 'BenchmarkComparison') && key === 'format') continue;
     assert.ok(local.has(key), `${name}.${key} needs a wire field or a host-only declaration`);
   }
   const story = 'src/stories/' + name + '.stories.tsx';
