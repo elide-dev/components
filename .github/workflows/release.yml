@@ -36,8 +36,10 @@ jobs:
           turbo-cache: "false"
       - run: bun run build:cdn
       - run: bash scripts/check-npm.sh
+      - run: bash scripts/themes/fonts/check.sh dist/cdn/elide-fonts.zip
       - run: |
           bun apps/elements/node_modules/playwright/cli.js install --with-deps chromium --only-shell
+          node scripts/themes/capture-mermaid.mjs dist/theme-previews dist/cdn
           node apps/elements/check-cdn.mjs
           node apps/elements/check-doclet.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -46,6 +48,32 @@ jobs:
           path: dist/cdn/
           overwrite: true
           if-no-files-found: error
+
+  font-install:
+    name: "Verify offline fonts on ${{ matrix.os }}"
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/themes/fonts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: assets
+      - if: runner.os == 'macOS'
+        run: bash scripts/themes/fonts/check.sh assets/elide-fonts.zip
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/themes/fonts/check.ps1 assets/elide-fonts.zip
 
   attest:
     needs: build
@@ -77,7 +105,7 @@ jobs:
       artifact: release-assets
 
   publish:
-    needs: [release, sign, attest]
+    needs: [release, sign, attest, font-install]
     environment: components-cdn
     runs-on: ubuntu-24.04
     permissions:

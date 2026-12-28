@@ -23,7 +23,7 @@ sites. Build a docs page with navigation, search, and interactive code examples,
 or drop a single copy button into plain HTML. The editor and terminal above
 are rendered with the same components you’ll find in Storybook.
 
-[Quick start](#quick-start) · [React](#react) · [Preact](#preact) · [Web Components](#web-components) · [Shadow DOM](#shadow-dom) · [AI and agents](#ai-and-agents) · [Social cards](#social-cards)
+[Quick start](#quick-start) · [Developer themes](#developer-themes) · [React](#react) · [Preact](#preact) · [Web Components](#web-components) · [Shadow DOM](#shadow-dom) · [AI and agents](#ai-and-agents) · [Social cards](#social-cards)
 
 ## Quick start
 
@@ -61,6 +61,121 @@ Explore [Software Engineering](./apps/storybook/README.md#software-engineering) 
 ## Browser distributions
 
 See [versioned CDN downloads](./docs/cdn.md) for standalone Web Components, design tokens, package archives and signed releases.
+
+## Developer themes
+
+[Download all Elide themes](https://github.com/elide-dev/components/releases/latest/download/elide-themes.zip)
+and unzip the archive, or choose individual files below. Each release includes
+light and dark variants built from Elide’s control-room palette.
+
+**Offline fonts.** Download and extract [elide-fonts.zip](https://github.com/elide-dev/components/releases/latest/download/elide-fonts.zip).
+From the extracted folder, run `bash install.sh` on macOS or Linux, or
+`.\install.ps1` in Windows PowerShell. Restart the editor and terminal.
+Both installers verify the TTFs and install for the current user. The prompt
+uses plain text and needs no extra icon font.
+
+Use **JetBrains Mono** for code, **Inter** for labels, **Geist** for headline
+numbers and **Google Sans Flex** for numeric columns. The bundle also includes
+**Instrument Sans** and **Noto Sans Arabic**. For offline web use, keep
+`web/` intact and load `web/fonts.css` to use the variable WOFF2 subsets.
+The enclosed guide covers OpenType features, system rendering and licenses.
+
+**VS Code.** Download [elide-themes.vsix](https://github.com/elide-dev/components/releases/latest/download/elide-themes.vsix).
+Run `code --install-extension ./elide-themes.vsix` or use **Extensions: Install
+from VSIX…**. In **Preferences: Color Theme** select **Elide Light** or
+**Elide Dark**. Set `editor.fontFamily` and `terminal.integrated.fontFamily`
+to `JetBrains Mono` in Settings.
+
+**Mermaid.** Download [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.mermaid.json)
+or [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.mermaid.json).
+Import the JSON as a [Mermaid theme configuration](https://mermaid.js.org/config/theming.html).
+Load the Inter web font before drawing so the renderer measures the intended glyphs.
+For a transparent SVG, use the theme background on the surrounding element.
+
+```js
+import mermaid from "mermaid";
+import theme from "./elide-dark.mermaid.json" with { type: "json" };
+
+await document.fonts.load('16px "Inter Variable"');
+mermaid.initialize({ ...theme, startOnLoad: false });
+for (const diagram of document.querySelectorAll(".mermaid")) {
+  diagram.style.backgroundColor = theme.themeVariables.background;
+}
+await mermaid.run();
+```
+
+**Ghostty.** Save [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.ghostty)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.ghostty)
+in `${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/themes/`, creating that
+directory if needed. Add these lines to your [Ghostty configuration](https://ghostty.org/docs/features/theme)
+and reload it to follow system appearance.
+
+```ini
+font-family = JetBrains Mono
+theme = dark:elide-dark.ghostty,light:elide-light.ghostty
+```
+
+**Pi.** Download [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.pi.json)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.pi.json).
+Install them in [Pi’s theme directory](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/themes.md).
+
+```sh
+mkdir -p ~/.pi/agent/themes
+cp elide-light.pi.json ~/.pi/agent/themes/elide-light.json
+cp elide-dark.pi.json ~/.pi/agent/themes/elide-dark.json
+pi --use-theme elide-light/elide-dark
+```
+
+Use `/settings` to keep the selection across sessions.
+
+**Oh My Pi.** Download [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.omp.json)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.omp.json).
+From the download directory, copy them to your [profile’s themes directory](https://github.com/can1357/oh-my-pi/blob/main/docs/theme.md)
+under their theme names. For the default profile, run
+
+```sh
+mkdir -p ~/.omp/agent/themes
+cp elide-light.omp.json ~/.omp/agent/themes/elide-light.json
+cp elide-dark.omp.json ~/.omp/agent/themes/elide-dark.json
+```
+
+Restart `omp` and open **Settings → Appearance**. Set **Light Theme** to
+`elide-light` and **Dark Theme** to `elide-dark`. Pair them with a matching
+terminal background.
+
+**Oh My Zsh.** Save [elide.zsh-theme](https://github.com/elide-dev/components/releases/latest/download/elide.zsh-theme)
+under `${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/`. In `~/.zshrc`,
+set `ZSH_THEME="elide"` before the line that loads `oh-my-zsh.sh`, then
+start a new shell. The prompt uses the terminal’s ANSI palette and shows
+the exit code when a command fails.
+
+**Antigravity CLI (`agy` 1.6.1+).** Save [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.agy.json)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.agy.json)
+in `~/.gemini/antigravity-cli/themes/`. Open [`/theme`](https://antigravity.google/docs/themes/?tab=cli)
+and choose **Elide Light** or **Elide Dark**. For automatic switching, select
+**Adaptive** under **/config → Color Scheme** and assign both variants.
+The schemes leave the terminal background under your terminal’s control.
+
+**Claude Code.** Save [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.claude.json)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.claude.json)
+as `elide-light.json` and `elide-dark.json` in `~/.claude/themes/`.
+Run [`/theme`](https://code.claude.com/docs/en/terminal-config#create-a-custom-theme)
+and select the Elide variant matching your terminal background.
+Claude Code inherits any remaining colors from the corresponding built-in preset.
+
+**Codex CLI.** Save [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.tmTheme)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.tmTheme)
+in `${CODEX_HOME:-$HOME/.codex}/themes/`. Choose `elide-light` or `elide-dark`
+in [`/theme`](https://learn.chatgpt.com/docs/cli-customization#syntax-highlighting-and-themes).
+These TextMate themes color fenced code and diffs. The surrounding interface
+uses Codex and terminal colors.
+
+## Theme development
+
+Run `bun run build:themes` to generate the archives in `dist/themes/`.
+Run `bun run preview:themes ghostty mermaid` to capture light and dark PNGs.
+The [screenshot guide](scripts/themes/README.md) lists dependencies and
+commands for VS Code and the other targets.
 
 ## Package previews
 

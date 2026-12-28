@@ -16,6 +16,9 @@ upload() {
     *.css) type=text/css ;;
     *.json) type=application/json ;;
     *.tgz) type=application/gzip ;;
+    *.tmTheme) type=application/xml ;;
+    *.zip|*.vsix) type=application/zip ;;
+    *.ghostty|*.zsh-theme) type=text/plain ;;
     SHA256SUMS) type=text/plain ;;
     *) echo "Unexpected release file $file" >&2; exit 1 ;;
   esac
