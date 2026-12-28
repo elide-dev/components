@@ -23,7 +23,113 @@ sites. Build a docs page with navigation, search, and interactive code examples,
 or drop a single copy button into plain HTML. The editor and terminal above
 are rendered with the same components you’ll find in Storybook.
 
-[Quick start](#quick-start) · [Developer themes](#developer-themes) · [React](#react) · [Preact](#preact) · [Web Components](#web-components) · [Shadow DOM](#shadow-dom) · [AI and agents](#ai-and-agents) · [Social cards](#social-cards)
+[Evidence views](#evidence-views) · [Why it looks this way](#why-it-looks-this-way) · [Quick start](#quick-start) · [Developer themes](#developer-themes) · [React](#react) · [Preact](#preact) · [Web Components](#web-components) · [Shadow DOM](#shadow-dom) · [AI and agents](#ai-and-agents) · [Social cards](#social-cards)
+
+## Evidence views
+
+The components that show a developer evidence about their software, such as
+test results, coverage and benchmarks, are built to be read all day. Each
+screenshot follows your system appearance.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/report-tests-dark.png">
+  <img src="./docs/images/report-tests-light.png" width="100%" alt="A unit test report. One errored and two failed tests of 21, each failure with its assertion, a diff of expected and received values and its stack frames, followed by the test files with their counts and durations.">
+</picture>
+
+A failed assertion is amber and asks for a look. Red is kept for the test
+that crashed. Every mark has a shape as well as a color, and the frames from
+libraries stay folded until you ask for them.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/report-coverage-dark.png">
+  <img src="./docs/images/report-coverage-light.png" width="100%" alt="A coverage treemap for a compiler at 65.9 percent. Files are sized by lines and tinted by coverage, beside a list of files ordered by missed lines.">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/report-benchmark-dark.png">
+  <img src="./docs/images/report-benchmark-light.png" width="78%" alt="A benchmark comparison. Median startup moved from 20 to 22 milliseconds between two builds, shown as two ranges on one axis with the command to reproduce it.">
+</picture>
+
+Open [Software Engineering](./apps/storybook/README.md#software-engineering)
+in Storybook for the live versions.
+
+The same palette and type rules ship as [developer themes](#developer-themes)
+for your editor and terminal.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/theme-vscode-dark.png">
+  <img src="./docs/images/theme-vscode-light.png" width="100%" alt="Visual Studio Code in the Elide theme, editing a TypeScript file. Keywords, functions, types, strings and numbers each have their own ink. The file list marks a modified file with M and an untracked file with U.">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/theme-terminal-dark.png">
+  <img src="./docs/images/theme-terminal-light.png" width="78%" alt="A terminal in the Elide theme and the Elide Mono font, showing a directory listing, git status, a diff, a test run and the sixteen-color matrix.">
+</picture>
+
+## Why it looks this way
+
+The test for every decision: a professional should be able to work in the
+interface for eight hours a day without fatigue, and find the one thing that
+changed without reading everything else. So the design removes visual and
+cognitive work wherever it can.
+
+**Color is information.** A saturated color always means something, and the
+same thing everywhere. The surroundings stay muted so that it stands out.
+
+| Color | Means |
+| --- | --- |
+| Amber | Needs a look: a regression, a failed assertion, a missed target |
+| Red | An error, a crash, or data you would lose |
+| Green | Good: improved, or a target met |
+| Violet | Yours to act on: a button, a link, the focused control |
+
+Red is scarce on purpose. A screen full of red teaches people to ignore it.
+A state is not an outcome either: an edited or untracked file takes a quiet
+ink and a letter, not a warning color.
+
+**It follows control-room practice.** Operators in industrial control rooms
+watch dense displays for long shifts, and that field has standards for it. The
+palette draws on [NUREG-0700](https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr0700/index),
+the human-system interface guidelines of the US Nuclear Regulatory Commission,
+on ANSI/ISA-101 and the *High Performance HMI Handbook*, on the ANSI Z535.1
+safety colors, and on Faber Birren's functional color work.
+
+We separate what those sources have evidence for from what is taste. A
+saturated item in a muted field is found fast. One color must keep one
+meaning. Too many alarms destroy the value of each. Text needs enough
+contrast. Those are supported, and the build checks contrast and color
+vision on every release. That seafoam green is restful is Birren's theory
+and is not established, so we keep it because it is calm and say so.
+
+**Never color alone.** Every signal has a second cue: a mark, a letter, an
+arrow or an exit code. Four color vision variants ship with the themes, and
+only the three status colors change between them.
+
+**Progressive disclosure.** The resting state shows what fits. The rest
+appears on hover, focus or drill-down: **24k** reveals **24,101**, and a
+stack trace opens its library frames on request. When space runs short the
+labels go before the graphic shrinks.
+
+**It degrades one step at a time.** Colors are defined in OKLCH. A
+wide-gamut display gets them as Display P3, an ordinary one as 24-bit sRGB
+with the hue kept, and a terminal as sixteen slots. On a terminal with no
+color at all, the marks, letters and exit codes still carry the meaning.
+The prompt uses two symbols that any monospace font has.
+
+**Each font has one job.** Inter for labels, Geist for the large number at
+the top of a view, Google Sans Flex where digits line up in a column,
+JetBrains Mono for source code read line by line, and Elide Mono in the
+terminal, where a narrower cell fits more columns and the icons come from
+the same family. Hierarchy comes from type and space, not from boxes or
+capitals.
+
+**Source code is the exception.** Inside a source file, color directs
+attention within the text. Keywords, functions, types, strings and numbers
+each take an ink, cool hues for structure and warm ones for data, all at one
+lightness so no kind of token reads heavier than another.
+
+Read the [design guidance](./docs/design-guidance.md) for the rules, the
+sources and the alternatives we set aside.
 
 ## Quick start
 
@@ -67,6 +173,33 @@ See [versioned CDN downloads](./docs/cdn.md) for standalone Web Components, desi
 [Download all Elide themes](https://github.com/elide-dev/components/releases/latest/download/elide-themes.zip)
 and unzip the archive, or choose individual files below. Each release includes
 light and dark variants built from Elide’s control-room palette.
+
+| Tool | Put the files in | Then |
+| --- | --- | --- |
+| VS Code | Install `elide-themes.vsix` | **Preferences: Color Theme** → Elide Light or Elide Dark |
+| Ghostty, Rex | `~/.config/ghostty/themes/` | `theme = dark:elide-dark.ghostty,light:elide-light.ghostty` |
+| Claude Code | `~/.claude/themes/` as `elide-light.json`, `elide-dark.json` | `/theme` |
+| Codex CLI | `~/.codex/themes/` | `/theme` |
+| Oh My Zsh | `~/.oh-my-zsh/custom/themes/` | `ZSH_THEME="elide"` |
+| Pi | `~/.pi/agent/themes/` as `elide-light.json`, `elide-dark.json` | `pi --use-theme elide-light/elide-dark` |
+| Oh My Pi | `~/.omp/agent/themes/` as `elide-light.json`, `elide-dark.json` | **Settings → Appearance** |
+| Antigravity CLI | `~/.gemini/antigravity-cli/themes/` | `/theme` |
+| Mermaid | Import the JSON in your page | `mermaid.initialize(theme)` |
+| Fonts | Extract `elide-fonts.zip` | `bash install.sh` or `.\install.ps1` |
+
+Each tool has its own steps below. Three things apply to all of them.
+
+- **Match light to light.** A terminal program does not follow the terminal
+  when it changes appearance. If the terminal is light and a tool inside it
+  still uses the dark theme, its quiet text turns pale and hard to read.
+  Select the same variant in both.
+- **Fonts first.** Install the fonts and restart the application before you
+  select them. On Windows, some terminals list only fonts installed for all
+  users. If one cannot find Elide Mono, select the TTFs in `desktop` and
+  choose **Install for all users**.
+- **Use your own configuration directory.** If you set `CLAUDE_CONFIG_DIR`,
+  `CODEX_HOME`, `ZSH_CUSTOM` or `XDG_CONFIG_HOME`, the themes go under that
+  directory in place of the default shown.
 
 **Color vision.** The ZIP and VSIX include `protanopia`, `deuteranopia`,
 `tritanopia` and `achromatopsia` alongside the standard pair. Only error,
