@@ -16,7 +16,9 @@ function codexTheme(name: string, p: Palette) {
     rule("", p.foreground, p.background),
     rule("codex.accent, markup.underline.link", p.action),
     rule("comment, punctuation.definition.comment", p.foregroundTertiary),
-    rule("string, constant, punctuation", p.foregroundSecondary),
+    // Strings take the same soft teal as the editor theme.
+    rule("string", p.tealInk),
+    rule("constant, punctuation", p.foregroundSecondary),
     rule("keyword, storage, entity.name, support.type", p.foreground),
     rule("invalid", p.errorInk),
     rule("markup.inserted", p.improvedInk, p.highlight),
@@ -46,7 +48,7 @@ export function agentThemes({ mode, colors: p, label: name, id }: Profile): Reco
       mutedFg: p.foregroundSecondary, dimFg: p.foregroundTertiary, hoverBg: p.highlight,
     },
     code: {
-      keyword: p.foreground, string: p.foregroundSecondary, comment: p.foregroundTertiary,
+      keyword: p.foreground, string: p.tealInk, comment: p.foregroundTertiary,
       number: p.foregroundSecondary, type: p.foreground, func: p.foreground,
       atom: p.foregroundSecondary, variable: p.foreground, builtin: p.foreground,
       operator: p.foregroundSecondary, meta: p.foregroundSecondary, property: p.foreground, tag: p.foreground,

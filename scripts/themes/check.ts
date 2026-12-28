@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { join, posix } from "node:path";
 import { contrast, parseHex } from "../../packages/apidocs/src/color";
-import { palette, profiles } from "./palette";
+import { mapped, parseOklch } from "./color";
+import { palette, paletteSource, profiles, quiet, wheel } from "./palette";
 
 /** Check the archives that readers actually download, including paths referenced by VS Code. */
 export async function checkThemes(out: string, version: string, prefix: string) {
@@ -14,7 +15,8 @@ export async function checkThemes(out: string, version: string, prefix: string) 
   const guide = await entry("README.md").text();
   assert(!guide.includes("/releases/latest/"), "The bundled instructions should link to this release");
   for (const [name, file] of bundle) {
-    if (name === "README.md" || profiles.some(profile =>
+    // The archive alone carries the color vision sets and the Display P3 terminal files.
+    if (name === "README.md" || name.endsWith(".p3.ghostty") || profiles.some(profile =>
       profile.variant !== "standard" && name.startsWith(profile.id + ".")
     )) continue;
     assert(guide.includes(prefix + name), `Missing download for ${name}`);
@@ -33,6 +35,24 @@ export async function checkThemes(out: string, version: string, prefix: string) 
   assert.equal(pkg?.version, version);
   assert.equal(pkg.contributes.themes.length, profiles.length);
   assert.match(await entry("elide.zsh-theme").text(), /^PROMPT=/m);
+
+  // Hue harmony: every chromatic role lies on the wheel or is the brand violet.
+  for (const mode of ["light", "dark"] as const) {
+    const source = paletteSource(mode);
+    const offSpoke = (hue: number) => Math.abs(((hue - wheel.anchor) % wheel.step + wheel.step * 1.5) % wheel.step - wheel.step / 2);
+    for (const role of ["errorInk", "cautionInk", "improvedInk"] as const) {
+      assert(offSpoke(parseOklch(source[role])[2]) <= wheel.tolerance, `${mode} ${role} is off the hue wheel`);
+    }
+    for (const role of ["blueInk", "tealInk"] as const) {
+      const [l, c, h] = parseOklch(source[role]);
+      assert.equal(offSpoke(h), 0, `${mode} ${role} is off its spoke`);
+      assert.deepEqual([+(l * 100).toFixed(2), c], [quiet[mode].l, quiet[mode].c], `${mode} ${role} left its tier`);
+      // A quiet ink keeps its full chroma in sRGB, and stays below every signal.
+      assert(!mapped(source[role], "srgb").reduced, `${mode} ${role} is outside sRGB`);
+      assert(c < parseOklch(source.cautionInk)[1], `${mode} ${role} competes with a signal`);
+    }
+    assert.equal(parseOklch(source.caret)[2], wheel.brand);
+  }
 
   // Compare each serialized file with the default after changing only names and status inks.
   const defaults = new Map<string, string>();
@@ -78,9 +98,16 @@ export async function checkThemes(out: string, version: string, prefix: string) 
     assert.equal(omp.terminal.ansi.length, 16);
     const ghostty = await entry(name + ".ghostty").text();
     assert(ghostty.includes(`background = ${p.background}\n`));
+    // The wide file declares its color space and has the same slots, re-encoded.
+    const wide = await entry(name + ".p3.ghostty").text();
+    assert(wide.includes("window-colorspace = display-p3\n"));
+    assert.equal(wide.match(/^palette = /gm)?.length, 16);
     for (const [i, color] of omp.terminal.ansi.entries()) {
       assert(ghostty.includes(`palette = ${i}=${color}\n`), `${mode} ANSI slot ${i} differs`);
-      assert(contrast(parseHex(color).rgb, parseHex(p.background).rgb) >= 4.5, `${mode} ANSI slot ${i} lacks contrast`);
+      // One slot is a surface. It has to carry the default text, not read as text itself.
+      const surface = i === (mode === "dark" ? 0 : 15);
+      const against = surface ? p.foreground : p.background;
+      assert(contrast(parseHex(color).rgb, parseHex(against).rgb) >= 4.5, `${mode} ANSI slot ${i} lacks contrast`);
     }
     for (const host of ["agy", "claude"]) assert.equal((await entry(`${name}.${host}.json`).json()).base, mode);
     assert.match(await entry(name + ".tmTheme").text(), /<key>settings<\/key>/);

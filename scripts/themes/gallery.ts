@@ -1,10 +1,11 @@
 import { join } from "node:path";
-import { palette, modes, variants } from "./palette";
+import { palette, paletteSource, modes, variants } from "./palette";
 
 const root = process.argv[2] ?? "dist/theme-previews";
 const samples = [
   ["vscode", "VS Code", "TypeScript diagnostic, selection and workbench"],
   ["ghostty", "Ghostty + Oh My Zsh", "Sample build output and a failed command"],
+  ["shell", "Terminal colors", "Every slot as text and as a surface, with 24-bit ramps"],
   ["mermaid", "Mermaid", "Flowchart with status borders and a sequence diagram"],
   ["pi", "Pi", "Offline example session with an edit diff"],
   ["omp", "Oh My Pi", "The same transcript with the Oh My Pi status line"],
@@ -43,23 +44,44 @@ for (const [key, name, note] of samples) {
 if (!sections.length) throw Error("Capture at least one pair of PNGs before building the gallery");
 const options = variants.filter(v => available.has(v)).map(v =>
   `<option value="${v}">${v[0]!.toUpperCase() + v.slice(1)}</option>`).join("");
+// Each color is written twice: the 24-bit hex every browser reads, then the OKLCH
+// source, which a wide-gamut display shows without the sRGB reduction.
+const roles = [
+  ["foreground", "Text", "Aa"], ["foregroundTertiary", "Quiet text", "Aa"],
+  ["improvedInk", "Good", "✓"], ["cautionInk", "Needs a look", "!"], ["errorInk", "Error", "✕"],
+  ["blueInk", "Quiet blue", "Aa"], ["tealInk", "Quiet teal", "Aa"], ["action", "Yours to act on", "❯"],
+] as const;
+const surfaces = [["background", "Background"], ["panel", "Panel"], ["sunk", "Inset"], ["highlight", "Selection"], ["line", "Rule"]] as const;
 const swatches = variants.filter(v => available.has(v)).map(variant => {
   const rows = modes.map(mode => {
-    const p = palette(mode, variant);
-    return `<div data-mode="${mode}" style="background:${p.background};color:${p.foreground}">
-      <b>${mode}</b><span style="color:${p.improvedInk}">✓ Pass</span>
-      <span style="color:${p.cautionInk}">! Warning</span><span style="color:${p.errorInk}">× Error</span></div>`;
+    const p = palette(mode, variant), src = paletteSource(mode, variant);
+    const two = (prop: string, k: keyof typeof p) => `${prop}:${p[k]};${prop}:${src[k]}`;
+    const inks = roles.map(([k, label, mark]) => `<li><i style="${two("color", k)}">${mark}</i><span>${label}</span>
+      <code>${p[k]}</code><u style="background:linear-gradient(to right,${p.background},${p[k]});background:linear-gradient(to right in oklab,${src.background},${src[k]})"></u></li>`).join("");
+    const chips = surfaces.map(([k, label]) => `<li><i class="chip" style="${two("background", k)};border-color:${p.line}"></i><span>${label}</span><code>${p[k]}</code></li>`).join("");
+    return `<div data-mode="${mode}" style="${two("background", "background")};${two("color", "foreground")};border-color:${p.line}">
+      <b>${mode}</b><ul>${inks}</ul><ul class="surfaces">${chips}</ul></div>`;
   });
   return `<div class="pair swatches" data-variant="${variant}">${rows.join("")}</div>`;
 }).join("");
-const vars = (mode: typeof modes[number]) => Object.entries(palette(mode)).map(([k, v]) => "--" + k + ":" + v).join(";");
+const vars = (mode: typeof modes[number]) => {
+  const hex = palette(mode), src = paletteSource(mode) as Record<string, string>;
+  return Object.entries(hex).map(([k, v]) => `--${k}:${v};--${k}:${src[k]}`).join(";");
+};
+// The page is read offline, so it carries its two faces.
+const face = async (family: string, pkg: string) => {
+  const file = Bun.file(`packages/tokens/node_modules/@fontsource-variable/${pkg}/files/${pkg}-latin-wght-normal.woff2`);
+  return `@font-face{font-family:"${family}";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${Buffer.from(await file.arrayBuffer()).toString("base64")}) format("woff2-variations")}`;
+};
+const faces = (await Promise.all([face("Inter Variable", "inter"), face("JetBrains Mono Variable", "jetbrains-mono")])).join("");
 const html = `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Elide · Control room previews</title>
-<style>
-:root{${vars("light")};color-scheme:light}
+<style>${faces}
+:root{${vars("light")};color-scheme:light;--shot-light:${palette("light").background};--shot-dark:${palette("dark").background};--ink-light:${palette("light").foreground};--ink-dark:${palette("dark").foreground}}
 @media(prefers-color-scheme:dark){:root{${vars("dark")};color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--background);color:var(--foreground);font:15px/1.45 Inter,system-ui,sans-serif}
+body{margin:0;background:var(--background);color:var(--foreground);font:15px/1.45 "Inter Variable",Inter,system-ui,sans-serif;font-feature-settings:"tnum"}
+code{font:13px "JetBrains Mono Variable","JetBrains Mono",monospace;color:inherit;opacity:.72}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{position:sticky;top:0;z-index:1;padding:14px 3vw;background:var(--panel);border-bottom:1px solid var(--line)}
 header b{font-size:18px;letter-spacing:-.4px} header span{color:var(--foregroundTertiary);margin-left:12px}
@@ -76,9 +98,19 @@ button:hover,select:hover{border-color:var(--action)}:focus-visible{outline:3px 
 .pair button{text-align:left;text-transform:capitalize;cursor:zoom-in;overflow:hidden;padding:0}
 .pair button span{display:block;padding:7px 12px;font-size:13px;font-weight:600;border-bottom:1px solid var(--line)}
 [hidden]{display:none!important}
-.swatches{margin-top:14px}
-.swatches div{border:1px solid var(--line);border-radius:6px;padding:15px;display:flex;flex-wrap:wrap;gap:10px 22px;text-transform:capitalize;font-weight:600}
-img{display:block;width:100%;height:auto}
+.swatches{margin-top:20px}
+.swatches>div{border:1px solid;border-radius:6px;padding:16px 18px}
+.swatches b{text-transform:capitalize;font-size:13px}
+.swatches ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.swatches li{display:grid;grid-template-columns:22px 9.5em 5.5em minmax(0,1fr);align-items:center;gap:10px}
+.swatches i{font:600 15px "JetBrains Mono Variable",monospace;font-style:normal;text-align:center}
+.swatches u{height:10px;border-radius:2px}
+.swatches .surfaces{grid-template-columns:repeat(auto-fill,minmax(15em,1fr));margin-top:14px}
+.swatches .surfaces li{grid-template-columns:22px 6em auto;justify-content:start}
+.swatches .chip{width:22px;height:22px;border:1px solid;border-radius:4px}
+/* A capture is shown at its own size or smaller, never enlarged. */
+img{display:block;max-width:100%;height:auto}
+.pair button[data-mode=light]{background:var(--shot-light);color:var(--ink-light)}.pair button[data-mode=dark]{background:var(--shot-dark);color:var(--ink-dark)}
 main:not([data-show=both]) .pair{grid-template-columns:minmax(0,1fr);max-width:1450px}
 main[data-show=dark] [data-mode=light],main[data-show=light] [data-mode=dark]{display:none}
 dialog{background:var(--panel);color:inherit;border:none;border-radius:8px;max-width:98vw;max-height:98vh;padding:10px}

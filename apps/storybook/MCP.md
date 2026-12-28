@@ -115,3 +115,42 @@ tools. Keep this mode on loopback. Its endpoint can write review files.
 
 Collections and comments stay in the ignored `.storybook/collections/` folder.
 The standard catalog and static builds exclude CoLab and its review threads.
+
+### Review in Windows Chrome from WSL
+
+The `chrome-devtools` entry in .mcp.json starts its own Linux Chrome. Under WSL
+that browser renders text with FreeType and often lacks the fonts a reader has,
+so judge typography and color in Windows Chrome. Check which browser you are
+driving before you trust a screenshot. `navigator.userAgent` should name Windows.
+
+[scripts/win-chrome-cdp.sh](../../scripts/win-chrome-cdp.sh) starts a second
+Windows Chrome with a DevTools port and its own profile directory, or does
+nothing when one is already listening. It needs WSL mirrored networking.
+A dedicated profile is required. Chrome ignores the port on a default profile
+and hands the tab to the browser already running, with no error.
+
+Install a copy on your `PATH`, then override the server for your own checkout.
+A local entry takes precedence over the project one and leaves .mcp.json alone.
+
+```sh
+install -m 755 scripts/win-chrome-cdp.sh ~/.local/bin/win-chrome-cdp
+claude mcp add -s local chrome-devtools -- ~/.local/bin/win-chrome-cdp \
+  bunx chrome-devtools-mcp@latest --browser-url=http://127.0.0.1:9333
+```
+
+Reconnect the server with `/mcp`. An agent cannot reattach a server from inside
+its own session, so ask for the reconnect and confirm it with `list_pages`.
+Run `claude mcp remove chrome-devtools -s local` to return to Linux Chrome.
+
+The same port accepts several clients. A script can attach while the MCP
+tools are in use, for example with Playwright:
+
+```js
+const browser = await chromium.connectOverCDP("http://127.0.0.1:9333");
+// browser.close() only disconnects. The window stays open.
+```
+
+Serve local files over loopback HTTP. A WSL path in a `file:` URL means
+nothing to Windows. Leave the reader’s everyday Chrome profile alone, and do not
+bind the DevTools port to anything but loopback. It grants full control of
+the browser.

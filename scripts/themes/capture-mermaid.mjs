@@ -30,9 +30,10 @@ try {
       mermaid.initialize({ ...theme, startOnLoad: false });
       const samples = [
         `flowchart LR
-  Source --> Build --> Test{Passing?}:::elide-warning
-  Test -->|Yes| Publish:::elide-success
-  Test -->|No| Review:::elide-error
+  Source --> Build --> Test{Result?}
+  Test -->|Passed| Publish:::elide-success
+  Test -->|Failed| Review:::elide-warning
+  Test -->|Crashed| Stop:::elide-error
 ${classes}`,
         "sequenceDiagram\n  participant Editor\n  participant Renderer\n  participant Cache\n  Editor->>Renderer: Open report\n  Renderer->>Cache: Request results\n  Cache-->>Renderer: 24,101 tests\n  Renderer-->>Editor: Show summary\n  Note over Editor,Renderer: Focus the count for details",
       ];

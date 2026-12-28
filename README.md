@@ -84,7 +84,8 @@ those slots. Keep labels, marks or exit codes alongside color.
 From the extracted folder, run `bash install.sh` on macOS or Linux, or
 `.\install.ps1` in Windows PowerShell. Restart the editor and terminal.
 Both installers verify the TTFs and install for the current user. The prompt
-uses plain text and needs no extra icon font.
+uses symbols that JetBrains Mono already has (`❯ ✕`), so it reads the same
+without the icon face.
 
 Use **JetBrains Mono** for code, **Inter** for labels, **Geist** for headline
 numbers and **Google Sans Flex** for numeric columns. The bundle also includes
@@ -96,7 +97,8 @@ The enclosed guide covers OpenType features, system rendering and licenses.
 Run `code --install-extension ./elide-themes.vsix` or use **Extensions: Install
 from VSIX…**. In **Preferences: Color Theme** select **Elide Light** or
 **Elide Dark**. Set `editor.fontFamily` and `terminal.integrated.fontFamily`
-to `JetBrains Mono` in Settings.
+to `'JetBrains Mono', 'Symbols Nerd Font Mono'` in Settings. The second face
+supplies icons and leaves letters and ligatures to JetBrains Mono.
 
 **Mermaid.** Download [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.mermaid.json)
 or [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.mermaid.json).
@@ -131,8 +133,18 @@ and reload it to follow system appearance.
 
 ```ini
 font-family = JetBrains Mono
+font-family = Symbols Nerd Font Mono
 theme = dark:elide-dark.ghostty,light:elide-light.ghostty
 ```
+
+The theme sets `minimum-contrast = 4.5`, which keeps text readable when a
+program draws it on a colored cell. Terminals that read Ghostty themes, such
+as Rex, use the same files.
+
+On a wide-gamut Mac, the ZIP also has `elide-light.p3.ghostty` and
+`elide-dark.p3.ghostty`. They hold the same colors as Display P3 values and
+set `window-colorspace = display-p3`. Everywhere else, use the files above:
+their 24-bit values are the palette reduced to sRGB without a change of hue.
 
 **Pi.** Download [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.pi.json)
 and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.pi.json).

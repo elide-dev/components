@@ -5,7 +5,7 @@ from the same GitHub release as the themes. Extract the entire archive.
 The installers work offline, check the desktop fonts against SHA-256 hashes,
 and install for the current user. Neither installer needs administrator access.
 
-The bundle includes twelve TrueType desktop files covering six families and
+The bundle includes thirteen TrueType desktop files covering seven families and
 a separate web directory. For an air-gapped machine, transfer the complete
 ZIP, release checksums and the verification material together. All examples
 below run without a font service.
@@ -37,14 +37,24 @@ the Linux installation directory and run `fc-cache -f`.
 | Use | Desktop family | Files and features |
 | --- | --- | --- |
 | Editor and terminal | JetBrains Mono | Four static TTFs cover regular, bold, italic and bold italic. Fixed-width digits, alternative zero (`zero`), programming ligatures (`calt`). |
+| Icons in the editor and terminal | Symbols Nerd Font Mono | One TTF of single-cell icons: Powerline, Font Awesome, Octicons, Codicons, Devicons and Material. Use it after JetBrains Mono, never alone. Its icon sets keep their own licenses (MIT, SIL OFL 1.1, Apache 2.0, CC BY 4.0), listed in `licenses/nerd-fonts/license-audit.md`. |
 | Display headings | Instrument Sans | Upright and italic variable TTFs with weight and width, standard ligatures and `tnum`. |
 | Arabic text and fallback | Noto Sans Arabic | One variable TTF with weight and width. Leave required ligatures (`rlig`) enabled for Arabic shaping. |
 | Labels and prose | Inter | Upright and italic variable TTFs, optical size and weight. Tabular digits (`tnum`) and slashed zero (`zero`). |
 | Headline numbers | Geist | Upright and italic variable TTFs. Proportional digits by default, optional `tnum`. No `zero` alternate. |
 | Numeric columns | Google Sans Flex | One variable TTF with weight, width, slant, optical size and roundness. Supports `tnum` and `zero` together. |
 
-Set Ghostty's `font-family = JetBrains Mono`. In VS Code set both
-`editor.fontFamily` and `terminal.integrated.fontFamily` to `JetBrains Mono`.
+Name JetBrains Mono first and Symbols Nerd Font Mono second. Letters, digits
+and ligatures then come from JetBrains Mono, and only the icons it lacks come
+from the symbol face. In Ghostty, repeat the key:
+
+```ini
+font-family = JetBrains Mono
+font-family = Symbols Nerd Font Mono
+```
+
+In VS Code set both `editor.fontFamily` and `terminal.integrated.fontFamily`
+to `'JetBrains Mono', 'Symbols Nerd Font Mono'`.
 Set `editor.fontLigatures` to `true` to join programming operators. To keep
 each operator separate, set it to `false` and use `font-feature = -calt`
 in Ghostty. The underlying text stays the same.
@@ -56,8 +66,11 @@ clear the next line, then check Arabic joins with `اختبار ١٢٣`.
 
 Compare `0O 1Il 0123456789 => != -> ┌─┐ ↑ ↓` at your normal zoom, then
 check bold and italic text. Each terminal cell should stay aligned. Keep
-system font fallback enabled for missing symbols or scripts. These are the
-original typefaces, with no private-use icon patches.
+system font fallback enabled for missing symbols or scripts. The text faces
+are the original typefaces, unpatched. Icons live in the separate symbol
+face, in the private-use code points that Nerd Fonts assigns. Check them
+with `\ue0a0 \uf07b \uf023 \uf00c` in a shell's `printf`: a branch, a
+folder, a lock and a check mark should each fill one cell.
 
 - **macOS** — In Font Book, validate the fonts and resolve duplicate copies
   if a style looks wrong. Check the result on each display at its normal scale.

@@ -66,9 +66,11 @@ export async function buildThemes(out: string, version: string, preview = false)
   const variants: Files = {};
   const contributions = profiles.map(profile => {
     const { id, mode, variant } = profile;
-    const { vscode, ghostty, pi, omp } = themes(profile);
+    const { vscode, ghostty, ghosttyP3, pi, omp } = themes(profile);
     const target = variant === "standard" ? files : variants;
     target[`${id}.ghostty`] = ghostty;
+    // Shipped in the archive beside the sRGB file it refines.
+    variants[`${id}.p3.ghostty`] = ghosttyP3;
     target[`${id}.omp.json`] = json(omp);
     target[`${id}.pi.json`] = json(pi);
     target[`${id}.mermaid.json`] = json(mermaidTheme(profile));

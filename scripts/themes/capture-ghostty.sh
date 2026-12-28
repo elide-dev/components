@@ -18,7 +18,7 @@ trap 'sleep .3; rm -rf "$scratch"' EXIT
 
 # Load the exact desktop faces that ship in the release without changing the user's font collection.
 mkdir -p "$scratch/fonts"
-unzip -qj "$themes/elide-fonts.zip" 'desktop/JetBrainsMono-*.ttf' -d "$scratch/fonts"
+unzip -qj "$themes/elide-fonts.zip" 'desktop/JetBrainsMono-*.ttf' 'desktop/SymbolsNerdFontMono-*.ttf' -d "$scratch/fonts"
 cat > "$scratch/fonts.conf" <<XML
 <?xml version="1.0"?>
 <fontconfig><dir>$scratch/fonts</dir><include>/etc/fonts/fonts.conf</include></fontconfig>
@@ -30,26 +30,26 @@ source "$2/elide.zsh-theme"
 print -Pn -- "$PROMPT"
 print -r -- 'cat example.log'
 print
-print -P '%BElide Components%b  /  sample build'
-print -P '%F{black}────────────────────────────────────────────────────────────%f'
-print -P '  %F{green}pass%f   TypeScript             0 errors'
-print -P '  %F{green}pass%f   Component tests      892 passed'
-print -P '  %F{green}pass%f   Storybook            386 stories'
-print -P '  %F{yellow}warn%f   Visual review          2 changes'
+print -P '%BElide Components%b  %F{8}·%f  sample build'
+print -P '%F{8}────────────────────────────────────────────────────────────%f'
+print -P '  %F{green}✓%f  TypeScript             0 errors'
+print -P '  %F{green}✓%f  Component tests      892 passed'
+print -P '  %F{green}✓%f  Storybook            386 stories'
+print -P '  %F{yellow}!%f  Visual review          2 changes to review'
 print
-print -P '  %F{cyan}dist/themes%f'
+print -r -- '  dist/themes'
 width=26
 if [[ $1 == *-* ]]; then width=35; fi
 printf '    %-*s' "$width" 'elide-themes.vsix'
-print -P '%F{black}VS Code%f'
+print -P '%F{8}VS Code%f'
 printf '    %-*s' "$width" "elide-$1.ghostty"
-print -P '%F{black}Ghostty%f'
+print -P '%F{8}Ghostty%f'
 printf '    %-*s' "$width" 'elide.zsh-theme'
-print -P '%F{black}Oh My Zsh%f'
+print -P '%F{8}Oh My Zsh%f'
 print
 print -Pn -- "$PROMPT"
 print -r -- 'git diff --check'
-print -P '%F{red}src/report.ts:42: trailing whitespace.%f'
+print -P '%F{yellow}src/report.ts:42: trailing whitespace.%f'
 print
 (exit 2)
 print -Pn -- "$PROMPT"
@@ -67,7 +67,7 @@ config="$themes/elide-$mode.ghostty"
 ghostty +validate-config --config-file="$config"
 ghostty --config-default-files=false --config-file="$config" \
   --gtk-single-instance=false --shell-integration=none --window-decoration=false \
-  --font-family='JetBrains Mono' --font-size=14 --window-padding-x=20 --window-padding-y=16 \
+  --font-family='JetBrains Mono' --font-family='Symbols Nerd Font Mono' --font-size=14 --window-padding-x=20 --window-padding-y=16 \
   --resize-overlay=never --window-width="$columns" --window-height="$rows" --title='Elide preview' --cursor-style-blink=false \
   --working-directory="$PWD" \
   -e /usr/bin/env -i ELIDE_THEME_CAPTURE=1 HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 TERM=xterm-256color COLORTERM=truecolor \
