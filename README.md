@@ -97,7 +97,7 @@ follows your light or dark setting. Click one to open the live sample.
 </tr>
 </table>
 
-[Browse all 400 stories](https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/) ·
+[Browse the full Storybook](https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/) ·
 [See the original control-room study](https://static.elideusercontent.com/samples/control-room/index.html)
 
 ## Tuned for software engineering
