@@ -23,113 +23,151 @@ sites. Build a docs page with navigation, search, and interactive code examples,
 or drop a single copy button into plain HTML. The editor and terminal above
 are rendered with the same components you’ll find in Storybook.
 
-[Evidence views](#evidence-views) · [Why it looks this way](#why-it-looks-this-way) · [Quick start](#quick-start) · [Developer themes](#developer-themes) · [React](#react) · [Preact](#preact) · [Web Components](#web-components) · [Shadow DOM](#shadow-dom) · [AI and agents](#ai-and-agents) · [Social cards](#social-cards)
+[Evidence views](#evidence-views) · [Tuned for software engineering](#tuned-for-software-engineering) · [Quick start](#quick-start) · [Developer themes](#developer-themes) · [React](#react) · [Preact](#preact) · [Web Components](#web-components) · [Shadow DOM](#shadow-dom) · [AI and agents](#ai-and-agents) · [Social cards](#social-cards)
 
 ## Evidence views
 
-The components that show a developer evidence about their software, such as
-test results, coverage and benchmarks, are built to be read all day. Each
-screenshot follows your system appearance.
+Test results, coverage and benchmarks, built to be read all day. Every tile
+follows your light or dark setting. Click one to open the live sample.
 
-<p align="center"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/report-tests-dark.png">
-  <img src="./docs/images/report-tests-light.png" width="100%" alt="A unit test report. One errored and two failed tests of 21, each failure with its assertion, a diff of expected and received values and its stack frames, followed by the test files with their counts and durations.">
-</picture></p>
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-testing-test-report--finished"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/tile-tests-dark.png">
+  <img src="./docs/images/tile-tests-light.png" width="100%" alt="A unit test report with one errored and two failed tests of 21, each failure showing its assertion and a diff.">
+</picture></a>
+<br><a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-testing-test-report--finished"><b>Test report</b></a>
+</td>
+<td width="50%" valign="top">
+<a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-coverage-treemap--directories"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/tile-coverage-dark.png">
+  <img src="./docs/images/tile-coverage-light.png" width="100%" alt="A coverage treemap for a compiler at 65.9 percent, with files ordered by missed lines.">
+</picture></a>
+<br><a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-coverage-treemap--directories"><b>Coverage treemap</b></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-benchmarking-regression--startup"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/tile-benchmark-dark.png">
+  <img src="./docs/images/tile-benchmark-light.png" width="100%" alt="A benchmark comparison where median startup regressed from 20 to 22 milliseconds, with the command to reproduce it.">
+</picture></a>
+<br><a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-benchmarking-regression--startup"><b>Benchmark regression</b></a>
+</td>
+<td width="50%" valign="top">
+<a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-testing-test-history-matrix--retries"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/tile-history-dark.png">
+  <img src="./docs/images/tile-history-light.png" width="100%" alt="A suite history grid of test outcomes across four runs, with one retried failure expanded.">
+</picture></a>
+<br><a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-testing-test-history-matrix--retries"><b>Flaky test history</b></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-testing-failure-inspector--full-run"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/tile-failures-dark.png">
+  <img src="./docs/images/tile-failures-light.png" width="100%" alt="A failure inspector for a Test262 run of 103 thousand tests, grouping four failures by error message.">
+</picture></a>
+<br><a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-testing-failure-inspector--full-run"><b>Failure inspector</b></a>
+</td>
+<td width="50%" valign="top">
+<a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-benchmarking-metric-readout--build-summary"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/tile-runs-dark.png">
+  <img src="./docs/images/tile-runs-light.png" width="100%" alt="Four test shards with their progress, a sparkline each, and states of active, delayed, stale and disconnected.">
+</picture></a>
+<br><a href="https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/?path=/story/software-engineering-benchmarking-metric-readout--build-summary"><b>Live run status</b></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="#developer-themes"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/tile-vscode-dark.png">
+  <img src="./docs/images/tile-vscode-light.png" width="100%" alt="Visual Studio Code in the Elide theme, editing TypeScript with a distinct ink for keywords, functions, types, strings and numbers.">
+</picture></a>
+<br><a href="#developer-themes"><b>VS Code theme</b></a>
+</td>
+<td width="50%" valign="top">
+<a href="#developer-themes"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/tile-terminal-dark.png">
+  <img src="./docs/images/tile-terminal-light.png" width="100%" alt="A terminal in the Elide theme and the Elide Mono font, showing a directory listing, git status, a diff and a test run.">
+</picture></a>
+<br><a href="#developer-themes"><b>Terminal theme and Elide Mono</b></a>
+</td>
+</tr>
+</table>
 
-A failed assertion is amber and asks for a look. Red is kept for the test
-that crashed. Every mark has a shape as well as a color, and the frames from
-libraries stay folded until you ask for them.
+[Browse all 400 stories](https://main--6a4bd8c98bbac1cba1fbf0af.chromatic.com/) ·
+[See the original control-room study](https://static.elideusercontent.com/samples/control-room/index.html)
 
-<p align="center"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/report-coverage-dark.png">
-  <img src="./docs/images/report-coverage-light.png" width="100%" alt="A coverage treemap for a compiler at 65.9 percent. Files are sized by lines and tinted by coverage, beside a list of files ordered by missed lines.">
-</picture></p>
+## Tuned for software engineering
 
-<p align="center"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/report-benchmark-dark.png">
-  <img src="./docs/images/report-benchmark-light.png" width="78%" alt="A benchmark comparison. Median startup moved from 20 to 22 milliseconds between two builds, shown as two ranges on one axis with the command to reproduce it.">
-</picture></p>
+**The goal:** work in it eight hours a day without fatigue, and spot the one
+thing that changed without reading everything else.
 
-Open [Software Engineering](./apps/storybook/README.md#software-engineering)
-in Storybook for the live versions.
+### Color means something
 
-The same palette and type rules ship as [developer themes](#developer-themes)
-for your editor and terminal.
+| | Color | Means |
+| --- | --- | --- |
+| 🟧 | Amber | Needs a look: a regression, a failed assertion |
+| 🟥 | Red | An error, a crash, data you would lose |
+| 🟩 | Green | Good: improved, or a target met |
+| 🟪 | Violet | Yours to act on: a button, a link, focus |
 
-<p align="center"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/theme-vscode-dark.png">
-  <img src="./docs/images/theme-vscode-light.png" width="100%" alt="Visual Studio Code in the Elide theme, editing a TypeScript file. Keywords, functions, types, strings and numbers each have their own ink. The file list marks a modified file with M and an untracked file with U.">
-</picture></p>
+- **Everything else stays muted,** so a signal is found at a glance.
+- **Red is scarce.** A screen full of red teaches you to ignore it.
+- **Never color alone.** Each signal also has a mark, a letter or an exit code.
+- **A state is not an outcome.** An edited file gets a quiet ink and an `M`, not a warning.
 
-<p align="center"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/theme-terminal-dark.png">
-  <img src="./docs/images/theme-terminal-light.png" width="78%" alt="A terminal in the Elide theme and the Elide Mono font, showing a directory listing, git status, a diff, a test run and the sixteen-color matrix.">
-</picture></p>
+### Detail on demand
 
-## Why it looks this way
+```mermaid
+flowchart LR
+  A["At rest<br><b>24k</b> tests"] -- hover, focus or tap --> B["Exact<br><b>24,101</b>"]
+  B -- drill down --> C["The rows behind it"]
+```
 
-The test for every decision: a professional should be able to work in the
-interface for eight hours a day without fatigue, and find the one thing that
-changed without reading everything else. So the design removes visual and
-cognitive work wherever it can.
+The resting state shows what fits. Library stack frames, raw samples and
+exact figures appear when you ask.
 
-**Color is information.** A saturated color always means something, and the
-same thing everywhere. The surroundings stay muted so that it stands out.
+### It steps down, never breaks
 
-| Color | Means |
+```mermaid
+flowchart LR
+  A["OKLCH<br>source"] --> B["Display P3<br>wide-gamut screens"]
+  B --> C["24-bit sRGB<br>hue kept"]
+  C --> D["16 ANSI slots<br>any terminal"]
+  D --> E["No color<br>marks and letters"]
+```
+
+The same design runs from a wide-gamut browser down to a terminal with no
+color at all.
+
+### Built on control-room standards
+
+Operators watch dense displays for long shifts. That field has rules, and we
+use the ones with evidence behind them.
+
+| Source | What we take |
 | --- | --- |
-| Amber | Needs a look: a regression, a failed assertion, a missed target |
-| Red | An error, a crash, or data you would lose |
-| Green | Good: improved, or a target met |
-| Violet | Yours to act on: a button, a link, the focused control |
+| [NUREG-0700](https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr0700/index), US Nuclear Regulatory Commission | Interface review guidelines for long-shift operators |
+| ANSI/ISA-101 and the *High Performance HMI Handbook* | A muted field, with color kept for what is abnormal |
+| ANSI Z535.1 | Fixed meanings for red, amber and green |
+| WCAG | Contrast, checked in the build for every release |
+| Faber Birren | Seafoam green. This one is taste, and we say so |
 
-Red is scarce on purpose. A screen full of red teaches people to ignore it.
-A state is not an outcome either: an edited or untracked file takes a quiet
-ink and a letter, not a warning color.
+### One job per font
 
-**It follows control-room practice.** Operators in industrial control rooms
-watch dense displays for long shifts, and that field has standards for it. The
-palette draws on [NUREG-0700](https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr0700/index),
-the human-system interface guidelines of the US Nuclear Regulatory Commission,
-on ANSI/ISA-101 and the *High Performance HMI Handbook*, on the ANSI Z535.1
-safety colors, and on Faber Birren's functional color work.
+| Font | Job |
+| --- | --- |
+| Inter | Labels and prose |
+| Geist | The big number at the top of a view |
+| Google Sans Flex | Digits that line up in a column |
+| JetBrains Mono | Source code, where color also marks keywords, types and strings |
+| Elide Mono | The terminal: a narrower cell, ligatures and icons in one family |
 
-We separate what those sources have evidence for from what is taste. A
-saturated item in a muted field is found fast. One color must keep one
-meaning. Too many alarms destroy the value of each. Text needs enough
-contrast. Those are supported, and the build checks contrast and color
-vision on every release. That seafoam green is restful is Birren's theory
-and is not established, so we keep it because it is calm and say so.
-
-**Never color alone.** Every signal has a second cue: a mark, a letter, an
-arrow or an exit code. Four color vision variants ship with the themes, and
-only the three status colors change between them.
-
-**Progressive disclosure.** The resting state shows what fits. The rest
-appears on hover, focus or drill-down: **24k** reveals **24,101**, and a
-stack trace opens its library frames on request. When space runs short the
-labels go before the graphic shrinks.
-
-**It degrades one step at a time.** Colors are defined in OKLCH. A
-wide-gamut display gets them as Display P3, an ordinary one as 24-bit sRGB
-with the hue kept, and a terminal as sixteen slots. On a terminal with no
-color at all, the marks, letters and exit codes still carry the meaning.
-The prompt uses two symbols that any monospace font has.
-
-**Each font has one job.** Inter for labels, Geist for the large number at
-the top of a view, Google Sans Flex where digits line up in a column,
-JetBrains Mono for source code read line by line, and Elide Mono in the
-terminal, where a narrower cell fits more columns and the icons come from
-the same family. Hierarchy comes from type and space, not from boxes or
-capitals.
-
-**Source code is the exception.** Inside a source file, color directs
-attention within the text. Keywords, functions, types, strings and numbers
-each take an ink, cool hues for structure and warm ones for data, all at one
-lightness so no kind of token reads heavier than another.
-
-Read the [design guidance](./docs/design-guidance.md) for the rules, the
-sources and the alternatives we set aside.
+[Read the full design guidance](./docs/design-guidance.md) for the rules, the
+evidence and the options we set aside.
 
 ## Quick start
 
