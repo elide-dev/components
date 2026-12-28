@@ -54,3 +54,41 @@ export const NarrowWithValues: Story = {
   args: { narrowValues: "always", baselineLabel: "v1.5", candidateLabel: "v1.6" },
   render: args => <div className="mx-auto w-80"><BenchmarkComparison {...args} /></div>,
 };
+
+/** Both values as bars from zero, where the sizes themselves are the point, with the change as a factor. */
+export const Bars: Story = {
+  args: {
+    plot: "bars", change: "factor", unit: "ms", better: "lower", baselineLabel: "Previous release", candidateLabel: "This build",
+    rows: [
+      { label: "Cold start", baseline: 1740, candidate: 372 },
+      { label: "Incremental build", baseline: 219, candidate: 144 },
+      { label: "Full build", baseline: 2190, candidate: 2410 },
+      { label: "Clean", baseline: 86, candidate: 86 },
+      { label: "Package", baseline: 310, candidate: null },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const rows = within(canvasElement).getAllByRole("listitem");
+    for (const [index, label] of ["Improved by 78.6%", "Improved by 34.2%", "Regressed by 10%", "Unchanged", "Relative change unavailable"].entries()) {
+      await expect(rows[index]).toHaveTextContent(label);
+    }
+    await expect(canvasElement.querySelectorAll("[data-bar]")).toHaveLength(9);
+  },
+};
+
+/** Each row against its own larger value: operations that differ by orders of magnitude. */
+export const BarsByRow: Story = {
+  args: {
+    plot: "bars", change: "factor", scale: "row", unit: "ns", better: "lower", baselineLabel: "Before", candidateLabel: "After",
+    rows: [
+      { label: "Boundary call", baseline: 200000, candidate: 109 },
+      { label: "Field read", baseline: 38, candidate: 14.5 },
+      { label: "Arithmetic", baseline: 39, candidate: 24.4 },
+    ],
+  },
+};
+
+export const BarsNarrow: Story = {
+  args: { ...Bars.args },
+  render: args => <div className="w-64"><BenchmarkComparison {...args} /></div>,
+};

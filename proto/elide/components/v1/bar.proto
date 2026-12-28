@@ -45,6 +45,27 @@ enum NarrowValues {
   NARROW_VALUES_ALWAYS = 2;
 }
 
+// How a row is drawn: its relative change around a center line, or its two values as bars from zero.
+enum BenchmarkPlot {
+  BENCHMARK_PLOT_UNSPECIFIED = 0;
+  BENCHMARK_PLOT_SHIFT = 1;
+  BENCHMARK_PLOT_BARS = 2;
+}
+
+// How a row's change is written: a percentage of the baseline, or the factor between the two values.
+enum BenchmarkChange {
+  BENCHMARK_CHANGE_UNSPECIFIED = 0;
+  BENCHMARK_CHANGE_PERCENT = 1;
+  BENCHMARK_CHANGE_FACTOR = 2;
+}
+
+// What a row's bars are measured against: the largest value of all rows, or of that row.
+enum BenchmarkScale {
+  BENCHMARK_SCALE_UNSPECIFIED = 0;
+  BENCHMARK_SCALE_SHARED = 1;
+  BENCHMARK_SCALE_ROW = 2;
+}
+
 // Both measurements have the same unit and zero baseline.
 message BenchmarkComparisonProps {
   repeated BenchmarkRow rows = 1;
@@ -54,6 +75,9 @@ message BenchmarkComparisonProps {
   optional string candidate_label = 5;
   optional string class_name = 6;
   optional NarrowValues narrow_values = 7;
+  optional BenchmarkPlot plot = 8;
+  optional BenchmarkChange change = 9;
+  optional BenchmarkScale scale = 10;
 }
 
 enum TestOutcome {

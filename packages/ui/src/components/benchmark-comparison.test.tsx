@@ -49,3 +49,34 @@ it("can keep both values and their names for narrow containers", () => {
   expect(container.querySelector("p")).toHaveTextContent("K2→Substrate");
   expect(container.querySelector("p")).toHaveAttribute("aria-hidden", "true");
 });
+
+it("draws both values as bars from zero and writes the change as a factor", () => {
+  const rows = [
+    { label: "Cold", baseline: 200, candidate: 50 },
+    { label: "Warm", baseline: 20, candidate: 40 },
+    { label: "Idle", baseline: 10, candidate: null },
+  ];
+  const widths = (container: HTMLElement) => Array.from(container.querySelectorAll<HTMLElement>("[data-bar]"), bar => bar.style.width);
+  const { container, rerender } = render(
+    <BenchmarkComparison rows={rows} better="lower" unit="ms" plot="bars" change="factor" baselineLabel="Before" candidateLabel="After" />);
+  const [cold, warm, idle] = screen.getAllByRole("listitem");
+  // One scale for every row: the largest value fills its track, and a missing value draws no bar.
+  expect(widths(container)).toEqual(["100%", "25%", "10%", "20%", "5%"]);
+  expect(cold).toHaveTextContent("Before 200ms");
+  expect(cold).toHaveTextContent("After 50ms");
+  expect(cold).toHaveTextContent("Improved by 75%");
+  expect(cold).toHaveTextContent("↓4×");
+  expect(cold!.querySelector("[data-tone]")).toHaveAttribute("data-tone", "improved");
+  expect(warm).toHaveTextContent("↑2×");
+  expect(warm!.querySelector("[data-tone]")).toHaveAttribute("data-tone", "regressed");
+  expect(idle).toHaveTextContent("Relative change unavailable");
+  // Each row against its own larger value, where rows differ by orders of magnitude.
+  rerender(<BenchmarkComparison rows={rows} better="lower" unit="ms" plot="bars" scale="row" />);
+  expect(widths(container)).toEqual(["100%", "25%", "50%", "100%", "100%"]);
+  expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("↓75%");
+});
+
+it("writes a factor in the shift plot too", () => {
+  render(<BenchmarkComparison rows={[{ label: "Parse", baseline: 12, candidate: 66 }]} better="higher" unit="MiB/s" change="factor" />);
+  expect(screen.getByRole("listitem")).toHaveTextContent("5.5×");
+});
