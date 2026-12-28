@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/elide-dev/components/compare/v0.13.0...v0.13.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **themes:** expect the symbol font in the Windows font check ([#246](https://github.com/elide-dev/components/issues/246)) ([e2b64e0](https://github.com/elide-dev/components/commit/e2b64e055301dc1995231b531647a1215d89857b))
+
 ## [0.13.0](https://github.com/elide-dev/components/compare/v0.12.0...v0.13.0) (2026-12-28)
 
 
