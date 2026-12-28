@@ -23,7 +23,53 @@ sites. Build a docs page with navigation, search, and interactive code examples,
 or drop a single copy button into plain HTML. The editor and terminal above
 are rendered with the same components you’ll find in Storybook.
 
-[Evidence views](#evidence-views) · [Tuned for software engineering](#tuned-for-software-engineering) · [Quick start](#quick-start) · [Developer themes](#developer-themes) · [React](#react) · [Preact](#preact) · [Web Components](#web-components) · [Shadow DOM](#shadow-dom) · [AI and agents](#ai-and-agents) · [Social cards](#social-cards)
+[Quick start](#quick-start) · [Evidence views](#evidence-views) · [Tuned for software engineering](#tuned-for-software-engineering) · [Developer themes](#developer-themes) · [React](#react) · [Preact](#preact) · [Web Components](#web-components) · [Shadow DOM](#shadow-dom) · [AI and agents](#ai-and-agents) · [Social cards](#social-cards)
+
+## Quick start
+
+**React**
+
+```sh
+npm install @elide-dev/components react@19 react-dom@19 tailwindcss@4
+```
+
+**Web Components**, for any page or framework
+
+```sh
+npm install @elide-dev/elements
+```
+
+**Editor and terminal themes**: [download the themes](#developer-themes), or install the VS Code extension:
+
+```sh
+curl -LO https://github.com/elide-dev/components/releases/latest/download/elide-themes.vsix
+code --install-extension elide-themes.vsix
+```
+
+Then see [React](#react), [Web Components](#web-components) or a
+[CDN build with no bundler](./docs/cdn.md). Both libraries include default
+colors and accept [your own theme and logo](./docs/integration.md#custom-branding).
+When migrating, replace `@elide/ui` with `@elide-dev/components` and use the
+`@elide-dev` scope for `elements` and `code-core`.
+
+To run the catalog from this repository at [localhost:6006](http://localhost:6006),
+use mise and Bun.
+
+```sh
+mise install
+bun install --frozen-lockfile
+bun run build --filter=@elide-dev/storybook^...
+bun run storybook
+```
+
+[Edit a file](http://localhost:6006/?path=/story/docs-codeblock--editable),
+[replay a terminal session](http://localhost:6006/?path=/story/docs-terminal--recording),
+or [step through TypeScript, Kotlin, and Python](http://localhost:6006/?path=/story/docs-codescene--polyglot-debugging)
+in a simulated debugger.
+
+The examples below assume a workspace app with the imported packages in its dependencies.
+
+Explore [Software Engineering](./apps/storybook/README.md#software-engineering) for coverage reports, test results, benchmark comparisons, and documentation components.
 
 ## Evidence views
 
@@ -119,6 +165,51 @@ thing that changed without reading everything else.
 - **Never color alone.** Each signal also has a mark, a letter or an exit code.
 - **A state is not an outcome.** An edited file gets a quiet ink and an `M`, not a warning.
 
+### Built for every kind of color vision
+
+About 1 in 12 men has a color vision deficiency. One attribute, or one theme
+choice, swaps the status colors for a set that stays distinct.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/vision-typical-dark.png">
+  <img src="./docs/images/vision-typical-light.png" width="100%" alt="The coverage treemap with the typical palette.">
+</picture>
+<br><b>Typical</b><br>Green is good, red is bad
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/vision-protanopia-dark.png">
+  <img src="./docs/images/vision-protanopia-light.png" width="100%" alt="The coverage treemap with the protanopia and deuteranopia palette.">
+</picture>
+<br><b>Protanopia and deuteranopia</b><br>Good becomes a vivid blue
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/vision-tritanopia-dark.png">
+  <img src="./docs/images/vision-tritanopia-light.png" width="100%" alt="The coverage treemap with the tritanopia palette.">
+</picture>
+<br><b>Tritanopia</b><br>Amber lightens, the low tier deepens
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/vision-achromatopsia-dark.png">
+  <img src="./docs/images/vision-achromatopsia-light.png" width="100%" alt="The coverage treemap with the achromatopsia palette.">
+</picture>
+<br><b>Achromatopsia</b><br>No hue: lightness alone orders the tiers
+</td>
+</tr>
+</table>
+
+- **Components:** set `data-eld-color-vision="protanopia"` on the page or any region.
+- **Themes:** every editor and terminal theme ships in [all four variants](#developer-themes).
+- **Only status colors change.** Layout, type and brand stay the same.
+- **Checked in the build.** Tests simulate each deficiency and fail when two signals get too close.
+
 ### Detail on demand
 
 ```mermaid
@@ -164,39 +255,6 @@ use the ones with evidence behind them.
 
 [Read the full design guidance](./docs/design-guidance.md) for the rules, the
 evidence and the options we set aside.
-
-## Quick start
-
-Install the React components and their peers from npm once the first
-[public npm release](./docs/cdn.md#npm-publishing) is available.
-
-```sh
-npm install @elide-dev/components react@19 react-dom@19 tailwindcss@4
-```
-
-For native Web Components, install `@elide-dev/elements`. Both libraries include
-default colors and accept [your own theme and logo](./docs/integration.md#custom-branding).
-When migrating, replace `@elide/ui` with `@elide-dev/components` and use the
-`@elide-dev` scope for `elements` and `code-core`.
-
-To run the interactive catalog at [localhost:6006](http://localhost:6006)
-from this repository, use mise and Bun.
-
-```sh
-mise install
-bun install --frozen-lockfile
-bun run build --filter=@elide-dev/storybook^...
-bun run storybook
-```
-
-[Edit a file](http://localhost:6006/?path=/story/docs-codeblock--editable),
-[replay a terminal session](http://localhost:6006/?path=/story/docs-terminal--recording),
-or [step through TypeScript, Kotlin, and Python](http://localhost:6006/?path=/story/docs-codescene--polyglot-debugging)
-in a simulated debugger.
-
-The examples below assume a workspace app with the imported packages in its dependencies.
-
-Explore [Software Engineering](./apps/storybook/README.md#software-engineering) for coverage reports, test results, benchmark comparisons, and documentation components.
 
 ## Browser distributions
 
