@@ -1,5 +1,6 @@
 # Social cards
 
+Code and guide cards, on the same flat ground as the data cards in `@elide-dev/apidocs`.
 Run at build time with Playwright Chromium installed. Serve the output directory
 at the supplied public URL. Pass the resulting map to the static or Astro apidocs
 theme. Missing entries use the theme default. No browser dependencies ship to readers.
