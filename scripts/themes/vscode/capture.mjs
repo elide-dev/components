@@ -22,7 +22,7 @@ for (const mode of previewModes) {
     "workbench.startupEditor": "none",
     "workbench.tips.enabled": false,
     "workbench.secondarySideBar.defaultVisibility": "hidden",
-    "editor.fontFamily": "JetBrains Mono",
+    "editor.fontFamily": "'JetBrains Mono', 'Symbols Nerd Font Mono'",
     "editor.fontSize": 16,
     "editor.lineHeight": 25,
     "editor.minimap.enabled": false,
@@ -77,6 +77,9 @@ for (const mode of previewModes) {
     // Wait for TypeScript to resolve the active function and finish the startup progress item.
     await page.locator(".monaco-breadcrumbs").getByText("summary", { exact: true }).first().waitFor();
     await page.locator(".monaco-editor .squiggly-error").first().waitFor();
+    // Source control reads the repository after the window opens.
+    await page.locator(".monaco-editor .dirty-diff-glyph").first().waitFor();
+    await page.locator(".explorer-folders-view .monaco-decoration-badge, .explorer-folders-view .monaco-decoration-bubble-badge").first().waitFor();
     await page.locator(".statusbar").getByText(/Analyzing .*dependencies/).waitFor({ state: "hidden" });
     await page.mouse.move(800, 360);
     await page.mouse.wheel(0, -760);

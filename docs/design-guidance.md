@@ -259,6 +259,37 @@ Only these status roles change. Preserve the default surfaces, code syntax,
 selection and focus color. A terminal application may reuse an ANSI slot
 for unrelated output, so check real captures alongside the simulated pairs.
 
+A terminal has sixteen slots and programs use all of them, so the themes
+add what the components do not need. These rules keep the additions quiet.
+
+- **Three signals, one color each.** Red, yellow and green hold the error,
+  warning and success inks in both the normal and bright rows.
+- **Two quiet inks.** Blue and cyan are a grey-blue and a teal for output
+  that is only different in kind, such as a directory or a string. They
+  share one lightness and one chroma, below every signal.
+- **One hue pattern.** Hues sit on six spokes 60° apart in OKLCH, anchored on
+  the dark environment hue. Red is its complement. The action violet is the
+  one hue off the wheel. The release check holds every ink to this.
+- **Two text levels.** Ordinary text and one quiet tier. A third level is
+  hard to tell from its neighbors.
+- **A state is not an outcome.** An edited, added, deleted or untracked file
+  is a kind of file. It takes a quiet ink and keeps its letter. A file with
+  problems, a failed test and a merge conflict need a look, so they take
+  amber. Red is for the faulty line, a run that errored and a process that a
+  fault killed. A diff opened to be read keeps green and red for its lines.
+- **Good never outranks bad.** The standard success ink is held to the
+  chroma of the error ink.
+- **A soft caret.** The caret is a large block that may blink. It keeps the
+  action hue at a fraction of its chroma.
+- **A contrast floor.** A slot is both an ink and a surface. Where a program
+  pairs two that do not read, the terminal moves the text toward black or
+  white.
+- **Seafoam in light mode.** The light themes raise the environment's chroma
+  so the surface reads as seafoam. Lightness is unchanged, so contrast is
+  too. This is taste, as the table above says of Birren. In an editor only
+  the surface you read is seafoam. The frame around it keeps the neutral
+  grey-green of the components.
+
 **Forced colors.** Signals must survive the operating system's high-contrast
 mode, where author colors are replaced. The second cue above is what carries
 the meaning there.

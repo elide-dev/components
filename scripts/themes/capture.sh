@@ -2,7 +2,7 @@
 # Run captures serially so the apps can finish writing their temporary profiles.
 set -euo pipefail
 out=${PREVIEW_DIR:-dist/theme-previews}
-if (( $# == 0 )); then set -- vscode ghostty mermaid pi omp agy claude codex; fi
+if (( $# == 0 )); then set -- vscode ghostty shell mermaid pi omp agy claude codex; fi
 
 terminal_preview() {
   PREVIEW_COLUMNS=${PREVIEW_COLUMNS:-$2} PREVIEW_ROWS=${PREVIEW_ROWS:-$3} \
@@ -16,6 +16,7 @@ for app in "$@"; do
     vscode) bash scripts/themes/capture-vscode.sh "$out" ;;
     ghostty) bash scripts/themes/capture-ghostty.sh "$out" ;;
     mermaid) node scripts/themes/capture-mermaid.mjs "$out" ;;
+    shell) terminal_preview shell 92 44 ;;
     pi) terminal_preview pi 85 25 ;;
     omp) terminal_preview omp 85 22 ;;
     agy) terminal_preview agy 72 15 ;;

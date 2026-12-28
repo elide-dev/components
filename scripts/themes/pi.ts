@@ -5,7 +5,7 @@ export function piTheme({ mode, id, colors }: Profile) {
   const {
     background, foreground: text, foregroundSecondary: secondary, foregroundTertiary: quiet,
     highlight: selection, action, cautionInk: warning, errorInk: error, improvedInk: success,
-    panel, sunk: inset, line,
+    panel, sunk: inset, line, tealInk: teal,
   } = colors;
   return {
     $schema: "https://pi.dev/schemas/theme.schema.json",
@@ -22,7 +22,7 @@ export function piTheme({ mode, id, colors }: Profile) {
       mdCodeBlockBorder: quiet, mdQuote: secondary, mdQuoteBorder: quiet, mdHr: quiet, mdListBullet: secondary,
       toolDiffAdded: success, toolDiffRemoved: error, toolDiffContext: secondary,
       syntaxComment: quiet, syntaxKeyword: text, syntaxFunction: text, syntaxVariable: text,
-      syntaxString: secondary, syntaxNumber: secondary, syntaxType: text, syntaxOperator: text, syntaxPunctuation: secondary,
+      syntaxString: teal, syntaxNumber: text, syntaxType: text, syntaxOperator: text, syntaxPunctuation: secondary,
       thinkingOff: quiet, thinkingMinimal: quiet, thinkingLow: secondary, thinkingMedium: secondary,
       thinkingHigh: text, thinkingXhigh: text, bashMode: secondary,
     },
