@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.0](https://github.com/elide-dev/components/compare/v0.14.0...v0.15.0) (2026-12-28)
+
+
+### Features
+
+* **apidocs:** redraw the link-preview cards around their data ([0677973](https://github.com/elide-dev/components/commit/0677973785db704caf59d7da06a483b2561cb110))
+* **apidocs:** set every card on one layout and four text sizes ([5563d12](https://github.com/elide-dev/components/commit/5563d12861fe23a2dd82f40fb4f072b73afbf873))
+
 ## [0.14.0](https://github.com/elide-dev/components/compare/v0.13.1...v0.14.0) (2026-12-28)
 
 
