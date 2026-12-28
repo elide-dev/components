@@ -8,12 +8,15 @@ import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { coverageMark } from "../lib/coverage-color";
+import { summarizeNumber, summarizePair } from "../lib/summary-number";
 import { cn } from "../lib/utils";
 import { useDisplayName } from "../lib/source-names";
 import { languageOfPath, mixesLanguages } from "@elide-dev/code-core/languages";
 import { LanguageMark } from "./language-mark";
 import type { CoverageThresholds } from "./coverage-meter";
 import { SourcePath } from "./source-path";
+import { numberMessage } from "../lib/number-message";
+import { SummaryNumber } from "./summary-number";
 
 export type { CoverageFile } from "@elide-dev/code-core/coverage";
 import type { CoverageFile } from "@elide-dev/code-core/coverage";
@@ -145,9 +148,11 @@ function CoverageTotal({ summary, gate, high, stops, brief }: {
       {summary.kind === "value" ? <>
         {!brief && <>
           <span className={css.totalValue} style={coverage(summary.fraction, stops)}>{percent(summary.fraction)}</span>
-          <span>· {number.format(summary.covered)} / {number.format(summary.total)}</span>
+          <span>· {summarizePair(summary.covered, summary.total, locale)
+            ? <><SummaryNumber value={summary.covered} /> / <SummaryNumber value={summary.total} /></>
+            : `${number.format(summary.covered)} / ${number.format(summary.total)}`}</span>
         </>}
-        <span>{!brief && "· "}{formatMessage(t.missed, { count: number.format(summary.missed) })}</span>
+        <span>{!brief && "· "}{numberMessage(t.missed, { count: summary.missed }, locale)}</span>
         {gate !== undefined && <span className={css.target}>· {formatMessage(t.target, { percent: targetPercent(locale, high) })}</span>}
       </> : m.coverageMeter[summary.kind]}
     </span>
@@ -311,7 +316,7 @@ function RankedList({ rows: all, selected, selectedRow, prefix, stops, open, com
     <li key="fold" className={css.foldRow}>
       <button type="button" aria-expanded={!folded} className={css.fold} onClick={() => setUnfolded(folded)}>
         <span aria-hidden>{folded ? "▸" : "▾"}</span>{" "}
-        {gated ? `${number.format(rest.length)} ≥ ${targetPercent(locale, stops.high)}` : `+${number.format(rest.length)}`}
+        {!gated && "+"}<SummaryNumber value={rest.length} embedded />{gated && ` ≥ ${targetPercent(locale, stops.high)}`}
       </button>
     </li>
   );
@@ -327,6 +332,9 @@ function RankedList({ rows: all, selected, selectedRow, prefix, stops, open, com
       {rows.flatMap((row, index) => {
         const name = nameOf(row.path);
         const fraction = row.covered / row.total;
+        // The row's file button covers the count, so it owns the exact hint.
+        const missed = !compact && summarizeNumber(row.missed, locale)
+          ? formatMessage(t.missed, { count: number.format(row.missed) }) : undefined;
         return [
           index === lead.length && fold,
           <li key={row.path} ref={selected === row.path ? selectedRow : undefined} aria-current={selected === row.path ? "true" : undefined}
@@ -343,10 +351,11 @@ function RankedList({ rows: all, selected, selectedRow, prefix, stops, open, com
               aria-valuetext={formatMessage(m.coverageMeter.value, { covered: number.format(row.covered), total: number.format(row.total), percent: percent(fraction) })}>
               {row.missed > 0 && <i className={css.fill} style={{ width: `${(row.missed / maxMissed) * 100}%` }} />}
             </span>
-            {!compact && <span className={css.count}>{number.format(row.missed)}</span>}
+            {!compact && <SummaryNumber value={row.missed} className={css.count} embedded />}
             {/* Colour marks a shortfall; a file at or above the target reads as plain text. */}
             <span className={fraction >= stops.high ? css.percentMet : css.percent}>{percent(fraction)}</span>
             <button type="button" data-file={row.path} data-eld-card={`coverage-file:${row.path}`} data-eld-card-side="block" aria-label={row.path} aria-pressed={selected === row.path} className={css.rowAction}
+              title={missed} data-eld-hint={missed}
               onClick={() => open(row.path)} />
           </li>,
         ];

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
+import { HintLayer } from "../components/hint-layer";
 import { StatStrip } from "../components/stat-strip";
 import { statStripClasses } from "../lib/styles/stat-strip";
 
@@ -32,11 +33,12 @@ export const ApiCompatibility: Story = {
 };
 
 export const FourColumns: Story = {
+  render: args => <><HintLayer /><StatStrip {...args} /></>,
   args: {
     stats: [
       { value: "6", label: "API surfaces" },
       { value: "312", label: "Test suites" },
-      { value: "1.2M", label: "Downloads/mo" },
+      { value: 1_204_024, label: "Downloads/mo" },
       { value: "0", label: "Native bindings" },
     ],
   },

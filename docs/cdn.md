@@ -15,10 +15,23 @@ Each version has its own immutable directory. Use the numeric version without th
 | --- | --- |
 | `all-components.mjs` | All native Web Components with Lit bundled |
 | `copy-command.mjs`, `code-block.mjs`, `terminal.mjs`, `playback.mjs`, `select.mjs` | Standalone registration for one element |
+| `summary-number.mjs`, `number-card.mjs` | Inline and card views of a localized numeric quantity |
 | `api-member.mjs`, `docs-catalog-search.mjs` and [other Doclet modules](../packages/elements/README.md#doclet-elements) | Individual registrations using the tag name without `eld-` |
 | `tokens.mjs`, `tokens.css` | Token exports and CSS custom properties |
 | `components.json`, `custom-elements.json` | UI and Web Component catalogs |
 | `ui.tgz`, `elements.tgz`, `code-core.tgz` | Bun package archives with compiled outputs and declarations |
+| [`elide-themes.zip`](../README.md#developer-themes) | All developer themes, including four color vision settings and installation instructions |
+| `elide-fonts.zip` | Offline TTF installers, variable WOFF2 subsets, CSS and font licenses |
+| `elide-themes.vsix` | VS Code extension with all ten light and dark themes |
+| `elide-light.ghostty`, `elide-dark.ghostty` | Ghostty theme files |
+| `elide-light.mermaid.json`, `elide-dark.mermaid.json` | Mermaid diagram themes |
+| `elide-light.mermaid.mmd`, `elide-dark.mermaid.mmd` | Optional Mermaid flowchart status classes |
+| `elide-light.omp.json`, `elide-dark.omp.json` | Oh My Pi themes |
+| `elide-light.pi.json`, `elide-dark.pi.json` | Pi themes |
+| `elide-light.agy.json`, `elide-dark.agy.json` | Antigravity CLI themes |
+| `elide-light.claude.json`, `elide-dark.claude.json` | Claude Code themes |
+| `elide-light.tmTheme`, `elide-dark.tmTheme` | Codex CLI syntax themes |
+| `elide.zsh-theme` | Oh My Zsh prompt for either terminal mode |
 | `SHA256SUMS` | SHA-256 checksums for all distributions |
 
 React and Preact consumers still need a bundler and the package dependencies.
@@ -42,6 +55,18 @@ The GitHub release includes the files, detached signatures and public key.
 For a local build run `bun install --frozen-lockfile`, `bun run build:cdn` and
 `node apps/elements/check-cdn.mjs` with Playwright Chromium installed.
 The outputs are in `dist/cdn/`.
+
+To build the developer themes and fonts, run `bun run build:themes` from
+the repository root. The standalone build writes to `dist/themes/`. Edit
+[the shared mappings](../scripts/themes/themes.ts) and rerun the build to
+preview a change in each tool. The release build uses the same generator,
+adds the files to `SHA256SUMS` and signs them alongside the browser modules.
+The theme ZIP includes instructions from the [README](../README.md#developer-themes)
+with links pinned to that release. Only the standard themes have separate
+downloads. The ZIP includes all four color vision variants for each mode. For an offline rebuild, extract a previous
+`elide-fonts.zip` and set `ELIDE_FONT_SOURCE_DIR` to the extracted directory.
+The generator verifies the same pinned desktop hashes in either mode and
+reads the web fonts from the installed workspace dependencies.
 
 If publication fails, fix the cause and **re-run failed jobs** on the original
 release run to reuse the same artifacts. An identical object can be reused.

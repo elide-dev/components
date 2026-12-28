@@ -5,9 +5,11 @@ import { useMessages } from "../i18n/context";
 import { useLocale } from "../i18n/locale-context";
 import { countFormat, shareFormat } from "../i18n/formatters";
 import { Quantity } from "../lib/quantity";
+import { summarizePair } from "../lib/summary-number";
 import { cn } from "../lib/utils";
 import { coverageTier, type CoverageThresholds } from "../lib/coverage-tier";
 import { StatStrip } from "./stat-strip";
+import { SummaryNumber } from "./summary-number";
 
 export interface CoverageMetric {
   /** What is counted, in the reader's language: Lines, Branches, Functions. */
@@ -37,7 +39,7 @@ export function CoverageSummary({ label, metrics, thresholds, counts = "inline",
   const { locale } = useLocale();
   const m = useMessages().coverageMeter;
   // A headline carries one decimal at most, rounded down like every coverage figure so none reads as reaching a
-  // target it misses; the counts beside it are exact.
+  // target it misses. Keep the counts exact if rounding would hide the gap.
   const percent = shareFormat(locale);
   const number = countFormat(locale);
   return (
@@ -45,16 +47,17 @@ export function CoverageSummary({ label, metrics, thresholds, counts = "inline",
       const measurement = lineCoverage(metric.covered, metric.total);
       if (measurement.kind !== "value") return { label: metric.label, value: <span className={css.state}>{m[measurement.kind]}</span> };
       const tier = coverageTier(measurement.fraction, metric.thresholds ?? thresholds);
+      const compact = counts === "inline" && summarizePair(measurement.covered, measurement.total, locale);
       return {
         label: metric.label,
         ...(counts === "hint" ? { hint: `${number.format(measurement.covered)} ${m.of} ${number.format(measurement.total)}` } : {}),
         value: <>
           <span data-coverage-tier={tier} className={tier && css[tier]}><Quantity format={percent} value={Math.floor(measurement.fraction * 1000 + 1e-9) / 1000} /></span>
           {counts === "inline" && <span className={cn(evidence.value, css.counts)}>
-            <data value={measurement.covered}>{number.format(measurement.covered)}</data>
+            <SummaryNumber value={measurement.covered} exact={!compact} />
             <span aria-hidden="true" className={css.slash}>/</span>
             <span className={css.srOnly}> {m.of} </span>
-            <data value={measurement.total}>{number.format(measurement.total)}</data>
+            <SummaryNumber value={measurement.total} exact={!compact} />
           </span>}
         </>,
       };

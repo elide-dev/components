@@ -53,6 +53,22 @@
       "types": "./dist/define/playback.d.ts",
       "import": "./dist/define/playback.js"
     },
+    "./summary-number": {
+      "types": "./dist/summary-number.d.ts",
+      "import": "./dist/summary-number.js"
+    },
+    "./define/summary-number": {
+      "types": "./dist/define/summary-number.d.ts",
+      "import": "./dist/define/summary-number.js"
+    },
+    "./number-card": {
+      "types": "./dist/number-card.d.ts",
+      "import": "./dist/number-card.js"
+    },
+    "./define/number-card": {
+      "types": "./dist/define/number-card.d.ts",
+      "import": "./dist/define/number-card.js"
+    },
     "./select": {
       "types": "./dist/select.d.ts",
       "import": "./dist/select.js"

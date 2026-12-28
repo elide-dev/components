@@ -216,6 +216,29 @@ export const controlRoom = {
 export const colorVision = ["protanopia", "deuteranopia", "tritanopia", "achromatopsia"] as const;
 export type ColorVision = (typeof colorVision)[number];
 
+const redGreenStatus = {
+  light: { errorInk: "oklch(38% 0.15 25)", cautionInk: "oklch(50% 0.11 80)", improvedInk: "oklch(44% 0.18 257)" },
+  dark: { errorInk: "oklch(71% 0.16 27)", cautionInk: "oklch(88% 0.11 88)", improvedInk: "oklch(80% 0.13 250)" },
+} as const;
+
+/**
+ * Status text overrides for static themes. Apply over controlRoom[mode].
+ * The low, partial and met coverage inks from tokens.css keep all three
+ * outcomes distinct under the corresponding color vision simulation.
+ */
+export const controlRoomStatus = {
+  protanopia: redGreenStatus,
+  deuteranopia: redGreenStatus,
+  tritanopia: {
+    light: { errorInk: "oklch(36% 0.16 20)", cautionInk: "oklch(50% 0.1 60)", improvedInk: "oklch(44% 0.13 160)" },
+    dark: { errorInk: "oklch(72% 0.17 20)", cautionInk: "oklch(90% 0.08 70)", improvedInk: "oklch(80% 0.16 160)" },
+  },
+  achromatopsia: {
+    light: { errorInk: "oklch(50% 0 0)", cautionInk: "oklch(38% 0 0)", improvedInk: "oklch(20% 0 0)" },
+    dark: { errorInk: "oklch(68% 0 0)", cautionInk: "oklch(82% 0 0)", improvedInk: "oklch(97% 0 0)" },
+  },
+} as const;
+
 /** Evidence type scale in CSS pixels; nothing is set below 12. */
 export const text = {
   headline: 26,
@@ -309,5 +332,5 @@ export const cssVar = {
   codeCurrentLine: "--code-current-line",
 } as const;
 
-export const tokens = { purple, magenta, neutral, brand, status, syntax, syntaxLight, code, ansi, controlRoom, colorVision, radius, font, text, zero, motion, cssVar } as const;
+export const tokens = { purple, magenta, neutral, brand, status, syntax, syntaxLight, code, ansi, controlRoom, controlRoomStatus, colorVision, radius, font, text, zero, motion, cssVar } as const;
 export default tokens;

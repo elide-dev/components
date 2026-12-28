@@ -23,7 +23,7 @@ sites. Build a docs page with navigation, search, and interactive code examples,
 or drop a single copy button into plain HTML. The editor and terminal above
 are rendered with the same components you’ll find in Storybook.
 
-[Quick start](#quick-start) · [React](#react) · [Preact](#preact) · [Web Components](#web-components) · [Shadow DOM](#shadow-dom) · [AI and agents](#ai-and-agents) · [Social cards](#social-cards)
+[Quick start](#quick-start) · [Developer themes](#developer-themes) · [React](#react) · [Preact](#preact) · [Web Components](#web-components) · [Shadow DOM](#shadow-dom) · [AI and agents](#ai-and-agents) · [Social cards](#social-cards)
 
 ## Quick start
 
@@ -61,6 +61,142 @@ Explore [Software Engineering](./apps/storybook/README.md#software-engineering) 
 ## Browser distributions
 
 See [versioned CDN downloads](./docs/cdn.md) for standalone Web Components, design tokens, package archives and signed releases.
+
+## Developer themes
+
+[Download all Elide themes](https://github.com/elide-dev/components/releases/latest/download/elide-themes.zip)
+and unzip the archive, or choose individual files below. Each release includes
+light and dark variants built from Elide’s control-room palette.
+
+**Color vision.** The ZIP and VSIX include `protanopia`, `deuteranopia`,
+`tritanopia` and `achromatopsia` alongside the standard pair. Only error,
+warning and success colors change. Protanopia and deuteranopia share the
+red-green palette. The settings follow the [component guidance](https://github.com/elide-dev/components/blob/main/docs/design-guidance.md#accessibility-and-color-vision).
+
+Use the same steps below with a suffix on both the source and installed name.
+For example, copy `elide-dark-protanopia.pi.json` to `elide-dark-protanopia.json`
+and select `elide-dark-protanopia`. In VS Code select **Elide Dark Protanopia**.
+Use the matching Ghostty or VS Code terminal palette for Oh My Zsh. Programs
+using ANSI red, yellow or green will inherit those colors for any use of
+those slots. Keep labels, marks or exit codes alongside color.
+
+**Offline fonts.** Download and extract [elide-fonts.zip](https://github.com/elide-dev/components/releases/latest/download/elide-fonts.zip).
+From the extracted folder, run `bash install.sh` on macOS or Linux, or
+`.\install.ps1` in Windows PowerShell. Restart the editor and terminal.
+Both installers verify the TTFs and install for the current user. The prompt
+uses plain text and needs no extra icon font.
+
+Use **JetBrains Mono** for code, **Inter** for labels, **Geist** for headline
+numbers and **Google Sans Flex** for numeric columns. The bundle also includes
+**Instrument Sans** and **Noto Sans Arabic**. For offline web use, keep
+`web/` intact and load `web/fonts.css` to use the variable WOFF2 subsets.
+The enclosed guide covers OpenType features, system rendering and licenses.
+
+**VS Code.** Download [elide-themes.vsix](https://github.com/elide-dev/components/releases/latest/download/elide-themes.vsix).
+Run `code --install-extension ./elide-themes.vsix` or use **Extensions: Install
+from VSIX…**. In **Preferences: Color Theme** select **Elide Light** or
+**Elide Dark**. Set `editor.fontFamily` and `terminal.integrated.fontFamily`
+to `JetBrains Mono` in Settings.
+
+**Mermaid.** Download [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.mermaid.json)
+or [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.mermaid.json).
+Import the JSON as a [Mermaid theme configuration](https://mermaid.js.org/config/theming.html).
+Load the Inter web font before drawing so the renderer measures the intended glyphs.
+For a transparent SVG, use the theme background on the surrounding element.
+
+```js
+import mermaid from "mermaid";
+import theme from "./elide-dark.mermaid.json" with { type: "json" };
+
+await document.fonts.load('16px "Inter Variable"');
+mermaid.initialize({ ...theme, startOnLoad: false });
+for (const diagram of document.querySelectorAll(".mermaid")) {
+  diagram.style.backgroundColor = theme.themeVariables.background;
+}
+await mermaid.run();
+```
+
+To mark outcomes in a flowchart, append the matching
+[Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.mermaid.mmd)
+or [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.mermaid.mmd)
+class definitions to its source. For example, add `class Publish elide-success`,
+`class Review elide-warning` or `class Failed elide-error` on separate lines.
+The border changes and the node keeps its label.
+
+**Ghostty.** Save [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.ghostty)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.ghostty)
+in `${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/themes/`, creating that
+directory if needed. Add these lines to your [Ghostty configuration](https://ghostty.org/docs/features/theme)
+and reload it to follow system appearance.
+
+```ini
+font-family = JetBrains Mono
+theme = dark:elide-dark.ghostty,light:elide-light.ghostty
+```
+
+**Pi.** Download [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.pi.json)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.pi.json).
+Install them in [Pi’s theme directory](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/themes.md).
+
+```sh
+mkdir -p ~/.pi/agent/themes
+cp elide-light.pi.json ~/.pi/agent/themes/elide-light.json
+cp elide-dark.pi.json ~/.pi/agent/themes/elide-dark.json
+pi --use-theme elide-light/elide-dark
+```
+
+Use `/settings` to keep the selection across sessions.
+
+**Oh My Pi.** Download [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.omp.json)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.omp.json).
+From the download directory, copy them to your [profile’s themes directory](https://github.com/can1357/oh-my-pi/blob/main/docs/theme.md)
+under their theme names. For the default profile, run
+
+```sh
+mkdir -p ~/.omp/agent/themes
+cp elide-light.omp.json ~/.omp/agent/themes/elide-light.json
+cp elide-dark.omp.json ~/.omp/agent/themes/elide-dark.json
+```
+
+Restart `omp` and open **Settings → Appearance**. Set **Light Theme** to
+`elide-light` and **Dark Theme** to `elide-dark`. Pair them with a matching
+terminal background.
+
+**Oh My Zsh.** Save [elide.zsh-theme](https://github.com/elide-dev/components/releases/latest/download/elide.zsh-theme)
+under `${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/`. In `~/.zshrc`,
+set `ZSH_THEME="elide"` before the line that loads `oh-my-zsh.sh`, then
+start a new shell. The prompt uses the terminal’s ANSI palette and shows
+the exit code when a command fails.
+
+**Antigravity CLI (`agy` 1.6.1+).** Save [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.agy.json)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.agy.json)
+in `~/.gemini/antigravity-cli/themes/`. Open [`/theme`](https://antigravity.google/docs/themes/?tab=cli)
+and choose **Elide Light** or **Elide Dark**. For automatic switching, select
+**Adaptive** under **/config → Color Scheme** and assign both variants.
+The schemes leave the terminal background under your terminal’s control.
+
+**Claude Code.** Save [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.claude.json)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.claude.json)
+as `elide-light.json` and `elide-dark.json` in `~/.claude/themes/`.
+Run [`/theme`](https://code.claude.com/docs/en/terminal-config#create-a-custom-theme)
+and select the Elide variant matching your terminal background.
+Claude Code inherits any remaining colors from the corresponding built-in preset.
+
+**Codex CLI.** Save [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.tmTheme)
+and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.tmTheme)
+in `${CODEX_HOME:-$HOME/.codex}/themes/`. Choose `elide-light` or `elide-dark`
+in [`/theme`](https://learn.chatgpt.com/docs/cli-customization#syntax-highlighting-and-themes).
+These TextMate themes color fenced code and diffs. The surrounding interface
+uses Codex and terminal colors.
+
+## Theme development
+
+Run `bun run build:themes` to generate the archives in `dist/themes/`.
+Run `bun run preview:themes ghostty mermaid` to capture light and dark PNGs
+and open `dist/theme-previews/index.html` to inspect them. Repeat with
+`THEME_VARIANT=tritanopia` to add that pair to the gallery.
+The [screenshot guide](scripts/themes/README.md) lists dependencies and
+commands for VS Code and the other targets.
 
 ## Package previews
 
@@ -132,6 +268,26 @@ For a custom UI, start with [design tokens](./packages/tokens/README.md) and
 [Shared timing](./docs/timing.md) covers synchronized playback, chart pointer
 input, offscreen rendering and worker computation via `@elide-dev/components/timing`.
 
+### Summarized numbers
+
+Pass raw quantities to `SummaryNumber` for inline text and `NumberCard` for
+a single labeled figure. Mount one `HintLayer` per page. In English, **24k**
+reveals **24,101** on hover, focus or tap. Use `exact` to keep all digits
+visible. See [progressive disclosure](docs/design-guidance.md#summarized-numbers)
+for the rules on thresholds, comparisons and tables.
+
+```tsx
+import { HintLayer, NumberCard, SummaryNumber } from "@elide-dev/components";
+
+function RunSummary() {
+  return <>
+    <HintLayer />
+    <p>Ran <SummaryNumber value={24_101} /> tests.</p>
+    <NumberCard label="Requests" value={1_204_024} />
+  </>;
+}
+```
+
 ### Preact
 
 Use `preact/compat` in the browser and on the server. The [Preact app](./apps/preact)
@@ -156,6 +312,7 @@ import "@elide-dev/elements/define/copy-command";
 
 | Tag | What it brings to a page |
 | --- | --- |
+| [`<eld-summary-number>` and `<eld-number-card>`](./packages/elements/README.md#summary-numbers-and-cards) | Localized counts with exact disclosure in the shadow root |
 | [`<eld-copy-command>`](./packages/elements/README.md#copy-command) | A localized copy button that leaves the prompt behind |
 | [`<eld-code-block>`](./packages/elements/README.md#portable-code-and-recordings) | Source text or precomputed Shiki tokens |
 | [`<eld-terminal>` and `<eld-playback>`](./packages/elements/README.md#portable-code-and-recordings) | ANSI output and recordings using the [same playback engine](./packages/code-core) as React |

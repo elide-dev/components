@@ -18,6 +18,12 @@ export function Example() {
 See the [integration guide](https://github.com/elide-dev/components/blob/main/docs/integration.md)
 for Tailwind processing, peer dependencies, Preact and SSR.
 
+For counts, pass the original value to `<SummaryNumber value={24_101} />` or
+`<NumberCard label="Tests run" value={24_101} />`. In English both show
+`24k`. Mount `<HintLayer />` once so hover, focus and touch reveal `24,101`.
+Use `exact` when the last digits affect the decision. See
+[progressive disclosure](https://github.com/elide-dev/components/blob/main/docs/design-guidance.md#summarized-numbers).
+
 To use your own brand, pass a `logo` element to `AppNav` or `MobileNav`.
 Set `data-eld-accent` on your app container and define `--eld-accent` and
 `--eld-on-accent` on it to replace the default control colors.

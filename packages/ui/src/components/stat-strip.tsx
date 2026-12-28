@@ -1,3 +1,4 @@
+import { SummaryNumber } from "./summary-number";
 import { statStripClasses as css } from "../lib/styles/stat-strip";
 import { useMessages } from "../i18n/context";
 import * as React from "react";
@@ -9,6 +10,7 @@ import { cn } from "../lib/utils";
  * single stat may be `emphasis`-ed to draw the eye to a standout figure.
  */
 export interface Stat {
+  /** Numbers are summarized automatically. Supply a string or a node to keep your own formatting. */
   value: React.ReactNode;
   label: string;
   /** Render the value in the primary accent color instead of the default foreground. */
@@ -55,7 +57,7 @@ export function StatStrip({
                 stat.emphasis ? css.emphasis : css.foreground,
               )}
             >
-              {stat.value}
+              {typeof stat.value === "number" ? <SummaryNumber value={stat.value} /> : stat.value}
             </dd>
           </div>
         );

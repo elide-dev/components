@@ -70,3 +70,21 @@ export function installSelect() {
   form.append(select);
   island.mount.append(form);
 }
+
+import { defineSummaryNumber } from '@elide-dev/elements/summary-number';
+import { defineNumberCard } from '@elide-dev/elements/number-card';
+
+export function installNumbers() {
+  const island = createIsland(document.body, { define: [defineSummaryNumber, defineNumberCard] });
+  const card = island.create('eld-number-card');
+  card.label = 'Time';
+  card.setAttribute('value', '24101');
+  card.unit = 'ms';
+  const link = document.createElement('a');
+  link.href = '#tests';
+  const count = island.create('eld-summary-number');
+  count.value = 24_101;
+  count.embedded = true;
+  link.append(count);
+  island.mount.append(card, link);
+}

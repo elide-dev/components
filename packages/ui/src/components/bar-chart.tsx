@@ -1,3 +1,5 @@
+import { SummaryNumber } from "./summary-number";
+import { summarizeNumber } from "../lib/summary-number";
 import { barChartClasses as css } from "../lib/styles/bar-chart";
 import { useMemo, useState } from "react";
 import type * as React from "react";
@@ -11,7 +13,7 @@ import { missedReference } from "../lib/reference";
 import { cn } from "../lib/utils";
 
 export interface BarChartProps extends ChartProps {
-  /** Vertical columns by default. Horizontal rows retain the supplied order, with exact values alongside. */
+  /** Vertical columns by default. Horizontal rows retain the supplied order, with values alongside. */
   orientation?: "vertical" | "horizontal";
   /** Grouped by default. Stacks accumulate each sign separately. Diverging also balances the axis around zero. */
   mode?: "grouped" | "stacked" | "diverging" | undefined;
@@ -120,9 +122,14 @@ function HorizontalBars({ props, chart, better, details, format }: { props: Char
   const several = data.series.length > 1;
   // Parts of a stack read against one key above the rows; each row then has room for its total.
   const totals = stacked && several;
-  // A host's rounded text is what a row shows; the exact value is then one hover away, in the title.
-  const shown = (value: number | null | undefined, unit: string) => (format && measured(value) ? format(value, unit) : formatChartValue(value, unit, locale));
-  const exact = (value: number | null | undefined, unit: string) => (format && measured(value) ? formatChartValue(value, unit, locale) : undefined);
+  const shown = (value: number | null | undefined, unit: string) => {
+    if (!measured(value)) return "—";
+    if (format) return format(value, unit);
+    if (Math.abs(value) < 1000) return formatChartValue(value, unit, locale);
+    return <SummaryNumber value={value} unit={unit} embedded />;
+  };
+  const exact = (value: number | null | undefined) =>
+    format && measured(value) ? formatChartValue(value, data.unit, locale) : undefined;
   return (
     <figure className={cn(css.figure, className)}>
       <figcaption className={css.caption}>
@@ -146,12 +153,19 @@ function HorizontalBars({ props, chart, better, details, format }: { props: Char
       {!observed ? <p role="status" className={css.muted}>{labels.empty}</p> : (
         <ul className={totals ? css.stackedList : css.list}>
           {rows.map(({ category, bars }, i) => {
+            const total = totals ? sum(data.series, i) : null;
+            // One focus stop for the entire row, even when several parts are abbreviated.
+            const hasDetail = (value: number | null | undefined) => measured(value) && (format || summarizeNumber(value, locale));
+            const hint = several && (hasDetail(total) || data.series.some(s => hasDetail(s.values[i])))
+              ? [measured(total) && formatChartValue(total, data.unit, locale),
+                ...data.series.map(s => s.label + " " + formatChartValue(s.values[i], data.unit, locale))].filter(Boolean).join(" · ")
+              : undefined;
             const detail = details?.[category.id] !== undefined && <span className={css.detail}>{details[category.id]}</span>;
             const missed = data.series.length === 1 ? missedReference(data.series[0]!.values[i], reference, better) : undefined;
             return (
             <li key={category.id} className={css.item}>
               <button type="button" aria-pressed={active?.category.id === category.id}
-                className={css.action}
+                className={css.action} data-eld-hint={hint}
                 onClick={() => {
                   if (selectedId === undefined) setCursor(category.id);
                   onSelect?.(category.id);
@@ -169,7 +183,7 @@ function HorizontalBars({ props, chart, better, details, format }: { props: Char
                   <>
                   <span className={css.stackedValues}>
                     {detail}
-                    <bdi className={cn(css.value, css.total)} title={exact(sum(data.series, i), data.unit)}>{shown(sum(data.series, i), data.unit)}</bdi>
+                    <bdi className={cn(css.value, css.total)} title={exact(total)}>{shown(total, data.unit)}</bdi>
                   </span>
                   {/* Each part's value under its bar, told apart by the key's marks. */}
                   <span className={css.breakdown}>
@@ -178,7 +192,7 @@ function HorizontalBars({ props, chart, better, details, format }: { props: Char
                         <span aria-hidden className={cn(css.swatch, chartSymbols[j % chartSymbols.length])}
                           style={{ backgroundColor: chartColor(series.tone, j) }} />
                         <span className={css.srOnly}>{series.label} </span>
-                        <bdi className={css.value} title={exact(series.values[i], data.unit)}>{shown(series.values[i], "")}</bdi>
+                        <bdi className={css.value} title={exact(series.values[i])}>{shown(series.values[i], "")}</bdi>
                       </span>
                     ))}
                   </span>
@@ -193,7 +207,7 @@ function HorizontalBars({ props, chart, better, details, format }: { props: Char
                         <span className={css.srOnly}>{series.label}</span>
                       </>}
                       {j === 0 && detail}
-                      <bdi className={cn(css.value, missed && css.missed)} title={exact(series.values[i], data.unit)}>
+                      <bdi className={cn(css.value, missed && css.missed)} title={exact(series.values[i])}>
                         {missed && <><span aria-hidden className={css.mark}>{missed === "over" ? "↑" : "↓"}</span><span className={css.srOnly}>{m[missed]} </span></>}
                         {shown(series.values[i], data.unit)}
                       </bdi>

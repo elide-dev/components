@@ -1,3 +1,4 @@
+import { SummaryNumber } from "./summary-number";
 import { countFormat } from "../i18n/formatters";
 import { testGridClasses as css } from "../lib/styles/test-grid";
 import { packTests } from "@elide-dev/code-core/test-packing";
@@ -278,7 +279,7 @@ function TestGridOverview({
                 {entry.problems > 0 && <span aria-hidden className={cn(css.boxMark, inks[entry.worst])}>{outcomeGlyphs[entry.worst]}</span>}
                 {fit === "both" && <GroupLanguage group={entry.group} />}
                 {groupLink(entry, <GroupName group={entry.group} marked={fit === "mark"} />, `test-group:${entry.group}`)}
-                {counted && <span className={cn(css.boxCount, inks[entry.worst])}>{number.format(failing)}</span>}
+                {counted && <SummaryNumber className={cn(css.boxCount, inks[entry.worst])} value={failing} />}
               </div>
               <div data-eld-graphic="" className={css.cells} style={{
                 gridTemplateColumns: `repeat(${box.columns}, ${box.cellW}px)`, gridAutoRows: `${box.cellH}px`,
@@ -299,7 +300,7 @@ function TestGridOverview({
                 {box.more && (
                   <span className={css.moreSlot} style={{ gridRow: box.more.row + 1, gridColumn: `${box.more.column + 1} / span ${box.more.span}` }}>
                     {/* Three cells' room holds a short count; its words are its name, its tally the hint. */}
-                    {groupLink(entry, `+${number.format(box.more.count)}`, `test-more:${box.cells}:${entry.group}`, css.more,
+                    {groupLink(entry, <>+<SummaryNumber value={box.more.count} embedded={!!(groupHref || onGroup)} /></>, `test-more:${box.cells}:${entry.group}`, css.more,
                       box.more.problems > 0
                         ? formatMessage(m.moreProblems, { count: number.format(box.more.problems), passed: number.format(box.more.count - box.more.problems) })
                         : formatMessage(m.more, { count: number.format(box.more.count) }))}
@@ -366,7 +367,7 @@ function TestGridList({ results, label, selectedId, initialFilter, onSelect, cla
           <button key={key} type="button" className={control} aria-pressed={key === viewer.filter}
             onClick={() => dispatch({ kind: "filter", filter: key })}>
             {key !== "all" && <OutcomeMark state={key} className={css.label} />}
-            <span>{m[key]}</span>{" "}<data value={groups[key].length} className={css.count}>{number.format(groups[key].length)}</data>
+            <span>{m[key]}</span>{" "}<SummaryNumber value={groups[key].length} className={css.count} embedded />
           </button>
         ))}
       </div>

@@ -72,3 +72,13 @@ it("keeps paged rows bounded and never merges cases by display label", async () 
   await user.click(screen.getByRole("button", { name: "Next" }));
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
 });
+
+it("abbreviates counts in filters while keeping the page range exact", () => {
+  const results = Array.from({ length: 24_101 }, (_, index) => ({ ...b.results[0]!, id: String(index) }));
+  render(<ReleaseComparison {...props} releases={[{ ...a, results: [] }, { ...b, results }]} />);
+  const filter = screen.getByRole("button", { name: /^Unreported / });
+  const count = within(filter).getByTitle("24,101");
+  expect(count).toHaveTextContent("24k");
+  expect(count).not.toHaveAttribute("tabindex");
+  expect(screen.getByText("1–10 / 24,101")).toBeVisible();
+});

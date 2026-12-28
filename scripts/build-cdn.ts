@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { packages, stagePackages } from "./stage-packages.mjs";
 import { basename, join } from "node:path";
 import { $ } from "bun";
+import { buildThemes } from "./themes/build";
 
 const out = "dist/cdn";
 await rm(out, { recursive: true, force: true });
@@ -53,5 +54,6 @@ try {
 } finally {
   await rm(staging, { recursive: true, force: true });
 }
+await buildThemes(out, version);
 const files = (await readdir(out)).sort();
 await $`sha256sum ${files} > SHA256SUMS`.cwd(out);

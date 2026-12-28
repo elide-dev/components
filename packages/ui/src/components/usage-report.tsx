@@ -1,3 +1,4 @@
+import { ChartValue } from "../lib/chart-value";
 import { dayFormat } from "../i18n/formatters";
 import { usageReportClasses as css } from "../lib/styles/usage-report";
 import { useMemo, useState } from "react";
@@ -139,7 +140,7 @@ export function UsageReport({ label, data, periods, labels, className }: UsageRe
               {exceeded && <TriangleAlert size={14} aria-hidden />}
               {remaining === null ? labels.unknown : <>
                 {exceeded ? labels.exceeded : labels.remaining}
-                <bdi>{formatChartValue(Math.abs(remaining), unit, locale)}</bdi>
+                <bdi><ChartValue value={Math.abs(remaining)} unit={unit} locale={locale} /></bdi>
               </>}
             </div>}
           </div>

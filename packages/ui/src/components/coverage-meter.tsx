@@ -10,6 +10,8 @@ import { useLocale } from "../i18n/locale-context";
 import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { cn } from "../lib/utils";
+import { summarizeNumber } from "../lib/summary-number";
+import { SummaryNumber } from "./summary-number";
 
 export interface CoverageMeterProps {
   /** File, directory or report name. */
@@ -52,19 +54,21 @@ export function CoverageMeter({ label, covered, total, className, thresholds }: 
   const { fraction, missed } = measurement;
   const percent = percentFormat(locale);
   const counts = { covered: number.format(measurement.covered), total: number.format(measurement.total), percent: percent.format(fraction) };
+  const short = summarizeNumber(missed, locale);
   const tier = coverageTier(fraction, thresholds);
   const share = (lines: number) => `calc(${lines} / var(--eld-coverage-scale, ${measurement.total}) * 100%)`;
   return (
     <div className={cn(css.root, className)} role={measurement.role} aria-label={label}
       aria-valuemin={0} aria-valuemax={measurement.total} aria-valuenow={measurement.covered}
-      aria-valuetext={formatMessage(m.value, counts)}>
+      aria-valuetext={formatMessage(m.value, counts)}
+      data-eld-hint={short ? m.missed + " " + number.format(missed) : undefined} tabIndex={short ? 0 : undefined}>
       <div className={css.grid}>
         {name}
         <div className={css.track} aria-hidden="true">
           {measurement.covered > 0 && <i className={cn(css.covered, tier === "met" && css.coveredMet)} style={{ width: share(measurement.covered) }} />}
           {missed > 0 && <b className={css.missed} style={{ width: share(missed) }} />}
         </div>
-        <data value={missed} className={cn(evidence.value, css.count, !missed && css.none)}>{number.format(missed)}</data>
+        <SummaryNumber embedded value={missed} className={cn(evidence.value, css.count, !missed && css.none)} />
         <span data-coverage-tier={tier} className={cn(css.percent, tier ? css[tier] : css.untiered)}>
           <Quantity format={percent} value={fraction} className={evidence.value} />
         </span>

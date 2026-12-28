@@ -37,18 +37,26 @@ export function HintLayer() {
       }
       return el.dataset["eldHint"] ?? "";
     };
+    // A live reading can change while its short form stays the same. Watch only the open hint.
+    const updates = new MutationObserver(() => {
+      const el = current;
+      hide();
+      if (el?.isConnected) show(el);
+    });
     const show = (el: HTMLElement) => {
       if (el === current) return;
       hide();
       const hint = text(el);
       if (!hint) return;
       current = el;
+      updates.observe(el, { attributes: true, attributeFilter: ["data-eld-hint", "title"] });
       el.setAttribute("aria-describedby", [el.getAttribute("aria-describedby"), id].filter(Boolean).join(" "));
       const rect = el.getBoundingClientRect();
       const graphic = el.closest<HTMLElement>("[data-eld-graphic]");
       setShown({ text: hint, clear: graphic && graphic !== el ? graphic.getBoundingClientRect() : rect, center: rect.left + rect.width / 2 });
     };
     function hide() {
+      updates.disconnect();
       if (current) {
         const rest = (current.getAttribute("aria-describedby") ?? "").split(" ").filter(token => token && token !== id);
         if (rest.length) current.setAttribute("aria-describedby", rest.join(" "));
@@ -88,6 +96,7 @@ export function HintLayer() {
     window.addEventListener("scroll", hide, true);
     window.addEventListener("resize", hide);
     return () => {
+      hide();
       document.removeEventListener("pointerover", over);
       document.removeEventListener("pointerdown", tap);
       document.documentElement.removeEventListener("pointerleave", leave);

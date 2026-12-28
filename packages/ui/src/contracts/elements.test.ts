@@ -40,3 +40,9 @@ it("retains named playback controls and reproduces the original recording frame"
   expect(lineText(renderer.screen(0.5).lines[0]!).trim()).toBe("ready");
   expect(() => fromComponentJson("eld-playback", { cast: { version: 4 } })).toThrow("eld-playback.cast.version");
 });
+
+it("shares the exact number contracts between React and the numeric elements", () => {
+  roundTrip("eld-summary-number", { value: 24101.25, unit: "ms", embedded: true, className: "count" });
+  roundTrip("eld-number-card", { label: "Tests", value: null });
+  roundTrip("eld-number-card", { label: "Tests", value: 0, exact: false });
+});

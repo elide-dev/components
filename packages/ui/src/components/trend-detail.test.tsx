@@ -50,3 +50,12 @@ it("preserves the observed run on reorder and handles a flat series, zero, stale
   expect(screen.getByText("No builds in this interval")).toBeVisible();
   expect(screen.queryByRole("slider")).toBeNull();
 });
+
+it("summarizes the collapsed sample while keeping slider readings exact", () => {
+  const sample = { ...startupTrend.samples[0]!, value: 24_101 };
+  render(<TrendDetail {...startupTrend} samples={[sample]} />);
+  const value = screen.getByText("24k");
+  expect(value.closest("summary")).toBeTruthy();
+  expect(value.closest("data")).not.toHaveAttribute("tabindex");
+  expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toContain("24,101 ms");
+});

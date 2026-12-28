@@ -48,6 +48,8 @@ const guidance = {
   ApiKindGlyph: { element: "eld-api-kind-glyph" },
   NullnessBadge: { element: "eld-nullness-badge" },
   AnnotationBadge: { element: "eld-annotation-badge" },
+  SummaryNumber: { element: "eld-summary-number" },
+  NumberCard: { element: "eld-number-card" },
   NativeSelect: { element: "eld-select", action: "combobox" },
   Button: { example: '<Button variant="outline">Details</Button>', action: 'button' },
   CopyCommand: { element: 'eld-copy-command', example: '<CopyCommand command="bun add @elide-dev/components" />', action: 'button' },
@@ -106,7 +108,7 @@ for (const symbol of exports) {
     if (name === 'HoverCardLayer' && key === 'labels') continue;
     // What stands beside a row's value is the host's own content, such as a change indicator.
     if (name === 'BarChart' && key === 'details') continue;
-    // A function cannot cross the wire: a host that renders from the contract gets the exact values.
+    // Functions cannot cross the wire. Contract renderers use the default number presentation.
     if ((name === 'BarChart' || name === 'BenchmarkComparison') && key === 'format') continue;
     assert.ok(local.has(key), `${name}.${key} needs a wire field or a host-only declaration`);
   }

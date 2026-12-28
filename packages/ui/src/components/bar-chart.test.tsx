@@ -126,3 +126,15 @@ it("shows a host's rounded text and keeps the exact value in the title", () => {
   expect(screen.getByRole("button")).toHaveTextContent("5.1 s");
   expect(screen.getByText("1126")).toHaveAttribute("title", expect.stringMatching(/1,126\sms/));
 });
+
+it("keeps one focus target and discloses all exact series in a grouped row", () => {
+  const data = { ...props.data, series: [
+    { id: "up", label: "Upload", values: [24_101, 0] },
+    { id: "down", label: "Download", values: [1_234, 50] },
+  ] };
+  render(<BarChart {...props} data={data} orientation="horizontal" />);
+  const row = screen.getByRole("button", { name: /Monday/ });
+  expect(within(row).getByText("24k")).toBeVisible();
+  expect(row.querySelector("[tabindex]")).toBeNull();
+  expect(row.getAttribute("data-eld-hint")).toMatch(/Upload 24,101\sGiB · Download 1,234\sGiB/);
+});

@@ -54,6 +54,18 @@ it("rounds down, so a file just short of a gate never reads as meeting it", () =
 
 });
 
+it("discloses missed lines on the file button and keeps tile detail exact", () => {
+  render(<CoverageTreemap label="All" files={[{ path: "a", covered: 30_000, total: 54_101 }]} />);
+  const list = within(screen.getByRole("list"));
+  expect(list.getByText("24k")).toBeVisible();
+  expect(list.getByRole("button", { name: "a" })).toHaveAttribute("title", "24,101 missed");
+  expect(screen.getAllByTitle("24,101")).toHaveLength(2);
+  const tile = screen.getByRole("button", { name: /^a [0-9]/ });
+  expect(tile).toHaveAccessibleName(/30,000 \/ 54,101 · 24,101 missed/);
+  fireEvent.focus(tile);
+  expect(screen.getByText("30,000 / 54,101")).toBeVisible();
+});
+
 it("names each tile with its counts, missed lines and rank, and shows the same in a card on focus", () => {
   render(<CoverageTreemap label="All" files={files} />);
   const tile = screen.getByRole("button", { name: /^src\/b / });

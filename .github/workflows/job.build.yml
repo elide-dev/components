@@ -26,6 +26,8 @@ jobs:
         run: scripts/with-turbo-cache bun run release:dry
         env:
           ELIDE_CACHE_POLICY_ID: ${{ vars.ELIDE_CACHE_POLICY_ID }}
+      - name: Verify offline font installation
+        run: bash scripts/themes/fonts/check.sh dist/cdn/elide-fonts.zip
       - name: Test packed npm distributions
         run: bash scripts/check-npm.sh
       - name: Check private Brand Git install and Website archive
@@ -36,6 +38,7 @@ jobs:
         run: |
           bun apps/elements/node_modules/playwright/cli.js install --with-deps chromium --only-shell
           node apps/elements/check-doclet.mjs
+          node scripts/themes/capture-mermaid.mjs dist/theme-previews dist/cdn
       - name: Verify remote-only renderer cache on a trusted run
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ELIDE_CACHE_VERIFY == 'true'
         env:

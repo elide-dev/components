@@ -37,6 +37,8 @@ interface Elements {
   "eld-code-block": import("@elide-dev/elements/code-block").CodeBlockElement;
   "eld-copy-command": import("@elide-dev/elements/copy-command").CopyCommandElement;
   "eld-playback": import("@elide-dev/elements/playback").PlaybackElement;
+  "eld-summary-number": import("@elide-dev/elements/summary-number").SummaryNumberElement;
+  "eld-number-card": import("@elide-dev/elements/number-card").NumberCardElement;
   "eld-select": import("@elide-dev/elements/select").SelectElement;
   "eld-terminal": import("@elide-dev/elements/terminal").TerminalElement;
 }
