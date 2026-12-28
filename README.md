@@ -632,17 +632,96 @@ and Markdown work with the feature off.
 
 ## Social cards
 
-[`@elide-dev/graphics`](./packages/graphics/README.md) renders 1200 × 630 Open Graph
-images at build time. React lays out the card, Shiki highlights the example,
-and Playwright captures it in Chromium. The static and Astro API docs renderers
-use the resulting map to set each page’s preview.
+Link previews that carry the page's data, 1200 × 630, drawn at build time.
+These use sample data.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/card-pull-request-dark.png">
+  <img src="./docs/images/card-pull-request-light.png" width="100%" alt="Pull request card. State, checks, reviews, the diff, and a before and after">
+</picture>
+<br><b>Pull request</b><br>State, checks, reviews, the diff, and a before and after
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/card-release-dark.png">
+  <img src="./docs/images/card-release-light.png" width="100%" alt="Release card. Download sizes per platform, commits and contributors">
+</picture>
+<br><b>Release</b><br>Download sizes per platform, commits and contributors
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/card-repository-dark.png">
+  <img src="./docs/images/card-repository-light.png" width="100%" alt="Repository card. Stars, forks, issues and every language by share">
+</picture>
+<br><b>Repository</b><br>Stars, forks, issues and every language by share
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/card-package-dark.png">
+  <img src="./docs/images/card-package-light.png" width="100%" alt="Package card. What a page downloads, per entry point">
+</picture>
+<br><b>Package</b><br>What a page downloads, per entry point
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/card-benchmark-dark.png">
+  <img src="./docs/images/card-benchmark-light.png" width="100%" alt="Benchmark card. Each runtime as a bar from zero, with its factor">
+</picture>
+<br><b>Benchmark</b><br>Each runtime as a bar from zero, with its factor
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/card-tests-dark.png">
+  <img src="./docs/images/card-tests-light.png" width="100%" alt="Test report card. Pass rate, its trend, and failures apart from errors">
+</picture>
+<br><b>Test report</b><br>Pass rate, its trend, and failures apart from errors
+</td>
+</tr>
+</table>
+
+- **One contract.** A title, an optional state, a headline figure or a table of bars, up to six numbers, a diff and a language bar. A card draws what it has.
+- **Color is for outcomes.** Green, amber and red each come with a mark. A removed line or an open pull request stays neutral.
+- **No browser.** [`@elide-dev/apidocs`](./packages/apidocs/README.md) draws them with Takumi, in light or dark, in your theme's colors.
+
+```ts
+import { BRAND_INK, statCardMarkup } from "@elide-dev/apidocs";
+
+const card = statCardMarkup({
+  ink: BRAND_INK.light,
+  state: { label: "Latest", icon: "tag" },
+  kind: "Release",
+  title: "Elide 1.0.0",
+  table: { title: "Downloads", unit: "compressed", rows: [
+    { label: "linux-amd64.tgz", value: "48.2 MB", weight: 48.2 },
+    { label: "macos-arm64.tgz", value: "44.1 MB", weight: 44.1 },
+  ] },
+  stats: {
+    metrics: [{ value: 214, label: "commits", icon: "commit" }],
+    diff: { added: 48_210, removed: 12_904, files: 1_318 },
+    languages: [{ name: "Kotlin", weight: 52 }, { name: "Java", weight: 21 }],
+  },
+});
+```
+
+For a guide or a code sample, [`@elide-dev/graphics`](./packages/graphics/README.md)
+highlights the example with Shiki and captures it in Chromium.
 
 <p align="center">
-  <img src="./docs/images/hello-card.png" width="560" alt="Generated Elide social card for Run your first TypeScript file, highlighting elide run hello.ts">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/images/card-code-dark.png">
+    <img src="./docs/images/card-code-light.png" width="560" alt="A guide card titled Run your first TypeScript file, with two highlighted lines of TypeScript.">
+  </picture>
 </p>
 
 <details>
-<summary>Generate this card</summary>
+<summary>Generate a code card</summary>
 
 Follow the [build and Chromium setup](./CONTRIBUTING.md#setup). Serve
 `public/cards` at the supplied URL and pass `theme` to the docs renderer.

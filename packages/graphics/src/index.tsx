@@ -23,52 +23,66 @@ async function font(id: string, family: string) {
   return `@font-face{font-family:"${family} Variable";font-weight:100 900;src:url(data:font/woff2;base64,${bytes.toString('base64')})}`;
 }
 
+/** The colors a language is known by, as GitHub's linguist draws them. */
+const languageColor: Record<string, string> = {
+  java: '#b07219', kotlin: '#a97bff', javascript: '#f1e05a', typescript: '#3178c6', python: '#3572a5', ruby: '#701516',
+  rust: '#dea584', go: '#00add8', swift: '#f05138', shell: '#89e051', html: '#e34c26', css: '#663399',
+};
+const languageName: Record<string, string> = {
+  javascript: 'JavaScript', typescript: 'TypeScript', html: 'HTML', css: 'CSS', js: 'JavaScript', ts: 'TypeScript',
+};
+
 export function SocialCard({ card, code }: { card: Card; code?: HighlightedCode | undefined }) {
   const preview = code?.lines.slice(0, 3).map((line, index) => ({
     number: line.number ?? index + 1,
     tokens: line.tokens,
   }));
-  return <main>
-    <header><ElideLogo height={50} variant="blend" /><span>{card.kind}</span></header>
+  const id = card.language?.toLowerCase();
+  const language = id && (languageName[id] ?? id.charAt(0).toUpperCase() + id.slice(1));
+  const lines = card.source?.split('\n').length ?? 0;
+  return <main style={{ '--language': (id && languageColor[id]) || 'var(--card-accent)' } as React.CSSProperties}>
+    <header><ElideLogo height={40} variant="blend" /></header>
     <section style={{ '--characters': Math.max(1, Array.from(card.title).length) } as React.CSSProperties}>
+      <p><b>{card.kind}</b></p>
       <h1 dir="auto">{card.title}</h1>
       {preview && <pre className={codeLinesClasses.lines}>{preview.map(line =>
         <div key={line.number}>{line.tokens.map((token, j) =>
           <span key={j} className={token.style?.className}>{token.text}</span>)}</div>)}</pre>}
     </section>
-    <footer>ELIDE / {card.language?.toUpperCase() || 'DOCUMENTATION'}</footer>
+    <footer>
+      {language ? <><i />{language}</> : 'Documentation'}
+      {lines > 3 && <span>{lines} lines</span>}
+    </footer>
   </main>;
 }
 
+// The same flat ground and ink as the report cards (@elide-dev/apidocs), so that color is left for the code.
 const css = `
   * { box-sizing:border-box }
-  body { margin:0; color:var(--foreground); background:var(--background) }
-  main { height:630px; position:relative; overflow:hidden; padding:58px 72px;
-    display:flex; flex-direction:column; justify-content:space-between;
-    background:radial-gradient(ellipse at 103% 4%, color-mix(in srgb,var(--eld-accent-violet) 36%, transparent), transparent 58%) }
-  @supports (background-image:light-dark(linear-gradient(white,black),none)) {
-    main { background-image:light-dark(
-      radial-gradient(ellipse at 103% 4%,color-mix(in srgb,var(--eld-brand-magenta) 17%,transparent),transparent 60%),
-      radial-gradient(ellipse at 103% 4%,color-mix(in srgb,var(--eld-accent-violet) 36%,transparent),transparent 58%)) }
-  }
-  main::after { content:""; position:absolute; inset:auto 0 0; height:10px;
-    background:linear-gradient(100deg,var(--eld-brand-purple),var(--eld-brand-magenta)) }
-  header, footer { display:flex; justify-content:space-between; align-items:center;
-    font:600 22px var(--eld-font-mono); letter-spacing:.08em }
-  header span { padding:8px 20px; border-radius:40px; border:1px solid currentColor }
-  h1 { font:700 84px/1.04 var(--eld-font-display); letter-spacing:-.023em; margin:0;
+  html { --card-bg:#161d1f; --card-panel:#1d2527; --card-fg:#dde4e2; --card-muted:#a2aeb0; --card-rule:#313b3e; --card-accent:#b5abe7 }
+  html.light { --card-bg:#e8eeeb; --card-panel:#f2f6f4; --card-fg:#1f292d; --card-muted:#4d595c; --card-rule:#cbd6d1; --card-accent:#5b4994 }
+  body { margin:0; color:var(--card-fg); background:var(--card-bg) }
+  main { height:630px; position:relative; overflow:hidden; padding:44px 56px 46px;
+    display:flex; flex-direction:column; justify-content:space-between; background:var(--card-bg) }
+  main::after { content:""; position:absolute; inset:auto 0 0; height:12px; background:var(--language) }
+  header { display:flex; align-items:center; height:40px }
+  p { margin:0 0 14px; font:500 23px var(--eld-font-sans); color:var(--card-muted) }
+  p b { font-weight:600; color:var(--card-accent); margin-right:12px }
+  h1 { font:600 84px/1.06 var(--eld-font-display); letter-spacing:-.03em; margin:0;
     overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden }
   section:has(pre) h1 { font-size:68px; -webkit-line-clamp:2 }
   /* Fit long titles in the available lines, with fixed sizes above as fallback. */
   @supports (font-size:calc(1px / 1px * 1rem)) {
-    h1 { font-size:clamp(50px,calc((100vw - 144px) / 1px * 5px / var(--characters)),84px) }
-    section:has(pre) h1 { font-size:clamp(42px,calc((100vw - 144px) / 1px * 3.3px / var(--characters)),68px) }
+    h1 { font-size:clamp(50px,calc((100vw - 112px) / 1px * 5px / var(--characters)),84px) }
+    section:has(pre) h1 { font-size:clamp(42px,calc((100vw - 112px) / 1px * 3.3px / var(--characters)),68px) }
   }
-  pre.eld-lines { font:500 31px/1.38 var(--eld-font-mono); color:var(--code-syntax-default);
-    background:var(--code-background); border:1px solid var(--code-border); margin:24px 0 0;
-    width:100%; padding:21px 30px; border-radius:18px }
-  pre div,footer { overflow:hidden; white-space:pre; text-overflow:ellipsis }
-  footer { color:var(--muted-foreground); display:block }
+  pre.eld-lines { font:500 30px/1.4 var(--eld-font-mono); color:var(--code-syntax-default);
+    background:var(--code-background); border:1px solid var(--code-border); margin:26px 0 0;
+    width:100%; padding:20px 28px; border-radius:14px }
+  pre div { overflow:hidden; white-space:pre; text-overflow:ellipsis }
+  footer { display:flex; align-items:center; font:600 21px var(--eld-font-sans); color:var(--card-fg) }
+  footer i { width:13px; height:13px; border-radius:50%; background:var(--language); margin-right:10px }
+  footer span { font-weight:500; color:var(--card-muted); margin-left:12px }
 `;
 
 /** Render a batch in a single isolated browser. Keys are apidocs page paths without .html. */

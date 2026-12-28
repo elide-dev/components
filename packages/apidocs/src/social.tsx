@@ -3,16 +3,19 @@
  * type), in the theme's colors. render() writes each card as markup at social/<page>.png, and the runner rasterizes it
  * (src/social-takumi.ts). Members share their type page's card: an anchor does not change the URL a preview fetches.
  *
- * Every card is one system: a pale ground lit by the accent (a soft purple glow in the Elide preset), a raised panel
- * with a soft rim, a headline, and the page's numbers along the foot over a language bar (CardStats). The API
- * reference's pages are one layout of it (cardMarkup); releases, reports, benchmarks and posts are others
- * (statCardMarkup), each an instance of the same stats contract. A dark variant draws the same card on near-black.
+ * Every card is one system, flat and quiet so the data is what stands out: the page's ground, a masthead, a headline
+ * with its state, and at the right either one headline figure or a short table of bars from zero. Along the foot sit
+ * the page's numbers, each over its label with an icon, the diff, and the languages as a legend over a bar on the
+ * bottom edge (CardStats). The API reference's pages are one layout of it (cardMarkup); pull requests, releases,
+ * repositories, packages, reports, benchmarks and posts are others (statCardMarkup). Color is kept for outcomes: an
+ * outcome's value also carries a mark, so a card reads without color.
  */
 import { renderToString } from "preact-render-to-string";
 import type { TwinMeta } from "./markdown";
 import type { Token } from "./model";
 import type { Site } from "./site";
 import type { Theme } from "./theme";
+import { parseHex, parseOklch } from "./color";
 
 export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 630;
@@ -70,8 +73,9 @@ export interface CardDetail {
  * and the language breakdown as a legend over a bar along the bottom edge.
  */
 export interface CardStats {
-  /** Counts and measures, each a value with a short label ("12" "types"). A tone colors the value: good is vivid
-   *  green, warn amber, bad red (for a failure only); the rest stay in the foreground. */
+  /** Counts and measures, each a value over a short label ("12" over "types"), at most six. A tone colors the value
+   *  and puts a mark beside it: good is green with a check, warn amber with a bang, bad red with a cross (for a
+   *  failure only); the rest stay in the foreground. */
   metrics?: CardMetric[];
   /** Lines added and removed, and files changed: a pull request's, a commit's, a release's. */
   diff?: { added: number; removed: number; files?: number };
@@ -81,11 +85,13 @@ export interface CardStats {
 export type Outcome = "good" | "warn" | "bad";
 export interface CardMetric {
   value: string | number;
-  /** Drawn after the value, smaller ("12 types"). */
+  /** Drawn under the value, smaller ("12" over "types"). */
   label?: string | undefined;
-  /** Drawn before the value, smaller ("since 2.1"). */
+  /** Drawn before the label ("since" before "2.1"'s label). */
   prefix?: string | undefined;
   tone?: Outcome | undefined;
+  /** A small picture beside the label, so a reader finds a count by its shape. */
+  icon?: CardIcon | undefined;
 }
 export interface CardLanguage { name: string; weight: number; color?: string }
 
@@ -103,6 +109,30 @@ const TONE_TOKEN: Record<Tone, string> = {
   class: "syn-function", interface: "syn-type", record: "syn-string", enum: "syn-number", annotation: "syn-annotation",
   object: "syn-keyword", exception: "deprecated", keyword: "syn-keyword", accent: "accent",
 };
+
+/** The pictures a metric or a state can carry, each drawn as a 16px outline. */
+export type CardIcon = keyof typeof ICONS;
+const ICONS = {
+  star: `<path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/>`,
+  fork: `<circle cx="4" cy="3.5" r="1.6"/><circle cx="12" cy="3.5" r="1.6"/><circle cx="8" cy="12.5" r="1.6"/><path d="M4 5.1v1.4c0 1 .8 1.8 1.8 1.8h4.4c1 0 1.8-.8 1.8-1.8V5.1M8 8.3v2.6"/>`,
+  issue: `<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="1.2"/>`,
+  pull: `<circle cx="4" cy="3.5" r="1.6"/><circle cx="4" cy="12.5" r="1.6"/><circle cx="12" cy="12.5" r="1.6"/><path d="M4 5.1v5.8M12 10.9V6.5c0-1.1-.9-2-2-2H8M9.6 2.7 7.8 4.5l1.8 1.8"/>`,
+  merge: `<circle cx="4" cy="3.5" r="1.6"/><circle cx="4" cy="12.5" r="1.6"/><circle cx="12" cy="8" r="1.6"/><path d="M4 5.1v5.8M4 5.1c0 2 2 2.9 6.4 2.9"/>`,
+  draft: `<circle cx="8" cy="8" r="6" stroke-dasharray="2.4 2.3"/>`,
+  commit: `<circle cx="8" cy="8" r="2.6"/><path d="M1.5 8h3.9M10.6 8h3.9"/>`,
+  people: `<circle cx="6" cy="5" r="2.4"/><path d="M1.5 13.5c0-2.5 2-4.2 4.5-4.2s4.5 1.7 4.5 4.2M11 2.9a2.4 2.4 0 0 1 0 4.3M12.2 9.6c1.4.6 2.3 2 2.3 3.9"/>`,
+  download: `<path d="M8 2v8.2M4.6 7 8 10.4 11.4 7M2.5 13.5h11"/>`,
+  check: `<path d="m3 8.5 3.2 3.2L13 4.8"/>`,
+  cross: `<path d="m4 4 8 8M12 4l-8 8"/>`,
+  alert: `<path d="M8 2.8v6.6M8 12.6v.4"/>`,
+  comment: `<path d="M2.5 3.5h11V11H8l-3 2.5V11H2.5z"/>`,
+  file: `<path d="M4 1.8h5l3 3v9.4H4zM9 1.8v3h3"/>`,
+  tag: `<path d="M2 2h5.5L14 8.5 8.5 14 2 7.5z"/><circle cx="5.2" cy="5.2" r="1"/>`,
+  clock: `<circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.4 1.6"/>`,
+  package: `<path d="m8 1.6 5.6 3.2v6.4L8 14.4l-5.6-3.2V4.8zM2.4 4.8 8 8l5.6-3.2M8 8v6.4"/>`,
+  code: `<path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/>`,
+  scale: `<path d="M8 2v12M4.5 14h7M3 4.5h10M3 4.5l-1.8 4.3a1.9 1.9 0 0 0 3.6 0zM13 4.5l-1.8 4.3a1.9 1.9 0 0 0 3.6 0z"/>`,
+} as const;
 
 // The stylesheet's defaults (src/styles/apidocs.css), for a theme that leaves a token unset or sets one to a value a
 // card cannot draw, such as color-mix().
@@ -138,14 +168,12 @@ function kindLabel(kind: string): string {
   return kind.charAt(0).toUpperCase() + kind.slice(1);
 }
 
-/** The panel's inset from the image's edge, and the content's padding inside it. */
-const INSET = 22;
-const PAD = 52;
-const PANEL_W = CARD_WIDTH - 2 * INSET;
-const PANEL_H = CARD_HEIGHT - 2 * INSET;
-const ASIDE = 220;
-/** The text column: the panel less its padding, and the aside with its gutter when the card has one. */
-const column = (aside: boolean) => PANEL_W - 2 * PAD - (aside ? ASIDE + 48 : 0);
+/** The content's inset from the image's edge, and the width of the aside (a figure, or a table of bars). */
+const PAD = 56;
+const ASIDE = 380;
+const GUTTER = 56;
+/** The text column: the image less its padding, and the aside with its gutter when the card has one. */
+const column = (aside: boolean) => CARD_WIDTH - 2 * PAD - (aside ? ASIDE + GUTTER : 0);
 
 /**
  * How a title is set: the largest size that puts it on one line of the column, up to `max`. A dotted name (a package)
@@ -166,154 +194,221 @@ function titleLayout(title: string, width: number, max = 84): { size: number; li
 const bolt = (fill: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${fill}" d="M13.5 2 4 13.5h6.5L9 22l11-12.5h-6.8z"/></svg>`;
 
-/** The outcome colors, per scheme: good is vivid green, warn amber, bad red; a removed line is the brand's muted rose,
- *  as removing code is no failure. From @elide-dev/tokens' status scale. */
+/**
+ * The outcome colors, per scheme, from @elide-dev/tokens' signals: `ink` sets a value, `fill` a bar. Good is green,
+ * warn amber, bad red. Bad is for a failure only: a removed line or a closed pull request is no failure, and stays in
+ * the foreground's quieter ink.
+ */
 const OUTCOME = {
-  dark: { good: "#42cf7b", warn: "#f4af38", bad: "#fb7475", removed: "#e38aa6" },
-  light: { good: "#02873f", warn: "#a85a00", bad: "#c50516", removed: "#b03e68" },
+  light: {
+    good: { ink: "#00732f", fill: "#1fa551" }, warn: { ink: "#7c4a03", fill: "#e09a1c" }, bad: { ink: "#a81b1e", fill: "#d53a35" },
+  },
+  dark: {
+    good: { ink: "#4fe884", fill: "#4fe884" }, warn: { ink: "#f3c46a", fill: "#eaa935" }, bad: { ink: "#ff9d93", fill: "#f0655a" },
+  },
 } as const;
+/** The mark an outcome carries beside its color. */
+const OUTCOME_MARK: Record<Outcome, CardIcon> = { good: "check", warn: "alert", bad: "cross" };
 
-/** A color with an alpha, for the glow and the rims: hex and the functional forms a theme may set. */
+/** A color as #rrggbb, for an SVG's stroke: hex and oklch() as a theme sets them, else the fallback. */
+function hex(color: string, fallback: string): string {
+  try {
+    const { rgb } = color.startsWith("#") ? parseHex(color) : parseOklch(color);
+    return `#${rgb.map(c => Math.round(255 * Math.min(1, Math.max(0, c))).toString(16).padStart(2, "0")).join("")}`;
+  } catch {
+    return fallback;
+  }
+}
+
+/** A color with an alpha, for a quiet bar: hex and the functional forms a theme may set. */
 function alpha(color: string, a: number): string {
   if (color.startsWith("#")) {
-    const hex = color.length <= 5 ? [...color.slice(1, 4)].map(ch => ch + ch).join("") : color.slice(1, 7);
-    return `#${hex}${Math.round(a * 255).toString(16).padStart(2, "0")}`;
+    const h = color.length <= 5 ? [...color.slice(1, 4)].map(ch => ch + ch).join("") : color.slice(1, 7);
+    return `#${h}${Math.round(a * 255).toString(16).padStart(2, "0")}`;
   }
   return color.replace(/\)$/, ` / ${a})`).replace(/^(rgb|hsl)a\(/, "$1(").replace(/,\s*[\d.]+\s*\/ /, " / ");
 }
 
 const fmt = (n: number) => (n >= 10_000 ? `${(n / 1000).toFixed(n >= 100_000 ? 0 : 1)}k` : n.toLocaleString("en-US"));
 
-/** The palette a card is drawn in: the page's ink, the accent that lights it, and a second, warmer glow. */
+/** The palette a card is drawn in: the page's ground and ink, and the accent that names its kind. */
 export interface CardInk {
   bg: string; fg: string; muted: string; rule: string; accent: string; scheme: "light" | "dark";
-  /** The second glow, low in the far corner; the accent's when unset. */
-  glow?: string | undefined;
+  /** The ground of a table or an emblem, a step off the page; the page's own when unset. */
+  panel?: string | undefined;
 }
 
-/** The Elide brand's light: royal purple, and magenta for the far glow (@elide-dev/tokens' --eld-purple-*). */
+/** Elide's control-room palette (@elide-dev/tokens): a restful grey-green ground, and violet for what is the
+ *  reader's to act on. */
 export const BRAND_INK = {
-  light: { scheme: "light", bg: "#ffffff", fg: "#1c1830", muted: "#625d78", rule: "#e6e1f5", accent: "#7c3aed", glow: "#e7008c" },
-  dark: { scheme: "dark", bg: "#0c0a12", fg: "#f1eefb", muted: "#a39cba", rule: "#2a2538", accent: "#a78bfa", glow: "#ff30bc" },
+  light: { scheme: "light", bg: "#e8eeeb", panel: "#f2f6f4", fg: "#1f292d", muted: "#4d595c", rule: "#cbd6d1", accent: "#5b4994" },
+  dark: { scheme: "dark", bg: "#161d1f", panel: "#1d2527", fg: "#dde4e2", muted: "#a2aeb0", rule: "#313b3e", accent: "#b5abe7" },
 } as const satisfies Record<"light" | "dark", CardInk>;
 
-/** Bits of text set in the card's three type roles. */
+/** Bits of text set in the card's type roles. */
 function Label({ ink, children, style }: { ink: CardInk; children: preact.ComponentChildren; style?: Record<string, string | number> }) {
   return <span style={{ fontFamily: LABEL, fontSize: "19px", fontWeight: 500, color: ink.muted, lineHeight: 1, ...style }}>{children}</span>;
 }
 function Value({ color, size = 36, children }: { color: string; size?: number; children: preact.ComponentChildren }) {
   return <span style={{ fontFamily: VALUE, fontSize: `${size}px`, fontWeight: 600, color, letterSpacing: "-0.02em", lineHeight: 1 }}>{children}</span>;
 }
+function Icon({ name, color, size = 20, style }: { name: CardIcon; color: string; size?: number; style?: Record<string, string | number> }) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+  return <img alt="" src={svgUrl(svg)} style={{ width: `${size}px`, height: `${size}px`, ...style }} />;
+}
 
-/** The card's foot: metrics and diff on the left, the language legend on the right, the bar along the panel's edge. */
-function Foot({ stats, ink, address }: { stats: CardStats | undefined; ink: CardInk; address: string }) {
-  const out = OUTCOME[ink.scheme];
-  const langs = (stats?.languages ?? []).filter(l => l.weight > 0);
-  const total = langs.reduce((sum, l) => sum + l.weight, 0);
-  const langColor = (l: CardLanguage) => l.color ?? LANGUAGE_COLOR[l.name.toLowerCase()] ?? (ink.scheme === "dark" ? "#73727a" : "#a9a6b6");
-  const metrics = stats?.metrics ?? [];
-  const diff = stats?.diff;
-  // The legend takes the room the numbers leave: the bar below still shows every language.
-  const legend = Math.max(1, Math.min(4, 6 - metrics.length - (diff ? 2 : 0)));
+/** The share of a diff that was added, as five boxes, the way a reader knows it from a pull request. */
+function DiffBoxes({ ink, added, removed }: { ink: CardInk; added: number; removed: number }) {
+  const total = added + removed;
+  const plus = total ? Math.max(added ? 1 : 0, Math.min(removed ? 4 : 5, Math.round((5 * added) / total))) : 0;
+  const boxes = [0, 1, 2, 3, 4].map(place => ({ id: `box-${place}`, fill: !total ? ink.rule : place < plus ? OUTCOME[ink.scheme].good.fill : alpha(ink.muted, 0.55) }));
   return (
-    <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: 0, right: 0, bottom: 0 }}>
-      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", padding: `0 ${PAD}px 30px` }}>
-        <div style={{ display: "flex", alignItems: "baseline" }}>
-          {metrics.map(m => (
-            <div key={`${m.prefix ?? ""}${m.value}${m.label ?? ""}`} style={{ display: "flex", alignItems: "baseline", marginRight: "36px" }}>
-              {m.prefix ? <Label ink={ink} style={{ marginRight: "9px" }}>{m.prefix}</Label> : null}
-              <Value color={m.tone ? out[m.tone] : ink.fg}>{typeof m.value === "number" ? fmt(m.value) : m.value}</Value>
-              {m.label ? <Label ink={ink} style={{ marginLeft: "9px" }}>{m.label}</Label> : null}
-            </div>
-          ))}
-          {diff
-            ? <div style={{ display: "flex", alignItems: "baseline", marginRight: "36px" }}>
-                <Value color={out.good}>{`+${fmt(diff.added)}`}</Value>
-                <span style={{ width: "16px" }} />
-                <Value color={out.removed}>{`−${fmt(diff.removed)}`}</Value>
-                {diff.files !== undefined ? <Label ink={ink} style={{ marginLeft: "10px", whiteSpace: "nowrap" }}>{diff.files === 1 ? "1 file" : `${fmt(diff.files)} files`}</Label> : null}
-              </div>
-            : null}
-          {!metrics.length && !diff ? <Label ink={ink} style={{ fontSize: "21px" }}>{address}</Label> : null}
-        </div>
-        {total
-          ? <div style={{ display: "flex", alignItems: "center" }}>
-              {langs.slice(0, legend).map(l => (
-                <div key={l.name} style={{ display: "flex", alignItems: "center", marginLeft: "24px" }}>
-                  <span style={{ width: "11px", height: "11px", borderRadius: "6px", background: langColor(l), marginRight: "9px" }} />
-                  <Label ink={ink} style={{ color: ink.fg, fontWeight: 600, marginRight: "7px" }}>{l.name}</Label>
-                  <Label ink={ink}>{`${Math.round((100 * l.weight) / total)}%`}</Label>
-                </div>
-              ))}
-            </div>
+    <div style={{ display: "flex", marginLeft: "12px" }}>
+      {boxes.map(b => <span key={b.id} style={{ width: "13px", height: "13px", borderRadius: "3px", marginLeft: "3px", background: b.fill }} />)}
+    </div>
+  );
+}
+
+/** One number of the foot: the value, with its outcome's mark, over its icon and label. */
+function Cell({ ink, children, label, icon, prefix }: { ink: CardInk; children: preact.ComponentChildren; label?: string | undefined; icon?: CardIcon | undefined; prefix?: string | undefined }) {
+  const quiet = hex(ink.muted, ink.scheme === "dark" ? "#a2aeb0" : "#4d595c");
+  return (
+    <div style={{ display: "flex", flexDirection: "column", marginRight: "44px" }}>
+      <div style={{ display: "flex", alignItems: "center", height: "40px" }}>{children}</div>
+      {label || icon || prefix
+        ? <div style={{ display: "flex", alignItems: "center", marginTop: "10px" }}>
+            {icon ? <Icon name={icon} color={quiet} size={19} style={{ marginRight: "8px" }} /> : null}
+            <Label ink={ink} style={{ whiteSpace: "nowrap" }}>{[prefix, label].filter(Boolean).join(" ")}</Label>
+          </div>
+        : null}
+    </div>
+  );
+}
+
+/** The numbers in a row under a hairline, each over its label, with the diff. */
+function Numbers({ stats, ink }: { stats: CardStats; ink: CardInk }) {
+  const out = OUTCOME[ink.scheme];
+  const diff = stats.diff;
+  const metrics = (stats.metrics ?? []).slice(0, diff ? 4 : 6);
+  const files = diff?.files;
+  const changed = files === undefined ? "changed" : files === 1 ? "1 file changed" : `${fmt(files)} files changed`;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", margin: `0 ${PAD}px` }}>
+      <div style={{ display: "flex", height: "1.5px", background: ink.rule }} />
+      <div style={{ display: "flex", alignItems: "flex-start", padding: "24px 0 26px" }}>
+        {metrics.map(m => (
+          <Cell key={`${m.prefix ?? ""}${m.value}${m.label ?? ""}`} ink={ink} label={m.label} icon={m.icon} prefix={m.prefix}>
+            {m.tone ? <Icon name={OUTCOME_MARK[m.tone]} color={out[m.tone].ink} size={26} style={{ marginRight: "6px" }} /> : null}
+            <Value color={m.tone ? out[m.tone].ink : ink.fg} size={38}>{typeof m.value === "number" ? fmt(m.value) : m.value}</Value>
+          </Cell>
+        ))}
+        {diff
+          ? <Cell ink={ink} icon="file" label={changed}>
+              <Value color={out.good.ink} size={38}>{`+${fmt(diff.added)}`}</Value>
+              <span style={{ width: "14px" }} />
+              <Value color={ink.muted} size={38}>{`−${fmt(diff.removed)}`}</Value>
+              <DiffBoxes ink={ink} added={diff.added} removed={diff.removed} />
+            </Cell>
           : null}
       </div>
-      {/* The bar: the languages in proportion, or the accent's hairline when the page has none. */}
-      <div style={{ display: "flex", height: total ? "8px" : "3px", width: "100%", background: total ? ink.rule : `linear-gradient(90deg, ${alpha(ink.accent, 0)}, ${alpha(ink.accent, 0.7)} 50%, ${alpha(ink.accent, 0)})` }}>
-        {langs.map(l => <div key={l.name} style={{ display: "flex", flexGrow: l.weight, flexBasis: 0, background: langColor(l), marginLeft: l === langs[0] ? 0 : "3px" }} />)}
-      </div>
+    </div>
+  );
+}
+
+/** A language's color: its own, the one a reader knows it by, or a neutral gray. */
+const languageColor = (ink: CardInk, l: CardLanguage) => l.color ?? LANGUAGE_COLOR[l.name.toLowerCase()] ?? (ink.scheme === "dark" ? "#73727a" : "#a9a6b6");
+
+/** The largest languages by name and share, and the rest counted as one: the bar below still shows each. */
+function Legend({ langs, ink }: { langs: CardLanguage[]; ink: CardInk }) {
+  const total = langs.reduce((sum, l) => sum + l.weight, 0);
+  const rest = langs.slice(5).reduce((sum, l) => sum + l.weight, 0);
+  const share = (weight: number) => {
+    const pct = (100 * weight) / total;
+    return `${pct < 10 ? pct.toFixed(1).replace(/\.0$/, "") : Math.round(pct)}%`;
+  };
+  return (
+    <div style={{ display: "flex", alignItems: "center", padding: `0 ${PAD}px 20px` }}>
+      {langs.slice(0, 5).map(l => (
+        <div key={l.name} style={{ display: "flex", alignItems: "center", marginRight: "26px" }}>
+          <span style={{ width: "12px", height: "12px", borderRadius: "6px", background: languageColor(ink, l), marginRight: "9px" }} />
+          <Label ink={ink} style={{ color: ink.fg, fontWeight: 600, marginRight: "7px" }}>{l.name}</Label>
+          <Label ink={ink}>{share(l.weight)}</Label>
+        </div>
+      ))}
+      {rest ? <Label ink={ink}>{`Other ${share(rest)}`}</Label> : null}
     </div>
   );
 }
 
 /**
- * The ground every card shares: a pale field washed with the accent and lit by two soft glows (the accent's from the
- * top right, the warmer one low at the left), and on it a raised panel with a soft rim, which holds the card. Dark
- * draws the same on near-black.
+ * The card's foot: the numbers, then every language with its share, then the languages in proportion as a bar along
+ * the bottom edge. A card with neither shows its address over the accent's rule.
  */
-function Ground({ ink, children }: { ink: CardInk; children: preact.ComponentChildren }) {
-  const dark = ink.scheme === "dark";
-  const far = ink.glow ?? ink.accent;
+function Foot({ stats, ink, address }: { stats: CardStats | undefined; ink: CardInk; address: string }) {
+  const langs = (stats?.languages ?? []).filter(l => l.weight > 0);
+  const numbers = !!(stats?.metrics?.length || stats?.diff);
   return (
-    <div style={{ display: "flex", position: "relative", width: `${CARD_WIDTH}px`, height: `${CARD_HEIGHT}px`, background: ink.bg, color: ink.fg, fontFamily: LABEL, overflow: "hidden" }}>
-      <div style={{ position: "absolute", inset: 0, background: alpha(ink.accent, dark ? 0.06 : 0.07) }} />
-      <div style={{ position: "absolute", top: "-420px", right: "-320px", width: "1180px", height: "980px", backgroundImage: `radial-gradient(closest-side, ${alpha(ink.accent, dark ? 0.42 : 0.3)}, ${alpha(ink.accent, dark ? 0.12 : 0.1)} 55%, ${alpha(ink.accent, 0)})` }} />
-      <div style={{ position: "absolute", bottom: "-460px", left: "-360px", width: "1000px", height: "820px", backgroundImage: `radial-gradient(closest-side, ${alpha(far, dark ? 0.2 : 0.11)}, ${alpha(far, 0)})` }} />
-      <div style={{ display: "flex", position: "absolute", top: `${INSET}px`, left: `${INSET}px`, width: `${PANEL_W}px`, height: `${PANEL_H}px`, borderRadius: "30px", overflow: "hidden",
-        background: dark ? `linear-gradient(170deg, ${alpha("#ffffff", 0.07)}, ${alpha("#ffffff", 0.025)} 60%)` : `linear-gradient(170deg, ${alpha("#ffffff", 0.9)}, ${alpha("#ffffff", 0.72)} 65%)`,
-        border: `1.5px solid ${alpha(ink.accent, dark ? 0.34 : 0.2)}`,
-        boxShadow: dark
-          ? `0 30px 80px ${alpha("#000000", 0.55)}, 0 0 90px ${alpha(ink.accent, 0.14)}`
-          : `0 28px 70px ${alpha(ink.accent, 0.16)}, 0 3px 10px ${alpha(ink.accent, 0.08)}` }}>
-        {/* The panel's own light: the accent again, faint, from the corner the field's glow comes from. */}
-        <div style={{ position: "absolute", top: "-300px", right: "-260px", width: "900px", height: "700px", backgroundImage: `radial-gradient(closest-side, ${alpha(ink.accent, dark ? 0.16 : 0.09)}, ${alpha(ink.accent, 0)})` }} />
-        {children}
+    <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: 0, right: 0, bottom: 0 }}>
+      {numbers ? <Numbers stats={stats!} ink={ink} /> : null}
+      {langs.length ? <Legend langs={langs} ink={ink} /> : null}
+      {!langs.length && !numbers && address
+        ? <div style={{ display: "flex", padding: `0 ${PAD}px 34px` }}><Label ink={ink} style={{ fontSize: "21px" }}>{address}</Label></div>
+        : null}
+      <div style={{ display: "flex", height: langs.length ? "12px" : "6px", width: "100%", background: langs.length ? ink.rule : ink.accent }}>
+        {langs.map(l => <div key={l.name} style={{ display: "flex", flexGrow: l.weight, flexBasis: 0, background: languageColor(ink, l), marginLeft: l === langs[0] ? 0 : "3px" }} />)}
       </div>
     </div>
   );
 }
 
-/** The emblem: the navigator's glyph on a raised tile, lit from above, with a soft rim. */
-function Emblem({ ink, tone, glyph }: { ink: CardInk; tone: string; glyph: { letter?: string | undefined; svg?: string | undefined } }) {
-  const dark = ink.scheme === "dark";
-  const size = 188;
+/** How tall the foot stands, for the body above it to keep clear. */
+function footHeight(stats: CardStats | undefined): number {
+  const numbers = !!(stats?.metrics?.length || stats?.diff);
+  const langs = !!stats?.languages?.some(l => l.weight > 0);
+  return (numbers ? 122 : 0) + (langs ? 44 : numbers ? 0 : 56) + (langs ? 12 : 6);
+}
+
+/** The ground every card shares: the page's own flat field. Nothing glows, so the card's colors keep their meaning. */
+function Ground({ ink, children }: { ink: CardInk; children: preact.ComponentChildren }) {
   return (
-    <div style={{ display: "flex", width: `${size}px`, height: `${size}px`, borderRadius: "44px", alignItems: "center", justifyContent: "center",
-      backgroundImage: dark ? `linear-gradient(160deg, ${alpha(tone, 0.22)}, ${alpha(tone, 0.06)} 70%)` : `linear-gradient(160deg, #ffffff, ${alpha(tone, 0.08)})`,
-      border: `1.5px solid ${alpha(tone, dark ? 0.36 : 0.24)}`,
-      boxShadow: dark ? `0 24px 60px ${alpha("#000000", 0.45)}, 0 0 70px ${alpha(tone, 0.2)}` : `0 22px 48px ${alpha(tone, 0.2)}, 0 2px 6px ${alpha(tone, 0.1)}` }}>
-      {glyph.svg
-        ? <img alt="" src={svgUrl(glyph.svg)} style={{ width: "104px", height: "104px" }} />
-        : <div style={{ fontFamily: CODE, fontSize: glyph.letter!.length > 1 ? "84px" : "112px", fontWeight: 700, color: tone, lineHeight: 1 }}>{glyph.letter}</div>}
+    <div style={{ display: "flex", position: "relative", width: `${CARD_WIDTH}px`, height: `${CARD_HEIGHT}px`, background: ink.bg, color: ink.fg, fontFamily: LABEL, overflow: "hidden" }}>
+      {children}
     </div>
   );
 }
 
-/** The panel's top line: the product's mark or name at the left, and where the page lives at the right. */
+/** The emblem: the navigator's glyph on a flat tile a step off the ground, with a hairline rim. */
+function Emblem({ ink, tone, glyph }: { ink: CardInk; tone: string; glyph: { letter?: string | undefined; svg?: string | undefined } }) {
+  const size = 168;
+  return (
+    <div style={{ display: "flex", width: `${size}px`, height: `${size}px`, borderRadius: "36px", alignItems: "center", justifyContent: "center",
+      background: ink.panel ?? ink.bg, border: `1.5px solid ${ink.rule}` }}>
+      {glyph.svg
+        ? <img alt="" src={svgUrl(glyph.svg)} style={{ width: "96px", height: "96px" }} />
+        : <div style={{ fontFamily: CODE, fontSize: glyph.letter!.length > 1 ? "76px" : "100px", fontWeight: 700, color: tone, lineHeight: 1 }}>{glyph.letter}</div>}
+    </div>
+  );
+}
+
+/** The card's top line: the product's mark or name at the left, and where the page lives at the right. */
 function Masthead({ ink, logo, product, note }: { ink: CardInk; logo?: string | undefined; logoHeight?: number; product: string; note?: string | undefined }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "40px" }}>
       {logo ? <img alt={product} src={svgUrl(logo)} style={{ height: "34px" }} /> : <span style={{ fontFamily: HEAD, fontSize: "27px", fontWeight: 600, letterSpacing: "-0.02em" }}>{product}</span>}
-      {note ? <Label ink={ink} style={{ fontSize: "20px" }}>{note}</Label> : null}
+      {note ? <Label ink={ink} style={{ fontFamily: CODE, fontSize: "19px" }}>{note}</Label> : null}
     </div>
   );
 }
 
-/** The card's palette for a theme: its scheme's ink (light unless the theme asks for dark). */
+/** The card's palette for a theme: its scheme's ground and ink (light unless the theme asks for dark). */
 export function cardInk(theme: Theme): CardInk {
   const scheme = theme.socialCard && theme.socialCard.scheme === "dark" ? "dark" : "light";
   const c = (name: string) => color(theme, scheme, name);
-  return { scheme, bg: scheme === "dark" ? BRAND_INK.dark.bg : "#ffffff", fg: c("fg"), muted: c("muted"), rule: c("rule"), accent: c("accent"), glow: c("syn-keyword") };
+  const set = (name: string) => {
+    const value = theme.tokens?.[scheme]?.[name]?.trim();
+    return value && /^(#[0-9a-f]{3,8}|(oklch|oklab|rgba?|hsla?)\([^()]*\))$/i.test(value) ? value : undefined;
+  };
+  return { scheme, bg: c("bg"), panel: set("surface"), fg: c("fg"), muted: c("muted"), rule: c("rule"), accent: c("accent") };
 }
 
 /** The card's markup for one page, with inline styles only: what the rasterizer reads. */
@@ -321,9 +416,9 @@ export function cardMarkup(site: Site, theme: Theme, meta: TwinMeta, detail: Car
   const ink = cardInk(theme);
   const { scheme } = ink;
   const c = (name: string) => color(theme, scheme, name);
-  // Two colors carry the card: the theme's accent (its light) and the page's kind (the emblem, the label). A theme
-  // that sets its own accent but not this kind's syntax color has a palette the default would clash with (a default
-  // blue on a red brand): the kind takes the accent. Exceptions keep their warning color.
+  // Two colors carry the card: the theme's accent and the page's kind (the emblem, the label). A theme that sets its
+  // own accent but not this kind's syntax color has a palette the default would clash with (a default blue on a red
+  // brand): the kind takes the accent. Exceptions keep their warning color.
   const own = (name: string) => color(theme, scheme, name) !== DEFAULTS[scheme][name];
   const toneToken = TONE_TOKEN[detail.glyph.tone];
   const tone = own("accent") && !own(toneToken) && toneToken !== "deprecated" ? c("accent") : c(toneToken);
@@ -333,7 +428,7 @@ export function cardMarkup(site: Site, theme: Theme, meta: TwinMeta, detail: Car
   const address = theme.baseUrl ? theme.baseUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
   const width = column(true);
   const title = titleLayout(meta.title, width);
-  const glyphSvg = detail.glyph.svg ?? (detail.glyph.tone === "exception" ? bolt(tone) : undefined);
+  const glyphSvg = detail.glyph.svg ?? (detail.glyph.tone === "exception" ? bolt(hex(tone, "#a81b1e")) : undefined);
   // The declaration as one line of tokens: its own line breaks and indentation folded to single spaces. Each keeps its
   // offset in the line, its key.
   const code: (Token & { at: number })[] = [];
@@ -348,12 +443,12 @@ export function cardMarkup(site: Site, theme: Theme, meta: TwinMeta, detail: Car
   const syntax = (token: Token) =>
     token.kind === "keyword" ? c("syn-keyword") : token.kind === "type" ? c("syn-type") : token.kind === "annotation" ? c("syn-annotation")
       : token.kind === "punct" ? c("muted") : c("fg");
-  const hasStats = !!(detail.stats?.metrics?.length || detail.stats?.diff || detail.stats?.languages?.length);
+  const body = CARD_HEIGHT - 44 - 40 - footHeight(detail.stats);
   return renderToString(
     <Ground ink={ink}>
-      <div style={{ display: "flex", flexDirection: "column", position: "relative", width: "100%", padding: `40px ${PAD}px 0` }}>
+      <div style={{ display: "flex", flexDirection: "column", position: "relative", width: "100%", padding: `44px ${PAD}px 0` }}>
         <Masthead ink={ink} logo={logo} product={product} note={[logo ? product : "", version ? `v${version}` : ""].filter(Boolean).join("  ")} />
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: `${hasStats ? 350 : 380}px` }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: `${body}px` }}>
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: `${width}px` }}>
             <div style={{ display: "flex", alignItems: "center" }}>
               <Label ink={ink} style={{ color: tone, fontWeight: 600, fontSize: "21px", marginRight: "12px" }}>{kindLabel(meta.kind)}</Label>
@@ -380,29 +475,36 @@ export function cardMarkup(site: Site, theme: Theme, meta: TwinMeta, detail: Car
 }
 
 /**
- * A card for any page of the ecosystem, from its data: a release, a benchmark or test report, a coverage run, a blog
- * post, a dashboard page, a preset's own image. Each layout is this contract filled in differently; what a card has
- * no data for, it leaves out.
+ * A card for any page of the ecosystem, from its data: a pull request, a release with its downloads, a repository, a
+ * package with its sizes, a benchmark or test report, a blog post. Each layout is this contract filled in
+ * differently; what a card has no data for, it leaves out.
  */
 export interface StatCard {
   ink: CardInk;
   /** The mark at the top left, as SVG markup, or the product's name in its place. */
   logo?: string | undefined;
   product?: string | undefined;
-  /** At the top right: where the page lives, a date. */
+  /** At the top right: where the page lives ("elide-dev/elide #2214"). */
   note?: string | undefined;
   /** Over the title: what the page is ("Release", "Benchmark"), in the accent, then where it sits. */
   kind?: string | undefined;
   trail?: string | undefined;
+  /** Over the title, first: where the thing stands ("Open", "Merged", "Latest"), as a word with a picture. A state
+   *  is no outcome, so it stays in the foreground unless it has a tone. */
+  state?: CardState | undefined;
   title: string;
   /** Under the title: one or two lines. */
   summary?: string | undefined;
   /** The headline figure, at the right: a pass rate, a score, a speedup, in its outcome's color, with its change
    *  (an arrow for the direction; the tone says whether that is good) and the runs behind it as small bars. */
   figure?: CardFigure | undefined;
+  /** In the figure's place, or under it: a short table, each row a bar from zero (download sizes, the runtimes of a
+   *  benchmark, a package's bundles). */
+  table?: CardTable | undefined;
   stats?: CardStats | undefined;
   address?: string | undefined;
 }
+export interface CardState { label: string; icon?: CardIcon | undefined; tone?: Outcome | undefined }
 export interface CardFigure {
   value: string;
   label?: string | undefined;
@@ -411,67 +513,155 @@ export interface CardFigure {
   /** The recent runs, oldest first, each a bar of its height (any unit), toned like the figure unless it has its own. */
   series?: { value: number; tone?: Outcome | undefined }[] | undefined;
 }
+export interface CardTable {
+  /** Over the rows ("Downloads", "Requests per second"), and at its right what the values are ("gzip"). */
+  title?: string | undefined;
+  unit?: string | undefined;
+  /** At most five rows are drawn. */
+  rows: CardRow[];
+}
+export interface CardRow {
+  label: string;
+  /** As the reader sees it ("48.2 MB", "412k"). */
+  value: string;
+  /** What the bar is drawn from, in any one unit across the rows; a row without one has no bar. */
+  weight?: number | undefined;
+  /** After the value, quieter: a factor against another row ("3.1×"), a share. */
+  note?: string | undefined;
+  /** The row the card is about: its bar is drawn in the accent, or in its outcome's color. */
+  emphasis?: boolean | undefined;
+  tone?: Outcome | undefined;
+}
 
-/** The headline figure with its change and its runs. */
-function Figure({ ink, figure }: { ink: CardInk; figure: CardFigure }) {
-  const out = OUTCOME[ink.scheme];
-  const hue = figure.tone ? out[figure.tone] : ink.accent;
-  // Each run keeps its place as its key; the last, the current one, is drawn solid.
-  const series = (figure.series ?? []).map((run, place, all) => ({ ...run, id: `run-${place}`, current: place === all.length - 1 }));
+/** The recent runs as small bars, the current one solid. Their floor sits a little under the lowest run, so the
+ *  bars show the change and not the whole. */
+function Runs({ runs, fill, tall }: { runs: NonNullable<CardFigure["series"]>; fill: (tone: Outcome | undefined) => string; tall: number }) {
+  const series = runs.map((run, place) => ({ ...run, id: `run-${place}`, current: place === runs.length - 1 }));
   const top = Math.max(...series.map(s => s.value), 0) || 1;
   const low = Math.min(...series.map(s => s.value), top);
-  // The bars show the change, not the whole: their floor sits a little under the lowest run.
   const floor = Math.max(0, low - (top - low) * 0.6);
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", width: `${ASIDE + 40}px` }}>
-      <Value color={hue} size={figure.value.length > 5 ? 84 : 104}>{figure.value}</Value>
-      <div style={{ display: "flex", alignItems: "baseline", marginTop: "14px" }}>
-        {figure.change
-          ? <Value color={figure.change.tone ? out[figure.change.tone] : ink.muted} size={26}>{`${figure.change.direction === "up" ? "↑" : "↓"} ${figure.change.value}`}</Value>
-          : null}
-        {figure.label ? <Label ink={ink} style={{ fontSize: "21px", marginLeft: figure.change ? "12px" : 0 }}>{figure.label}</Label> : null}
-      </div>
-      {series.length
-        ? <div style={{ display: "flex", alignItems: "flex-end", height: "64px", marginTop: "26px" }}>
-            {series.map(s => (
-              <div key={s.id} style={{ display: "flex", width: "13px", marginLeft: "5px", borderRadius: "3px",
-                height: `${Math.max(4, Math.round((64 * (s.value - floor)) / (top - floor || 1)))}px`,
-                background: alpha(s.tone ? out[s.tone] : hue, s.current ? 1 : 0.38) }} />
-            ))}
-          </div>
-        : null}
+    <div style={{ display: "flex", alignItems: "flex-end", height: `${tall}px` }}>
+      {series.map(s => (
+        <div key={s.id} style={{ display: "flex", width: "13px", marginLeft: "5px", borderRadius: "3px",
+          height: `${Math.max(4, Math.round((tall * (s.value - floor)) / (top - floor || 1)))}px`,
+          background: alpha(fill(s.tone), s.current ? 1 : 0.38) }} />
+      ))}
     </div>
   );
 }
 
-/** A card for any page from its data (StatCard): its masthead, the title block, its figure, and its foot. */
+/** How the figure is set: alone it stands tall at the right; over a table it shares a line with its runs. */
+const FIGURE = {
+  tall: { direction: "column", align: "flex-end", gap: "14px", change: 26, label: "21px", runs: 64, lift: "26px" },
+  compact: { direction: "row", align: "flex-start", gap: "10px", change: 22, label: "19px", runs: 40, lift: "0" },
+} as const;
+
+/** The headline figure with its change and its runs. */
+function Figure({ ink, figure, compact }: { ink: CardInk; figure: CardFigure; compact: boolean }) {
+  const out = OUTCOME[ink.scheme];
+  const set = compact ? FIGURE.compact : FIGURE.tall;
+  const size = compact ? 64 : figure.value.length > 5 ? 88 : 108;
+  const fill = (tone: Outcome | undefined) => (tone ?? figure.tone ? out[(tone ?? figure.tone)!].fill : ink.accent);
+  const change = figure.change;
+  return (
+    <div style={{ display: "flex", flexDirection: set.direction, alignItems: "flex-end", justifyContent: "space-between", width: "100%" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: set.align }}>
+        <Value color={figure.tone ? out[figure.tone].ink : ink.fg} size={size}>{figure.value}</Value>
+        <div style={{ display: "flex", alignItems: "baseline", marginTop: set.gap }}>
+          {change ? <Value color={change.tone ? out[change.tone].ink : ink.muted} size={set.change}>{`${change.direction === "up" ? "↑" : "↓"} ${change.value}`}</Value> : null}
+          {figure.label ? <Label ink={ink} style={{ fontSize: set.label, marginLeft: change ? "12px" : 0 }}>{figure.label}</Label> : null}
+        </div>
+      </div>
+      {figure.series?.length ? <div style={{ display: "flex", marginTop: set.lift }}><Runs runs={figure.series} fill={fill} tall={set.runs} /></div> : null}
+    </div>
+  );
+}
+
+/** The table: each row its label and value on one line, over a bar from zero. */
+function Table({ ink, table, max }: { ink: CardInk; table: CardTable; max: number }) {
+  const out = OUTCOME[ink.scheme];
+  const rows = table.rows.slice(0, max);
+  const top = Math.max(...rows.map(r => r.weight ?? 0), 0) || 1;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
+      {table.title || table.unit
+        ? <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "6px" }}>
+            <Label ink={ink} style={{ color: ink.fg, fontWeight: 600 }}>{table.title ?? ""}</Label>
+            <Label ink={ink} style={{ fontSize: "17px" }}>{table.unit ?? ""}</Label>
+          </div>
+        : null}
+      {rows.map(row => {
+        const fill = row.tone ? out[row.tone].fill : row.emphasis ? ink.accent : alpha(ink.muted, 0.5);
+        return (
+          <div key={row.label} style={{ display: "flex", flexDirection: "column", marginTop: "12px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+              <span style={{ fontFamily: CODE, fontSize: "18px", fontWeight: row.emphasis ? 700 : 500, color: row.emphasis ? ink.fg : ink.muted, lineHeight: 1, lineClamp: 1, maxWidth: "230px" }}>{row.label}</span>
+              <div style={{ display: "flex", alignItems: "baseline" }}>
+                <Value color={row.tone ? out[row.tone].ink : ink.fg} size={21}>{row.value}</Value>
+                {row.note ? <Label ink={ink} style={{ fontSize: "17px", marginLeft: "8px" }}>{row.note}</Label> : null}
+              </div>
+            </div>
+            {row.weight !== undefined
+              ? <div style={{ display: "flex", height: "7px", marginTop: "8px", borderRadius: "4px", background: ink.rule }}>
+                  <div style={{ display: "flex", width: `${Math.max(1.5, (100 * row.weight) / top)}%`, borderRadius: "4px", background: fill }} />
+                </div>
+              : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Where the thing stands: a picture and a word in a hairline pill. */
+function State({ ink, state }: { ink: CardInk; state: CardState }) {
+  const tone = state.tone ? OUTCOME[ink.scheme][state.tone].ink : hex(ink.fg, ink.scheme === "dark" ? "#dde4e2" : "#1f292d");
+  return (
+    <div style={{ display: "flex", alignItems: "center", height: "36px", padding: "0 14px 0 11px", marginRight: "14px", borderRadius: "18px", border: `1.5px solid ${state.tone ? tone : ink.rule}`, background: ink.panel ?? ink.bg }}>
+      {state.icon ? <Icon name={state.icon} color={tone} size={19} style={{ marginRight: "7px" }} /> : null}
+      <Label ink={ink} style={{ color: state.tone ? tone : ink.fg, fontWeight: 600, fontSize: "19px" }}>{state.label}</Label>
+    </div>
+  );
+}
+
+/** A card for any page from its data (StatCard): its masthead, the title block, its figure or table, and its foot. */
 export function statCardMarkup(card: StatCard): string {
   const { ink } = card;
-  const aside = !!card.figure;
+  const aside = !!(card.figure || card.table);
   const width = column(aside);
   const words = card.title.includes(" ") && !/^[\w.$-]+$/.test(card.title);
-  // A sentence (a post's title) wraps onto two lines; a name sits on one, as large as fits.
-  const title = words ? { size: card.title.length > 44 ? 58 : 68, lines: [card.title] } : titleLayout(card.title, width, 96);
+  // A sentence (a post's or a pull request's title) wraps onto two lines; a name sits on one, as large as fits.
+  const long = card.title.length > (aside ? 26 : 44);
+  const title = words ? { size: aside ? (long ? 46 : 58) : long ? 58 : 68, lines: [card.title] } : titleLayout(card.title, width, aside ? 80 : 96);
+  const body = CARD_HEIGHT - 44 - 40 - footHeight(card.stats);
   return renderToString(
     <Ground ink={ink}>
-      <div style={{ display: "flex", flexDirection: "column", position: "relative", width: "100%", padding: `40px ${PAD}px 0` }}>
+      <div style={{ display: "flex", flexDirection: "column", position: "relative", width: "100%", padding: `44px ${PAD}px 0` }}>
         <Masthead ink={ink} logo={card.logo} product={card.product ?? ""} note={card.note} />
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: `${card.stats ? 350 : 400}px` }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: `${body}px` }}>
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: `${width}px` }}>
-            {card.kind || card.trail
-              ? <div style={{ display: "flex", alignItems: "center", marginBottom: "14px" }}>
+            {card.state || card.kind || card.trail
+              ? <div style={{ display: "flex", alignItems: "center", marginBottom: "16px" }}>
+                  {card.state ? <State ink={ink} state={card.state} /> : null}
                   {card.kind ? <Label ink={ink} style={{ color: ink.accent, fontWeight: 600, fontSize: "21px", marginRight: "12px" }}>{card.kind}</Label> : null}
                   {card.trail ? <Label ink={ink} style={{ fontSize: "21px", lineClamp: 1 }}>{card.trail}</Label> : null}
                 </div>
               : null}
-            <div style={{ display: "flex", flexDirection: "column", fontFamily: HEAD, fontSize: `${title.size}px`, fontWeight: 600, lineHeight: 1.06, letterSpacing: "-0.035em", lineClamp: 2 }}>
+            <div style={{ display: "flex", flexDirection: "column", fontFamily: HEAD, fontSize: `${title.size}px`, fontWeight: 600, lineHeight: 1.08, letterSpacing: "-0.035em", lineClamp: 2 }}>
               {title.lines.map(line => <span key={line} style={{ whiteSpace: words ? "normal" : "nowrap" }}>{line}</span>)}
             </div>
             {card.summary
-              ? <div style={{ fontFamily: LABEL, fontSize: "24px", lineHeight: 1.42, color: ink.muted, marginTop: "20px", lineClamp: 2 }}>{card.summary}</div>
+              ? <div style={{ fontFamily: LABEL, fontSize: "23px", lineHeight: 1.4, color: ink.muted, marginTop: "16px", lineClamp: 2 }}>{card.summary}</div>
               : null}
           </div>
-          {card.figure ? <Figure ink={ink} figure={card.figure} /> : null}
+          {aside
+            ? <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: `${ASIDE}px` }}>
+                {card.figure ? <Figure ink={ink} figure={card.figure} compact={!!card.table} /> : null}
+                {card.figure && card.table ? <div style={{ display: "flex", height: "1.5px", background: ink.rule, margin: "18px 0 12px" }} /> : null}
+                {card.table ? <Table ink={ink} table={card.table} max={card.figure ? 3 : 5} /> : null}
+              </div>
+            : null}
         </div>
       </div>
       <Foot stats={card.stats} ink={ink} address={card.address ?? ""} />
