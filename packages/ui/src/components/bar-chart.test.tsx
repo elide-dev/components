@@ -87,3 +87,26 @@ it("marks a single-series bar on the wrong side of the reference only when told 
   const { container } = render(<BarChart {...props} orientation="horizontal" reference={12} better="lower" />);
   expect(container.querySelector("[data-missed]")).toBeNull();
 });
+
+it("gives a stack one key, a total a row and each part's value under its bar", () => {
+  const data = { unit: "MB", categories: [{ id: "a", label: "Server" }, { id: "b", label: "Client" }],
+    series: [{ id: "code", label: "Code", values: [24.6, 7] }, { id: "heap", label: "Heap", values: [12.6, null] }, { id: "data", label: "Data", values: [5.2, 1] }] };
+  const { container } = render(<BarChart {...props} data={data} orientation="horizontal" mode="stacked" details={{ a: <span>down 2</span> }} />);
+  const [server, client] = screen.getAllByRole("button");
+  // The parts are named once, above the rows, and no row is marked until one is chosen.
+  expect(container.querySelector("figcaption")).toHaveTextContent("CodeHeapData");
+  expect(server).toHaveAttribute("aria-pressed", "false");
+  // 24.6 + 12.6 + 5.2 is 42.4, not 42.400000000000006.
+  expect(server).toHaveTextContent(/42\.4\sMB/);
+  expect(server).toHaveTextContent("Code 24.6");
+  expect(server).toHaveTextContent("down 2");
+  // One unobserved part leaves the row without a total, as it leaves it without a bar.
+  expect(client).toHaveTextContent("—");
+  expect(client!.querySelectorAll("[data-bar]")).toHaveLength(0);
+});
+
+it("names several grouped series once and shows a row's detail beside its value", () => {
+  render(<BarChart {...props} orientation="horizontal" details={{ b: <span>new</span> }} />);
+  expect(screen.getByRole("button", { name: /Tuesday/ })).toHaveTextContent("new");
+  expect(screen.getByRole("button", { name: /Monday/ })).not.toHaveTextContent("new");
+});

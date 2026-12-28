@@ -85,3 +85,37 @@ export const Diverging: Story = {
     },
   },
 };
+
+/** Parts of a whole by row: one key above the rows, each row's total beside its bar and each part's value under it. */
+export const StackedRows: Story = {
+  args: {
+    label: "Executable size by part", orientation: "horizontal", mode: "stacked",
+    data: {
+      unit: "MB", categories: [{ id: "server", label: "Server" }, { id: "cli", label: "Command line" }],
+      series: [
+        { id: "code", label: "Code", tone: "primary", values: [132.7, 24.6] },
+        { id: "heap", label: "Heap", tone: "secondary", values: [177.3, 12.6] },
+        { id: "data", label: "Data", tone: "tertiary", values: [5.8, 5.2] },
+        { id: "debug", label: "Debug info", tone: "neutral", values: [27.9, 7] },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: /Server/ })).toHaveTextContent("343.7");
+    await expect(canvas.getByRole("button", { name: /Command line/ })).toHaveTextContent("49.4");
+    await expect(canvas.getByRole("button", { name: /Server/ })).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
+/** A ranked list with how each value last changed beside it. */
+export const RankedWithDetail: Story = {
+  args: {
+    label: "Open findings by check", orientation: "horizontal",
+    details: { docs: <span className="text-detail text-muted-foreground">↓ 323</span>, size: <span className="text-detail text-muted-foreground">↓ 26</span> },
+    data: {
+      unit: "", categories: [{ id: "docs", label: "Missing documentation" }, { id: "size", label: "Size limits" }, { id: "lint", label: "Lint" }],
+      series: [{ id: "findings", label: "Findings", tone: "neutral", values: [991, 223, 6] }],
+    },
+  },
+};

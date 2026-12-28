@@ -30,5 +30,13 @@
   "marker": "absolute inset-y-0 -translate-x-1/2",
   "missed": "text-caution-ink",
   "mark": "me-1 select-none",
-  "srOnly": "sr-only"
+  "srOnly": "sr-only",
+  "keys": "flex flex-wrap items-center gap-x-3 gap-y-1 text-detail text-muted-foreground select-none",
+  "key": "flex items-center gap-1.5",
+  "stackedList": "grid grid-cols-[minmax(0,1fr)_auto] gap-y-px @md:grid-cols-[fit-content(25%)_minmax(0,1fr)_auto]",
+  "stackedTrack": "h-2.5 w-full rounded-xs bg-muted",
+  "stackedValues": "col-start-2 row-start-1 flex items-baseline justify-end gap-3 @md:col-start-3",
+  "breakdown": "col-span-full row-start-3 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-detail text-muted-foreground @md:col-span-2 @md:col-start-2 @md:row-start-2",
+  "total": "eld-bar-chart-total font-medium",
+  "detail": "flex items-center"
 }

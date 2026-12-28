@@ -104,6 +104,8 @@ for (const symbol of exports) {
     if (key === 'sections' && name === 'TestDetail') continue;
     // A hover card's words come from the locale unless the host gives them.
     if (name === 'HoverCardLayer' && key === 'labels') continue;
+    // What stands beside a row's value is the host's own content, such as a change indicator.
+    if (name === 'BarChart' && key === 'details') continue;
     assert.ok(local.has(key), `${name}.${key} needs a wire field or a host-only declaration`);
   }
   const story = 'src/stories/' + name + '.stories.tsx';
