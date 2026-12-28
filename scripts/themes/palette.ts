@@ -40,6 +40,57 @@ const quietInk = {
 } as const;
 
 /**
+ * Source code is the one place where color directs attention inside the text.
+ * A reader finds a function, a type or a literal by its hue, so the inks of a
+ * source file are stronger than the quiet inks and are not shared with the frame.
+ * They hold one lightness, so no kind of token reads heavier than another, and
+ * one chroma limit; gamut mapping lowers the chroma of a hue sRGB cannot reach.
+ *
+ * Cool hues mark structure and warm hues mark data:
+ *
+ *   292 keyword   260 function   200 type   140 string   80 number   320 escape
+ */
+export const code = { light: { l: 41, c: 0.12 }, dark: { l: 80, c: 0.095 } } as const;
+const codeInk = (mode: Mode) => {
+  const at = (hue: number) => `oklch(${code[mode].l}% ${code[mode].c} ${hue})`;
+  return {
+    codeKeyword: at(wheel.brand), codeFunction: at(spoke(1)), codeType: at(spoke(0)),
+    codeString: at(spoke(5)), codeNumber: at(spoke(4)), codeEscape: at(spoke(2)),
+  };
+};
+
+/**
+ * The action violet of a report marks one small control. An editor shows it on
+ * buttons, badges, borders and links at once, so the themes lower its chroma.
+ * A filled button is the largest patch of it, so the fill is quieter again and
+ * carries the ordinary text color.
+ */
+const actionInk = {
+  light: {
+    action: `oklch(46% 0.12 ${wheel.brand})`,
+    actionFill: `oklch(50% 0.085 ${wheel.brand})`,
+    actionFillHover: `oklch(45% 0.085 ${wheel.brand})`,
+    actionFillText: "oklch(98% 0.006 170)",
+  },
+  dark: {
+    action: `oklch(77% 0.085 ${wheel.brand})`,
+    actionFill: `oklch(40% 0.06 ${wheel.brand})`,
+    actionFillHover: `oklch(45% 0.06 ${wheel.brand})`,
+    actionFillText: "oklch(93% 0.01 200)",
+  },
+} as const;
+
+/**
+ * The page of a source file. In the light theme it is cleaner and brighter than
+ * the seafoam of a terminal, so the inks above keep their hue against it and the
+ * file is the clearest surface in the window.
+ */
+const page = {
+  light: { codeBackground: "oklch(95.2% 0.016 170)", codeLine: "oklch(92.6% 0.022 170)" },
+  dark: { codeBackground: controlRoom.dark.background, codeLine: controlRoom.dark.panel },
+} as const;
+
+/**
  * A terminal or an editor fills the whole window with its background, so the
  * light theme carries the seafoam of the environment more visibly than a report
  * panel does. Lightness is unchanged, and with it every contrast figure.
@@ -60,7 +111,10 @@ function tokens(mode: Mode, variant: Variant) {
   // The frame of an application keeps the neutral grey-green of the components.
   // Seafoam is for the surface you read, so it stays one area and not the whole window.
   const frame = { framePanel: controlRoom[mode].panel, frameSunk: controlRoom[mode].sunk, frameLine: controlRoom[mode].line };
-  const base = { ...controlRoom[mode], ...environment[mode], ...quietInk[mode], ...frame };
+  const base = {
+    ...controlRoom[mode], ...environment[mode], ...quietInk[mode], ...frame,
+    ...actionInk[mode], ...codeInk(mode), ...page[mode],
+  };
   if (variant !== "standard") return { ...base, ...controlRoomStatus[variant][mode] };
   // A report shows good news rarely, so its green is loud. A terminal shows it
   // constantly: a passing test, an added line. Hold it to the chroma of an error

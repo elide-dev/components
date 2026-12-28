@@ -16,10 +16,14 @@ function codexTheme(name: string, p: Palette) {
     rule("", p.foreground, p.background),
     rule("codex.accent, markup.underline.link", p.action),
     rule("comment, punctuation.definition.comment", p.foregroundTertiary),
-    // Strings take the same soft teal as the editor theme.
-    rule("string", p.tealInk),
-    rule("constant, punctuation", p.foregroundSecondary),
-    rule("keyword, storage, entity.name, support.type", p.foreground),
+    // The same source inks as the editor theme.
+    rule("punctuation, keyword.operator", p.foregroundSecondary),
+    rule("keyword, storage, variable.language", p.codeKeyword),
+    rule("entity.name.function, support.function, entity.name.tag", p.codeFunction),
+    rule("entity.name.type, entity.name.class, support.type, support.class, entity.other.attribute-name", p.codeType),
+    rule("string", p.codeString),
+    rule("constant", p.codeNumber),
+    rule("constant.character.escape, string.regexp", p.codeEscape),
     rule("invalid", p.errorInk),
     rule("markup.inserted", p.improvedInk, p.highlight),
     rule("markup.deleted", p.errorInk, p.sunk),
@@ -48,10 +52,10 @@ export function agentThemes({ mode, colors: p, label: name, id }: Profile): Reco
       mutedFg: p.foregroundSecondary, dimFg: p.foregroundTertiary, hoverBg: p.highlight,
     },
     code: {
-      keyword: p.foreground, string: p.tealInk, comment: p.foregroundTertiary,
-      number: p.foregroundSecondary, type: p.foreground, func: p.foreground,
-      atom: p.foregroundSecondary, variable: p.foreground, builtin: p.foreground,
-      operator: p.foregroundSecondary, meta: p.foregroundSecondary, property: p.foreground, tag: p.foreground,
+      keyword: p.codeKeyword, string: p.codeString, comment: p.foregroundTertiary,
+      number: p.codeNumber, type: p.codeType, func: p.codeFunction,
+      atom: p.codeNumber, variable: p.foreground, builtin: p.codeFunction,
+      operator: p.foregroundSecondary, meta: p.codeEscape, property: p.foreground, tag: p.codeFunction,
     },
   };
   const claude = {
