@@ -127,6 +127,8 @@ async function drawInPage({ source, seed, themeVariables, palette, roles }: Draw
   const id = `d${hash.toString(36)}`;
   mermaid.initialize({
     startOnLoad: false, securityLevel: "strict", deterministicIds: true, deterministicIDSeed: seed, htmlLabels: false,
+    // Mermaid 13 otherwise emits var() references to the inline theme we strip below.
+    output: { cssVariables: false },
     look: "classic", markdownAutoWrap: false, flowchart: { htmlLabels: false, wrappingWidth: 400 }, class: { htmlLabels: false }, state: { htmlLabels: false }, theme: "base",
     themeVariables, fontFamily: themeVariables["fontFamily"],
   });
@@ -194,6 +196,10 @@ async function drawInPage({ source, seed, themeVariables, palette, roles }: Draw
         if (property === "stroke-width" && value === "0px" && el.getAttribute("stroke") === "none") continue;
         if (value && value !== initial && !el.hasAttribute(property)) el.setAttribute(property, value);
       }
+    } else if (tag === "g" || tag === "svg") {
+      // Each drawing now has its own paint, including any it inherited from a group.
+      el.removeAttribute("fill");
+      el.removeAttribute("stroke");
     }
     el.removeAttribute("style");
     el.removeAttribute("font-family");
