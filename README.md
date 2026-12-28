@@ -123,25 +123,21 @@ thing that changed without reading everything else.
 
 ```mermaid
 flowchart LR
-  A["At rest<br><b>24k</b> tests"] -- hover, focus or tap --> B["Exact<br><b>24,101</b>"]
-  B -- drill down --> C["The rows behind it"]
+  A["<b>24k</b> tests"] -- hover --> B["<b>24,101</b>"] -- open --> C["Every row"]
 ```
 
-The resting state shows what fits. Library stack frames, raw samples and
-exact figures appear when you ask.
+The resting state shows what fits. Exact figures, library stack frames and
+raw samples appear on hover, focus or tap.
 
 ### It steps down, never breaks
 
 ```mermaid
 flowchart LR
-  A["OKLCH<br>source"] --> B["Display P3<br>wide-gamut screens"]
-  B --> C["24-bit sRGB<br>hue kept"]
-  C --> D["16 ANSI slots<br>any terminal"]
-  D --> E["No color<br>marks and letters"]
+  A["OKLCH"] --> B["Display P3"] --> C["24-bit sRGB"] --> D["16 colors"] --> E["No color"]
 ```
 
-The same design runs from a wide-gamut browser down to a terminal with no
-color at all.
+One design, from a wide-gamut browser down to a sixteen-color terminal. With
+no color at all, the marks and letters still carry the meaning.
 
 ### Built on control-room standards
 
