@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.13.0](https://github.com/elide-dev/components/compare/v0.12.0...v0.13.0) (2026-12-28)
+
+
+### Features
+
+* ship Control Room theme generation and summarized numbers ([#243](https://github.com/elide-dev/components/issues/243)) ([f738042](https://github.com/elide-dev/components/commit/f7380427d0755d45bdf736a6a3ce975cc56f75a6))
+* **themes:** make the developer themes easier to read ([#245](https://github.com/elide-dev/components/issues/245)) ([42078be](https://github.com/elide-dev/components/commit/42078beddab628805b242275822eed875994f2f5))
+* **ui:** compare benchmarks as bars from zero, with factors ([#239](https://github.com/elide-dev/components/issues/239)) ([efa8b15](https://github.com/elide-dev/components/commit/efa8b152e2b695dabdb35dc42580673c704c8c86))
+* **ui:** give stacked bar rows one key, totals and part values ([#238](https://github.com/elide-dev/components/issues/238)) ([bbe6c85](https://github.com/elide-dev/components/commit/bbe6c857c57a29cc4b88c16194ff5057097eb924))
+* **ui:** let a host write the values bar rows show ([#240](https://github.com/elide-dev/components/issues/240)) ([71fdc80](https://github.com/elide-dev/components/commit/71fdc806163297ce256bcdc3649b54a2e2652a46))
+* **ui:** show values in context, with sortable tables ([#224](https://github.com/elide-dev/components/issues/224)) ([a36ff89](https://github.com/elide-dev/components/commit/a36ff896d538b5bb181a8eebbfbdfbe23d441f70))
+
+
+### Bug Fixes
+
+* **ci:** restore the approved release workflow identity ([#242](https://github.com/elide-dev/components/issues/242)) ([c75411a](https://github.com/elide-dev/components/commit/c75411a0a72718567a4f60dcff3b13f682e4cfc5))
+
 ## [0.12.0](https://github.com/elide-dev/components/compare/v0.11.0...v0.12.0) (2026-12-19)
 
 
