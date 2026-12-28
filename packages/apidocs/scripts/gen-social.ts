@@ -43,11 +43,11 @@ const pull = (ink: CardInk): StatCard => ({
   ink, logo: mark(ink), note: "elide-dev/elide #2214", state: { label: "Open", icon: "pull" }, kind: "Pull request", trail: "kotlin-incremental into main",
   title: "Compile only the Kotlin files that changed", summary: "Tracks each file's public surface, so an edit to a function body rebuilds one file.",
   table: {
-    title: "Clean build, 400 files", unit: "seconds",
+    title: "Clean build", unit: "seconds",
     rows: [{ label: "this branch", value: "6.8", weight: 6.8, note: "2.9× faster", emphasis: true, tone: "good" }, { label: "main", value: "19.6", weight: 19.6 }],
   },
   stats: {
-    metrics: [{ value: "128 of 128", label: "checks passed", tone: "good" }, { value: 14, label: "commits", icon: "commit" }, { value: 3, label: "reviews", icon: "people" }, { value: 27, label: "comments", icon: "comment" }],
+    metrics: [{ value: 128, label: "checks passed", tone: "good" }, { value: 14, label: "commits", icon: "commit" }, { value: 27, label: "comments", icon: "comment" }],
     diff: { added: 2_418, removed: 611, files: 46 },
     languages: [{ name: "Kotlin", weight: 71 }, { name: "Java", weight: 18 }, { name: "Rust", weight: 11 }],
   },
@@ -74,7 +74,7 @@ const repository = (ink: CardInk): StatCard => ({
   stats: {
     metrics: [
       { value: 4_812, label: "stars", icon: "star" }, { value: 212, label: "forks", icon: "fork" }, { value: 96, label: "contributors", icon: "people" },
-      { value: 143, label: "issues", icon: "issue" }, { value: 37, label: "pull requests", icon: "pull" }, { value: "1.0.0", label: "latest", icon: "tag" },
+      { value: 143, label: "issues", icon: "issue" }, { value: 37, label: "pull requests", icon: "pull" },
     ],
     languages: [
       { name: "Kotlin", weight: 46.3 }, { name: "Rust", weight: 21.8 }, { name: "Java", weight: 14.2 }, { name: "TypeScript", weight: 9.1 },
@@ -90,7 +90,6 @@ const pack = (ink: CardInk): StatCard => ({
     rows: [
       { label: "copy-button", value: "1.4 kB", weight: 1.4 }, { label: "code-block", value: "9.8 kB", weight: 9.8 },
       { label: "test-report", value: "14.2 kB", weight: 14.2 }, { label: "terminal", value: "21.6 kB", weight: 21.6 },
-      { label: "everything", value: "86.0 kB", weight: 86 },
     ],
   },
   stats: {
@@ -102,13 +101,13 @@ const benchmark = (ink: CardInk): StatCard => ({
   ink, logo: mark(ink), note: "elide.dev/bench", kind: "Benchmark", trail: "HTTP server, 64 connections",
   title: "Requests per second", summary: "Four runtimes on the same 16-core runner, ten seconds after a warmup.",
   table: {
-    title: "Median of 10 runs", unit: "requests per second",
+    title: "Median of 10 runs", unit: "req/s",
     rows: [
       { label: "Elide 1.0", value: "412k", weight: 412, note: "3.1×", emphasis: true, tone: "good" }, { label: "Bun 1.4", value: "298k", weight: 298, note: "2.2×" },
       { label: "Deno 2.6", value: "171k", weight: 171, note: "1.3×" }, { label: "Node 24", value: "133k", weight: 133, note: "1×" },
     ],
   },
-  stats: { metrics: [{ value: "1.9 ms", label: "p99 latency", icon: "clock" }, { value: "8%", label: "faster than 0.9", tone: "good" }, { value: 0, label: "errors", tone: "good" }, { value: "41 MB", label: "peak memory" }] },
+  stats: { metrics: [{ value: "1.9 ms", label: "p99 latency", icon: "clock" }, { value: "8%", label: "over 0.9", tone: "good" }, { value: 0, label: "errors", tone: "good" }, { value: "41 MB", label: "peak memory" }] },
 });
 const tests = (ink: CardInk): StatCard => ({
   ink, logo: mark(ink), note: "elide-dev/elide #2214", kind: "Tests", trail: "linux-amd64, main",

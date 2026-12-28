@@ -245,13 +245,14 @@ use the ones with evidence behind them.
 
 ### One job per font
 
-| Font | Job |
-| --- | --- |
-| Inter | Labels and prose |
-| Geist | The big number at the top of a view |
-| Google Sans Flex | Digits that line up in a column |
-| JetBrains Mono | Source code, where color also marks keywords, types and strings |
-| Elide Mono | The terminal: a narrower cell, ligatures and icons in one family |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/typography-dark.png">
+  <img src="./docs/images/typography-light.png" width="100%" alt="Six fonts, each shown doing its job. Geist sets a large 98.6 percent. Instrument Sans sets a heading. Inter sets a sentence of labels and prose. Google Sans Flex sets three rows of right-aligned figures. JetBrains Mono sets four lines of TypeScript with ligatures. Elide Mono sets a terminal prompt with a branch icon and a test run.">
+</picture>
+
+Hierarchy comes from type and space, not from boxes or capitals. Elide Mono
+is our own build: a narrower cell than JetBrains Mono, with ligatures and
+Nerd Font icons in one family.
 
 [Read the full design guidance](./docs/design-guidance.md) for the rules, the
 evidence and the options we set aside.
@@ -686,7 +687,7 @@ These use sample data.
 </tr>
 </table>
 
-- **One contract.** A title, an optional state, a headline figure or a table of bars, up to six numbers, a diff and a language bar. A card draws what it has.
+- **One contract.** A title, an optional state, a headline figure or a table of bars, up to five numbers, a diff and a language bar. A card draws what it has.
 - **Color is for outcomes.** Green, amber and red each come with a mark. A removed line or an open pull request stays neutral.
 - **No browser.** [`@elide-dev/apidocs`](./packages/apidocs/README.md) draws them with Takumi, in light or dark, in your theme's colors.
 

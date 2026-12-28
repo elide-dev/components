@@ -54,15 +54,17 @@ types as `Outer.Inner`. The root also holds `llms.txt`, `llms-full.txt`, `api.js
   `scripts/gen-social.ts` into `artwork/` with the same card system as the per-page cards, and
   `gen-social.ts --check` fails the build when they are stale; `socialImage: null` leaves it out.
 - **Card system** (`src/social.tsx`): every card is flat on the theme's own ground, so that color is left for data.
-  Light is the default; `socialCard: { scheme: "dark" }` draws the same card on the dark ground. Geist sets the
+  Every card puts its parts at the same heights and uses four text sizes, none under 20px, as a preview is often
+  shown at a third of its size. Light is the default; `socialCard: { scheme: "dark" }` draws the same card on the
+  dark ground. Geist sets the
   headline, Google Sans Flex the values, Inter the labels and JetBrains Mono the declaration (`CARD_FONTS`; the
   runner ships them under `assets/fonts/`). A card has four parts:
   - **Title block**: an optional state (`Open`, `Merged`, `Latest`: a picture and a word, in the foreground, since a
     state is not an outcome), the kind in the accent, a trail, the title and a summary.
   - **Aside**: one headline `figure` in its outcome's color with an arrow for its change and its recent runs as small
-    bars, or a `table` of up to five rows, each a label, a value and a bar from zero (download sizes, the runtimes
+    bars, or a `table` of up to four rows, each a label, a value and a bar from zero (download sizes, the runtimes
     of a benchmark, a package's bundles), or both.
-  - **Numbers** (`CardStats.metrics`): up to six, each a value over its label with an optional icon. A tone colors
+  - **Numbers** (`CardStats.metrics`): up to five, or three beside a diff, each a value over its label with an optional icon. A tone colors
     the value and adds a mark (a check, a bang or a cross), so the card reads without color. A `diff` shows lines
     added and removed with five boxes for the split; removed lines stay grey, as removing code is no failure.
   - **Languages**: the five largest by name and share, the rest as `Other`, over a bar in proportion along the
