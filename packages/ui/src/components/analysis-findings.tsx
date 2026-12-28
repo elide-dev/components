@@ -5,13 +5,15 @@ import { analysisFindingsClasses as css } from "../lib/styles/analysis-findings"
 import { ChevronRight, CircleAlert, Info, TriangleAlert } from "../lib/icons";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useMessages } from "../i18n/context";
-import { formatMessage } from "../i18n/format";
+import { numberMessage } from "../lib/number-message";
 import { useLocale } from "../i18n/locale-context";
 import { cn } from "../lib/utils";
 import { messageShape, messageValues } from "../lib/finding-message";
+import { summarizePair } from "../lib/summary-number";
 import { isLanguage, languages } from "@elide-dev/code-core/languages";
 import { LanguageMark } from "./language-mark";
 import { SourcePath } from "./source-path";
+import { SummaryNumber } from "./summary-number";
 
 interface Location {
   path: string;
@@ -123,8 +125,6 @@ function SeverityCounts({ findings, labels, active, onPick, href, compact }: {
   findings: readonly AnalysisFinding[]; labels: Labels; active?: string; onPick?: (key: AnalysisFinding["severity"] | "") => void;
   href?: AnalysisFindingsProps["href"]; compact?: boolean;
 }) {
-  const { locale } = useLocale();
-  const number = countFormat(locale);
   return (
     <div role={onPick ? "group" : undefined} aria-label={labels.severity} className={css.counts}>
       {severities.map(key => {
@@ -134,7 +134,7 @@ function SeverityCounts({ findings, labels, active, onPick, href, compact }: {
         const { color, icon: Icon } = levels[key];
         const body = <>
           <span className={cn(css.countLabel, count ? color : css.textMutedForeground)}><Icon size={14} aria-hidden />{labels[key]}</span>
-          <data value={count} className={count ? css.countValue : css.countZero}>{number.format(count)}</data>
+          <SummaryNumber value={count} className={count ? css.countValue : css.countZero} embedded={!!(onPick || href)} />
         </>;
         if (onPick) return (
           <button type="button" key={key} aria-pressed={active === key} className={css.countButton}
@@ -175,11 +175,14 @@ function view(findings: readonly AnalysisFinding[], pick: {
 
 /** Says the list holds only some of the findings. */
 function Partial({ shown, total, label }: { shown: number; total: number | null | undefined; label: string }) {
-  const number = countFormat(useLocale().locale);
+  const { locale } = useLocale();
+  const number = countFormat(locale);
   return (
     <p role="status" className={css.description}>
       <Info aria-hidden size={14} />
-      {label} · {number.format(shown)}{total != null && ` / ${number.format(total)}`}
+      {label} · {total == null ? <SummaryNumber value={shown} /> : summarizePair(shown, total, locale)
+        ? <><SummaryNumber value={shown} /> / <SummaryNumber value={total} /></>
+        : `${number.format(shown)} / ${number.format(total)}`}
     </p>
   );
 }
@@ -311,7 +314,6 @@ function StatusTabs({ scoped, status, labels, onPick, compact, look }: {
   scoped: readonly AnalysisFinding[]; status: AnalysisFinding["status"] | "all"; labels: Labels;
   onPick: (status: AnalysisFinding["status"] | "all") => void; compact: boolean; look: AnalysisFindingsProps["status"];
 }) {
-  const number = countFormat(useLocale().locale);
   const count = (key: AnalysisFinding["status"] | "all") => key === "all" ? scoped.length : scoped.filter(row => row.status === key).length;
   // Compact: a state no finding is in is not a filter, and one state alone is the whole list.
   const tabs = (["all", "new", "existing", "resolved"] as const).filter(key => !compact || key === "all" || key === status || count(key) > 0);
@@ -323,7 +325,7 @@ function StatusTabs({ scoped, status, labels, onPick, compact, look }: {
           {/* The dot a new row carries, named once here. */}
           {look === "mark" && key === "new" && <span aria-hidden className={css.newMark}>●</span>}
           {labels[key]}{" "}
-          <span className={css.tabCount}>{number.format(count(key))}</span>
+          <SummaryNumber className={css.tabCount} value={count(key)} embedded />
         </button>
       ))}
     </div>
@@ -405,7 +407,6 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
 }) {
   const { analysisFindings: m } = useMessages();
   const { locale } = useLocale();
-  const number = countFormat(locale);
   const { lead, rows } = group;
   const repeated = rows.length > 1;
   const varied = rows.some(row => row.message !== lead.message);
@@ -420,7 +421,7 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
       {repeated ? (
         <button type="button" aria-expanded={expanded} className={css.repeat} onClick={onToggle}>
           <ChevronRight aria-hidden size={13} className={expanded ? css.chevronOpen : css.chevron} />
-          {formatMessage(m.places, { count: number.format(rows.length) })}
+          {numberMessage(m.places, { count: rows.length }, locale, true)}
         </button>
       ) : (
         <SourcePath path={lead.path} suffix={lines(lead)} className={css.where} />
@@ -447,7 +448,6 @@ function FindingRow({ group, labels, expanded, selected, selectedRow, onChoose, 
 function FindingsSummary({ findings, partial, total, labels, href, density, className }: AnalysisFindingsProps) {
   const { analysisFindings: m } = useMessages();
   const { locale } = useLocale();
-  const number = countFormat(locale);
   if (!findings) return <p role="status">{labels.missing}</p>;
   const open = findings.filter(row => row.status !== "resolved");
   const truncated = partial || (total != null && total > findings.length);
@@ -466,7 +466,7 @@ function FindingsSummary({ findings, partial, total, labels, href, density, clas
         {shown.map(group => {
           const { key, lead, rows } = group;
           const where = rows.length > 1
-            ? <span className={css.repeatCount}>{formatMessage(m.places, { count: number.format(rows.length) })}</span>
+            ? <span className={css.repeatCount}>{numberMessage(m.places, { count: rows.length }, locale, !!href)}</span>
             : <SourcePath path={lead.path} suffix={lines(lead)} />;
           const body = <>
             <Lead row={lead} labels={labels} languages={groupLanguages(group)} />
@@ -483,8 +483,8 @@ function FindingsSummary({ findings, partial, total, labels, href, density, clas
         })}
       </ul>
       {rest > 0 && (href && next
-        ? <a href={href({ finding: next.lead.id })} className={css.summaryMoreLink}>{formatMessage(m.more, { count: number.format(rest) })}</a>
-        : <p className={css.summaryMore}>{formatMessage(m.more, { count: number.format(rest) })}</p>)}
+        ? <a href={href({ finding: next.lead.id })} className={css.summaryMoreLink}>{numberMessage(m.more, { count: rest }, locale, true)}</a>
+        : <p className={css.summaryMore}>{numberMessage(m.more, { count: rest }, locale, false)}</p>)}
     </div>
   );
 }

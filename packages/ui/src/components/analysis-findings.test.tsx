@@ -62,6 +62,13 @@ it("distinguishes unavailable, complete and truncated reports even with zero row
   expect(screen.queryByText(labels.clean)).toBeNull();
 });
 
+it("discloses large partial totals without abbreviating source coordinates", () => {
+  const finding = { ...diagnostics[0]!, path: "a.ts", line: 24_101, endLine: 24_101 };
+  render(<AnalysisFindings {...props} findings={[finding]} total={24_101} />);
+  expect(screen.getByTitle("24,101")).toHaveTextContent("24k");
+  expect(screen.getByRole("button", { name: "a.ts:24101" })).toBeVisible();
+});
+
 it("shows each place's own values when the repeats quote different ones", async () => {
   const user = userEvent.setup();
   const row = (id: string, path: string, uses: number) => ({

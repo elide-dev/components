@@ -7,8 +7,10 @@ import { useMessages } from "../i18n/context";
 import { BarMark } from "../lib/bar-geometry";
 import { chartColor } from "../lib/chart";
 import { comparisonScale } from "../lib/comparison-scale";
+import { summarizeNumber, summarizePair } from "../lib/summary-number";
 import { cn } from "../lib/utils";
 import { NativeSelect } from "./native-select";
+import { SummaryNumber } from "./summary-number";
 import { OutcomeBadge, type TestOutcome, type TestResult } from "./test-grid";
 
 export interface SuiteResult extends TestResult {
@@ -131,10 +133,15 @@ export function ReleaseComparison({
               </label>
               <div className={css.layoutFlexFlexWrap}>
                 <strong className={css.title}>{rate === null ? "—" : rateLabel.format(rate)}</strong>
-                <span className={css.secondaryLabel}>{count.format(passed)} / {count.format(total)} {testGrid.passed}</span>
+                <span className={css.secondaryLabel}>
+                  {summarizePair(passed, total, locale)
+                    ? <><SummaryNumber value={passed} /> / <SummaryNumber value={total} /></>
+                    : `${count.format(passed)} / ${count.format(total)}`} {testGrid.passed}
+                </span>
               </div>
               <div className={css.layoutFlexFlexWrap2}>
-                <span>{labels.excluded} {run.excluded === null ? "—" : count.format(run.excluded)}</span>
+                <span>{labels.excluded} {run.excluded === null ? "—" : summarizeNumber(run.excluded, locale)
+                  ? <SummaryNumber value={run.excluded} /> : count.format(run.excluded)}</span>
                 <span>{labels.compliance} {run.compliance == null ? "—" : percent.format(run.compliance)}</span>
               </div>
             </div>
@@ -154,7 +161,7 @@ export function ReleaseComparison({
             <span className={css.labelFlexFlexWrap}>
               {labels[group]}{" "}
               <strong className={cn(css.textXl, rows[group].length && (group === "new" ? css.textDangerEmphasis : css.textSuccessEmphasis))}>
-                {count.format(rows[group].length)}
+                <SummaryNumber value={rows[group].length} embedded />
               </strong>
             </span>
             <span aria-hidden className={cn(css.labelRelativeH2, group === "new" && css.labelScaleX100)}>
@@ -168,7 +175,7 @@ export function ReleaseComparison({
           <button key={group} type="button" aria-pressed={selected === group}
             className={css.actionMinH9CursorPointer}
             onClick={() => { setFilter(group); setPage(0); }}>
-            {labels[group]} <strong className={css.ms1}>{count.format(rows[group].length)}</strong>
+            {labels[group]} <strong className={css.ms1}><SummaryNumber value={rows[group].length} embedded /></strong>
           </button>
         ))}
       </div>

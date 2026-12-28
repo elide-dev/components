@@ -170,3 +170,13 @@ it("in compact density marks a finished group, keys it to a card and times only 
   expect(rate.title).toContain("2 skipped")
   expect(screen.getAllByRole("button", { name: /^▸ \d+ frames$/ }).length).toBeGreaterThan(0)
 })
+
+it("shortens a large verdict and announces the exact count once", () => {
+  const tests = Array.from({ length: 1201 }, (_, i) => ({
+    id: String(i), name: "test " + i, file: "a.ts", outcome: "passed" as const,
+  }))
+  render(<TestReport {...base} state="finished" layout="tile" tests={tests} />)
+  expect(screen.getByText("1.2k")).toBeVisible()
+  expect(screen.getByRole("status")).toHaveTextContent(/^All 1,201 passed$/)
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1201")
+})

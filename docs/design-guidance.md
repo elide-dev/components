@@ -9,21 +9,15 @@ The test for every decision here: a professional should be able to work in the
 interface for eight hours a day without fatigue, and find the one thing that
 changed without reading everything else.
 
-## Status
+## Sources
 
-These rules were developed in a mockup, not in shipped components. As of
-2026-12-16:
-
-- The live mockup is at
-  <https://static.elideusercontent.com/samples/control-room/index.html>, with
-  headline-number candidates at
-  <https://static.elideusercontent.com/samples/control-room/headline.html>.
-- `@elide-dev/tokens` does not yet carry the fonts or the palette described
-  here. It currently registers Atkinson Hyperlegible as the dashboard font,
-  which this guide supersedes.
-- Colors are given as the mockup's working values. Treat them as the proposal
-  to implement, and gate the final tokens with the contrast and
-  color-vision-deficiency tests in `packages/tokens/test/contrast.test.ts`.
+The [control-room study](https://static.elideusercontent.com/samples/control-room/index.html)
+and [headline examples](https://static.elideusercontent.com/samples/control-room/headline.html)
+show the original comparisons. Use the `controlRoom` and `font` exports in
+[`@elide-dev/tokens`](../packages/tokens/src/tokens.ts) for new renderers.
+Check both modes with the [contrast and color vision tests](../packages/tokens/test/contrast.test.ts).
+The [offline font bundle](../README.md#developer-themes) supplies the desktop
+and web faces for reviewing these choices on another machine.
 
 ## Principles
 
@@ -326,13 +320,46 @@ Removal follows a fixed order, driven by container width, not viewport width.
 For a benchmark row: first the before/after values, then the axis labels,
 then the names are truncated. The plot is last to give up space.
 
+### Summarized numbers
+
+A summary answers “how many?” at a glance. A run of 24,101 tests reads
+**24k** in an English headline. Hover, keyboard focus or a tap reveals
+**24,101**. A screen reader gets the full reading from the start. Escape
+dismisses the hint. This works even when a host has no room for a wider
+card or a second line.
+
+Use `SummaryNumber` in a sentence or table cell and `NumberCard` for a
+standalone labeled figure. Pass a number in its original unit. A localized
+formatter chooses the magnitude and decimal separator. English uses a
+lowercase k. Other locales may keep the thousands in full or group by
+ten-thousands. Zero is a reading and missing data gets a dash.
+
+- Mount one `HintLayer` per React page for focus and touch. A native title
+  supplies hover detail without it. Inside a button or link use `embedded`
+  and let the control take focus. A row with multiple readings should
+  disclose all their exact values together. The web components provide
+  their own disclosure inside their shadow roots.
+- Keep the original values for sorting, bar lengths, thresholds, accessible
+  ranges, exports and calculations. Summarize only at the point of display.
+  Raw numbers in `StatStrip` and numeric `DataTable` cells follow this rule.
+  Host-formatted strings, identifiers and version numbers stay as written.
+- Preserve detail when it changes the conclusion. In a run with one failure,
+  **24,100 / 24,101** must never read **24k / 24k**. Paired counts and
+  before/after measurements keep both figures exact on a rounding tie.
+  Use `exact` for a reconciliation table, a precise threshold or a static
+  report whose readers need every digit.
+- Keep percentages and durations in their domain's units. Pass the unit
+  separately when a quantity needs one. Avoid appending another magnitude
+  to a preformatted value.
+
 ## Checklist for a new view
 
 - One headline, in the headline-number font, on one line.
 - Normal data is grey-blue; only deviations are colored.
 - Every colored signal has a second cue and reads correctly in greyscale.
 - Red appears only for errors, destructive actions or data loss.
-- Compared numbers are aligned for comparison.
+- Compared numbers are aligned and rounding preserves meaningful differences.
+- Every summarized count discloses the exact reading by keyboard, hover and tap.
 - Units are quieter than their numbers; words are not in a value font.
 - Values are selectable; labels and symbols are not.
 - Nothing wraps or overflows at narrow widths, in either text mode, in

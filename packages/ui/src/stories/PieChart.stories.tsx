@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import { HintLayer } from "../components/hint-layer";
 import { PieChart } from "../components/pie-chart";
 import { releaseFocus } from "./fixtures/focus";
 
 const meta = {
   title: "Data visualization/Pie chart",
   component: PieChart,
+  render: args => <><HintLayer /><PieChart {...args} /></>,
   args: {
     label: "Artifacts by type",
     unit: "MiB",
@@ -25,7 +27,11 @@ type Story = StoryObj<typeof meta>;
 export const Artifacts: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("1,024 MiB")).toBeVisible();
+    const total = canvas.getByText("1k");
+    await expect(total).toBeVisible();
+    await userEvent.hover(total);
+    await expect(await canvas.findByRole("tooltip")).toHaveTextContent("1,024 MiB");
+    await userEvent.unhover(total);
     const symbols = canvas.getByRole("button", { name: /Debug symbols 64\sMiB 6\.3%/ });
     symbols.focus();
     await userEvent.keyboard("{Enter}");

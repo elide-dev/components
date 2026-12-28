@@ -1,3 +1,4 @@
+import { SummaryNumber } from "./summary-number";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useLocale } from "../i18n/locale-context";
 import { ArrowDown, ArrowUp } from "../lib/icons";
@@ -7,6 +8,7 @@ import { cn } from "../lib/utils";
 export interface DataTableColumn {
   id: string;
   label: string;
+  /** Align figures and summarize raw numbers. Sorting still uses the original value. */
   numeric?: boolean;
   /** Pressing the heading sorts by this column. Rows sort by their `order` value for it. */
   sortable?: boolean;
@@ -131,11 +133,14 @@ export function DataTable({ caption, columns, rows, empty, disclosure, defaultSo
           <tbody>
             {visible.map(row => (
               <tr key={row.id}>
-                {columns.map(column => (
-                  <td key={column.id} className={cn(css.cell, column.numeric && css.numeric)}>
-                    {Object.hasOwn(row.cells, column.id) ? row.cells[column.id] : null}
-                  </td>
-                ))}
+                {columns.map(column => {
+                  const cell = Object.hasOwn(row.cells, column.id) ? row.cells[column.id] : null;
+                  return (
+                    <td key={column.id} className={cn(css.cell, column.numeric && css.numeric)}>
+                      {column.numeric && typeof cell === "number" ? <SummaryNumber value={cell} /> : cell}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
             {!rows.length && (

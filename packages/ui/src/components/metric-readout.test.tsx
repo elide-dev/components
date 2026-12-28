@@ -52,3 +52,14 @@ it("quiets the active state only, and takes a time format, a trend tone and a ch
   rerender(<MetricReadout {...daily} sample={null} />);
   expect(screen.queryByText("Down 1")).toBeNull();
 });
+
+it("leaves a near-miss exact and abbreviates readings clearly below the limit", () => {
+  const sample = { at: 100, value: 24_100 };
+  const { rerender } = render(<MetricReadout {...props} sample={sample} limit={24_101} />);
+  expect(screen.getByText("24,100")).toBeVisible();
+  expect(screen.getByText("/ 24,101")).toBeVisible();
+  expect(screen.queryByText("24k")).toBeNull();
+  rerender(<MetricReadout {...props} sample={sample} limit={50_000} />);
+  expect(screen.getByText("24k")).toBeVisible();
+  expect(screen.getByText("50k")).toBeVisible();
+});

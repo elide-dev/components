@@ -25,6 +25,8 @@ export const elementParts = {
   'eld-api-kind-glyph': [parts.frame, parts.glyph],
   'eld-nullness-badge': [parts.frame, parts.badge],
   'eld-annotation-badge': [parts.frame, parts.badge],
+  'eld-summary-number': [parts.frame, parts.body],
+  'eld-number-card': [parts.frame, parts.body],
   'eld-select': [parts.control],
   'eld-playback': [parts.frame, parts.body],
   'eld-terminal': [parts.frame, parts.body],

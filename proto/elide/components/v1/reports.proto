@@ -951,3 +951,21 @@ message RunVerdictProps {
   string label = 2 [(required_prop) = true];
   optional string class_name = 3;
 }
+
+// Send the original number. The reader's locale determines its compact form.
+message SummaryNumberProps {
+  ChartValue value = 1;
+  optional string unit = 2;
+  optional bool exact = 3;
+  // The surrounding control already owns keyboard focus.
+  optional bool embedded = 4;
+  optional string class_name = 5;
+}
+
+message NumberCardProps {
+  string label = 1;
+  ChartValue value = 2;
+  optional string unit = 3;
+  optional bool exact = 4;
+  optional string class_name = 5;
+}

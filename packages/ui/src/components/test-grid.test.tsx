@@ -206,3 +206,13 @@ it("fills the rectangle it is given exactly, cells sized by the box", async () =
     globalThis.ResizeObserver = original
   }
 })
+
+it("summarizes large filters without adding a keyboard stop or rounding the page range", () => {
+  const rows = Array.from({ length: 1201 }, (_, i) => ({ id: String(i), label: "Case " + i, outcome: "passed" as const }));
+  render(<TestGrid label="Suite" results={rows} />);
+  const count = screen.getAllByTitle("1,201")[0]!;
+  expect(count).toHaveTextContent("1.2k");
+  expect(count.closest("button")).toBeTruthy();
+  expect(count).not.toHaveAttribute("tabindex");
+  expect(screen.getByText(/1–\d+ \/ 1,201/)).toBeVisible();
+});

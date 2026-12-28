@@ -18,3 +18,19 @@ test('code keeps escaped source in light DOM and projects it through a slot', as
   assert.match(markup, /<slot><\/slot>/);
   assert.match(markup.split('</template>')[1], /&lt;example&gt;/);
 });
+
+test('summary numbers and cards expose precise readings before hydration', async () => {
+  const { render } = await import('@lit-labs/ssr');
+  const { collectResultSync } = await import('@lit-labs/ssr/lib/render-result.js');
+  const { html } = await import('lit');
+  await import('../dist/define/summary-number.js');
+  await import('../dist/define/number-card.js');
+  const markup = collectResultSync(render(html`
+    <eld-summary-number lang="en" embedded value="24101"></eld-summary-number>
+    <eld-number-card label="Time" lang="de" value="24101" exact></eld-number-card>
+    <eld-summary-number></eld-summary-number>
+  `));
+  assert.match(markup, /<data[^>]*value="24101"/);
+  for (const text of ['24k', '24,101', '24.101', 'Time', '—']) assert.ok(markup.includes(text));
+  assert.doesNotMatch(markup, /tabindex=/);
+});

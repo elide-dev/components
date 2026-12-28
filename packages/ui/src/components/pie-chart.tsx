@@ -1,3 +1,4 @@
+import { SummaryNumber } from "./summary-number";
 import { shareFormat } from "../i18n/formatters";
 import { pieChartClasses as css } from "../lib/styles/pie-chart";
 import { arc, pie, type PieArcDatum } from "d3-shape";
@@ -43,6 +44,8 @@ export function PieChart({ label, unit, slices, variant = "pie", selectedId, onS
   const drawable = complete && total > 0;
   const donut = variant === "donut";
   const format = (value: number | null) => formatChartValue(value, unit, locale);
+  const amount = (value: number | null, embedded = false) =>
+    measured(value) && Math.abs(value) >= 1000 ? <SummaryNumber value={value} unit={unit} embedded={embedded} /> : format(value);
   const percent = shareFormat(locale);
   const share = (slice: PieSlice) => {
     const ratio = (slice.value ?? 0) / total;
@@ -71,7 +74,7 @@ export function PieChart({ label, unit, slices, variant = "pie", selectedId, onS
         <span id={heading} className={css.label}>{label}</span>
         {complete && slices.length > 0 && (
           <span className={css.labelFlexFlexWrap}>
-            {labels.total} <bdi className={css.bdi}>{format(total)}</bdi>
+            {labels.total} <bdi className={css.bdi}>{amount(total)}</bdi>
           </span>
         )}
       </figcaption>
@@ -118,7 +121,7 @@ export function PieChart({ label, unit, slices, variant = "pie", selectedId, onS
                     )}
                     <bdi className={css.wrapAnywhere}>{slice.label}</bdi>
                   </span>{" "}
-                  <bdi className={css.bdiTextEndFontMono}>{format(slice.value)}</bdi>{" "}
+                  <bdi className={css.bdiTextEndFontMono}>{amount(slice.value, !!sector)}</bdi>{" "}
                   {sector && <bdi className={css.bdiTextEndTextXs}>{share(slice)}</bdi>}
                 </>
               );

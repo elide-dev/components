@@ -9,6 +9,8 @@ import { useMessages } from "../i18n/context";
 import { formatMessage } from "../i18n/format";
 import { useLocale } from "../i18n/locale-context";
 import { cn } from "../lib/utils";
+import { numberMessage } from "../lib/number-message";
+import { SummaryNumber } from "./summary-number";
 import { TestOutput } from "./test-output";
 import { useDisplayName } from "../lib/source-names";
 import { languageOfPath } from "@elide-dev/code-core/languages";
@@ -129,7 +131,10 @@ function useAnnouncement({ state, replaying, done, firstFailure, progressText, r
     if (replaying) return;
     const setStatus = (text: string) => { if (region.current) region.current.textContent = text; };
     if (state === "finished" || state === "stopped") {
-      setStatus(root.current?.querySelector("[data-say]")?.textContent ?? "");
+      // A summarized figure contains both the visual abbreviation and the exact spoken count.
+      const verdict = root.current?.querySelector("[data-say]")?.cloneNode(true) as Element | undefined;
+      verdict?.querySelectorAll('[aria-hidden="true"]').forEach(node => node.remove());
+      setStatus(verdict?.textContent ?? "");
       return;
     }
     if (state !== "running") {
@@ -154,12 +159,11 @@ const join = (parts: React.ReactNode[]) => parts.flatMap((part, index) => index 
 function Problems({ counts, strong }: { counts: { failed: number; errored: number }; strong?: boolean }) {
   const { testReport: m } = useMessages();
   const { locale } = useLocale();
-  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const Tag = strong ? "b" : "span";
   return join([
     // In `outcomes` order, as the bar reads.
-    counts.errored > 0 && <Tag key="e" className={cn(strong && css.strong, css.erroredInk)}>{formatMessage(m.errored, { count: number.format(counts.errored) })}</Tag>,
-    counts.failed > 0 && <Tag key="f" className={cn(strong && css.strong, css.failedInk)}>{formatMessage(m.failed, { count: number.format(counts.failed) })}</Tag>,
+    counts.errored > 0 && <Tag key="e" className={cn(strong && css.strong, css.erroredInk)}>{numberMessage(m.errored, { count: counts.errored }, locale, !strong)}</Tag>,
+    counts.failed > 0 && <Tag key="f" className={cn(strong && css.strong, css.failedInk)}>{numberMessage(m.failed, { count: counts.failed }, locale, !strong)}</Tag>,
   ].filter(Boolean));
 }
 
@@ -167,23 +171,22 @@ function Problems({ counts, strong }: { counts: { failed: number; errored: numbe
 function Say({ state, summary }: { state: TestRunState; summary: Summary }) {
   const { testReport: m } = useMessages();
   const { locale } = useLocale();
-  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const { counts, total, done } = summary;
   const problems = counts.failed > 0 || counts.errored > 0 ? [<Problems key="p" counts={counts} strong />] : [];
   const skipped = counts.skipped > 0
     // With its comma, so a narrow report can drop it whole; the pass rate's hint keeps the count.
-    ? <span key="k" data-skipped="">, <span className={css.muted}>{formatMessage(m.skipped, { count: number.format(counts.skipped) })}</span></span>
+    ? <span key="k" data-skipped="">, <span className={css.muted}>{numberMessage(m.skipped, { count: counts.skipped }, locale)}</span></span>
     : null;
-  const progress = formatMessage(m.progress, { done: number.format(done), total: number.format(total) });
+  const progress = numberMessage(m.progress, { done, total }, locale);
   if (state === "waiting") return <span className={css.subtle}>{m.waiting}</span>;
   if (state === "stopped") {
-    return join([...problems, <span key="s" className={css.erroredInk}>{formatMessage(m.stopped, { done: number.format(done), total: number.format(total) })}</span>]);
+    return join([...problems, <span key="s" className={css.erroredInk}>{numberMessage(m.stopped, { done, total }, locale)}</span>]);
   }
   if (state !== "finished") return join([<span key="progress" className={css.value}>{progress}</span>, ...problems]);
   if (problems.length) {
-    return <>{join(problems)}{skipped}{" "}<span className={css.subtle}>{formatMessage(m.ofTotal, { total: number.format(total) })}</span></>;
+    return <>{join(problems)}{skipped}{" "}<span className={css.subtle}>{numberMessage(m.ofTotal, { total }, locale)}</span></>;
   }
-  return <><b className={cn(css.strong, css.passedInk)}>{formatMessage(m.allPassed, { count: number.format(total - counts.skipped) })}</b>{skipped}</>;
+  return <><b className={cn(css.strong, css.passedInk)}>{numberMessage(m.allPassed, { count: total - counts.skipped }, locale)}</b>{skipped}</>;
 }
 
 /** The pass rate once finished, or the time left while the estimate is steady. */
@@ -523,12 +526,10 @@ function FailureList({ failures, appPrefixes, sourceMaps, selected, mixed, compa
   failures: readonly TestCase[]; appPrefixes?: readonly string[] | undefined; sourceMaps?: Readonly<Record<string, string>> | undefined;
 }) {
   const { testReport: m } = useMessages();
-  const { locale } = useLocale();
-  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   if (!failures.length) return null;
   return (
     <section className={css.section}>
-      <h3 className={css.heading}>{m.failures}<span className={css.count}>{number.format(failures.length)}</span></h3>
+      <h3 className={css.heading}>{m.failures}<SummaryNumber className={css.count} value={failures.length} /></h3>
       {failures.map(test => <Failure key={test.id} test={test} appPrefixes={appPrefixes} sourceMaps={sourceMaps} selected={test.id === selected} mixed={mixed} compact={compact} />)}
     </section>
   );
@@ -655,14 +656,13 @@ function CaseList({ shown, finished, busy, total, duration, groups, onPick, mixe
 }) {
   const { testReport: m } = useMessages();
   const { locale } = useLocale();
-  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const files = testFiles(shown);
   const slow = times === "slow" ? slowFrom(files.filter(file => file.done === file.total).map(file => file.durationMs)) : 0;
   const focused = useRef<HTMLDivElement>(null);
   useEffect(() => { focused.current?.scrollIntoView?.({ block: "nearest" }); }, [groups.focus]);
   return (
     <section className={css.section} aria-busy={busy}>
-      <h3 className={css.heading}>{m.cases}<span className={css.count}>{number.format(files.length)}</span></h3>
+      <h3 className={css.heading}>{m.cases}<SummaryNumber className={css.count} value={files.length} /></h3>
       <div className={css.groups}>
         {files.map(file => {
           const state = groupState(file.counts);
@@ -694,7 +694,7 @@ function CaseList({ shown, finished, busy, total, duration, groups, onPick, mixe
                   ) : <TestRow key={test.id} test={test} duration={duration} onPick={onPick} />)}
                   {!all && (
                     <button type="button" className={css.more} onClick={() => groups.showAll(file.file)}>
-                      {formatMessage(m.showMore, { count: number.format(file.tests.length - problems.length) })}
+                      {numberMessage(m.showMore, { count: file.tests.length - problems.length }, locale, true)}
                     </button>
                   )}
                 </div>
@@ -740,11 +740,10 @@ function ResultMarks({ file }: { file: ReturnType<typeof testFiles>[number] }) {
 function FileResult({ file, compact }: { file: ReturnType<typeof testFiles>[number]; compact?: boolean }) {
   const { testReport: m } = useMessages();
   const { locale } = useLocale();
-  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  if (!file.started) return <span className={css.subtle}>{formatMessage(m.tests, { count: number.format(file.total) })}</span>;
+  if (!file.started) return <span className={css.subtle}>{numberMessage(m.tests, { count: file.total }, locale, true)}</span>;
   if (compact && file.done === file.total) return <ResultMarks file={file} />;
   if (file.counts.failed || file.counts.errored) return <Problems counts={file.counts} />;
-  if (file.done === file.total) return <>{formatMessage(m.passed, { count: number.format(file.counts.passed) })}</>;
+  if (file.done === file.total) return <>{numberMessage(m.passed, { count: file.counts.passed }, locale, true)}</>;
   return <span className={css.subtle}>{m.running}</span>;
 }
 

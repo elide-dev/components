@@ -93,6 +93,7 @@ import { sourcePathClasses } from "./lib/styles/source-path";
 import { sparklineClasses } from "./lib/styles/sparkline";
 import { stackTraceClasses } from "./lib/styles/stack-trace";
 import { statStripClasses } from "./lib/styles/stat-strip";
+import { summaryNumberClasses } from "./lib/styles/summary-number";
 import { supportMatrixClasses } from "./lib/styles/support-matrix";
 import { switchClasses } from "./lib/styles/switch";
 import { symbolOutlineClasses } from "./lib/styles/symbol-outline";
@@ -208,6 +209,7 @@ export {
   sparklineClasses,
   stackTraceClasses,
   statStripClasses,
+  summaryNumberClasses,
   supportMatrixClasses,
   switchClasses,
   symbolOutlineClasses,
@@ -324,6 +326,7 @@ export const componentClasses = {
   sparkline: sparklineClasses,
   stackTrace: stackTraceClasses,
   statStrip: statStripClasses,
+  summaryNumber: summaryNumberClasses,
   supportMatrix: supportMatrixClasses,
   switch: switchClasses,
   symbolOutline: symbolOutlineClasses,

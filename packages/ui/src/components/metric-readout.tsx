@@ -1,3 +1,5 @@
+import { SummaryNumber } from "./summary-number";
+import { summarizePair } from "../lib/summary-number";
 import type { ReactNode } from "react";
 import { preciseFormat, timestampFormat } from "../i18n/formatters";
 import { metricReadoutClasses as css } from "../lib/styles/metric-readout";
@@ -67,12 +69,23 @@ function Captured({ at, lastKnown, formatTime }: { at: number; lastKnown: string
   );
 }
 
+function Measurement({ value, limit, unit }: Pick<MetricReadoutProps, "unit" | "limit"> & { value: number | null }) {
+  const { locale } = useLocale();
+  const exact = value !== null && limit !== undefined && !summarizePair(value, limit, locale);
+  return (
+    <div className={css.layoutFlexFlexWrap2}>
+      <strong className={css.title}><SummaryNumber value={value} exact={exact} /></strong>
+      {limit !== undefined && Number.isFinite(limit) && <span>/ {exact || Math.abs(limit) < 1000
+        ? preciseFormat(locale).format(limit) : <SummaryNumber value={limit} />}</span>}
+      <bdi className={css.textMutedForeground}>{unit}</bdi>
+    </div>
+  );
+}
+
 /** An observation at a specific point in time. No timers or inferred completion. */
 export function MetricReadout({
   label, unit, sample, limit, state, now, staleAfter, labels, trend, formatTime, status: shown = "always", change, className,
 }: MetricReadoutProps) {
-  const { locale } = useLocale();
-  const number = preciseFormat(locale);
   const { reading, status } = observation(sample, now, staleAfter, state);
   const { icon: Icon, tone } = states[status];
   const historical = status === "stale" || status === "disconnected";
@@ -90,11 +103,7 @@ export function MetricReadout({
       </div>
       <div className={css.layoutFlexFlexWrap}>
         <div className={css.layoutMinW0TabularNums}>
-          <div className={css.layoutFlexFlexWrap2}>
-            <strong className={css.title}>{reading ? number.format(reading.value) : "—"}</strong>
-            {limit !== undefined && Number.isFinite(limit) && <span>/ {number.format(limit)}</span>}
-            <bdi className={css.textMutedForeground}>{unit}</bdi>
-          </div>
+          <Measurement value={reading?.value ?? null} limit={limit} unit={unit} />
         </div>
         {trend && <Trend trend={trend} tone={historical ? css.textMutedForeground : tone} historical={historical} />}
       </div>

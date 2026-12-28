@@ -247,6 +247,26 @@ For a custom UI, start with [design tokens](./packages/tokens/README.md) and
 [Shared timing](./docs/timing.md) covers synchronized playback, chart pointer
 input, offscreen rendering and worker computation via `@elide-dev/components/timing`.
 
+### Summarized numbers
+
+Pass raw quantities to `SummaryNumber` for inline text and `NumberCard` for
+a single labeled figure. Mount one `HintLayer` per page. In English, **24k**
+reveals **24,101** on hover, focus or tap. Use `exact` to keep all digits
+visible. See [progressive disclosure](docs/design-guidance.md#summarized-numbers)
+for the rules on thresholds, comparisons and tables.
+
+```tsx
+import { HintLayer, NumberCard, SummaryNumber } from "@elide-dev/components";
+
+function RunSummary() {
+  return <>
+    <HintLayer />
+    <p>Ran <SummaryNumber value={24_101} /> tests.</p>
+    <NumberCard label="Requests" value={1_204_024} />
+  </>;
+}
+```
+
 ### Preact
 
 Use `preact/compat` in the browser and on the server. The [Preact app](./apps/preact)
@@ -271,6 +291,7 @@ import "@elide-dev/elements/define/copy-command";
 
 | Tag | What it brings to a page |
 | --- | --- |
+| [`<eld-summary-number>` and `<eld-number-card>`](./packages/elements/README.md#summary-numbers-and-cards) | Localized counts with exact disclosure in the shadow root |
 | [`<eld-copy-command>`](./packages/elements/README.md#copy-command) | A localized copy button that leaves the prompt behind |
 | [`<eld-code-block>`](./packages/elements/README.md#portable-code-and-recordings) | Source text or precomputed Shiki tokens |
 | [`<eld-terminal>` and `<eld-playback>`](./packages/elements/README.md#portable-code-and-recordings) | ANSI output and recordings using the [same playback engine](./packages/code-core) as React |

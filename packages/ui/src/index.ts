@@ -182,6 +182,8 @@ export { TestReport, type TestReportProps, type TestCase, type TestFailure, type
 export { TestOutput, type TestOutputProps, type TestOutputChunk, type TestOutputStream } from "./components/test-output";
 export { TestDetail, type TestDetailProps, type TestDetailSection } from "./components/test-detail";
 export { ChangeIndicator, type ChangeDirection, type ChangeIndicatorProps, type ChangeTone } from "./components/change-indicator";
+export { SummaryNumber, type SummaryNumberProps } from "./components/summary-number";
+export { NumberCard, type NumberCardProps } from "./components/number-card";
 export { MetricReadout, type MetricReadoutProps, type MetricState } from "./components/metric-readout";
 export { InstallInstructions, type InstallInstructionsProps, type InstallRecipe, type InstallStep } from "./components/install-instructions";
 export { BenchmarkRace, type BenchmarkRaceProps } from "./components/benchmark-race";

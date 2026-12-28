@@ -1,4 +1,6 @@
-import { benchmarkFormat, changeFormat } from "../i18n/formatters";
+import { SummaryNumber } from "./summary-number";
+import { summarizePair } from "../lib/summary-number";
+import { preciseFormat, changeFormat } from "../i18n/formatters";
 import { benchmarkComparisonClasses as css } from "../lib/styles/benchmark-comparison";
 import { evidenceClasses as evidence } from "../lib/styles/evidence";
 import { BarMark } from "../lib/bar-geometry";
@@ -82,7 +84,7 @@ export function BenchmarkComparison({
 }: BenchmarkComparisonProps) {
   const { locale } = useLocale();
   const m = useMessages().benchmarkComparison;
-  const number = benchmarkFormat(locale);
+  const number = preciseFormat(locale);
   const percent = changeFormat(locale);
   const before = baselineLabel ?? m.baseline, after = candidateLabel ?? m.candidate;
   // Ten percent either way is the narrowest span the axis shows.
@@ -94,19 +96,25 @@ export function BenchmarkComparison({
   const unitGap = /^\p{L}{3,}/u.test(unit) ? css.wordUnitGap : evidence.unitGap;
   const value = (measurement: number | null) => measured(measurement) ? number.format(measurement) : "—";
 
+  const compactPair = ({ baseline, candidate }: BenchmarkRow) =>
+    summarizePair(baseline ?? NaN, candidate ?? NaN, locale);
+  const reading = (n: number | null, compact: boolean, embedded: boolean) => compact && measured(n)
+    ? <SummaryNumber value={n} embedded={embedded} /> : value(n);
   const keep = narrowValues === "always";
   if (!rows.length) return <EmptyState className={className} />;
   if (plot === "bars") {
     const most = (row: BenchmarkRow) => Math.max(measured(row.baseline) ? row.baseline : 0, measured(row.candidate) ? row.candidate : 0);
     const shared = rows.reduce((high, row) => Math.max(high, most(row)), 0) || 1;
-    const bar = (measurement: number | null, high: number, color: string, place: string, quiet?: boolean) => <>
+    const bar = (measurement: number | null, high: number, color: string, place: string, compact: boolean, quiet?: boolean) => <>
       <span aria-hidden="true" className={cn(css.barsTrack, place)}>
         {measured(measurement) && <BarMark end={100 * measurement / high} color={color} />}
       </span>
       <span className={cn(evidence.value, css.barsValue, place, quiet && css.barsQuiet)}>
         <span className={css.srOnly}>{quiet ? before : after} </span>
-        {format && measured(measurement) ? <bdi title={`${value(measurement)} ${unit}`}>{format(measurement, unit)}</bdi> : <>
-          <bdi>{value(measurement)}</bdi>
+        {/* The exact reading for a host-formatted bar must be accessible by keyboard. */}
+        {/* oxlint-disable-next-line react-doctor/no-noninteractive-tabindex */}
+        {format && measured(measurement) ? <bdi title={`${value(measurement)} ${unit}`} tabIndex={0}>{format(measurement, unit)}</bdi> : <>
+          <bdi>{reading(measurement, compact, false)}</bdi>
           {measured(measurement) && <span className={cn(evidence.unit, unitGap)}>{unit}</span>}
         </>}
       </span>
@@ -122,12 +130,13 @@ export function BenchmarkComparison({
             const { moved, changed, improved, ratio } = judge(row, better);
             const verdict = moved === null ? m.unavailable : !changed ? m.unchanged
               : formatMessage(improved ? m.improved : m.regressed, { percent: percent.format(ratio) });
+            const compact = !format && compactPair(row);
             const high = scale === "row" ? most(row) || 1 : shared;
             return (
               <li key={key} className={css.barsRow}>
                 <Disclose as="bdi" className={css.barsName}>{row.label}</Disclose>
-                {bar(row.baseline, high, "var(--chart-neutral)", css.barsBaseline, true)}
-                {bar(row.candidate, high, "var(--chart-primary)", css.barsCandidate)}
+                {bar(row.baseline, high, "var(--chart-neutral)", css.barsBaseline, compact, true)}
+                {bar(row.candidate, high, "var(--chart-primary)", css.barsCandidate, compact)}
                 {/* The same mark as a change anywhere else: the arrow carries the judgment's color, the amount stays in the text color. */}
                 <span className={css.barsVerdict}>
                   {moved === null ? <span className={css.quiet}><span className={css.srOnly}>{verdict}</span><span aria-hidden="true">—</span></span>
@@ -156,12 +165,14 @@ export function BenchmarkComparison({
           const ratio = changed ? Math.abs(row.candidate! - row.baseline!) / row.baseline! : 0;
           const verdict = moved === null ? m.unavailable : !changed ? m.unchanged
             : formatMessage(improved ? m.improved : m.regressed, { percent: percent.format(ratio) });
+          const compact = compactPair(row);
+          const hint = compact ? `${before} ${value(row.baseline)} → ${after} ${value(row.candidate)} ${unit}` : undefined;
           const ink = !changed ? css.quiet : improved ? css.improvedInk : css.regressedInk;
           const offset = moved === null ? null : 50 + 46 * Math.max(-1, Math.min(1, moved / reach));
           return (
             // At narrow widths focus reveals the before and after values that hover shows.
             // oxlint-disable-next-line react-doctor/no-noninteractive-tabindex
-            <li key={key} tabIndex={0} className={css.row}>
+            <li key={key} tabIndex={0} className={css.row} data-eld-hint={hint}>
               <span aria-hidden="true" className={cn(css.sign, ink)}>{moved === null ? "" : !changed ? "≈" : moved > 0 ? "↑" : "↓"}</span>
               <span className={cn(evidence.value, css.delta, ink)}>
                 <span className={css.srOnly}>{verdict}</span>
@@ -169,13 +180,13 @@ export function BenchmarkComparison({
               </span>
               <span className={cn(evidence.value, css.before)}>
                 <span className={css.srOnly}>{before} </span>
-                <bdi>{value(row.baseline)}</bdi>
+                <bdi>{reading(row.baseline, compact, true)}</bdi>
                 {measured(row.baseline) && <span className={cn(evidence.unit, unitGap)}>{unit}</span>}
               </span>
               <span aria-hidden="true" className={css.arrow}>→</span>
               <span className={cn(evidence.value, css.after)}>
                 <span className={css.srOnly}>{after} </span>
-                <bdi>{value(row.candidate)}</bdi>
+                <bdi>{reading(row.candidate, compact, true)}</bdi>
                 {measured(row.candidate) && <span className={cn(evidence.unit, unitGap)}><span className={css.srOnly}> </span>{unit}</span>}
               </span>
               <Disclose as="bdi" className={css.name}>{row.label}</Disclose>

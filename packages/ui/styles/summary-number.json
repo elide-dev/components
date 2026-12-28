@@ -1,0 +1,6 @@
+{
+  "srOnly": "sr-only select-none",
+  "card": "m-0 grid min-w-0 gap-1 rounded-dense border border-border bg-card p-3 text-foreground",
+  "label": "text-detail text-muted-foreground",
+  "reading": "m-0"
+}

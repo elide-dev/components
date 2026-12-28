@@ -1,3 +1,4 @@
+import { SummaryNumber } from "./summary-number";
 import { evidenceClasses as evidence } from "../lib/styles/evidence";
 import { changeFormat, preciseFormat } from "../i18n/formatters";
 import { benchmarkRegressionClasses as css } from "../lib/styles/benchmark-regression";
@@ -112,9 +113,9 @@ export function BenchmarkRegression({
               <bdi className={css.bdi}>{run.revision}</bdi>
               {run.samplesHref ? (
                 <a href={run.samplesHref} className={css.link}>
-                  <span className={css.srOnly}>{role} </span>{number.format(run.count)} {labels.samples}
+                  <span className={css.srOnly}>{role} </span><SummaryNumber value={run.count} embedded /> {labels.samples}
                 </a>
-              ) : <span className={css.labelBlockPy1}>{number.format(run.count)} {labels.samples}</span>}
+              ) : <span className={css.labelBlockPy1}><SummaryNumber value={run.count} /> {labels.samples}</span>}
             </div>
             <div aria-hidden dir="ltr" className={css.layoutRelativeColSpanFull}>
               <div className={css.layoutAbsoluteInsetX0} />

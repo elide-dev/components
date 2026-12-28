@@ -29,6 +29,8 @@ export const elementSchemas = {
   "eld-code-block": elements.CodeElementPropsSchema,
   "eld-copy-command": elements.CopyCommandElementPropsSchema,
   "eld-playback": elements.PlaybackElementPropsSchema,
+  "eld-summary-number": reports.SummaryNumberPropsSchema,
+  "eld-number-card": reports.NumberCardPropsSchema,
   "eld-select": elements.SelectElementPropsSchema,
   "eld-terminal": elements.CodeElementPropsSchema,
 } as const;
@@ -120,6 +122,8 @@ export const componentSchemas = {
   MarkdownIcon: presentation.AssistantIconPropsSchema,
   MessagesProvider: presentation.MessagesProviderPropsSchema,
   ChangeIndicator: reports.ChangeIndicatorPropsSchema,
+  SummaryNumber: reports.SummaryNumberPropsSchema,
+  NumberCard: reports.NumberCardPropsSchema,
   MetricReadout: reports.MetricReadoutPropsSchema,
   MobileNav: navigation.MobileNavPropsSchema,
   NativeSelect: controls.NativeSelectPropsSchema,

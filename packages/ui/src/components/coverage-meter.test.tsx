@@ -30,6 +30,19 @@ it("distinguishes measured zero, no executable lines and absent or inconsistent 
   expect(screen.getAllByText("Coverage unavailable")).toHaveLength(3);
 });
 
+it("summarizes missed lines without rounding the meter range or announcement", () => {
+  render(<CoverageMeter label="Compiler" covered={24_101} total={48_202} />);
+  const meter = screen.getByRole("meter", { name: "Compiler" });
+  expect(meter).toHaveAttribute("aria-valuenow", "24101");
+  expect(meter).toHaveAttribute("aria-valuemax", "48202");
+  expect(meter).toHaveAttribute("aria-valuetext", "24,101 of 48,202 lines covered (50%)");
+  expect(meter).toHaveAttribute("tabindex", "0");
+  expect(meter.getAttribute("data-eld-hint")).toContain("24,101");
+  const count = screen.getByTitle("24,101");
+  expect(count).toHaveTextContent("24k");
+  expect(count).not.toHaveAttribute("tabindex");
+});
+
 it("colors the percentage by tier only when thresholds are supplied", () => {
   const thresholds = { low: 0.5, high: 0.8 };
   // Passing undefined would select a default parameter, so the pair is always given.

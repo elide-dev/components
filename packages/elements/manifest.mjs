@@ -11,6 +11,8 @@ import { ApiSignatureElement } from './dist/api-signature.js';
 import { ApiKindGlyphElement } from './dist/api-kind-glyph.js';
 import { NullnessBadgeElement } from './dist/nullness-badge.js';
 import { AnnotationBadgeElement } from './dist/annotation-badge.js';
+import { SummaryNumberElement } from './dist/summary-number.js';
+import { NumberCardElement } from './dist/number-card.js';
 import { SelectElement } from './dist/select.js';
 import { PlaybackElement } from './dist/playback.js';
 import { TerminalElement } from './dist/terminal.js';
@@ -31,6 +33,8 @@ const entries = [
   ['api-kind-glyph', 'eld-api-kind-glyph', ApiKindGlyphElement],
   ['nullness-badge', 'eld-nullness-badge', NullnessBadgeElement],
   ['annotation-badge', 'eld-annotation-badge', AnnotationBadgeElement],
+  ['summary-number', 'eld-summary-number', SummaryNumberElement],
+  ['number-card', 'eld-number-card', NumberCardElement],
   ['select', 'eld-select', SelectElement],
   ['playback', 'eld-playback', PlaybackElement],
   ['terminal', 'eld-terminal', TerminalElement],

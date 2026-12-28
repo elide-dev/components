@@ -15,6 +15,7 @@ Each version has its own immutable directory. Use the numeric version without th
 | --- | --- |
 | `all-components.mjs` | All native Web Components with Lit bundled |
 | `copy-command.mjs`, `code-block.mjs`, `terminal.mjs`, `playback.mjs`, `select.mjs` | Standalone registration for one element |
+| `summary-number.mjs`, `number-card.mjs` | Inline and card views of a localized numeric quantity |
 | `api-member.mjs`, `docs-catalog-search.mjs` and [other Doclet modules](../packages/elements/README.md#doclet-elements) | Individual registrations using the tag name without `eld-` |
 | `tokens.mjs`, `tokens.css` | Token exports and CSS custom properties |
 | `components.json`, `custom-elements.json` | UI and Web Component catalogs |

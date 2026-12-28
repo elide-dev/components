@@ -22,6 +22,21 @@ it("leaves the percentages uncolored without thresholds", () => {
   expect(container.querySelector("[data-coverage-tier]")).toBeNull();
 });
 
+it("shortens headline counts unless doing so would hide missed lines", () => {
+  const metrics = [
+    { label: "Lines", covered: 24_101, total: 30_000 },
+    { label: "Branches", covered: 24_100, total: 24_101 },
+  ];
+  const { container, rerender } = render(<CoverageSummary label="Coverage" metrics={metrics} />);
+  const [lines, branches] = container.querySelectorAll("dd");
+  expect(lines).toHaveTextContent("80.3%");
+  expect(lines!.querySelector('data[value="24101"]')).toHaveTextContent("24k");
+  expect(lines!.querySelector('data[value="24101"]')).toHaveAttribute("title", "24,101");
+  expect(branches).toHaveTextContent("99.9%24,100/ of 24,101");
+  rerender(<CoverageSummary label="Coverage" metrics={metrics} counts="hint" />);
+  expect(screen.getByTitle("24,101 of 30,000")).toBeVisible();
+});
+
 it("moves the counts into each cell's hint, focusable to be read by keyboard", () => {
   const { container } = render(<CoverageSummary label="Coverage" counts="hint" metrics={[{ label: "Lines", covered: 184, total: 200 }]} />);
   const cell = container.querySelector("[data-slot=stat-cell]")!;

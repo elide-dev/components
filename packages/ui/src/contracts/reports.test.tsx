@@ -146,3 +146,10 @@ it("rejects missing required report inputs at the exact field", () => {
   expect(() => fromComponentJson("SourceInspector", { inspection: {} })).toThrow("SourceInspector.inspection.origin");
   expect(() => fromComponentJson("TestGrid", { initialFilter: "TEST_OUTCOME_UNSPECIFIED" })).toThrow("TestGrid.initialFilter");
 });
+
+it("carries the precise value and leaves abbreviated wording to the renderer", () => {
+  roundTrip("SummaryNumber", { value: 24101.25, unit: "ms", embedded: true });
+  roundTrip("SummaryNumber", { value: 0, exact: false });
+  roundTrip("NumberCard", { label: "Samples", value: null });
+  roundTrip("NumberCard", { label: "Latency", value: 12345, exact: true, unit: "ms" });
+});

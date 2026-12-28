@@ -11,7 +11,7 @@ const script = (Array.isArray(result) ? result[0] : result).output[0].code;
 for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
   const browser = await ({ chromium, firefox, webkit })[name].launch();
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ hasTouch: true });
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -140,6 +140,38 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     assert.deepEqual(await state(), [false, '']);
     await page.locator('eld-select').evaluate(async el => { el.disabled = true; await el.updateComplete; });
     assert.deepEqual(await state(), [true, null]);
+    await page.evaluate(() => fixture.installNumbers());
+    const card = page.locator('eld-number-card');
+    const value = card.locator('data');
+    assert.equal(await value.getAttribute('value'), '24101');
+    assert.equal(await value.locator('[aria-hidden]').textContent(), '24k');
+    assert.match(await card.ariaSnapshot(), /24,101/);
+    await value.hover();
+    const hint = card.getByRole('tooltip');
+    assert.equal(await hint.textContent(), '24,101\u00a0ms');
+    await page.mouse.move(0, 0);
+    await hint.waitFor({ state: 'hidden' });
+    await value.focus();
+    await hint.waitFor();
+    await card.evaluate(async el => { el.value++; await el.updateComplete; });
+    assert.equal(await hint.textContent(), '24,102\u00a0ms');
+    await page.keyboard.press('Escape');
+    await hint.waitFor({ state: 'hidden' });
+    await value.tap();
+    await hint.waitFor();
+    await page.getByRole('link', { name: '24,101' }).focus();
+    const count = page.locator('eld-summary-number');
+    assert.equal(await count.locator('[tabindex]').count(), 0);
+    await count.getByRole('tooltip').waitFor();
+    await count.evaluate(async el => { el.lang = 'ja'; await el.updateComplete; });
+    assert.equal(await count.locator('[aria-hidden]').textContent(), '2.4万');
+    await count.evaluate(async el => { el.lang = 'not valid'; await el.updateComplete; });
+    assert.equal(await count.locator('[aria-hidden]').textContent(), '24k');
+    await count.evaluate(async el => { el.exact = true; await el.updateComplete; });
+    assert.equal(await count.locator('data').textContent(), '24,101');
+    assert.equal(await count.locator('[popover]').count(), 0);
+    await count.evaluate(async el => { el.setAttribute('value', ''); await el.updateComplete; });
+    assert.equal(await count.locator('[part=body]').textContent(), '—');
     assert.deepEqual(errors, []);
     console.log(name, 'portable checks passed');
   } finally {

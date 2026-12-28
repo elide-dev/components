@@ -1,3 +1,4 @@
+import { SummaryNumber } from "./summary-number";
 import { millisecondFormat, preciseFormat, timestampFormat } from "../i18n/formatters";
 import { trendDetailClasses as css } from "../lib/styles/trend-detail";
 import { scaleLinear } from "d3-scale";
@@ -63,7 +64,8 @@ function trendPlot(samples: readonly TrendSample[], reference?: number) {
 
 /** Scrubbing changes only the preview. Follow a real run link to commit navigation. */
 /** A sample's value with its unit, a mark when it misses the reference, and a stale note. */
-function Reading({ sample, missed, number, unit, missing, stale }: {
+function Reading({ sample, missed, number, unit, missing, stale, summary }: {
+  summary: boolean;
   sample: TrendSample; missed: ReturnType<typeof missedReference>; number: Intl.NumberFormat; unit: string; missing: string; stale: string;
 }) {
   const m = useMessages().barChart;
@@ -75,7 +77,9 @@ function Reading({ sample, missed, number, unit, missing, stale }: {
           <span className={css.srOnly}>{m[missed]} </span>
         </>}
         {measured(sample.value)
-          ? <>{number.format(sample.value)}<span className={evidence.unit}> {unit}</span></>
+          ? summary && Math.abs(sample.value) >= 1000
+            ? <SummaryNumber value={sample.value} unit={unit} embedded />
+            : <>{number.format(sample.value)}<span className={evidence.unit}> {unit}</span></>
           : missing}</bdi>
       {sample.stale && <span className={css.labelInlineFlexItemsCenter}>
         <Clock3 size={13} aria-hidden />{stale}
@@ -156,8 +160,8 @@ export function TrendDetail({
   const timestamp = (sample: TrendSample) =>
     Number.isFinite(new Date(sample.at).getTime()) ? date.format(sample.at) : labels.missing;
   const value = (n: TrendSample["value"]) => measured(n) ? `${number.format(n)} ${unit}` : labels.missing;
-  const reading = (sample: TrendSample) => (
-    <Reading sample={sample} missed={missedReference(sample.value, reference, better)} number={number} unit={unit}
+  const reading = (sample: TrendSample, summary = false) => (
+    <Reading summary={summary} sample={sample} missed={missedReference(sample.value, reference, better)} number={number} unit={unit}
       missing={labels.missing} stale={labels.stale} />
   );
 
@@ -172,7 +176,7 @@ export function TrendDetail({
       }}>
       <summary ref={summary} className={css.summary}>
         <span className={css.labelMinW0Grow}>{label}</span>
-        {latest && <span className={css.collapsedValue}>{reading(selectedId === undefined ? latest : active ?? latest)}</span>}
+        {latest && <span className={css.collapsedValue}>{reading(selectedId === undefined ? latest : active ?? latest, true)}</span>}
         <Sparkline values={values} label={description} reference={reference}
           className={css.sparkline} />
         {measured(reference) && <span className={css.labelHiddenItemsCenter}>
@@ -216,7 +220,7 @@ export function TrendDetail({
           <details className={css.detailsGroupRowsBorderT}>
             <summary className={css.summaryFlexCursorPointer}>
               <Table2 size={15} aria-hidden />{labels.history}
-              <span className={css.textMutedForeground}>{number.format(samples.length)}</span>
+              <SummaryNumber className={css.textMutedForeground} value={samples.length} embedded />
               <ChevronDown size={14} aria-hidden className={css.rowsChevron} />
             </summary>
             <table className={css.table} aria-label={label}>

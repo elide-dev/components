@@ -1,13 +1,6 @@
-/** One lazy instance per preset for the most recently used locale. Keep SSR memory bounded. */
-function byLocale<T, Options>(Formatter: new (locale: string, options?: Options) => T, options?: Options) {
-  let cached: { locale: string; value: T } | undefined;
-  return (locale: string) => {
-    if (cached?.locale !== locale) cached = { locale, value: new Formatter(locale, options) };
-    return cached.value;
-  };
-}
+import { byLocale } from "@elide-dev/code-core/formatters";
+export { preciseFormat } from "@elide-dev/code-core/formatters";
 
-export const benchmarkFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat, { maximumSignificantDigits: 15 });
 export const changeFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat, { style: "percent", maximumSignificantDigits: 3 });
 export const compactFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat, { notation: "compact", maximumSignificantDigits: 4 });
 export const countFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat);
@@ -21,7 +14,6 @@ export const millisecondFormat = /* @__PURE__ */ byLocale(Intl.DateTimeFormat, {
 });
 export const numericCollator = /* @__PURE__ */ byLocale(Intl.Collator, { numeric: true });
 export const percentFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat, { style: "percent", maximumFractionDigits: 2 });
-export const preciseFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat, { maximumSignificantDigits: 21 });
 export const rateFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat, { style: "percent", minimumFractionDigits: 2 });
 export const shareFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat, { style: "percent", maximumFractionDigits: 1 });
 export const signedFormat = /* @__PURE__ */ byLocale(Intl.NumberFormat, { signDisplay: "exceptZero", maximumFractionDigits: 3 });

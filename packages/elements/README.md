@@ -15,6 +15,31 @@ import '@lit-labs/ssr-client/lit-element-hydrate-support.js';
 await import('@elide-dev/elements/define/copy-command');
 ```
 
+## Summary numbers and cards
+
+Register just the elements you need, or pass a scoped registry to
+`defineSummaryNumber` or `defineNumberCard` from the matching package subpath.
+
+```html
+<script type="module">
+  import '@elide-dev/elements/define/summary-number';
+  import '@elide-dev/elements/define/number-card';
+</script>
+
+<p lang="en">Ran <eld-summary-number value="24101"></eld-summary-number> tests.</p>
+<eld-number-card lang="en" label="Time" value="24101.25" unit="ms"></eld-number-card>
+```
+
+Pass the original number. In English, the inline example shows **24k**. Hover,
+focus or tap for **24,101**. Escape dismisses the hint. The element uses the
+nearest `lang` and defaults to English. A missing value displays an em dash.
+Set `exact` to keep all digits visible for close comparisons. Use `embedded`
+on an inline number when its surrounding control already owns keyboard focus.
+
+The elements expose the `frame` and `body` shadow parts and share the React
+`SummaryNumber` and `NumberCard` Protobuf contracts. Disclosure runs inside
+the shadow root without a page-level hint layer.
+
 ## Copy command
 
 Import `@elide-dev/elements/define/copy-command` or pass a local registry to

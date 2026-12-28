@@ -88,6 +88,8 @@ radii, type. See the package README.
 | `CoverageTreemap` | **done** | Directory drill-down, weighted tiles and ranked file meters | Line coverage |
 | `HoverCardLayer` | **done** | One rich card per `data-eld-card="<kind>:<id>"` target, models from a host resolver; tests, groups, overflow, coverage files and folders, findings, tasks; a sheet on narrow screens | Report hover detail |
 | `ChangeIndicator` | **done** | Direction, judgment, formatted amount and what it is compared with | Dashboards and reports |
+| `SummaryNumber` | **done** | Inline localized quantity with exact disclosure on hover, focus and tap | Counts in text, tables and charts |
+| `NumberCard` | **done** | One labeled summary number with an optional unit | Report headlines |
 | `MetricReadout` | **done** | Static observations, freshness thresholds, limits and optional trends | Build and quota metrics |
 | `InstallInstructions` | **done** | Versioned recipes, synchronized manager tabs and copyable steps | Package docs |
 | `CoverageMeter` | **done** | Covered and executable line counts, including empty and missing data | File and aggregate line coverage |
