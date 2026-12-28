@@ -73,7 +73,8 @@ export interface CardDetail {
  * and the language breakdown as a legend over a bar along the bottom edge.
  */
 export interface CardStats {
-  /** Counts and measures, each a value over a short label ("12" over "types"), at most six. A tone colors the value
+  /** Counts and measures, each a value over a short label ("12" over "types"): the first five are drawn, or the
+   *  first three beside a diff. A tone colors the value
    *  and puts a mark beside it: good is green with a check, warn amber with a bang, bad red with a cross (for a
    *  failure only); the rest stay in the foreground. */
   metrics?: CardMetric[];
@@ -168,12 +169,26 @@ function kindLabel(kind: string): string {
   return kind.charAt(0).toUpperCase() + kind.slice(1);
 }
 
-/** The content's inset from the image's edge, and the width of the aside (a figure, or a table of bars). */
-const PAD = 56;
-const ASIDE = 380;
-const GUTTER = 56;
+/**
+ * The card's measures. A preview is often shown at a third of its size, so nothing is set under 20px, and the sizes
+ * are few: `small` for a unit or a note, `label` for every label, `text` for the summary, `number` for a value of
+ * the foot. Every card puts its parts at the same heights: the masthead, the title block from TOP, the foot.
+ */
+const PAD = 60;
+const ASIDE = 400;
+const GUTTER = 60;
+const TOP = 132;
+const SIZE = { small: 20, label: 22, text: 27, number: 44 } as const;
+const INNER = CARD_WIDTH - 2 * PAD;
 /** The text column: the image less its padding, and the aside with its gutter when the card has one. */
-const column = (aside: boolean) => CARD_WIDTH - 2 * PAD - (aside ? ASIDE + GUTTER : 0);
+const column = (aside: boolean) => INNER - (aside ? ASIDE + GUTTER : 0);
+
+/** A title in words: on one line as large as fits, up to the large size; when that would be little larger than the
+ *  small size, on two lines at the small one. */
+function wordsLayout(title: string, width: number, sizes: readonly [number, number]): number {
+  const one = Math.min(sizes[0], Math.floor(width / (0.54 * Math.max(title.length, 1))));
+  return one >= sizes[1] + 6 ? one : sizes[1];
+}
 
 /**
  * How a title is set: the largest size that puts it on one line of the column, up to `max`. A dotted name (a package)
@@ -184,10 +199,10 @@ function titleLayout(title: string, width: number, max = 84): { size: number; li
   const fit = (chars: number) => Math.floor(width / (0.56 * Math.max(chars, 1))); // Geist, a little wide of its mean
   const one = fit(title.length);
   const cuts = [...title.matchAll(/[.\s]/g)].map(m => m.index! + 1);
-  if (one >= 52 || !cuts.length) return { size: Math.max(32, Math.min(max, one)), lines: [title] };
+  if (one >= 52 || !cuts.length) return { size: Math.max(36, Math.min(max, one)), lines: [title] };
   const at = cuts.reduce((best, cut) => (Math.max(cut, title.length - cut) < Math.max(best, title.length - best) ? cut : best));
   const lines = [title.slice(0, at).trimEnd(), title.slice(at).trimStart()];
-  return { size: Math.max(32, Math.min(Math.min(max, 64), fit(Math.max(...lines.map(l => l.length))))), lines };
+  return { size: Math.max(36, Math.min(Math.min(max, 60), fit(Math.max(...lines.map(l => l.length))))), lines };
 }
 
 /** The navigator's exception glyph, a bolt: the card's fonts have no ⚡. */
@@ -247,12 +262,12 @@ export const BRAND_INK = {
 
 /** Bits of text set in the card's type roles. */
 function Label({ ink, children, style }: { ink: CardInk; children: preact.ComponentChildren; style?: Record<string, string | number> }) {
-  return <span style={{ fontFamily: LABEL, fontSize: "19px", fontWeight: 500, color: ink.muted, lineHeight: 1, ...style }}>{children}</span>;
+  return <span style={{ fontFamily: LABEL, fontSize: `${SIZE.label}px`, fontWeight: 500, color: ink.muted, lineHeight: 1, ...style }}>{children}</span>;
 }
-function Value({ color, size = 36, children }: { color: string; size?: number; children: preact.ComponentChildren }) {
+function Value({ color, size = SIZE.number, children }: { color: string; size?: number; children: preact.ComponentChildren }) {
   return <span style={{ fontFamily: VALUE, fontSize: `${size}px`, fontWeight: 600, color, letterSpacing: "-0.02em", lineHeight: 1 }}>{children}</span>;
 }
-function Icon({ name, color, size = 20, style }: { name: CardIcon; color: string; size?: number; style?: Record<string, string | number> }) {
+function Icon({ name, color, size = 22, style }: { name: CardIcon; color: string; size?: number; style?: Record<string, string | number> }) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
   return <img alt="" src={svgUrl(svg)} style={{ width: `${size}px`, height: `${size}px`, ...style }} />;
 }
@@ -263,51 +278,54 @@ function DiffBoxes({ ink, added, removed }: { ink: CardInk; added: number; remov
   const plus = total ? Math.max(added ? 1 : 0, Math.min(removed ? 4 : 5, Math.round((5 * added) / total))) : 0;
   const boxes = [0, 1, 2, 3, 4].map(place => ({ id: `box-${place}`, fill: !total ? ink.rule : place < plus ? OUTCOME[ink.scheme].good.fill : alpha(ink.muted, 0.55) }));
   return (
-    <div style={{ display: "flex", marginLeft: "12px" }}>
-      {boxes.map(b => <span key={b.id} style={{ width: "13px", height: "13px", borderRadius: "3px", marginLeft: "3px", background: b.fill }} />)}
+    <div style={{ display: "flex", marginRight: "10px" }}>
+      {boxes.map(b => <span key={b.id} style={{ width: "14px", height: "14px", borderRadius: "3px", marginRight: "3px", background: b.fill }} />)}
     </div>
   );
 }
 
-/** One number of the foot: the value, with its outcome's mark, over its icon and label. */
-function Cell({ ink, children, label, icon, prefix }: { ink: CardInk; children: preact.ComponentChildren; label?: string | undefined; icon?: CardIcon | undefined; prefix?: string | undefined }) {
-  const quiet = hex(ink.muted, ink.scheme === "dark" ? "#a2aeb0" : "#4d595c");
+/** One number of the foot, in its column: the value, with its outcome's mark, over its label and what pictures it. */
+function Cell({ ink, children, label, lead, width }: { ink: CardInk; children: preact.ComponentChildren; label?: string | undefined; lead?: preact.ComponentChildren; width: number }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", marginRight: "44px" }}>
-      <div style={{ display: "flex", alignItems: "center", height: "40px" }}>{children}</div>
-      {label || icon || prefix
-        ? <div style={{ display: "flex", alignItems: "center", marginTop: "10px" }}>
-            {icon ? <Icon name={icon} color={quiet} size={19} style={{ marginRight: "8px" }} /> : null}
-            <Label ink={ink} style={{ whiteSpace: "nowrap" }}>{[prefix, label].filter(Boolean).join(" ")}</Label>
+    <div style={{ display: "flex", flexDirection: "column", width: `${width}px` }}>
+      <div style={{ display: "flex", alignItems: "center", height: "46px" }}>{children}</div>
+      {label || lead
+        ? <div style={{ display: "flex", alignItems: "center", marginTop: "12px", height: "24px" }}>
+            {lead}
+            <Label ink={ink} style={{ whiteSpace: "nowrap" }}>{label ?? ""}</Label>
           </div>
         : null}
     </div>
   );
 }
 
-/** The numbers in a row under a hairline, each over its label, with the diff. */
+/** The numbers under a hairline, in even columns across the card, each over its label: at most five, or three
+ *  beside a diff, which takes two columns. */
 function Numbers({ stats, ink }: { stats: CardStats; ink: CardInk }) {
   const out = OUTCOME[ink.scheme];
+  const quiet = hex(ink.muted, ink.scheme === "dark" ? "#a2aeb0" : "#4d595c");
   const diff = stats.diff;
-  const metrics = (stats.metrics ?? []).slice(0, diff ? 4 : 6);
+  const metrics = (stats.metrics ?? []).slice(0, diff ? 3 : 5);
+  // Few numbers keep a quarter of the card each, so they do not drift apart.
+  const unit = Math.floor(INNER / Math.max(4, metrics.length + (diff ? 2 : 0)));
   const files = diff?.files;
-  const changed = files === undefined ? "changed" : files === 1 ? "1 file changed" : `${fmt(files)} files changed`;
+  const changed = files === undefined ? "changed" : files === 1 ? "1 file" : `${fmt(files)} files`;
   return (
     <div style={{ display: "flex", flexDirection: "column", margin: `0 ${PAD}px` }}>
       <div style={{ display: "flex", height: "1.5px", background: ink.rule }} />
-      <div style={{ display: "flex", alignItems: "flex-start", padding: "24px 0 26px" }}>
+      <div style={{ display: "flex", alignItems: "flex-start", padding: "26px 0 28px" }}>
         {metrics.map(m => (
-          <Cell key={`${m.prefix ?? ""}${m.value}${m.label ?? ""}`} ink={ink} label={m.label} icon={m.icon} prefix={m.prefix}>
-            {m.tone ? <Icon name={OUTCOME_MARK[m.tone]} color={out[m.tone].ink} size={26} style={{ marginRight: "6px" }} /> : null}
-            <Value color={m.tone ? out[m.tone].ink : ink.fg} size={38}>{typeof m.value === "number" ? fmt(m.value) : m.value}</Value>
+          <Cell key={`${m.prefix ?? ""}${m.value}${m.label ?? ""}`} ink={ink} width={unit} label={[m.prefix, m.label].filter(Boolean).join(" ")}
+            lead={m.icon ? <Icon name={m.icon} color={quiet} style={{ marginRight: "9px" }} /> : null}>
+            {m.tone ? <Icon name={OUTCOME_MARK[m.tone]} color={out[m.tone].ink} size={30} style={{ marginRight: "6px" }} /> : null}
+            <Value color={m.tone ? out[m.tone].ink : ink.fg}>{typeof m.value === "number" ? fmt(m.value) : m.value}</Value>
           </Cell>
         ))}
         {diff
-          ? <Cell ink={ink} icon="file" label={changed}>
-              <Value color={out.good.ink} size={38}>{`+${fmt(diff.added)}`}</Value>
-              <span style={{ width: "14px" }} />
-              <Value color={ink.muted} size={38}>{`−${fmt(diff.removed)}`}</Value>
-              <DiffBoxes ink={ink} added={diff.added} removed={diff.removed} />
+          ? <Cell ink={ink} width={2 * unit} label={changed} lead={<DiffBoxes ink={ink} added={diff.added} removed={diff.removed} />}>
+              <Value color={out.good.ink}>{`+${fmt(diff.added)}`}</Value>
+              <span style={{ width: "16px" }} />
+              <Value color={ink.muted}>{`−${fmt(diff.removed)}`}</Value>
             </Cell>
           : null}
       </div>
@@ -327,11 +345,11 @@ function Legend({ langs, ink }: { langs: CardLanguage[]; ink: CardInk }) {
     return `${pct < 10 ? pct.toFixed(1).replace(/\.0$/, "") : Math.round(pct)}%`;
   };
   return (
-    <div style={{ display: "flex", alignItems: "center", padding: `0 ${PAD}px 20px` }}>
+    <div style={{ display: "flex", alignItems: "center", height: "24px", padding: `0 ${PAD}px`, marginBottom: "24px" }}>
       {langs.slice(0, 5).map(l => (
-        <div key={l.name} style={{ display: "flex", alignItems: "center", marginRight: "26px" }}>
-          <span style={{ width: "12px", height: "12px", borderRadius: "6px", background: languageColor(ink, l), marginRight: "9px" }} />
-          <Label ink={ink} style={{ color: ink.fg, fontWeight: 600, marginRight: "7px" }}>{l.name}</Label>
+        <div key={l.name} style={{ display: "flex", alignItems: "center", marginRight: "30px" }}>
+          <span style={{ width: "14px", height: "14px", borderRadius: "7px", background: languageColor(ink, l), marginRight: "10px" }} />
+          <Label ink={ink} style={{ color: ink.fg, fontWeight: 600, marginRight: "8px" }}>{l.name}</Label>
           <Label ink={ink}>{share(l.weight)}</Label>
         </div>
       ))}
@@ -352,7 +370,7 @@ function Foot({ stats, ink, address }: { stats: CardStats | undefined; ink: Card
       {numbers ? <Numbers stats={stats!} ink={ink} /> : null}
       {langs.length ? <Legend langs={langs} ink={ink} /> : null}
       {!langs.length && !numbers && address
-        ? <div style={{ display: "flex", padding: `0 ${PAD}px 34px` }}><Label ink={ink} style={{ fontSize: "21px" }}>{address}</Label></div>
+        ? <div style={{ display: "flex", padding: `0 ${PAD}px 40px` }}><Label ink={ink} style={{ fontFamily: CODE }}>{address}</Label></div>
         : null}
       <div style={{ display: "flex", height: langs.length ? "12px" : "6px", width: "100%", background: langs.length ? ink.rule : ink.accent }}>
         {langs.map(l => <div key={l.name} style={{ display: "flex", flexGrow: l.weight, flexBasis: 0, background: languageColor(ink, l), marginLeft: l === langs[0] ? 0 : "3px" }} />)}
@@ -362,10 +380,10 @@ function Foot({ stats, ink, address }: { stats: CardStats | undefined; ink: Card
 }
 
 /** How tall the foot stands, for the body above it to keep clear. */
-function footHeight(stats: CardStats | undefined): number {
+function footHeight(stats: CardStats | undefined, address = ""): number {
   const numbers = !!(stats?.metrics?.length || stats?.diff);
   const langs = !!stats?.languages?.some(l => l.weight > 0);
-  return (numbers ? 122 : 0) + (langs ? 44 : numbers ? 0 : 56) + (langs ? 12 : 6);
+  return (numbers ? 138 : 0) + (langs ? 48 + 12 : 6) + (!numbers && !langs && address ? 62 : 0);
 }
 
 /** The ground every card shares: the page's own flat field. Nothing glows, so the card's colors keep their meaning. */
@@ -379,13 +397,13 @@ function Ground({ ink, children }: { ink: CardInk; children: preact.ComponentChi
 
 /** The emblem: the navigator's glyph on a flat tile a step off the ground, with a hairline rim. */
 function Emblem({ ink, tone, glyph }: { ink: CardInk; tone: string; glyph: { letter?: string | undefined; svg?: string | undefined } }) {
-  const size = 168;
+  const size = 176;
   return (
     <div style={{ display: "flex", width: `${size}px`, height: `${size}px`, borderRadius: "36px", alignItems: "center", justifyContent: "center",
       background: ink.panel ?? ink.bg, border: `1.5px solid ${ink.rule}` }}>
       {glyph.svg
-        ? <img alt="" src={svgUrl(glyph.svg)} style={{ width: "96px", height: "96px" }} />
-        : <div style={{ fontFamily: CODE, fontSize: glyph.letter!.length > 1 ? "76px" : "100px", fontWeight: 700, color: tone, lineHeight: 1 }}>{glyph.letter}</div>}
+        ? <img alt="" src={svgUrl(glyph.svg)} style={{ width: "100px", height: "100px" }} />
+        : <div style={{ fontFamily: CODE, fontSize: glyph.letter!.length > 1 ? "80px" : "104px", fontWeight: 700, color: tone, lineHeight: 1 }}>{glyph.letter}</div>}
     </div>
   );
 }
@@ -393,9 +411,9 @@ function Emblem({ ink, tone, glyph }: { ink: CardInk; tone: string; glyph: { let
 /** The card's top line: the product's mark or name at the left, and where the page lives at the right. */
 function Masthead({ ink, logo, product, note }: { ink: CardInk; logo?: string | undefined; logoHeight?: number; product: string; note?: string | undefined }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "40px" }}>
-      {logo ? <img alt={product} src={svgUrl(logo)} style={{ height: "34px" }} /> : <span style={{ fontFamily: HEAD, fontSize: "27px", fontWeight: 600, letterSpacing: "-0.02em" }}>{product}</span>}
-      {note ? <Label ink={ink} style={{ fontFamily: CODE, fontSize: "19px" }}>{note}</Label> : null}
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", position: "absolute", top: "48px", left: `${PAD}px`, width: `${INNER}px`, height: "40px" }}>
+      {logo ? <img alt={product} src={svgUrl(logo)} style={{ height: "38px" }} /> : <span style={{ fontFamily: HEAD, fontSize: "30px", fontWeight: 600, letterSpacing: "-0.02em" }}>{product}</span>}
+      {note ? <Label ink={ink} style={{ fontFamily: CODE }}>{note}</Label> : null}
     </div>
   );
 }
@@ -427,7 +445,7 @@ export function cardMarkup(site: Site, theme: Theme, meta: TwinMeta, detail: Car
   const version = site.model.module.version;
   const address = theme.baseUrl ? theme.baseUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
   const width = column(true);
-  const title = titleLayout(meta.title, width);
+  const title = titleLayout(meta.title, width, 72);
   const glyphSvg = detail.glyph.svg ?? (detail.glyph.tone === "exception" ? bolt(hex(tone, "#a81b1e")) : undefined);
   // The declaration as one line of tokens: its own line breaks and indentation folded to single spaces. Each keeps its
   // offset in the line, its key.
@@ -443,34 +461,43 @@ export function cardMarkup(site: Site, theme: Theme, meta: TwinMeta, detail: Car
   const syntax = (token: Token) =>
     token.kind === "keyword" ? c("syn-keyword") : token.kind === "type" ? c("syn-type") : token.kind === "annotation" ? c("syn-annotation")
       : token.kind === "punct" ? c("muted") : c("fg");
-  const body = CARD_HEIGHT - 44 - 40 - footHeight(detail.stats);
   return renderToString(
     <Ground ink={ink}>
-      <div style={{ display: "flex", flexDirection: "column", position: "relative", width: "100%", padding: `44px ${PAD}px 0` }}>
-        <Masthead ink={ink} logo={logo} product={product} note={[logo ? product : "", version ? `v${version}` : ""].filter(Boolean).join("  ")} />
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: `${body}px` }}>
-          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: `${width}px` }}>
-            <div style={{ display: "flex", alignItems: "center" }}>
-              <Label ink={ink} style={{ color: tone, fontWeight: 600, fontSize: "21px", marginRight: "12px" }}>{kindLabel(meta.kind)}</Label>
-              {detail.trail ? <Label ink={ink} style={{ fontSize: "21px", lineClamp: 1 }}>{detail.trail}</Label> : null}
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", fontFamily: HEAD, fontSize: `${title.size}px`, fontWeight: 600, lineHeight: 1.06, letterSpacing: "-0.035em", marginTop: "14px" }}>
-              {title.lines.map(line => <span key={line} style={{ whiteSpace: "nowrap" }}>{line}</span>)}
-            </div>
-            {code.length
-              ? <div style={{ display: "flex", flexWrap: "wrap", fontFamily: CODE, fontSize: "21px", lineHeight: 1.45, marginTop: "16px", maxHeight: "62px", overflow: "hidden" }}>
-                  {code.map(token => <span key={token.at} style={{ color: syntax(token), whiteSpace: "pre", fontWeight: token.kind === "name" ? 700 : 400 }}>{token.text}</span>)}
-                </div>
-              : null}
-            {meta.description
-              ? <div style={{ fontFamily: LABEL, fontSize: "23px", lineHeight: 1.42, color: ink.muted, marginTop: code.length ? "10px" : "18px", lineClamp: 2 }}>{meta.description}</div>
-              : null}
+      <Masthead ink={ink} logo={logo} product={product} note={[logo ? product : "", version ? `v${version}` : ""].filter(Boolean).join("  ")} />
+      <Body foot={footHeight(detail.stats, address)}>
+        <div style={{ display: "flex", flexDirection: "column", width: `${width}px` }}>
+          <div style={{ display: "flex", alignItems: "center", height: "36px" }}>
+            <Label ink={ink} style={{ color: tone, fontWeight: 600, marginRight: "12px" }}>{kindLabel(meta.kind)}</Label>
+            {detail.trail ? <Label ink={ink} style={{ lineClamp: 1 }}>{detail.trail}</Label> : null}
           </div>
-          <Emblem ink={ink} tone={tone} glyph={{ letter: detail.glyph.letter, svg: glyphSvg }} />
+          <div style={{ display: "flex", flexDirection: "column", fontFamily: HEAD, fontSize: `${title.size}px`, fontWeight: 600, lineHeight: 1.08, letterSpacing: "-0.035em", marginTop: "10px" }}>
+            {title.lines.map(line => <span key={line} style={{ whiteSpace: "nowrap" }}>{line}</span>)}
+          </div>
+          {code.length
+            ? <div style={{ display: "flex", flexWrap: "wrap", fontFamily: CODE, fontSize: `${SIZE.label}px`, lineHeight: 1.45, marginTop: "18px", maxHeight: "64px", overflow: "hidden" }}>
+                {code.map(token => <span key={token.at} style={{ color: syntax(token), whiteSpace: "pre", fontWeight: token.kind === "name" ? 700 : 400 }}>{token.text}</span>)}
+              </div>
+            : null}
+          {meta.description
+            ? <div style={{ fontFamily: LABEL, fontSize: `${SIZE.text}px`, lineHeight: 1.36, color: ink.muted, marginTop: code.length ? "10px" : "18px", lineClamp: 2 }}>{meta.description}</div>
+            : null}
         </div>
-      </div>
+        <Emblem ink={ink} tone={tone} glyph={{ letter: detail.glyph.letter, svg: glyphSvg }} />
+      </Body>
       <Foot stats={detail.stats} ink={ink} address={address} />
     </Ground>,
+  );
+}
+
+/** The card's body: the title block and its aside, from the same height on every card down to the foot. A card with
+ *  no foot to speak of has no numbers to anchor it, so its body sits in the middle. */
+function Body({ foot, children }: { foot: number; children: preact.ComponentChildren }) {
+  const bare = foot < 100;
+  const top = bare ? 88 : TOP;
+  return (
+    <div style={{ display: "flex", alignItems: bare ? "center" : "flex-start", justifyContent: "space-between", position: "absolute", top: `${top}px`, left: `${PAD}px`, width: `${INNER}px`, height: `${CARD_HEIGHT - top - foot}px` }}>
+      {children}
+    </div>
   );
 }
 
@@ -517,7 +544,7 @@ export interface CardTable {
   /** Over the rows ("Downloads", "Requests per second"), and at its right what the values are ("gzip"). */
   title?: string | undefined;
   unit?: string | undefined;
-  /** At most five rows are drawn. */
+  /** At most four rows are drawn, or two under a figure. */
   rows: CardRow[];
 }
 export interface CardRow {
@@ -543,7 +570,7 @@ function Runs({ runs, fill, tall }: { runs: NonNullable<CardFigure["series"]>; f
   return (
     <div style={{ display: "flex", alignItems: "flex-end", height: `${tall}px` }}>
       {series.map(s => (
-        <div key={s.id} style={{ display: "flex", width: "13px", marginLeft: "5px", borderRadius: "3px",
+        <div key={s.id} style={{ display: "flex", width: "15px", marginLeft: "6px", borderRadius: "3px",
           height: `${Math.max(4, Math.round((tall * (s.value - floor)) / (top - floor || 1)))}px`,
           background: alpha(fill(s.tone), s.current ? 1 : 0.38) }} />
       ))}
@@ -553,15 +580,15 @@ function Runs({ runs, fill, tall }: { runs: NonNullable<CardFigure["series"]>; f
 
 /** How the figure is set: alone it stands tall at the right; over a table it shares a line with its runs. */
 const FIGURE = {
-  tall: { direction: "column", align: "flex-end", gap: "14px", change: 26, label: "21px", runs: 64, lift: "26px" },
-  compact: { direction: "row", align: "flex-start", gap: "10px", change: 22, label: "19px", runs: 40, lift: "0" },
+  tall: { direction: "column", align: "flex-end", gap: "16px", change: 28, label: `${SIZE.label}px`, runs: 72, lift: "28px" },
+  compact: { direction: "row", align: "flex-start", gap: "10px", change: 24, label: `${SIZE.label}px`, runs: 44, lift: "0" },
 } as const;
 
 /** The headline figure with its change and its runs. */
 function Figure({ ink, figure, compact }: { ink: CardInk; figure: CardFigure; compact: boolean }) {
   const out = OUTCOME[ink.scheme];
   const set = compact ? FIGURE.compact : FIGURE.tall;
-  const size = compact ? 64 : figure.value.length > 5 ? 88 : 108;
+  const size = compact ? 64 : figure.value.length > 5 ? 96 : 116;
   const fill = (tone: Outcome | undefined) => (tone ?? figure.tone ? out[(tone ?? figure.tone)!].fill : ink.accent);
   const change = figure.change;
   return (
@@ -586,24 +613,24 @@ function Table({ ink, table, max }: { ink: CardInk; table: CardTable; max: numbe
   return (
     <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
       {table.title || table.unit
-        ? <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "6px" }}>
+        ? <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: "36px" }}>
             <Label ink={ink} style={{ color: ink.fg, fontWeight: 600 }}>{table.title ?? ""}</Label>
-            <Label ink={ink} style={{ fontSize: "17px" }}>{table.unit ?? ""}</Label>
+            <Label ink={ink} style={{ fontSize: `${SIZE.small}px` }}>{table.unit ?? ""}</Label>
           </div>
         : null}
       {rows.map(row => {
         const fill = row.tone ? out[row.tone].fill : row.emphasis ? ink.accent : alpha(ink.muted, 0.5);
         return (
-          <div key={row.label} style={{ display: "flex", flexDirection: "column", marginTop: "12px" }}>
+          <div key={row.label} style={{ display: "flex", flexDirection: "column", marginTop: "14px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-              <span style={{ fontFamily: CODE, fontSize: "18px", fontWeight: row.emphasis ? 700 : 500, color: row.emphasis ? ink.fg : ink.muted, lineHeight: 1, lineClamp: 1, maxWidth: "230px" }}>{row.label}</span>
+              <span style={{ fontFamily: CODE, fontSize: `${SIZE.small}px`, fontWeight: row.emphasis ? 700 : 500, color: row.emphasis ? ink.fg : ink.muted, lineHeight: 1, whiteSpace: "nowrap" }}>{row.label}</span>
               <div style={{ display: "flex", alignItems: "baseline" }}>
-                <Value color={row.tone ? out[row.tone].ink : ink.fg} size={21}>{row.value}</Value>
-                {row.note ? <Label ink={ink} style={{ fontSize: "17px", marginLeft: "8px" }}>{row.note}</Label> : null}
+                <Value color={row.tone ? out[row.tone].ink : ink.fg} size={24}>{row.value}</Value>
+                {row.note ? <Label ink={ink} style={{ fontSize: `${SIZE.small}px`, marginLeft: "9px" }}>{row.note}</Label> : null}
               </div>
             </div>
             {row.weight !== undefined
-              ? <div style={{ display: "flex", height: "7px", marginTop: "8px", borderRadius: "4px", background: ink.rule }}>
+              ? <div style={{ display: "flex", height: "8px", marginTop: "9px", borderRadius: "4px", background: ink.rule }}>
                   <div style={{ display: "flex", width: `${Math.max(1.5, (100 * row.weight) / top)}%`, borderRadius: "4px", background: fill }} />
                 </div>
               : null}
@@ -618,9 +645,9 @@ function Table({ ink, table, max }: { ink: CardInk; table: CardTable; max: numbe
 function State({ ink, state }: { ink: CardInk; state: CardState }) {
   const tone = state.tone ? OUTCOME[ink.scheme][state.tone].ink : hex(ink.fg, ink.scheme === "dark" ? "#dde4e2" : "#1f292d");
   return (
-    <div style={{ display: "flex", alignItems: "center", height: "36px", padding: "0 14px 0 11px", marginRight: "14px", borderRadius: "18px", border: `1.5px solid ${state.tone ? tone : ink.rule}`, background: ink.panel ?? ink.bg }}>
-      {state.icon ? <Icon name={state.icon} color={tone} size={19} style={{ marginRight: "7px" }} /> : null}
-      <Label ink={ink} style={{ color: state.tone ? tone : ink.fg, fontWeight: 600, fontSize: "19px" }}>{state.label}</Label>
+    <div style={{ display: "flex", alignItems: "center", height: "36px", padding: "0 15px 0 11px", marginRight: "14px", borderRadius: "18px", border: `1.5px solid ${state.tone ? tone : ink.rule}`, background: ink.panel ?? ink.bg }}>
+      {state.icon ? <Icon name={state.icon} color={tone} size={20} style={{ marginRight: "7px" }} /> : null}
+      <Label ink={ink} style={{ color: state.tone ? tone : ink.fg, fontWeight: 600, fontSize: `${SIZE.small}px` }}>{state.label}</Label>
     </div>
   );
 }
@@ -630,40 +657,37 @@ export function statCardMarkup(card: StatCard): string {
   const { ink } = card;
   const aside = !!(card.figure || card.table);
   const width = column(aside);
+  // A sentence (a post's or a pull request's title) may take two lines; a name sits on one, as large as fits.
   const words = card.title.includes(" ") && !/^[\w.$-]+$/.test(card.title);
-  // A sentence (a post's or a pull request's title) wraps onto two lines; a name sits on one, as large as fits.
-  const long = card.title.length > (aside ? 26 : 44);
-  const title = words ? { size: aside ? (long ? 46 : 58) : long ? 58 : 68, lines: [card.title] } : titleLayout(card.title, width, aside ? 80 : 96);
-  const body = CARD_HEIGHT - 44 - 40 - footHeight(card.stats);
+  const title = words ? { size: wordsLayout(card.title, width, aside ? [64, 50] : [80, 60]), lines: [card.title] } : titleLayout(card.title, width, aside ? 64 : 80);
+  const lead = card.state || card.kind || card.trail;
   return renderToString(
     <Ground ink={ink}>
-      <div style={{ display: "flex", flexDirection: "column", position: "relative", width: "100%", padding: `44px ${PAD}px 0` }}>
-        <Masthead ink={ink} logo={card.logo} product={card.product ?? ""} note={card.note} />
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: `${body}px` }}>
-          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: `${width}px` }}>
-            {card.state || card.kind || card.trail
-              ? <div style={{ display: "flex", alignItems: "center", marginBottom: "16px" }}>
-                  {card.state ? <State ink={ink} state={card.state} /> : null}
-                  {card.kind ? <Label ink={ink} style={{ color: ink.accent, fontWeight: 600, fontSize: "21px", marginRight: "12px" }}>{card.kind}</Label> : null}
-                  {card.trail ? <Label ink={ink} style={{ fontSize: "21px", lineClamp: 1 }}>{card.trail}</Label> : null}
-                </div>
-              : null}
-            <div style={{ display: "flex", flexDirection: "column", fontFamily: HEAD, fontSize: `${title.size}px`, fontWeight: 600, lineHeight: 1.08, letterSpacing: "-0.035em", lineClamp: 2 }}>
-              {title.lines.map(line => <span key={line} style={{ whiteSpace: words ? "normal" : "nowrap" }}>{line}</span>)}
-            </div>
-            {card.summary
-              ? <div style={{ fontFamily: LABEL, fontSize: "23px", lineHeight: 1.4, color: ink.muted, marginTop: "16px", lineClamp: 2 }}>{card.summary}</div>
-              : null}
-          </div>
-          {aside
-            ? <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: `${ASIDE}px` }}>
-                {card.figure ? <Figure ink={ink} figure={card.figure} compact={!!card.table} /> : null}
-                {card.figure && card.table ? <div style={{ display: "flex", height: "1.5px", background: ink.rule, margin: "18px 0 12px" }} /> : null}
-                {card.table ? <Table ink={ink} table={card.table} max={card.figure ? 3 : 5} /> : null}
+      <Masthead ink={ink} logo={card.logo} product={card.product ?? ""} note={card.note} />
+      <Body foot={footHeight(card.stats, card.address)}>
+        <div style={{ display: "flex", flexDirection: "column", width: `${width}px` }}>
+          {lead
+            ? <div style={{ display: "flex", alignItems: "center", height: "36px", marginBottom: "10px" }}>
+                {card.state ? <State ink={ink} state={card.state} /> : null}
+                {card.kind ? <Label ink={ink} style={{ color: ink.accent, fontWeight: 600, marginRight: "12px", whiteSpace: "nowrap" }}>{card.kind}</Label> : null}
+                {card.trail ? <Label ink={ink} style={{ lineClamp: 1 }}>{card.trail}</Label> : null}
               </div>
             : null}
+          <div style={{ display: "flex", flexDirection: "column", fontFamily: HEAD, fontSize: `${title.size}px`, fontWeight: 600, lineHeight: 1.08, letterSpacing: "-0.035em", lineClamp: 2 }}>
+            {title.lines.map(line => <span key={line} style={{ whiteSpace: words ? "normal" : "nowrap" }}>{line}</span>)}
+          </div>
+          {card.summary
+            ? <div style={{ fontFamily: LABEL, fontSize: `${SIZE.text}px`, lineHeight: 1.36, color: ink.muted, marginTop: "18px", lineClamp: 2 }}>{card.summary}</div>
+            : null}
         </div>
-      </div>
+        {aside
+          ? <div style={{ display: "flex", flexDirection: "column", width: `${ASIDE}px` }}>
+              {card.figure ? <Figure ink={ink} figure={card.figure} compact={!!card.table} /> : null}
+              {card.figure && card.table ? <div style={{ display: "flex", height: "1.5px", background: ink.rule, margin: "18px 0 8px" }} /> : null}
+              {card.table ? <Table ink={ink} table={card.table} max={card.figure ? 2 : 4} /> : null}
+            </div>
+          : null}
+      </Body>
       <Foot stats={card.stats} ink={ink} address={card.address ?? ""} />
     </Ground>,
   );
