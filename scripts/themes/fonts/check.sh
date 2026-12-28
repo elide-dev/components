@@ -16,13 +16,15 @@ cd "$scratch/download"
 test -s install.ps1
 test -s sources.json
 test -s web/fonts.css
-for face in JetBrainsMono-{Regular,Bold,Italic,BoldItalic} \
+for face in {JetBrainsMono,ElideMono}-{Regular,Bold,Italic,BoldItalic} \
     {Inter,Geist,InstrumentSans}{,-Italic}-Variable {GoogleSansFlex,NotoSansArabic}-Variable; do
   test -s "desktop/$face.ttf"
 done
 for family in inter geist googlesansflex jetbrains-mono instrumentsans notosansarabic; do
   test -s "licenses/$family/OFL.txt"
 done
+test -s licenses/iosevka/LICENSE.md
+test -s licenses/nerd-fonts/license-audit.md
 for family in inter geist google-sans-flex jetbrains-mono instrument-sans noto-sans-arabic; do
   test -s "web/licenses/$family.txt"
   test -s "web/files/$family-latin-wght-normal.woff2"

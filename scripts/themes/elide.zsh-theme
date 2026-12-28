@@ -1,5 +1,5 @@
 # Elide prompt. It uses the terminal's ANSI colors, so it follows light and dark mode.
-# Every symbol is in JetBrains Mono. No icon font is needed.
+# Every symbol is in JetBrains Mono and Elide Mono. No icon font is needed.
 setopt prompt_subst
 
 # A failed command leaves a mark and its status. Amber asks for a look.

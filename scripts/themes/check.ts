@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { join, posix } from "node:path";
 import { contrast, parseHex } from "../../packages/apidocs/src/color";
 import { mapped, parseOklch } from "./color";
-import { palette, paletteSource, profiles, quiet, wheel } from "./palette";
+import { code, palette, paletteSource, profiles, quiet, wheel } from "./palette";
 
 /** Check the archives that readers actually download, including paths referenced by VS Code. */
 export async function checkThemes(out: string, version: string, prefix: string) {
@@ -52,6 +52,18 @@ export async function checkThemes(out: string, version: string, prefix: string) 
       assert(c < parseOklch(source.cautionInk)[1], `${mode} ${role} competes with a signal`);
     }
     assert.equal(parseOklch(source.caret)[2], wheel.brand);
+    // Source inks: one lightness, on a spoke or the brand hue, readable on the page.
+    for (const role of ["codeKeyword", "codeFunction", "codeType", "codeString", "codeNumber", "codeEscape"] as const) {
+      const [l, , h] = parseOklch(source[role]);
+      assert(h === wheel.brand || offSpoke(h) === 0, `${mode} ${role} is off the hue wheel`);
+      assert.equal(+(l * 100).toFixed(2), code[mode].l, `${mode} ${role} left its lightness`);
+      const colors = palette(mode);
+      assert(contrast(parseHex(colors[role]).rgb, parseHex(colors.codeBackground).rgb) >= 7, `${mode} ${role} lacks contrast`);
+    }
+    const fill = palette(mode);
+    assert(contrast(parseHex(fill.actionFillText).rgb, parseHex(fill.actionFill).rgb) >= 4.5, `${mode} button text lacks contrast`);
+    assert(contrast(parseHex(fill.actionFillText).rgb, parseHex(fill.actionFillHover).rgb) >= 4.5, `${mode} button hover lacks contrast`);
+    assert(contrast(parseHex(fill.action).rgb, parseHex(fill.background).rgb) >= 4.5, `${mode} action lacks contrast`);
   }
 
   // Compare each serialized file with the default after changing only names and status inks.
@@ -75,7 +87,7 @@ export async function checkThemes(out: string, version: string, prefix: string) 
     check(".vscode.json", await editor.text());
     const vscode = await editor.json();
     assert.equal(vscode.name, label);
-    assert.equal(vscode.colors["editor.background"], p.background);
+    assert.equal(vscode.colors["editor.background"], p.codeBackground);
     for (const suffix of [".ghostty", ".omp.json", ".pi.json", ".mermaid.json", ".mermaid.mmd", ".agy.json", ".claude.json", ".tmTheme"]) {
       check(suffix, await entry(name + suffix).text());
     }

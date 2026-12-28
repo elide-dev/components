@@ -44,7 +44,7 @@ try {
             Hash = $item.Value.sha256
         }
     }
-    if ($faces.Count -ne 13) { throw 'Expected thirteen desktop fonts.' }
+    if ($faces.Count -ne 16) { throw 'Expected sixteen desktop fonts.' }
 
     $stamp = [datetime]::new(2000, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)
     foreach ($pass in 1, 2) {

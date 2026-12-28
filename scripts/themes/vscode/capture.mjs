@@ -10,6 +10,7 @@ const [, , executablePath, out] = process.argv;
 const extensions = join(process.env.HOME, "extensions");
 const extension = readdirSync(extensions).find(name => name.startsWith("elide-dev.elide-themes-"));
 assert(extension, "Code did not install the Elide VSIX");
+const face = process.env.THEME_FONT || "JetBrains Mono";
 const sample = join(process.env.HOME, "Build report");
 const file = join(sample, "summary.ts");
 
@@ -22,7 +23,7 @@ for (const mode of previewModes) {
     "workbench.startupEditor": "none",
     "workbench.tips.enabled": false,
     "workbench.secondarySideBar.defaultVisibility": "hidden",
-    "editor.fontFamily": "'JetBrains Mono', 'Symbols Nerd Font Mono'",
+    "editor.fontFamily": `'${face}', 'Elide Mono'`,
     "editor.fontSize": 16,
     "editor.lineHeight": 25,
     "editor.minimap.enabled": false,
@@ -64,7 +65,7 @@ for (const mode of previewModes) {
       nodeId: root.nodeId, selector: ".monaco-editor .view-lines .view-line span span",
     });
     const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
-    assert(fonts.some(font => font.familyName === "JetBrains Mono"), "Missing JetBrains Mono");
+    assert(fonts.some(font => font.familyName === face), `Missing ${face}`);
     // Include the selection and cursor in the comparison.
     await page.keyboard.press("Control+Home");
     const lines = readFileSync(file, "utf8").split("\n");
@@ -91,7 +92,7 @@ for (const mode of previewModes) {
     });
     const path = join(out, `vscode-${mode}.png`);
     await page.screenshot({ path, animations: "disabled" });
-    console.log(`${theme.name} · JetBrains Mono · ${path}`);
+    console.log(`${theme.name} · ${face} · ${path}`);
   } finally {
     await app.close();
   }

@@ -84,10 +84,11 @@ those slots. Keep labels, marks or exit codes alongside color.
 From the extracted folder, run `bash install.sh` on macOS or Linux, or
 `.\install.ps1` in Windows PowerShell. Restart the editor and terminal.
 Both installers verify the TTFs and install for the current user. The prompt
-uses symbols that JetBrains Mono already has (`❯ ✕`), so it reads the same
-without the icon face.
+uses symbols that every monospace face here has (`❯ ✕`), so it reads the same
+in any of them.
 
-Use **JetBrains Mono** for code, **Inter** for labels, **Geist** for headline
+Use **JetBrains Mono** for source code, **Elide Mono** in the terminal, where
+its narrower cell and built-in icons need no second family, **Inter** for labels, **Geist** for headline
 numbers and **Google Sans Flex** for numeric columns. The bundle also includes
 **Instrument Sans** and **Noto Sans Arabic**. For offline web use, keep
 `web/` intact and load `web/fonts.css` to use the variable WOFF2 subsets.
@@ -96,9 +97,11 @@ The enclosed guide covers OpenType features, system rendering and licenses.
 **VS Code.** Download [elide-themes.vsix](https://github.com/elide-dev/components/releases/latest/download/elide-themes.vsix).
 Run `code --install-extension ./elide-themes.vsix` or use **Extensions: Install
 from VSIX…**. In **Preferences: Color Theme** select **Elide Light** or
-**Elide Dark**. Set `editor.fontFamily` and `terminal.integrated.fontFamily`
-to `'JetBrains Mono', 'Symbols Nerd Font Mono'` in Settings. The second face
-supplies icons and leaves letters and ligatures to JetBrains Mono.
+**Elide Dark**. In Settings, set `editor.fontFamily` to
+`'JetBrains Mono', 'Elide Mono'` and `terminal.integrated.fontFamily` to
+`'Elide Mono'`. Source code is the one place where the themes use color to
+direct attention inside the text: keywords, functions, types, strings and
+numbers each have an ink, all at one lightness.
 
 **Mermaid.** Download [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.mermaid.json)
 or [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.mermaid.json).
@@ -132,8 +135,7 @@ directory if needed. Add these lines to your [Ghostty configuration](https://gho
 and reload it to follow system appearance.
 
 ```ini
-font-family = JetBrains Mono
-font-family = Symbols Nerd Font Mono
+font-family = Elide Mono
 theme = dark:elide-dark.ghostty,light:elide-light.ghostty
 ```
 

@@ -23,10 +23,29 @@
     "url": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9/OFL.txt",
     "sha256": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
   },
-  "desktop/SymbolsNerdFontMono-Regular.ttf": {
-    "url": "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/patched-fonts/NerdFontsSymbolsOnly/SymbolsNerdFontMono-Regular.ttf",
-    "sha256": "f0f624d9b474bea1662cf7e862d44aebe1ae1f6c7f9cb7a0ca5d0e5ac9561c60",
-    "name": "Symbols Nerd Font Mono Regular"
+  "desktop/ElideMono-Regular.ttf": {
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-Regular.ttf",
+    "sha256": "dce8bc6fa2df6726188ef3024a3c324a811454f4f6c8d8bf42b0c25511b8510d",
+    "name": "Elide Mono Regular"
+  },
+  "desktop/ElideMono-Italic.ttf": {
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-Italic.ttf",
+    "sha256": "90fd91fb3b02e10006144e77c3f082235b3aa0f0742ee65c5fee5368d1c1d7f5",
+    "name": "Elide Mono Italic"
+  },
+  "desktop/ElideMono-Bold.ttf": {
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-Bold.ttf",
+    "sha256": "b30caa44798226f5bf00d797450d69093b0663e08ab5f3bd1585409b69ff12f3",
+    "name": "Elide Mono Bold"
+  },
+  "desktop/ElideMono-BoldItalic.ttf": {
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-BoldItalic.ttf",
+    "sha256": "51ed7b2aaad8cc1ec5b676ada25cbab9cb5304b46b3bb6f34a892e0b1ee645c0",
+    "name": "Elide Mono Bold Italic"
+  },
+  "licenses/iosevka/LICENSE.md": {
+    "url": "https://raw.githubusercontent.com/be5invis/Iosevka/4595c245ef9920be395831573e848cc36ec47b6a/LICENSE.md",
+    "sha256": "4ba53c7c1cb39279aae5f8d7d22054c485c71169920e5a36ed098b115e2e3c5d"
   },
   "licenses/nerd-fonts/LICENSE.md": {
     "url": "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/LICENSE",
