@@ -18,7 +18,7 @@ trap 'sleep .3; rm -rf "$scratch"' EXIT
 
 # Load the exact desktop faces that ship in the release without changing the user's font collection.
 mkdir -p "$scratch/fonts"
-unzip -qj "$themes/elide-fonts.zip" 'desktop/JetBrainsMono-*.ttf' 'desktop/SymbolsNerdFontMono-*.ttf' -d "$scratch/fonts"
+unzip -qj "$themes/elide-fonts.zip" 'desktop/ElideMono-*.ttf' -d "$scratch/fonts"
 cat > "$scratch/fonts.conf" <<XML
 <?xml version="1.0"?>
 <fontconfig><dir>$scratch/fonts</dir><include>/etc/fonts/fonts.conf</include></fontconfig>
@@ -67,7 +67,7 @@ config="$themes/elide-$mode.ghostty"
 ghostty +validate-config --config-file="$config"
 ghostty --config-default-files=false --config-file="$config" \
   --gtk-single-instance=false --shell-integration=none --window-decoration=false \
-  --font-family='JetBrains Mono' --font-family='Symbols Nerd Font Mono' --font-size=14 --window-padding-x=20 --window-padding-y=16 \
+  --font-family='Elide Mono' --font-size=14 --window-padding-x=20 --window-padding-y=16 \
   --resize-overlay=never --window-width="$columns" --window-height="$rows" --title='Elide preview' --cursor-style-blink=false \
   --working-directory="$PWD" \
   -e /usr/bin/env -i ELIDE_THEME_CAPTURE=1 HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 TERM=xterm-256color COLORTERM=truecolor \
@@ -86,7 +86,7 @@ for attempt in {1..50}; do
   sleep .1
 done
 sleep .5
-grep -q 'font regular: JetBrains Mono' "$HOME/ghostty.log" || { cat "$HOME/ghostty.log" >&2; exit 1; }
+grep -q 'font regular: Elide Mono' "$HOME/ghostty.log" || { cat "$HOME/ghostty.log" >&2; exit 1; }
 # Some TUIs clear the screen just before the first paint.
 expected=$(awk '/^background = / {print $3}' "$config")
 for attempt in {1..12}; do

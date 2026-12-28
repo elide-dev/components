@@ -1,0 +1,37 @@
+# Elide Mono: Iosevka at a width between its default (500) and JetBrains Mono (600).
+[buildPlans.ElideMono]
+family = "Elide Mono"
+spacing = "term"
+serifs = "sans"
+noCvSs = false
+exportGlyphNames = true
+
+[buildPlans.ElideMono.ligations]
+inherits = "default-calt"
+
+[buildPlans.ElideMono.widths.Normal]
+shape = 550
+menu = 5
+css = "normal"
+
+[buildPlans.ElideMono.weights.Regular]
+shape = 400
+menu = 400
+css = 400
+
+[buildPlans.ElideMono.weights.Bold]
+shape = 700
+menu = 700
+css = 700
+
+[buildPlans.ElideMono.slopes.Upright]
+angle = 0
+shape = "upright"
+menu = "upright"
+css = "normal"
+
+[buildPlans.ElideMono.slopes.Italic]
+angle = 9.4
+shape = "italic"
+menu = "italic"
+css = "italic"

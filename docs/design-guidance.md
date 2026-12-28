@@ -281,6 +281,17 @@ add what the components do not need. These rules keep the additions quiet.
   chroma of the error ink.
 - **A soft caret.** The caret is a large block that may blink. It keeps the
   action hue at a fraction of its chroma.
+- **A softer action.** A report marks one small control with the action
+  violet. An editor shows it on buttons, badges, borders and links at once,
+  so the themes lower its chroma. A filled button is the largest patch of
+  it and takes a quieter fill with ordinary text.
+- **Source code is the exception.** Inside a source file, color directs
+  attention within the text. Keywords, functions, types, strings, numbers
+  and escapes each take an ink, stronger than the quiet inks. Cool hues
+  mark structure and warm hues mark data. All six hold one lightness, so no
+  kind of token reads heavier than another, and each clears 7:1 on the
+  page. They stay on the hue wheel, comments stay quiet, and red still
+  means an error.
 - **A contrast floor.** A slot is both an ink and a surface. Where a program
   pairs two that do not read, the terminal moves the text toward black or
   white.
@@ -288,7 +299,11 @@ add what the components do not need. These rules keep the additions quiet.
   so the surface reads as seafoam. Lightness is unchanged, so contrast is
   too. This is taste, as the table above says of Birren. In an editor only
   the surface you read is seafoam. The frame around it keeps the neutral
-  grey-green of the components.
+  grey-green of the components. The page of a source file sits just above
+  the terminal's seafoam, so the source inks keep their hue against it.
+- **Two monospace faces.** JetBrains Mono is for source code in an editor.
+  Elide Mono is for a terminal: a narrower cell, with icons in the same
+  family.
 
 **Forced colors.** Signals must survive the operating system's high-contrast
 mode, where author colors are replaced. The second cue above is what carries

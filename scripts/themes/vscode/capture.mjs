@@ -23,7 +23,7 @@ for (const mode of previewModes) {
     "workbench.startupEditor": "none",
     "workbench.tips.enabled": false,
     "workbench.secondarySideBar.defaultVisibility": "hidden",
-    "editor.fontFamily": `'${face}', 'Symbols Nerd Font Mono'`,
+    "editor.fontFamily": `'${face}', 'Elide Mono'`,
     "editor.fontSize": 16,
     "editor.lineHeight": 25,
     "editor.minimap.enabled": false,

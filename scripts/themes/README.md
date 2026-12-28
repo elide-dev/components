@@ -14,7 +14,7 @@ bun run build:themes
 ```
 
 The capture scripts read the generated files in `dist/themes/`, including
-the JetBrains Mono and Symbols Nerd Font Mono desktop faces in `elide-fonts.zip`. They use temporary
+the JetBrains Mono and Elide Mono desktop faces in `elide-fonts.zip`. They use temporary
 profiles and leave your installed fonts and editor settings alone. Rebuild
 after editing a theme.
 

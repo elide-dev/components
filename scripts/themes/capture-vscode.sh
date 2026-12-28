@@ -13,7 +13,7 @@ trap 'rm -rf "$scratch"' EXIT
 
 # Test the same four desktop faces that ship in the archive without changing the user's font collection.
 mkdir -p "$scratch/.local/share/fonts" "$scratch/Build report" "$out"
-unzip -qj dist/themes/elide-fonts.zip 'desktop/JetBrainsMono-*.ttf' 'desktop/SymbolsNerdFontMono-*.ttf' -d "$scratch/.local/share/fonts"
+unzip -qj dist/themes/elide-fonts.zip 'desktop/JetBrainsMono-*.ttf' 'desktop/ElideMono-*.ttf' -d "$scratch/.local/share/fonts"
 # Try a candidate face before it ships: THEME_FONT_DIR holds its TTFs and THEME_FONT names the family.
 if [[ -n "${THEME_FONT_DIR:-}" ]]; then cp "$THEME_FONT_DIR"/*.ttf "$scratch/.local/share/fonts/"; fi
 # The sample deliberately includes one TypeScript diagnostic to show the theme's error color.

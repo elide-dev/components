@@ -5,7 +5,7 @@ from the same GitHub release as the themes. Extract the entire archive.
 The installers work offline, check the desktop fonts against SHA-256 hashes,
 and install for the current user. Neither installer needs administrator access.
 
-The bundle includes thirteen TrueType desktop files covering seven families and
+The bundle includes sixteen TrueType desktop files covering seven families and
 a separate web directory. For an air-gapped machine, transfer the complete
 ZIP, release checksums and the verification material together. All examples
 below run without a font service.
@@ -36,25 +36,26 @@ the Linux installation directory and run `fc-cache -f`.
 
 | Use | Desktop family | Files and features |
 | --- | --- | --- |
-| Editor and terminal | JetBrains Mono | Four static TTFs cover regular, bold, italic and bold italic. Fixed-width digits, alternative zero (`zero`), programming ligatures (`calt`). |
-| Icons in the editor and terminal | Symbols Nerd Font Mono | One TTF of single-cell icons: Powerline, Font Awesome, Octicons, Codicons, Devicons and Material. Use it after JetBrains Mono, never alone. Its icon sets keep their own licenses (MIT, SIL OFL 1.1, Apache 2.0, CC BY 4.0), listed in `licenses/nerd-fonts/license-audit.md`. |
+| Source code in an editor | JetBrains Mono | Four static TTFs cover regular, bold, italic and bold italic. Fixed-width digits, alternative zero (`zero`), programming ligatures (`calt`). |
+| Terminal | Elide Mono | Four hinted static TTFs cover regular, bold, italic and bold italic. A narrower cell than JetBrains Mono, programming ligatures (`calt`), slashed zero, and single-cell icons in the same family: Powerline, Font Awesome, Octicons, Codicons, Devicons and Material. The icon sets keep their own licenses (MIT, SIL OFL 1.1, Apache 2.0, CC BY 4.0), listed in `licenses/nerd-fonts/license-audit.md`. |
 | Display headings | Instrument Sans | Upright and italic variable TTFs with weight and width, standard ligatures and `tnum`. |
 | Arabic text and fallback | Noto Sans Arabic | One variable TTF with weight and width. Leave required ligatures (`rlig`) enabled for Arabic shaping. |
 | Labels and prose | Inter | Upright and italic variable TTFs, optical size and weight. Tabular digits (`tnum`) and slashed zero (`zero`). |
 | Headline numbers | Geist | Upright and italic variable TTFs. Proportional digits by default, optional `tnum`. No `zero` alternate. |
 | Numeric columns | Google Sans Flex | One variable TTF with weight, width, slant, optical size and roundness. Supports `tnum` and `zero` together. |
 
-Name JetBrains Mono first and Symbols Nerd Font Mono second. Letters, digits
-and ligatures then come from JetBrains Mono, and only the icons it lacks come
-from the symbol face. In Ghostty, repeat the key:
+The two monospace faces have different jobs. JetBrains Mono is wide and
+open, which suits source code read line by line. Elide Mono fits more
+columns into a terminal and carries its own icons, so a terminal needs one
+family and no fallback. In Ghostty:
 
 ```ini
-font-family = JetBrains Mono
-font-family = Symbols Nerd Font Mono
+font-family = Elide Mono
 ```
 
-In VS Code set both `editor.fontFamily` and `terminal.integrated.fontFamily`
-to `'JetBrains Mono', 'Symbols Nerd Font Mono'`.
+In VS Code set `editor.fontFamily` to `'JetBrains Mono', 'Elide Mono'` and
+`terminal.integrated.fontFamily` to `'Elide Mono'`. The editor then takes
+letters and ligatures from JetBrains Mono and any icon from Elide Mono.
 Set `editor.fontLigatures` to `true` to join programming operators. To keep
 each operator separate, set it to `false` and use `font-feature = -calt`
 in Ghostty. The underlying text stays the same.
@@ -66,9 +67,9 @@ clear the next line, then check Arabic joins with `اختبار ١٢٣`.
 
 Compare `0O 1Il 0123456789 => != -> ┌─┐ ↑ ↓` at your normal zoom, then
 check bold and italic text. Each terminal cell should stay aligned. Keep
-system font fallback enabled for missing symbols or scripts. The text faces
-are the original typefaces, unpatched. Icons live in the separate symbol
-face, in the private-use code points that Nerd Fonts assigns. Check them
+system font fallback enabled for missing symbols or scripts. JetBrains Mono
+is the original typeface, unpatched. Icons live in Elide Mono, in the
+private-use code points that Nerd Fonts assigns. Check them
 with `\ue0a0 \uf07b \uf023 \uf00c` in a shell's `printf`: a branch, a
 folder, a lock and a check mark should each fill one cell.
 
@@ -76,7 +77,10 @@ folder, a lock and a check mark should each fill one cell.
   if a style looks wrong. Check the result on each display at its normal scale.
 - **Windows** — Check the installed family in Fonts settings. If strokes
   look uneven on an LCD, use Adjust ClearType text for that display.
-- **Linux** — Run `fc-match 'JetBrains Mono'` and
+- **Windows** — Some terminals list only fonts installed for all users.
+  If one cannot find Elide Mono, select the TTFs in `desktop` and choose
+  **Install for all users**.
+- **Linux** — Run `fc-match 'Elide Mono'` and
   `fc-match 'JetBrains Mono:style=Bold Italic'` to check which files win.
   If a different family appears, refresh Fontconfig and restart the application.
 
@@ -121,10 +125,16 @@ and `web/licenses` with the fonts.
 
 ## Sources
 
-Desktop files come from [JetBrains Mono 2.304](https://github.com/JetBrains/JetBrainsMono/tree/v2.304)
-and [Google Fonts](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl).
+Desktop files come from [JetBrains Mono 2.304](https://github.com/JetBrains/JetBrainsMono/tree/v2.304),
+[Google Fonts](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl)
+and the [Elide Mono r1](https://github.com/elide-dev/components/releases/tag/font-elide-mono-r1) build.
+Elide Mono is [Iosevka](https://github.com/be5invis/Iosevka) 34.10.0 built at a cell width of 550,
+hinted with ttfautohint, with the Nerd Fonts icons added. Its build plan and steps are in
+[`elide-mono`](https://github.com/elide-dev/components/tree/main/scripts/themes/fonts/elide-mono).
 `sources.json` pins each desktop source and license by commit and SHA-256.
 The web files come from [Fontsource](https://fontsource.org/) versions pinned
 in the component workspace's `bun.lock`. The archive includes the SIL Open
 Font License 1.1 notices for each family and Google Sans Flex trademark
-guidance. The fonts retain their upstream names and licenses.
+guidance. The fonts retain their upstream names and licenses. Elide Mono is
+a modified version of Iosevka under a new name, as its license allows, and
+stays under the SIL Open Font License 1.1.
