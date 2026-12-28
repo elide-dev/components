@@ -92,3 +92,8 @@ export const BarsNarrow: Story = {
   args: { ...Bars.args },
   render: args => <div className="w-64"><BenchmarkComparison {...args} /></div>,
 };
+
+/** A host writes each value in the unit that suits it; the exact value is in the title. */
+export const BarsFormatted: Story = {
+  args: { ...Bars.args, format: (value: number, unit: string) => (value >= 1000 ? `${(value / 1000).toFixed(1)} s` : `${Math.round(value)} ${unit}`) },
+};

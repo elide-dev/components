@@ -39,6 +39,11 @@ export interface BenchmarkComparisonProps {
    * comparison inside a row is the point.
    */
   scale?: "shared" | "row" | undefined;
+  /**
+   * The bars plot only. Writes each value with its unit, in place of the exact number and `unit`: a host rounds it
+   * and picks the unit that suits it ("1.7 s" for 1,740 ms). The exact value stays in the element's title.
+   */
+  format?: ((value: number, unit: string) => string) | undefined;
   className?: string;
 }
 
@@ -73,7 +78,7 @@ function judge(row: BenchmarkRow, better: "lower" | "higher") {
  * arrow, and both drop out before the plot when the container narrows.
  */
 export function BenchmarkComparison({
-  rows, unit, better, baselineLabel, candidateLabel, narrowValues = "hover", plot = "shift", change = "percent", scale = "shared", className,
+  rows, unit, better, baselineLabel, candidateLabel, narrowValues = "hover", plot = "shift", change = "percent", scale = "shared", format, className,
 }: BenchmarkComparisonProps) {
   const { locale } = useLocale();
   const m = useMessages().benchmarkComparison;
@@ -100,8 +105,10 @@ export function BenchmarkComparison({
       </span>
       <span className={cn(evidence.value, css.barsValue, place, quiet && css.barsQuiet)}>
         <span className={css.srOnly}>{quiet ? before : after} </span>
-        <bdi>{value(measurement)}</bdi>
-        {measured(measurement) && <span className={cn(evidence.unit, unitGap)}>{unit}</span>}
+        {format && measured(measurement) ? <bdi title={`${value(measurement)} ${unit}`}>{format(measurement, unit)}</bdi> : <>
+          <bdi>{value(measurement)}</bdi>
+          {measured(measurement) && <span className={cn(evidence.unit, unitGap)}>{unit}</span>}
+        </>}
       </span>
     </>;
     return (

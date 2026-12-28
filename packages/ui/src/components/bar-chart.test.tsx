@@ -110,3 +110,19 @@ it("names several grouped series once and shows a row's detail beside its value"
   expect(screen.getByRole("button", { name: /Tuesday/ })).toHaveTextContent("new");
   expect(screen.getByRole("button", { name: /Monday/ })).not.toHaveTextContent("new");
 });
+
+it("shows a host's rounded text and keeps the exact value in the title", () => {
+  const data = { unit: "ms", categories: [{ id: "a", label: "Cold" }, { id: "b", label: "Warm" }],
+    series: [{ id: "run", label: "Run", values: [5126, null] }] };
+  const format = (value: number, unit: string) => (unit === "ms" && value >= 1000 ? `${(value / 1000).toFixed(1)} s` : `${value} ${unit}`.trim());
+  const { rerender } = render(<BarChart {...props} data={data} orientation="horizontal" format={format} />);
+  expect(screen.getByText("5.1 s")).toHaveAttribute("title", expect.stringMatching(/5,126\sms/));
+  // An unobserved value is still a dash, and never goes through the host.
+  expect(screen.getByRole("button", { name: /Warm/ })).toHaveTextContent("—");
+  // Parts under a stacked bar are written without a unit: the total carries it.
+  const stack = { unit: "ms", categories: [{ id: "a", label: "Cold" }],
+    series: [{ id: "x", label: "Parse", values: [4000] }, { id: "y", label: "Link", values: [1126] }] };
+  rerender(<BarChart {...props} data={stack} orientation="horizontal" mode="stacked" format={format} />);
+  expect(screen.getByRole("button")).toHaveTextContent("5.1 s");
+  expect(screen.getByText("1126")).toHaveAttribute("title", expect.stringMatching(/1,126\sms/));
+});
