@@ -107,6 +107,14 @@ describe("suiteSite and the renderer", () => {
 });
 
 describe.skipIf(!existsSync(chromium.executablePath()))("the Mermaid renderer", () => {
+  function expectThemed(svg: string) {
+    expect(sanitizeSvg(svg).ok).toBe(true);
+    expect(svg).not.toMatch(/<style|\sstyle="|foreignObject|font-family|var\(/);
+    // Paint is a token class or none, including on containers that supplied inherited colors.
+    expect(svg).not.toMatch(/\s(fill|stroke)="(?!none")[^"]*"/);
+    expect(svg).toMatch(/<text\b[^>]*class="d-text-fg"/);
+  }
+
   test("draws, themes, sanitizes and is deterministic", async () => {
     const renderer = await mermaidRenderer();
     try {
@@ -118,8 +126,7 @@ describe.skipIf(!existsSync(chromium.executablePath()))("the Mermaid renderer", 
       expect(again.svg).toBe(first.svg);
       expect(other.svg).not.toBe(first.svg);
       expect(first).toMatchObject({ title: "Pipeline", description: "From source to IR" });
-      expect(sanitizeSvg(first.svg).ok).toBe(true);
-      expect(first.svg).not.toMatch(/<style|\sstyle="|foreignObject|font-family/);
+      expectThemed(first.svg);
       expect(first.svg).toContain("模块");
       expect(first.svg).toContain("🚀");
       expect(first.svg).toContain("c+d");
@@ -127,19 +134,19 @@ describe.skipIf(!existsSync(chromium.executablePath()))("the Mermaid renderer", 
       expect(first.svg).toContain("&amp;");
       expect(first.svg).toMatch(/class="d-fill-surface/);
       expect(first.svg).toMatch(/d-stroke-rule-strong/);
-      // Every color is a d-* class or none.
-      expect(first.svg).not.toMatch(/\s(fill|stroke)="(?!none")[^"]*"/);
-      expect(first.svg).toMatch(/class="d-fill-/);
-      expect(first.svg).toMatch(/class="d-text-fg"/);
+      expect(first.svg).toMatch(/<path\b[^>]*class="d-stroke-muted"/);
       for (const kind of ["sequenceDiagram\n  A->>B: hi", "classDiagram\n  class A", "stateDiagram-v2\n  [*] --> A"]) {
         const drawn = await renderer.draw(kind, `k.md#${kind.length}`);
-        expect("error" in drawn ? drawn.error : sanitizeSvg(drawn.svg).ok).toBe(true);
+        if ("error" in drawn) throw new Error(drawn.error);
+        expectThemed(drawn.svg);
       }
-      expect(await renderer.draw("flowchart LR\n  A -->", "e.md#0")).toMatchObject({ error: expect.stringContaining("Parse error on line") });
+      expect(await renderer.draw("flowchart LR\n  A -->", "e.md#0")).toMatchObject({ error: expect.stringContaining("line 2") });
       // Labels break only where the author breaks them.
       const wrapped = await renderer.draw('flowchart TB\n  a["Your application<br/>and its own Kotlin compiler"]', "w.md#0");
       if ("error" in wrapped) throw new Error(wrapped.error);
-      expect(wrapped.svg.match(/dy="1.1em"/g)?.length).toBe(2);
+      const lines = [...wrapped.svg.matchAll(/<tspan\b[^>]*\by="([^"]+)"[^>]*>([^<]+)<\/tspan>/g)];
+      expect(lines.map(line => line[2])).toEqual(["Your application", "and its own Kotlin compiler"]);
+      expect(Number(lines[1]![1])).toBeGreaterThan(Number(lines[0]![1]));
     } finally {
       await renderer.close();
     }

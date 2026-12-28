@@ -62,8 +62,8 @@
   "devDependencies": {
     "@elide-dev/brand": "workspace:*",
     "@elide-dev/tokens": "workspace:*",
-    "@types/react": "^19.3.3",
-    "typescript": "^7.0.2"
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
   },
   "repository": {
     "type": "git",

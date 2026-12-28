@@ -131,8 +131,8 @@ In local development open **Interaction Recorder**, start recording, interact
 with a component and stop. Review the generated `play` steps and selectors,
 then add assertions for the behavior you expect. Run `bun run --cwd apps/storybook test`.
 
-**Software Engineering → Testing → Run status** uses the CSF 3 loader from
-`msw-storybook-addon` only for those examples. Complete, Loading, Unavailable
+**Software Engineering → Testing → Run status** starts a scoped MSW worker
+for each story and stops it on cleanup. Complete, Loading, Unavailable
 and Retry cover success, a pending run, a server error and recovery. Refresh
 the checked-in worker with `bunx msw init public --save` from `apps/storybook`
 when updating MSW.

@@ -9,7 +9,7 @@ license = "Apache-2.0 OR MIT"
 anyhow = "1"
 elide-models = { path = "../model-port" }
 prost = "0.14"
-wasmtime = { version = "51", default-features = false, features = ["cranelift", "runtime", "std", "anyhow"] }
+wasmtime = { version = "52", default-features = false, features = ["cranelift", "runtime", "std", "anyhow"] }
 
 [profile.release]
 strip = true
