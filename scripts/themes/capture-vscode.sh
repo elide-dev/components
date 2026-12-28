@@ -14,9 +14,10 @@ trap 'rm -rf "$scratch"' EXIT
 # Test the same four desktop faces that ship in the archive without changing the user's font collection.
 mkdir -p "$scratch/.local/share/fonts" "$scratch/Build report" "$out"
 unzip -qj dist/themes/elide-fonts.zip 'desktop/JetBrainsMono-*.ttf' -d "$scratch/.local/share/fonts"
-cp scripts/themes/vscode/summary.ts "$scratch/Build report/"
+# The sample deliberately includes one TypeScript diagnostic to show the theme's error color.
+cp scripts/themes/vscode/summary.ts.fixture "$scratch/Build report/summary.ts"
 isolated=(env -i PATH="$PATH" HOME="$scratch" LANG=C.UTF-8 DONT_PROMPT_WSL_INSTALL=1)
 "${isolated[@]}" "$cli" --user-data-dir "$scratch/install" --extensions-dir "$scratch/extensions" \
   --disable-telemetry --install-extension "$PWD/dist/themes/elide-themes.vsix"
-"${isolated[@]}" xvfb-run -a -s '-screen 0 1440x900x24' \
+"${isolated[@]}" THEME_VARIANT="${THEME_VARIANT:-standard}" xvfb-run -a -s '-screen 0 1440x900x24' \
   node scripts/themes/vscode/capture.mjs "$code" "$out"

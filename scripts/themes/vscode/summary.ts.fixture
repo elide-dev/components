@@ -7,7 +7,7 @@ type Run = {
 
 const builds: Run[] = [
   { name: "compiler", passed: 24_101, total: 24_108 },
-  { name: "runtime", passed: 9_947, total: 9_947 },
+  { name: "runtime", passed: "9,947", total: 9_947 },
 ];
 
 export function summary(run: Run) {

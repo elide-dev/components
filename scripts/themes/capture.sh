@@ -12,6 +12,7 @@ terminal_preview() {
 for app in "$@"; do
   echo "Capturing $app in light and dark modes"
   case "$app" in
+    numbers) node scripts/themes/capture-numbers.mjs "$out" ;;
     vscode) bash scripts/themes/capture-vscode.sh "$out" ;;
     ghostty) bash scripts/themes/capture-ghostty.sh "$out" ;;
     mermaid) node scripts/themes/capture-mermaid.mjs "$out" ;;
@@ -23,3 +24,6 @@ for app in "$@"; do
     *) echo "Unknown preview target: $app" >&2; exit 1 ;;
   esac
 done
+
+bun scripts/themes/gallery.ts "$out"
+echo "Preview gallery at $out/index.html"

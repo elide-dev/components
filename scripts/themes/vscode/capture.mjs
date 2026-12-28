@@ -3,6 +3,7 @@ import { strict as assert } from "node:assert";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
+import { previewModes } from "../fixtures/modes.mjs";
 
 const { _electron } = createRequire(resolve("apps/storybook/package.json"))("playwright");
 const [, , executablePath, out] = process.argv;
@@ -12,7 +13,7 @@ assert(extension, "Code did not install the Elide VSIX");
 const sample = join(process.env.HOME, "Build report");
 const file = join(sample, "summary.ts");
 
-for (const mode of ["light", "dark"]) {
+for (const mode of previewModes) {
   const theme = JSON.parse(readFileSync(join(extensions, extension, "themes", `elide-${mode}.json`)));
   const profile = join(process.env.HOME, mode);
   mkdirSync(join(profile, "User"), { recursive: true });
@@ -51,7 +52,7 @@ for (const mode of ["light", "dark"]) {
       const workbench = document.querySelector(".monaco-workbench");
       if (!workbench || !workbench.querySelector(".view-lines")?.innerText.includes("compiler")) return false;
       const style = getComputedStyle(workbench);
-      return ["editor.background", "editor.foreground", "sideBar.background"].every(key =>
+      return ["editor.background", "editor.foreground", "sideBar.background", "editorError.foreground"].every(key =>
         style.getPropertyValue("--vscode-" + key.replace(".", "-")).trim().toLowerCase() === colors[key].toLowerCase());
     }, theme.colors);
     await page.evaluate(() => document.fonts.ready);
@@ -75,6 +76,7 @@ for (const mode of ["light", "dark"]) {
     await page.locator(".monaco-editor .selected-text").first().waitFor();
     // Wait for TypeScript to resolve the active function and finish the startup progress item.
     await page.locator(".monaco-breadcrumbs").getByText("summary", { exact: true }).first().waitFor();
+    await page.locator(".monaco-editor .squiggly-error").first().waitFor();
     await page.locator(".statusbar").getByText(/Analyzing .*dependencies/).waitFor({ state: "hidden" });
     await page.mouse.move(800, 360);
     await page.mouse.wheel(0, -760);

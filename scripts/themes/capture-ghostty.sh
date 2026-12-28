@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # Run from the repository root after bun scripts/themes/build.ts.
 # Optional second and third arguments select a screenshot name and an executable
-# fixture accepting the mode and path to dist/themes. Keep its terminal open.
+# fixture accepting the mode (e.g. dark-protanopia) and path to dist/themes. Keep its terminal open.
 set -euo pipefail
+case ${THEME_VARIANT:-standard} in
+  standard) suffix= ;;
+  protanopia|deuteranopia|tritanopia|achromatopsia) suffix="-$THEME_VARIANT" ;;
+  *) echo "Unknown THEME_VARIANT: $THEME_VARIANT" >&2; exit 1 ;;
+esac
 out=${1:-dist/theme-previews}
 mkdir -p "$out"
 out=$(realpath "$out")
@@ -33,10 +38,14 @@ print -P '  %F{green}pass%f   Storybook            386 stories'
 print -P '  %F{yellow}warn%f   Visual review          2 changes'
 print
 print -P '  %F{cyan}dist/themes%f'
-print -P '    elide-themes.vsix         %F{black}VS Code%f'
-printf '    %-26s' "elide-$1.ghostty"
+width=26
+if [[ $1 == *-* ]]; then width=35; fi
+printf '    %-*s' "$width" 'elide-themes.vsix'
+print -P '%F{black}VS Code%f'
+printf '    %-*s' "$width" "elide-$1.ghostty"
 print -P '%F{black}Ghostty%f'
-print -P '    elide.zsh-theme           %F{black}Oh My Zsh%f'
+printf '    %-*s' "$width" 'elide.zsh-theme'
+print -P '%F{black}Oh My Zsh%f'
 print
 print -Pn -- "$PROMPT"
 print -r -- 'git diff --check'
@@ -92,7 +101,7 @@ BASH
 
 columns=68 rows=19
 if [[ -n ${3:-} ]]; then columns=98 rows=22; fi
-for mode in light dark; do
+for mode in "light$suffix" "dark$suffix"; do
   home="$scratch/$mode"
   mkdir -p "$home/elide/components"
   env -i HOME="$home" PATH="$PATH" LANG=C.UTF-8 \

@@ -27,12 +27,30 @@ To compare builds, keep the first capture in a separate directory.
 PREVIEW_DIR=dist/before bun run preview:themes ghostty mermaid
 ```
 
+### Compare color vision variants
+
+```sh
+for vision in standard protanopia deuteranopia tritanopia achromatopsia; do
+  THEME_VARIANT="$vision" bun run preview:themes ghostty mermaid
+done
+```
+
+Open `dist/theme-previews/index.html` in a browser. The standalone page embeds
+all the matching pairs in the directory. Switch the color vision setting or
+mode, select an image to enlarge it, use the arrow keys to move between
+captures and press Escape to close. These are the real color values sent to
+each application. Use the token tests to check the simulated differences.
+
+Run `bun scripts/themes/gallery.ts dist/theme-previews` to rebuild just the page.
+The optional `bun run preview:themes numbers` target captures the inline and
+card stories from a local `bun run build-storybook` build in the standard modes.
+
 ## Mermaid
 
 Use Playwright Chromium and `unzip`. The command renders a flowchart and a
-sequence diagram offline with the release JSON, the bundled Inter WOFF2 and
+sequence diagram offline with the release JSON, its flowchart status classes, the bundled Inter WOFF2 and
 the Mermaid version installed by the API docs workspace. It verifies the
-label color and font and writes `mermaid-light.png` and `mermaid-dark.png`.
+status borders, label color and font and writes `mermaid-light.png` and `mermaid-dark.png`.
 
 ```sh
 bun packages/apidocs/node_modules/playwright/cli.js install chromium --only-shell
@@ -50,7 +68,7 @@ VSCODE_BIN=/opt/VSCode-linux-x64/code bash scripts/themes/capture-vscode.sh
 ```
 
 The script installs the generated VSIX in a temporary extensions directory,
-opens [summary.ts](vscode/summary.ts), checks the active colors and font,
+opens [a TypeScript file with one intentional type error](vscode/summary.ts.fixture), checks the active colors and font,
 then selects a line for `vscode-light.png` and `vscode-dark.png`.
 
 ## Ghostty and Oh My Zsh
@@ -80,7 +98,7 @@ bun run preview:themes pi omp agy claude codex
 
 | PNG prefix | What to check |
 | --- | --- |
-| `pi`, `omp` | Pi and Oh My Pi open a copy of the same [example session](fixtures/example.jsonl). Check the prose, code block and prompt in each application. |
+| `pi`, `omp` | Pi and Oh My Pi open a copy of the same [example session](fixtures/example.jsonl). Check the prose, edit diff and prompt in each application. |
 | `agy` | Antigravity CLI shows its signed-out welcome screen. The application controls its logo and branding. |
 | `claude` | Claude Code shows its onboarding theme picker. Colors without an override come from the built-in light or dark preset. |
 | `codex` | Codex opens its syntax theme picker. The TextMate theme controls code and diff highlighting. The surrounding interface also uses Codex and terminal colors. |
