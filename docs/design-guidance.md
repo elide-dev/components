@@ -253,6 +253,12 @@ variables change. Coverage tiers are the model: `--coverage-low`,
 thresholds, and every kind of vision is tested to keep the three 8 or more
 apart under its own simulation.
 
+The [developer themes](../README.md#developer-themes) use those three text
+tiers for errors, warnings and successes, including deletions and additions.
+Only these status roles change. Preserve the default surfaces, code syntax,
+selection and focus color. A terminal application may reuse an ANSI slot
+for unrelated output, so check real captures alongside the simulated pairs.
+
 **Forced colors.** Signals must survive the operating system's high-contrast
 mode, where author colors are replaced. The second cue above is what carries
 the meaning there.

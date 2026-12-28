@@ -68,6 +68,18 @@ See [versioned CDN downloads](./docs/cdn.md) for standalone Web Components, desi
 and unzip the archive, or choose individual files below. Each release includes
 light and dark variants built from Elide’s control-room palette.
 
+**Color vision.** The ZIP and VSIX include `protanopia`, `deuteranopia`,
+`tritanopia` and `achromatopsia` alongside the standard pair. Only error,
+warning and success colors change. Protanopia and deuteranopia share the
+red-green palette. The settings follow the [component guidance](https://github.com/elide-dev/components/blob/main/docs/design-guidance.md#accessibility-and-color-vision).
+
+Use the same steps below with a suffix on both the source and installed name.
+For example, copy `elide-dark-protanopia.pi.json` to `elide-dark-protanopia.json`
+and select `elide-dark-protanopia`. In VS Code select **Elide Dark Protanopia**.
+Use the matching Ghostty or VS Code terminal palette for Oh My Zsh. Programs
+using ANSI red, yellow or green will inherit those colors for any use of
+those slots. Keep labels, marks or exit codes alongside color.
+
 **Offline fonts.** Download and extract [elide-fonts.zip](https://github.com/elide-dev/components/releases/latest/download/elide-fonts.zip).
 From the extracted folder, run `bash install.sh` on macOS or Linux, or
 `.\install.ps1` in Windows PowerShell. Restart the editor and terminal.
@@ -103,6 +115,13 @@ for (const diagram of document.querySelectorAll(".mermaid")) {
 }
 await mermaid.run();
 ```
+
+To mark outcomes in a flowchart, append the matching
+[Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.mermaid.mmd)
+or [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.mermaid.mmd)
+class definitions to its source. For example, add `class Publish elide-success`,
+`class Review elide-warning` or `class Failed elide-error` on separate lines.
+The border changes and the node keeps its label.
 
 **Ghostty.** Save [Light](https://github.com/elide-dev/components/releases/latest/download/elide-light.ghostty)
 and [Dark](https://github.com/elide-dev/components/releases/latest/download/elide-dark.ghostty)
@@ -173,7 +192,9 @@ uses Codex and terminal colors.
 ## Theme development
 
 Run `bun run build:themes` to generate the archives in `dist/themes/`.
-Run `bun run preview:themes ghostty mermaid` to capture light and dark PNGs.
+Run `bun run preview:themes ghostty mermaid` to capture light and dark PNGs
+and open `dist/theme-previews/index.html` to inspect them. Repeat with
+`THEME_VARIANT=tritanopia` to add that pair to the gallery.
 The [screenshot guide](scripts/themes/README.md) lists dependencies and
 commands for VS Code and the other targets.
 

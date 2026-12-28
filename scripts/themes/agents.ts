@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { palette, type Mode } from "./palette";
+import type { Profile } from "./palette";
 
-type Palette = ReturnType<typeof palette>;
+type Palette = Profile["colors"];
 
 function codexTheme(name: string, p: Palette) {
   // Codex reads TextMate property lists. The unscoped entry sets the syntax defaults.
@@ -35,14 +35,12 @@ ${settings.join("\n")}
 `;
 }
 
-export function agentThemes(mode: Mode): Record<string, string> {
-  const p = palette(mode);
-  const name = mode === "light" ? "Elide Light" : "Elide Dark";
+export function agentThemes({ mode, colors: p, label: name, id }: Profile): Record<string, string> {
   const agy = {
     name, base: mode, light: mode === "light", paintScreen: false,
     colors: {
       bg: p.background, fg: p.foreground, accent: p.action, border: p.line,
-      userFg: p.foreground, agentFg: p.improvedInk, addFg: p.improvedInk, removeFg: p.errorInk,
+      userFg: p.foreground, agentFg: p.foreground, addFg: p.improvedInk, removeFg: p.errorInk,
       lineNumFg: p.foregroundTertiary, toolFg: p.foregroundSecondary, taskFg: p.foreground,
       errorFg: p.errorInk, warningFg: p.cautionInk, linkFg: p.action,
       mutedFg: p.foregroundSecondary, dimFg: p.foregroundTertiary, hoverBg: p.highlight,
@@ -79,8 +77,8 @@ export function agentThemes(mode: Mode): Record<string, string> {
   }
   for (const color of codex.match(/#[\da-f]{6}/gi) ?? []) assert(allowed.has(color), `Unexpected Codex color ${color}`);
   return {
-    [`elide-${mode}.agy.json`]: JSON.stringify(agy, null, 2) + "\n",
-    [`elide-${mode}.claude.json`]: JSON.stringify(claude, null, 2) + "\n",
-    [`elide-${mode}.tmTheme`]: codex,
+    [`${id}.agy.json`]: JSON.stringify(agy, null, 2) + "\n",
+    [`${id}.claude.json`]: JSON.stringify(claude, null, 2) + "\n",
+    [`${id}.tmTheme`]: codex,
   };
 }

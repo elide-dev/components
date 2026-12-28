@@ -1,19 +1,19 @@
 import assert from "node:assert/strict";
-import { palette, type Mode } from "./palette";
+import type { Profile } from "./palette";
 import { piTheme } from "./pi";
-export { palette, modes, type Mode } from "./palette";
 
 const ansiNames = [
   "Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White",
   "BrightBlack", "BrightRed", "BrightGreen", "BrightYellow", "BrightBlue", "BrightMagenta", "BrightCyan", "BrightWhite",
 ];
 
-export function themes(mode: Mode) {
+export function themes(profile: Profile) {
+  const { mode, label } = profile;
   const {
     background, foreground: text, foregroundSecondary: secondary, foregroundTertiary: quiet,
     highlight: selection, action, cautionInk: warning, errorInk: error, improvedInk: success,
     panel, sunk: inset, line,
-  } = palette(mode);
+  } = profile.colors;
   // Use the same ANSI slots in the integrated and standalone terminals.
   const ansi = [
     quiet, error, success, warning, secondary, action, secondary, text,
@@ -22,7 +22,7 @@ export function themes(mode: Mode) {
   assert.equal(ansi.length, ansiNames.length);
 
   const vscode = {
-    name: mode === "light" ? "Elide Light" : "Elide Dark",
+    name: label,
     type: mode,
     colors: {
       "foreground": text,
@@ -35,6 +35,12 @@ export function themes(mode: Mode) {
       "editorLineNumber.foreground": quiet,
       "editorError.foreground": error,
       "editorWarning.foreground": warning,
+      "problemsErrorIcon.foreground": error,
+      "problemsWarningIcon.foreground": warning,
+      "testing.iconPassed": success,
+      "testing.iconFailed": error,
+      "gitDecoration.addedResourceForeground": success,
+      "gitDecoration.deletedResourceForeground": error,
       "sideBar.background": panel,
       "sideBar.foreground": text,
       "sideBar.border": line,
@@ -43,6 +49,7 @@ export function themes(mode: Mode) {
       "terminal.background": background,
       "terminal.foreground": text,
       "terminal.selectionBackground": selection,
+      "terminal.selectionForeground": text,
       "terminalCursor.foreground": action,
       ...Object.fromEntries(ansiNames.map((key, i) => [`terminal.ansi${key}`, ansi[i]])),
     },
@@ -64,7 +71,7 @@ export function themes(mode: Mode) {
   ].join("\n") + "\n";
 
   // Oh My Pi loads themes by their filename stem. Its ANSI array also drives Markdown.
-  const pi = piTheme(mode);
+  const pi = piTheme(profile);
   const omp = {
     name: pi.name,
     symbols: { preset: "unicode" },
@@ -79,5 +86,5 @@ export function themes(mode: Mode) {
       statusLineOutput: secondary, statusLineCost: secondary, statusLineSubagents: secondary,
     },
   };
-  return { vscode, ghostty, omp };
+  return { vscode, ghostty, pi, omp };
 }

@@ -6,7 +6,7 @@
  */
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { purple, magenta, neutral, status, syntax, syntaxLight, code, ansi, controlRoom } from "../src/tokens";
+import { purple, magenta, neutral, status, syntax, syntaxLight, code, ansi, controlRoom, controlRoomStatus, colorVision } from "../src/tokens";
 
 type RGBA = [number, number, number, number];
 
@@ -338,7 +338,9 @@ describe("control-room palette", () => {
 
   // Coverage tiers are text. Each reads on every surface in both palettes, and
   // the accessible palette keeps all three apart under red-green deficiency.
-  const TIERS = ["--coverage-low", "--coverage-partial", "--coverage-met"];
+  const TIER_INKS = { "--coverage-low": "errorInk", "--coverage-partial": "cautionInk", "--coverage-met": "improvedInk" } as const;
+  const TIERS = Object.keys(TIER_INKS);
+  const TIER_PAIRS = [[0, 1], [0, 2], [1, 2]] as const;
   for (const theme of ["light", "dark"] as const) {
     test(theme + ": coverage tiers read on every surface", () => {
       for (const palette of [themes[theme], accessible(theme)]) {
@@ -349,17 +351,35 @@ describe("control-room palette", () => {
     });
     test(theme + ": accessible coverage tiers stay apart", () => {
       within(theme, accessible(theme), () => {
-        for (const [a, b] of [[0, 1], [0, 2], [1, 2]] as const) expect(tierDistance(theme, TIERS[a]!, TIERS[b]!)).toBeGreaterThanOrEqual(8);
+        for (const [a, b] of TIER_PAIRS) expect(tierDistance(theme, TIERS[a]!, TIERS[b]!)).toBeGreaterThanOrEqual(8);
       });
     });
     // Each kind of color vision has its own variables, judged under its own simulation.
     test.each(Object.entries(VISIONS))(theme + ": %s coverage tiers read and stay apart", (kind, matrices) => {
       within(theme, vision(theme, kind), () => {
         for (const tier of TIERS) for (const surface of SURFACES) expect([tier, surface, contrast(theme, tier, surface, surface) >= AA]).toEqual([tier, surface, true]);
-        for (const [a, b] of [[0, 1], [0, 2], [1, 2]] as const) expect([a, b, Math.round(seen(theme, TIERS[a]!, TIERS[b]!, matrices)) >= 8]).toEqual([a, b, true]);
-        if (process.env["CONTRAST_REPORT"]) console.log(theme, kind, [[0, 1], [0, 2], [1, 2]].map(([a, b]) => seen(theme, TIERS[a!]!, TIERS[b!]!, matrices).toFixed(1)).join(" "));
+        for (const [a, b] of TIER_PAIRS) expect([a, b, Math.round(seen(theme, TIERS[a]!, TIERS[b]!, matrices)) >= 8]).toEqual([a, b, true]);
+        if (process.env["CONTRAST_REPORT"]) console.log(theme, kind, TIER_PAIRS.map(([a, b]) => seen(theme, TIERS[a]!, TIERS[b]!, matrices).toFixed(1)).join(" "));
       });
     });
+
+    // Native themes ship 8-bit sRGB. Check the exported inks against CSS first,
+    // then repeat the accessibility checks after converting both ink and surface.
+    for (const kind of colorVision) {
+      test(`${theme}: ${kind} status inks match CSS and remain legible in sRGB`, () => {
+        const values = vision(theme, kind);
+        for (const [tier, role] of Object.entries(TIER_INKS)) {
+          const ink = controlRoomStatus[kind][theme][role];
+          expect(resolve(theme, values.get(tier)!)).toEqual(hex(ink));
+          values.set(tier, Bun.color(ink, "hex")!);
+        }
+        for (const surface of SURFACES) values.set(surface, Bun.color(values.get(surface)!, "hex")!);
+        within(theme, values, () => {
+          for (const tier of TIERS) for (const surface of SURFACES) expect(contrast(theme, tier, surface, surface)).toBeGreaterThanOrEqual(AA);
+          for (const [a, b] of TIER_PAIRS) expect(Math.round(seen(theme, TIERS[a]!, TIERS[b]!, VISIONS[kind]!))).toBeGreaterThanOrEqual(8);
+        });
+      });
+    }
   }
 
   // Known gap: amber cannot be both this light and this contrasting, so the

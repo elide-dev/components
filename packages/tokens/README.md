@@ -196,6 +196,11 @@ the low tier, and achromatopsia orders the tiers by lightness alone.
 `data-chart-palette="accessible"` implies the red-green set. Components use
 the variables and never test for the setting.
 
+For native themes and static renderers, merge
+`controlRoomStatus[vision][mode]` into `controlRoom[mode]`. The overrides
+supply `errorInk`, `cautionInk` and `improvedInk` from the corresponding
+coverage tiers. Backgrounds, labels and actions stay unchanged.
+
 `bun test` checks the text tiers and signal inks against WCAG AA on every
 environment surface, the fills against 3:1, every existing pairing again
 inside the environment, and the signal pairs under simulated protanopia and

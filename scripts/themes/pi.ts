@@ -1,15 +1,15 @@
-import { palette, type Mode } from "./palette";
+import type { Profile } from "./palette";
 
 /** Oh My Pi extends these roles. Keep its extra keys out of Pi's strict schema. */
-export function piTheme(mode: Mode) {
+export function piTheme({ mode, id, colors }: Profile) {
   const {
     background, foreground: text, foregroundSecondary: secondary, foregroundTertiary: quiet,
     highlight: selection, action, cautionInk: warning, errorInk: error, improvedInk: success,
     panel, sunk: inset, line,
-  } = palette(mode);
+  } = colors;
   return {
     $schema: "https://pi.dev/schemas/theme.schema.json",
-    name: `elide-${mode}`,
+    name: id,
     appearance: mode,
     export: { pageBg: background, cardBg: panel, infoBg: inset },
     colors: {

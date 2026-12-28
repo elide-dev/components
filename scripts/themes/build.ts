@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { agentThemes } from "./agents";
 import { checkThemes } from "./check";
 import { fontFiles } from "./fonts";
-import { mermaidTheme } from "./mermaid";
-import { piTheme } from "./pi";
-import { modes, themes } from "./themes";
+import { mermaidClasses, mermaidTheme } from "./mermaid";
+import { profiles } from "./palette";
+import { themes } from "./themes";
 
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 type Files = Record<string, string | Uint8Array<ArrayBuffer>>;
@@ -62,14 +62,19 @@ export async function buildThemes(out: string, version: string, preview = false)
 
   const files: Files = { "elide.zsh-theme": await Bun.file("scripts/themes/elide.zsh-theme").text() };
   const editor: Files = {};
-  const contributions = modes.map(mode => {
-    const { vscode, ghostty, omp } = themes(mode);
-    files[`elide-${mode}.ghostty`] = ghostty;
-    files[`elide-${mode}.omp.json`] = json(omp);
-    files[`elide-${mode}.pi.json`] = json(piTheme(mode));
-    files[`elide-${mode}.mermaid.json`] = json(mermaidTheme(mode));
-    Object.assign(files, agentThemes(mode));
-    const path = `themes/elide-${mode}.json`;
+  // Distribute the variants together in the ZIP, with standalone downloads for the defaults.
+  const variants: Files = {};
+  const contributions = profiles.map(profile => {
+    const { id, mode, variant } = profile;
+    const { vscode, ghostty, pi, omp } = themes(profile);
+    const target = variant === "standard" ? files : variants;
+    target[`${id}.ghostty`] = ghostty;
+    target[`${id}.omp.json`] = json(omp);
+    target[`${id}.pi.json`] = json(pi);
+    target[`${id}.mermaid.json`] = json(mermaidTheme(profile));
+    target[`${id}.mermaid.mmd`] = mermaidClasses(profile);
+    Object.assign(target, agentThemes(profile));
+    const path = `themes/${id}.json`;
     editor[`extension/${path}`] = json(vscode);
     return { label: vscode.name, uiTheme: mode === "dark" ? "vs-dark" : "vs", path: `./${path}` };
   });
@@ -82,7 +87,8 @@ export async function buildThemes(out: string, version: string, preview = false)
   const guide = preview
     ? `# Elide themes (local preview)\n${instructions.replaceAll(prefix, "./")}`
     : `# Elide themes v${version}\n${instructions.replaceAll(prefix, release)}`;
-  files["elide-themes.zip"] = await zip({ ...files, "README.md": guide });
+  files["elide-themes.zip"] = await zip({ ...files, ...variants, "README.md": guide });
+  if (preview) Object.assign(files, variants);
   files["elide-fonts.zip"] = await zip(await fontFiles());
   for (const [name, bytes] of Object.entries(files)) await Bun.write(join(out, name), bytes);
   await checkThemes(out, version, preview ? "./" : release);

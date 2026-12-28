@@ -1,9 +1,8 @@
 import { font } from "../../packages/tokens/src/tokens";
-import { palette, type Mode } from "./palette";
+import type { Profile } from "./palette";
 
 /** A Mermaid initialization object. Let the host choose its own loading and layout options. */
-export function mermaidTheme(mode: Mode) {
-  const p = palette(mode);
+export function mermaidTheme({ mode, colors: p }: Profile) {
   const text = p.foreground;
   const border = p.foregroundTertiary;
   const line = p.foregroundSecondary;
@@ -27,7 +26,14 @@ export function mermaidTheme(mode: Mode) {
       classText: text, labelColor: text, stateLabelColor: text, stateBkg: p.panel,
       altBackground: p.sunk, compositeBackground: p.sunk, compositeTitleBackground: p.panel,
       innerEndBackground: text, specialStateColor: text, transitionColor: line, transitionLabelColor: text,
-      errorBkgColor: p.error, errorTextColor: p.errorForeground,
+      errorBkgColor: p.errorInk, errorTextColor: p.background,
     },
   };
+}
+
+/** Append to a flowchart to opt in to status borders. Mermaid 13 dropped themeCSS. */
+export function mermaidClasses({ colors }: Profile) {
+  return [
+    ["error", colors.errorInk], ["warning", colors.cautionInk], ["success", colors.improvedInk],
+  ].map(([status, ink]) => `classDef elide-${status} stroke:${ink},stroke-width:2px\n`).join("");
 }
