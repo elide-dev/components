@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/elide-dev/components/compare/v0.13.1...v0.14.0) (2026-12-28)
+
+
+### Features
+
+* **themes:** add source inks, a softer action color and Elide Mono ([#248](https://github.com/elide-dev/components/issues/248)) ([67cd055](https://github.com/elide-dev/components/commit/67cd055da8affee3e0a8c31bf31eabf06499e5b2))
+
 ## [0.13.1](https://github.com/elide-dev/components/compare/v0.13.0...v0.13.1) (2026-12-28)
 
 
