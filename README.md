@@ -31,24 +31,24 @@ The components that show a developer evidence about their software, such as
 test results, coverage and benchmarks, are built to be read all day. Each
 screenshot follows your system appearance.
 
-<picture>
+<p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/images/report-tests-dark.png">
   <img src="./docs/images/report-tests-light.png" width="100%" alt="A unit test report. One errored and two failed tests of 21, each failure with its assertion, a diff of expected and received values and its stack frames, followed by the test files with their counts and durations.">
-</picture>
+</picture></p>
 
 A failed assertion is amber and asks for a look. Red is kept for the test
 that crashed. Every mark has a shape as well as a color, and the frames from
 libraries stay folded until you ask for them.
 
-<picture>
+<p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/images/report-coverage-dark.png">
   <img src="./docs/images/report-coverage-light.png" width="100%" alt="A coverage treemap for a compiler at 65.9 percent. Files are sized by lines and tinted by coverage, beside a list of files ordered by missed lines.">
-</picture>
+</picture></p>
 
-<picture>
+<p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/images/report-benchmark-dark.png">
   <img src="./docs/images/report-benchmark-light.png" width="78%" alt="A benchmark comparison. Median startup moved from 20 to 22 milliseconds between two builds, shown as two ranges on one axis with the command to reproduce it.">
-</picture>
+</picture></p>
 
 Open [Software Engineering](./apps/storybook/README.md#software-engineering)
 in Storybook for the live versions.
@@ -56,15 +56,15 @@ in Storybook for the live versions.
 The same palette and type rules ship as [developer themes](#developer-themes)
 for your editor and terminal.
 
-<picture>
+<p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/images/theme-vscode-dark.png">
   <img src="./docs/images/theme-vscode-light.png" width="100%" alt="Visual Studio Code in the Elide theme, editing a TypeScript file. Keywords, functions, types, strings and numbers each have their own ink. The file list marks a modified file with M and an untracked file with U.">
-</picture>
+</picture></p>
 
-<picture>
+<p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/images/theme-terminal-dark.png">
   <img src="./docs/images/theme-terminal-light.png" width="78%" alt="A terminal in the Elide theme and the Elide Mono font, showing a directory listing, git status, a diff, a test run and the sixteen-color matrix.">
-</picture>
+</picture></p>
 
 ## Why it looks this way
 
