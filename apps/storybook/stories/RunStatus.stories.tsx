@@ -3,20 +3,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { http, HttpResponse } from "msw";
 import { setupWorker } from "msw/browser";
-import { mswLoader } from "msw-storybook-addon/csf3";
 import { Badge } from "../../../packages/ui/src/components/badge";
 import { Button } from "../../../packages/ui/src/components/button";
 
 const endpoint = "/__examples__/test-runs/184";
 const passed = () => HttpResponse.json({ passed: 118, failed: 0 });
 const unavailable = () => new HttpResponse(null, { status: 503 });
-
-// Scope the worker to this fixture. Ordinary stories don't need to boot MSW.
-const mocks = mswLoader(async () => {
-  const worker = setupWorker();
-  await worker.start({ quiet: true, onUnhandledRequest: "bypass" });
-  return worker;
-});
 
 function RunStatus() {
   const [attempt, setAttempt] = useState(0);
@@ -57,8 +49,11 @@ const meta = {
   title: "Software Engineering/Testing/Run status",
   tags: ["experimental"],
   component: RunStatus,
-  loaders: [mocks],
-  beforeEach: ({ msw }) => () => msw.resetHandlers(),
+  async beforeEach({ parameters }) {
+    const worker = setupWorker(...parameters["msw"]);
+    await worker.start({ quiet: true, onUnhandledFrame: "bypass" });
+    return () => worker.stop();
+  },
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

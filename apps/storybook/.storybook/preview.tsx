@@ -67,7 +67,7 @@ export const globalTypes = {
       dynamicTitle: true,
     },
   },
-  vision: {
+  elideVision: {
     description: "Color vision",
     toolbar: {
       title: "Color vision",
@@ -121,7 +121,7 @@ const withTheme: Decorator = (Story, context) => {
   const zero = context.globals["zero"] === "slashed" ? "slashed" : undefined;
   usePageSetting("data-eld-environment", environment, inline);
   usePageSetting("data-eld-text", text, inline);
-  const vision = VISIONS.includes(context.globals["vision"]) ? String(context.globals["vision"]) : undefined;
+  const vision = VISIONS.includes(context.globals["elideVision"]) ? String(context.globals["elideVision"]) : undefined;
   usePageSetting("data-eld-zero", zero, inline);
   usePageSetting("data-eld-color-vision", vision, inline);
   // Isolation fixtures exercise actual body inheritance, including the addon’s CSS.
@@ -163,7 +163,7 @@ function ThemedDocs({ context, ...props }: React.ComponentProps<typeof SourceDoc
 }
 
 const preview: Preview = {
-  initialGlobals: { theme: "system", environment: "auto", text: "elide", zero: "plain", vision: "typical" },
+  initialGlobals: { theme: "system", environment: "auto", text: "elide", zero: "plain", elideVision: "typical" },
   decorators: [withTheme],
   beforeEach() {
     if (!isChromatic()) return;

@@ -7,53 +7,53 @@ workflows:
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
-        - 'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a'
+        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c'
     '.github/workflows/check.lint.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
-        - 'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a'
+        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c'
     '.github/workflows/check.test.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        - 'codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
-        - 'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a'
+        - 'codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32'
+        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c'
     '.github/workflows/job.build.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
-        - 'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a'
+        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c'
     '.github/workflows/job.storybook.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
-        - 'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a'
+        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c'
     '.github/workflows/labels.yml':
         - 'elide-dev/triage@aff6b050c13971c8dddb053e427953ab87392ef8'
     '.github/workflows/on.pr.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'elide-dev/triage@aff6b050c13971c8dddb053e427953ab87392ef8'
-        - 'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a'
+        - 'step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c'
     '.github/workflows/on.push.yml': []
     '.github/workflows/performance.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        - 'codspeedhq/action@ca909ca8b60401c041f627a1d9117aa90dce9524'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
-        - 'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a'
+        - 'codspeedhq/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16'
+        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c'
     '.github/workflows/previews.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
-        - 'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a'
+        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        - 'step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c'
     '.github/workflows/react-doctor.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'millionco/react-doctor@v2'
+        - 'millionco/react-doctor@695e46eee203a5d1855020191aa7e9c010a1250e'
     '.github/workflows/release.yml':
         - 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6'
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
@@ -61,7 +61,7 @@ workflows:
         - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
         - 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
+        - 'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
         - 'sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab'
 dependencies:
     'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6':
@@ -99,14 +99,14 @@ dependencies:
         commit: 'sha1-bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13'
         owner_id: 44036562
         repo_id: 177139928
-    'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce':
-        ref: 'v7.2.0'
-        commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
-        owner_id: 44036562
-        repo_id: 189476904
     'actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444':
         ref: 'v5.0.0'
         commit: 'sha1-a0853c24544627f65ddf259abe73b1d18a591444'
+        owner_id: 44036562
+        repo_id: 189476904
+    'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce':
+        ref: 'v7.2.0'
+        commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
     'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9':
@@ -114,16 +114,16 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5':
-        ref: 'v7.1.1'
-        commit: 'sha1-303a32d7a59b442fa8d48b6a1cc6825c09c847a5'
+    'codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32':
+        ref: 'v7.2.0'
+        commit: 'sha1-84b928902c8a96b3233d9019a0c1384c2a593d32'
         owner_id: 8226205
         repo_id: 200299178
         uses:
             - 'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd'
-    'codspeedhq/action@ca909ca8b60401c041f627a1d9117aa90dce9524':
-        ref: 'v5.8.1'
-        commit: 'sha1-ca909ca8b60401c041f627a1d9117aa90dce9524'
+    'codspeedhq/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16':
+        ref: 'v5.8.3'
+        commit: 'sha1-01e9a8a1ba73bc29137fe35fcee980e6c565fe16'
         owner_id: 116658140
         repo_id: 561699778
         uses:
@@ -138,13 +138,13 @@ dependencies:
             - 'actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13'
             - 'step-security/paths-filter@5f3d1a83daa17363d18b529d60375e1e36566799'
             - 'step-security/skip-duplicate-actions@4eef6ae57f2ca5ea100e5c1da2ead9138483f53c'
-    'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78':
-        ref: 'v5.3.0'
-        commit: 'sha1-924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
+    'jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d':
+        ref: 'v5.7.1'
+        commit: 'sha1-a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
         owner_id: 216188
         repo_id: 738284564
-    'millionco/react-doctor@v2':
-        ref: 'v2'
+    'millionco/react-doctor@695e46eee203a5d1855020191aa7e9c010a1250e':
+        ref: 'v2.4.0'
         commit: 'sha1-695e46eee203a5d1855020191aa7e9c010a1250e'
         owner_id: 85101781
         repo_id: 1156960719
@@ -157,9 +157,9 @@ dependencies:
         commit: 'sha1-881c63bd87e38389154debd8331404ce7ca8a3ab'
         owner_id: 71096353
         repo_id: 351211695
-    'step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a':
-        ref: 'v2.22.4'
-        commit: 'sha1-1d88384fd173af6ecb012dfd0264a306b711241a'
+    'step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c':
+        ref: 'v2.24.1'
+        commit: 'sha1-2729a7c62761011636927c1fdd6ae297c79cf96c'
         owner_id: 88700172
         repo_id: 422287306
     'step-security/paths-filter@5f3d1a83daa17363d18b529d60375e1e36566799':

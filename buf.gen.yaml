@@ -21,12 +21,16 @@ plugins:
       - json_types=true
     types:
       - elide.website.v1
+      - elide.components.v1.HostBinding
+      - elide.components.v1.Slot
+      - elide.components.v1.TextOrNumber
   - local: packages/ui/node_modules/.bin/protoc-gen-es
     out: packages/brand/src/gen
     opt:
       - target=ts
       - json_types=true
     types:
+      - elide.components.v1.TextOrNumber
       - elide.components.v1.ElideLogoProps
       - elide.components.v1.BrandArtworkProps
       - elide.components.v1.LogoElementProps

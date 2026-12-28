@@ -14,16 +14,16 @@
     "@elide-dev/brand": "workspace:*",
     "@elide-dev/tokens": "workspace:*",
     "@elide-dev/components": "workspace:*",
-    "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "playwright": "^1.66.0",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^26",
-    "@types/react": "^19.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

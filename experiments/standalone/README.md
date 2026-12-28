@@ -1,7 +1,7 @@
 # Phase 5e — standalone Wasm
 
 **A non-Web host can run the coverage and install models without JavaScript.**
-The terminal executable embeds the Wasm module, Wasmtime 51.0.1 and a
+The terminal executable embeds the Wasm module, Wasmtime 52.0.1 and a
 compiler fixture. Rust handles terminal I/O, presentation and Protobuf
 transport. The guest ranks rows, computes coverage, navigates, selects and
 reduces events. It imports nothing. The host has no native model fallback.
