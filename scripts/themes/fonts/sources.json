@@ -24,23 +24,23 @@
     "sha256": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
   },
   "desktop/ElideMono-Regular.ttf": {
-    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-Regular.ttf",
-    "sha256": "dce8bc6fa2df6726188ef3024a3c324a811454f4f6c8d8bf42b0c25511b8510d",
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r2/ElideMono-Regular.ttf",
+    "sha256": "c0800915bc91847f00d21eb3c1afde1bb51dfde2eea43f19d9cb3869c7924847",
     "name": "Elide Mono Regular"
   },
   "desktop/ElideMono-Italic.ttf": {
-    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-Italic.ttf",
-    "sha256": "90fd91fb3b02e10006144e77c3f082235b3aa0f0742ee65c5fee5368d1c1d7f5",
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r2/ElideMono-Italic.ttf",
+    "sha256": "f1005df4627d61546984babf2af2634b7ca998146deffc831f01e0d5ebbbd1bc",
     "name": "Elide Mono Italic"
   },
   "desktop/ElideMono-Bold.ttf": {
-    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-Bold.ttf",
-    "sha256": "b30caa44798226f5bf00d797450d69093b0663e08ab5f3bd1585409b69ff12f3",
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r2/ElideMono-Bold.ttf",
+    "sha256": "d9ad77214c10dba62a3e58fedac1cc46ae6b90c5b0bc584906594aa7ee7b8f3e",
     "name": "Elide Mono Bold"
   },
   "desktop/ElideMono-BoldItalic.ttf": {
-    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-BoldItalic.ttf",
-    "sha256": "51ed7b2aaad8cc1ec5b676ada25cbab9cb5304b46b3bb6f34a892e0b1ee645c0",
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r2/ElideMono-BoldItalic.ttf",
+    "sha256": "c9a97720780a63b643686defc7b4561a488673d6a0de3811a45be59b7e4e6056",
     "name": "Elide Mono Bold Italic"
   },
   "licenses/iosevka/LICENSE.md": {

@@ -314,11 +314,16 @@ uses symbols that every monospace face here has (`❯ ✕`), so it reads the sam
 in any of them.
 
 Use **JetBrains Mono** for source code, **Elide Mono** in the terminal, where
-its narrower cell and built-in icons need no second family, **Inter** for labels, **Geist** for headline
+its narrower cell fits more columns, **Inter** for labels, **Geist** for headline
 numbers and **Google Sans Flex** for numeric columns. The bundle also includes
 **Instrument Sans** and **Noto Sans Arabic**. For offline web use, keep
 `web/` intact and load `web/fonts.css` to use the variable WOFF2 subsets.
 The enclosed guide covers OpenType features, system rendering and licenses.
+
+Elide Mono r2 keeps prompt icons and text marks like ✓ in one cell and
+lets the system emoji font draw ✅ and ❌. Keep font fallback enabled.
+To upgrade from r1, remove the four old Elide Mono faces, run the installer
+again and restart the terminal.
 
 **VS Code.** Download [elide-themes.vsix](https://github.com/elide-dev/components/releases/latest/download/elide-themes.vsix).
 Run `code --install-extension ./elide-themes.vsix` or use **Extensions: Install
