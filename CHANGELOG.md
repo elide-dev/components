@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.0](https://github.com/elide-dev/components/compare/v0.15.0...v0.16.0) (2026-12-30)
+
+
+### Features
+
+* improve Elide Mono emoji, add an offline icon browser and fix report layouts ([#253](https://github.com/elide-dev/components/issues/253)) ([14ca0e4](https://github.com/elide-dev/components/commit/14ca0e47f44184b9db40d5ec3034c9f5d8ddb706)), refs [#220](https://github.com/elide-dev/components/issues/220) [#227](https://github.com/elide-dev/components/issues/227) [#225](https://github.com/elide-dev/components/issues/225) [#228](https://github.com/elide-dev/components/issues/228) [#229](https://github.com/elide-dev/components/issues/229) [#232](https://github.com/elide-dev/components/issues/232) [#233](https://github.com/elide-dev/components/issues/233) [#234](https://github.com/elide-dev/components/issues/234) [#235](https://github.com/elide-dev/components/issues/235)
+* **themes:** add the Elide outline to Elide Mono and ship optical SVGs ([#255](https://github.com/elide-dev/components/issues/255)) ([e4ef34d](https://github.com/elide-dev/components/commit/e4ef34dd430c9282ef2e93190215430f3d5c5b3e))
+
 ## [0.15.0](https://github.com/elide-dev/components/compare/v0.14.0...v0.15.0) (2026-12-28)
 
 
