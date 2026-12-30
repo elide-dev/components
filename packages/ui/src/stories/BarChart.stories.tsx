@@ -119,3 +119,24 @@ export const RankedWithDetail: Story = {
     },
   },
 };
+
+export const NarrowRows: Story = {
+  decorators: [Story => <div style={{ width: "min(400px, 100%)" }}><Story /></div>],
+  args: {
+    orientation: "horizontal",
+    format: value => value.toLocaleString("en-US"),
+    data: {
+      unit: "KiB", categories: [{ id: "build", label: "Runtime and standard library" }],
+      series: [
+        { id: "disk", label: "Uncompressed size on disk", tone: "primary", values: [8290] },
+        { id: "network", label: "Transferred after compression", tone: "secondary", values: [3727] },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const value = within(canvasElement).getByText("8,290", { selector: "bdi" });
+    const range = document.createRange();
+    range.selectNodeContents(value);
+    await expect(range.getClientRects()).toHaveLength(1);
+  },
+};

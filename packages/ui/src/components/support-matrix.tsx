@@ -56,13 +56,14 @@ export function SupportMatrix({
       <table className={css.table}>
         <caption className={css.srOnly}>{caption ?? m.supportMatrix.caption}</caption>
         <thead className={css.thead}>
-          <tr>
-            {resolvedColumns.map((column) => (
+          <tr className={css.row}>
+            {resolvedColumns.map((column, index) => (
               <th
                 key={column.key}
                 scope="col"
                 className={cn(
                   css.th,
+                  index === 2 && css.notesHeading,
                   column.align === "center" ? css.textCenter : column.align === "left" ? css.textLeft : css.textStart,
                 )}
               >
@@ -80,7 +81,7 @@ export function SupportMatrix({
             const StatusIcon = status.icon;
             const statusLabel = m.supportMatrix[status.messageKey];
             return (
-              <tr key={key} className={css.tr}>
+              <tr key={key} className={cn(css.row, css.tr)}>
                 <td className={css.td}><bdi dir="ltr">{row.method}</bdi></td>
                 <td className={css.tdPx4Py25}>
                   <StatusIcon

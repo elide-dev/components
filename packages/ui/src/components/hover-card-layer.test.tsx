@@ -6,6 +6,8 @@ import { HoverCardLayer, type HoverCardResolver } from "./hover-card-layer";
 import { HoverCard, type HoverCardModel } from "./hover-cards";
 
 const models: Record<string, HoverCardModel> = {
+  "benchmark:compile": { kind: "generic", id: "compile", title: "Compile", tone: "blue", detail: "Within budget",
+    facts: [{ label: "Median", value: "3.1 s" }] },
   "test:t1": {
     kind: "test", id: "t1", name: "resolves a relative import", outcome: "failed", category: "packages/cli/src/resolve.test.ts", line: 42,
     durationMs: 1240, slow: true, attempt: 2, attempts: 3, message: "AssertionError: expected paths to match\n    at resolve.test.ts:42",
@@ -61,6 +63,16 @@ afterEach(() => {
 });
 
 describe("HoverCardLayer", () => {
+  it("shows host-defined details for a custom target kind", () => {
+    page(<button type="button" data-eld-card="benchmark:compile">build</button>);
+    hover(screen.getByText("build"));
+    wait(150);
+    expect(card()).toHaveTextContent("Compile");
+    expect(card()).toHaveTextContent("Within budget");
+    expect(within(card()).getByRole("term")).toHaveTextContent("Median");
+    expect(within(card()).getByRole("definition")).toHaveTextContent("3.1 s");
+  });
+
   it("opens a target's card after a short rest, and closes it shortly after the pointer leaves", () => {
     page();
     const one = screen.getByRole("button", { name: "one" });

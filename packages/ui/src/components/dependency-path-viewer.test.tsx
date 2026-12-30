@@ -10,11 +10,18 @@ it("reveals both paths to the root without following a cycle or inferring a deci
   render(<DependencyPathViewer {...roundTrip("DependencyPathViewer", dependencies)} />);
   expect(screen.getAllByText("Direct")).toHaveLength(2);
   expect(screen.getByText("Transitive")).toBeVisible();
-  expect(screen.getByText("Reason unknown")).toBeVisible();
+  expect(screen.queryByText("Reason unknown")).toBeNull();
   await user.click(screen.getByRole("button", { name: /Dependents \+/ }));
   expect(screen.getByText("Cycle")).toBeVisible();
   expect(screen.getAllByText("console")).toHaveLength(3);
   expect(screen.getAllByRole("link", { name: "Lock entry" })[0]).toHaveAttribute("href", "./examples/review.html#gson-lock");
+});
+
+it("shows the selected version alone for a graph without requests or reasons", () => {
+  const props = { ...dependencies, edges: [{ id: "codec-gson", from: "codec", to: "gson" }] };
+  render(<DependencyPathViewer {...roundTrip("DependencyPathViewer", props)} />);
+  expect(screen.getByText(/^Selected/)).toHaveTextContent(/^Selected 2\.13\.1$/);
+  expect(screen.queryByText("Reason unknown")).toBeNull();
 });
 
 it("restores the selected PURL, query and focus after inspecting a parent", async () => {

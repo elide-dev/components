@@ -27,7 +27,7 @@
 }
 .eld-coverage-ink { color: var(--eld-coverage-ink); }
 /* Text on a tile sits on a tint of its own color, so it leans toward the foreground: deeper in light, lighter in dark. */
-.eld-coverage-tile .eld-coverage-ink { color: color-mix(in oklab, var(--eld-coverage-ink), var(--foreground) 32%); }
+.eld-coverage-tile .eld-coverage-ink { color: color-mix(in oklab, var(--eld-coverage-ink), var(--foreground) 70%); }
 .eld-coverage-tile { background: color-mix(in oklab, var(--eld-coverage-ink) var(--eld-coverage-fill), var(--card)); }
 /* A bar is missed lines: red or amber below the gate, fading to neutral as a file meets it, never the good color. */
 .eld-coverage-bar { background: color-mix(in oklab, var(--eld-coverage-ink), var(--muted-foreground) var(--eld-coverage-settled, 0%)); }

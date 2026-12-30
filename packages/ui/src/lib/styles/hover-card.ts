@@ -4,6 +4,7 @@ export const hoverCardClasses = {
   "card": "e_VH2iCH",
   "halo": "e_vuJpns",
   "head": "e_kV1bFr",
+  "swatch": "e_xukOJP",
   "state": "e_b5yoRA",
   "corner": "e_XS_mDN",
   "aside": "e_n08PD_",

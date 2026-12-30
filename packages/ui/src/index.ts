@@ -168,7 +168,7 @@ export * from "./components/hover-card-layer";
 export { hoverCardLabels } from "./lib/hover-card-labels";
 export {
   type CoverageCount, type CoverageFileCardModel, type CoverageFolderCardModel, type FindingCardModel,
-  type HoverCardKind, type HoverCardLabels, type HoverCardModel, type OutcomeCounts, type TaskCardModel, type TaskState,
+  type GenericCardModel, type HoverCardKind, type HoverCardLabels, type HoverCardModel, type OutcomeCounts, type TaskCardModel, type TaskState,
   type TestCardModel, type TestGroupCardModel, type TestMoreCardModel,
 } from "./components/hover-cards";
 export { NativeDialog, type NativeDialogProps } from "./components/native-dialog";
