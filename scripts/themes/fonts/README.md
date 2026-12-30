@@ -90,6 +90,14 @@ folder, a lock and a check mark should each fill one cell.
   `fc-match 'JetBrains Mono:style=Bold Italic'` to check which files win.
   If a different family appears, refresh Fontconfig and restart the application.
 
+## Find a terminal icon
+
+Open `icons.html` in the extracted folder. Search by name or code point and
+click a tile to copy the character. The page reads Elide Mono Regular from
+`desktop/` and works offline before installation. It indexes 10,616 distinct
+characters from Nerd Fonts 3.5.1, including aliases. The upstream name
+`oct-zap` refers to ⚡, which uses the system emoji font.
+
 ## Serve the web fonts
 
 Copy `web` intact and load `web/fonts.css`. Its WOFF2 files cover the six

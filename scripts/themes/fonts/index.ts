@@ -50,6 +50,15 @@ export async function fontFiles(): Promise<Files> {
   }
   files["desktop/SHA256SUMS"] = sums.join("\n") + "\n";
 
+  // Inline the pinned names so the browser works even on file:// without a server.
+  const names = JSON.parse(new TextDecoder().decode(files["glyphnames.json"] as Uint8Array)) as Record<string, { char: string }>;
+  const icons = Object.entries(names).filter(([key, glyph]) =>
+    key !== "METADATA" && !/\p{Emoji_Presentation}/u.test(glyph.char));
+  assert.equal(new Set(icons.map(([, glyph]) => glyph.char)).size, 10616);
+  const template = await Bun.file(join(import.meta.dir, "icons.html")).text();
+  files["icons.html"] = template.replace("/* ICONS */", () =>
+    JSON.stringify(icons.map(([name, glyph]) => [name, glyph.char])).replaceAll("<", "\\u003c"));
+
   // Preserve Fontsource's Unicode ranges and relative URLs, including non-Latin subsets.
   const css: string[] = [];
   for (const family of ["inter", "instrument-sans", "jetbrains-mono", "noto-sans-arabic", "geist", "google-sans-flex"]) {

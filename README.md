@@ -323,7 +323,8 @@ The enclosed guide covers OpenType features, system rendering and licenses.
 Elide Mono r2 keeps prompt icons and text marks like ✓ in one cell and
 lets the system emoji font draw ✅ and ❌. Keep font fallback enabled.
 To upgrade from r1, remove the four old Elide Mono faces, run the installer
-again and restart the terminal.
+again and restart the terminal. Open `icons.html` in the extracted folder
+to search and copy 10,616 Nerd Fonts icons offline.
 
 **VS Code.** Download [elide-themes.vsix](https://github.com/elide-dev/components/releases/latest/download/elide-themes.vsix).
 Run `code --install-extension ./elide-themes.vsix` or use **Extensions: Install
