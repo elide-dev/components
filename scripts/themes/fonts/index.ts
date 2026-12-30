@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { marks } from "./marks";
 import sources from "./sources.json";
 
 type Files = Record<string, string | Uint8Array<ArrayBuffer>>;
@@ -55,9 +56,13 @@ export async function fontFiles(): Promise<Files> {
   const icons = Object.entries(names).filter(([key, glyph]) =>
     key !== "METADATA" && !/\p{Emoji_Presentation}/u.test(glyph.char));
   assert.equal(new Set(icons.map(([, glyph]) => glyph.char)).size, 10616);
+  for (const [file, svg] of marks()) files[`web/marks/${file}`] = svg;
+  files["web/marks/LICENSE-MIT"] = await Bun.file("LICENSE-MIT").text();
+  const elide = ["outline", "12", "10", "8"].flatMap((size, i) =>
+    ["light", "dark"].map((mode, j) => [`elide-${size}_${mode}`, String.fromCodePoint(0xe106 + 2 * i + j)]));
   const template = await Bun.file(join(import.meta.dir, "icons.html")).text();
   files["icons.html"] = template.replace("/* ICONS */", () =>
-    JSON.stringify(icons.map(([name, glyph]) => [name, glyph.char])).replaceAll("<", "\\u003c"));
+    JSON.stringify([...elide, ...icons.map(([name, glyph]) => [name, glyph.char])]).replaceAll("<", "\\u003c"));
 
   // Preserve Fontsource's Unicode ranges and relative URLs, including non-Latin subsets.
   const css: string[] = [];

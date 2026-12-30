@@ -52,11 +52,11 @@ columns into a terminal and carries its own icons, so one family covers the prom
 font-family = Elide Mono
 ```
 
-Elide Mono r2 leaves emoji such as ✅ ❌ ⚡ to the system color font. Keep
+Elide Mono r3 leaves emoji such as ✅ ❌ ⚡ to the system color font. Keep
 font fallback enabled. macOS supplies Apple Color Emoji and Windows supplies
 Segoe UI Emoji. On Linux, install Noto Color Emoji if no color font is
 available. Compare those emoji with the single-cell text symbols ✓ ✕ ⚠.
-When upgrading from r1, remove the four old Elide Mono faces before running
+When upgrading from r1 or r2, remove the four old Elide Mono faces before running
 the installer. You can keep the other families.
 
 In VS Code set `editor.fontFamily` to `'JetBrains Mono', 'Elide Mono'` and
@@ -97,6 +97,28 @@ click a tile to copy the character. The page reads Elide Mono Regular from
 `desktop/` and works offline before installation. It indexes 10,616 distinct
 characters from Nerd Fonts 3.5.1, including aliases. The upstream name
 `oct-zap` refers to ⚡, which uses the system emoji font.
+
+## Use the Elide mark
+
+Search for `elide` in `icons.html` or run `printf '\ue106  Elide\n'` in Bash.
+All four styles use the same upright, single-cell outline from the Elide
+wordmark. The light and dark codes are aliases. Both follow the foreground
+color and leave the background visible through the gaps.
+
+| Mark height | Light theme | Dark theme |
+| --- | --- | --- |
+| 16 px and up | U+E106 | U+E107 |
+| 12 px | U+E108 | U+E109 |
+| 10 px | U+E10A | U+E10B |
+| 8 px | U+E10C | U+E10D |
+
+Choose by the visible height of the mark, roughly 60% of the font size.
+Terminals do not switch codes automatically. The three smallest sizes
+add a little weight to the same path.
+
+For exact pixel sizes on the web, inline the matching SVG from `web/marks/`
+and set CSS `color` on its parent. Keep the supplied width and height and
+position it on whole pixels. Use `Elide-Master.svg` for larger sizes.
 
 ## Serve the web fonts
 
@@ -141,7 +163,7 @@ and `web/licenses` with the fonts.
 
 Desktop files come from [JetBrains Mono 2.304](https://github.com/JetBrains/JetBrainsMono/tree/v2.304),
 [Google Fonts](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl)
-and the [Elide Mono r2](https://github.com/elide-dev/components/releases/tag/font-elide-mono-r2) build.
+and the [Elide Mono r3](https://github.com/elide-dev/components/releases/tag/font-elide-mono-r3) build.
 Elide Mono is [Iosevka](https://github.com/be5invis/Iosevka) 34.10.0 built at a cell width of 550,
 hinted with ttfautohint, with the Nerd Fonts icons added. Its build plan and steps are in
 [`elide-mono`](https://github.com/elide-dev/components/tree/main/scripts/themes/fonts/elide-mono).

@@ -2,7 +2,7 @@
 # Rebuild Elide Mono. The release bundle does not run this: it downloads the published
 # files that sources.json pins by checksum. Run it to make the next revision.
 #
-# Needs git, Node.js, npm, ttfautohint 1.8.4, Docker and uv. Takes a few minutes.
+# Needs git, Bun, Node.js, npm, ttfautohint 1.8.4, Docker and uv. Takes a few minutes.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 out=${1:?Usage: build.sh <output directory>}
@@ -24,6 +24,8 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$work/in:/in" -v "$work/patched:/
 
 # The patcher renames the family. Restore one name so a terminal needs one setting.
 uv run --isolated --with fonttools==4.69.1 python -I "$here/rename.py" "$work/patched" "$work/r1"
-uv run "$here/emoji.py" "$work/r1" "$out"
+uv run "$here/emoji.py" "$work/r1" "$work/r2"
+bun "$here/../marks.ts" "$work/marks"
+uv run "$here/logos.py" "$work/r2" "$work/marks" "$out"
 (cd "$out" && sha256sum ElideMono-*.ttf > SHA256SUMS)
 echo "Elide Mono written to $out. Publish the files, then pin their checksums in ../sources.json."
