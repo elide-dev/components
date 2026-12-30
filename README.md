@@ -320,11 +320,13 @@ numbers and **Google Sans Flex** for numeric columns. The bundle also includes
 `web/` intact and load `web/fonts.css` to use the variable WOFF2 subsets.
 The enclosed guide covers OpenType features, system rendering and licenses.
 
-Elide Mono r2 keeps prompt icons and text marks like ✓ in one cell and
+Elide Mono r3 keeps prompt icons and text marks like ✓ in one cell and
 lets the system emoji font draw ✅ and ❌. Keep font fallback enabled.
-To upgrade from r1, remove the four old Elide Mono faces, run the installer
+To upgrade from r1 or r2, remove the four old Elide Mono faces, run the installer
 again and restart the terminal. Open `icons.html` in the extracted folder
-to search and copy 10,616 Nerd Fonts icons offline.
+to search and copy 10,616 Nerd Fonts icons and the Elide outline offline.
+Try `printf '\ue106  Elide\n'` in Bash. The [font guide](scripts/themes/fonts/README.md#use-the-elide-mark)
+lists the small-size variants and the matching SVGs in `web/marks/`.
 
 **VS Code.** Download [elide-themes.vsix](https://github.com/elide-dev/components/releases/latest/download/elide-themes.vsix).
 Run `code --install-extension ./elide-themes.vsix` or use **Extensions: Install

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { join, posix } from "node:path";
 import { contrast, parseHex } from "../../packages/apidocs/src/color";
+import { paths } from "../../packages/brand/src/paths";
 import { mapped, parseOklch } from "./color";
 import { code, palette, paletteSource, profiles, quiet, wheel } from "./palette";
 
@@ -28,6 +29,16 @@ export async function checkThemes(out: string, version: string, prefix: string) 
   }
   const icons = await fonts.get("icons.html")!.text();
   assert(icons.includes("oct-git_branch") && icons.includes("fa-folder") && !icons.includes("oct-zap"));
+  assert(icons.includes("elide-outline_light") && icons.includes("elide-8_dark"));
+  assert(fonts.get("web/marks/LICENSE-MIT")?.size);
+  for (const size of [8, 10, 12, 16, 24, "Master"]) {
+    const svg = await fonts.get(`web/marks/Elide-${size}.svg`)?.text();
+    assert(svg && svg.includes(`d="${paths.fullGlyph}"`) && svg.includes('fill="currentColor"'));
+    if (typeof size === "number") {
+      assert(svg.includes(`height="${size}"`) && svg.includes('preserveAspectRatio="xMinYMid meet"'));
+      assert.equal(svg.includes("stroke-width="), size <= 12);
+    }
+  }
   for (const [, path] of (await fonts.get("web/fonts.css")!.text()).matchAll(/url\(\.\/(.*?)\)/g)) {
     assert(fonts.get("web/" + path)?.size, `Missing offline font ${path}`);
   }
