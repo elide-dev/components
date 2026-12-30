@@ -36,3 +36,14 @@ it("does not use disk bytes or zero to fill absent measurements", async () => {
   expect(screen.getByRole("button", { name: /java.base.*Unavailable/ })).toBeVisible();
   expect(screen.getByRole("button", { name: /Unattributed.*0 B/ })).toBeVisible();
 });
+
+it("follows available metrics across report changes and counts zero as measured", () => {
+  const { rerender } = render(<BinaryFootprintTreemap {...imageSize}
+    entries={[{ path: "core", current: { disk: 0 }, previous: { transferred: 21 } }]} />);
+  expect(screen.getByRole("button", { name: "On disk" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Transferred" })).toBeVisible();
+  expect(screen.queryByText("Compressed")).toBeNull();
+  rerender(<BinaryFootprintTreemap {...imageSize} entries={[{ path: "core", current: { compressed: 42 } }]} />);
+  expect(screen.queryByRole("button", { pressed: true })).toBeNull();
+  expect(screen.getByRole("button", { name: "core 42 B" })).toBeVisible();
+});

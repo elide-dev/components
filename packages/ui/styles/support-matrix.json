@@ -1,15 +1,17 @@
 {
-  "layout": "overflow-hidden rounded-xl border border-border",
-  "table": "w-full border-collapse text-sm",
+  "layout": "@container min-w-0 overflow-hidden rounded-dense border border-border bg-card text-card-foreground",
+  "table": "w-full border-collapse font-sans text-data wrap-anywhere",
   "srOnly": "sr-only",
   "thead": "bg-[var(--muted)]",
-  "th": "px-4 py-2.5 font-mono text-xs font-semibold tracking-normal text-[var(--subtle-foreground)]",
+  "th": "px-3 py-2 text-detail font-semibold tracking-normal text-[var(--subtle-foreground)]",
   "textCenter": "text-center",
   "textLeft": "text-left",
   "textStart": "text-start",
+  "row": "@max-md:grid @max-md:grid-cols-[minmax(0,1fr)_6rem]",
   "tr": "border-t border-border",
-  "td": "px-4 py-2.5 font-mono text-[var(--primary-emphasis)]",
-  "tdPx4Py25": "px-4 py-2.5 text-center",
+  "notesHeading": "@max-md:sr-only",
+  "td": "px-3 py-2 [&_a]:text-primary-emphasis",
+  "tdPx4Py25": "px-3 py-2 text-center",
   "statusIcon": "inline-block h-4 w-4",
-  "tdPx4Py252": "px-4 py-2.5 text-muted-foreground"
+  "tdPx4Py252": "px-3 py-2 text-muted-foreground @max-md:col-span-full @max-md:pt-0 @max-md:empty:hidden"
 }

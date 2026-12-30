@@ -145,6 +145,8 @@ export function convert(schema: DescMessage, input: unknown, path: string, encod
     const key = field.localName;
     const at = path + "." + key;
     const value = source[key];
+    // The original wire field has implicit presence. Its empty default means no request.
+    if (schema.name === "DependencyEdge" && key === "requested" && (encode ? value === undefined : value === "")) continue;
     if (field.fieldKind === "message") {
       if (getOption(field, null_if_absent) && (encode ? value === null : value === undefined)) {
         if (!encode) result[key] = null;

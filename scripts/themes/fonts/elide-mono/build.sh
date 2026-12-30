@@ -16,13 +16,14 @@ cp "$here/private-build-plans.toml" "$work/iosevka/"
 (cd "$work/iosevka" && npm ci --no-audit --no-fund && npm run build -- ttf::ElideMono)
 
 # Add the Nerd Fonts icons at single-cell width, keeping the glyphs Iosevka already draws.
-mkdir -p "$work/in" "$work/patched" "$out"
+mkdir -p "$work/in" "$work/patched" "$work/r1" "$out"
 cp "$work/iosevka/dist/ElideMono/TTF/"*.ttf "$work/in/"
 docker run --rm --user "$(id -u):$(id -g)" -v "$work/in:/in" -v "$work/patched:/out" \
   nerdfonts/patcher@sha256:5afde49c2b29eb5628bcae0b5e814acc32d39335631228d6532455f9dbe02d3a \
   --complete --mono --careful --quiet
 
 # The patcher renames the family. Restore one name so a terminal needs one setting.
-uv run --isolated --with fonttools python -I "$here/rename.py" "$work/patched" "$out"
+uv run --isolated --with fonttools==4.69.1 python -I "$here/rename.py" "$work/patched" "$work/r1"
+uv run "$here/emoji.py" "$work/r1" "$out"
 (cd "$out" && sha256sum ElideMono-*.ttf > SHA256SUMS)
 echo "Elide Mono written to $out. Publish the files, then pin their checksums in ../sources.json."

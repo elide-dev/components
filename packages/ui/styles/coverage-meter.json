@@ -1,6 +1,6 @@
 {
   "root": "@container/meter min-w-0 font-sans text-data font-data text-foreground",
-  "grid": "grid min-w-0 grid-cols-[minmax(0,9rem)_minmax(0,1fr)_var(--eld-coverage-count,3.5rem)_var(--eld-coverage-percent,3.75rem)] items-center gap-x-3 @max-[17rem]/meter:grid-cols-[minmax(0,7rem)_minmax(0,1fr)_var(--eld-coverage-percent,3.75rem)]",
+  "grid": "grid min-w-0 grid-cols-[minmax(0,var(--eld-coverage-name,9rem))_minmax(0,1fr)_var(--eld-coverage-count,3.5rem)_var(--eld-coverage-percent,3.75rem)] items-center gap-x-3 @max-[17rem]/meter:grid-cols-[minmax(0,var(--eld-coverage-name,7rem))_minmax(0,1fr)_var(--eld-coverage-percent,3.75rem)]",
   "name": "font-mono text-detail",
   "track": "flex h-[7px] min-w-0 gap-px select-none",
   "covered": "min-w-0 rounded-[1px] bg-data-rest-quiet",

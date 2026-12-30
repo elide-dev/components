@@ -24,36 +24,40 @@
     "sha256": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
   },
   "desktop/ElideMono-Regular.ttf": {
-    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-Regular.ttf",
-    "sha256": "dce8bc6fa2df6726188ef3024a3c324a811454f4f6c8d8bf42b0c25511b8510d",
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r2/ElideMono-Regular.ttf",
+    "sha256": "c0800915bc91847f00d21eb3c1afde1bb51dfde2eea43f19d9cb3869c7924847",
     "name": "Elide Mono Regular"
   },
   "desktop/ElideMono-Italic.ttf": {
-    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-Italic.ttf",
-    "sha256": "90fd91fb3b02e10006144e77c3f082235b3aa0f0742ee65c5fee5368d1c1d7f5",
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r2/ElideMono-Italic.ttf",
+    "sha256": "f1005df4627d61546984babf2af2634b7ca998146deffc831f01e0d5ebbbd1bc",
     "name": "Elide Mono Italic"
   },
   "desktop/ElideMono-Bold.ttf": {
-    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-Bold.ttf",
-    "sha256": "b30caa44798226f5bf00d797450d69093b0663e08ab5f3bd1585409b69ff12f3",
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r2/ElideMono-Bold.ttf",
+    "sha256": "d9ad77214c10dba62a3e58fedac1cc46ae6b90c5b0bc584906594aa7ee7b8f3e",
     "name": "Elide Mono Bold"
   },
   "desktop/ElideMono-BoldItalic.ttf": {
-    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r1/ElideMono-BoldItalic.ttf",
-    "sha256": "51ed7b2aaad8cc1ec5b676ada25cbab9cb5304b46b3bb6f34a892e0b1ee645c0",
+    "url": "https://github.com/elide-dev/components/releases/download/font-elide-mono-r2/ElideMono-BoldItalic.ttf",
+    "sha256": "c9a97720780a63b643686defc7b4561a488673d6a0de3811a45be59b7e4e6056",
     "name": "Elide Mono Bold Italic"
   },
   "licenses/iosevka/LICENSE.md": {
     "url": "https://raw.githubusercontent.com/be5invis/Iosevka/4595c245ef9920be395831573e848cc36ec47b6a/LICENSE.md",
     "sha256": "4ba53c7c1cb39279aae5f8d7d22054c485c71169920e5a36ed098b115e2e3c5d"
   },
+  "glyphnames.json": {
+    "url": "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/b894ea7803af6aade63d60a4381e006098ec9c4d/glyphnames.json",
+    "sha256": "d2fa6615a38eb527462cb71ff17aa44b1d6453d437ed263ab8d5b458393669e8"
+  },
   "licenses/nerd-fonts/LICENSE.md": {
-    "url": "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/LICENSE",
+    "url": "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/b894ea7803af6aade63d60a4381e006098ec9c4d/LICENSE",
     "sha256": "1f6ad4edae6479aaace3112ede5279a23284ae54b2a34db66357aef5f64df160"
   },
   "licenses/nerd-fonts/license-audit.md": {
-    "url": "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/license-audit.md",
-    "sha256": "22c490a48e08adcabab0b06d317fe6c6310a420e081d8ebff7f44d0210096cd1"
+    "url": "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/b894ea7803af6aade63d60a4381e006098ec9c4d/license-audit.md",
+    "sha256": "c2a3f634fa1e5001912f4f19a42fa86fdef5654691b70000f936089325aa404f"
   },
   "desktop/Inter-Variable.ttf": {
     "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/inter/Inter[opsz,wght].ttf",

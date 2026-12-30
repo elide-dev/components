@@ -126,6 +126,13 @@
     gap: 6px;
   }
 
+  .swatch {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: 50%;
+  }
+
   .state {
     font-weight: 600;
     white-space: nowrap;

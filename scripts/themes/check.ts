@@ -23,9 +23,11 @@ export async function checkThemes(out: string, version: string, prefix: string) 
     assert.deepEqual(await file.bytes(), await Bun.file(join(out, name)).bytes(), name);
   }
   const fonts = await new Bun.Archive(Bun.file(join(out, "elide-fonts.zip")), { format: "zip" }).files();
-  for (const path of ["install.sh", "install.ps1", "desktop/SHA256SUMS", "web/fonts.css", "README.md", "sources.json"]) {
+  for (const path of ["install.sh", "install.ps1", "desktop/SHA256SUMS", "icons.html", "glyphnames.json", "web/fonts.css", "README.md", "sources.json"]) {
     assert(fonts.get(path)?.size, `Missing ${path} in elide-fonts.zip`);
   }
+  const icons = await fonts.get("icons.html")!.text();
+  assert(icons.includes("oct-git_branch") && icons.includes("fa-folder") && !icons.includes("oct-zap"));
   for (const [, path] of (await fonts.get("web/fonts.css")!.text()).matchAll(/url\(\.\/(.*?)\)/g)) {
     assert(fonts.get("web/" + path)?.size, `Missing offline font ${path}`);
   }

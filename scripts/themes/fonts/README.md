@@ -46,12 +46,18 @@ the Linux installation directory and run `fc-cache -f`.
 
 The two monospace faces have different jobs. JetBrains Mono is wide and
 open, which suits source code read line by line. Elide Mono fits more
-columns into a terminal and carries its own icons, so a terminal needs one
-family and no fallback. In Ghostty:
+columns into a terminal and carries its own icons, so one family covers the prompt and source code. In Ghostty:
 
 ```ini
 font-family = Elide Mono
 ```
+
+Elide Mono r2 leaves emoji such as ✅ ❌ ⚡ to the system color font. Keep
+font fallback enabled. macOS supplies Apple Color Emoji and Windows supplies
+Segoe UI Emoji. On Linux, install Noto Color Emoji if no color font is
+available. Compare those emoji with the single-cell text symbols ✓ ✕ ⚠.
+When upgrading from r1, remove the four old Elide Mono faces before running
+the installer. You can keep the other families.
 
 In VS Code set `editor.fontFamily` to `'JetBrains Mono', 'Elide Mono'` and
 `terminal.integrated.fontFamily` to `'Elide Mono'`. The editor then takes
@@ -83,6 +89,14 @@ folder, a lock and a check mark should each fill one cell.
 - **Linux** — Run `fc-match 'Elide Mono'` and
   `fc-match 'JetBrains Mono:style=Bold Italic'` to check which files win.
   If a different family appears, refresh Fontconfig and restart the application.
+
+## Find a terminal icon
+
+Open `icons.html` in the extracted folder. Search by name or code point and
+click a tile to copy the character. The page reads Elide Mono Regular from
+`desktop/` and works offline before installation. It indexes 10,616 distinct
+characters from Nerd Fonts 3.5.1, including aliases. The upstream name
+`oct-zap` refers to ⚡, which uses the system emoji font.
 
 ## Serve the web fonts
 
@@ -127,7 +141,7 @@ and `web/licenses` with the fonts.
 
 Desktop files come from [JetBrains Mono 2.304](https://github.com/JetBrains/JetBrainsMono/tree/v2.304),
 [Google Fonts](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl)
-and the [Elide Mono r1](https://github.com/elide-dev/components/releases/tag/font-elide-mono-r1) build.
+and the [Elide Mono r2](https://github.com/elide-dev/components/releases/tag/font-elide-mono-r2) build.
 Elide Mono is [Iosevka](https://github.com/be5invis/Iosevka) 34.10.0 built at a cell width of 550,
 hinted with ttfautohint, with the Nerd Fonts icons added. Its build plan and steps are in
 [`elide-mono`](https://github.com/elide-dev/components/tree/main/scripts/themes/fonts/elide-mono).

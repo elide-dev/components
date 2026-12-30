@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elide Mono · Nerd Fonts</title>
+<style>
+  @font-face { font-family: Elide; src: url("desktop/ElideMono-Regular.ttf") format("truetype"); }
+  * { box-sizing: border-box }
+  body { color-scheme: light dark; margin: auto; padding: 2rem 1rem; max-width: 72rem; font: 1rem/1.5 system-ui; color: CanvasText; background: Canvas }
+  h1 { margin: 0; letter-spacing: -.04em; font-size: 1.75rem }
+  p { margin: .25rem 0 1rem; font-size: .9rem }
+  header, footer { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem }
+  input, select, button { font: inherit; padding: .5rem .8rem; color: inherit; background: Canvas; border: 1px solid color-mix(in srgb, CanvasText 24%, Canvas); border-radius: .45rem }
+  input { flex: 1; min-width: 10rem }
+  button { cursor: pointer }
+  button:disabled { opacity: .45; cursor: default }
+  button:hover:enabled, :focus-visible { outline: 2px solid #ab58c7 }
+  #tiles { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(11rem,100%),1fr)); gap: .5rem; margin: 1rem 0 }
+  #tiles button { display: flex; flex-direction: column; align-items: center; gap: .25rem; font: .77rem/1.4 monospace; overflow-wrap: anywhere }
+  #tiles span { font: 3rem/1.25 Elide }
+  small { opacity: .75; margin-top: auto; font-size: .75rem }
+  footer { justify-content: center }
+  [role=status] { margin-block: .75rem }
+</style>
+<h1>Elide Mono</h1>
+<p>Nerd Fonts 3.5.1 · Select an icon to copy it. Paste it into a terminal using Elide Mono.</p>
+<header>
+  <input id="query" type="search" aria-label="Search icons" placeholder="Search by name, glyph or U+F07B">
+  <select id="family" aria-label="Icon set"><option value="">All sets</option></select>
+</header>
+<div id="feedback" role="status">Loading Elide Mono…</div>
+<main id="tiles"></main>
+<footer><button id="prev">Previous</button><output id="count"></output><button id="next">Next</button></footer>
+<script>
+  const icons = /* ICONS */;
+  const byId = id => document.getElementById(id);
+  const query = byId("query"), family = byId("family"), feedback = byId("feedback");
+  const code = glyph => "U+" + glyph.codePointAt(0).toString(16).toUpperCase();
+  const sets = new Set(icons.map(([name]) => name.split("-")[0]));
+  for (const set of [...sets].sort()) family.add(new Option(set, set));
+  const size = 72;
+  let page = 0;
+  async function copy(name, glyph) {
+    try {
+      await navigator.clipboard.writeText(glyph);
+      feedback.textContent = "Copied " + name + " · " + code(glyph);
+    } catch {
+      window.prompt("Copy " + name, glyph);
+    }
+  }
+  function draw(index) {
+    page = index;
+    const term = query.value.trim().toLowerCase().replace(/[ _-]+/g, "_");
+    const found = icons.filter(([name, glyph]) => (!family.value || name.startsWith(family.value + "-")) &&
+      (name.replaceAll("-", "_").includes(term) || glyph === term || code(glyph).toLowerCase().includes(term)));
+    feedback.textContent = found.length.toLocaleString() + " names including aliases";
+    const buttons = found.slice(page * size, (page + 1) * size).map(([name, glyph]) => {
+      const button = document.createElement("button");
+      const symbol = document.createElement("span"), point = document.createElement("small");
+      symbol.textContent = glyph;
+      symbol.setAttribute("aria-hidden", "true");
+      point.textContent = code(glyph);
+      button.append(symbol, name.replaceAll("_", "_\u200b"), point);
+      button.setAttribute("aria-label", "Copy " + name + " " + point.textContent);
+      button.title = name;
+      button.onclick = () => copy(name, glyph);
+      return button;
+    });
+    byId("tiles").replaceChildren(...buttons);
+    byId("count").textContent = found.length ? (page + 1) + " / " + Math.ceil(found.length / size) : "No matches";
+    byId("prev").disabled = page === 0;
+    byId("next").disabled = (page + 1) * size >= found.length;
+  }
+  document.fonts.load("32px Elide").then(() => {
+    draw(0);
+    query.oninput = family.onchange = () => draw(0);
+    byId("prev").onclick = () => { draw(page - 1); window.scrollTo(0, 0); };
+    byId("next").onclick = () => { draw(page + 1); window.scrollTo(0, 0); };
+  }).catch(() => { feedback.textContent = "Extract the entire ZIP and keep the desktop folder beside this page."; });
+</script>
+</html>

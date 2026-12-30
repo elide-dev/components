@@ -35,6 +35,24 @@ const dotColor: Record<NonNullable<SectionTabsVersion["status"]>, string> = {
 
 export function SectionTabs({ items, version, onSelect, className, ...props }: SectionTabsProps) {
   const landmarks = useLandmarkMessages();
+  const active = React.useRef<HTMLAnchorElement>(null);
+  React.useLayoutEffect(() => {
+    const link = active.current;
+    const row = link?.parentElement;
+    if (!link || !row) return;
+    // Move only the tab strip. Scrolling its ancestors would move the page on navigation.
+    const reveal = () => {
+      const bounds = row.getBoundingClientRect();
+      const tab = link.getBoundingClientRect();
+      if (tab.left < bounds.left) row.scrollLeft += tab.left - bounds.left;
+      else if (tab.right > bounds.right) row.scrollLeft += tab.right - bounds.right;
+    };
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [items]);
   return (
     <nav
       data-eld-landmark="section-tabs"
@@ -48,6 +66,7 @@ export function SectionTabs({ items, version, onSelect, className, ...props }: S
       {items.map((item) => (
         <a
           key={item.href}
+          ref={item.active ? active : undefined}
           href={item.href}
           aria-current={item.active ? "page" : undefined}
           onClick={

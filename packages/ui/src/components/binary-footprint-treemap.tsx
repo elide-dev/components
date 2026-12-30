@@ -70,7 +70,10 @@ export function BinaryFootprintTreemap({ label, previousLabel, entries, labels, 
   const { locale } = useLocale();
   const { breadcrumbs } = useMessages();
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  const [metric, setMetric] = useState<Metric>("disk");
+  const [choice, setMetric] = useState<Metric>("disk");
+  const available = useMemo(() => metrics.filter(key => entries.some(entry =>
+    entry.current?.[key] !== undefined || entry.previous?.[key] !== undefined)), [entries]);
+  const metric = available.includes(choice) ? choice : available[0] ?? "disk";
   const [directory, setDirectory] = useState("");
   const [local, setLocal] = useState<string>();
   const trail = useRef<HTMLElement>(null);
@@ -105,10 +108,10 @@ export function BinaryFootprintTreemap({ label, previousLabel, entries, labels, 
 
   return (
     <div className={cn(css.layout, className)}>
-      <div className={css.layoutFlexFlexWrap}>
-        {metrics.map(key => <button type="button" key={key} aria-pressed={metric === key} onClick={() => setMetric(key)}
+      {available.length > 1 && <div className={css.layoutFlexFlexWrap}>
+        {available.map(key => <button type="button" key={key} aria-pressed={metric === key} onClick={() => setMetric(key)}
           className={css.action}>{labels[key]}</button>)}
-      </div>
+      </div>}
       <nav ref={trail} tabIndex={-1} aria-label={breadcrumbs.navLabel} className={css.nav}>
         {[label, ...parts].map((part, i) => {
           const path = parts.slice(0, i).join("/") + (i ? "/" : "");

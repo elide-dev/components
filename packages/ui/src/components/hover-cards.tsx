@@ -9,7 +9,7 @@ import { CircleAlert, Info, TriangleAlert } from "../lib/icons";
 import { Quantity } from "../lib/quantity";
 import { hoverCardClasses as css } from "../lib/styles/hover-card";
 import { hoverCardCoverageClasses as tone } from "../lib/styles/hover-card-coverage";
-import { cn } from "../lib/utils";
+import { cn, keyed } from "../lib/utils";
 import { displayFileName, languageOfPath, languageOfTask, languageOfTool } from "@elide-dev/code-core/languages";
 import { useSourceName } from "../lib/source-names";
 import { LanguageMark } from "./language-mark";
@@ -139,7 +139,18 @@ export interface TaskCardModel {
   opens?: boolean | undefined;
 }
 
-export type HoverCardModel = TestCardModel | TestGroupCardModel | TestMoreCardModel | CoverageFileCardModel
+/** Host-defined details for a mark without a built-in report model. */
+export interface GenericCardModel {
+  kind: "generic";
+  id: string;
+  title: string;
+  /** A CSS color for the decorative swatch. Include the meaning in the text too. */
+  tone?: string | undefined;
+  detail?: string | undefined;
+  facts?: readonly { label: string; value: string }[] | undefined;
+}
+
+export type HoverCardModel = GenericCardModel | TestCardModel | TestGroupCardModel | TestMoreCardModel | CoverageFileCardModel
   | CoverageFolderCardModel | FindingCardModel | TaskCardModel;
 export type HoverCardKind = HoverCardModel["kind"];
 
@@ -625,6 +636,22 @@ export function TaskCard({ model, labels, className }: CardProps<TaskCardModel>)
 /** The card for a model, by its kind. */
 export function HoverCard({ model, labels, className }: CardProps<HoverCardModel>) {
   switch (model.kind) {
+    case "generic": return (
+      <div className={cn(css.card, className)} data-card="generic">
+        <div className={css.head}>
+          {model.tone && <span aria-hidden className={css.swatch} style={{ backgroundColor: model.tone }} />}
+          <bdi className={css.title}>{model.title}</bdi>
+        </div>
+        {model.detail && <div className={css.prose}>{model.detail}</div>}
+        {!!model.facts?.length && (
+          <dl className={cn(css.facts, css.section)}>
+            {keyed(model.facts, fact => fact.label).map(({ key, item }) => (
+              <Fact key={key} label={item.label}><bdi>{item.value}</bdi></Fact>
+            ))}
+          </dl>
+        )}
+      </div>
+    );
     case "test": return <TestCard model={model} labels={labels} className={className} />;
     case "test-group": return <TestGroupCard model={model} labels={labels} className={className} />;
     case "test-more": return <TestMoreCard model={model} labels={labels} className={className} />;

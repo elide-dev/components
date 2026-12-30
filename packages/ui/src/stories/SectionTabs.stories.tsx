@@ -51,3 +51,19 @@ export const ApiReference: Story = {
     version: { label: "v1.0.0-beta5", status: "ok" },
   },
 };
+
+export const Narrow: Story = {
+  args: {
+    items: ["Start", "Runtime", "Toolchain", "API Reference", "Resources", "Examples", "Releases", "Support"]
+      .map(label => ({ label, href: "#" + label.toLowerCase().replace(" ", "-"), active: label === "Support" })),
+  },
+  decorators: [Story => <div style={{ width: "min(390px, 100%)" }}><Story /></div>],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = canvas.getByRole("navigation");
+    const active = canvas.getByRole("link", { name: "Support" }).getBoundingClientRect();
+    await expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+    await expect(active.right).toBeLessThanOrEqual(row.getBoundingClientRect().right + 1);
+    await expect(active.left).toBeGreaterThanOrEqual(row.getBoundingClientRect().left);
+  },
+};

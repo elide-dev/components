@@ -31,6 +31,7 @@ export type { CoverageThresholds };
  * Static line coverage. Sum counts across files before passing a directory or report total.
  * The bar spans the full track unless an ancestor sets `--eld-coverage-scale` to the
  * line count a full track stands for, which makes bar length comparable across rows.
+ * Set `--eld-coverage-name` to the width reserved for names (9rem by default, 7rem in narrow rows).
  * The two number columns have fixed widths, so bars in a list end on one edge under the
  * header; `--eld-coverage-count` and `--eld-coverage-percent` change them.
  */

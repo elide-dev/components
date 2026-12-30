@@ -19,7 +19,7 @@ export interface DependencyEdge {
   /** Consumer ID. The resolver, not the viewer, chooses the target. */
   from: string;
   to: string;
-  requested: string;
+  requested?: string;
   reason?: string;
   manifest?: Link;
   lock?: Link;
@@ -146,11 +146,14 @@ export function DependencyPathViewer({ nodes, edges, labels, initialId, classNam
               onClick={() => setExpanded(new Map(expanded).set(key, !open))}>{labels.paths} {open ? "−" : "+"}</button>}
           </div>
           <code dir="ltr">→ {[...ancestors].reverse().map(parent => byId.get(parent)?.label ?? parent).join(" → ")}</code>
-          <div>{labels.requested} <code>{edge.requested}</code> · {labels.selected} <code>{byId.get(edge.to)?.version ?? labels.unknown}</code></div>
-          <div className={css.layoutFlexFlexWrap2}>
-            <span className={css.label}>{edge.reason ?? labels.unknown}</span>
-            {[edge.manifest, edge.lock].map(link => link && <a key={link.href} className={cn(linkStyle, css.py2)} href={link.href}>{link.label}</a>)}
+          <div>
+            {edge.requested && <>{labels.requested} <code>{edge.requested}</code> · </>}
+            {labels.selected} <code>{byId.get(edge.to)?.version ?? labels.unknown}</code>
           </div>
+          {(edge.reason || edge.manifest || edge.lock) && <div className={css.layoutFlexFlexWrap2}>
+            {edge.reason && <span className={css.label}>{edge.reason}</span>}
+            {[edge.manifest, edge.lock].map(link => link && <a key={link.href} className={cn(linkStyle, css.py2)} href={link.href}>{link.label}</a>)}
+          </div>}
         </div>;
       })}
     </div>

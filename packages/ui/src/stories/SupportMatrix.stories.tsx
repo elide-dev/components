@@ -1,3 +1,4 @@
+import { expect, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SupportMatrix } from "../components/support-matrix";
 
@@ -35,5 +36,17 @@ export const WithPartialSupport: Story = {
       { method: "scrypt / pbkdf2", status: "partial", notes: "Async form only; sync pending." },
       { method: "createSign / createVerify", status: "no", notes: "Not yet implemented." },
     ],
+  },
+};
+
+export const Narrow: Story = {
+  args: NodeFs.args!,
+  decorators: [Story => <div style={{ width: "min(320px, 100%)" }}><Story /></div>],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const method = canvas.getByText("readFile / readFileSync").getBoundingClientRect();
+    const notes = canvas.getByText("All encodings.").getBoundingClientRect();
+    await expect(notes.top).toBeGreaterThanOrEqual(method.bottom);
+    await expect(notes.left).toBeLessThanOrEqual(method.left);
   },
 };

@@ -87,6 +87,8 @@ const gallery: [string, HoverCardModel[]][] = [
   ["Test category and overflow", [group, more]],
   ["Coverage", [file, lowFile, metFile, folder]],
   ["Finding", [warning, error, note]],
+  ["Benchmark", [{ kind: "generic", id: "compile", title: "Compile", tone: "var(--success-emphasis)",
+    detail: "Within budget", facts: [{ label: "Median", value: "3.1 s" }, { label: "Budget", value: "4 s" }] }]],
   ["Build task", [task, cachedTask, queuedTask]],
 ];
 
